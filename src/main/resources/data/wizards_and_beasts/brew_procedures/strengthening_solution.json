@@ -1,0 +1,49 @@
+{
+  "_canon": "WW + OP17: salamander blood, powdered griffin claw, turquoise when right, left to mature over a weekend; Harry nearly used pomegranate juice instead of salamander blood -> congealed, burnt rubber.",
+  "brew": "wizards_and_beasts:strengthening_solution",
+  "grade": 5,
+  "steps": [
+    {
+      "heat": "medium"
+    },
+    {
+      "add": "wizards_and_beasts:salamander_blood",
+      "critical": true,
+      "colour": "#3A6A5A"
+    },
+    {
+      "add": "wizards_and_beasts:griffin_claw",
+      "prep": "powdered",
+      "colour": "#2A7A6E"
+    },
+    {
+      "stir": [
+        {
+          "dir": "clockwise",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 60,
+      "colour": "#22887E",
+      "vapour": "steam"
+    },
+    {
+      "heat": "off"
+    },
+    {
+      "mature_days": 1,
+      "colour": "#2E9A8E"
+    },
+    {
+      "add": "wizards_and_beasts:pomegranate",
+      "prep": "juiced",
+      "colour": "#32A69A"
+    }
+  ],
+  "failure": {
+    "kind": "congeal",
+    "colour": "#4A4428"
+  }
+}

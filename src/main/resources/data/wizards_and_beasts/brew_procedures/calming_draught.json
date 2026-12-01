@@ -1,0 +1,38 @@
+{
+  "_canon": "OP27: Madam Pomfrey calms Hannah Abbott before her O.W.L.s. No canon ingredients: ours (lavender, valerian).",
+  "brew": "wizards_and_beasts:calming_draught",
+  "grade": 5,
+  "family": "pure",
+  "steps": [
+    {
+      "heat": "low"
+    },
+    {
+      "add": "wizards_and_beasts:lavender",
+      "count": 2,
+      "colour": "#8A76B4"
+    },
+    {
+      "add": "wizards_and_beasts:valerian_root",
+      "prep": "chopped",
+      "colour": "#9A8AC0"
+    },
+    {
+      "stir": [
+        {
+          "dir": "anticlockwise",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 60,
+      "colour": "#B4A6DA",
+      "vapour": "steam"
+    }
+  ],
+  "failure": {
+    "kind": "smoke",
+    "colour": "#5A5A6A"
+  }
+}

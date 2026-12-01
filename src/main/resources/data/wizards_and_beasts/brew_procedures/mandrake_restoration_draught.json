@@ -1,0 +1,39 @@
+{
+  "_canon": "CS9/CS17: only mature Mandrakes; Snape brews it and it revives the Petrified. Cut up and stewed (recall).",
+  "brew": "wizards_and_beasts:mandrake_restoration_draught",
+  "grade": 6,
+  "family": "pure",
+  "steps": [
+    {
+      "heat": "medium"
+    },
+    {
+      "add": "wizards_and_beasts:mandrake",
+      "prep": "chopped",
+      "critical": true,
+      "colour": "#6A5A3A"
+    },
+    {
+      "simmer_seconds": 120,
+      "colour": "#7A6A3A",
+      "vapour": "steam"
+    },
+    {
+      "stir": [
+        {
+          "dir": "clockwise",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 120,
+      "colour": "#8A7A44",
+      "vapour": "steam"
+    }
+  ],
+  "failure": {
+    "kind": "smoke",
+    "colour": "#3A3020"
+  }
+}

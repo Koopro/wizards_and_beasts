@@ -1,0 +1,39 @@
+{
+  "_canon": "Not canon (docs/development/BREWING_CANON.md C21): ours, kept for silvered weapons (owner 2026-12-01). Moonstone for its silver look; needs a silver pot.",
+  "brew": "wizards_and_beasts:silver_solution",
+  "grade": 6,
+  "requires": "silver",
+  "steps": [
+    {
+      "heat": "high"
+    },
+    {
+      "add": "wizards_and_beasts:moonstone",
+      "prep": "powdered",
+      "count": 2,
+      "colour": "#9AA2AC"
+    },
+    {
+      "add": "minecraft:amethyst_shard",
+      "prep": "crushed",
+      "colour": "#B8B0C8"
+    },
+    {
+      "stir": [
+        {
+          "dir": "clockwise",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 90,
+      "colour": "#DCE2E8",
+      "vapour": "silver"
+    }
+  ],
+  "failure": {
+    "kind": "smoke",
+    "colour": "#4A4A4E"
+  }
+}

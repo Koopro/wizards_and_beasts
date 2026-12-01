@@ -1,0 +1,67 @@
+{
+  "_canon": "PS8: asphodel root powdered in an infusion of wormwood. HBP9: valerian roots, sopophorous bean (cut per the book, crushed with the flat of a silver dagger per the Prince), stir anticlockwise (Prince: a clockwise after every seventh); blue steam -> blackcurrant -> lilac -> clear as water.",
+  "brew": "wizards_and_beasts:draught_of_living_death",
+  "grade": 6,
+  "steps": [
+    {
+      "heat": "low"
+    },
+    {
+      "add": "wizards_and_beasts:wormwood",
+      "colour": "#5A5E8E"
+    },
+    {
+      "simmer_seconds": 60,
+      "colour": "#5A5E8E",
+      "vapour": "steam"
+    },
+    {
+      "add": "wizards_and_beasts:asphodel",
+      "prep": "powdered",
+      "colour": "#4A3A6A"
+    },
+    {
+      "add": "wizards_and_beasts:valerian_root",
+      "prep": "chopped",
+      "count": 2,
+      "colour": "#541E56"
+    },
+    {
+      "add": "wizards_and_beasts:sopophorous_bean",
+      "prep": "sliced",
+      "critical": true,
+      "colour": "#682C6A",
+      "prince": {
+        "prep": "crushed",
+        "colour": "#7E3A80"
+      }
+    },
+    {
+      "stir": [
+        {
+          "dir": "anticlockwise",
+          "count": 7
+        }
+      ],
+      "critical": true,
+      "colour": "#A696C8",
+      "prince": {
+        "stir": [
+          {
+            "dir": "anticlockwise",
+            "count": 7
+          },
+          {
+            "dir": "clockwise",
+            "count": 1
+          }
+        ],
+        "colour": "#D2E2E8"
+      }
+    }
+  ],
+  "failure": {
+    "kind": "smoke",
+    "colour": "#2A1A2A"
+  }
+}

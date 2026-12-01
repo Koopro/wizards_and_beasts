@@ -1,0 +1,37 @@
+{
+  "_canon": "GF20: orange paste Madam Pomfrey uses on dragon burns. No canon ingredients: ours (dittany heals, flobberworm mucus thickens potions, FB).",
+  "brew": "wizards_and_beasts:burn_healing_paste",
+  "grade": 3,
+  "family": "pure",
+  "steps": [
+    {
+      "heat": "low"
+    },
+    {
+      "add": "wizards_and_beasts:dittany",
+      "prep": "crushed",
+      "colour": "#8A9A4A"
+    },
+    {
+      "add": "wizards_and_beasts:flobberworm_mucus",
+      "colour": "#B08A40"
+    },
+    {
+      "stir": [
+        {
+          "dir": "clockwise",
+          "count": 5
+        }
+      ],
+      "colour": "#D88A2A"
+    },
+    {
+      "simmer_seconds": 40,
+      "colour": "#E89A30"
+    }
+  ],
+  "failure": {
+    "kind": "congeal",
+    "colour": "#5A4A2A"
+  }
+}

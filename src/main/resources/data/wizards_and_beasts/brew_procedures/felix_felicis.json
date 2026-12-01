@@ -1,0 +1,77 @@
+{
+  "_canon": "HBP9: molten gold, drops leap like goldfish; desperately tricky, six months to make. Ingredients from Wonderbook: Book of Potions (game): ashwinder egg, squill bulb, murtlap tentacle, tincture of thyme, occamy eggshell, powdered rue. Six months -> two of Minecraft's moon cycles.",
+  "brew": "wizards_and_beasts:felix_felicis",
+  "grade": 7,
+  "doses": 1,
+  "steps": [
+    {
+      "heat": "low"
+    },
+    {
+      "add": "wizards_and_beasts:ashwinder_egg",
+      "critical": true,
+      "colour": "#8A5A14"
+    },
+    {
+      "add": "wizards_and_beasts:squill_bulb",
+      "colour": "#9A6A1A"
+    },
+    {
+      "stir": [
+        {
+          "dir": "clockwise",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "heat": "off"
+    },
+    {
+      "mature_days": 8,
+      "colour": "#B4841C"
+    },
+    {
+      "add": "wizards_and_beasts:murtlap_tentacle",
+      "critical": true
+    },
+    {
+      "add": "wizards_and_beasts:thyme",
+      "prep": "juiced",
+      "colour": "#C8901C"
+    },
+    {
+      "heat": "low"
+    },
+    {
+      "stir": [
+        {
+          "dir": "anticlockwise",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "add": "wizards_and_beasts:occamy_eggshell",
+      "prep": "crushed",
+      "critical": true
+    },
+    {
+      "add": "wizards_and_beasts:rue",
+      "prep": "powdered",
+      "colour": "#E8AC24"
+    },
+    {
+      "heat": "off"
+    },
+    {
+      "mature_days": 8,
+      "colour": "#FFCC44",
+      "vapour": "leap"
+    }
+  ],
+  "failure": {
+    "kind": "boil_over",
+    "colour": "#5A3A0A"
+  }
+}

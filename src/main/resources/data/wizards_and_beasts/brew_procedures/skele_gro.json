@@ -1,0 +1,41 @@
+{
+  "_canon": "CS10: regrows bones overnight, burns going down. No canon ingredients: ours (bone meal for bone, dittany, flobberworm mucus).",
+  "brew": "wizards_and_beasts:skele_gro",
+  "grade": 6,
+  "family": "pure",
+  "steps": [
+    {
+      "heat": "high"
+    },
+    {
+      "add": "minecraft:bone_meal",
+      "count": 2,
+      "colour": "#B8B4A0"
+    },
+    {
+      "add": "wizards_and_beasts:dittany",
+      "colour": "#9AA080"
+    },
+    {
+      "add": "wizards_and_beasts:flobberworm_mucus",
+      "colour": "#A0A890"
+    },
+    {
+      "stir": [
+        {
+          "dir": "clockwise",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 90,
+      "colour": "#C8C0A0",
+      "vapour": "smoke"
+    }
+  ],
+  "failure": {
+    "kind": "boil_over",
+    "colour": "#5A5448"
+  }
+}

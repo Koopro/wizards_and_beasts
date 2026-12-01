@@ -1,0 +1,45 @@
+{
+  "_canon": "PA8/PA18: aconite (wolfsbane, monkshood); served smoking; sugar makes it useless; taken daily the week before the full moon (WW).",
+  "brew": "wizards_and_beasts:wolfsbane_potion",
+  "grade": 7,
+  "forbidden": [
+    "minecraft:sugar"
+  ],
+  "steps": [
+    {
+      "heat": "medium"
+    },
+    {
+      "add": "wizards_and_beasts:aconite",
+      "prep": "chopped",
+      "count": 2,
+      "critical": true,
+      "colour": "#3C2A52"
+    },
+    {
+      "stir": [
+        {
+          "dir": "anticlockwise",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 120,
+      "colour": "#4A3A5A",
+      "vapour": "smoke"
+    },
+    {
+      "heat": "off"
+    },
+    {
+      "mature_days": 1,
+      "colour": "#5A4A62",
+      "vapour": "smoke"
+    }
+  ],
+  "failure": {
+    "kind": "smoke",
+    "colour": "#2A2A2A"
+  }
+}

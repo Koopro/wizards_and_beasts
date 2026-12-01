@@ -1,0 +1,42 @@
+{
+  "_canon": "GF27: crushed scarab beetles, cut ginger roots, armadillo bile. Stir and timing: ours.",
+  "brew": "wizards_and_beasts:wit_sharpening_potion",
+  "grade": 4,
+  "steps": [
+    {
+      "heat": "medium"
+    },
+    {
+      "add": "wizards_and_beasts:scarab_beetle",
+      "prep": "crushed",
+      "count": 2,
+      "colour": "#2A6A6A"
+    },
+    {
+      "add": "wizards_and_beasts:ginger_root",
+      "prep": "chopped",
+      "colour": "#6A8A5A"
+    },
+    {
+      "add": "wizards_and_beasts:armadillo_bile",
+      "colour": "#8E9E2E"
+    },
+    {
+      "stir": [
+        {
+          "dir": "clockwise",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 60,
+      "colour": "#A8B83E",
+      "vapour": "steam"
+    }
+  ],
+  "failure": {
+    "kind": "smoke",
+    "colour": "#4A4A2A"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "_canon": "PS8: dried nettles weighed, snake fangs crushed, quills added only after the cauldron is off the fire (Neville melted Seamus's pot). Horned slugs + the stir: Pottermore game.",
+  "brew": "wizards_and_beasts:cure_for_boils",
+  "grade": 1,
+  "family": "pure",
+  "steps": [
+    {
+      "heat": "medium"
+    },
+    {
+      "add": "wizards_and_beasts:dried_nettles",
+      "count": 2
+    },
+    {
+      "add": "wizards_and_beasts:snake_fang",
+      "prep": "crushed",
+      "colour": "#6A8A4A"
+    },
+    {
+      "add": "wizards_and_beasts:horned_slug",
+      "colour": "#7A6A52"
+    },
+    {
+      "simmer_seconds": 45,
+      "colour": "#8E6A88",
+      "vapour": "steam"
+    },
+    {
+      "heat": "off",
+      "critical": true
+    },
+    {
+      "add": "wizards_and_beasts:porcupine_quill",
+      "colour": "#C27AA6"
+    },
+    {
+      "stir": [
+        {
+          "dir": "clockwise",
+          "count": 3
+        }
+      ],
+      "colour": "#D88AB4",
+      "vapour": "steam"
+    }
+  ],
+  "failure": {
+    "kind": "melt",
+    "colour": "#7CFF3A",
+    "splash": "boils"
+  }
+}
