@@ -150,6 +150,11 @@ public class WizardsAndBeastsMod {
             // Registered here rather than from a static block on each system because a static block only
             // runs when something touches the class, and the constraint wall has to be standing before
             // anything asks it a question.
+            // The owners of each form FormController changes a player into (heritage remake P1.3).
+            at.koopro.wizardsandbeasts.form.control.FormSources.register(
+                    at.koopro.wizardsandbeasts.heritage.werewolf.WerewolfFormSource.INSTANCE);
+            at.koopro.wizardsandbeasts.form.control.FormSources.register(
+                    at.koopro.wizardsandbeasts.heritage.obscurial.ObscurusFormSource.INSTANCE);
             at.koopro.wizardsandbeasts.form.constraint.FormConstraints.bootstrap();
             at.koopro.wizardsandbeasts.form.sense.FormSenses.bootstrap();
         });

@@ -96,37 +96,9 @@ public final class WerewolfState {
         data.removeFlag(FLAG_EXPOSURE);
     }
 
-    // ── the pending change ─────────────────────────────────────────────
-
-    public static boolean hasPendingTransform(PlayerHeritageData data) {
-        return data.getFlag(FLAG_TRANSFORM_AT_TICK) != null;
-    }
-
-    public static long getTransformAtTick(PlayerHeritageData data) {
-        return parseLong(data.getFlag(FLAG_TRANSFORM_AT_TICK));
-    }
-
-    public static void setTransformAtTick(PlayerHeritageData data, long tick) {
-        data.setFlag(FLAG_TRANSFORM_AT_TICK, Long.toString(tick));
-    }
-
-    public static void clearPendingTransform(PlayerHeritageData data) {
-        data.removeFlag(FLAG_TRANSFORM_AT_TICK);
-    }
-
-    // ── medicated choice ───────────────────────────────────────────────
-
-    public static boolean isVoluntary(PlayerHeritageData data) {
-        return "true".equals(data.getFlag(FLAG_VOLUNTARY));
-    }
-
-    public static void setVoluntary(PlayerHeritageData data, boolean value) {
-        if (value) {
-            data.setFlag(FLAG_VOLUNTARY, "true");
-        } else {
-            data.removeFlag(FLAG_VOLUNTARY);
-        }
-    }
+    // The pending-change clock (FLAG_TRANSFORM_AT_TICK) and the medicated "staying by choice" flag
+    // (FLAG_VOLUNTARY) are gone: FormController owns the change, and canon allows no choice. clearAll still
+    // removes both keys so a pre-remake save sheds them.
 
     // ── equipment ──────────────────────────────────────────────────────
 

@@ -1,8 +1,6 @@
 package at.koopro.wizardsandbeasts.brew.silver;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.heritage.HeritageAPI;
-import at.koopro.wizardsandbeasts.heritage.werewolf.WerewolfRules;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -70,13 +68,15 @@ public final class SilveredWeapons {
     }
 
     /**
-     * Whether silver bites this target: a dark creature by type, or a player carrying lycanthropy while the moon has
-     * them in wolf shape. The player's condition is what silver answers to, never their heritage — a werewolf in human
-     * form is a witch or wizard, and silver is only metal to them.
+     * Whether silver bites this target: a dark creature by type, never a player.
+     *
+     * <p>Not a werewolf either, in any shape: silver is no werewolf weakness in canon (Pottermore "Werewolves";
+     * owner ruling 2026-12-02, strict canon). The werewolf creature is not in {@code dark_creatures} for the
+     * same reason.
      */
     public static boolean isDarkCreature(Entity target) {
-        if (target instanceof ServerPlayer player) {
-            return WerewolfRules.isTransformed(HeritageAPI.getData(player));
+        if (target instanceof ServerPlayer) {
+            return false;
         }
         return target.getType().is(DARK_CREATURES);
     }

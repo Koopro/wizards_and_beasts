@@ -9,12 +9,11 @@ import net.minecraft.world.effect.MobEffectCategory;
  * <p>A marker effect with no attribute modifiers and no tick, and that is correct rather than lazy —
  * what the potion does is not expressible as a number. Everything keys off its <em>presence</em>:
  * {@code WerewolfRules.hasWolfsbane} reads it, {@code WerewolfMoonHandler.refreshControl} recomputes
- * the loss-of-control flag from it every second, and {@code WerewolfTransformService} lets a medicated
- * werewolf keep the shape past dawn and give it back when they choose.
+ * the loss-of-control flag from it every second.
  *
- * <p>It does <b>not</b> stop the transformation. Canon is explicit — Lupin still becomes a wolf every
- * month; the potion is what keeps him a person while he is one. A server that wants the potion to be a
- * cure sets {@code werewolfWolfsbaneSuppressesTransform}.
+ * <p>It does <b>not</b> stop the transformation, and it does not let the werewolf keep or give back the
+ * shape at will. Canon is explicit — Lupin still becomes a wolf every month, and dawn alone ends it; the
+ * potion is what keeps him a person while he is one (owner ruling 2026-12-02: strict, no switch).
  *
  * <p>Categorised {@code BENEFICIAL} so milk, {@code /effect clear} and every "remove harmful effects"
  * path treat it as something the drinker wants — because it is, however unpleasant the brew.

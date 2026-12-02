@@ -78,9 +78,10 @@ final class PlayerFacets {
             facts.add(keyed("feral", FACT + (WerewolfRules.isFeral(target) ? "yes" : "no")));
             facts.add(keyed("wolfsbane", FACT + (WerewolfRules.hasWolfsbane(target) ? "yes" : "no")));
             facts.add(text("moon_exposure", Integer.toString(WerewolfState.getExposure(data))));
-            long gameTime = target.level().getGameTime();
-            facts.add(text("next_transform", WerewolfState.hasPendingTransform(data)
-                    ? Math.max(0, (WerewolfState.getTransformAtTick(data) - gameTime) / 20) + "s" : "—"));
+            var form = at.koopro.wizardsandbeasts.form.control.FormController.state(target);
+            long left = form.phase().shifting()
+                    ? form.phaseStart() + form.phaseTicks() - target.level().getGameTime() : -1;
+            facts.add(text("next_transform", left >= 0 ? Math.max(0, left / 20) + "s" : "—"));
         }
         if (ObscurialRules.isObscurial(data)) {
             facts.add(keyed("dark_form", FACT + (ObscurialRules.isDarkForm(data) ? "yes" : "no")));

@@ -41,14 +41,12 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *       affliction, and it is why this runs on a tick rather than on a one-shot moonrise event.</li>
  *   <li><b>Wolfsbane does not stop it.</b> Canon is emphatic — Lupin still becomes a wolf; the potion
  *       preserves his <em>mind</em>, not his shape. So the potion decides whether the wolf keeps its
- *       player, never whether the change happens (unless a server opts into
- *       {@link WerewolfConfig#wolfsbaneSuppressesTransform}).</li>
+ *       player, never whether the change happens.</li>
  * </ul>
  *
  * <p>Reverting happens at dawn, or the moment the moon wanes, or on leaving for a dimension with no
- * sky — whichever comes first. A <em>medicated</em> werewolf is the one exception: at dawn they are
- * offered the shape rather than stripped of it, and keep it until they give it back or the potion runs
- * out.
+ * sky — whichever comes first. Medicated or not: canon gives no werewolf the choice (owner ruling
+ * 2026-12-02).
  *
  * <p>Gated on {@link Module#HERITAGE}: switching heritage off stops <em>new</em> transformations and
  * deliberately does not strip a form a player is already wearing.
@@ -84,10 +82,8 @@ public final class WerewolfMoonHandler {
                 continue;
             }
 
-            // A change already committed finishes on its own clock, moon or no moon: the moon started
-            // it, the delay owns it from there.
-            if (WerewolfState.hasPendingTransform(data)) {
-                WerewolfTransformService.tickPending(player, level, data);
+            // A change already committed finishes on FormController's clock, moon or no moon.
+            if (WerewolfTransformService.changing(player)) {
                 continue;
             }
             if (scanTick) {
@@ -100,7 +96,7 @@ public final class WerewolfMoonHandler {
         healStaleTransitioningState(player, data);
 
         boolean moonUp = WerewolfRules.fullMoonNight(level);
-        boolean wolf = WerewolfRules.inWolfForm(data);
+        boolean wolf = WerewolfTransformService.inWolfBody(player);
 
         if (moonUp) {
             if (wolf) {
@@ -119,13 +115,8 @@ public final class WerewolfMoonHandler {
             return;
         }
 
-        // Wolf shape with no moon behind it. A medicated werewolf owns the shape and keeps it; an
-        // unmedicated one never chose it, so dawn takes it back.
-        if (WerewolfRules.hasWolfsbane(player)) {
-            WerewolfTransformService.markVoluntaryStay(player, data);
-            return;
-        }
-        WerewolfTransformService.revert(player, level, data, true);
+        // Wolf shape with no moon behind it: dawn takes it back, medicated or not (canon: nobody keeps it).
+        WerewolfTransformService.revert(player, level, data);
     }
 
     /**
@@ -166,7 +157,6 @@ public final class WerewolfMoonHandler {
             return;
         }
         if (feral) {
-            WerewolfState.setVoluntary(data, false);
             // Dosed tonight but not on the days before: say why the potion did nothing (WolfsbaneCourse, PA18).
             if (player.hasEffect(at.koopro.wizardsandbeasts.effect.ModEffects.WOLFSBANE)
                     && !at.koopro.wizardsandbeasts.heritage.werewolf.WolfsbaneCourse.kept(player)) {
@@ -178,7 +168,8 @@ public final class WerewolfMoonHandler {
     }
 
     /**
-     * Repairs a werewolf stuck in {@link TransformationState#TRANSITIONING} with nothing pending.
+     * Repairs a werewolf whose legacy state says {@link TransformationState#TRANSITIONING} while
+     * {@code FormController} runs no change.
      *
      * <p>A save written by an older build, or a crash between the two writes, would otherwise leave a
      * player in a state that no scan clears and no constraint keys on — visibly human, permanently
@@ -188,7 +179,10 @@ public final class WerewolfMoonHandler {
         if (data.getTransformationState() != TransformationState.TRANSITIONING) {
             return;
         }
-        boolean wolf = WerewolfRules.inWolfForm(data);
+        if (WerewolfTransformService.changing(player)) {
+            return;
+        }
+        boolean wolf = WerewolfTransformService.inWolfBody(player);
         data.setTransformationState(wolf
                 ? TransformationState.TRANSFORMED
                 : TransformationState.NORMAL);

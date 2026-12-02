@@ -6382,8 +6382,6 @@
   "admin.wizards_and_beasts.setting.werewolf_bite_infects": "Werewolf bites infect",
   "admin.wizards_and_beasts.setting.werewolf_bite_infects.desc": "A bite from a transformed werewolf can pass lycanthropy on to the victim.",
   "admin.wizards_and_beasts.setting.werewolf_bite_infects.warning": "Werewolf bites will be able to turn other players into werewolves.",
-  "admin.wizards_and_beasts.setting.werewolf_wolfsbane_suppresses_transform": "Wolfsbane prevents the change",
-  "admin.wizards_and_beasts.setting.werewolf_wolfsbane_suppresses_transform.desc": "Off (canon): Wolfsbane keeps the mind but the body still changes. On: Wolfsbane stops the transformation entirely.",
   "admin.wizards_and_beasts.setting.werewolf_wolfsbane_course_days": "Wolfsbane course (days)",
   "admin.wizards_and_beasts.setting.werewolf_wolfsbane_course_days.desc": "Days before the full moon a werewolf must take Wolfsbane on, as well as the night, to keep their mind (canon: every day for the week before). 0: one dose on the night is enough.",
   "heritage.wizards_and_beasts.wolfsbane.no_course": "The Wolfsbane has not taken. One cup on the night is not enough; it wants the days before.",
@@ -10333,5 +10331,15 @@
   "brew.wizards_and_beasts.cauldron.ruined.melt": "The pot melted.",
   "brew.wizards_and_beasts.cauldron.ruined.boil_over": "It boiled over.",
   "brew.wizards_and_beasts.cauldron.ruined.smoke": "It gave up in a cloud of smoke.",
-  "brew.wizards_and_beasts.cauldron.ruined.congeal": "It set solid in the bottom of the pot."
+  "brew.wizards_and_beasts.cauldron.ruined.congeal": "It set solid in the bottom of the pot.",
+  "message.wizards_and_beasts.form.unknown": "There is no such form: %s.",
+  "message.wizards_and_beasts.form.unowned": "Nothing can change you into %s.",
+  "message.wizards_and_beasts.form.busy": "Your body is already changing.",
+  "message.wizards_and_beasts.form.already": "You are already changed. Change back first.",
+  "message.wizards_and_beasts.form.not_transformed": "You are in your own body already.",
+  "message.wizards_and_beasts.werewolf.not_a_werewolf": "You do not carry lycanthropy.",
+  "message.wizards_and_beasts.werewolf.only_the_moon": "Only the full moon makes the wolf. Nobody calls it.",
+  "message.wizards_and_beasts.werewolf.change_disabled": "Forced werewolf changes are switched off on this server.",
+  "message.wizards_and_beasts.werewolf.only_the_dawn": "Only the setting moon gives the shape back.",
+  "obscurial.wizards_and_beasts.not_obscurial": "There is no Obscurus in you."
 }

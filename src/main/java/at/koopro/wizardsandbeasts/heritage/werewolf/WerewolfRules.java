@@ -160,21 +160,17 @@ public final class WerewolfRules {
      *   <li><b>Feral</b> — {@link FormConstraintSet#FERAL}: a beast's hands <em>and</em> no way out. The
      *       loss-of-control flag is the switch, so it also covers the transformation's own onset window,
      *       when the change has started and cannot be talked out of.</li>
-     *   <li><b>Medicated, in wolf shape</b> — {@link FormConstraintSet#BEAST_HANDS}: the mind is the
-     *       player's again and they may change back whenever they like, but the paws are still paws.
-     *       A wolf cannot hold a wand however clear-headed it is, which is the same rule an Animagus
-     *       lives under.</li>
+     *   <li><b>Medicated, in wolf shape</b> — {@link FormConstraintSet#BEAST_HANDS} plus no voluntary
+     *       exit: the mind is the player's again, but the paws are still paws and only dawn gives the
+     *       shape back (canon, owner ruling 2026-12-02).</li>
      * </ul>
      */
     public static FormConstraintSet constraintsFor(ServerPlayer player) {
-        PlayerHeritageData data = player.getData(ModAttachments.HERITAGE_DATA.get());
-        if (!isWerewolf(data)) {
-            return FormConstraintSet.NONE;
-        }
-        if (WerewolfState.isLossOfControl(data)) {
-            return FormConstraintSet.FERAL;
-        }
-        return inWolfForm(data) ? FormConstraintSet.BEAST_HANDS : FormConstraintSet.NONE;
+        // Since the heritage remake the controller holds the answer: the wolf definition's hands plus
+        // WerewolfFormSource's no-way-out (FERAL while control is lost).
+        return at.koopro.wizardsandbeasts.form.control.FormController.wears(player, WerewolfFormSource.FORM)
+                ? at.koopro.wizardsandbeasts.form.control.FormController.constraints(player)
+                : FormConstraintSet.NONE;
     }
 
     /**

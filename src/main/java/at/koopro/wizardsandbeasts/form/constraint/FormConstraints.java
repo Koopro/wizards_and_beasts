@@ -101,7 +101,9 @@ public final class FormConstraints {
      */
     public static void bootstrap() {
         register("animagus", at.koopro.wizardsandbeasts.ability.AnimagusTransformService::constraintsFor);
-        register("werewolf", at.koopro.wizardsandbeasts.heritage.werewolf.WerewolfRules::constraintsFor);
+        // Every form on FormController (the werewolf so far) answers through the controller: the form's own
+        // constraints plus its source's.
+        register("form_controller", at.koopro.wizardsandbeasts.form.control.FormController::constraints);
         register("obscurial", at.koopro.wizardsandbeasts.heritage.obscurial.ObscurialRules::constraintsFor);
     }
 }

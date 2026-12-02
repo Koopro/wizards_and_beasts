@@ -2,18 +2,47 @@
   "kind": "condition",
   "rig": {
     "asset": "obscurus",
-    "variants": ["default"],
-    "clips": { "idle": "idle", "walk": "fly", "fly": "fly", "attack": "attack", "hurt": "hit" },
+    "variants": [
+      "default"
+    ],
+    "clips": {
+      "idle": "idle",
+      "walk": "fly",
+      "fly": "fly",
+      "attack": "attack",
+      "hurt": "hit"
+    },
     "first_person": "none"
   },
-  "body": { "width": 0.34, "height": 1.01, "eye": 0.9, "scale": 0.608 },
+  "body": {
+    "width": 0.34,
+    "height": 1.01,
+    "eye": 0.9,
+    "scale": 0.608
+  },
   "attributes": {
     "minecraft:entity_interaction_range": 0.6,
     "minecraft:knockback_resistance": 0.45,
     "minecraft:step_height": 0.45
   },
-  "constraints": ["no_item_use", "no_block_interact", "no_block_break", "no_entity_interact", "no_inventory",
-                  "no_item_drop"],
+  "constraints": [
+    "no_item_use",
+    "no_block_interact",
+    "no_block_break",
+    "no_entity_interact",
+    "no_inventory",
+    "no_item_drop"
+  ],
+  "shift": {
+    "in": {
+      "seconds": 1.25,
+      "freeze": true
+    },
+    "out": {
+      "seconds": 1.0,
+      "freeze": true
+    }
+  },
   "provenance": {
     "look": "Fantastic Beasts and Where to Find Them (2016), Credence's Obscurus over New York",
     "rules": "Fantastic Beasts (2016) screenplay; Pottermore 'Obscurus'"

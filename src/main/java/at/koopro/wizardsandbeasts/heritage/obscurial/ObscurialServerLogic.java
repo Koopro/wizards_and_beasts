@@ -1,7 +1,8 @@
 package at.koopro.wizardsandbeasts.heritage.obscurial;
 
 import net.minecraft.ChatFormatting;
-import at.koopro.wizardsandbeasts.form.TransitionManager;
+import at.koopro.wizardsandbeasts.form.control.FormController;
+import at.koopro.wizardsandbeasts.form.state.FormState;
 import at.koopro.wizardsandbeasts.heritage.data.PlayerHeritageData;
 import at.koopro.wizardsandbeasts.network.PacketCodecUtils;
 import at.koopro.wizardsandbeasts.network.heritage.HeritageDataSyncS2CPayload;
@@ -64,32 +65,13 @@ public final class ObscurialServerLogic {
         if (!ObscurialRules.isObscurial(data)) {
             return;
         }
-        if (TransitionManager.isTransitioning(player.getUUID())) {
-            return;
-        }
-        long gameTime = player.level().getGameTime();
-        if (ObscurialResourceManager.isTransformLockedOut(player, gameTime)) {
-            long remainSec = Math.max(1L, (ObscurialResourceManager.getLockoutUntilTick(player) - gameTime) / 20L);
-            player.displayClientMessage(Component.translatable("obscurial.wizards_and_beasts.exhausted", remainSec)
-                    .withStyle(ChatFormatting.DARK_RED), true);
-            return;
-        }
-
-        String current = data.getActiveFormId();
-        String target = "obscurial_dark".equals(current) ? "obscurial_human" : "obscurial_dark";
-        if ("obscurial_dark".equals(target) && ObscurialResourceManager.getDrain(player) <= 5.0f) {
-            player.displayClientMessage(Component.translatable("obscurial.wizards_and_beasts.too_little_control")
-                    .withStyle(ChatFormatting.DARK_RED), true);
-            return;
-        }
-        boolean started = TransitionManager.startTransition(player, target);
-        if (!started) {
-            player.displayClientMessage(Component.translatable("obscurial.wizards_and_beasts.change_failed")
-                    .withStyle(ChatFormatting.RED), true);
-        }
+        FormController.Outcome outcome = FormController.wears(player, ObscurusFormSource.FORM)
+                ? FormController.leave(player, FormState.Cause.WILL)
+                : FormController.enter(player, ObscurusFormSource.FORM, FormState.Cause.WILL);
+        outcome.refusal().ifPresent(why ->
+                player.displayClientMessage(why.copy().withStyle(ChatFormatting.DARK_RED), true));
     }
 
-    /** True while the player is in obscurus form — the toggle's on-state, owned here, not by the framework. */
     public static boolean isDarkForm(ServerPlayer player) {
         return ObscurialRules.isDarkForm(heritageData(player));
     }

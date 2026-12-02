@@ -16,13 +16,13 @@ import java.util.Locale;
  * are flat for the same reason.
  *
  * <p>The cached static fields are seeded with their shipped defaults, not left at zero. A moon scan
- * can run before {@code ModConfigEvent} has fired on a client joining a world, and a zero
- * {@link #transformDelayTicks} would complete the change on the tick it started — the same trap the
+ * can run before {@code ModConfigEvent} has fired on a client joining a world — the same trap the
  * Floo timings comment in {@code Config} describes.
  *
- * <p>Defaults follow the books: the change is <em>forced</em> under a full moon, and Wolfsbane
- * restores the mind without touching the shape. {@link #wolfsbaneSuppressesTransform} exists for
- * servers that would rather the potion be a cure, and ships off.
+ * <p>The books decide, strictly (owner ruling 2026-12-02): the change is <em>forced</em> under a full
+ * moon and Wolfsbane restores the mind without touching the shape. There is no switch that makes the
+ * potion a cure. How long the change takes is the form definition's shift
+ * ({@code heritage_form/werewolf.json}), not a config value.
  */
 @NullMarked
 public final class WerewolfConfig {
@@ -36,7 +36,6 @@ public final class WerewolfConfig {
     private static ModConfigSpec.IntValue EXPOSURE_THRESHOLD;
     private static ModConfigSpec.IntValue EXPOSURE_GAIN;
     private static ModConfigSpec.IntValue EXPOSURE_DECAY;
-    private static ModConfigSpec.IntValue TRANSFORM_DELAY_TICKS;
     private static ModConfigSpec.BooleanValue ENABLE_LOSS_OF_CONTROL;
     private static ModConfigSpec.DoubleValue AGGRO_RADIUS;
     private static ModConfigSpec.DoubleValue CHARGE_SPEED;
@@ -45,7 +44,6 @@ public final class WerewolfConfig {
     private static ModConfigSpec.BooleanValue PACK_BETRAYAL;
     private static ModConfigSpec.BooleanValue DROP_UNSAFE_EQUIPMENT;
     private static ModConfigSpec.ConfigValue<List<? extends String>> EQUIPMENT_WHITELIST;
-    private static ModConfigSpec.BooleanValue WOLFSBANE_SUPPRESSES_TRANSFORM;
     private static ModConfigSpec.IntValue WOLFSBANE_DURATION_TICKS;
     private static ModConfigSpec.BooleanValue WOLFSBANE_AMPLIFIER_EXTENDS;
     private static ModConfigSpec.IntValue WOLFSBANE_COURSE_DAYS;
@@ -63,7 +61,6 @@ public final class WerewolfConfig {
     public static int exposureThreshold = 60;
     public static int exposureGain = 4;
     public static int exposureDecay = 6;
-    public static int transformDelayTicks = 50;
     public static boolean enableLossOfControl = true;
     public static double aggroRadius = 24.0;
     public static double chargeSpeed = 0.29;
@@ -72,7 +69,6 @@ public final class WerewolfConfig {
     public static boolean packBetrayal = false;
     public static boolean dropUnsafeEquipment = false;
     private static List<? extends String> equipmentWhitelist = List.of();
-    public static boolean wolfsbaneSuppressesTransform = false;
     public static int wolfsbaneDurationTicks = 3600;
     public static boolean wolfsbaneAmplifierExtendsDuration = true;
     /** Days before the full moon a Wolfsbane dose must be taken on as well as the night itself (PA18); 0: no course. */
@@ -110,11 +106,6 @@ public final class WerewolfConfig {
                 .comment("Exposure points lost per scan while roofed or underground. Larger than the gain on",
                         "purpose: a werewolf who runs for cover should lose ground faster than they made it.")
                 .defineInRange("werewolfExposureDecay", 6, 0, 1000);
-        TRANSFORM_DELAY_TICKS = builder
-                .comment("Ticks the transformation spends in TRANSITIONING before the wolf form lands.",
-                        "This is the window the particles and the scream occupy, and it is the last moment a",
-                        "player can be reached by anything that cancels the change.")
-                .defineInRange("werewolfTransformDelayTicks", 50, 1, 600);
         ENABLE_LOSS_OF_CONTROL = builder
                 .comment("If true, an unmedicated wolf is driven by the mod, not by its player: movement,",
                         "facing and targets are all taken over. See documentation/WEREWOLF_LOSS_OF_CONTROL.md.",
@@ -161,11 +152,6 @@ public final class WerewolfConfig {
                 // correct default here: by default a wolf keeps nothing on.
                 .defineListAllowEmpty("werewolfEquipmentWhitelist", List.<String>of(), () -> "",
                         entry -> entry instanceof String);
-        WOLFSBANE_SUPPRESSES_TRANSFORM = builder
-                .comment("If true, Wolfsbane stops the change happening at all. OFF by default and deliberately:",
-                        "canon is explicit that Lupin still becomes a wolf — the potion preserves his mind, not",
-                        "his shape. With this off, Wolfsbane means the wolf keeps its reason and its player.")
-                .define("werewolfWolfsbaneSuppressesTransform", false);
         WOLFSBANE_DURATION_TICKS = builder
                 .comment("Base duration of the Wolfsbane effect, in ticks. 3600 = three minutes, about a third",
                         "of a Minecraft night, so a single dose is not a whole moon unless it is brewed well.",
@@ -217,7 +203,6 @@ public final class WerewolfConfig {
         exposureThreshold = EXPOSURE_THRESHOLD.get();
         exposureGain = EXPOSURE_GAIN.get();
         exposureDecay = EXPOSURE_DECAY.get();
-        transformDelayTicks = TRANSFORM_DELAY_TICKS.get();
         enableLossOfControl = ENABLE_LOSS_OF_CONTROL.get();
         aggroRadius = AGGRO_RADIUS.get();
         chargeSpeed = CHARGE_SPEED.get();
@@ -226,7 +211,6 @@ public final class WerewolfConfig {
         packBetrayal = PACK_BETRAYAL.get();
         dropUnsafeEquipment = DROP_UNSAFE_EQUIPMENT.get();
         equipmentWhitelist = EQUIPMENT_WHITELIST.get();
-        wolfsbaneSuppressesTransform = WOLFSBANE_SUPPRESSES_TRANSFORM.get();
         wolfsbaneDurationTicks = WOLFSBANE_DURATION_TICKS.get();
         wolfsbaneAmplifierExtendsDuration = WOLFSBANE_AMPLIFIER_EXTENDS.get();
         wolfsbaneCourseDays = WOLFSBANE_COURSE_DAYS.get();

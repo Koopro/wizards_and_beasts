@@ -2,18 +2,52 @@
   "kind": "condition",
   "rig": {
     "asset": "werewolf",
-    "variants": ["default"],
-    "clips": { "idle": "idle", "walk": "walk", "attack": "attack", "hurt": "hit", "idle_alt": "howl" }
+    "variants": [
+      "default"
+    ],
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "attack": "attack",
+      "hurt": "hit",
+      "idle_alt": "howl"
+    }
   },
-  "body": { "width": 0.78, "height": 2.34, "eye": 2.1, "scale": 1.125 },
+  "body": {
+    "width": 0.78,
+    "height": 2.34,
+    "eye": 2.1,
+    "scale": 1.125
+  },
   "attributes": {
     "minecraft:entity_interaction_range": 0.5,
     "minecraft:knockback_resistance": 0.3,
     "minecraft:step_height": 0.5
   },
-  "constraints": ["no_item_use", "no_block_interact", "no_block_break", "no_entity_interact", "no_inventory",
-                  "no_item_drop", "no_spellcasting"],
-  "senses": ["night_eyes", "scent_track"],
+  "constraints": [
+    "no_item_use",
+    "no_block_interact",
+    "no_block_break",
+    "no_entity_interact",
+    "no_inventory",
+    "no_item_drop",
+    "no_spellcasting"
+  ],
+  "senses": [
+    "night_eyes",
+    "scent_track"
+  ],
+  "shift": {
+    "in": {
+      "human_clip": "hunch",
+      "seconds": 3.5,
+      "freeze": true
+    },
+    "out": {
+      "seconds": 0.75,
+      "freeze": true
+    }
+  },
   "provenance": {
     "look": "Prisoner of Azkaban film (2004), Hogwarts grounds; tufted tail kept from PoA book (owner 2026-12-02)",
     "rules": "PoA ch. 17-20; Fantastic Beasts (book) 'Werewolf'; Pottermore 'Werewolves'"

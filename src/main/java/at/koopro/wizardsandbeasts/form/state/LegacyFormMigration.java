@@ -39,6 +39,22 @@ public final class LegacyFormMigration {
                 : Optional.of(Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, renamed));
     }
 
+    /**
+     * The legacy form id the old render, size and hitbox code still reads while it is being switched over
+     * (P1.3-P1.5): the controller mirrors every change into {@code PlayerHeritageData.ActiveForm} through it.
+     */
+    public static Optional<String> legacyIdFor(Identifier form) {
+        if (!WizardsAndBeastsMod.MODID.equals(form.getNamespace())) {
+            return Optional.empty();
+        }
+        for (Map.Entry<String, String> entry : RENAMED.entrySet()) {
+            if (entry.getValue().equals(form.getPath())) {
+                return Optional.of(entry.getKey());
+            }
+        }
+        return Optional.empty();
+    }
+
     /** The v3 state for a legacy save: in the mapped form at {@code now}, or human. */
     public static FormState migrate(@Nullable String legacyFormId, long now) {
         return map(legacyFormId)
