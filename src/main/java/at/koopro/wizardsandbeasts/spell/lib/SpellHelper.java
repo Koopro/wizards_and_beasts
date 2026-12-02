@@ -103,6 +103,11 @@ public final class SpellHelper {
         if (blockHit.getType() != HitResult.Type.BLOCK) {
             return false;
         }
+        // Brewing gear first: Incendio lights a potion burner or a campfire rather than setting fire beside it.
+        if (at.koopro.wizardsandbeasts.brew.CauldronHeat.light(level, blockHit.getBlockPos())) {
+            playSpellImpact(level, blockHit.getLocation(), impactColor);
+            return true;
+        }
         if (tryIgniteAdjacentToBlockHit(level, blockHit)) {
             return true;
         }

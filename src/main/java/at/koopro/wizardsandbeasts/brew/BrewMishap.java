@@ -24,13 +24,16 @@ import org.jspecify.annotations.NullMarked;
  *   <li>{@link Kind#BOIL_OVER}: the brew foams over the rim and splashes everyone within
  *       {@link #SPLASH_RADIUS} blocks: retching, and a little scalding.</li>
  *   <li>{@link Kind#SMOKE}: it gives up in a cloud of smoke the colour of what it was meant to be.</li>
+ *   <li>{@link Kind#CONGEAL}: it sets into a lump in the bottom of the pot (a Strengthening Solution left too long).</li>
  * </ul>
+ * A recipe may say what its boil-over does to whoever it splashes ({@code BrewProcedure.Failure#splash}): a Cure for
+ * Boils raises boils (PS8, Neville), a Swelling Solution swells (CS11, Goyle's nose).
  * Which one comes from the recipe's own failure and whether the pot melted (brew.process: CauldronMetal, BrewProcedure.Failure).
  */
 @NullMarked
 public final class BrewMishap {
 
-    public enum Kind { MELT, BOIL_OVER, SMOKE }
+    public enum Kind { MELT, BOIL_OVER, SMOKE, CONGEAL }
 
     public static final double SPLASH_RADIUS = 3.0;
 
@@ -43,6 +46,12 @@ public final class BrewMishap {
      * @return whether the cauldron itself is gone
      */
     public static boolean happen(ServerLevel level, BlockPos pos, Kind kind, int colour) {
+        return happen(level, pos, kind, colour, null);
+    }
+
+    /** Same, with what the splash does to whoever it hits ({@code "boils"}, {@code "swelling"}; null: nothing more). */
+    public static boolean happen(ServerLevel level, BlockPos pos, Kind kind, int colour,
+                                 @org.jspecify.annotations.Nullable String splashKind) {
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 0.9;
         double z = pos.getZ() + 0.5;
@@ -54,7 +63,7 @@ public final class BrewMishap {
                 level.sendParticles(ParticleTypes.LAVA, x, y, z, 8, 0.2, 0.1, 0.2, 0.0);
                 level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
                 net.minecraft.world.level.block.Block.popResource(level, pos, new ItemStack(Items.IRON_NUGGET, 3));
-                splash(level, pos, 2.0f);
+                splash(level, pos, 2.0f, splashKind);
                 return true;
             }
             case BOIL_OVER -> {
@@ -62,24 +71,35 @@ public final class BrewMishap {
                         SoundSource.BLOCKS, 0.9f, 1.0f);
                 level.sendParticles(tinted, x, y, z, 40, 0.8, 0.3, 0.8, 0.0);
                 level.sendParticles(ParticleTypes.SPLASH, x, y, z, 40, 0.8, 0.2, 0.8, 0.2);
-                splash(level, pos, 1.0f);
+                splash(level, pos, 1.0f, splashKind);
             }
             case SMOKE -> {
                 level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.7f, 0.5f);
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 24, 0.25, 0.2, 0.25, 0.02);
                 level.sendParticles(tinted, x, y + 0.4, z, 40, 0.4, 0.6, 0.4, 0.0);
             }
+            case CONGEAL -> {
+                level.playSound(null, pos, SoundEvents.SLIME_BLOCK_PLACE, SoundSource.BLOCKS, 0.9f, 0.6f);
+                level.sendParticles(ParticleTypes.ITEM_SLIME, x, y - 0.1, z, 16, 0.25, 0.05, 0.25, 0.02);
+                level.sendParticles(tinted, x, y - 0.1, z, 24, 0.25, 0.05, 0.25, 0.0);
+            }
         }
         return false;
     }
 
-    private static void splash(ServerLevel level, BlockPos pos, float scald) {
+    private static void splash(ServerLevel level, BlockPos pos, float scald,
+                               @org.jspecify.annotations.Nullable String splashKind) {
         AABB box = new AABB(pos).inflate(SPLASH_RADIUS);
         java.util.Set<LivingEntity> hit = new java.util.LinkedHashSet<>(level.getEntitiesOfClass(LivingEntity.class, box));
         hit.addAll(level.getPlayers(p -> box.contains(p.position())));
         for (LivingEntity e : hit) {
             e.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 120, 0));
             e.hurtServer(level, level.damageSources().hotFloor(), scald);
+            if ("boils".equals(splashKind)) {
+                e.addEffect(new MobEffectInstance(at.koopro.wizardsandbeasts.effect.ModEffects.FURNUNCULUS, 200, 0));
+            } else if ("swelling".equals(splashKind)) {
+                e.addEffect(new MobEffectInstance(at.koopro.wizardsandbeasts.effect.ModEffects.ENGORGIO, 600, 0));
+            }
         }
     }
 }

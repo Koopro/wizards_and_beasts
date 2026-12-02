@@ -235,7 +235,11 @@ public final class BlockShowcaseCapture {
         placed.clear();
         int x = -ids.size();
         int slot = 0;
-        for (String full : ids) {
+        for (String whole : ids) {
+            // "pot+visual~RRGGBB^vapour" shows a brew in a cauldron (CauldronBlockEntity.showcase), e.g.
+            // "pewter_cauldron+brewing~3A5AB8^rise".
+            String full = whole.contains("+") ? whole.substring(0, whole.indexOf('+')) : whole;
+            String brew = whole.contains("+") ? whole.substring(whole.indexOf('+') + 1) : null;
             // "base/top" stands top on base (a pot on the burner bench); "id@prop=value" sets a block state property.
             String spec = full.contains("/") ? full.substring(0, full.indexOf('/')) : full;
             String top = full.contains("/") ? full.substring(full.indexOf('/') + 1) : null;
@@ -257,6 +261,7 @@ public final class BlockShowcaseCapture {
                 p.getInventory().setItem(slot++, new net.minecraft.world.item.ItemStack(block.asItem()));
             }
             place(level, at, shown);
+            if (brew != null) showBrew(level, top != null ? at.above() : at, brew);
             placed.add(at);
             x += 2;
         }
@@ -266,6 +271,21 @@ public final class BlockShowcaseCapture {
             LOGGER.warn("Block showcase: nothing placed for {}", ids);
         }
         look(p, 0.5, 0.5, 180f, 18f);
+    }
+
+    /** {@code "visual~RRGGBB^vapour"}: the pot at {@code pos} shows that brew (development captures only). */
+    private static void showBrew(ServerLevel level, BlockPos pos, String brew) {
+        if (!(level.getBlockEntity(pos) instanceof at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity pot)) return;
+        String visual = brew.split("[~^]")[0];
+        int colour = brew.contains("~") ? Integer.parseInt(brew.substring(brew.indexOf('~') + 1, brew.indexOf('~') + 7), 16)
+                : 0x3A78AA;
+        var vapour = brew.contains("^")
+                ? at.koopro.wizardsandbeasts.brew.process.Cue.Vapour.valueOf(brew.substring(brew.indexOf('^') + 1)
+                .toUpperCase(java.util.Locale.ROOT))
+                : at.koopro.wizardsandbeasts.brew.process.Cue.Vapour.NONE;
+        pot.showcase(colour, vapour);
+        BlockState shown = withProps(level.getBlockState(pos), "visual=" + visual);
+        level.setBlock(pos, shown, 2);
     }
 
     /** {@code "a=b,c=d"} applied to {@code state}; unknown names or values are left as they are. */

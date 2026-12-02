@@ -41,6 +41,32 @@ public final class CauldronHeat {
         return levelOf(level.getBlockState(potPos.below()));
     }
 
+    /**
+     * A fire spell (Incendio) aimed at brewing gear: lights an unlit potion burner to low, or the one under a pot,
+     * or an unlit campfire. Lighting is not block damage, so it works where a fire spell may not burn anything.
+     *
+     * @return whether something was lit
+     */
+    public static boolean light(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (at.koopro.wizardsandbeasts.block.brew.WizardingCauldronBlock.isCauldron(state.getBlock())) {
+            pos = pos.below();
+            state = level.getBlockState(pos);
+        }
+        BlockState lit = null;
+        if (state.getBlock() instanceof at.koopro.wizardsandbeasts.block.brew.PotionBurnerBlock
+                && state.getValue(at.koopro.wizardsandbeasts.block.brew.PotionBurnerBlock.HEAT) == HeatLevel.OFF) {
+            lit = state.setValue(at.koopro.wizardsandbeasts.block.brew.PotionBurnerBlock.HEAT, HeatLevel.LOW);
+        } else if (CampfireBlock.canLight(state)) {
+            lit = state.setValue(CampfireBlock.LIT, true);
+        }
+        if (lit == null) return false;
+        level.setBlockAndUpdate(pos, lit);
+        level.playSound(null, pos, net.minecraft.sounds.SoundEvents.FIRECHARGE_USE,
+                net.minecraft.sounds.SoundSource.BLOCKS, 0.5f, 1.4f);
+        return true;
+    }
+
     /** Whether anything under the pot is hot at all. */
     public static boolean hasHeatSource(Level level, BlockPos potPos) {
         return under(level, potPos).isOn();

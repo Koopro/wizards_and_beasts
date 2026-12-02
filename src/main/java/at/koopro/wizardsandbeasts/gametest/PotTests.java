@@ -2,7 +2,10 @@ package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity;
 import at.koopro.wizardsandbeasts.block.brew.PotionBurnerBlock;
+import at.koopro.wizardsandbeasts.brew.BrewMishap;
 import at.koopro.wizardsandbeasts.brew.BrewQuality;
+import at.koopro.wizardsandbeasts.brew.CauldronHeat;
+import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge;
 import at.koopro.wizardsandbeasts.brew.knowledge.BrewRecipeBook;
 import at.koopro.wizardsandbeasts.brew.prep.PrepStacks;
@@ -75,6 +78,10 @@ public final class PotTests {
                 PotTests::collapsibleFolds);
         tests.add("pot_eggshell_refines_silver_solution", "pot: raw Occamy eggshell refines a Silver Solution in a silver pot",
                 PotTests::eggshellRefinesSilver);
+        tests.add("pot_incendio_lights_the_burner", "pot: a fire spell at a pot lights the burner under it, to low",
+                PotTests::incendioLightsBurner);
+        tests.add("pot_boil_over_raises_boils", "pot: a Cure for Boils boiling over raises boils on whoever it splashes",
+                PotTests::boilOverRaisesBoils);
     }
 
     // ── scenarios ───────────────────────────────────────────────────────
@@ -310,6 +317,29 @@ public final class PotTests {
                 })
                 .thenExecute(() -> WizardTestSupport.retire(helper, p))
                 .thenSucceed();
+    }
+
+    private static void incendioLightsBurner(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 2, 1);
+        pot(helper, at, ModBlocks.PEWTER_CAULDRON.get(), ModBlocks.POTION_BURNER.get());
+        boolean lit = CauldronHeat.light(helper.getLevel(), helper.absolutePos(at));
+        check(helper, lit, () -> "nothing was lit");
+        check(helper, heatAt(helper, at.below()) == HeatLevel.LOW, () -> "the burner is " + heatAt(helper, at.below()));
+        boolean again = CauldronHeat.light(helper.getLevel(), helper.absolutePos(at));
+        check(helper, !again && heatAt(helper, at.below()) == HeatLevel.LOW, () -> "a lit burner was turned again");
+        helper.succeed();
+    }
+
+    private static void boilOverRaisesBoils(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        ServerPlayer p = player(helper, "PotSplashed");
+        pot(helper, at, ModBlocks.PEWTER_CAULDRON.get(), Blocks.STONE);
+        BrewMishap.happen(helper.getLevel(), helper.absolutePos(at),
+                BrewMishap.Kind.BOIL_OVER, 0xFF44AA44, "boils");
+        check(helper, p.hasEffect(ModEffects.FURNUNCULUS),
+                () -> "the splash raised no boils");
+        WizardTestSupport.retire(helper, p);
+        helper.succeed();
     }
 
     // ── acts ─────────────────────────────────────────────────────────────

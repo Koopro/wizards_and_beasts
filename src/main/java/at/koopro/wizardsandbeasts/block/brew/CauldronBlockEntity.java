@@ -33,6 +33,8 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -46,8 +48,6 @@ import org.jspecify.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animatable.manager.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
@@ -109,6 +109,9 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
     private int cueColour = Cue.WATER.colour();
     private Cue.Vapour cueVapour = Cue.Vapour.NONE;
 
+    /** Last status seen, to chime once when a brew comes good. Not saved: a reload does not chime. */
+    private PotState.@Nullable Status lastStatus;
+
     private static final long NEVER_INTERACTED = Long.MIN_VALUE;
     private long lastInteractGameTime = NEVER_INTERACTED;
 
@@ -124,20 +127,26 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
 
     // -- rendering -------------------------------------------------------------------------------
 
-    /** One controller playing whatever {@link CauldronVisual} the blockstate says (the P4 rig replaces this). */
+    /** No clips: CauldronRenderer poses the liquid and the stirrer per frame from the synced pot. */
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>("cauldron_visual", 0, state -> {
-            CauldronVisual visual = getBlockState().hasProperty(CauldronVisual.PROPERTY)
-                    ? getBlockState().getValue(CauldronVisual.PROPERTY) : CauldronVisual.EMPTY;
-            return state.setAndContinue(RawAnimation.begin()
-                    .thenLoop("animation.wizarding_cauldron." + visual.getSerializedName()));
-        }));
     }
 
     @Override
     public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return animatableCache;
+    }
+
+    /**
+     * Development captures only (client/debug/BlockShowcaseCapture): shows a brew colour and vapour in a pot with no
+     * brew behind it. Nothing in play calls this; the next change to the pot re-reads it from its log.
+     */
+    public void showcase(int colour, Cue.Vapour vapour) {
+        filled = true;
+        cueColour = colour & 0xFFFFFF;
+        cueVapour = vapour;
+        setChanged();
+        if (level != null) level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
     }
 
     // -- reading ---------------------------------------------------------------------------------
@@ -471,6 +480,14 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
                 spoilNoticed = true;
                 if (ruin(server, r)) return;
             }
+            PotState.Status now = s == null ? null : s.status();
+            if (now == PotState.Status.READY && lastStatus == PotState.Status.BREWING) {
+                // the moment it comes good: worth hearing from across the room
+                server.playSound(null, getBlockPos(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8f, 1.2f);
+                server.sendParticles(at.koopro.wizardsandbeasts.particle.MagicMotes.silver(), getBlockPos().getX() + 0.5,
+                        getBlockPos().getY() + 1.0, getBlockPos().getZ() + 0.5, 10, 0.2, 0.15, 0.2, 0.01);
+            }
+            lastStatus = now;
             Cue cue = s != null ? s.cue() : Cue.WATER;
             cueColour = cue.colour();
             cueVapour = cue.vapour();
@@ -489,8 +506,12 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
         BrewMishap.Kind kind;
         if (s != null && s.status() == PotState.Status.MELTED) {
             kind = BrewMishap.Kind.MELT;
-        } else if (p != null && p.failure().kind() == BrewProcedure.FailureKind.BOIL_OVER) {
+        } else if (p != null && (p.failure().kind() == BrewProcedure.FailureKind.BOIL_OVER
+                || p.failure().kind() == BrewProcedure.FailureKind.MELT)) {
+            // a recipe that "melts" melts only a pot that can melt (the log says MELTED); in any other it boils over
             kind = BrewMishap.Kind.BOIL_OVER;
+        } else if (p != null && p.failure().kind() == BrewProcedure.FailureKind.CONGEAL) {
+            kind = BrewMishap.Kind.CONGEAL;
         } else {
             kind = BrewMishap.Kind.SMOKE;
         }
@@ -500,7 +521,7 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
                     Component.translatable(KEY + "ruined." + kind.name().toLowerCase(java.util.Locale.ROOT)));
         }
         setChanged();
-        return BrewMishap.happen(server, getBlockPos(), kind, colour);
+        return BrewMishap.happen(server, getBlockPos(), kind, colour, p == null ? null : p.failure().splash().orElse(null));
     }
 
     // -- persistence -----------------------------------------------------------------------------

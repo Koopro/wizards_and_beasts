@@ -74,11 +74,10 @@ public class ClientSetup {
         event.registerBlockEntityRenderer(at.koopro.wizardsandbeasts.registry.ModBlockEntities.TENT_GRAND.get(),
                 GeoRendererHelper.simpleBlock("tent_grand", 4.0));
 
-        // The cauldron is drawn entirely by its rig — the block is RenderShape.INVISIBLE. One margin
-        // block clears the steam column, which reaches above the rim while a brew is working.
+        // The cauldron is drawn entirely by its rig — the block is RenderShape.INVISIBLE — with the brew tinted by
+        // the pot's last step (brewing remake P4).
         event.registerBlockEntityRenderer(at.koopro.wizardsandbeasts.registry.ModBlockEntities.CAULDRON.get(),
-                GeoRendererHelper.simpleBlock(
-                        at.koopro.wizardsandbeasts.client.brew.CauldronGeoModel::new, 1.0));
+                context -> new at.koopro.wizardsandbeasts.client.brew.CauldronRenderer<>());
 
         // Diagon Alley's archway: each brick drawn by its renderer so it can fold away (the block is INVISIBLE).
         event.registerBlockEntityRenderer(at.koopro.wizardsandbeasts.registry.ModBlockEntities.DIAGON_ARCHWAY.get(),

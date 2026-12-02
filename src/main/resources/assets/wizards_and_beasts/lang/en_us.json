@@ -10237,5 +10237,6 @@
   "brew.wizards_and_beasts.cauldron.ruined.title": "The brew is ruined",
   "brew.wizards_and_beasts.cauldron.ruined.melt": "The pot melted.",
   "brew.wizards_and_beasts.cauldron.ruined.boil_over": "It boiled over.",
-  "brew.wizards_and_beasts.cauldron.ruined.smoke": "It gave up in a cloud of smoke."
+  "brew.wizards_and_beasts.cauldron.ruined.smoke": "It gave up in a cloud of smoke.",
+  "brew.wizards_and_beasts.cauldron.ruined.congeal": "It set solid in the bottom of the pot."
 }

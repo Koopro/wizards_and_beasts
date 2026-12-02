@@ -6,6 +6,7 @@ import at.koopro.wizardsandbeasts.brew.CauldronVisual;
 import at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge;
 import at.koopro.wizardsandbeasts.brew.process.BrewStep;
 import at.koopro.wizardsandbeasts.brew.process.CauldronMetal;
+import at.koopro.wizardsandbeasts.brew.process.Cue;
 import at.koopro.wizardsandbeasts.brew.process.PotReading;
 import at.koopro.wizardsandbeasts.brew.process.PotState;
 import at.koopro.wizardsandbeasts.brew.process.StirDirection;
@@ -120,7 +121,9 @@ public class WizardingCauldronBlock extends BaseEntityBlock {
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
             @NonNull Level level, @NonNull BlockState state, @NonNull BlockEntityType<T> type) {
-        if (level.isClientSide()) return null;
+        // Client: the pot's look every tick, as a campfire smokes. animateTick reaches a block about one tick in fifty,
+        // far too seldom for a vapour that is the recipe's cue.
+        if (level.isClientSide()) return createTickerHelper(type, ModBlockEntities.CAULDRON.get(), WizardingCauldronBlock::clientTick);
         return createTickerHelper(type, ModBlockEntities.CAULDRON.get(), CauldronBlockEntity::serverTick);
     }
 
@@ -275,8 +278,9 @@ public class WizardingCauldronBlock extends BaseEntityBlock {
             case ADDED -> {
                 at.koopro.wizardsandbeasts.pose.PlayerGestures.play(player,
                         at.koopro.wizardsandbeasts.pose.PlayerGesture.STIR);
-                level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.3f,
-                        dir == StirDirection.CLOCKWISE ? 1.2f : 0.9f);
+                level.playSound(null, pos, SoundEvents.BOAT_PADDLE_WATER, SoundSource.BLOCKS, 0.5f,
+                        dir == StirDirection.CLOCKWISE ? 1.3f : 1.0f);
+                if (level instanceof ServerLevel server) swirl(server, pos, pot.cueColour(), dir);
                 PlayerFeedback.actionBar(player, Component.translatable(KEY + "stirred." + dir.getSerializedName())
                         .append(Component.literal("  ")).append(status(pot)).withStyle(ChatFormatting.GRAY));
             }
@@ -377,54 +381,110 @@ public class WizardingCauldronBlock extends BaseEntityBlock {
     // -- looks -----------------------------------------------------------------------------------
 
     /**
-     * Bubbles in the pot's own cue colour (synced from the server, so a passer-by sees two brews apart). P4 replaces
-     * these with the per-recipe vapour.
+     * The pot read from across the room (brewing remake P4; vapour as particles, owner 2026-12-01). The brew's own
+     * colour is on the liquid (CauldronRenderer); here it boils harder the hotter it is, and gives off what its last
+     * step left it giving off ({@link Cue.Vapour}): steam, a coloured rise, Peace's silver vapour (OP12), Amortentia's
+     * spiral (HBP9), Felix's leaping drops (HBP9), smoke.
      */
-    @Override
-    public void animateTick(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos,
-                            @NonNull RandomSource random) {
-        if (!(level.getBlockEntity(pos) instanceof CauldronBlockEntity pot)) return;
+    static void clientTick(Level level, BlockPos pos, BlockState state, CauldronBlockEntity pot) {
+        RandomSource random = level.getRandom();
         CauldronVisual visual = state.getValue(CauldronVisual.PROPERTY);
         double cx = pos.getX() + 0.5;
-        double cy = pos.getY() + 0.95;
+        double cy = pos.getY() + 0.84;
         double cz = pos.getZ() + 0.5;
-        int tint = 0xFF000000 | pot.cueColour();
+        int colour = pot.cueColour() & 0xFFFFFF;
         switch (visual) {
-            case WATER, INGREDIENTS -> {
-                if (random.nextInt(18) == 0) {
-                    level.addParticle(ParticleTypes.SPLASH, cx + (random.nextDouble() - 0.5) * 0.5, cy,
-                            cz + (random.nextDouble() - 0.5) * 0.5, 0, 0, 0);
-                }
-            }
             case BREWING -> {
-                for (int i = 0; i < 2; i++) {
-                    level.addParticle(new at.koopro.wizardsandbeasts.particle.SpellTintParticleOptions(
-                                    at.koopro.wizardsandbeasts.registry.ModParticles.ARCANE_MOTE.get(), tint),
-                            cx + (random.nextDouble() - 0.5) * 0.55, cy + random.nextDouble() * 0.2,
-                            cz + (random.nextDouble() - 0.5) * 0.55, 0, 0.02, 0);
+                int heat = pot.heat().ordinal();                    // 1 low .. 3 high
+                if (random.nextInt(10) < 2 * heat) {
+                    level.addParticle(ParticleTypes.BUBBLE_POP, cx + (random.nextDouble() - 0.5) * 0.6, cy,
+                            cz + (random.nextDouble() - 0.5) * 0.6, 0, 0.02, 0);
                 }
-                if (random.nextInt(8) == 0) level.addParticle(ParticleTypes.BUBBLE_POP, cx, cy, cz, 0, 0.02, 0);
-                if (random.nextInt(50) == 0) {
+                if (heat >= 3 && random.nextInt(15) == 0) {
+                    level.addParticle(ParticleTypes.SPLASH, cx + (random.nextDouble() - 0.5) * 0.5, cy + 0.05,
+                            cz + (random.nextDouble() - 0.5) * 0.5, 0, 0.05, 0);
+                }
+                if (random.nextInt(Math.max(20, 120 - 30 * heat)) == 0) {
                     level.playLocalSound(cx, cy, cz, at.koopro.wizardsandbeasts.registry.ModSounds.BREW_BUBBLE.get(),
-                            SoundSource.BLOCKS, 0.45f, 0.9f + random.nextFloat() * 0.2f, false);
+                            SoundSource.BLOCKS, 0.3f + 0.1f * heat, 0.8f + 0.1f * heat + random.nextFloat() * 0.1f, false);
                 }
+                vapour(level, pot.cueVapour(), colour, cx, cy, cz, random, 1);
             }
-            case DONE -> {
-                if (random.nextInt(4) == 0) {
-                    level.addParticle(new at.koopro.wizardsandbeasts.particle.SpellTintParticleOptions(
-                                    at.koopro.wizardsandbeasts.registry.ModParticles.ARCANE_MOTE.get(), tint),
-                            cx + (random.nextDouble() - 0.5) * 0.4, cy + 0.1, cz + (random.nextDouble() - 0.5) * 0.4,
-                            0, 0.01, 0);
-                }
-            }
+            case DONE -> vapour(level, pot.cueVapour(), colour, cx, cy, cz, random, 3);
             case SPOILED -> {
-                if (random.nextInt(6) == 0) {
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, cx + (random.nextDouble() - 0.5) * 0.4, cy,
+                if (random.nextInt(10) == 0) {
+                    level.addParticle(ParticleTypes.SMOKE, cx + (random.nextDouble() - 0.5) * 0.4, cy,
                             cz + (random.nextDouble() - 0.5) * 0.4, 0, 0.02, 0);
+                }
+            }
+            case WATER, INGREDIENTS -> {
+                if (pot.heat().isOn() && random.nextInt(20) == 0) {
+                    level.addParticle(ParticleTypes.BUBBLE_POP, cx + (random.nextDouble() - 0.5) * 0.5, cy - 0.06,
+                            cz + (random.nextDouble() - 0.5) * 0.5, 0, 0.01, 0);
                 }
             }
             case EMPTY -> {
             }
+        }
+    }
+
+    /** What rises off the pot; {@code sparse} thins it out (a finished brew only breathes). */
+    static void vapour(Level level, Cue.Vapour vapour, int colour, double cx, double cy, double cz,
+                       RandomSource random, int sparse) {
+        double rx = cx + (random.nextDouble() - 0.5) * 0.5;
+        double rz = cz + (random.nextDouble() - 0.5) * 0.5;
+        switch (vapour) {
+            case NONE -> {
+            }
+            case STEAM -> {
+                if (random.nextInt(4 * sparse) == 0) level.addParticle(ParticleTypes.WHITE_SMOKE, rx, cy + 0.1, rz, 0, 0.03, 0);
+            }
+            case RISE -> {
+                if (random.nextInt(3 * sparse) == 0) level.addParticle(mote(Cue.blend(colour, 0xFFFFFF, 0.25f)),
+                        rx, cy + 0.1, rz, 0, 0.04, 0);
+            }
+            case SILVER -> {
+                if (random.nextInt(3 * sparse) == 0) level.addParticle(at.koopro.wizardsandbeasts.particle.MagicMotes.silver(),
+                        rx, cy + 0.1, rz, 0, 0.03, 0);
+            }
+            case SPIRAL -> {
+                if (level.getGameTime() % (2L * sparse) == 0) {     // a steady helix, two strands
+                    double a = (level.getGameTime() % 360) * 0.35;
+                    for (int i = 0; i < 2; i++) {
+                        double b = a + i * Math.PI;
+                        level.addParticle(mote(Cue.blend(colour, 0xFFFFFF, 0.5f)), cx + Math.cos(b) * 0.22, cy + 0.1,
+                                cz + Math.sin(b) * 0.22, -Math.sin(b) * 0.02, 0.035, Math.cos(b) * 0.02);
+                    }
+                }
+            }
+            case LEAP -> {
+                if (random.nextInt(12 * sparse) == 0) {
+                    level.addParticle(mote(colour), rx, cy + 0.05, rz, (random.nextDouble() - 0.5) * 0.04, 0.16, (random.nextDouble() - 0.5) * 0.04);
+                }
+            }
+            case SMOKE -> {
+                if (random.nextInt(4 * sparse) == 0) level.addParticle(ParticleTypes.SMOKE, rx, cy + 0.1, rz, 0, 0.03, 0);
+            }
+        }
+    }
+
+    private static net.minecraft.core.particles.ParticleOptions mote(int rgb) {
+        return new at.koopro.wizardsandbeasts.particle.SpellTintParticleOptions(
+                at.koopro.wizardsandbeasts.registry.ModParticles.ARCANE_MOTE.get(), 0xFF000000 | rgb);
+    }
+
+    /** A stir sets the brew turning: a ring of its own colour swept round the way the ladle went. */
+    static void swirl(ServerLevel level, BlockPos pos, int colour, StirDirection dir) {
+        double cx = pos.getX() + 0.5;
+        double cy = pos.getY() + 0.86;
+        double cz = pos.getZ() + 0.5;
+        double sign = dir == StirDirection.CLOCKWISE ? 1 : -1;
+        var mote = mote(Cue.blend(colour & 0xFFFFFF, 0xFFFFFF, 0.2f));
+        for (int i = 0; i < 12; i++) {
+            double a = i * Math.PI / 6;
+            // count 0: the offsets are the particle's velocity, a tangent to the ring
+            level.sendParticles(mote, cx + Math.cos(a) * 0.28, cy, cz + Math.sin(a) * 0.28, 0,
+                    -Math.sin(a) * sign, 0, Math.cos(a) * sign, 0.06);
         }
     }
 }
