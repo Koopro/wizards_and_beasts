@@ -1,8 +1,8 @@
 package at.koopro.wizardsandbeasts.brew.knowledge;
 
 import at.koopro.wizardsandbeasts.brew.Brew;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipes;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedures;
 import at.koopro.wizardsandbeasts.brew.Brews;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import net.minecraft.network.chat.Component;
@@ -47,7 +47,7 @@ public final class BrewKnowledge {
     public static List<String> learn(ServerPlayer player, Collection<String> recipeIds) {
         List<String> fresh = new ArrayList<>();
         for (String id : recipeIds) {
-            if (BrewingRecipes.byId(id) != null && !knows(player, id) && !fresh.contains(id)) {
+            if (BrewProcedures.byId(id) != null && !knows(player, id) && !fresh.contains(id)) {
                 fresh.add(id);
             }
         }
@@ -61,7 +61,7 @@ public final class BrewKnowledge {
     /** The next recipe an apothecary lesson teaches this player, or null when they know them all. */
     public static @Nullable String nextLesson(ServerPlayer player) {
         for (String id : RecipeSources.recipes(RecipeSources.LESSONS)) {
-            if (BrewingRecipes.byId(id) != null && !knows(player, id)) {
+            if (BrewProcedures.byId(id) != null && !knows(player, id)) {
                 return id;
             }
         }
@@ -70,8 +70,8 @@ public final class BrewKnowledge {
 
     /** "Pepperup Potion", for a recipe id; the id itself when the brew is gone. */
     public static Component name(String recipeId) {
-        BrewingRecipe recipe = BrewingRecipes.byId(recipeId);
-        Brew brew = recipe == null ? null : Brews.byId(recipe.outputBrewId());
+        BrewProcedure recipe = BrewProcedures.byId(recipeId);
+        Brew brew = recipe == null ? null : Brews.byId(recipe.brew());
         return brew == null ? Component.literal(recipeId) : Component.translatable(brew.displayName());
     }
 }

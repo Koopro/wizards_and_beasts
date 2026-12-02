@@ -34,7 +34,7 @@ public final class BrewTuningService {
         publish(server, data);
     }
 
-    public static void updateRecipe(MinecraftServer server, String recipeId, UnaryOperator<RecipeOverride> change) {
+    public static void updateRecipe(MinecraftServer server, String recipeId, UnaryOperator<ProcedureOverride> change) {
         BrewTuningData data = BrewTuningData.get(server);
         data.putRecipe(recipeId, change.apply(data.recipe(recipeId)));
         publish(server, data);

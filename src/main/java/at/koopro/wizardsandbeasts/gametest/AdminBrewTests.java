@@ -6,11 +6,10 @@ import at.koopro.wizardsandbeasts.admin.AdminSettingService;
 import at.koopro.wizardsandbeasts.admin.AdminSettings;
 import at.koopro.wizardsandbeasts.admin.access.AdminCapability;
 import at.koopro.wizardsandbeasts.admin.access.AdminContext;
+import at.koopro.wizardsandbeasts.admin.brew.BrewAdminService;
 import at.koopro.wizardsandbeasts.admin.brew.BrewSettingIds;
 import at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity;
 import at.koopro.wizardsandbeasts.brew.Brew;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipes;
 import at.koopro.wizardsandbeasts.brew.Brews;
 import at.koopro.wizardsandbeasts.brew.CauldronTier;
 import at.koopro.wizardsandbeasts.brew.effect.BrewEffect;
@@ -202,50 +201,41 @@ public final class AdminBrewTests {
     // ── recipes ──
 
     private static void recipesRemainValid(GameTestHelper helper) {
-        ServerPlayer brewer = WizardTestSupport.placeMockPlayer(helper, "BrewAdminRecipes", GameType.SURVIVAL);
         String recipe = PEPPERUP;
-        Identifier heat = BrewSettingIds.recipe(recipe, BrewSettingIds.HEAT_TIME);
-        Identifier sugar = BrewSettingIds.ingredient(recipe, "minecraft:sugar");
-        Identifier tier = BrewSettingIds.recipe(recipe, BrewSettingIds.CAULDRON_TIER);
+        Identifier scale = BrewSettingIds.recipe(recipe, BrewSettingIds.TIME_SCALE);
+        Identifier grade = BrewSettingIds.recipe(recipe, BrewSettingIds.GRADE);
+        at.koopro.wizardsandbeasts.brew.process.BrewProcedure before =
+                at.koopro.wizardsandbeasts.brew.process.BrewProcedures.byId(recipe);
         try {
-            WizardTestSupport.parkAtOrigin(helper, brewer);
-            expect(helper, service().change(CONSOLE, heat, "5"), AdminRejection.OUT_OF_RANGE);
-            expect(helper, service().change(CONSOLE, sugar, "0"), AdminRejection.OUT_OF_RANGE);
-            expect(helper, service().change(CONSOLE, sugar, "65"), AdminRejection.OUT_OF_RANGE);
-            expect(helper, service().change(CONSOLE, tier, "GOLD"), AdminRejection.INVALID_VALUE);
-            expect(helper, service().change(CONSOLE, BrewSettingIds.recipe(recipe, BrewSettingIds.FAILURE_CHANCE), "1.5"),
-                    AdminRejection.OUT_OF_RANGE);
-            expect(helper, service().change(CONSOLE, BrewSettingIds.ingredient(recipe, "minecraft:diamond"), "2"),
+            check(helper, before != null, () -> "no Pepperup procedure is loaded");
+            expect(helper, service().change(CONSOLE, scale, "0.01"), AdminRejection.OUT_OF_RANGE);
+            expect(helper, service().change(CONSOLE, scale, "11"), AdminRejection.OUT_OF_RANGE);
+            expect(helper, service().change(CONSOLE, grade, "0"), AdminRejection.OUT_OF_RANGE);
+            expect(helper, service().change(CONSOLE, grade, "8"), AdminRejection.OUT_OF_RANGE);
+            expect(helper, service().change(CONSOLE, BrewSettingIds.recipe(recipe, "heat_time"), "600"),
                     AdminRejection.UNKNOWN_SETTING);
 
-            check(helper, service().change(CONSOLE, heat, "600").applied(), () -> "a valid heat time was refused");
-            check(helper, service().change(CONSOLE, sugar, "3").applied(), () -> "a valid ingredient count was refused");
-            BrewingRecipe live = BrewingRecipes.byId(recipe);
-            check(helper, live != null && live.heatTimeTicks() == 600 && live.outputBrewId().equals(PEPPERUP)
-                            && live.ingredients().size() == 2, () -> "the recipe lost its shape: " + live);
+            check(helper, service().change(CONSOLE, scale, "2").applied(), () -> "a valid time scale was refused");
+            check(helper, service().change(CONSOLE, grade, "6").applied(), () -> "a valid grade was refused");
+            at.koopro.wizardsandbeasts.brew.process.BrewProcedure live =
+                    at.koopro.wizardsandbeasts.brew.process.BrewProcedures.byId(recipe);
+            check(helper, live != null && live.grade() == 6 && live.brew().equals(PEPPERUP)
+                            && live.steps().size() == before.steps().size(),
+                    () -> "the procedure lost its shape: " + live);
+            check(helper, BrewAdminService.timedTicks(live) == 2 * BrewAdminService.timedTicks(before),
+                    () -> "the time scale did not double its simmering: " + BrewAdminService.timedTicks(live));
+            check(helper, live.strictness() == at.koopro.wizardsandbeasts.brew.process.Strictness.NEWT,
+                    () -> "grade 6 should be N.E.W.T. strict: " + live.strictness());
 
-            CauldronBlockEntity pot = heatedCauldron(helper);
-            pot.addIngredient(new ItemStack(Items.BLAZE_POWDER));
-            // One item per call, as the block feeds a pot from a player's hand.
-            for (int i = 0; i < 3; i++) {
-                pot.addIngredient(new ItemStack(Items.SUGAR));
-            }
-            pot.setFilled(true);
-            CauldronBlockEntity.StartResult start = pot.startBrewing(CauldronTier.PEWTER, brewer.getUUID());
-            check(helper, start == CauldronBlockEntity.StartResult.STARTED, () -> "the changed recipe no longer brews: " + start);
-            check(helper, pot.totalTicks() == at.koopro.wizardsandbeasts.brew.tuning.BrewTuningService.heatTimeFor(live),
-                    () -> "the pot did not take the changed heat time: " + pot.totalTicks());
-
-            for (BrewingRecipe each : BrewingRecipes.all()) {
-                check(helper, !each.ingredients().isEmpty() && Brews.byId(each.outputBrewId()) != null,
-                        () -> "recipe " + each.id() + " lost its ingredients or its output");
+            for (at.koopro.wizardsandbeasts.brew.process.BrewProcedure each
+                    : at.koopro.wizardsandbeasts.brew.process.BrewProcedures.all()) {
+                check(helper, !each.steps().isEmpty() && Brews.byId(each.brew()) != null,
+                        () -> "procedure " + each.id() + " lost its steps or its brew");
             }
             helper.succeed();
         } finally {
-            service().reset(CONSOLE, heat, false);
-            service().reset(CONSOLE, sugar, false);
-            service().reset(CONSOLE, tier, false);
-            WizardTestSupport.retire(helper, brewer);
+            service().reset(CONSOLE, scale, false);
+            service().reset(CONSOLE, grade, false);
         }
     }
 

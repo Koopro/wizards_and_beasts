@@ -59,6 +59,7 @@ public class BrewingRecipeReloadListener extends SimpleJsonResourceReloadListene
             }
         }
         LOGGER.info("BrewingRecipeReloadListener: loaded {} recipes ({} failed).", loaded, failed);
-        at.koopro.wizardsandbeasts.brew.tuning.BrewTuning.acceptAuthoredRecipes(BrewingRecipes.all());
+        // The old recipes only drive the old cauldron until the remake's P3b replaces it; the admin overlay now
+        // tunes brew_procedures instead (brew.tuning.ProcedureOverride).
     }
 }

@@ -1,15 +1,14 @@
 package at.koopro.wizardsandbeasts.event.brew;
 
 import at.koopro.wizardsandbeasts.brew.Brew;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipes;
 import at.koopro.wizardsandbeasts.brew.Brews;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 
 /**
  * Mod-bus event fired during common setup that lets <strong>third-party mods</strong>
- * contribute brews and brewing recipes without touching WizardsAndBeastsMod source.
+ * contribute brews without touching WizardsAndBeastsMod source. Brewing procedures (the recipes) are datapack
+ * data ({@code brew_procedures/}); an addon ships them in its own data pack.
  *
  * <p>Fires <em>after</em> the initial datapack reload and re-fires on every
  * subsequent reload, so addon contributions survive {@code /reload}. Mirrors
@@ -20,7 +19,6 @@ import net.neoforged.fml.event.IModBusEvent;
  * @SubscribeEvent
  * public static void onRegisterBrews(RegisterBrewsEvent event) {
  *     event.register(new Brew(...));
- *     event.register(new BrewingRecipe(...));
  * }
  * }</pre>
  */
@@ -33,7 +31,4 @@ public final class RegisterBrewsEvent extends Event implements IModBusEvent {
         return Brews.register(brew);
     }
 
-    public BrewingRecipe register(BrewingRecipe recipe) {
-        return BrewingRecipes.register(recipe);
-    }
 }

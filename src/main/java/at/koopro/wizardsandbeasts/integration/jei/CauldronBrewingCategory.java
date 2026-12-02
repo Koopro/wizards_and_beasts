@@ -2,8 +2,11 @@ package at.koopro.wizardsandbeasts.integration.jei;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.brew.Brew;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
-import at.koopro.wizardsandbeasts.brew.CauldronTier;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
+import at.koopro.wizardsandbeasts.brew.process.BrewStep;
+import at.koopro.wizardsandbeasts.brew.process.PrepForm;
+import at.koopro.wizardsandbeasts.registry.ModDataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import at.koopro.wizardsandbeasts.client.brew.ClientBrewData;
 import at.koopro.wizardsandbeasts.item.brew.BrewItem;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;
@@ -24,24 +27,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Shows what goes into a cauldron and which brew comes out.
+ * Shows what goes into a cauldron and which brew comes out: one slot per add step, prepared as the step asks
+ * (powdered moonstone shows powdered), then the brew, then the school year and how many steps are on the board.
  *
- * <p>Brewing has no GUI of its own — it is a right-click on a cauldron block plus a server tick — so
- * there is no screen texture to derive a background from and the layout is built from slots alone.
+ * <p>The full board, step by step, is the brewing page (remake P5); this is the recipe-viewer summary.
  *
- * <p>The recipe names its output as a brew id rather than a stack, because brews reload independently of
- * recipes and resolving eagerly would bake in whichever load happened to run first. The output stack is
- * therefore built here from the id, the same way consumption resolves it.
+ * <p>The output is named by brew id and resolved here through the client's synced brew table, the same way
+ * consumption resolves it, because brews reload independently of procedures.
  */
 @NullMarked
-public class CauldronBrewingCategory implements IRecipeCategory<BrewingRecipe> {
-
-    public static final IRecipeType<BrewingRecipe> TYPE = IRecipeType.create(
+public class CauldronBrewingCategory implements IRecipeCategory<BrewProcedure> {
+    public static final IRecipeType<BrewProcedure> TYPE = IRecipeType.create(
             Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "cauldron_brewing"),
-            BrewingRecipe.class);
-
-    private static final int SLOTS_PER_ROW = 4;
-
+            BrewProcedure.class);
+    private static final int SLOTS_PER_ROW = 5;
     private final IDrawable icon;
 
     public CauldronBrewingCategory(IGuiHelper guiHelper) {
@@ -49,7 +48,7 @@ public class CauldronBrewingCategory implements IRecipeCategory<BrewingRecipe> {
     }
 
     @Override
-    public IRecipeType<BrewingRecipe> getRecipeType() {
+    public IRecipeType<BrewProcedure> getRecipeType() {
         return TYPE;
     }
 
@@ -65,7 +64,7 @@ public class CauldronBrewingCategory implements IRecipeCategory<BrewingRecipe> {
 
     @Override
     public int getHeight() {
-        return 60;
+        return 74;
     }
 
     @Override
@@ -74,50 +73,48 @@ public class CauldronBrewingCategory implements IRecipeCategory<BrewingRecipe> {
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, BrewingRecipe recipe, IFocusGroup focuses) {
-        List<BrewingRecipe.Ingredient> ingredients = recipe.ingredients();
-        for (int i = 0; i < ingredients.size(); i++) {
-            BrewingRecipe.Ingredient ingredient = ingredients.get(i);
+    public void setRecipe(IRecipeLayoutBuilder builder, BrewProcedure recipe, IFocusGroup focuses) {
+        List<ItemStack> inputs = inputs(recipe);
+        for (int i = 0; i < inputs.size(); i++) {
             int x = 1 + (i % SLOTS_PER_ROW) * 18;
             int y = 1 + (i / SLOTS_PER_ROW) * 18;
-            builder.addSlot(RecipeIngredientRole.INPUT, x, y)
-                    .add(new ItemStack(ingredient.item(), ingredient.count()));
+            builder.addSlot(RecipeIngredientRole.INPUT, x, y).add(inputs.get(i));
         }
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 110, 10).add(outputFor(recipe));
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 126, 10).add(outputFor(recipe));
     }
 
     @Override
-    public void draw(BrewingRecipe recipe, mezz.jei.api.gui.ingredient.IRecipeSlotsView slots,
+    public void draw(BrewProcedure recipe, mezz.jei.api.gui.ingredient.IRecipeSlotsView slots,
                      GuiGraphics graphics, double mouseX, double mouseY) {
-        // Which cauldron you need is the one thing about this recipe a player cannot read off the slots.
-        Component tier = cauldronName(recipe.cauldronTier());
         graphics.drawString(net.minecraft.client.Minecraft.getInstance().font,
-                Component.translatable("gui.wizards_and_beasts.jei.cauldron_brewing.tier", tier),
+                Component.translatable("gui.wizards_and_beasts.jei.cauldron_brewing.board", recipe.grade(),
+                        recipe.steps().size()),
                 1, getHeight() - 10, 0xFF404040, false);
     }
 
-    private static Component cauldronName(CauldronTier tier) {
-        return switch (tier) {
-            case BRASS -> Component.translatable("block.wizards_and_beasts.brass_cauldron");
-            case COPPER -> Component.translatable("block.wizards_and_beasts.wizarding_copper_cauldron");
-            case PEWTER -> Component.translatable("block.wizards_and_beasts.pewter_cauldron");
-        };
+    /** One stack per add step, carrying the step's preparation. Tag-named steps (a donor's hair) are skipped. */
+    static List<ItemStack> inputs(BrewProcedure recipe) {
+        List<ItemStack> out = new ArrayList<>();
+        for (BrewStep step : recipe.steps()) {
+            if (step.kind() != BrewStep.Kind.ADD) continue;
+            String id = step.item().orElse("");
+            Identifier key = id.startsWith("#") ? null : Identifier.tryParse(id);
+            if (key == null || !BuiltInRegistries.ITEM.containsKey(key)) continue;
+            ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(key), step.count());
+            if (step.prep() != PrepForm.RAW) stack.set(ModDataComponents.PREP_FORM.get(), step.prep());
+            out.add(stack);
+        }
+        return out;
     }
 
-    /**
-     * Resolves the output through the client's synced brew table, not the server-side {@code Brews}
-     * registry — on a remote client that one is empty. An unresolved id yields an empty stack rather than
-     * a crash: a datapack can name a brew it never defines, and a viewer is the wrong place to enforce it.
-     */
-    private static ItemStack outputFor(BrewingRecipe recipe) {
-        Brew brew = ClientBrewData.brew(recipe.outputBrewId());
+    private static ItemStack outputFor(BrewProcedure recipe) {
+        Brew brew = ClientBrewData.brew(recipe.brew());
         return brew == null ? ItemStack.EMPTY : BrewItem.of(brew);
     }
 
     /** The stacks this recipe names, for the hiding pass. */
-    static List<ItemStack> displayedStacks(BrewingRecipe recipe) {
-        List<ItemStack> stacks = new ArrayList<>();
-        recipe.ingredients().forEach(i -> stacks.add(new ItemStack(i.item(), i.count())));
+    static List<ItemStack> displayedStacks(BrewProcedure recipe) {
+        List<ItemStack> stacks = new ArrayList<>(inputs(recipe));
         stacks.add(outputFor(recipe));
         return stacks;
     }

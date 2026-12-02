@@ -67,14 +67,13 @@ class AdminCatalogLangTest {
             require(keys, missing, AdminLangKeys.settingDescription(path));
         }
         require(keys, missing, "admin.wizards_and_beasts.conflict.last_enabled_variant");
-        for (String path : List.of("brew/ns/x/enabled", "brew/ns/x/effects", "brew_recipe/ns/x/heat_time",
-                "brew_recipe/ns/x/failure_chance", "brew_recipe/ns/x/cauldron_tier", "brew_recipe/ns/x/ingredient.minecraft.gold_ingot")) {
+        for (String path : List.of("brew/ns/x/enabled", "brew/ns/x/effects", "brew_recipe/ns/x/time_scale",
+                "brew_recipe/ns/x/grade")) {
             require(keys, missing, AdminLangKeys.settingName(path));
             require(keys, missing, AdminLangKeys.settingDescription(path));
         }
         require(keys, missing, AdminLangKeys.settingWarning("brew/ns/x/effects"));
         require(keys, missing, "admin.wizards_and_beasts.conflict.brew_does_nothing");
-        require(keys, missing, "admin.wizards_and_beasts.conflict.recipe_shadowed");
         for (String module : List.of("module_dark_arts", "module_heritage", "module_player_stats", "module_creatures")) {
             require(keys, missing, AdminLangKeys.settingName(module));
             require(keys, missing, AdminLangKeys.settingDescription(module));

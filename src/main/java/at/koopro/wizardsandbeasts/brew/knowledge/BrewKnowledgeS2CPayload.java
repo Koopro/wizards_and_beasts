@@ -64,14 +64,15 @@ public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<Strin
         Map<String, List<String>> books = new HashMap<>();
         RecipeSources.all().forEach((id, source) -> books.put(id.getPath(), source.recipes()));
         List<Line> lines = new ArrayList<>();
-        for (at.koopro.wizardsandbeasts.brew.BrewingRecipe recipe : at.koopro.wizardsandbeasts.brew.BrewingRecipes.all()) {
-            List<String> ingredients = recipe.ingredients().stream()
-                    .map(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i.item()) + "*" + i.count())
+        // One line per brewing procedure: what goes in (its add steps) and the pot it needs ("any" unless it names
+        // one). The brewing page (remake P5) replaces this summary with the steps themselves.
+        for (at.koopro.wizardsandbeasts.brew.process.BrewProcedure recipe : at.koopro.wizardsandbeasts.brew.process.BrewProcedures.all()) {
+            List<String> ingredients = recipe.steps().stream()
+                    .filter(s -> s.kind() == at.koopro.wizardsandbeasts.brew.process.BrewStep.Kind.ADD)
+                    .map(s -> s.item().orElse("?") + "*" + s.count())
                     .toList();
-            String catalyst = recipe.catalyst().map(c -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(c.item())
-                    + "@" + c.windowStart() + "-" + c.windowEnd()).orElse("");
-            lines.add(new Line(recipe.id(), recipe.outputBrewId(), recipe.cauldronTier().getSerializedName(),
-                    ingredients, catalyst));
+            String pot = recipe.requires().map(m -> m.getSerializedName()).orElse("any");
+            lines.add(new Line(recipe.id(), recipe.brew(), pot, ingredients, ""));
         }
         PacketDistributor.sendToPlayer(player, new BrewKnowledgeS2CPayload(known, books, lines));
     }

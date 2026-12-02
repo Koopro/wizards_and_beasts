@@ -2,7 +2,7 @@ package at.koopro.wizardsandbeasts.network.brew;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.brew.def.BrewDefinition;
-import at.koopro.wizardsandbeasts.brew.def.BrewingRecipeDefinition;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
 import at.koopro.wizardsandbeasts.client.brew.ClientBrewData;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -19,7 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Ships the brew catalogue and the brewing recipes to the client.
+ * Ships the brew catalogue and the brewing procedures (the recipes, brewing remake 2026-12-02) to the client.
  *
  * <p><b>Why this has to exist.</b> Brews and brewing recipes are datapack content loaded by listeners
  * registered on {@code AddServerReloadListenersEvent} — server-side only. Cauldron brewing works fine
@@ -39,7 +39,7 @@ import java.util.Map;
  */
 @NullMarked
 public record BrewDataSyncPayload(Map<String, BrewDefinition> brews,
-                                  Map<String, BrewingRecipeDefinition> recipes)
+                                  Map<String, BrewProcedure> recipes)
         implements CustomPacketPayload {
 
     /** A datapack that gets anywhere near this many brews has bigger problems than the packet size. */
@@ -56,7 +56,7 @@ public record BrewDataSyncPayload(Map<String, BrewDefinition> brews,
             BrewDataSyncPayload::brews,
             ByteBufCodecs.map(LinkedHashMap::new,
                     ByteBufCodecs.STRING_UTF8,
-                    ByteBufCodecs.fromCodec(BrewingRecipeDefinition.CODEC),
+                    ByteBufCodecs.fromCodec(BrewProcedure.CODEC),
                     MAX_ENTRIES),
             BrewDataSyncPayload::recipes,
             BrewDataSyncPayload::new);
@@ -95,9 +95,8 @@ public record BrewDataSyncPayload(Map<String, BrewDefinition> brews,
         at.koopro.wizardsandbeasts.brew.Brews.all()
                 .forEach(brew -> brews.put(brew.id(), BrewDefinition.fromBrew(brew)));
 
-        Map<String, BrewingRecipeDefinition> recipes = new LinkedHashMap<>();
-        at.koopro.wizardsandbeasts.brew.BrewingRecipes.all()
-                .forEach(recipe -> recipes.put(recipe.id(), BrewingRecipeDefinition.fromRecipe(recipe)));
+        Map<String, BrewProcedure> recipes = new LinkedHashMap<>();
+        at.koopro.wizardsandbeasts.brew.process.BrewProcedures.all().forEach(p -> recipes.put(p.id(), p));
 
         return new BrewDataSyncPayload(brews, recipes);
     }

@@ -122,7 +122,7 @@ final class DiagnosticReports {
         out.section("loaders");
         table(out, "spells", () -> at.koopro.wizardsandbeasts.spell.def.SpellReloadListener.loaded().size());
         table(out, "brews", at.koopro.wizardsandbeasts.brew.Brews::count);
-        table(out, "brewing_recipes", at.koopro.wizardsandbeasts.brew.BrewingRecipes::count);
+        table(out, "brewing_recipes", () -> at.koopro.wizardsandbeasts.brew.process.BrewProcedures.all().size());
         table(out, "creatures", at.koopro.wizardsandbeasts.creature.CreatureDefinitionRegistry::size);
         table(out, "bond_profiles", at.koopro.wizardsandbeasts.creature.bond.BondProfileRegistry::size);
         table(out, "ecology_profiles", () -> at.koopro.wizardsandbeasts.creature.ecology.EcologyProfileRegistry.snapshot().size());

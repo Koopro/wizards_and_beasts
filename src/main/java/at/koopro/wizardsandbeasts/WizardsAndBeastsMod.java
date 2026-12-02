@@ -170,6 +170,10 @@ public class WizardsAndBeastsMod {
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "brewing_recipe_reload_listener"),
                     new BrewingRecipeReloadListener());
+            // Brewing as steps (brewing remake): the procedures, with admin overrides on top (brew.tuning.BrewTuning).
+            event.addListener(
+                    Identifier.fromNamespaceAndPath(MODID, "brew_procedure_reload_listener"),
+                    new at.koopro.wizardsandbeasts.brew.process.BrewProcedures.Loader());
             // What the potion knife, mortar and silver dagger make of each ingredient (brewing remake P2).
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "brew_prep_reload_listener"),

@@ -5,8 +5,10 @@ import at.koopro.wizardsandbeasts.admin.access.AdminCapability;
 import at.koopro.wizardsandbeasts.admin.access.AdminContext;
 import at.koopro.wizardsandbeasts.admin.config.AdminSetting;
 import at.koopro.wizardsandbeasts.brew.Brew;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipes;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedures;
+import at.koopro.wizardsandbeasts.brew.process.BrewStep;
+import at.koopro.wizardsandbeasts.brew.process.PrepForm;
 import at.koopro.wizardsandbeasts.brew.Brews;
 import at.koopro.wizardsandbeasts.brew.effect.BrewEffect;
 import at.koopro.wizardsandbeasts.brew.effect.BrewEffectEntry;
@@ -27,7 +29,7 @@ import java.util.Set;
 
 /**
  * Reads the effective brew and recipe registries for the Brewing section. Stores nothing: every value comes from
- * {@link Brews} / {@link BrewingRecipes} (what the cauldron and the drink use) and the authored copies in
+ * {@link Brews} / {@link BrewProcedures} (what the cauldron and the drink use) and the authored copies in
  * {@link BrewTuning}. Edits are settings ({@link BrewSettingProvider}) and never pass through here.
  */
 @NullMarked
@@ -50,20 +52,14 @@ public final class BrewAdminService {
         return List.copyOf(out);
     }
 
-    /** The recipes that produce {@code brewId}, in match order. */
-    public static List<BrewingRecipe> recipesFor(String brewId) {
-        List<BrewingRecipe> out = new ArrayList<>();
-        for (BrewingRecipe recipe : BrewingRecipes.all()) {
-            if (recipe.outputBrewId().equals(brewId)) {
-                out.add(recipe);
-            }
-        }
-        return out;
+    /** The procedures that make {@code brewId}. */
+    public static List<BrewProcedure> recipesFor(String brewId) {
+        return BrewProcedures.making(brewId);
     }
 
     static BrewSummary summary(Brew brew) {
-        List<BrewingRecipe> recipes = recipesFor(brew.id());
-        BrewingRecipe recipe = recipes.isEmpty() ? null : recipes.get(0);
+        List<BrewProcedure> recipes = recipesFor(brew.id());
+        BrewProcedure recipe = recipes.isEmpty() ? null : recipes.get(0);
         Set<String> effects = new LinkedHashSet<>();
         List<String> shown = new ArrayList<>();
         for (BrewEffect.ApplyEffects.EffectSpec spec : drinkEffects(brew)) {
@@ -73,15 +69,15 @@ public final class BrewAdminService {
         Brew authored = BrewTuning.authoredBrew(brew.id());
         return new BrewSummary(brew.id(), brew.displayName(), brew.color(), BrewTuning.enabled(brew.id()),
                 recipe == null ? "" : recipe.id(),
-                recipe == null ? "" : recipe.cauldronTier().name(),
-                recipe == null ? 0 : recipe.heatTimeTicks(),
-                recipe == null ? 0f : recipe.failureChance(),
+                recipe == null ? "" : recipe.strictness().name(),
+                recipe == null ? 0 : (int) Math.min(Integer.MAX_VALUE, timedTicks(recipe)),
+                recipe == null ? 0 : recipe.steps().size(),
                 difficulty(recipe),
                 List.copyOf(effects), String.join(", ", shown),
                 authored != null && BrewSettingProvider.effectsEditable(authored),
                 brew.isSilverBased(),
                 !BrewTuning.brewOverride(brew.id()).isEmpty()
-                        || recipes.stream().anyMatch(r -> !BrewTuning.recipeOverride(r.id()).isEmpty()));
+                        || recipes.stream().anyMatch(r -> !BrewTuning.procedureOverride(r.id()).isEmpty()));
     }
 
     /** Every mob effect this brew applies when drunk, across its apply_effects components. */
@@ -95,18 +91,26 @@ public final class BrewAdminService {
         return out;
     }
 
-    /**
-     * A label derived from what actually makes a recipe hard — the cauldron it needs, its failure chance, and whether
-     * it has a timed catalyst. The data has no difficulty field; this is a reading of the fields it has.
-     */
-    public static String difficulty(@Nullable BrewingRecipe recipe) {
+    /** A label from the school year it is taught in: the grade is what makes a recipe hard (and how unforgiving). */
+    public static String difficulty(@Nullable BrewProcedure recipe) {
         if (recipe == null) {
             return "UNBREWABLE";
         }
-        int score = recipe.cauldronTier().ordinal()
-                + (recipe.failureChance() >= 0.3f ? 2 : recipe.failureChance() >= 0.1f ? 1 : 0)
-                + (recipe.catalyst().isPresent() ? 1 : 0);
-        return score == 0 ? "BASIC" : score <= 2 ? "STANDARD" : score == 3 ? "ADVANCED" : "MASTER";
+        int g = recipe.grade();
+        return g <= 2 ? "BASIC" : g <= 4 ? "STANDARD" : g == 5 ? "ADVANCED" : "MASTER";
+    }
+
+    /** Every simmer and maturing step, as tuned, in ticks. */
+    public static long timedTicks(BrewProcedure recipe) {
+        long total = 0;
+        for (BrewStep step : recipe.steps()) {
+            total += step.ticks();
+        }
+        return total;
+    }
+
+    private static String duration(long ticks) {
+        return ticks >= 24000 ? String.format(Locale.ROOT, "%.1f days", ticks / 24000.0) : seconds((int) ticks);
     }
 
     private static String seconds(int ticks) {
@@ -127,26 +131,22 @@ public final class BrewAdminService {
         List<AdminSettingDescriptor> settings = new ArrayList<>();
         add(settings, BrewSettingIds.brew(brew.id(), BrewSettingIds.ENABLED), viewer);
         add(settings, BrewSettingIds.brew(brew.id(), BrewSettingIds.EFFECTS), viewer);
-        for (BrewingRecipe recipe : recipesFor(brew.id())) {
+        for (BrewProcedure recipe : recipesFor(brew.id())) {
             facts.add(new AdminSpellFact(FACT + "recipe", recipe.id(), false));
+            facts.add(new AdminSpellFact(FACT + "grade", recipe.grade() + " · " + recipe.strictness().name().toLowerCase(Locale.ROOT), false));
+            facts.add(new AdminSpellFact(FACT + "steps", String.valueOf(recipe.steps().size()), false));
             List<String> ingredients = new ArrayList<>();
-            for (BrewingRecipe.Ingredient ingredient : recipe.ingredients()) {
-                ingredients.add(ingredient.count() + "× " + BrewTuning.itemId(ingredient.item()));
+            for (BrewStep step : recipe.steps()) {
+                if (step.kind() == BrewStep.Kind.ADD) {
+                    ingredients.add(step.count() + "× " + step.item().orElse("?")
+                            + (step.prep() == PrepForm.RAW ? "" : " (" + step.prep().getSerializedName() + ")"));
+                }
             }
             facts.add(new AdminSpellFact(FACT + "ingredients", String.join(", ", ingredients), false));
-            facts.add(new AdminSpellFact(FACT + "effective_heat",
-                    seconds(BrewTuningService.heatTimeFor(recipe)) + " (" + recipe.heatTimeTicks() + " ticks before the speed rule)", false));
-            facts.add(new AdminSpellFact(FACT + "effective_failure", String.format(Locale.ROOT, "%.0f%% (%.0f%% before the failure rule and skill)",
-                    100 * BrewTuningService.baseFailureFor(recipe), 100 * recipe.failureChance()), false));
-            recipe.catalyst().ifPresent(c -> facts.add(new AdminSpellFact(FACT + "catalyst",
-                    BrewTuning.itemId(c.item()) + String.format(Locale.ROOT, " between %.0f%% and %.0f%% of the brew, +%.0f%% if missed",
-                            100 * c.windowStart(), 100 * c.windowEnd(), 100 * c.missPenalty()), false)));
-            add(settings, BrewSettingIds.recipe(recipe.id(), BrewSettingIds.HEAT_TIME), viewer);
-            add(settings, BrewSettingIds.recipe(recipe.id(), BrewSettingIds.FAILURE_CHANCE), viewer);
-            add(settings, BrewSettingIds.recipe(recipe.id(), BrewSettingIds.CAULDRON_TIER), viewer);
-            for (BrewingRecipe.Ingredient ingredient : recipe.ingredients()) {
-                add(settings, BrewSettingIds.ingredient(recipe.id(), BrewTuning.itemId(ingredient.item())), viewer);
-            }
+            facts.add(new AdminSpellFact(FACT + "effective_time", duration(timedTicks(recipe)), false));
+            recipe.requires().ifPresent(m -> facts.add(new AdminSpellFact(FACT + "requires", m.getSerializedName(), false)));
+            add(settings, BrewSettingIds.recipe(recipe.id(), BrewSettingIds.TIME_SCALE), viewer);
+            add(settings, BrewSettingIds.recipe(recipe.id(), BrewSettingIds.GRADE), viewer);
         }
         if (recipesFor(brew.id()).isEmpty()) {
             facts.add(new AdminSpellFact(FACT + "recipe", FACT + "no_recipe", true));

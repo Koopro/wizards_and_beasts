@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.integration.jei;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
 import at.koopro.wizardsandbeasts.client.brew.ClientBrewData;
 import at.koopro.wizardsandbeasts.client.module.ClientModuleState;
 import at.koopro.wizardsandbeasts.integration.viewer.ViewerContentFilter;
@@ -144,7 +144,7 @@ public class WizardsAndBeastsJeiPlugin implements IModPlugin {
                 .filter(r -> ViewerContentFilter.hidesRecipe(WandmakingCategory.displayedStacks(r)))
                 .toList());
 
-        List<BrewingRecipe> allBrewing = recipes.createRecipeLookup(CauldronBrewingCategory.TYPE)
+        List<BrewProcedure> allBrewing = recipes.createRecipeLookup(CauldronBrewingCategory.TYPE)
                 .includeHidden().get().toList();
         recipes.unhideRecipes(CauldronBrewingCategory.TYPE, allBrewing);
         recipes.hideRecipes(CauldronBrewingCategory.TYPE, allBrewing.stream()

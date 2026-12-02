@@ -1,8 +1,9 @@
 package at.koopro.wizardsandbeasts.brew.debug;
 
 import at.koopro.wizardsandbeasts.brew.Brew;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipes;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedures;
+import at.koopro.wizardsandbeasts.brew.process.BrewStep;
 import at.koopro.wizardsandbeasts.brew.Brews;
 import at.koopro.wizardsandbeasts.command.debug.dev.DevLog;
 import at.koopro.wizardsandbeasts.command.debug.dev.FeatureDevKit;
@@ -75,14 +76,19 @@ public final class BrewDevKit implements FeatureDevKit {
 
     /** Every distinct ingredient named by a loaded recipe. See the class note. */
     private static void giveIngredients(ServerPlayer target, DevLog log) {
-        if (BrewingRecipes.all().isEmpty()) {
+        if (BrewProcedures.all().isEmpty()) {
             log.warn("no brewing recipes loaded - the datapack listener has not run");
             return;
         }
         Set<net.minecraft.world.item.Item> wanted = new LinkedHashSet<>();
-        for (BrewingRecipe recipe : BrewingRecipes.all()) {
-            recipe.ingredients().forEach(ingredient -> wanted.add(ingredient.item()));
-            recipe.catalyst().ifPresent(catalyst -> wanted.add(catalyst.item()));
+        for (BrewProcedure recipe : BrewProcedures.all()) {
+            for (BrewStep step : recipe.steps()) {
+                String id = step.item().orElse("");
+                net.minecraft.resources.Identifier key = id.startsWith("#") ? null : net.minecraft.resources.Identifier.tryParse(id);
+                if (key != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(key)) {
+                    wanted.add(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(key));
+                }
+            }
         }
         int given = 0;
         for (net.minecraft.world.item.Item item : wanted) {
@@ -95,7 +101,7 @@ public final class BrewDevKit implements FeatureDevKit {
             given++;
         }
         log.changed("ingredients", given + " kinds x" + INGREDIENT_COUNT
-                + ", read out of " + BrewingRecipes.all().size() + " recipes");
+                + ", read out of " + BrewProcedures.all().size() + " recipes");
     }
 
     private static void giveFinishedBrews(ServerPlayer target, DevLog log) {

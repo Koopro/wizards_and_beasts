@@ -1,8 +1,9 @@
 package at.koopro.wizardsandbeasts.brew.tuning;
 
 import at.koopro.wizardsandbeasts.brew.Brew;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipes;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedures;
+import at.koopro.wizardsandbeasts.brew.process.BrewStep;
 import at.koopro.wizardsandbeasts.brew.Brews;
 import at.koopro.wizardsandbeasts.brew.effect.BrewEffect;
 import at.koopro.wizardsandbeasts.brew.effect.BrewEffectEntry;
@@ -20,11 +21,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The effective brew and recipe registries: what the datapacks define, with the administrator's overrides on top.
+ * The effective brew and procedure registries: what the datapacks define, with the administrator's overrides on top.
  *
  * <p><b>An overlay, not a second path.</b> The reload listeners still load and register the authored brews and
- * recipes; they then hand them here ({@link #acceptAuthoredBrews}, {@link #acceptAuthoredRecipes}), and this class
- * re-registers each one into {@link Brews} / {@link BrewingRecipes} with its override applied. Every consumer — the
+ * recipes; they then hand them here ({@link #acceptAuthoredBrews}, {@link #acceptAuthoredProcedures}), and this class
+ * re-registers each one into {@link Brews} / {@link BrewProcedures} with its override applied. Every consumer — the
  * cauldron's recipe match and heat time, the failure roll, drinking, silver refining, the debug inspector, and the
  * client sync that already sends the live registries — reads those two registries, so all of them see the tuned
  * values and none of them had to change. With no overrides the registries hold exactly what the datapacks define.
@@ -35,9 +36,9 @@ import java.util.Map;
 public final class BrewTuning {
 
     private static Map<String, Brew> authoredBrews = Map.of();
-    private static Map<String, BrewingRecipe> authoredRecipes = Map.of();
+    private static Map<String, BrewProcedure> authoredProcedures = Map.of();
     private static Map<String, BrewOverride> brewOverrides = Map.of();
-    private static Map<String, RecipeOverride> recipeOverrides = Map.of();
+    private static Map<String, ProcedureOverride> procedureOverrides = Map.of();
 
     private BrewTuning() {}
 
@@ -51,18 +52,18 @@ public final class BrewTuning {
         rebuildBrews();
     }
 
-    public static synchronized void acceptAuthoredRecipes(Collection<BrewingRecipe> loaded) {
-        Map<String, BrewingRecipe> map = new LinkedHashMap<>();
-        loaded.forEach(recipe -> map.put(recipe.id(), recipe));
-        authoredRecipes = map;
-        rebuildRecipes();
+    public static synchronized void acceptAuthoredProcedures(Collection<BrewProcedure> loaded) {
+        Map<String, BrewProcedure> map = new LinkedHashMap<>();
+        loaded.forEach(p -> map.put(p.id(), p));
+        authoredProcedures = map;
+        rebuildProcedures();
     }
 
-    public static synchronized void publishOverrides(Map<String, BrewOverride> brews, Map<String, RecipeOverride> recipes) {
+    public static synchronized void publishOverrides(Map<String, BrewOverride> brews, Map<String, ProcedureOverride> procedures) {
         brewOverrides = Map.copyOf(brews);
-        recipeOverrides = Map.copyOf(recipes);
+        procedureOverrides = Map.copyOf(procedures);
         rebuildBrews();
-        rebuildRecipes();
+        rebuildProcedures();
     }
 
     private static void rebuildBrews() {
@@ -72,11 +73,12 @@ public final class BrewTuning {
         }
     }
 
-    private static void rebuildRecipes() {
-        BrewingRecipes.clear();
-        for (BrewingRecipe authored : authoredRecipes.values()) {
-            BrewingRecipes.register(effective(authored, recipeOverride(authored.id())));
+    private static void rebuildProcedures() {
+        List<BrewProcedure> live = new ArrayList<>();
+        for (BrewProcedure authored : authoredProcedures.values()) {
+            live.add(effective(authored, procedureOverride(authored.id())));
         }
+        BrewProcedures.replaceAll(live);
     }
 
     // ── readers ──
@@ -85,24 +87,24 @@ public final class BrewTuning {
         return authoredBrews.get(id);
     }
 
-    public static @Nullable BrewingRecipe authoredRecipe(String id) {
-        return authoredRecipes.get(id);
+    public static @Nullable BrewProcedure authoredProcedure(String id) {
+        return authoredProcedures.get(id);
     }
 
     public static Collection<Brew> authoredBrews() {
         return List.copyOf(authoredBrews.values());
     }
 
-    public static Collection<BrewingRecipe> authoredRecipes() {
-        return List.copyOf(authoredRecipes.values());
+    public static Collection<BrewProcedure> authoredProcedures() {
+        return List.copyOf(authoredProcedures.values());
     }
 
     public static BrewOverride brewOverride(String id) {
         return brewOverrides.getOrDefault(id, BrewOverride.NONE);
     }
 
-    public static RecipeOverride recipeOverride(String id) {
-        return recipeOverrides.getOrDefault(id, RecipeOverride.NONE);
+    public static ProcedureOverride procedureOverride(String id) {
+        return procedureOverrides.getOrDefault(id, ProcedureOverride.NONE);
     }
 
     /** Whether this brew may be brewed and drunk. On unless an administrator switched it off. */
@@ -162,60 +164,32 @@ public final class BrewTuning {
                 authored.silverVariant(), components);
     }
 
-    /** {@code authored} with heat time, failure chance, cauldron tier and ingredient counts overridden. */
-    public static BrewingRecipe effective(BrewingRecipe authored, RecipeOverride override) {
+    /** {@code authored} with its grade and its simmer and maturing times overridden. Steps, items and output stay. */
+    public static BrewProcedure effective(BrewProcedure authored, ProcedureOverride override) {
         if (override.isEmpty()) {
             return authored;
         }
-        List<BrewingRecipe.Ingredient> ingredients = new ArrayList<>();
-        for (BrewingRecipe.Ingredient ingredient : authored.ingredients()) {
-            Integer count = override.ingredientCounts().get(itemId(ingredient.item()));
-            ingredients.add(count == null ? ingredient : new BrewingRecipe.Ingredient(ingredient.item(), count));
+        BrewProcedure timed = override.timeScale().map(k -> scaled(authored, k)).orElse(authored);
+        return new BrewProcedure(timed.id(), timed.brew(), override.grade().orElse(timed.grade()), timed.family(),
+                timed.steps(), timed.failure(), timed.forbidden(), timed.requires(), timed.doses());
+    }
+
+    /** {@code p} with every simmer and maturing step {@code factor} times as long (at least one tick). */
+    public static BrewProcedure scaled(BrewProcedure p, double factor) {
+        if (factor == 1.0) {
+            return p;
         }
-        return new BrewingRecipe(authored.id(), ingredients,
-                override.cauldronTier().orElse(authored.cauldronTier()),
-                override.heatTimeTicks().orElse(authored.heatTimeTicks()),
-                authored.outputBrewId(),
-                override.failureChance().orElse(authored.failureChance()),
-                authored.catalyst());
+        List<BrewStep> steps = new ArrayList<>();
+        for (BrewStep s : p.steps()) {
+            boolean timed = s.kind() == BrewStep.Kind.SIMMER || s.kind() == BrewStep.Kind.MATURE;
+            steps.add(!timed ? s : new BrewStep(s.kind(), s.heat(), s.item(), s.prep(), s.count(), s.stir(),
+                    Math.max(1L, Math.round(s.ticks() * factor)), s.critical(), s.cue(), s.prince()));
+        }
+        return new BrewProcedure(p.id(), p.brew(), p.grade(), p.family(), steps, p.failure(), p.forbidden(),
+                p.requires(), p.doses());
     }
 
     public static String itemId(Item item) {
         return BuiltInRegistries.ITEM.getKey(item).toString();
-    }
-
-    /**
-     * Pairs where an earlier recipe would always match first when a later one's pot is filled: every ingredient of
-     * the earlier one is present in the later one's quantities, and the earlier one needs no better cauldron.
-     * {@code BrewingRecipes.findMatch} takes the first match, so the later recipe could never be brewed.
-     */
-    public static List<String> shadowedPairs(List<BrewingRecipe> ordered) {
-        List<String> out = new ArrayList<>();
-        for (int i = 0; i < ordered.size(); i++) {
-            for (int j = i + 1; j < ordered.size(); j++) {
-                if (covers(ordered.get(i), ordered.get(j))) {
-                    out.add(ordered.get(i).id() + ">" + ordered.get(j).id());
-                }
-            }
-        }
-        return out;
-    }
-
-    private static boolean covers(BrewingRecipe first, BrewingRecipe later) {
-        if (!later.cauldronTier().isAtLeast(first.cauldronTier())) {
-            return false;
-        }
-        for (BrewingRecipe.Ingredient need : first.ingredients()) {
-            int have = 0;
-            for (BrewingRecipe.Ingredient offered : later.ingredients()) {
-                if (offered.item() == need.item()) {
-                    have += offered.count();
-                }
-            }
-            if (have < need.count()) {
-                return false;
-            }
-        }
-        return true;
     }
 }

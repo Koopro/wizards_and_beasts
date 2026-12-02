@@ -175,7 +175,7 @@ public final class CanonDepthTests {
                 "calming_draught", "dreamless_sleep")) {
             String full = "wizards_and_beasts:" + id;
             check(helper, at.koopro.wizardsandbeasts.brew.Brews.byId(full) != null, () -> id + " did not load as a brew");
-            check(helper, at.koopro.wizardsandbeasts.brew.BrewingRecipes.byId(full) != null, () -> id + " has no recipe");
+            check(helper, at.koopro.wizardsandbeasts.brew.process.BrewProcedures.byId(full) != null, () -> id + " has no recipe");
         }
         helper.succeed();
     }
