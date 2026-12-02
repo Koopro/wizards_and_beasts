@@ -28,9 +28,8 @@ import java.util.List;
 
 /**
  * Shows what goes into a cauldron and which brew comes out: one slot per add step, prepared as the step asks
- * (powdered moonstone shows powdered), then the brew, then the school year and how many steps are on the board.
- *
- * <p>The full board, step by step, is the brewing page (remake P5); this is the recipe-viewer summary.
+ * (powdered moonstone shows powdered), then the brew, then the board step by step as the brewing page writes it
+ * (BrewStepText: one writer, so the two never disagree), and the school year.
  *
  * <p>The output is named by brew id and resolved here through the client's synced brew table, the same way
  * consumption resolves it, because brews reload independently of procedures.
@@ -40,7 +39,11 @@ public class CauldronBrewingCategory implements IRecipeCategory<BrewProcedure> {
     public static final IRecipeType<BrewProcedure> TYPE = IRecipeType.create(
             Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "cauldron_brewing"),
             BrewProcedure.class);
-    private static final int SLOTS_PER_ROW = 5;
+    private static final int SLOTS_PER_ROW = 6;
+    /** Steps drawn under the slots; the longest shipped board (Polyjuice) fits. */
+    private static final int MAX_STEPS = 14;
+    private static final int STEPS_TOP = 40;
+    private static final int STEP_H = 9;
     private final IDrawable icon;
 
     public CauldronBrewingCategory(IGuiHelper guiHelper) {
@@ -59,12 +62,12 @@ public class CauldronBrewingCategory implements IRecipeCategory<BrewProcedure> {
 
     @Override
     public int getWidth() {
-        return 150;
+        return 176;
     }
 
     @Override
     public int getHeight() {
-        return 74;
+        return STEPS_TOP + MAX_STEPS * STEP_H + 12;
     }
 
     @Override
@@ -80,16 +83,22 @@ public class CauldronBrewingCategory implements IRecipeCategory<BrewProcedure> {
             int y = 1 + (i / SLOTS_PER_ROW) * 18;
             builder.addSlot(RecipeIngredientRole.INPUT, x, y).add(inputs.get(i));
         }
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 126, 10).add(outputFor(recipe));
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 156, 10).add(outputFor(recipe));
     }
 
     @Override
     public void draw(BrewProcedure recipe, mezz.jei.api.gui.ingredient.IRecipeSlotsView slots,
                      GuiGraphics graphics, double mouseX, double mouseY) {
-        graphics.drawString(net.minecraft.client.Minecraft.getInstance().font,
-                Component.translatable("gui.wizards_and_beasts.jei.cauldron_brewing.board", recipe.grade(),
-                        recipe.steps().size()),
-                1, getHeight() - 10, 0xFF404040, false);
+        net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
+        List<BrewStep> steps = recipe.steps();
+        for (int i = 0; i < steps.size() && i < MAX_STEPS; i++) {
+            BrewStep step = steps.get(i);
+            String line = (i + 1) + ". " + at.koopro.wizardsandbeasts.brew.page.BrewStepText.line(step).getString();
+            graphics.drawString(font, at.koopro.wizardsandbeasts.client.gui.ui.UiText.fit(font, line, getWidth() - 4),
+                    1, STEPS_TOP + i * STEP_H, step.critical() ? 0xFF8E2320 : 0xFF404040, false);
+        }
+        graphics.drawString(font, at.koopro.wizardsandbeasts.brew.page.BrewStepText.grade(recipe.grade(),
+                recipe.strictness()), 1, getHeight() - 10, 0xFF606060, false);
     }
 
     /** One stack per add step, carrying the step's preparation. Tag-named steps (a donor's hair) are skipped. */

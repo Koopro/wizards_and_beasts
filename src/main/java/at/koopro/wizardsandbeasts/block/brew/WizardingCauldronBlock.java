@@ -56,6 +56,7 @@ import org.jspecify.annotations.Nullable;
  *   <tr><td>glass bottle or crystal phial</td><td>bottle a finished brew; sneaking, bottle it now whatever
  *       state it is in; on a ruined pot, bottle the sludge</td></tr>
  *   <tr><td>empty bucket</td><td>take the water back out of a pot with nothing else in it</td></tr>
+ *   <tr><td>a potions textbook or recipe page</td><td>open the brewing page beside the pot</td></tr>
  *   <tr><td>anything that stacks</td><td>it goes in (one at a time)</td></tr>
  *   <tr><td>empty hand</td><td>read the pot; on a ruined one, pour it away; sneaking at an empty collapsible pot,
  *       fold it up into the hand</td></tr>
@@ -167,6 +168,11 @@ public class WizardingCauldronBlock extends BaseEntityBlock {
             PlayerFeedback.actionBar(sp, refined.message().copy()
                     .withStyle(refined.refined() ? ChatFormatting.AQUA : ChatFormatting.GRAY));
             if (refined.refined() && !sp.getAbilities().instabuild) stack.shrink(1);
+            return InteractionResult.SUCCESS;
+        }
+        // A potions textbook (or the Prince's copy, or a recipe page) opens the brewing page beside the pot.
+        if (at.koopro.wizardsandbeasts.brew.page.BrewPage.isBook(stack)) {
+            at.koopro.wizardsandbeasts.brew.page.BrewPage.open(sp, pos, hand);
             return InteractionResult.SUCCESS;
         }
         if (!isIngredient(stack)) {

@@ -211,6 +211,31 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
         return cached;
     }
 
+    /** Where the pot stands against {@code all} (the client's synced recipes: the brewing page). Not cached. */
+    public PotReading reading(java.util.Collection<BrewProcedure> all, long now) {
+        return PotReading.read(all, metal(), events, now, seed, locked);
+    }
+
+    public enum ChooseResult { CHOSEN, NOT_FILLED, FINISHED, SPOILED, OTHER_RECIPE, UNKNOWN }
+
+    /**
+     * The brewer opens the book at {@code procedureId} (the brewing page): the pot is held to that recipe from now on,
+     * so a wrong act is a slip rather than a new experiment, and bottling it teaches nothing new (it was read, not
+     * found). Refused once the pot has settled on another recipe.
+     */
+    public ChooseResult choose(String procedureId, @Nullable ServerPlayer by) {
+        if (!filled) return ChooseResult.NOT_FILLED;
+        if (dosesLeft > 0) return ChooseResult.FINISHED;
+        if (isSpoiled()) return ChooseResult.SPOILED;
+        if (BrewProcedures.byId(procedureId) == null) return ChooseResult.UNKNOWN;
+        if (locked != null && !locked.equals(procedureId)) return ChooseResult.OTHER_RECIPE;
+        locked = procedureId;
+        chosenByBrewer = true;
+        if (by != null && brewerId == null) brewerId = by.getUUID();
+        afterChange();
+        return ChooseResult.CHOSEN;
+    }
+
     private void invalidate() {
         cached = null;
     }

@@ -8,6 +8,8 @@ import at.koopro.wizardsandbeasts.brew.CauldronHeat;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge;
 import at.koopro.wizardsandbeasts.brew.knowledge.BrewRecipeBook;
+import at.koopro.wizardsandbeasts.brew.page.BrewPage;
+import at.koopro.wizardsandbeasts.registry.CanonItemRegistry;
 import at.koopro.wizardsandbeasts.brew.prep.PrepStacks;
 import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
 import at.koopro.wizardsandbeasts.brew.process.BrewProcedures;
@@ -82,6 +84,8 @@ public final class PotTests {
                 PotTests::incendioLightsBurner);
         tests.add("pot_boil_over_raises_boils", "pot: a Cure for Boils boiling over raises boils on whoever it splashes",
                 PotTests::boilOverRaisesBoils);
+        tests.add("pot_book_holds_the_pot_to_its_recipe", "pot: choosing a recipe on the brewing page locks the pot to it",
+                PotTests::bookHoldsThePot);
     }
 
     // ── scenarios ───────────────────────────────────────────────────────
@@ -338,6 +342,28 @@ public final class PotTests {
                 BrewMishap.Kind.BOIL_OVER, 0xFF44AA44, "boils");
         check(helper, p.hasEffect(ModEffects.FURNUNCULUS),
                 () -> "the splash raised no boils");
+        WizardTestSupport.retire(helper, p);
+        helper.succeed();
+    }
+
+    private static void bookHoldsThePot(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        ServerPlayer p = player(helper, "PotReader");
+        CauldronBlockEntity pot = pot(helper, at, ModBlocks.PEWTER_CAULDRON.get(), Blocks.STONE);
+        BlockPos abs = helper.absolutePos(at);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(
+                CanonItemRegistry.MAGICAL_DRAUGHTS_AND_POTIONS.get()));
+        String shrinking = "wizards_and_beasts:shrinking_solution";
+        String swelling = "wizards_and_beasts:swelling_solution";
+        BrewPage.choose(p, abs, 0, shrinking);
+        check(helper, pot.lockedRecipe() == null, () -> "an empty pot took a recipe");
+        pot.fill();
+        BrewPage.choose(p, abs, 0, "wizards_and_beasts:felix_felicis");
+        check(helper, pot.lockedRecipe() == null, () -> "a recipe the book does not hold was chosen");
+        BrewPage.choose(p, abs, 0, shrinking);
+        check(helper, shrinking.equals(pot.lockedRecipe()), () -> "the book's recipe was not chosen: " + pot.lockedRecipe());
+        BrewPage.choose(p, abs, 0, swelling);
+        check(helper, shrinking.equals(pot.lockedRecipe()), () -> "a chosen pot switched recipe: " + pot.lockedRecipe());
         WizardTestSupport.retire(helper, p);
         helper.succeed();
     }
