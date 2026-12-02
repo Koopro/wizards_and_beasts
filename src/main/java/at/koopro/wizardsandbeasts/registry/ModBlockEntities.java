@@ -32,7 +32,7 @@ public final class ModBlockEntities {
                     new BlockEntityType<>(at.koopro.wizardsandbeasts.block.floo.FlooGrateBlockEntity::new, Set.of(ModBlocks.FLOO_GRATE.get())));
 
     /**
-     * All three cauldron metals share one block entity type.
+     * Every cauldron metal shares one block entity type.
      *
      * <p>The tier lives on the block, not on the block entity, so there is nothing per-metal for the
      * state to hold — and one type means a recipe or a tooltip can ask "is this a cauldron" without
@@ -43,7 +43,12 @@ public final class ModBlockEntities {
                     new BlockEntityType<>(CauldronBlockEntity::new, Set.of(
                             ModBlocks.PEWTER_CAULDRON.get(),
                             ModBlocks.BRASS_CAULDRON.get(),
-                            ModBlocks.WIZARDING_COPPER_CAULDRON.get())));
+                            ModBlocks.WIZARDING_COPPER_CAULDRON.get(),
+                            ModBlocks.SILVER_CAULDRON.get(),
+                            ModBlocks.GOLD_CAULDRON.get(),
+                            ModBlocks.IMPORTED_CAULDRON.get(),
+                            ModBlocks.SELF_STIRRING_CAULDRON.get(),
+                            ModBlocks.COLLAPSIBLE_CAULDRON.get())));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TrunkBlockEntity>> TRUNK =
             BLOCK_ENTITY_TYPES.register("trunk", () ->

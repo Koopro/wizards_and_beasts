@@ -56,7 +56,8 @@ import org.jspecify.annotations.Nullable;
  *       state it is in; on a ruined pot, bottle the sludge</td></tr>
  *   <tr><td>empty bucket</td><td>take the water back out of a pot with nothing else in it</td></tr>
  *   <tr><td>anything that stacks</td><td>it goes in (one at a time)</td></tr>
- *   <tr><td>empty hand</td><td>read the pot; on a ruined one, pour it away</td></tr>
+ *   <tr><td>empty hand</td><td>read the pot; on a ruined one, pour it away; sneaking at an empty collapsible pot,
+ *       fold it up into the hand</td></tr>
  * </table>
  * Tools, weapons, wands and potions do not go in: nothing that does not stack is an ingredient.
  *
@@ -187,6 +188,7 @@ public class WizardingCauldronBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (!pot.acceptInteraction(level.getGameTime(), INTERACT_GAP_TICKS)) return InteractionResult.SUCCESS;
+        if (metal == CauldronMetal.COLLAPSIBLE && sp.isShiftKeyDown()) return fold(level, pos, pot, sp);
         if (pot.isSpoiled()) {
             pot.empty();
             level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6f, 0.8f);
@@ -194,6 +196,19 @@ public class WizardingCauldronBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
         PlayerFeedback.actionBar(sp, status(pot));
+        return InteractionResult.SUCCESS;
+    }
+
+    /** A collapsible pot (PS5 sign) folds flat into the hand, but only empty: nothing spills into a pocket. */
+    private InteractionResult fold(Level level, BlockPos pos, CauldronBlockEntity pot, ServerPlayer player) {
+        if (pot.isFilled()) {
+            say(player, "fold_not_empty");
+            return InteractionResult.SUCCESS;
+        }
+        level.removeBlock(pos, false);
+        level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.8f, 1.2f);
+        give(level, pos, player, new ItemStack(this));
+        say(player, "folded");
         return InteractionResult.SUCCESS;
     }
 

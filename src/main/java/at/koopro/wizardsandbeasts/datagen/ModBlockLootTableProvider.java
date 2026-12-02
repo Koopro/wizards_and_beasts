@@ -128,6 +128,12 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.BRASS_CAULDRON.get());
         dropSelf(ModBlocks.WIZARDING_COPPER_CAULDRON.get());
         dropSelf(ModBlocks.PEWTER_CAULDRON.get());
+        dropSelf(ModBlocks.SILVER_CAULDRON.get());
+        dropSelf(ModBlocks.GOLD_CAULDRON.get());
+        dropSelf(ModBlocks.IMPORTED_CAULDRON.get());
+        dropSelf(ModBlocks.SELF_STIRRING_CAULDRON.get());
+        dropSelf(ModBlocks.COLLAPSIBLE_CAULDRON.get());
+        dropSelf(ModBlocks.POTION_BURNER.get());
         dropSelf(ModBlocks.OCCAMY_EGGSHELL.get());
         dropSelf(ModBlocks.FLOO_GRATE.get());
         dropSelf(ModBlocks.SPELL_TEACHER.get());

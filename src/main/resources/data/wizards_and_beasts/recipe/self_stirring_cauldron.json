@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "FURNISHINGS"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " L ",
+    "RBR",
+    " K "
+  ],
+  "key": {
+    "L": "wizards_and_beasts:ladle",
+    "R": "minecraft:redstone",
+    "B": "wizards_and_beasts:brass_cauldron",
+    "K": "minecraft:clock"
+  },
+  "result": {
+    "id": "wizards_and_beasts:self_stirring_cauldron",
+    "count": 1
+  }
+}

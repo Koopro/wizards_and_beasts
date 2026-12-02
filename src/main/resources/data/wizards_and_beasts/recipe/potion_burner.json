@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "FURNISHINGS"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    "PPP",
+    "S S"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "P": "minecraft:dark_oak_planks",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "wizards_and_beasts:potion_burner",
+    "count": 1
+  }
+}

@@ -806,6 +806,31 @@
         "depth": 4
       },
       {
+        "id": "potion_burner",
+        "item": "wizards_and_beasts:potion_burner",
+        "price_knuts": 290,
+        "depth": 2
+      },
+      {
+        "id": "collapsible_cauldron",
+        "item": "wizards_and_beasts:collapsible_cauldron",
+        "price_knuts": 986,
+        "depth": 1
+      },
+      {
+        "id": "silver_cauldron",
+        "item": "wizards_and_beasts:silver_cauldron",
+        "price_knuts": 2465,
+        "depth": 1
+      },
+      {
+        "id": "self_stirring_cauldron",
+        "item": "wizards_and_beasts:self_stirring_cauldron",
+        "price_knuts": 2958,
+        "depth": 1,
+        "min_tier": "trusted_supplier"
+      },
+      {
         "id": "crystal_phial",
         "item": "wizards_and_beasts:crystal_phial",
         "price_knuts": 6,

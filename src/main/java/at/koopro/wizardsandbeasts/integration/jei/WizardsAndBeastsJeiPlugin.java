@@ -70,11 +70,16 @@ public class WizardsAndBeastsJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addCraftingStation(WandmakingCategory.TYPE, WandmakingCategory.benchItem());
-        // All three cauldrons brew; which one a given recipe needs is drawn on the recipe itself.
+        // Every pot brews; a recipe that needs one metal (Silver Solution) says so on the recipe itself.
         registration.addCraftingStation(CauldronBrewingCategory.TYPE,
                 ModBlocks.BRASS_CAULDRON_ITEM.get(),
                 ModBlocks.WIZARDING_COPPER_CAULDRON_ITEM.get(),
-                ModBlocks.PEWTER_CAULDRON_ITEM.get());
+                ModBlocks.PEWTER_CAULDRON_ITEM.get(),
+                ModBlocks.SILVER_CAULDRON_ITEM.get(),
+                ModBlocks.GOLD_CAULDRON_ITEM.get(),
+                ModBlocks.IMPORTED_CAULDRON_ITEM.get(),
+                ModBlocks.SELF_STIRRING_CAULDRON_ITEM.get(),
+                ModBlocks.COLLAPSIBLE_CAULDRON_ITEM.get());
     }
 
     @Override

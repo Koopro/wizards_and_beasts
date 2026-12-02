@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity;
+import at.koopro.wizardsandbeasts.block.brew.PotionBurnerBlock;
 import at.koopro.wizardsandbeasts.brew.BrewQuality;
 import at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge;
 import at.koopro.wizardsandbeasts.brew.knowledge.BrewRecipeBook;
@@ -9,11 +10,13 @@ import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
 import at.koopro.wizardsandbeasts.brew.process.BrewProcedures;
 import at.koopro.wizardsandbeasts.brew.process.BrewStep;
 import at.koopro.wizardsandbeasts.brew.process.CauldronMetal;
+import at.koopro.wizardsandbeasts.brew.process.HeatLevel;
 import at.koopro.wizardsandbeasts.brew.process.PotState;
 import at.koopro.wizardsandbeasts.brew.process.PrepForm;
 import at.koopro.wizardsandbeasts.brew.process.Slip;
 import at.koopro.wizardsandbeasts.brew.tuning.BrewTuningService;
 import at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry;
+import at.koopro.wizardsandbeasts.registry.ConsumableItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
@@ -66,6 +69,12 @@ public final class PotTests {
                 PotTests::sugarRuinsWolfsbane);
         tests.add("pot_an_untaught_brew_teaches_itself", "pot: bottling a recipe nobody taught you teaches it",
                 PotTests::experimentTeaches);
+        tests.add("pot_burner_dial_sets_the_heat", "pot: the burner bench's dial sets the pot's heat; held items pass",
+                PotTests::burnerDial);
+        tests.add("pot_collapsible_folds_only_empty", "pot: a collapsible pot folds into the hand, only when empty",
+                PotTests::collapsibleFolds);
+        tests.add("pot_eggshell_refines_silver_solution", "pot: raw Occamy eggshell refines a Silver Solution in a silver pot",
+                PotTests::eggshellRefinesSilver);
     }
 
     // ── scenarios ───────────────────────────────────────────────────────
@@ -209,6 +218,95 @@ public final class PotTests {
                     check(helper, !find(p, "wizards_and_beasts:deflating_draught").isEmpty(),
                             () -> "no Deflating Draught came out: " + state(pot));
                     check(helper, BrewKnowledge.knows(p, DEFLATING), () -> "bottling it did not teach the recipe");
+                })
+                .thenExecute(() -> WizardTestSupport.retire(helper, p))
+                .thenSucceed();
+    }
+
+    private static void burnerDial(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 2, 1);
+        BlockPos burner = at.below();
+        ServerPlayer p = player(helper, "PotBurner");
+        CauldronBlockEntity pot = pot(helper, at, ModBlocks.SILVER_CAULDRON.get(), ModBlocks.POTION_BURNER.get());
+        pot.fill();
+        GameTestSequence seq = helper.startSequence();
+        seq.thenExecute(() -> {
+                    click(helper, p, burner, ItemStack.EMPTY);
+                    click(helper, p, burner, ItemStack.EMPTY);
+                    check(helper, heatAt(helper, burner) == HeatLevel.MEDIUM,
+                            () -> "two turns from off should be medium, is " + heatAt(helper, burner));
+                    click(helper, p, burner, new ItemStack(ModBlocks.PEWTER_CAULDRON_ITEM.get()));
+                    check(helper, heatAt(helper, burner) == HeatLevel.MEDIUM, () -> "a held pot turned the dial");
+                })
+                .thenIdle(12)
+                .thenExecute(() -> {
+                    check(helper, pot.heat() == HeatLevel.MEDIUM, () -> "the pot did not feel the burner: " + pot.heat());
+                    p.setShiftKeyDown(true);
+                    click(helper, p, burner, ItemStack.EMPTY);
+                    click(helper, p, burner, ItemStack.EMPTY);
+                    click(helper, p, burner, ItemStack.EMPTY);
+                    p.setShiftKeyDown(false);
+                    check(helper, heatAt(helper, burner) == HeatLevel.OFF, () -> "the dial did not stop at off");
+                })
+                .thenIdle(12)
+                .thenExecute(() -> check(helper, pot.heat() == HeatLevel.OFF,
+                        () -> "the pot stayed hot with the gas off: " + pot.heat()))
+                .thenExecute(() -> WizardTestSupport.retire(helper, p))
+                .thenSucceed();
+    }
+
+    private static HeatLevel heatAt(GameTestHelper helper, BlockPos pos) {
+        return helper.getBlockState(pos).getValue(PotionBurnerBlock.HEAT);
+    }
+
+    private static void collapsibleFolds(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        ServerPlayer p = player(helper, "PotFolder");
+        CauldronBlockEntity pot = pot(helper, at, ModBlocks.COLLAPSIBLE_CAULDRON.get(), Blocks.STONE);
+        pot.fill();
+        GameTestSequence seq = helper.startSequence();
+        seq.thenExecute(() -> {
+                    p.setShiftKeyDown(true);
+                    click(helper, p, at, ItemStack.EMPTY);
+                    p.setShiftKeyDown(false);
+                    helper.assertBlockPresent(ModBlocks.COLLAPSIBLE_CAULDRON.get(), at);
+                })
+                .thenIdle(GAP)
+                .thenExecute(() -> click(helper, p, at, new ItemStack(Items.BUCKET)))
+                .thenIdle(GAP)
+                .thenExecute(() -> {
+                    check(helper, !pot.isFilled(), () -> "the bucket did not take the water back");
+                    p.setShiftKeyDown(true);
+                    click(helper, p, at, ItemStack.EMPTY);
+                    p.setShiftKeyDown(false);
+                    helper.assertBlockNotPresent(ModBlocks.COLLAPSIBLE_CAULDRON.get(), at);
+                    check(helper, p.getInventory().countItem(ModBlocks.COLLAPSIBLE_CAULDRON_ITEM.get()) == 1,
+                            () -> "the folded pot is not in the hand");
+                })
+                .thenExecute(() -> WizardTestSupport.retire(helper, p))
+                .thenSucceed();
+    }
+
+    private static void eggshellRefinesSilver(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        ServerPlayer p = player(helper, "PotSilverer");
+        CauldronBlockEntity pot = pot(helper, at, ModBlocks.SILVER_CAULDRON.get(), Blocks.MAGMA_BLOCK);
+        Item moonstone = ingredient("moonstone");
+        List<ItemStack> acts = new ArrayList<>(List.of(new ItemStack(Items.WATER_BUCKET),
+                PrepStacks.prepared(new ItemStack(moonstone), PrepForm.POWDERED, 80),
+                PrepStacks.prepared(new ItemStack(moonstone), PrepForm.POWDERED, 80),
+                PrepStacks.prepared(new ItemStack(Items.AMETHYST_SHARD), PrepForm.CRUSHED, 80)));
+        for (int i = 0; i < 4; i++) acts.add(ladle(false));
+        GameTestSequence seq = helper.startSequence();
+        clicks(seq, helper, p, at, acts);
+        ItemStack shell = new ItemStack(ConsumableItemRegistry.OCCAMY_EGGSHELL.get());
+        seq.thenExecute(() -> {
+                    check(helper, "wizards_and_beasts:silver_solution".equals(pot.brewing()),
+                            () -> "the silver pot is not brewing Silver Solution: " + state(pot));
+                    click(helper, p, at, shell);
+                    check(helper, "wizards_and_beasts:pure_silver_solution".equals(pot.brewing()),
+                            () -> "the eggshell did not refine it: " + pot.brewing() + " " + state(pot));
+                    check(helper, shell.isEmpty(), () -> "the eggshell was not used up");
                 })
                 .thenExecute(() -> WizardTestSupport.retire(helper, p))
                 .thenSucceed();

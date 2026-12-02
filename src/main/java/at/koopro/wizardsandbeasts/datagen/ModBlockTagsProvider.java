@@ -34,6 +34,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.BRASS_CAULDRON.get(),
                 ModBlocks.WIZARDING_COPPER_CAULDRON.get(),
                 ModBlocks.PEWTER_CAULDRON.get(),
+                ModBlocks.SILVER_CAULDRON.get(),
+                ModBlocks.GOLD_CAULDRON.get(),
+                ModBlocks.IMPORTED_CAULDRON.get(),
+                ModBlocks.SELF_STIRRING_CAULDRON.get(),
+                ModBlocks.COLLAPSIBLE_CAULDRON.get(),
                 ModBlocks.FLOO_GRATE.get(),
                 ModBlocks.UNLIT_LANTERN.get(),
                 ModBlocks.UNLIT_COPPER_LANTERN.get(),
@@ -117,7 +122,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.RAVENCLAW_BANNER.get(), ModBlocks.HUFFLEPUFF_BANNER.get(),
                 ModBlocks.FLOATING_CANDLE.get(), ModBlocks.BRASS_CAULDRON.get(),
                 ModBlocks.WIZARDING_COPPER_CAULDRON.get(), ModBlocks.PEWTER_CAULDRON.get(),
-                ModBlocks.SPELL_TEACHER.get());
+                ModBlocks.SILVER_CAULDRON.get(), ModBlocks.GOLD_CAULDRON.get(), ModBlocks.IMPORTED_CAULDRON.get(),
+                ModBlocks.SELF_STIRRING_CAULDRON.get(), ModBlocks.COLLAPSIBLE_CAULDRON.get(),
+                ModBlocks.POTION_BURNER.get(), ModBlocks.SPELL_TEACHER.get());
 
         tag(ModuleTags.blocks(Module.FLOO_NETWORK)).add(
                 ModBlocks.FLOO_GRATE.get(), ModBlocks.FLOO_POWDER_POT.get());
@@ -125,7 +132,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         tag(ModuleTags.blocks(Module.WANDS)).add(ModBlocks.WANDMAKERS_BENCH.get());
         tag(ModuleTags.blocks(Module.OWLS)).add(ModBlocks.EXAMINATION_DESK.get());
         tag(ModuleTags.blocks(Module.BROOM_FLIGHT)).add(ModBlocks.BROOM_RACK.get());
-        tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.BROOM_RACK.get());
+        tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.BROOM_RACK.get(), ModBlocks.POTION_BURNER.get());
         tag(ModuleTags.blocks(Module.MAGIZOOLOGY)).add(ModBlocks.MANDRAKE_CROP.get(),
                 ModBlocks.OCCAMY_EGGSHELL.get());
         // Acromantula silk only exists because a living spider spun it, and crumbles without one.
