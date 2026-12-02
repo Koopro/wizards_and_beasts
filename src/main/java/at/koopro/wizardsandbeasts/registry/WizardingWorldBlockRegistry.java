@@ -2,7 +2,7 @@ package at.koopro.wizardsandbeasts.registry;
 
 import at.koopro.wizardsandbeasts.block.AmbientParticleBlock;
 import at.koopro.wizardsandbeasts.block.brew.WizardingCauldronBlock;
-import at.koopro.wizardsandbeasts.brew.CauldronTier;
+import at.koopro.wizardsandbeasts.brew.process.CauldronMetal;
 import at.koopro.wizardsandbeasts.block.FloatingCandleBlock;
 import at.koopro.wizardsandbeasts.block.HouseBannerBlock;
 import at.koopro.wizardsandbeasts.block.MallowsweetBlock;
@@ -91,22 +91,47 @@ final class WizardingWorldBlockRegistry {
      * block lerps from it towards the brew's own colour.
      */
     private static WizardingCauldronBlock cauldron(BlockBehaviour.Properties props,
-                                                    CauldronTier tier, int argb) {
-        return new WizardingCauldronBlock(props, tier, argb);
+                                                    CauldronMetal metal, int argb) {
+        return new WizardingCauldronBlock(props, metal, argb);
     }
 
     static final DeferredBlock<WizardingCauldronBlock> BRASS_CAULDRON =
             ModBlocks.BLOCKS.registerBlock("brass_cauldron",
-                    props -> cauldron(props, CauldronTier.BRASS, 0xFF8FD6B0),
+                    props -> cauldron(props, CauldronMetal.BRASS, 0xFF8FD6B0),
                     RegistryUtils::metalCauldronProps);
     static final DeferredBlock<WizardingCauldronBlock> WIZARDING_COPPER_CAULDRON =
             ModBlocks.BLOCKS.registerBlock("wizarding_copper_cauldron",
-                    props -> cauldron(props, CauldronTier.COPPER, 0xFFB08FD6),
+                    props -> cauldron(props, CauldronMetal.COPPER, 0xFFB08FD6),
                     RegistryUtils::metalCauldronProps);
     static final DeferredBlock<WizardingCauldronBlock> PEWTER_CAULDRON =
             ModBlocks.BLOCKS.registerBlock("pewter_cauldron",
-                    props -> cauldron(props, CauldronTier.PEWTER, 0xFF9AB5C2),
+                    props -> cauldron(props, CauldronMetal.PEWTER, 0xFF9AB5C2),
                     RegistryUtils::metalCauldronProps);
+    // Brewing remake P3b-2: the rest of the Diagon Alley sign (PS5: copper, brass, pewter, silver, self-stirring,
+    // collapsible), the gold pot Harry wanted (PS5) and Percy's thin-bottomed imports (GF5). CauldronMetal says how each brews.
+    static final DeferredBlock<WizardingCauldronBlock> SILVER_CAULDRON =
+            ModBlocks.BLOCKS.registerBlock("silver_cauldron",
+                    props -> cauldron(props, CauldronMetal.SILVER, 0xFFD6DEE6),
+                    RegistryUtils::metalCauldronProps);
+    static final DeferredBlock<WizardingCauldronBlock> GOLD_CAULDRON =
+            ModBlocks.BLOCKS.registerBlock("gold_cauldron",
+                    props -> cauldron(props, CauldronMetal.GOLD, 0xFFE8C048),
+                    RegistryUtils::metalCauldronProps);
+    static final DeferredBlock<WizardingCauldronBlock> IMPORTED_CAULDRON =
+            ModBlocks.BLOCKS.registerBlock("imported_cauldron",
+                    props -> cauldron(props, CauldronMetal.THIN_IMPORT, 0xFF8A9AA4),
+                    RegistryUtils::metalCauldronProps);
+    static final DeferredBlock<WizardingCauldronBlock> SELF_STIRRING_CAULDRON =
+            ModBlocks.BLOCKS.registerBlock("self_stirring_cauldron",
+                    props -> cauldron(props, CauldronMetal.SELF_STIRRING, 0xFF9AB5C2),
+                    RegistryUtils::metalCauldronProps);
+    static final DeferredBlock<WizardingCauldronBlock> COLLAPSIBLE_CAULDRON =
+            ModBlocks.BLOCKS.registerBlock("collapsible_cauldron",
+                    props -> cauldron(props, CauldronMetal.COLLAPSIBLE, 0xFF9AB5C2),
+                    RegistryUtils::metalCauldronProps);
+    static final DeferredBlock<at.koopro.wizardsandbeasts.block.brew.PotionBurnerBlock> POTION_BURNER =
+            ModBlocks.BLOCKS.registerBlock("potion_burner", at.koopro.wizardsandbeasts.block.brew.PotionBurnerBlock::new,
+                    at.koopro.wizardsandbeasts.block.brew.PotionBurnerBlock::defaultProperties);
     static final DeferredBlock<SpellScriptoriumBlock> SPELL_TEACHER =
             ModBlocks.BLOCKS.registerBlock("spell_teacher", SpellScriptoriumBlock::new,
                     () -> BlockBehaviour.Properties.of().strength(2.5f).sound(SoundType.WOOD).noOcclusion());
@@ -128,6 +153,12 @@ final class WizardingWorldBlockRegistry {
     static final DeferredItem<BlockItem> BRASS_CAULDRON_ITEM = RegistryUtils.registerSimpleBlockItem("brass_cauldron", BRASS_CAULDRON);
     static final DeferredItem<BlockItem> WIZARDING_COPPER_CAULDRON_ITEM = RegistryUtils.registerSimpleBlockItem("wizarding_copper_cauldron", WIZARDING_COPPER_CAULDRON);
     static final DeferredItem<BlockItem> PEWTER_CAULDRON_ITEM = RegistryUtils.registerSimpleBlockItem("pewter_cauldron", PEWTER_CAULDRON);
+    static final DeferredItem<BlockItem> SILVER_CAULDRON_ITEM = RegistryUtils.registerSimpleBlockItem("silver_cauldron", SILVER_CAULDRON);
+    static final DeferredItem<BlockItem> GOLD_CAULDRON_ITEM = RegistryUtils.registerSimpleBlockItem("gold_cauldron", GOLD_CAULDRON);
+    static final DeferredItem<BlockItem> IMPORTED_CAULDRON_ITEM = RegistryUtils.registerSimpleBlockItem("imported_cauldron", IMPORTED_CAULDRON);
+    static final DeferredItem<BlockItem> SELF_STIRRING_CAULDRON_ITEM = RegistryUtils.registerSimpleBlockItem("self_stirring_cauldron", SELF_STIRRING_CAULDRON);
+    static final DeferredItem<BlockItem> COLLAPSIBLE_CAULDRON_ITEM = RegistryUtils.registerSimpleBlockItem("collapsible_cauldron", COLLAPSIBLE_CAULDRON);
+    static final DeferredItem<BlockItem> POTION_BURNER_ITEM = RegistryUtils.registerSimpleBlockItem("potion_burner", POTION_BURNER);
     static final DeferredItem<BlockItem> SPELL_TEACHER_ITEM = RegistryUtils.registerSimpleBlockItem("spell_teacher", SPELL_TEACHER);
     static final DeferredItem<BlockItem> WANDMAKERS_BENCH_ITEM = RegistryUtils.registerSimpleBlockItem("wandmakers_bench", WANDMAKERS_BENCH);
 

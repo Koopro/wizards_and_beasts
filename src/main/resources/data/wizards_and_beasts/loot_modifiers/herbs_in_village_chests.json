@@ -1,0 +1,123 @@
+{
+  "type": "wizards_and_beasts:add_from_pool",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/village/village_plains_house"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/village/village_taiga_house"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/village/village_savanna_house"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/village/village_snowy_house"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/village/village_desert_house"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/village/village_temple"
+        }
+      ]
+    }
+  ],
+  "chance": 0.45,
+  "min_rolls": 1,
+  "max_rolls": 2,
+  "pool": [
+    {
+      "item": "wizards_and_beasts:dried_nettles",
+      "weight": 8,
+      "min_count": 2,
+      "max_count": 5
+    },
+    {
+      "item": "wizards_and_beasts:lavender",
+      "weight": 6,
+      "min_count": 1,
+      "max_count": 4
+    },
+    {
+      "item": "wizards_and_beasts:thyme",
+      "weight": 6,
+      "min_count": 1,
+      "max_count": 4
+    },
+    {
+      "item": "wizards_and_beasts:ginger_root",
+      "weight": 6,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "item": "wizards_and_beasts:knotgrass",
+      "weight": 5,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "item": "wizards_and_beasts:valerian_root",
+      "weight": 5,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "item": "wizards_and_beasts:wormwood",
+      "weight": 4,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "item": "wizards_and_beasts:rue",
+      "weight": 3,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "item": "wizards_and_beasts:pomegranate",
+      "weight": 3,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "item": "wizards_and_beasts:shrivelfig",
+      "weight": 2,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "item": "wizards_and_beasts:asphodel",
+      "weight": 2,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "item": "wizards_and_beasts:aconite",
+      "weight": 1,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "item": "wizards_and_beasts:wiggentree_bark",
+      "weight": 2,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "item": "wizards_and_beasts:hellebore_syrup",
+      "weight": 1,
+      "min_count": 1,
+      "max_count": 1
+    }
+  ]
+}

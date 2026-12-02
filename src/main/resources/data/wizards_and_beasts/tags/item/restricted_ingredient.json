@@ -10,6 +10,8 @@
     { "id": "wizards_and_beasts:unicorn_blood", "required": false },
     { "id": "wizards_and_beasts:unicorn_hair", "required": false },
     { "id": "wizards_and_beasts:thestral_tail_hair", "required": false },
-    { "id": "wizards_and_beasts:occamy_eggshell", "required": false }
+    { "id": "wizards_and_beasts:occamy_eggshell", "required": false },
+    { "id": "wizards_and_beasts:bicorn_horn", "required": false },
+    { "id": "wizards_and_beasts:boomslang_skin", "required": false }
   ]
 }

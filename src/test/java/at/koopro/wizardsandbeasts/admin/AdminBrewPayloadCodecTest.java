@@ -19,7 +19,7 @@ class AdminBrewPayloadCodecTest {
 
     private static final AdminBrewPayloads.BrewSummary SUMMARY = new AdminBrewPayloads.BrewSummary(
             "wizards_and_beasts:felix_felicis", "brew.wizards_and_beasts.felix_felicis.name", 0xF2C94C, true,
-            "wizards_and_beasts:felix_felicis", "COPPER", 1200, 0.4f, "MASTER", List.of("minecraft:luck"),
+            "wizards_and_beasts:felix_felicis", "NEWT", 384000, 15, "MASTER", List.of("minecraft:luck"),
             "luck 180s", false, false, true);
 
     @Test
@@ -43,12 +43,12 @@ class AdminBrewPayloadCodecTest {
         assertEquals("wizards_and_beasts:amortentia", parsed.target());
         assertEquals("effects", parsed.property());
 
-        Identifier ingredient = BrewSettingIds.ingredient("wizards_and_beasts:felix_felicis", "minecraft:gold_ingot");
-        BrewSettingIds.Parsed ing = BrewSettingIds.parse(ingredient);
+        Identifier scale = BrewSettingIds.recipe("wizards_and_beasts:felix_felicis", BrewSettingIds.TIME_SCALE);
+        BrewSettingIds.Parsed ing = BrewSettingIds.parse(scale);
         assertEquals(BrewSettingIds.Kind.RECIPE, ing.kind());
         assertEquals("wizards_and_beasts:felix_felicis", ing.target());
-        assertEquals("minecraft:gold_ingot", ing.item());
-        assertEquals("admin.wizards_and_beasts.brew_recipe_property.ingredient", AdminLangKeys.settingName(ingredient.getPath()));
+        assertEquals("time_scale", ing.property());
+        assertEquals("admin.wizards_and_beasts.brew_recipe_property.time_scale", AdminLangKeys.settingName(scale.getPath()));
         assertEquals("admin.wizards_and_beasts.brew_property.effects", AdminLangKeys.settingName(effects.getPath()));
         assertNull(BrewSettingIds.parse(Identifier.fromNamespaceAndPath("wizards_and_beasts", "brew_speed_multiplier")));
         // Creature and heritage ids keep their keys under the dot rule.

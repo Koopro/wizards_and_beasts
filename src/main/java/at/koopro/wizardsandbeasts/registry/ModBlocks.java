@@ -140,6 +140,12 @@ public class ModBlocks {
     public static final DeferredBlock<? extends Block> BRASS_CAULDRON = WizardingWorldBlockRegistry.BRASS_CAULDRON;
     public static final DeferredBlock<? extends Block> WIZARDING_COPPER_CAULDRON = WizardingWorldBlockRegistry.WIZARDING_COPPER_CAULDRON;
     public static final DeferredBlock<? extends Block> PEWTER_CAULDRON = WizardingWorldBlockRegistry.PEWTER_CAULDRON;
+    public static final DeferredBlock<? extends Block> SILVER_CAULDRON = WizardingWorldBlockRegistry.SILVER_CAULDRON;
+    public static final DeferredBlock<? extends Block> GOLD_CAULDRON = WizardingWorldBlockRegistry.GOLD_CAULDRON;
+    public static final DeferredBlock<? extends Block> IMPORTED_CAULDRON = WizardingWorldBlockRegistry.IMPORTED_CAULDRON;
+    public static final DeferredBlock<? extends Block> SELF_STIRRING_CAULDRON = WizardingWorldBlockRegistry.SELF_STIRRING_CAULDRON;
+    public static final DeferredBlock<? extends Block> COLLAPSIBLE_CAULDRON = WizardingWorldBlockRegistry.COLLAPSIBLE_CAULDRON;
+    public static final DeferredBlock<at.koopro.wizardsandbeasts.block.brew.PotionBurnerBlock> POTION_BURNER = WizardingWorldBlockRegistry.POTION_BURNER;
     public static final DeferredBlock<? extends Block> SPELL_TEACHER = WizardingWorldBlockRegistry.SPELL_TEACHER;
     public static final DeferredBlock<? extends Block> WANDMAKERS_BENCH = WizardingWorldBlockRegistry.WANDMAKERS_BENCH;
 
@@ -153,6 +159,12 @@ public class ModBlocks {
     public static final DeferredItem<BlockItem> BRASS_CAULDRON_ITEM = WizardingWorldBlockRegistry.BRASS_CAULDRON_ITEM;
     public static final DeferredItem<BlockItem> WIZARDING_COPPER_CAULDRON_ITEM = WizardingWorldBlockRegistry.WIZARDING_COPPER_CAULDRON_ITEM;
     public static final DeferredItem<BlockItem> PEWTER_CAULDRON_ITEM = WizardingWorldBlockRegistry.PEWTER_CAULDRON_ITEM;
+    public static final DeferredItem<BlockItem> SILVER_CAULDRON_ITEM = WizardingWorldBlockRegistry.SILVER_CAULDRON_ITEM;
+    public static final DeferredItem<BlockItem> GOLD_CAULDRON_ITEM = WizardingWorldBlockRegistry.GOLD_CAULDRON_ITEM;
+    public static final DeferredItem<BlockItem> IMPORTED_CAULDRON_ITEM = WizardingWorldBlockRegistry.IMPORTED_CAULDRON_ITEM;
+    public static final DeferredItem<BlockItem> SELF_STIRRING_CAULDRON_ITEM = WizardingWorldBlockRegistry.SELF_STIRRING_CAULDRON_ITEM;
+    public static final DeferredItem<BlockItem> COLLAPSIBLE_CAULDRON_ITEM = WizardingWorldBlockRegistry.COLLAPSIBLE_CAULDRON_ITEM;
+    public static final DeferredItem<BlockItem> POTION_BURNER_ITEM = WizardingWorldBlockRegistry.POTION_BURNER_ITEM;
     public static final DeferredItem<BlockItem> SPELL_TEACHER_ITEM = WizardingWorldBlockRegistry.SPELL_TEACHER_ITEM;
     public static final DeferredItem<BlockItem> WANDMAKERS_BENCH_ITEM = WizardingWorldBlockRegistry.WANDMAKERS_BENCH_ITEM;
 

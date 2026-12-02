@@ -1,7 +1,6 @@
 package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity;
-import at.koopro.wizardsandbeasts.brew.CauldronTier;
 import at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge;
 import at.koopro.wizardsandbeasts.brew.knowledge.BrewRecipeBook;
 import at.koopro.wizardsandbeasts.brew.knowledge.PotionRecipeItem;
@@ -46,10 +45,6 @@ public final class RecipeKnowledgeTests {
                 "brewing: the apothecary's Potions lessons teach the next recipe on their list the player does not "
                         + "know, skipping one already learned",
                 RecipeKnowledgeTests::lessonsTeachInOrder);
-        tests.add("recipes_an_untaught_recipe_is_an_experiment",
-                "brewing: Skele-Gro started by a brewer who never learned it is flagged an experiment; Pepperup, a "
-                        + "basic, is not",
-                RecipeKnowledgeTests::untaughtIsExperiment);
     }
 
     private static void textbookTeaches(GameTestHelper helper) {
@@ -92,47 +87,7 @@ public final class RecipeKnowledgeTests {
         }
     }
 
-    private static void untaughtIsExperiment(GameTestHelper helper) {
-        ServerPlayer player = player(helper, "RecipeExperiment");
-        try {
-            player.setData(ModAttachments.BREW_RECIPE_BOOK.get(), BrewRecipeBook.EMPTY);
-            CauldronBlockEntity skeleGro = cauldron(helper, new BlockPos(0, 1, 0), ModBlocks.BRASS_CAULDRON.get());
-            add(skeleGro, ConsumableItemRegistry.DITTANY.get(), 2);
-            add(skeleGro, Items.BONE_MEAL, 3);
-            add(skeleGro, Items.GHAST_TEAR, 1);
-            CauldronBlockEntity.StartResult started = skeleGro.startBrewing(CauldronTier.BRASS, player);
-            check(helper, started == CauldronBlockEntity.StartResult.STARTED, () -> "setup: Skele-Gro " + started);
-            check(helper, skeleGro.isExperiment(), () -> "an untaught Skele-Gro is not an experiment");
-
-            CauldronBlockEntity pepperup = cauldron(helper, new BlockPos(3, 1, 0), ModBlocks.PEWTER_CAULDRON.get());
-            add(pepperup, Items.BLAZE_POWDER, 1);
-            add(pepperup, Items.SUGAR, 1);
-            CauldronBlockEntity.StartResult basic = pepperup.startBrewing(CauldronTier.PEWTER, player);
-            check(helper, basic == CauldronBlockEntity.StartResult.STARTED, () -> "setup: Pepperup " + basic);
-            check(helper, !pepperup.isExperiment(), () -> "the basic Pepperup was brewed as an experiment");
-            helper.succeed();
-        } finally {
-            WizardTestSupport.retire(helper, player);
-        }
-    }
-
     // ── setup ───────────────────────────────────────────────────────────
-
-    private static CauldronBlockEntity cauldron(GameTestHelper helper, BlockPos at, net.minecraft.world.level.block.Block block) {
-        helper.setBlock(at.below(), Blocks.MAGMA_BLOCK);
-        helper.setBlock(at, block);
-        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(at)) instanceof CauldronBlockEntity pot)) {
-            throw new IllegalStateException("no cauldron block entity at " + at);
-        }
-        pot.setFilled(true);
-        return pot;
-    }
-
-    private static void add(CauldronBlockEntity pot, Item item, int count) {
-        for (int i = 0; i < count; i++) {
-            pot.addIngredient(new ItemStack(item));
-        }
-    }
 
     private static ServerPlayer player(GameTestHelper helper, String name) {
         ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, name, GameType.SURVIVAL);

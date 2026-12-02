@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  * which is why it works through this class instead of through {@code BrewingRecipes}.
  *
  * <h2>Timing is the mechanic</h2>
- * The shell only works on a batch that is actually {@link CauldronPhase#BREWING}. A cauldron that has
+ * The shell only works on a batch that is still brewing or waiting for its bottle. A cauldron that has
  * finished holds its brew, but the batch has set — refining is something you do to a potion still on
  * the heat, so a finished pot is refused exactly like a cold one. Miss the window and you have a
  * bottle of the unrefined thing and one fewer shell.
@@ -52,7 +52,8 @@ public final class SilverRefining {
                 instanceof at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity be)) {
             return Result.no("brew.wizards_and_beasts.silver.nothing_brewing");
         }
-        String brewId = be.phase() == CauldronPhase.BREWING ? be.brewId() : null;
+        // A batch still brewing or waiting for its bottle; a bottled batch has set (brewing remake: was BREWING only)
+        String brewId = be.dosesLeft() > 0 ? null : be.brewing();
         if (brewId == null) {
             return Result.no("brew.wizards_and_beasts.silver.nothing_brewing");
         }
@@ -68,7 +69,7 @@ public final class SilverRefining {
             return Result.no("brew.wizards_and_beasts.silver.missing_variant",
                     Component.literal(brewing.silverVariant()));
         }
-        if (!be.retarget(refined.id())) {
+        if (!be.refineInto(refined.id())) {
             return Result.no("brew.wizards_and_beasts.silver.nothing_brewing");
         }
 

@@ -25,10 +25,6 @@ class ShadowFormTest {
             "wizards_and_beasts", "damage_type", "light_magic.json");
     private static final Path DAMAGE_TAG = Path.of("src", "main", "resources", "data",
             "wizards_and_beasts", "tags", "damage_type", "light_magic.json");
-    private static final Path BREW = Path.of("src", "main", "resources", "data",
-            "wizards_and_beasts", "brews", "shadow_form.json");
-    private static final Path RECIPE = Path.of("src", "main", "resources", "data",
-            "wizards_and_beasts", "brewing_recipes", "shadow_form.json");
 
     @Test
     void lightMagicHurtsExactlyTwentyPercentMore() {
@@ -73,33 +69,6 @@ class ShadowFormTest {
                 listed |= "wizards_and_beasts:light_magic".equals(element.getAsString());
             }
             assertTrue(listed, "the tag must contain the damage type this mod ships");
-        }
-    }
-
-    @Test
-    void theBrewIsMadeOfTheTwoThingsTheBriefNamed() throws IOException {
-        try (Reader reader = Files.newBufferedReader(RECIPE)) {
-            JsonObject recipe = JsonParser.parseReader(reader).getAsJsonObject();
-            String ingredients = recipe.getAsJsonArray("ingredients").toString();
-            assertTrue(ingredients.contains("wizards_and_beasts:hidebehind_shadow_essence"), ingredients);
-            assertTrue(ingredients.contains("wizards_and_beasts:demiguise_hair"), ingredients);
-            assertEquals("wizards_and_beasts:shadow_form",
-                    recipe.get("outputBrewId").getAsString());
-        }
-    }
-
-    @Test
-    void theBrewIsShortLivedAndCarriesOnlyItsOwnEffect() throws IOException {
-        try (Reader reader = Files.newBufferedReader(BREW)) {
-            JsonObject brew = JsonParser.parseReader(reader).getAsJsonObject();
-            var effects = brew.getAsJsonArray("effects");
-            assertEquals(1, effects.size(),
-                    "speed rides on the effect; a second entry here could be cleansed off separately");
-            JsonObject only = effects.get(0).getAsJsonObject();
-            assertEquals("wizards_and_beasts:shadow_form", only.get("id").getAsString());
-            int seconds = only.get("duration").getAsInt() / 20;
-            assertTrue(seconds > 0 && seconds <= 60,
-                    "\"short-duration\" should mean under a minute; got " + seconds + "s");
         }
     }
 }

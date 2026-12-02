@@ -358,6 +358,72 @@
         "price_knuts": 986,
         "depth": 2,
         "min_tier": "trusted_supplier"
+      },
+      {
+        "id": "salamander_blood",
+        "item": "wizards_and_beasts:salamander_blood",
+        "price_knuts": 18,
+        "depth": 16
+      },
+      {
+        "id": "griffin_claw",
+        "item": "wizards_and_beasts:griffin_claw",
+        "price_knuts": 29,
+        "depth": 8
+      },
+      {
+        "id": "ashwinder_egg",
+        "item": "wizards_and_beasts:ashwinder_egg",
+        "price_knuts": 22,
+        "depth": 8
+      },
+      {
+        "id": "murtlap_tentacle",
+        "item": "wizards_and_beasts:murtlap_tentacle",
+        "price_knuts": 14,
+        "depth": 12
+      },
+      {
+        "id": "flobberworm_mucus",
+        "item": "wizards_and_beasts:flobberworm_mucus",
+        "price_knuts": 2,
+        "depth": 48
+      },
+      {
+        "id": "horklump_juice",
+        "item": "wizards_and_beasts:horklump_juice",
+        "price_knuts": 4,
+        "depth": 32
+      },
+      {
+        "id": "jobberknoll_feather",
+        "item": "wizards_and_beasts:jobberknoll_feather",
+        "price_knuts": 58,
+        "depth": 6
+      },
+      {
+        "id": "lacewing_flies",
+        "item": "wizards_and_beasts:lacewing_flies",
+        "price_knuts": 3,
+        "depth": 48
+      },
+      {
+        "id": "leech",
+        "item": "wizards_and_beasts:leech",
+        "price_knuts": 2,
+        "depth": 48
+      },
+      {
+        "id": "scarab_beetle",
+        "item": "wizards_and_beasts:scarab_beetle",
+        "price_knuts": 3,
+        "depth": 48
+      },
+      {
+        "id": "caterpillar",
+        "item": "wizards_and_beasts:caterpillar",
+        "price_knuts": 1,
+        "depth": 64
       }
     ],
     "sells": [
@@ -490,6 +556,299 @@
         "depth": 3,
         "weekly_limit": 2,
         "min_tier": "trusted_supplier"
+      },
+      {
+        "id": "asphodel",
+        "item": "wizards_and_beasts:asphodel",
+        "price_knuts": 14,
+        "depth": 16
+      },
+      {
+        "id": "wormwood",
+        "item": "wizards_and_beasts:wormwood",
+        "price_knuts": 10,
+        "depth": 24
+      },
+      {
+        "id": "aconite",
+        "item": "wizards_and_beasts:aconite",
+        "price_knuts": 22,
+        "depth": 12
+      },
+      {
+        "id": "valerian_root",
+        "item": "wizards_and_beasts:valerian_root",
+        "price_knuts": 10,
+        "depth": 24
+      },
+      {
+        "id": "sopophorous_bean",
+        "item": "wizards_and_beasts:sopophorous_bean",
+        "price_knuts": 43,
+        "depth": 8,
+        "min_tier": "regular"
+      },
+      {
+        "id": "fluxweed",
+        "item": "wizards_and_beasts:fluxweed",
+        "price_knuts": 29,
+        "depth": 8,
+        "min_tier": "regular",
+        "prep": "moonpicked"
+      },
+      {
+        "id": "knotgrass",
+        "item": "wizards_and_beasts:knotgrass",
+        "price_knuts": 8,
+        "depth": 24
+      },
+      {
+        "id": "hellebore_syrup",
+        "item": "wizards_and_beasts:hellebore_syrup",
+        "price_knuts": 36,
+        "depth": 8
+      },
+      {
+        "id": "shrivelfig",
+        "item": "wizards_and_beasts:shrivelfig",
+        "price_knuts": 18,
+        "depth": 16
+      },
+      {
+        "id": "ginger_root",
+        "item": "wizards_and_beasts:ginger_root",
+        "price_knuts": 6,
+        "depth": 32
+      },
+      {
+        "id": "dried_nettles",
+        "item": "wizards_and_beasts:dried_nettles",
+        "price_knuts": 4,
+        "depth": 32
+      },
+      {
+        "id": "wiggentree_bark",
+        "item": "wizards_and_beasts:wiggentree_bark",
+        "price_knuts": 22,
+        "depth": 12
+      },
+      {
+        "id": "pomegranate",
+        "item": "wizards_and_beasts:pomegranate",
+        "price_knuts": 8,
+        "depth": 24
+      },
+      {
+        "id": "lavender",
+        "item": "wizards_and_beasts:lavender",
+        "price_knuts": 5,
+        "depth": 32
+      },
+      {
+        "id": "squill_bulb",
+        "item": "wizards_and_beasts:squill_bulb",
+        "price_knuts": 29,
+        "depth": 8,
+        "min_tier": "regular"
+      },
+      {
+        "id": "rue",
+        "item": "wizards_and_beasts:rue",
+        "price_knuts": 12,
+        "depth": 16
+      },
+      {
+        "id": "thyme",
+        "item": "wizards_and_beasts:thyme",
+        "price_knuts": 5,
+        "depth": 32
+      },
+      {
+        "id": "lacewing_flies",
+        "item": "wizards_and_beasts:lacewing_flies",
+        "price_knuts": 8,
+        "depth": 32
+      },
+      {
+        "id": "leech",
+        "item": "wizards_and_beasts:leech",
+        "price_knuts": 6,
+        "depth": 32
+      },
+      {
+        "id": "snake_fang",
+        "item": "wizards_and_beasts:snake_fang",
+        "price_knuts": 10,
+        "depth": 24
+      },
+      {
+        "id": "horned_slug",
+        "item": "wizards_and_beasts:horned_slug",
+        "price_knuts": 6,
+        "depth": 32
+      },
+      {
+        "id": "porcupine_quill",
+        "item": "wizards_and_beasts:porcupine_quill",
+        "price_knuts": 4,
+        "depth": 32
+      },
+      {
+        "id": "rat_spleen",
+        "item": "wizards_and_beasts:rat_spleen",
+        "price_knuts": 6,
+        "depth": 24
+      },
+      {
+        "id": "caterpillar",
+        "item": "wizards_and_beasts:caterpillar",
+        "price_knuts": 4,
+        "depth": 32
+      },
+      {
+        "id": "scarab_beetle",
+        "item": "wizards_and_beasts:scarab_beetle",
+        "price_knuts": 8,
+        "depth": 32
+      },
+      {
+        "id": "armadillo_bile",
+        "item": "wizards_and_beasts:armadillo_bile",
+        "price_knuts": 22,
+        "depth": 12
+      },
+      {
+        "id": "flobberworm_mucus",
+        "item": "wizards_and_beasts:flobberworm_mucus",
+        "price_knuts": 6,
+        "depth": 32
+      },
+      {
+        "id": "horklump_juice",
+        "item": "wizards_and_beasts:horklump_juice",
+        "price_knuts": 10,
+        "depth": 24
+      },
+      {
+        "id": "salamander_blood",
+        "item": "wizards_and_beasts:salamander_blood",
+        "price_knuts": 43,
+        "depth": 8,
+        "min_tier": "regular"
+      },
+      {
+        "id": "griffin_claw",
+        "item": "wizards_and_beasts:griffin_claw",
+        "price_knuts": 72,
+        "depth": 6,
+        "min_tier": "regular"
+      },
+      {
+        "id": "ashwinder_egg",
+        "item": "wizards_and_beasts:ashwinder_egg",
+        "price_knuts": 58,
+        "depth": 6,
+        "min_tier": "regular"
+      },
+      {
+        "id": "murtlap_tentacle",
+        "item": "wizards_and_beasts:murtlap_tentacle",
+        "price_knuts": 36,
+        "depth": 8,
+        "min_tier": "regular"
+      },
+      {
+        "id": "jobberknoll_feather",
+        "item": "wizards_and_beasts:jobberknoll_feather",
+        "price_knuts": 116,
+        "depth": 4,
+        "min_tier": "trusted_supplier"
+      },
+      {
+        "id": "moonstone",
+        "item": "wizards_and_beasts:moonstone",
+        "price_knuts": 29,
+        "depth": 12
+      },
+      {
+        "id": "pearl_dust",
+        "item": "wizards_and_beasts:pearl_dust",
+        "price_knuts": 87,
+        "depth": 6,
+        "min_tier": "regular"
+      },
+      {
+        "id": "bicorn_horn",
+        "item": "wizards_and_beasts:bicorn_horn",
+        "price_knuts": 232,
+        "depth": 4,
+        "min_tier": "trusted_supplier",
+        "weekly_limit": 2
+      },
+      {
+        "id": "boomslang_skin",
+        "item": "wizards_and_beasts:boomslang_skin",
+        "price_knuts": 174,
+        "depth": 4,
+        "min_tier": "trusted_supplier",
+        "weekly_limit": 2
+      },
+      {
+        "id": "potion_knife",
+        "item": "wizards_and_beasts:potion_knife",
+        "price_knuts": 58,
+        "depth": 4
+      },
+      {
+        "id": "mortar_and_pestle",
+        "item": "wizards_and_beasts:mortar_and_pestle",
+        "price_knuts": 72,
+        "depth": 4
+      },
+      {
+        "id": "potion_burner",
+        "item": "wizards_and_beasts:potion_burner",
+        "price_knuts": 290,
+        "depth": 2
+      },
+      {
+        "id": "collapsible_cauldron",
+        "item": "wizards_and_beasts:collapsible_cauldron",
+        "price_knuts": 986,
+        "depth": 1
+      },
+      {
+        "id": "silver_cauldron",
+        "item": "wizards_and_beasts:silver_cauldron",
+        "price_knuts": 2465,
+        "depth": 1
+      },
+      {
+        "id": "self_stirring_cauldron",
+        "item": "wizards_and_beasts:self_stirring_cauldron",
+        "price_knuts": 2958,
+        "depth": 1,
+        "min_tier": "trusted_supplier"
+      },
+      {
+        "id": "crystal_phial",
+        "item": "wizards_and_beasts:crystal_phial",
+        "price_knuts": 6,
+        "depth": 32
+      },
+      {
+        "id": "ladle",
+        "item": "wizards_and_beasts:ladle",
+        "price_knuts": 14,
+        "depth": 8
+      },
+      {
+        "id": "silver_dagger",
+        "item": "wizards_and_beasts:silver_dagger",
+        "price_knuts": 348,
+        "depth": 2,
+        "min_tier": "regular",
+        "weekly_limit": 1
       }
     ]
   }

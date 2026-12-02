@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.client.brew;
 
 import at.koopro.wizardsandbeasts.brew.Brew;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
 import at.koopro.wizardsandbeasts.network.brew.BrewDataSyncPayload;
 import com.mojang.logging.LogUtils;
 import org.jspecify.annotations.NullMarked;
@@ -17,7 +17,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * The client's copy of the server's brewing content, populated by {@link BrewDataSyncPayload}.
  *
- * <p>Deliberately separate from the server-side {@code Brews} / {@code BrewingRecipes} tables rather than
+ * <p>Deliberately separate from the server-side {@code Brews} / {@code BrewProcedures} tables rather than
  * writing into them. Those are filled by datapack reload listeners and are the server's truth; in single
  * player the client shares the same JVM, and having the network path write into the same statics would
  * mean a sync could race the reload that produced it. A distinct store makes "what the client was told"
@@ -32,7 +32,7 @@ public final class ClientBrewData {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private record Snapshot(Map<String, Brew> brews, List<BrewingRecipe> recipes) {
+    private record Snapshot(Map<String, Brew> brews, List<BrewProcedure> recipes) {
         static final Snapshot EMPTY = new Snapshot(Map.of(), List.of());
     }
 
@@ -47,7 +47,8 @@ public final class ClientBrewData {
         LISTENERS.add(listener);
     }
 
-    public static List<BrewingRecipe> recipes() {
+    /** The server's brewing procedures (the recipes), with their ids. */
+    public static List<BrewProcedure> recipes() {
         return current.recipes();
     }
 
@@ -64,9 +65,8 @@ public final class ClientBrewData {
             }
         });
 
-        List<BrewingRecipe> recipes = payload.recipes().entrySet().stream()
-                .map(entry -> entry.getValue().toRecipe(entry.getKey()))
-                .filter(Objects::nonNull)
+        List<BrewProcedure> recipes = payload.recipes().entrySet().stream()
+                .map(entry -> entry.getValue().withId(entry.getKey()))
                 .toList();
 
         current = new Snapshot(Map.copyOf(brews), List.copyOf(recipes));

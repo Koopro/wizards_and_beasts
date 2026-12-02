@@ -108,7 +108,7 @@ public final class WizardsAndBeastsGameTests {
         HealersWardTests.contribute(registrar);
         FormalDuelTests.contribute(registrar);
         ChestWardTests.contribute(registrar);
-        CauldronBrewingTests.contribute(registrar);
+        PotTests.contribute(registrar);
         RegistrySyncTests.contribute(registrar);
         HeritageCommitTests.contribute(registrar);
         HeritageConditionDoorTests.contribute(registrar);
@@ -144,6 +144,7 @@ public final class WizardsAndBeastsGameTests {
         TravelTests.contribute(registrar);
         FlooHearthTests.contribute(registrar);
         AguamentiTests.contribute(registrar);
+        PrepToolTests.contribute(registrar);
         SpellClashTests.contribute(registrar);
         ProtegoShieldTests.contribute(registrar);
         TimedOutlineTests.contribute(registrar);

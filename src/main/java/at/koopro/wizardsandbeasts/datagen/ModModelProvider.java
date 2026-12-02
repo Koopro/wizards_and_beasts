@@ -63,7 +63,7 @@ public class ModModelProvider extends ModelProvider {
     private static final Set<String> HAND_MODELLED_CANON = Set.of(
             "acromantula_venom", "advanced_potion_making", "auto_answer_quill", "beaters_bat",
             "beginners_guide_to_transfiguration", "blood_replenishing_potion", "brass_scales",
-            "broomstick_servicing_kit", "chocolate_bar", "collapsible_cauldron", "da_galleon",
+            "broomstick_servicing_kit", "chocolate_bar", "da_galleon",
             "daily_prophet", "dragon_hide_gloves", "dungbomb",
             "elixir_of_life", "essence_of_dittany", "exploding_snap", "fainting_fancies",
             "fantastic_beasts_and_where_to_find_them", "fever_fudge", "filibusters_fireworks",
@@ -73,7 +73,7 @@ public class ModModelProvider extends ModelProvider {
             "murtlap_essence", "nosebleed_nougat", "one_thousand_magical_herbs_and_fungi",
             "probity_probe", "puking_pastilles", "punching_telescope", "quick_quotes_quill",
             "quidditch_robes", "quidditch_through_the_ages", "quill", "revealer",
-            "secrecy_sensor", "secrets_of_the_darkest_art", "self_stirring_cauldron",
+            "secrecy_sensor", "secrets_of_the_darkest_art",
             "shield_cloak", "shield_gloves", "shield_hat", "shrunken_head", "skiving_snackbox",
             "sorting_hat", "spellotape", "sword_of_gryffindor",
             "tales_of_beedle_the_bard", "telescope", "the_quibbler", "ton_tongue_toffee",
@@ -126,6 +126,8 @@ public class ModModelProvider extends ModelProvider {
         blocks.add(ModBlocks.DIAGON_ARCHWAY_MOVING.get());
         blocks.add(ModBlocks.FLOO_GRATE.get());
         blocks.add(ModBlocks.FLOO_POWDER_POT.get());
+        // Bench, burner and its four flame heights are hand-built (tools/brew_burner_model.py).
+        blocks.add(ModBlocks.POTION_BURNER.get());
         return blocks;
     }
 
@@ -138,8 +140,12 @@ public class ModModelProvider extends ModelProvider {
     @Override
     protected java.util.stream.Stream<? extends net.minecraft.core.Holder<Item>> getKnownItems() {
         Set<Block> skip = handAuthoredBlocks();
+        // Brewing ingredients and tools: sprites, models and the prep_form select are written by tools/brew_sprites.py.
+        Set<Item> brewItems = new java.util.HashSet<>();
+        at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry.ingredients().values().forEach(i -> brewItems.add(i.get()));
+        at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry.tools().forEach(i -> brewItems.add(i.get()));
         return super.getKnownItems().filter(holder -> !(holder.value() instanceof net.minecraft.world.item.BlockItem item
-                && skip.contains(item.getBlock())));
+                && skip.contains(item.getBlock())) && !brewItems.contains(holder.value()));
     }
 
     @Override
@@ -454,7 +460,9 @@ public class ModModelProvider extends ModelProvider {
         // surface is visible down inside it.
         ExtendedModelTemplate cauldron = cauldronModel();
         for (Block pot : java.util.List.of(ModBlocks.BRASS_CAULDRON.get(),
-                ModBlocks.WIZARDING_COPPER_CAULDRON.get(), ModBlocks.PEWTER_CAULDRON.get())) {
+                ModBlocks.WIZARDING_COPPER_CAULDRON.get(), ModBlocks.PEWTER_CAULDRON.get(),
+                ModBlocks.SILVER_CAULDRON.get(), ModBlocks.GOLD_CAULDRON.get(), ModBlocks.IMPORTED_CAULDRON.get(),
+                ModBlocks.SELF_STIRRING_CAULDRON.get(), ModBlocks.COLLAPSIBLE_CAULDRON.get())) {
             propBlock(blockModels, pot, cauldron, sideTop(pot, "_side"), false);
         }
 

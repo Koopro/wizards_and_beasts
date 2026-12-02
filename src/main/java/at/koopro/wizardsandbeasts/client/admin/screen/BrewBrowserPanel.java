@@ -141,7 +141,7 @@ final class BrewBrowserPanel implements AdminPanel {
             refilter();
         }, BrewBrowserPanel::effectFilterLabel));
         host.addPanelWidget(new AdminEnumSelector(x + half + 4, y + 18, half, 14,
-                List.of(ALL, "PEWTER", "BRASS", "COPPER", "SILVER", "NO_RECIPE"), kindFilter, value -> {
+                List.of(ALL, "FORGIVING", "OWL", "NEWT", "SILVER", "NO_RECIPE"), kindFilter, value -> {
                     kindFilter = value;
                     listScroll = 0;
                     refilter();
@@ -215,7 +215,7 @@ final class BrewBrowserPanel implements AdminPanel {
             case "SILVER" -> row.silver();
             case "NO_RECIPE" -> row.recipeId().isEmpty();
             case ALL -> true;
-            default -> row.tier().equals(kindFilter);
+            default -> row.strictness().equals(kindFilter);
         };
     }
 
@@ -621,13 +621,20 @@ final class BrewBrowserPanel implements AdminPanel {
         }
     }
 
+    /** Seconds under a minute, minutes under a day, Minecraft days after that. */
+    static String timeBadge(int ticks) {
+        if (ticks >= 24000) return String.format(Locale.ROOT, "%.1fd", ticks / 24000.0);
+        if (ticks >= 1200) return String.format(Locale.ROOT, "%dm", Math.round(ticks / 1200.0));
+        return String.format(Locale.ROOT, "%ds", ticks / 20);
+    }
+
     static List<String> badges(BrewSummary summary) {
         List<String> out = new ArrayList<>();
         out.add(Component.translatable(KEY + "difficulty." + summary.difficulty().toLowerCase(Locale.ROOT)).getString());
-        if (!summary.tier().isEmpty()) {
-            out.add(Component.translatable(KEY + "filter." + summary.tier().toLowerCase(Locale.ROOT)).getString());
-            out.add(String.format(Locale.ROOT, "%ds", summary.heatTicks() / 20));
-            out.add(String.format(Locale.ROOT, "%.0f%%", summary.failureChance() * 100));
+        if (!summary.strictness().isEmpty()) {
+            out.add(Component.translatable(KEY + "filter." + summary.strictness().toLowerCase(Locale.ROOT)).getString());
+            out.add(Component.translatable(KEY + "steps", summary.steps()).getString());
+            out.add(timeBadge(summary.brewTicks()));
         }
         if (summary.silver()) {
             out.add(Component.translatable(KEY + "filter.silver").getString());

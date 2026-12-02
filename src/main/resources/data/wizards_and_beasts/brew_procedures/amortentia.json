@@ -1,0 +1,40 @@
+{
+  "_canon": "HBP9: mother-of-pearl sheen, steam rising in spirals, smells different to everyone. FB: frozen ashwinder eggs go into love potions; Lexicon: pearl dust. Mallowsweet: ours.",
+  "brew": "wizards_and_beasts:amortentia",
+  "grade": 6,
+  "steps": [
+    {
+      "heat": "low"
+    },
+    {
+      "add": "wizards_and_beasts:ashwinder_egg",
+      "critical": true,
+      "colour": "#B8909E"
+    },
+    {
+      "add": "wizards_and_beasts:pearl_dust",
+      "colour": "#CCB0BA"
+    },
+    {
+      "add": "wizards_and_beasts:mallowsweet",
+      "colour": "#DEC8CE"
+    },
+    {
+      "stir": [
+        {
+          "dir": "clockwise",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 120,
+      "colour": "#E6D2DA",
+      "vapour": "spiral"
+    }
+  ],
+  "failure": {
+    "kind": "smoke",
+    "colour": "#6A4A5A"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "entry": "wizards_and_beasts:griffin",
+  "item": "wizards_and_beasts:griffin_claw",
+  "minTier": "STUDIED",
+  "chance": 0.35,
+  "cooldownSeconds": 2400
+}

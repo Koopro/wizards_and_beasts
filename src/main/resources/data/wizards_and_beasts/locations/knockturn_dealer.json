@@ -60,6 +60,7 @@
       { "id": "blood_pact_vial", "item": "wizards_and_beasts:blood_pact_vial", "price_knuts": 348, "depth": 2, "min_tier": "inner_circle" }
     ],
     "sells": [
+      { "id": "imported_cauldron", "item": "wizards_and_beasts:imported_cauldron", "price_knuts": 145, "depth": 2 },
       { "id": "unicorn_hair", "item": "wizards_and_beasts:unicorn_hair", "price_knuts": 435, "depth": 3 },
       { "id": "acromantula_venom", "item": "wizards_and_beasts:acromantula_venom", "price_knuts": 696, "depth": 3 },
       { "id": "dragon_heartstring", "item": "wizards_and_beasts:dragon_heartstring", "price_knuts": 696, "depth": 2, "min_tier": "known_face" },

@@ -195,6 +195,9 @@ public class ModCreativeTabs {
                         output.accept(ConsumableItemRegistry.MANDRAKE.get());
                         output.accept(ConsumableItemRegistry.BABY_MANDRAKE.get());
                         output.accept(ModBlocks.MANDRAKE_SEEDS.get());
+                        // Potion ingredients and the tools that prepare them (brewing remake)
+                        for (var tool : BrewIngredientRegistry.tools()) output.accept(tool.get());
+                        for (var ingredient : BrewIngredientRegistry.ingredients().values()) output.accept(ingredient.get());
                         // Gear & misc
                         output.accept(TrinketItemRegistry.REMEMBRALL.get());
                         output.accept(TrinketItemRegistry.OMNI_OCULARS.get());
@@ -252,6 +255,12 @@ public class ModCreativeTabs {
                         output.accept(ModBlocks.BRASS_CAULDRON.get());
                         output.accept(ModBlocks.WIZARDING_COPPER_CAULDRON.get());
                         output.accept(ModBlocks.PEWTER_CAULDRON.get());
+                        output.accept(ModBlocks.SILVER_CAULDRON.get());
+                        output.accept(ModBlocks.GOLD_CAULDRON.get());
+                        output.accept(ModBlocks.IMPORTED_CAULDRON.get());
+                        output.accept(ModBlocks.SELF_STIRRING_CAULDRON.get());
+                        output.accept(ModBlocks.COLLAPSIBLE_CAULDRON.get());
+                        output.accept(ModBlocks.POTION_BURNER.get());
                         output.accept(ModBlocks.FLOO_GRATE.get());
                         output.accept(ModBlocks.FLOO_POWDER_POT.get());
                         output.accept(ModBlocks.SPELL_TEACHER.get());

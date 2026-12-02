@@ -8,15 +8,14 @@ import at.koopro.wizardsandbeasts.admin.config.SettingKind;
 import at.koopro.wizardsandbeasts.admin.config.SettingType;
 import at.koopro.wizardsandbeasts.admin.config.SettingTypes;
 import at.koopro.wizardsandbeasts.brew.Brew;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipes;
-import at.koopro.wizardsandbeasts.brew.CauldronTier;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedures;
 import at.koopro.wizardsandbeasts.brew.effect.BrewEffect;
 import at.koopro.wizardsandbeasts.brew.tuning.BrewEffectText;
 import at.koopro.wizardsandbeasts.brew.tuning.BrewOverride;
 import at.koopro.wizardsandbeasts.brew.tuning.BrewTuning;
 import at.koopro.wizardsandbeasts.brew.tuning.BrewTuningService;
-import at.koopro.wizardsandbeasts.brew.tuning.RecipeOverride;
+import at.koopro.wizardsandbeasts.brew.tuning.ProcedureOverride;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -38,7 +37,7 @@ import java.util.function.UnaryOperator;
 
 /**
  * Resolves brew and recipe setting ids ({@link BrewSettingIds}) into live {@link AdminSetting}s over the world's
- * {@link BrewOverride}s and {@link RecipeOverride}s.
+ * {@link BrewOverride}s and {@link ProcedureOverride}s.
  *
  * <p>Built on every lookup from the authored registries in {@link BrewTuning}, so a {@code /reload} that adds or
  * removes a brew is reflected at once and a setting never outlives what it edits. A brew or recipe added by any
@@ -56,21 +55,13 @@ public final class BrewSettingProvider implements AdminSettingProvider {
             out.add(BrewSettingIds.brew(brew.id(), BrewSettingIds.ENABLED));
             out.add(BrewSettingIds.brew(brew.id(), BrewSettingIds.EFFECTS));
         }
-        for (BrewingRecipe recipe : BrewingRecipes.all()) {
-            out.add(BrewSettingIds.recipe(recipe.id(), BrewSettingIds.HEAT_TIME));
-            out.add(BrewSettingIds.recipe(recipe.id(), BrewSettingIds.FAILURE_CHANCE));
-            out.add(BrewSettingIds.recipe(recipe.id(), BrewSettingIds.CAULDRON_TIER));
-            for (BrewingRecipe.Ingredient ingredient : recipe.ingredients()) {
-                out.add(BrewSettingIds.ingredient(recipe.id(),
-                        BrewTuning.itemId(ingredient.item())));
-            }
+        for (BrewProcedure procedure : BrewProcedures.all()) {
+            out.add(BrewSettingIds.recipe(procedure.id(), BrewSettingIds.TIME_SCALE));
+            out.add(BrewSettingIds.recipe(procedure.id(), BrewSettingIds.GRADE));
         }
         return out;
     }
 
-    public static final int MIN_HEAT_TICKS = 20;
-    public static final int MAX_HEAT_TICKS = 72_000;
-    public static final int MAX_INGREDIENT_COUNT = 64;
     /** Effect ids are checked against the live mob-effect registry, the same one the drink applies from. */
     static final java.util.function.Predicate<Identifier> KNOWN_EFFECT = BuiltInRegistries.MOB_EFFECT::containsKey;
 
@@ -149,84 +140,27 @@ public final class BrewSettingProvider implements AdminSettingProvider {
         return false;
     }
 
-    // ── recipes ──
+    // ── recipes (brewing procedures) ──
 
     private static @Nullable AdminSetting<?> recipeSetting(Identifier id, BrewSettingIds.Parsed parsed) {
-        BrewingRecipe authored = BrewTuning.authoredRecipe(parsed.target());
+        BrewProcedure authored = BrewTuning.authoredProcedure(parsed.target());
         if (authored == null) {
             return null;
         }
         String recipeId = authored.id();
         return switch (parsed.property()) {
-            case BrewSettingIds.HEAT_TIME -> AdminSetting.builder(id, SettingTypes.integer(MIN_HEAT_TICKS, MAX_HEAT_TICKS),
-                            new RecipeBinding<>(recipeId, authored.heatTimeTicks(), RecipeOverride::heatTimeTicks,
-                                    RecipeOverride::withHeatTime))
+            case BrewSettingIds.TIME_SCALE -> AdminSetting.builder(id, SettingTypes.decimal(0.1, 10.0, 0.05),
+                            new RecipeBinding<>(recipeId, 1.0, ProcedureOverride::timeScale,
+                                    ProcedureOverride::withTimeScale))
                     .category(AdminCategory.BREWING)
                     .build();
-            case BrewSettingIds.FAILURE_CHANCE -> AdminSetting.builder(id, SettingTypes.decimal(0.0, 1.0, 0.01),
-                            new RecipeBinding<Double>(recipeId, shortest(authored.failureChance()),
-                                    o -> o.failureChance().map(BrewSettingProvider::shortest),
-                                    (o, v) -> o.withFailureChance(v.map(Double::floatValue))))
+            case BrewSettingIds.GRADE -> AdminSetting.builder(id, SettingTypes.integer(1, 7),
+                            new RecipeBinding<>(recipeId, authored.grade(), ProcedureOverride::grade,
+                                    ProcedureOverride::withGrade))
                     .category(AdminCategory.BREWING)
                     .build();
-            case BrewSettingIds.CAULDRON_TIER -> AdminSetting.builder(id, SettingTypes.enumeration(CauldronTier.class),
-                            new RecipeBinding<>(recipeId, authored.cauldronTier(), RecipeOverride::cauldronTier,
-                                    RecipeOverride::withTier))
-                    .category(AdminCategory.BREWING)
-                    .validator((candidate, registry) -> shadowingProblem(recipeId, o -> o.withTier(Optional.of(candidate))))
-                    .build();
-            case BrewSettingIds.INGREDIENT -> {
-                String item = parsed.item();
-                BrewingRecipe.Ingredient ingredient = item == null ? null : ingredient(authored, item);
-                if (ingredient == null) {
-                    yield null;
-                }
-                yield AdminSetting.builder(id, SettingTypes.integer(1, MAX_INGREDIENT_COUNT),
-                                new RecipeBinding<Integer>(recipeId, ingredient.count(),
-                                        o -> Optional.ofNullable(o.ingredientCounts().get(item)),
-                                        (o, v) -> o.withIngredientCount(item, v)))
-                        .category(AdminCategory.BREWING)
-                        .validator((candidate, registry) -> shadowingProblem(recipeId,
-                                o -> o.withIngredientCount(item, Optional.of(candidate))))
-                        .build();
-            }
             default -> null;
         };
-    }
-
-    private static BrewingRecipe.@Nullable Ingredient ingredient(BrewingRecipe recipe, String itemId) {
-        for (BrewingRecipe.Ingredient ingredient : recipe.ingredients()) {
-            if (BrewTuning.itemId(ingredient.item()).equals(itemId)) {
-                return ingredient;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Recipes remain valid: a change that would let this recipe always match before another one — or another before
-     * it — makes the later recipe impossible to brew ({@code findMatch} takes the first match), and is refused. Pairs
-     * that already shadowed each other before the change are not this change's fault and do not block it.
-     */
-    static @Nullable String shadowingProblem(String recipeId, UnaryOperator<RecipeOverride> change) {
-        List<BrewingRecipe> before = new ArrayList<>(BrewingRecipes.all());
-        List<BrewingRecipe> after = new ArrayList<>();
-        for (BrewingRecipe recipe : before) {
-            if (recipe.id().equals(recipeId)) {
-                BrewingRecipe authored = BrewTuning.authoredRecipe(recipeId);
-                after.add(authored == null ? recipe
-                        : BrewTuning.effective(authored, change.apply(BrewTuning.recipeOverride(recipeId))));
-            } else {
-                after.add(recipe);
-            }
-        }
-        Set<String> existing = new HashSet<>(BrewTuning.shadowedPairs(before));
-        for (String pair : BrewTuning.shadowedPairs(after)) {
-            if (!existing.contains(pair)) {
-                return "admin.wizards_and_beasts.conflict.recipe_shadowed";
-            }
-        }
-        return null;
     }
 
     private static double shortest(float value) {
@@ -259,11 +193,11 @@ public final class BrewSettingProvider implements AdminSettingProvider {
         }
     }
 
-    private record RecipeBinding<T>(String recipeId, T authored, Function<RecipeOverride, Optional<T>> read,
-                                    BiFunction<RecipeOverride, Optional<T>, RecipeOverride> write) implements SettingBinding<T> {
+    private record RecipeBinding<T>(String recipeId, T authored, Function<ProcedureOverride, Optional<T>> read,
+                                    BiFunction<ProcedureOverride, Optional<T>, ProcedureOverride> write) implements SettingBinding<T> {
         @Override
         public T get() {
-            return read.apply(BrewTuning.recipeOverride(recipeId)).orElse(authored);
+            return read.apply(BrewTuning.procedureOverride(recipeId)).orElse(authored);
         }
 
         @Override
@@ -279,7 +213,7 @@ public final class BrewSettingProvider implements AdminSettingProvider {
 
         @Override
         public boolean available() {
-            return ServerLifecycleHooks.getCurrentServer() != null && BrewTuning.authoredRecipe(recipeId) != null;
+            return ServerLifecycleHooks.getCurrentServer() != null && BrewTuning.authoredProcedure(recipeId) != null;
         }
     }
 

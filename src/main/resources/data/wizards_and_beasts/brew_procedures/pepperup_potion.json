@@ -1,0 +1,38 @@
+{
+  "_canon": "CS8: cures colds, steam from the ears for hours. No canon ingredients: ours (ginger, blaze powder for the fire in it).",
+  "brew": "wizards_and_beasts:pepperup_potion",
+  "grade": 2,
+  "family": "pure",
+  "steps": [
+    {
+      "heat": "high"
+    },
+    {
+      "add": "wizards_and_beasts:ginger_root",
+      "prep": "sliced",
+      "count": 2,
+      "colour": "#C8782A"
+    },
+    {
+      "add": "minecraft:blaze_powder",
+      "colour": "#E0501A"
+    },
+    {
+      "stir": [
+        {
+          "dir": "clockwise",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 30,
+      "colour": "#F06A24",
+      "vapour": "steam"
+    }
+  ],
+  "failure": {
+    "kind": "boil_over",
+    "colour": "#6A3A1A"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "entry": "wizards_and_beasts:jobberknoll",
+  "item": "wizards_and_beasts:jobberknoll_feather",
+  "minTier": "STUDIED",
+  "chance": 0.35,
+  "cooldownSeconds": 2400
+}

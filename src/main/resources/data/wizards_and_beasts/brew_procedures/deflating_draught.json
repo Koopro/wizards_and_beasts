@@ -1,0 +1,35 @@
+{
+  "_canon": "CS11: the antidote Snape hands out after the Swelling Solution splash. No canon ingredients: ours, stirred the other way round to the solution it undoes.",
+  "brew": "wizards_and_beasts:deflating_draught",
+  "grade": 2,
+  "steps": [
+    {
+      "heat": "low"
+    },
+    {
+      "add": "wizards_and_beasts:knotgrass"
+    },
+    {
+      "add": "wizards_and_beasts:ginger_root",
+      "prep": "sliced",
+      "colour": "#7A9AA0"
+    },
+    {
+      "stir": [
+        {
+          "dir": "anticlockwise",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 40,
+      "colour": "#8AB4C0",
+      "vapour": "steam"
+    }
+  ],
+  "failure": {
+    "kind": "smoke",
+    "colour": "#5A6A70"
+  }
+}

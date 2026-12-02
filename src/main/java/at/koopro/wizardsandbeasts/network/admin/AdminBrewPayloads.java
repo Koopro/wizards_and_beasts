@@ -21,8 +21,8 @@ import static at.koopro.wizardsandbeasts.network.PacketCodecUtils.writeList;
 import static at.koopro.wizardsandbeasts.network.PacketCodecUtils.readList;
 
 /**
- * The Brewing section's payloads: the brew list and one brew's page. Every value change — enabled, effects, heat
- * time, failure chance, tier, ingredient counts — is an ordinary {@link AdminChangeSettingC2SPayload} with a brew
+ * The Brewing section's payloads: the brew list and one brew's page. Every value change — enabled, effects, a
+ * procedure's time scale and grade — is an ordinary {@link AdminChangeSettingC2SPayload} with a brew
  * setting id; nothing here carries a value to store. The server answers reads only for administrators with the
  * content capability, and drops the rest.
  */
@@ -41,13 +41,16 @@ public final class AdminBrewPayloads {
     /**
      * One browser row.
      *
-     * @param recipeId   the first recipe producing it, or "" when none does (it comes from elsewhere)
-     * @param difficulty BASIC / STANDARD / ADVANCED / MASTER / UNBREWABLE, derived from tier, failure and catalyst
+     * @param recipeId   the first procedure producing it, or "" when none does (it comes from elsewhere)
+     * @param strictness FORGIVING / OWL / NEWT from the procedure's grade, or "" without one
+     * @param brewTicks  the procedure's simmering and maturing, as tuned, before a pot's metal
+     * @param steps      how many steps are on its board
+     * @param difficulty BASIC / STANDARD / ADVANCED / MASTER / UNBREWABLE, from the grade
      * @param effects    mob effect ids it applies when drunk
      * @param overridden an administrator override is in force on it or its recipe
      */
-    public record BrewSummary(String id, String nameKey, int color, boolean enabled, String recipeId, String tier,
-                              int heatTicks, float failureChance, String difficulty, List<String> effects,
+    public record BrewSummary(String id, String nameKey, int color, boolean enabled, String recipeId, String strictness,
+                              int brewTicks, int steps, String difficulty, List<String> effects,
                               String effectText, boolean effectsEditable, boolean silver, boolean overridden) {
 
         static void write(ByteBuf buf, BrewSummary s) {
@@ -56,9 +59,9 @@ public final class AdminBrewPayloads {
             buf.writeInt(s.color);
             buf.writeBoolean(s.enabled);
             PacketCodecUtils.writeString(buf, s.recipeId);
-            PacketCodecUtils.writeString(buf, s.tier);
-            buf.writeInt(s.heatTicks);
-            buf.writeFloat(s.failureChance);
+            PacketCodecUtils.writeString(buf, s.strictness);
+            buf.writeInt(s.brewTicks);
+            buf.writeInt(s.steps);
             PacketCodecUtils.writeString(buf, s.difficulty);
             writeList(buf, s.effects, MAX_LINES, PacketCodecUtils::writeString);
             PacketCodecUtils.writeString(buf, s.effectText);
@@ -70,7 +73,7 @@ public final class AdminBrewPayloads {
         static BrewSummary read(ByteBuf buf) {
             return new BrewSummary(PacketCodecUtils.readString(buf), PacketCodecUtils.readString(buf), buf.readInt(),
                     buf.readBoolean(), PacketCodecUtils.readString(buf), PacketCodecUtils.readString(buf), buf.readInt(),
-                    buf.readFloat(), PacketCodecUtils.readString(buf),
+                    buf.readInt(), PacketCodecUtils.readString(buf),
                     readList(buf, MAX_LINES, "admin-brew-effects", PacketCodecUtils::readString),
                     PacketCodecUtils.readString(buf), buf.readBoolean(), buf.readBoolean(), buf.readBoolean());
         }

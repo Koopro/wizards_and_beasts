@@ -4,6 +4,46 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Brewing and cauldrons, remade (2026-12-02)
+
+- **Changed:** a potion is brewed step by step, as the board in the Potions dungeon has it: set the heat, add each
+  ingredient prepared as the recipe says, stir a set number of times one way or the other, let it simmer or mature, then
+  bottle it. All 21 recipes are rewritten from the books and films; only Polyjuice has a full recipe in canon, the gaps
+  are filled from Pottermore and the games. Simmering is counted in seconds, maturing in Minecraft days (Polyjuice
+  takes about four, Felix Felicis two moons).
+- **Changed:** slips are forgiving early and strict late. Up to the fourth year a wrong step costs quality; at O.W.L. the
+  third slip ruins the batch; at N.E.W.T. one wrong critical step does. Doing a step the Half-Blood Prince's way is
+  accepted and worth more.
+- **Changed:** quality is the brewer's skill times how well the batch was brewed, written on every bottle.
+- **Changed:** a recipe nobody taught you can still be brewed as an experiment: the pot settles on the recipe once the
+  steps fit no other, and bottling it teaches it to you.
+- **Added:** the brewing page. Right-click a cauldron with a potions textbook, a recipe page or the Prince's copy and the
+  book lies open beside it: choose a recipe, then it ticks the steps off as you do them in the world and shows what the
+  pot wants next. The Prince's copy has his notes in the margin.
+- **Added:** 37 ingredients from the books (asphodel, wormwood, lacewing flies, bicorn horn, boomslang skin and more),
+  sold by the apothecary, harvested from creatures and found in village chests and ruins.
+- **Added:** preparation in the world: hold a potion knife, mortar and pestle or silver dagger with the ingredient in
+  your other hand and release on the beat to slice, chop, crush or powder it. A clean cut gives better quality.
+- **Added:** the ladle (stir; sneak for anticlockwise) and the crystal phial (bottles like a glass bottle).
+- **Added:** heat is a level. A campfire is low, fire medium, lava and magma high. The potion burner bench has a dial:
+  an empty hand turns it up, sneaking turns it down. Incendio lights an unlit burner.
+- **Changed:** each metal brews differently: pewter is slow and can melt, brass settles quickly, copper is fast but
+  overbrews sooner. Added silver (pure brews better, dark ones worse; Silver Solution needs it), solid gold (holds its
+  heat), imported (cheap, thin, may leak; sold by the Knockturn fence), self-stirring (stirs itself, a little worse) and
+  collapsible (folds into the hand when empty) cauldrons.
+- **Changed:** the cauldron is the approved new pot on three iron feet, one look per metal. The brew changes colour with
+  every step, gives off its own vapour (steam, silver vapour for the Draught of Peace, Amortentia's spiral, Felix's
+  leaping drops), bubbles harder on a higher flame and swirls the way it is stirred.
+- **Changed:** brews fail as their recipe would: smoke, a boil-over that splashes whoever stands near (a Cure for Boils
+  gives boils, a Swelling Solution swells), a melted pewter pot, or a brew that sets solid.
+- **Changed:** Wolfsbane is a course: a werewolf keeps their mind only having taken it on each of the two days before the
+  full moon as well as on the night (configurable; 0 restores the single dose).
+- **Added:** a pot of finished Amortentia smells to each player over it of their own scents.
+- **Changed:** JEI shows every step of a recipe.
+- **Changed:** the Ministry Handbook's Potions chapter is rewritten and has four new pages.
+- **Removed:** the old brewing recipes, the catalyst, cauldron tiers and Shadow Form's brew. Pots brewing in an old save
+  are emptied and hand their ingredients back.
+
 ### The Floo Network, remade (2026-11-26)
 
 - **Changed:** a Floo hearth is built, not placed. Build a fireplace around a Floo grate, block by block: a stone breast,

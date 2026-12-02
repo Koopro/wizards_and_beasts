@@ -1,0 +1,40 @@
+{
+  "_canon": "HBP9: clear as water, odourless; OP32: needs a full moon-cycle to mature. FB: Jobberknoll feathers go into Truth Serums.",
+  "brew": "wizards_and_beasts:veritaserum",
+  "grade": 7,
+  "steps": [
+    {
+      "heat": "low"
+    },
+    {
+      "add": "wizards_and_beasts:jobberknoll_feather",
+      "count": 2,
+      "critical": true,
+      "colour": "#9AAAB4"
+    },
+    {
+      "stir": [
+        {
+          "dir": "anticlockwise",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 90,
+      "colour": "#B4C4CC",
+      "vapour": "steam"
+    },
+    {
+      "heat": "off"
+    },
+    {
+      "mature_days": 8,
+      "colour": "#E8F4F8"
+    }
+  ],
+  "failure": {
+    "kind": "smoke",
+    "colour": "#5A6A70"
+  }
+}

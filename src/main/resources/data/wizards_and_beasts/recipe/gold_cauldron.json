@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "FURNISHINGS"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " G ",
+    "GPG",
+    " G "
+  ],
+  "key": {
+    "G": "minecraft:gold_block",
+    "P": "wizards_and_beasts:pewter_cauldron"
+  },
+  "result": {
+    "id": "wizards_and_beasts:gold_cauldron",
+    "count": 1
+  }
+}

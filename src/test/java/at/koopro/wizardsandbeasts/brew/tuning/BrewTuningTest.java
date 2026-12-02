@@ -1,10 +1,7 @@
 package at.koopro.wizardsandbeasts.brew.tuning;
 
 import at.koopro.wizardsandbeasts.brew.Brew;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipes;
 import at.koopro.wizardsandbeasts.brew.Brews;
-import at.koopro.wizardsandbeasts.brew.CauldronTier;
 import at.koopro.wizardsandbeasts.brew.effect.BrewEffect;
 import at.koopro.wizardsandbeasts.brew.effect.BrewEffectEntry;
 import com.google.gson.JsonElement;
@@ -44,7 +41,7 @@ class BrewTuningTest {
     void reset() {
         BrewTuning.publishOverrides(Map.of(), Map.of());
         BrewTuning.acceptAuthoredBrews(List.of());
-        BrewTuning.acceptAuthoredRecipes(List.of());
+        BrewTuning.acceptAuthoredProcedures(List.of());
     }
 
     private static List<BrewEffectText.Line> parse(String text) {
@@ -129,34 +126,33 @@ class BrewTuningTest {
         assertSame(two, BrewTuning.effective(two, BrewOverride.NONE.withEffects(Optional.of("minecraft:luck 20 0"))));
     }
 
-    @Test
-    void recipeOverridesChangeNumbersNotIdentity() {
-        BrewingRecipe authored = new BrewingRecipe("test:recipe", List.of(
-                new BrewingRecipe.Ingredient(Items.GOLD_INGOT, 2), new BrewingRecipe.Ingredient(Items.GLOWSTONE_DUST, 1)),
-                CauldronTier.PEWTER, 400, "test:tonic", 0.1f, Optional.empty());
-        BrewTuning.acceptAuthoredRecipes(List.of(authored));
-        BrewTuning.publishOverrides(Map.of(), Map.of("test:recipe", RecipeOverride.NONE
-                .withHeatTime(Optional.of(800)).withFailureChance(Optional.of(0.5f)).withTier(Optional.of(CauldronTier.COPPER))
-                .withIngredientCount("minecraft:gold_ingot", Optional.of(5))));
-        BrewingRecipe live = BrewingRecipes.byId("test:recipe");
-        assertEquals(800, live.heatTimeTicks());
-        assertEquals(0.5f, live.failureChance());
-        assertEquals(CauldronTier.COPPER, live.cauldronTier());
-        assertEquals(5, live.ingredients().get(0).count());
-        assertEquals(Items.GOLD_INGOT, live.ingredients().get(0).item());
-        assertEquals("test:tonic", live.outputBrewId());
+    private static at.koopro.wizardsandbeasts.brew.process.BrewProcedure procedure() {
+        return new at.koopro.wizardsandbeasts.brew.process.BrewProcedure("test:recipe", "test:tonic", 2,
+                at.koopro.wizardsandbeasts.brew.process.BrewProcedure.Family.PLAIN, List.of(
+                at.koopro.wizardsandbeasts.brew.process.BrewStep.heat(at.koopro.wizardsandbeasts.brew.process.HeatLevel.LOW),
+                at.koopro.wizardsandbeasts.brew.process.BrewStep.add("minecraft:gold_ingot",
+                        at.koopro.wizardsandbeasts.brew.process.PrepForm.RAW, 2),
+                at.koopro.wizardsandbeasts.brew.process.BrewStep.simmer(400),
+                at.koopro.wizardsandbeasts.brew.process.BrewStep.mature(24000)),
+                at.koopro.wizardsandbeasts.brew.process.BrewProcedure.Failure.DEFAULT, List.of(), Optional.empty(), 3);
     }
 
     @Test
-    void shadowingIsDetected() {
-        BrewingRecipe small = new BrewingRecipe("test:a", List.of(new BrewingRecipe.Ingredient(Items.GOLD_INGOT, 1)),
-                CauldronTier.PEWTER, 20, "test:x", 0f, Optional.empty());
-        BrewingRecipe big = new BrewingRecipe("test:b", List.of(new BrewingRecipe.Ingredient(Items.GOLD_INGOT, 2),
-                new BrewingRecipe.Ingredient(Items.REDSTONE, 1)), CauldronTier.PEWTER, 20, "test:y", 0f, Optional.empty());
-        assertEquals(List.of("test:a>test:b"), BrewTuning.shadowedPairs(List.of(small, big)));
-        assertEquals(List.of(), BrewTuning.shadowedPairs(List.of(big, small)));
-        BrewingRecipe needsCopper = new BrewingRecipe("test:a", small.ingredients(), CauldronTier.COPPER, 20, "test:x", 0f, Optional.empty());
-        assertEquals(List.of(), BrewTuning.shadowedPairs(List.of(needsCopper, big)), "a pewter pot cannot brew the copper recipe");
+    void procedureOverridesChangeTimesAndGradeNotTheSteps() {
+        var authored = procedure();
+        BrewTuning.acceptAuthoredProcedures(List.of(authored));
+        BrewTuning.publishOverrides(Map.of(), Map.of("test:recipe", ProcedureOverride.NONE
+                .withTimeScale(Optional.of(0.5)).withGrade(Optional.of(6))));
+        var live = at.koopro.wizardsandbeasts.brew.process.BrewProcedures.byId("test:recipe");
+        assertEquals(6, live.grade());
+        assertEquals(200, live.steps().get(2).ticks(), "simmer halved");
+        assertEquals(12000, live.steps().get(3).ticks(), "maturing halved");
+        assertEquals(authored.steps().get(1), live.steps().get(1), "an add step is not a time");
+        assertEquals("test:tonic", live.brew());
+        assertEquals(authored.steps().size(), live.steps().size());
+        BrewTuning.publishOverrides(Map.of(), Map.of());
+        assertSame(authored, at.koopro.wizardsandbeasts.brew.process.BrewProcedures.byId("test:recipe"),
+                "no override, the authored procedure itself");
     }
 
     @Test
@@ -164,10 +160,12 @@ class BrewTuningTest {
         BrewOverride brew = BrewOverride.NONE.withEnabled(Optional.of(false)).withEffects(Optional.of("minecraft:luck 600 0"));
         JsonElement json = BrewOverride.CODEC.encodeStart(JsonOps.INSTANCE, brew).getOrThrow();
         assertEquals(brew, BrewOverride.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
-        RecipeOverride recipe = RecipeOverride.NONE.withTier(Optional.of(CauldronTier.BRASS))
-                .withIngredientCount("minecraft:redstone", Optional.of(3));
-        JsonElement recipeJson = RecipeOverride.CODEC.encodeStart(JsonOps.INSTANCE, recipe).getOrThrow();
-        assertEquals(recipe, RecipeOverride.CODEC.parse(JsonOps.INSTANCE, recipeJson).getOrThrow());
-        assertTrue(recipe.withTier(Optional.empty()).withIngredientCount("minecraft:redstone", Optional.empty()).isEmpty());
+        ProcedureOverride recipe = ProcedureOverride.NONE.withTimeScale(Optional.of(2.0)).withGrade(Optional.of(3));
+        JsonElement recipeJson = ProcedureOverride.CODEC.encodeStart(JsonOps.INSTANCE, recipe).getOrThrow();
+        assertEquals(recipe, ProcedureOverride.CODEC.parse(JsonOps.INSTANCE, recipeJson).getOrThrow());
+        assertTrue(recipe.withTimeScale(Optional.empty()).withGrade(Optional.empty()).isEmpty());
+        // a world saved before the remake holds old recipe overrides: they decode as nothing and are dropped
+        JsonElement old = com.google.gson.JsonParser.parseString("{\"heatTimeTicks\": 800, \"cauldronTier\": \"brass\"}");
+        assertTrue(ProcedureOverride.CODEC.parse(JsonOps.INSTANCE, old).getOrThrow().isEmpty());
     }
 }

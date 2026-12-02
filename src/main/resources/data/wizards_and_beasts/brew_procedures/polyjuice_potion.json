@@ -1,0 +1,76 @@
+{
+  "_canon": "CS10 (Moste Potente Potions): lacewing flies stewed 21 days, leeches, fluxweed picked at the full moon, knotgrass, powdered bicorn horn, shredded boomslang skin, a bit of the person; about a month; thick dark mud, froths to the donor's colour at the last ingredient. Times on Minecraft days (owner 2026-12-01).",
+  "brew": "wizards_and_beasts:polyjuice_potion",
+  "grade": 7,
+  "doses": 4,
+  "steps": [
+    {
+      "heat": "low"
+    },
+    {
+      "add": "wizards_and_beasts:lacewing_flies",
+      "count": 3,
+      "colour": "#3A3A2A"
+    },
+    {
+      "mature_days": 3,
+      "colour": "#3A3220"
+    },
+    {
+      "add": "wizards_and_beasts:leech",
+      "count": 2
+    },
+    {
+      "add": "wizards_and_beasts:fluxweed",
+      "prep": "moonpicked",
+      "critical": true
+    },
+    {
+      "add": "wizards_and_beasts:knotgrass",
+      "colour": "#4A4020"
+    },
+    {
+      "stir": [
+        {
+          "dir": "clockwise",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "mature_days": 1,
+      "colour": "#4A4020"
+    },
+    {
+      "add": "wizards_and_beasts:bicorn_horn",
+      "prep": "powdered",
+      "critical": true
+    },
+    {
+      "add": "wizards_and_beasts:boomslang_skin",
+      "prep": "shredded",
+      "critical": true,
+      "colour": "#3A3218"
+    },
+    {
+      "heat": "medium"
+    },
+    {
+      "stir": [
+        {
+          "dir": "anticlockwise",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 60,
+      "colour": "#4A4020",
+      "vapour": "steam"
+    }
+  ],
+  "failure": {
+    "kind": "boil_over",
+    "colour": "#2A2410"
+  }
+}

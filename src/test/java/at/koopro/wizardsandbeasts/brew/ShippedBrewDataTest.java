@@ -1,7 +1,6 @@
 package at.koopro.wizardsandbeasts.brew;
 
 import at.koopro.wizardsandbeasts.brew.def.BrewDefinition;
-import at.koopro.wizardsandbeasts.brew.def.BrewingRecipeDefinition;
 import at.koopro.wizardsandbeasts.brew.effect.BrewEffect;
 import at.koopro.wizardsandbeasts.brew.effect.BrewEffectEntry;
 import com.google.gson.JsonElement;
@@ -27,7 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The shipped brews and recipes, checked for the two ways brewing fails silently.
+ * The shipped brews, checked for the ways a potion fails silently. (Recipes moved to brew_procedures with the
+ * brewing remake; ShippedProcedureTest and ShippedIngredientTest check those.)
  *
  * <p>Both are invisible in review and in play until somebody tries the potion:
  *
@@ -48,7 +48,6 @@ class ShippedBrewDataTest {
 
     private static final Path DATA = Path.of("src", "main", "resources", "data", "wizards_and_beasts");
     private static final Path BREWS = DATA.resolve("brews");
-    private static final Path RECIPES = DATA.resolve("brewing_recipes");
     private static final Path MOD_EFFECTS = Path.of("src", "main", "java", "at", "koopro",
             "wizardsandbeasts", "effect", "ModEffects.java");
 
@@ -104,48 +103,6 @@ class ShippedBrewDataTest {
     }
 
     // ── ingredients ────────────────────────────────────────────────────────
-
-    /** Every modded ingredient a recipe asks for has some source in the shipped data. */
-    @Test
-    void everyModdedRecipeIngredientIsObtainable() throws IOException {
-        String sources = readAllSources();
-        assertFalse(sources.isBlank(), "found no loot tables or recipes to check against");
-
-        List<String> unobtainable = new ArrayList<>();
-        for (Map.Entry<String, BrewingRecipeDefinition> entry : decodeRecipes().entrySet()) {
-            for (BrewingRecipeDefinition.IngredientEntry ingredient : entry.getValue().ingredients()) {
-                String item = ingredient.item().toString();
-                if (item.startsWith("wizards_and_beasts:") && !sources.contains('"' + item + '"')) {
-                    unobtainable.add(entry.getKey() + " -> " + item);
-                }
-            }
-        }
-        assertEquals(List.of(), unobtainable,
-                "these recipes ask for a mod item nothing drops or crafts, so the cauldron can never "
-                        + "match them and the potion is unreachable: " + unobtainable);
-    }
-
-    /**
-     * Brewing is what the mod's own flora is for.
-     *
-     * <p>Every recipe used to be built entirely out of vanilla items — rose bushes, poppies, phantom
-     * membrane — while Herbology grew mandrake, mallowsweet, devil's snare, gillyweed and dittany
-     * that no brew consumed. Asserted as a floor rather than per-recipe so ingredients stay tunable:
-     * what must not come back is a roster where the plants and the potions are unrelated.
-     */
-    @Test
-    void mostRecipesAreBuiltOnTheModsOwnIngredients() throws IOException {
-        Map<String, BrewingRecipeDefinition> recipes = decodeRecipes();
-        long withModIngredient = recipes.values().stream()
-                .filter(r -> r.ingredients().stream()
-                        .anyMatch(i -> i.item().toString().startsWith("wizards_and_beasts:")))
-                .count();
-        assertTrue(withModIngredient * 2 >= recipes.size(),
-                "only " + withModIngredient + " of " + recipes.size() + " brewing recipes use any "
-                        + "mod ingredient; Herbology's crops exist to be brewed with");
-    }
-
-    // ── the signature potions ──────────────────────────────────────────────
 
     /** None of the famous potions is a list of vanilla effects wearing a canon name. */
     @Test
@@ -236,9 +193,6 @@ class ShippedBrewDataTest {
         return decode(BREWS, json -> BrewDefinition.CODEC.parse(JsonOps.INSTANCE, json));
     }
 
-    private static Map<String, BrewingRecipeDefinition> decodeRecipes() throws IOException {
-        return decode(RECIPES, json -> BrewingRecipeDefinition.CODEC.parse(JsonOps.INSTANCE, json));
-    }
 
     private static <T> Map<String, T> decode(
             Path dir,

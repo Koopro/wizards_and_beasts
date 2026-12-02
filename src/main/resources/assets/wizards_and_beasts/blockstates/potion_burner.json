@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,heat=off": {
+      "model": "wizards_and_beasts:block/potion_burner_off"
+    },
+    "facing=north,heat=low": {
+      "model": "wizards_and_beasts:block/potion_burner_low"
+    },
+    "facing=north,heat=medium": {
+      "model": "wizards_and_beasts:block/potion_burner_medium"
+    },
+    "facing=north,heat=high": {
+      "model": "wizards_and_beasts:block/potion_burner_high"
+    },
+    "facing=east,heat=off": {
+      "model": "wizards_and_beasts:block/potion_burner_off",
+      "y": 90
+    },
+    "facing=east,heat=low": {
+      "model": "wizards_and_beasts:block/potion_burner_low",
+      "y": 90
+    },
+    "facing=east,heat=medium": {
+      "model": "wizards_and_beasts:block/potion_burner_medium",
+      "y": 90
+    },
+    "facing=east,heat=high": {
+      "model": "wizards_and_beasts:block/potion_burner_high",
+      "y": 90
+    },
+    "facing=south,heat=off": {
+      "model": "wizards_and_beasts:block/potion_burner_off",
+      "y": 180
+    },
+    "facing=south,heat=low": {
+      "model": "wizards_and_beasts:block/potion_burner_low",
+      "y": 180
+    },
+    "facing=south,heat=medium": {
+      "model": "wizards_and_beasts:block/potion_burner_medium",
+      "y": 180
+    },
+    "facing=south,heat=high": {
+      "model": "wizards_and_beasts:block/potion_burner_high",
+      "y": 180
+    },
+    "facing=west,heat=off": {
+      "model": "wizards_and_beasts:block/potion_burner_off",
+      "y": 270
+    },
+    "facing=west,heat=low": {
+      "model": "wizards_and_beasts:block/potion_burner_low",
+      "y": 270
+    },
+    "facing=west,heat=medium": {
+      "model": "wizards_and_beasts:block/potion_burner_medium",
+      "y": 270
+    },
+    "facing=west,heat=high": {
+      "model": "wizards_and_beasts:block/potion_burner_high",
+      "y": 270
+    }
+  }
+}

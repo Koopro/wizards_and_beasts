@@ -322,10 +322,6 @@ public final class CanonItemRegistry {
             ModItems.ITEMS.registerItem("mrs_skowers_mess_remover", Item::new);
     public static final DeferredItem<Item> FLESH_EATING_SLUG_REPELLENT =
             ModItems.ITEMS.registerItem("flesh_eating_slug_repellent", Item::new);
-    public static final DeferredItem<Item> SELF_STIRRING_CAULDRON =
-            ModItems.ITEMS.registerItem("self_stirring_cauldron", Item::new);
-    public static final DeferredItem<Item> COLLAPSIBLE_CAULDRON =
-            ModItems.ITEMS.registerItem("collapsible_cauldron", Item::new);
 
     /**
      * Every stub, in catalogue order.
@@ -360,7 +356,7 @@ public final class CanonItemRegistry {
             ESSENCE_OF_DITTANY, MURTLAP_ESSENCE,
             BLOOD_REPLENISHING_POTION, CHOCOLATE_BAR, MEMORY_VIAL,
             GUBRAITHIAN_FIRE, SPELLOTAPE, MRS_SKOWERS_MESS_REMOVER,
-            FLESH_EATING_SLUG_REPELLENT, SELF_STIRRING_CAULDRON, COLLAPSIBLE_CAULDRON);
+            FLESH_EATING_SLUG_REPELLENT);
 
     private CanonItemRegistry() {}
 

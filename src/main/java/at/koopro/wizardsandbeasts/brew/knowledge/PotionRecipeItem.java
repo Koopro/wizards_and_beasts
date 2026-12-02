@@ -119,7 +119,7 @@ public class PotionRecipeItem extends Item {
         tooltip.accept(Component.translatable(KEY + "hint").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
     }
 
-    /** "2 Dittany, 3 Bone Meal, 1 Ghast Tear in a brass cauldron", then the catalyst, if any. */
+    /** "2 Asphodel Root, 1 Wormwood, in any cauldron": what goes in, and the pot it needs. */
     private static void describe(BrewKnowledgeS2CPayload.Line line, Consumer<Component> tooltip) {
         MutableComponent ingredients = Component.empty();
         for (int i = 0; i < line.ingredients().size(); i++) {
@@ -131,14 +131,6 @@ public class PotionRecipeItem extends Item {
         }
         tooltip.accept(Component.literal("   ").append(Component.translatable(KEY + "makes", ingredients,
                 Component.translatable(KEY + "tier." + line.tier().toLowerCase(Locale.ROOT)))).withStyle(ChatFormatting.GRAY));
-        if (!line.catalyst().isEmpty()) {
-            String[] at = line.catalyst().split("@");
-            String[] window = at.length > 1 ? at[1].split("-") : new String[0];
-            int from = window.length > 1 ? Math.round(Float.parseFloat(window[0]) * 100) : 0;
-            int to = window.length > 1 ? Math.round(Float.parseFloat(window[1]) * 100) : 0;
-            tooltip.accept(Component.literal("   ").append(Component.translatable(KEY + "catalyst", itemName(at[0]), from, to))
-                    .withStyle(ChatFormatting.GRAY));
-        }
     }
 
     private static Component itemName(String id) {

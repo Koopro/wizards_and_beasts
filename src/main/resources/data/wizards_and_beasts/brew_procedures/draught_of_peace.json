@@ -1,0 +1,41 @@
+{
+  "_canon": "OP12 board: powdered moonstone, stir anticlockwise (three times), simmer seven minutes, two drops of syrup of hellebore; light silver vapour when right; Harry forgot the hellebore and Snape vanished it.",
+  "brew": "wizards_and_beasts:draught_of_peace",
+  "grade": 5,
+  "family": "pure",
+  "steps": [
+    {
+      "heat": "medium"
+    },
+    {
+      "add": "wizards_and_beasts:moonstone",
+      "prep": "powdered",
+      "colour": "#8A929C"
+    },
+    {
+      "stir": [
+        {
+          "dir": "anticlockwise",
+          "count": 3
+        }
+      ],
+      "colour": "#9AA2AC"
+    },
+    {
+      "simmer_seconds": 70,
+      "colour": "#A2AAB4",
+      "vapour": "steam"
+    },
+    {
+      "add": "wizards_and_beasts:hellebore_syrup",
+      "count": 2,
+      "critical": true,
+      "colour": "#BCC4CC",
+      "vapour": "silver"
+    }
+  ],
+  "failure": {
+    "kind": "smoke",
+    "colour": "#3A3A3E"
+  }
+}

@@ -28,7 +28,7 @@ class RecipeKnowledgeTest {
 
     private static final Path DATA = Path.of("src", "main", "resources", "data", "wizards_and_beasts");
     private static final Path SOURCES = DATA.resolve("brew_recipe_sources");
-    private static final Path RECIPES = DATA.resolve("brewing_recipes");
+    private static final Path RECIPES = DATA.resolve("brew_procedures");
     private static final Path CANON_ITEMS = Path.of("src", "main", "java", "at", "koopro", "wizardsandbeasts",
             "registry", "CanonItemRegistry.java");
     private static final Set<String> NOT_BOOKS = Set.of("basic", "apothecary_lessons", "recipe_pages");

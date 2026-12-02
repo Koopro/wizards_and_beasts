@@ -167,6 +167,12 @@ public final class WerewolfMoonHandler {
         }
         if (feral) {
             WerewolfState.setVoluntary(data, false);
+            // Dosed tonight but not on the days before: say why the potion did nothing (WolfsbaneCourse, PA18).
+            if (player.hasEffect(at.koopro.wizardsandbeasts.effect.ModEffects.WOLFSBANE)
+                    && !at.koopro.wizardsandbeasts.heritage.werewolf.WolfsbaneCourse.kept(player)) {
+                at.koopro.wizardsandbeasts.feedback.PlayerFeedback.actionBar(player, net.minecraft.network.chat.Component
+                        .translatable("heritage.wizards_and_beasts.wolfsbane.no_course"));
+            }
         }
         HeritageAPI.syncTransformation(player);
     }

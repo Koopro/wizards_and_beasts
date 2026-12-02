@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "wizards_and_beasts:prep_form",
+    "cases": [
+      {
+        "when": "sliced",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wizards_and_beasts:item/prep/ginger_root_sliced"
+        }
+      },
+      {
+        "when": "chopped",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wizards_and_beasts:item/prep/ginger_root_chopped"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "wizards_and_beasts:item/ginger_root"
+    }
+  }
+}

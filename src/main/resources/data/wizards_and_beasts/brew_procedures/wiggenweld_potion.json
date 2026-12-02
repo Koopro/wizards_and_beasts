@@ -1,0 +1,41 @@
+{
+  "_canon": "Famous Wizard card: wakes the Draught of Living Death's sleeper; Pottermore: Wiggentree bark. Horklump juice + dittany: games (Hogwarts Legacy).",
+  "brew": "wizards_and_beasts:wiggenweld_potion",
+  "grade": 3,
+  "family": "pure",
+  "steps": [
+    {
+      "heat": "medium"
+    },
+    {
+      "add": "wizards_and_beasts:wiggentree_bark",
+      "prep": "chopped",
+      "colour": "#6A7A4A"
+    },
+    {
+      "add": "wizards_and_beasts:horklump_juice",
+      "colour": "#8A8A5A"
+    },
+    {
+      "add": "wizards_and_beasts:dittany",
+      "colour": "#5A9A4A"
+    },
+    {
+      "stir": [
+        {
+          "dir": "clockwise",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 50,
+      "colour": "#4EAA56",
+      "vapour": "steam"
+    }
+  ],
+  "failure": {
+    "kind": "smoke",
+    "colour": "#4A4A3A"
+  }
+}

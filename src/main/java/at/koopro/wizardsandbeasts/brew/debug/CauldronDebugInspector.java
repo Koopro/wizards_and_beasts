@@ -2,24 +2,19 @@ package at.koopro.wizardsandbeasts.brew.debug;
 
 import at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity;
 import at.koopro.wizardsandbeasts.block.brew.WizardingCauldronBlock;
-import at.koopro.wizardsandbeasts.brew.Brew;
-import at.koopro.wizardsandbeasts.brew.BrewFailure;
-import at.koopro.wizardsandbeasts.brew.Brews;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipes;
-import at.koopro.wizardsandbeasts.brew.CauldronHeat;
-import at.koopro.wizardsandbeasts.brew.CauldronPhase;
 import at.koopro.wizardsandbeasts.brew.CauldronVisual;
+import at.koopro.wizardsandbeasts.brew.process.PotEvent;
+import at.koopro.wizardsandbeasts.brew.process.PotReading;
+import at.koopro.wizardsandbeasts.brew.process.PotState;
+import at.koopro.wizardsandbeasts.brew.process.Slip;
 import at.koopro.wizardsandbeasts.command.debug.inspect.DebugInspector;
 import at.koopro.wizardsandbeasts.command.debug.report.DebugReport;
 import at.koopro.wizardsandbeasts.util.ChatPalette;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -56,7 +51,7 @@ public final class CauldronDebugInspector implements DebugInspector.OfBlock {
 
     @Override
     public String summary() {
-        return "Phase, heat, contents, timer, catalyst window and what each gesture would do.";
+        return "Metal, heat, the pot's event log, the recipe it is read as, its step, slips and accuracy.";
     }
 
     @Override
@@ -73,134 +68,56 @@ public final class CauldronDebugInspector implements DebugInspector.OfBlock {
         if (!(level.getBlockEntity(pos) instanceof CauldronBlockEntity be)) {
             return report.warn("Cauldron has NO BLOCK ENTITY — that is the bug.");
         }
-        report.row("tier", cauldron.tier().getSerializedName());
-
-        // Phase and visual side by side. If these disagree the projection is broken, and that is a
-        // different bug from anything the phase alone could tell you.
-        CauldronPhase phase = be.phase();
+        report.row("metal", cauldron.metal().getSerializedName());
+        report.flag("filled", be.isFilled());
+        report.row("heat", be.heat().getSerializedName());
         String visual = state.hasProperty(CauldronVisual.PROPERTY)
-                ? state.getValue(CauldronVisual.PROPERTY).getSerializedName()
-                : "NO PROPERTY";
-        String expected = CauldronVisual.of(phase, be.isFilled(), !be.isEmptyOfIngredients())
-                .getSerializedName();
-        report.state("phase", phase.name(), colourFor(phase));
-        report.state("blockstate visual", visual,
-                visual.equals(expected) ? ChatPalette.OK : ChatPalette.BAD);
-        if (!visual.equals(expected)) {
-            report.warn("MISMATCH — blockstate should be '" + expected + "'");
+                ? state.getValue(CauldronVisual.PROPERTY).getSerializedName() : "NO PROPERTY";
+        String expected = be.visual().getSerializedName();
+        report.state("blockstate visual", visual, visual.equals(expected) ? ChatPalette.OK : ChatPalette.BAD);
+        if (!visual.equals(expected)) report.warn("MISMATCH — blockstate should be '" + expected + "'");
+        report.row("brewer", be.brewerId().map(UUID::toString).orElse("none"));
+        report.row("locked recipe", be.lockedRecipe() == null ? "none (experiment)" : be.lockedRecipe());
+        if (be.dosesLeft() > 0) {
+            report.row("bottled", be.bottledBrew() + " · " + be.dosesLeft() + " doses left");
         }
 
-        report.flag("filled (water)", be.isFilled());
-        report.flag("heat below", CauldronHeat.hasHeatSource(level, pos.below()));
-
-        // Contents, one line each. "empty" is printed explicitly rather than omitted, because an
-        // absent section reads as "the dump did not check" rather than "there is nothing there".
-        report.section("contents (" + be.usedSlots() + "/" + CauldronBlockEntity.SLOTS + ")");
-        if (be.isEmptyOfIngredients()) {
-            report.row("  —", "empty");
+        report.section("reading");
+        PotReading r = be.reading();
+        if (r.muddled()) {
+            report.state("status", "MUDDLED", ChatPalette.BAD);
+            report.note("no recipe fits what went in; it will bottle as sludge");
+        } else if (r.procedure() == null || r.state() == null) {
+            report.row("status", be.isFilled() ? "water" : "empty");
         } else {
-            for (ItemStack stack : be.contentsForDrop()) {
-                if (!stack.isEmpty()) {
-                    report.row("  " + stack.getCount() + "x", stack.getHoverName().getString());
-                }
+            PotState s = r.state();
+            report.row("recipe", r.procedure().id() + (r.candidates() > 1 ? " (+" + (r.candidates() - 1) + " more fit)" : ""));
+            report.state("status", s.status().name(), s.status().spoiled() ? ChatPalette.BAD : ChatPalette.OK);
+            report.row("step", (s.step() + 1) + " / " + s.steps() + (s.waitTicks() > 0 ? " · waiting " + s.waitTicks() + " ticks" : ""));
+            s.wantHeat().ifPresent(h -> report.row("wants heat", h.getSerializedName()));
+            report.row("accuracy", s.accuracy() + (s.princeUsed() > 0 ? " · Prince x" + s.princeUsed() : ""));
+            report.row("doses", s.doses());
+            report.row("cue", String.format("#%06X · %s", s.cue().colour(), s.cue().vapour().getSerializedName()));
+            for (Slip slip : s.slips()) {
+                report.row("  slip", "step " + (slip.step() + 1) + ": " + slip.kind() + (slip.critical() ? " (critical)" : ""));
             }
         }
 
-        if (phase == CauldronPhase.BREWING || phase == CauldronPhase.DONE) {
-            appendBrew(report, level, be, viewer);
+        report.section("events (" + be.events().size() + ")");
+        int from = Math.max(0, be.events().size() - 12);
+        for (PotEvent e : be.events().subList(from, be.events().size())) {
+            report.row("  t" + e.time(), describe(e));
         }
-
-        report.row("brewer", be.brewerId().map(UUID::toString).orElse("none"));
-        report.row("spoil ticks", be.spoilTicksWithoutHeatForDebug() + " / "
-                + CauldronBlockEntity.SPOIL_TICKS_WITHOUT_HEAT);
-
-        // What the pot would do next. The single most useful line when a player says "nothing
-        // happens": it states, from the server's own view, which gesture is currently live.
-        report.section("next action");
-        report.row("  empty hand", nextEmptyHand(be));
-        report.row("  ingredient", nextIngredient(be));
-        report.row("  glass bottle", nextBottle(be));
         return report;
     }
 
-    private static void appendBrew(DebugReport report, ServerLevel level,
-                                   CauldronBlockEntity be, ServerPlayer viewer) {
-        report.section("brew");
-        Brew brew = Brews.byId(be.brewId());
-        report.row("  brewId", be.brewId() == null ? "null" : be.brewId());
-        report.state("  resolves", brew == null ? "NO — unknown brew id" : "yes",
-                brew == null ? ChatPalette.BAD : ChatPalette.OK);
-        report.row("  recipeId", be.recipeId() == null ? "null" : be.recipeId());
-        report.row("  ticks", be.remainingTicks() + " / " + be.totalTicks());
-        report.bar("  progress", be.progress());
-        report.flag("  catalyst added", be.isCatalystAdded());
-        report.row("  penalties", String.format("%.2f", be.accumulatedPenalties()));
-
-        BrewingRecipe recipe = be.recipeId() == null ? null : BrewingRecipes.byId(be.recipeId());
-        float base = recipe == null ? 0f : at.koopro.wizardsandbeasts.brew.tuning.BrewTuningService.baseFailureFor(recipe);
-        float missed = be.accumulatedPenalties();
-        if (recipe != null && recipe.catalyst().isPresent() && !be.isCatalystAdded()) {
-            missed += recipe.catalyst().get().missPenalty();
-        }
-
-        // Scored against the brewer, not whoever happens to be looking. Failure chance reads the
-        // brewer's potion skill; asking it about a bystander answers a question nobody asked, and
-        // quietly reports a number the pot will never use.
-        ServerPlayer brewer = resolveBrewer(level, be);
-        report.row("  failure chance", String.format("%.0f%%",
-                BrewFailure.chanceFor(brewer, base, missed) * 100f));
-        if (brewer == null && be.brewerId().isPresent()) {
-            report.note("  (brewer offline — chance scored with no skill bonus)");
-        }
-        if (recipe != null && recipe.catalyst().isPresent()) {
-            BrewingRecipe.Catalyst c = recipe.catalyst().get();
-            report.row("  catalyst", new ItemStack(c.item()).getHoverName().getString()
-                    + " @ " + pct(c.windowStart()) + "–" + pct(c.windowEnd()));
-        }
-    }
-
-    private static @Nullable ServerPlayer resolveBrewer(ServerLevel level, CauldronBlockEntity be) {
-        return be.brewerId().map(id -> level.getServer().getPlayerList().getPlayer(id)).orElse(null);
-    }
-
-    private static String pct(float f) {
-        return Math.round(f * 100f) + "%";
-    }
-
-    private static int colourFor(CauldronPhase phase) {
-        return switch (phase) {
-            case IDLE -> ChatPalette.MUTED;
-            case BREWING -> ChatPalette.ACCENT;
-            case DONE -> ChatPalette.OK;
-            case SPOILED -> ChatPalette.BAD;
-        };
-    }
-
-    private static String nextEmptyHand(CauldronBlockEntity be) {
-        return switch (be.phase()) {
-            case IDLE -> !be.isFilled() ? "refuse: needs water"
-                    : be.isEmptyOfIngredients() ? "refuse: pot is empty"
-                    : "START BREWING (sneak = take last ingredient back)";
-            case BREWING -> "refuse: mid-brew";
-            case DONE -> "refuse: needs a glass bottle";
-            case SPOILED -> "pour away";
-        };
-    }
-
-    private static String nextIngredient(CauldronBlockEntity be) {
-        return switch (be.phase()) {
-            case IDLE -> be.isFilled() ? "add one to the pot" : "refuse: needs water";
-            case BREWING -> "timed add (catalyst or contamination)";
-            case DONE, SPOILED -> "refuse";
-        };
-    }
-
-    private static String nextBottle(CauldronBlockEntity be) {
-        return switch (be.phase()) {
-            case IDLE -> "start brewing";
-            case BREWING -> "refuse: mid-brew";
-            case DONE -> "BOTTLE IT";
-            case SPOILED -> "bottle the sludge";
+    private static String describe(PotEvent e) {
+        return switch (e) {
+            case PotEvent.Heat h -> "heat " + h.level().getSerializedName();
+            case PotEvent.Add a -> "add " + a.item() + (a.prep().getSerializedName().equals("raw") ? ""
+                    : " (" + a.prep().getSerializedName() + (a.prepQuality() >= 0 ? " " + a.prepQuality() : "") + ")");
+            case PotEvent.Stir st -> "stir " + st.dir().getSerializedName();
+            case PotEvent.Bottle b -> "bottle";
         };
     }
 }

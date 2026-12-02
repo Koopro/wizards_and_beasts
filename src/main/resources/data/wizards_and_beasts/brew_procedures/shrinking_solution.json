@@ -1,0 +1,46 @@
+{
+  "_canon": "PA7: daisy roots chopped evenly, shrivelfig skinned, caterpillars sliced, ONE rat spleen, a dash of leech juice; too much spleen or leech juice poisons it; acid green right, orange wrong (Neville).",
+  "brew": "wizards_and_beasts:shrinking_solution",
+  "grade": 3,
+  "steps": [
+    {
+      "heat": "medium"
+    },
+    {
+      "add": "minecraft:oxeye_daisy",
+      "prep": "chopped",
+      "count": 2
+    },
+    {
+      "add": "wizards_and_beasts:shrivelfig",
+      "prep": "skinned",
+      "colour": "#6A7A3A"
+    },
+    {
+      "add": "wizards_and_beasts:caterpillar",
+      "prep": "sliced",
+      "count": 2,
+      "colour": "#5A8A2A"
+    },
+    {
+      "add": "wizards_and_beasts:rat_spleen",
+      "critical": true,
+      "colour": "#4A8A1E"
+    },
+    {
+      "add": "wizards_and_beasts:leech",
+      "prep": "juiced",
+      "critical": true,
+      "colour": "#5AAE22"
+    },
+    {
+      "simmer_seconds": 60,
+      "colour": "#78CC34",
+      "vapour": "steam"
+    }
+  ],
+  "failure": {
+    "kind": "smoke",
+    "colour": "#E87C24"
+  }
+}

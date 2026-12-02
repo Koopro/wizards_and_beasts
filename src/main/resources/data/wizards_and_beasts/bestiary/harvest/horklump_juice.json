@@ -1,0 +1,7 @@
+{
+  "entry": "wizards_and_beasts:horklump",
+  "item": "wizards_and_beasts:horklump_juice",
+  "minTier": "STUDIED",
+  "chance": 0.6,
+  "cooldownSeconds": 600
+}

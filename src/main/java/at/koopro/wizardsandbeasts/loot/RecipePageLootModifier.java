@@ -1,6 +1,5 @@
 package at.koopro.wizardsandbeasts.loot;
 
-import at.koopro.wizardsandbeasts.brew.BrewingRecipes;
 import at.koopro.wizardsandbeasts.brew.knowledge.RecipeSources;
 import at.koopro.wizardsandbeasts.registry.MiscItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
@@ -43,7 +42,7 @@ public class RecipePageLootModifier extends LootModifier {
             return generatedLoot;
         }
         List<String> pool = RecipeSources.recipes(RecipeSources.PAGES).stream()
-                .filter(id -> BrewingRecipes.byId(id) != null).toList();
+                .filter(id -> at.koopro.wizardsandbeasts.brew.process.BrewProcedures.byId(id) != null).toList();
         if (pool.isEmpty()) {
             return generatedLoot;
         }

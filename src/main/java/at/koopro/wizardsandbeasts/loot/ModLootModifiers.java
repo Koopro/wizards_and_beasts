@@ -50,5 +50,10 @@ public final class ModLootModifiers {
             GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("recipe_page",
                     () -> RecipePageLootModifier.CODEC);
 
+    /** A few weighted draws from a pool: the potion store cupboard in chests (brewing remake P2). */
+    public static final Supplier<MapCodec<AddFromPoolLootModifier>> ADD_FROM_POOL =
+            GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("add_from_pool",
+                    () -> AddFromPoolLootModifier.CODEC);
+
     private ModLootModifiers() {}
 }

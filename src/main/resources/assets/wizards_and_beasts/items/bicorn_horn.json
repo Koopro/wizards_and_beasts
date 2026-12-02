@@ -1,0 +1,20 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "wizards_and_beasts:prep_form",
+    "cases": [
+      {
+        "when": "powdered",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wizards_and_beasts:item/prep/bicorn_horn_powdered"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "wizards_and_beasts:item/bicorn_horn"
+    }
+  }
+}

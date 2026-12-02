@@ -110,7 +110,6 @@ public final class ConfigSettingCatalog {
             server("brew_failure_multiplier", "brewFailureMultiplier", AdminCategory.BREWING, Danger.NONE),
             // Lets any cauldron brew with nothing under it: the heat-source economy stops mattering.
             server("brew_require_heat_source", "brewRequireHeatSource", AdminCategory.BREWING, Danger.WHEN_TURNED_OFF),
-            server("brew_contamination_penalty", "brewContaminationPenalty", AdminCategory.BREWING, Danger.NONE),
 
             // ── Creatures → Rules: which beasts appear on their own (the per-creature switch is a creature rule) ──
             server("creature_natural_spawns", "creatureNaturalSpawns", AdminCategory.CREATURES, Danger.NONE),
@@ -122,6 +121,7 @@ public final class ConfigSettingCatalog {
             server("werewolf_bite_infects", "werewolfBiteInfects", AdminCategory.HERITAGES, Danger.WHEN_TURNED_ON),
             server("werewolf_wolfsbane_suppresses_transform", "werewolfWolfsbaneSuppressesTransform",
                     AdminCategory.HERITAGES, Danger.NONE),
+            server("werewolf_wolfsbane_course_days", "werewolfWolfsbaneCourseDays", AdminCategory.HERITAGES, Danger.NONE),
             // The two heritage PvP rules that exist: a feral wolf turning on other werewolves, a vampire feeding on
             // players. Both turn a heritage into a way to attack players who did not opt into PvP.
             server("werewolf_pack_betrayal", "werewolfPackBetrayal", AdminCategory.HERITAGES, Danger.WHEN_TURNED_ON),

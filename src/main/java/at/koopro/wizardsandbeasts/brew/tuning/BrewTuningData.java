@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Where a world keeps its brew and recipe overrides. Keyed by brew / recipe id; an override for something a later
+ * Where a world keeps its brew and procedure overrides. Keyed by brew / procedure id; an override for something a later
  * datapack removes is kept, inert, and applies again if it returns.
  */
 @NullMarked
@@ -24,17 +24,17 @@ public final class BrewTuningData extends SavedData {
             RecordCodecBuilder.create(instance -> instance.group(
                     Codec.unboundedMap(Codec.STRING, BrewOverride.CODEC).optionalFieldOf("brews", Map.of())
                             .forGetter(data -> Map.copyOf(data.brews)),
-                    Codec.unboundedMap(Codec.STRING, RecipeOverride.CODEC).optionalFieldOf("recipes", Map.of())
+                    Codec.unboundedMap(Codec.STRING, ProcedureOverride.CODEC).optionalFieldOf("recipes", Map.of())
                             .forGetter(data -> Map.copyOf(data.recipes))
             ).apply(instance, BrewTuningData::new)));
 
     private final Map<String, BrewOverride> brews = new HashMap<>();
-    private final Map<String, RecipeOverride> recipes = new HashMap<>();
+    private final Map<String, ProcedureOverride> recipes = new HashMap<>();
 
     private BrewTuningData() {
     }
 
-    private BrewTuningData(Map<String, BrewOverride> storedBrews, Map<String, RecipeOverride> storedRecipes) {
+    private BrewTuningData(Map<String, BrewOverride> storedBrews, Map<String, ProcedureOverride> storedRecipes) {
         storedBrews.forEach((id, o) -> {
             if (!o.isEmpty()) {
                 brews.put(id, o);
@@ -55,7 +55,7 @@ public final class BrewTuningData extends SavedData {
         return Map.copyOf(brews);
     }
 
-    public Map<String, RecipeOverride> recipes() {
+    public Map<String, ProcedureOverride> recipes() {
         return Map.copyOf(recipes);
     }
 
@@ -63,8 +63,8 @@ public final class BrewTuningData extends SavedData {
         return brews.getOrDefault(id, BrewOverride.NONE);
     }
 
-    public RecipeOverride recipe(String id) {
-        return recipes.getOrDefault(id, RecipeOverride.NONE);
+    public ProcedureOverride recipe(String id) {
+        return recipes.getOrDefault(id, ProcedureOverride.NONE);
     }
 
     public void putBrew(String id, BrewOverride override) {
@@ -76,7 +76,7 @@ public final class BrewTuningData extends SavedData {
         setDirty();
     }
 
-    public void putRecipe(String id, RecipeOverride override) {
+    public void putRecipe(String id, ProcedureOverride override) {
         if (override.isEmpty()) {
             recipes.remove(id);
         } else {

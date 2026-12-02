@@ -58,7 +58,7 @@ public final class HarvestRouteTests {
                 () -> "the horned serpent trim material did not load");
         check(helper, at.koopro.wizardsandbeasts.brew.Brews.byId("wizards_and_beasts:draught_of_peace") != null,
                 () -> "the Draught of Peace brew did not load");
-        check(helper, at.koopro.wizardsandbeasts.brew.BrewingRecipes.byId("wizards_and_beasts:draught_of_peace") != null,
+        check(helper, at.koopro.wizardsandbeasts.brew.process.BrewProcedures.byId("wizards_and_beasts:draught_of_peace") != null,
                 () -> "the Draught of Peace has no brewing recipe");
         helper.succeed();
     }

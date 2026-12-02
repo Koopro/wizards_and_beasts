@@ -1,0 +1,35 @@
+{
+  "_canon": "CS11 class brew; Goyle's exploding cauldron swells whoever it splashes. Ingredients (dried nettles, puffer-fish eyes): Lexicon, probably Pottermore.",
+  "brew": "wizards_and_beasts:swelling_solution",
+  "grade": 2,
+  "steps": [
+    {
+      "heat": "medium"
+    },
+    {
+      "add": "wizards_and_beasts:dried_nettles"
+    },
+    {
+      "add": "minecraft:pufferfish",
+      "colour": "#B4A060"
+    },
+    {
+      "stir": [
+        {
+          "dir": "clockwise",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "simmer_seconds": 40,
+      "colour": "#C8B04A",
+      "vapour": "steam"
+    }
+  ],
+  "failure": {
+    "kind": "boil_over",
+    "colour": "#9A7A30",
+    "splash": "swelling"
+  }
+}

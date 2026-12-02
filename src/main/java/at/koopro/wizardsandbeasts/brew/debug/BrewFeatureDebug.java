@@ -2,7 +2,6 @@ package at.koopro.wizardsandbeasts.brew.debug;
 
 import at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity;
 import at.koopro.wizardsandbeasts.brew.Brews;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipes;
 import at.koopro.wizardsandbeasts.command.debug.feature.FeatureDebugSection;
 import at.koopro.wizardsandbeasts.command.debug.report.DebugReport;
 import at.koopro.wizardsandbeasts.module.Module;
@@ -50,7 +49,7 @@ public final class BrewFeatureDebug implements FeatureDebugSection {
     @Override
     public void append(DebugReport report, ServerPlayer target, Detail detail) {
         int brews = Brews.all().size();
-        int recipes = BrewingRecipes.all().size();
+        int recipes = at.koopro.wizardsandbeasts.brew.process.BrewProcedures.all().size();
         report.state("  brews loaded", String.valueOf(brews),
                 brews == 0 ? ChatPalette.BAD : ChatPalette.OK);
         report.state("  recipes loaded", String.valueOf(recipes),
@@ -78,8 +77,10 @@ public final class BrewFeatureDebug implements FeatureDebugSection {
                 report.note("    ... more not listed");
                 break;
             }
-            report.row("    " + pos.immutable().toShortString(),
-                    be.phase() + ", " + Math.round(be.progress() * 100f) + "%");
+            var reading = be.reading();
+            report.row("    " + pos.immutable().toShortString(), reading.state() == null
+                    ? (reading.muddled() ? "muddled" : be.isFilled() ? "water" : "empty")
+                    : reading.state().status() + ", step " + (reading.state().step() + 1) + "/" + reading.state().steps());
         }
         if (found == 0) {
             report.row("    -", "none");

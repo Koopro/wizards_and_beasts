@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  S",
+    " S ",
+    "B  "
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "B": "minecraft:bowl"
+  },
+  "result": {
+    "id": "wizards_and_beasts:ladle",
+    "count": 1
+  }
+}

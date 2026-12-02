@@ -235,11 +235,24 @@ public final class BlockShowcaseCapture {
         placed.clear();
         int x = -ids.size();
         int slot = 0;
-        for (String spec : ids) {
+        for (String whole : ids) {
+            // "pot+visual~RRGGBB^vapour" shows a brew in a cauldron (CauldronBlockEntity.showcase), e.g.
+            // "pewter_cauldron+brewing~3A5AB8^rise".
+            String full = whole.contains("+") ? whole.substring(0, whole.indexOf('+')) : whole;
+            String brew = whole.contains("+") ? whole.substring(whole.indexOf('+') + 1) : null;
+            // "base/top" stands top on base (a pot on the burner bench); "id@prop=value" sets a block state property.
+            String spec = full.contains("/") ? full.substring(0, full.indexOf('/')) : full;
+            String top = full.contains("/") ? full.substring(full.indexOf('/') + 1) : null;
+            String props = spec.contains("@") ? spec.substring(spec.indexOf('@') + 1) : null;
+            if (props != null) spec = spec.substring(0, spec.indexOf('@'));
             String id = spec.contains("#") ? spec.substring(0, spec.indexOf('#')) : spec;
             Block block = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, id));
             BlockPos at = origin.offset(x, 0, -6);
-            BlockState shown = facing(block.defaultBlockState());
+            BlockState shown = withProps(facing(block.defaultBlockState()), props);
+            if (top != null) {
+                Block above = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, top));
+                place(level, at.above(), facing(above.defaultBlockState()));
+            }
             if (spec.contains("#") && shown.hasProperty(DecoPileBlock.COUNT)) {
                 shown = shown.setValue(DecoPileBlock.COUNT,
                         Integer.parseInt(spec.substring(spec.indexOf('#') + 1)));
@@ -248,6 +261,7 @@ public final class BlockShowcaseCapture {
                 p.getInventory().setItem(slot++, new net.minecraft.world.item.ItemStack(block.asItem()));
             }
             place(level, at, shown);
+            if (brew != null) showBrew(level, top != null ? at.above() : at, brew);
             placed.add(at);
             x += 2;
         }
@@ -257,6 +271,39 @@ public final class BlockShowcaseCapture {
             LOGGER.warn("Block showcase: nothing placed for {}", ids);
         }
         look(p, 0.5, 0.5, 180f, 18f);
+    }
+
+    /** {@code "visual~RRGGBB^vapour"}: the pot at {@code pos} shows that brew (development captures only). */
+    private static void showBrew(ServerLevel level, BlockPos pos, String brew) {
+        if (!(level.getBlockEntity(pos) instanceof at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity pot)) return;
+        String visual = brew.split("[~^]")[0];
+        int colour = brew.contains("~") ? Integer.parseInt(brew.substring(brew.indexOf('~') + 1, brew.indexOf('~') + 7), 16)
+                : 0x3A78AA;
+        var vapour = brew.contains("^")
+                ? at.koopro.wizardsandbeasts.brew.process.Cue.Vapour.valueOf(brew.substring(brew.indexOf('^') + 1)
+                .toUpperCase(java.util.Locale.ROOT))
+                : at.koopro.wizardsandbeasts.brew.process.Cue.Vapour.NONE;
+        pot.showcase(colour, vapour);
+        BlockState shown = withProps(level.getBlockState(pos), "visual=" + visual);
+        level.setBlock(pos, shown, 2);
+    }
+
+    /** {@code "a=b,c=d"} applied to {@code state}; unknown names or values are left as they are. */
+    private static BlockState withProps(BlockState state, String props) {
+        if (props == null) return state;
+        for (String pair : props.split(",")) {
+            String[] kv = pair.split("=", 2);
+            if (kv.length != 2) continue;
+            var property = state.getBlock().getStateDefinition().getProperty(kv[0]);
+            if (property != null) state = with(state, property, kv[1]);
+        }
+        return state;
+    }
+
+    private static <T extends Comparable<T>> BlockState with(BlockState state,
+                                                             net.minecraft.world.level.block.state.properties.Property<T> property,
+                                                             String value) {
+        return property.getValue(value).map(v -> state.setValue(property, v)).orElse(state);
     }
 
     /** Places one block as a player would see it working: both halves of a two-tall block, a Floo hearth lit. */

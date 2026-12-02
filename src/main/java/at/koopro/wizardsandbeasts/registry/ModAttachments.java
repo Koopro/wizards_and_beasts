@@ -538,6 +538,14 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** The days a Wolfsbane dose was taken on (brewing remake P6: the course before the full moon, PA18). */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.heritage.werewolf.WolfsbaneCourse>> WOLFSBANE_COURSE =
+            ATTACHMENTS.register("wolfsbane_course", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.heritage.werewolf.WolfsbaneCourse.EMPTY)
+                    .serialize(at.koopro.wizardsandbeasts.heritage.werewolf.WolfsbaneCourse.CODEC.fieldOf("data"))
+                    .copyOnDeath()
+                    .build());
+
     public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.brew.knowledge.BrewRecipeBook>> BREW_RECIPE_BOOK =
             ATTACHMENTS.register("brew_recipe_book", () -> AttachmentType.builder(
                             () -> at.koopro.wizardsandbeasts.brew.knowledge.BrewRecipeBook.EMPTY)

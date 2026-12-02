@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "wizards_and_beasts:prep_form",
+    "cases": [
+      {
+        "when": "sliced",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wizards_and_beasts:item/prep/sopophorous_bean_sliced"
+        }
+      },
+      {
+        "when": "crushed",
+        "model": {
+          "type": "minecraft:model",
+          "model": "wizards_and_beasts:item/prep/sopophorous_bean_crushed"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "wizards_and_beasts:item/sopophorous_bean"
+    }
+  }
+}

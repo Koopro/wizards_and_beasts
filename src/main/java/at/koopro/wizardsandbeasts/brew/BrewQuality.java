@@ -33,6 +33,10 @@ public final class BrewQuality {
     public static final int PER_POTENCY_LEVEL = 10;
     public static final int MAX_POTENCY_LEVELS = 3;
     public static final int GRADE_O = 15;
+    /** The least a bottle can be: a sloppy but bottled brew (brewing remake: quality follows how it was brewed). */
+    public static final int FLOOR = 40;
+    /** The most: a master's brew done the Prince's way. */
+    public static final int CEILING = 160;
 
     private BrewQuality() {}
 
@@ -45,7 +49,7 @@ public final class BrewQuality {
             case A -> 5;
             case P, D, T -> 0;
         };
-        return clamp(MIN + PER_POTENCY_LEVEL * levels + grade);
+        return Math.min(MAX, Math.max(MIN, MIN + PER_POTENCY_LEVEL * levels + grade));
     }
 
     /** The quality this brewer puts in a bottle now. A Healer's never falls below their floor (B5). */
@@ -59,6 +63,16 @@ public final class BrewQuality {
     /** Pure: a Healer's bottle is at least {@code HealersWard.BREW_FLOOR}%. */
     public static int withHealersFloor(int percent, boolean healer) {
         return healer ? Math.max(percent, at.koopro.wizardsandbeasts.skill.vocation.HealersWard.BREW_FLOOR) : percent;
+    }
+
+    /**
+     * Pure: a bottle's quality from the brewer's own ({@link #of(ServerPlayer)}) and how well the pot was brewed
+     * (the procedure's accuracy, 100 for the textbook done right, more for the Prince's way). Clamped to
+     * {@value #FLOOR}..{@value #CEILING}.
+     */
+    public static int forBottle(int brewerPercent, int accuracy) {
+        long q = Math.round(brewerPercent * (accuracy / 100.0));
+        return (int) Math.min(CEILING, Math.max(FLOOR, q));
     }
 
     /** The bottle's quality, {@value #PLAIN} when it carries none. */
@@ -78,7 +92,8 @@ public final class BrewQuality {
         return bottle;
     }
 
+    /** Stored bottle qualities range over everything a pot can make; a brewer's own stays in MIN..MAX. */
     private static int clamp(int percent) {
-        return Math.min(MAX, Math.max(MIN, percent));
+        return Math.min(CEILING, Math.max(FLOOR, percent));
     }
 }
