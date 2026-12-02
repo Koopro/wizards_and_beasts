@@ -113,9 +113,9 @@ longer carries form size, so the goblin-width bug class dies.
 
 ## 4. P1 steps
 
-- [ ] P1.1 `FormDefinition` codec + datapack registry + client sync; unit tests (codec, every shipped JSON loads,
+- [x] P1.1 `FormDefinition` codec + datapack registry + client sync; unit tests (codec, every shipped JSON loads,
       every referenced asset exists).
-- [ ] P1.2 `FormState` attachment + v3 migrator + tests on real v2 saves.
+- [x] P1.2 `FormState` attachment + v3 migrator + tests on real v2 saves.
 - [ ] P1.3 `FormController` + `FormSource`; werewolf, obscurial, animagus, veela, vampire, merpeople moved onto it.
 - [ ] P1.4 `FormStateS2CPayload` + `ClientFormStates`; readers switched.
 - [ ] P1.5 Render + hitbox + constraints + first person read the definition. Existing rigs as v0 definitions so
