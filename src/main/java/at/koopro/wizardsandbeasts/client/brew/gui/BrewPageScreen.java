@@ -259,7 +259,12 @@ public final class BrewPageScreen extends Screen {
             }
             BrewStep s = firstAdd.get(e.getKey());
             String item = s.item().orElse("");
+            // the item's own model, prepared as the step asks: powdered moonstone shows the powdered icon, and a
+            // retextured item shows its new texture here too
             ItemStack icon = BrewStepText.stack(item);
+            if (!icon.isEmpty() && s.prep() != at.koopro.wizardsandbeasts.brew.process.PrepForm.RAW) {
+                icon.set(at.koopro.wizardsandbeasts.registry.ModDataComponents.PREP_FORM.get(), s.prep());
+            }
             if (!icon.isEmpty()) g.renderItem(icon, x, y);
             UiText.drawFit(g, font, S, BrewStepText.itemName(item), x + 20, y, w - 20, S.ink());
             Component detail = s.prep() == at.koopro.wizardsandbeasts.brew.process.PrepForm.RAW
