@@ -26,17 +26,8 @@ class ShippedProcedureTest {
     private static final Path DIR = DATA.resolve("brew_procedures");
     private static final Path LANG = Path.of("src", "main", "resources", "assets", "wizards_and_beasts", "lang", "en_us.json");
 
-    /**
-     * Canon ingredients P2 registers (plan: tasks/todo_brewing_remake_2026_12_01.md). Until then a procedure may name
-     * them; P2 empties this set and the test then demands every item exist.
-     */
-    static final Set<String> PLANNED_P2 = Set.of(
-            "asphodel", "wormwood", "aconite", "valerian_root", "sopophorous_bean", "fluxweed", "knotgrass",
-            "hellebore_syrup", "shrivelfig", "ginger_root", "dried_nettles", "wiggentree_bark", "pomegranate",
-            "lavender", "squill_bulb", "rue", "thyme", "lacewing_flies", "leech", "bicorn_horn", "boomslang_skin",
-            "snake_fang", "horned_slug", "porcupine_quill", "rat_spleen", "caterpillar", "scarab_beetle",
-            "armadillo_bile", "salamander_blood", "griffin_claw", "ashwinder_egg", "murtlap_tentacle",
-            "flobberworm_mucus", "horklump_juice", "moonstone", "pearl_dust", "jobberknoll_feather");
+    /** Items a procedure may name before they exist. P2 registered the canon ingredients, so: none. */
+    static final Set<String> PLANNED_P2 = Set.of();
 
     static Map<String, BrewProcedure> load() throws IOException {
         Map<String, BrewProcedure> out = new TreeMap<>();

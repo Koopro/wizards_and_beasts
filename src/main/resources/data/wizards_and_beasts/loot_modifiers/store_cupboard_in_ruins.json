@@ -1,0 +1,167 @@
+{
+  "type": "wizards_and_beasts:add_from_pool",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/simple_dungeon"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/abandoned_mineshaft"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/woodland_mansion"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/jungle_temple"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/desert_pyramid"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/stronghold_corridor"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/stronghold_crossing"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/ruined_portal"
+        }
+      ]
+    }
+  ],
+  "chance": 0.5,
+  "min_rolls": 1,
+  "max_rolls": 3,
+  "pool": [
+    {
+      "item": "wizards_and_beasts:lacewing_flies",
+      "weight": 6,
+      "min_count": 1,
+      "max_count": 4
+    },
+    {
+      "item": "wizards_and_beasts:leech",
+      "weight": 6,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "item": "wizards_and_beasts:snake_fang",
+      "weight": 5,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "item": "wizards_and_beasts:horned_slug",
+      "weight": 5,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "item": "wizards_and_beasts:porcupine_quill",
+      "weight": 6,
+      "min_count": 1,
+      "max_count": 4
+    },
+    {
+      "item": "wizards_and_beasts:rat_spleen",
+      "weight": 4,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "item": "wizards_and_beasts:caterpillar",
+      "weight": 6,
+      "min_count": 1,
+      "max_count": 4
+    },
+    {
+      "item": "wizards_and_beasts:scarab_beetle",
+      "weight": 5,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "item": "wizards_and_beasts:armadillo_bile",
+      "weight": 2,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "item": "wizards_and_beasts:flobberworm_mucus",
+      "weight": 4,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "item": "wizards_and_beasts:moonstone",
+      "weight": 2,
+      "min_count": 1,
+      "max_count": 2
+    },
+    {
+      "item": "wizards_and_beasts:squill_bulb",
+      "weight": 1,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "item": "wizards_and_beasts:sopophorous_bean",
+      "weight": 1,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "item": "wizards_and_beasts:pearl_dust",
+      "weight": 1,
+      "min_count": 1,
+      "max_count": 1
+    },
+    {
+      "item": "wizards_and_beasts:dried_nettles",
+      "weight": 8,
+      "min_count": 2,
+      "max_count": 5
+    },
+    {
+      "item": "wizards_and_beasts:lavender",
+      "weight": 6,
+      "min_count": 1,
+      "max_count": 4
+    },
+    {
+      "item": "wizards_and_beasts:thyme",
+      "weight": 6,
+      "min_count": 1,
+      "max_count": 4
+    },
+    {
+      "item": "wizards_and_beasts:ginger_root",
+      "weight": 6,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "item": "wizards_and_beasts:knotgrass",
+      "weight": 5,
+      "min_count": 1,
+      "max_count": 3
+    },
+    {
+      "item": "wizards_and_beasts:valerian_root",
+      "weight": 5,
+      "min_count": 1,
+      "max_count": 3
+    }
+  ]
+}

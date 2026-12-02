@@ -1,0 +1,7 @@
+{
+  "entry": "wizards_and_beasts:salamander",
+  "item": "wizards_and_beasts:salamander_blood",
+  "minTier": "STUDIED",
+  "chance": 0.6,
+  "cooldownSeconds": 600
+}

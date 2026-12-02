@@ -43,11 +43,12 @@ class CreatureMaterialObtainabilityTest {
      * Directories a mod item can be granted from. Recipes count: a craft is a way to get one. So do living creatures:
      * a creature definition's {@code shed} and {@code groomable} abilities and a bond profile's {@code gift} put
      * materials in a player's hands without anything dying, which since 2026-09-17 is the only way to come by unicorn
-     * hair, phoenix feathers, demiguise hair and wild mooncalf dung.
+     * hair, phoenix feathers, demiguise hair and wild mooncalf dung. A shop's stock counts too (the apothecary
+     * sells bicorn horn and snake fangs, brewing remake 2026-12-01), and so do chest loot modifiers.
      */
     private static final List<String> SOURCE_DIRECTORIES =
             List.of("loot_table", "recipe", "bestiary/harvest", "brewing_recipes", "ollivander_pool",
-                    "creatures", "creature_bonds");
+                    "creatures", "creature_bonds", "locations", "loot_modifiers");
 
     /**
      * The creature materials, named rather than pattern-matched.
@@ -59,15 +60,18 @@ class CreatureMaterialObtainabilityTest {
     static final Set<String> CREATURE_MATERIALS = new TreeSet<>(List.of(
             "acromantula_venom",
             "basilisk_fang",
+            "bicorn_horn",
             "demiguise_hair",
             "dragon_heartstring",
             "erumpent_horn",
             "ghoul_slime",
             "golden_snidget_feather",
             "granian_hair",
+            "griffin_claw",
             "hidebehind_claw",
             "hidebehind_shadow_essence",
             "horned_serpent_gem",
+            "jobberknoll_feather",
             "leprechaun_gold",
             "matagot_essence",
             "mooncalf_dung",
@@ -76,6 +80,7 @@ class CreatureMaterialObtainabilityTest {
             "phoenix_feather",
             "pukwudgie_venom_sac",
             "rougarou_hair",
+            "snake_fang",
             "thestral_tail_hair",
             "thunderbird_tail_feather",
             "troll_whisker",

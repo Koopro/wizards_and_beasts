@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  S",
+    "C C",
+    " C "
+  ],
+  "key": {
+    "C": "minecraft:stone",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "wizards_and_beasts:mortar_and_pestle",
+    "count": 1
+  }
+}

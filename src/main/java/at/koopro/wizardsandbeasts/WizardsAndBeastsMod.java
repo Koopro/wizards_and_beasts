@@ -94,6 +94,7 @@ public class WizardsAndBeastsMod {
         TrinketItemRegistry.init();
         ArmorItemRegistry.init();
         CanonItemRegistry.init();
+        at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry.init();
         ModCreatures.register();
         ModCreatures.registerSpawnEggs();
         ModEntities.ENTITY_TYPES.register(modEventBus);
@@ -169,6 +170,10 @@ public class WizardsAndBeastsMod {
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "brewing_recipe_reload_listener"),
                     new BrewingRecipeReloadListener());
+            // What the potion knife, mortar and silver dagger make of each ingredient (brewing remake P2).
+            event.addListener(
+                    Identifier.fromNamespaceAndPath(MODID, "brew_prep_reload_listener"),
+                    new at.koopro.wizardsandbeasts.brew.prep.PrepRules.Loader());
             // What qualifications open beyond careers: advanced brews and the web's capstones (education).
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "qualification_gate_reload_listener"),

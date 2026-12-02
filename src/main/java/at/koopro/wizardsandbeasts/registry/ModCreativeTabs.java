@@ -195,6 +195,9 @@ public class ModCreativeTabs {
                         output.accept(ConsumableItemRegistry.MANDRAKE.get());
                         output.accept(ConsumableItemRegistry.BABY_MANDRAKE.get());
                         output.accept(ModBlocks.MANDRAKE_SEEDS.get());
+                        // Potion ingredients and the tools that prepare them (brewing remake)
+                        for (var tool : BrewIngredientRegistry.tools()) output.accept(tool.get());
+                        for (var ingredient : BrewIngredientRegistry.ingredients().values()) output.accept(ingredient.get());
                         // Gear & misc
                         output.accept(TrinketItemRegistry.REMEMBRALL.get());
                         output.accept(TrinketItemRegistry.OMNI_OCULARS.get());

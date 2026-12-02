@@ -372,6 +372,26 @@ public class ModDataComponents {
                             .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT)
                             .build());
 
+    /**
+     * How a potion ingredient was prepared (brewing remake P2): chopped, powdered, moon-picked … Absent means raw.
+     * The item model swaps its icon on this (items/&lt;ingredient&gt;.json selects on it).
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<at.koopro.wizardsandbeasts.brew.process.PrepForm>> PREP_FORM =
+            DATA_COMPONENTS.register("prep_form", () ->
+                    DataComponentType.<at.koopro.wizardsandbeasts.brew.process.PrepForm>builder()
+                            .persistent(at.koopro.wizardsandbeasts.brew.process.PrepForm.CODEC)
+                            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT.map(
+                                    i -> at.koopro.wizardsandbeasts.brew.process.PrepForm.values()[i], Enum::ordinal))
+                            .build());
+
+    /** How well it was prepared, 0-100 in steps of ten so prepared stacks still stack (brew/prep/PrepBeat). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> PREP_QUALITY =
+            DATA_COMPONENTS.register("prep_quality", () ->
+                    DataComponentType.<Integer>builder()
+                            .persistent(com.mojang.serialization.Codec.intRange(0, 100))
+                            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT)
+                            .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.List<String>>> BREW_RECIPES =
             DATA_COMPONENTS.register("brew_recipes", () ->
                     DataComponentType.<java.util.List<String>>builder()

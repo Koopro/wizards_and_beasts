@@ -61,6 +61,10 @@ public final class MarketGoods {
         if (stack.isDamageableItem() && stack.isDamaged()) {
             return false; // a trader buys goods in good order
         }
+        if (good.prep().isPresent()
+                && good.prep().get() != at.koopro.wizardsandbeasts.brew.prep.PrepStacks.form(stack)) {
+            return false;
+        }
         if (good.brew().isPresent()) {
             return good.brew().get().equals(stack.get(ModDataComponents.BREW_ID.get()));
         }

@@ -1,0 +1,7 @@
+{
+  "entry": "wizards_and_beasts:flobberworm",
+  "item": "wizards_and_beasts:flobberworm_mucus",
+  "minTier": "STUDIED",
+  "chance": 0.8,
+  "cooldownSeconds": 300
+}

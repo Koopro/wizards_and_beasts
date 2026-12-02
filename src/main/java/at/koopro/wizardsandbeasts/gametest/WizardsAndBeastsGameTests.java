@@ -144,6 +144,7 @@ public final class WizardsAndBeastsGameTests {
         TravelTests.contribute(registrar);
         FlooHearthTests.contribute(registrar);
         AguamentiTests.contribute(registrar);
+        PrepToolTests.contribute(registrar);
         SpellClashTests.contribute(registrar);
         ProtegoShieldTests.contribute(registrar);
         TimedOutlineTests.contribute(registrar);

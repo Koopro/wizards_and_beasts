@@ -22,6 +22,8 @@
     "wizards_and_beasts:recipe_pages_in_ruins",
     "wizards_and_beasts:hidden_cache_in_ruins",
     "wizards_and_beasts:treasure_in_tombs",
+    "wizards_and_beasts:herbs_in_village_chests",
+    "wizards_and_beasts:store_cupboard_in_ruins",
     "wizards_and_beasts:module_gated"
   ]
 }
