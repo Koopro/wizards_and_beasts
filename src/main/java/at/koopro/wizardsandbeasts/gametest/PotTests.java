@@ -1,0 +1,313 @@
+package at.koopro.wizardsandbeasts.gametest;
+
+import at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity;
+import at.koopro.wizardsandbeasts.brew.BrewQuality;
+import at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge;
+import at.koopro.wizardsandbeasts.brew.knowledge.BrewRecipeBook;
+import at.koopro.wizardsandbeasts.brew.prep.PrepStacks;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedures;
+import at.koopro.wizardsandbeasts.brew.process.BrewStep;
+import at.koopro.wizardsandbeasts.brew.process.CauldronMetal;
+import at.koopro.wizardsandbeasts.brew.process.PotState;
+import at.koopro.wizardsandbeasts.brew.process.PrepForm;
+import at.koopro.wizardsandbeasts.brew.process.Slip;
+import at.koopro.wizardsandbeasts.brew.tuning.BrewTuningService;
+import at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry;
+import at.koopro.wizardsandbeasts.registry.ModAttachments;
+import at.koopro.wizardsandbeasts.registry.ModBlocks;
+import at.koopro.wizardsandbeasts.registry.ModDataComponents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
+
+/**
+ * The step cauldron in a survival player's hands (brewing remake P3): water bucket, prepared ingredients, the ladle,
+ * a glass bottle, each through the block's own use path, spaced past its anti-spam gap. Waiting is done by
+ * {@link CauldronBlockEntity#ageBy}, which moves the pot's log into the past: the pot is judged from its log, so that
+ * is the same as having waited.
+ */
+public final class PotTests {
+
+    private static final String PEPPERUP = "wizards_and_beasts:pepperup_potion";
+    private static final String DEFLATING = "wizards_and_beasts:deflating_draught";
+    /** Ticks between two clicks: past the pot's anti-spam gap. */
+    private static final int GAP = 5;
+
+    private PotTests() {
+    }
+
+    static void contribute(WizardTestSupport.Registrar tests) {
+        tests.add("pot_brews_and_pays_the_brewer", "pot: a Pepperup brewed by hand bottles and pays the brewer",
+                PotTests::brewsAndPays);
+        tests.add("pot_refuses_a_sword", "pot: nothing that does not stack goes in", PotTests::refusesASword);
+        tests.add("pot_a_slip_costs_quality", "pot: a wrong stir bottles a weaker Pepperup than a clean one",
+                PotTests::slipCostsQuality);
+        tests.add("pot_unfinished_needs_a_deliberate_bottle", "pot: an unfinished brew bottles only when meant to",
+                PotTests::unfinishedNeedsSneak);
+        tests.add("pot_sugar_ruins_wolfsbane", "pot: sugar ruins Wolfsbane (PA8); the sludge pours away",
+                PotTests::sugarRuinsWolfsbane);
+        tests.add("pot_an_untaught_brew_teaches_itself", "pot: bottling a recipe nobody taught you teaches it",
+                PotTests::experimentTeaches);
+    }
+
+    // ── scenarios ───────────────────────────────────────────────────────
+
+    private static void brewsAndPays(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        ServerPlayer p = player(helper, "PotBrewer");
+        CauldronBlockEntity pot = pot(helper, at, ModBlocks.WIZARDING_COPPER_CAULDRON.get(), Blocks.MAGMA_BLOCK);
+        int pointsBefore = p.getData(ModAttachments.SKILL_DATA.get()).getPotionBrewPoints();
+        GameTestSequence seq = helper.startSequence();
+        clicks(seq, helper, p, at, pepperupActs(false));
+        seq.thenExecute(() -> pot.ageBy(simmerTicks(PEPPERUP, CauldronMetal.COPPER)))
+                .thenIdle(GAP)
+                .thenExecute(() -> click(helper, p, at, new ItemStack(Items.GLASS_BOTTLE)))
+                .thenExecute(() -> {
+                    ItemStack made = find(p, PEPPERUP);
+                    check(helper, !made.isEmpty(), () -> "no Pepperup came out: " + state(pot));
+                    check(helper, made.has(ModDataComponents.BREW_QUALITY.get()), () -> "the bottle carries no quality");
+                    check(helper, pot.dosesLeft() == 2, () -> "a Pepperup batch should hold three doses, left " + pot.dosesLeft());
+                    int points = p.getData(ModAttachments.SKILL_DATA.get()).getPotionBrewPoints();
+                    check(helper, points > pointsBefore, () -> "the brewer was not paid study points: " + points);
+                })
+                .thenExecute(() -> WizardTestSupport.retire(helper, p))
+                .thenSucceed();
+    }
+
+    private static void refusesASword(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        ServerPlayer p = player(helper, "PotSword");
+        CauldronBlockEntity pot = pot(helper, at, ModBlocks.PEWTER_CAULDRON.get(), Blocks.MAGMA_BLOCK);
+        pot.fill();
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        click(helper, p, at, sword);
+        check(helper, sword.getCount() == 1 && pot.events().size() == 1,
+                () -> "the sword went in: " + sword + ", events " + pot.events());
+        WizardTestSupport.retire(helper, p);
+        helper.succeed();
+    }
+
+    private static void slipCostsQuality(GameTestHelper helper) {
+        BlockPos clean = new BlockPos(1, 1, 1);
+        BlockPos slipped = new BlockPos(4, 1, 1);
+        ServerPlayer p = player(helper, "PotSlipper");
+        CauldronBlockEntity a = pot(helper, clean, ModBlocks.WIZARDING_COPPER_CAULDRON.get(), Blocks.MAGMA_BLOCK);
+        CauldronBlockEntity b = pot(helper, slipped, ModBlocks.WIZARDING_COPPER_CAULDRON.get(), Blocks.MAGMA_BLOCK);
+        GameTestSequence seq = helper.startSequence();
+        clicks(seq, helper, p, clean, pepperupActs(false));
+        clicks(seq, helper, p, slipped, pepperupActs(true));
+        long age = simmerTicks(PEPPERUP, CauldronMetal.COPPER);
+        seq.thenExecute(() -> {
+                    a.ageBy(age);
+                    b.ageBy(age);
+                    PotState sb = b.reading().state();
+                    check(helper, sb != null && sb.slips().stream().anyMatch(s -> s.kind() == Slip.Kind.WRONG_STIR),
+                            () -> "the wrong stir was not a slip: " + state(b));
+                })
+                .thenIdle(GAP)
+                .thenExecute(() -> {
+                    ItemStack good = a.bottle(p, false).bottle();
+                    ItemStack worse = b.bottle(p, false).bottle();
+                    int qa = BrewQuality.of(good);
+                    int qb = BrewQuality.of(worse);
+                    check(helper, !good.isEmpty() && !worse.isEmpty(), () -> "one of them did not bottle");
+                    check(helper, qb < qa, () -> "the slipped batch is " + qb + "%, the clean one " + qa + "%");
+                })
+                .thenExecute(() -> WizardTestSupport.retire(helper, p))
+                .thenSucceed();
+    }
+
+    private static void unfinishedNeedsSneak(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        ServerPlayer p = player(helper, "PotHasty");
+        CauldronBlockEntity pot = pot(helper, at, ModBlocks.PEWTER_CAULDRON.get(), Blocks.MAGMA_BLOCK);
+        List<ItemStack> acts = new ArrayList<>(pepperupActs(false).subList(0, 3));   // water, ginger, ginger
+        GameTestSequence seq = helper.startSequence();
+        clicks(seq, helper, p, at, acts);
+        ItemStack bottles = new ItemStack(Items.GLASS_BOTTLE, 2);
+        seq.thenExecute(() -> {
+                    click(helper, p, at, bottles);
+                    check(helper, bottles.getCount() == 2 && find(p, PEPPERUP).isEmpty(),
+                            () -> "an unfinished pot bottled on a plain click");
+                })
+                .thenIdle(GAP)
+                .thenExecute(() -> {
+                    p.setShiftKeyDown(true);
+                    click(helper, p, at, bottles);
+                    p.setShiftKeyDown(false);
+                    check(helper, bottles.getCount() == 1 && !find(p, PEPPERUP).isEmpty(),
+                            () -> "a deliberate early bottle of a forgiving brew should bottle it: " + state(pot));
+                })
+                .thenExecute(() -> WizardTestSupport.retire(helper, p))
+                .thenSucceed();
+    }
+
+    private static void sugarRuinsWolfsbane(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 2, 1);
+        helper.setBlock(at.below().below(), Blocks.NETHERRACK);
+        ServerPlayer p = player(helper, "PotSugar");
+        CauldronBlockEntity pot = pot(helper, at, ModBlocks.BRASS_CAULDRON.get(), Blocks.FIRE);
+        Item aconite = ingredient("aconite");
+        List<ItemStack> acts = List.of(new ItemStack(Items.WATER_BUCKET),
+                PrepStacks.prepared(new ItemStack(aconite), PrepForm.CHOPPED, 80),
+                PrepStacks.prepared(new ItemStack(aconite), PrepForm.CHOPPED, 80),
+                new ItemStack(Items.SUGAR));
+        GameTestSequence seq = helper.startSequence();
+        clicks(seq, helper, p, at, acts);
+        seq.thenExecute(() -> {
+                    check(helper, pot.isSpoiled(), () -> "sugar did not ruin the Wolfsbane: " + state(pot));
+                    PotState s = pot.reading().state();
+                    check(helper, s != null && s.slips().stream().anyMatch(x -> x.kind() == Slip.Kind.FORBIDDEN),
+                            () -> "the ruin was not the sugar: " + state(pot));
+                })
+                .thenIdle(GAP)
+                .thenExecute(() -> {
+                    click(helper, p, at, ItemStack.EMPTY);
+                    check(helper, !pot.isFilled(), () -> "an empty hand did not pour the ruin away");
+                })
+                .thenExecute(() -> WizardTestSupport.retire(helper, p))
+                .thenSucceed();
+    }
+
+    private static void experimentTeaches(GameTestHelper helper) {
+        BlockPos at = new BlockPos(1, 1, 1);
+        ServerPlayer p = player(helper, "PotExperimenter");
+        p.setData(ModAttachments.BREW_RECIPE_BOOK.get(), BrewRecipeBook.EMPTY);
+        CauldronBlockEntity pot = pot(helper, at, ModBlocks.PEWTER_CAULDRON.get(), Blocks.CAMPFIRE);
+        List<ItemStack> acts = List.of(new ItemStack(Items.WATER_BUCKET), new ItemStack(ingredient("knotgrass")),
+                PrepStacks.prepared(new ItemStack(ingredient("ginger_root")), PrepForm.SLICED, 80),
+                ladle(true), ladle(true));
+        GameTestSequence seq = helper.startSequence();
+        clicks(seq, helper, p, at, acts);
+        seq.thenExecute(() -> {
+                    check(helper, !BrewKnowledge.knows(p, DEFLATING), () -> "setup: the brewer already knew it");
+                    check(helper, DEFLATING.equals(pot.lockedRecipe()),
+                            () -> "the pot did not recognise the Deflating Draught: " + state(pot));
+                    pot.ageBy(simmerTicks(DEFLATING, CauldronMetal.PEWTER));
+                })
+                .thenIdle(GAP)
+                .thenExecute(() -> click(helper, p, at, new ItemStack(Items.GLASS_BOTTLE)))
+                .thenExecute(() -> {
+                    check(helper, !find(p, "wizards_and_beasts:deflating_draught").isEmpty(),
+                            () -> "no Deflating Draught came out: " + state(pot));
+                    check(helper, BrewKnowledge.knows(p, DEFLATING), () -> "bottling it did not teach the recipe");
+                })
+                .thenExecute(() -> WizardTestSupport.retire(helper, p))
+                .thenSucceed();
+    }
+
+    // ── acts ─────────────────────────────────────────────────────────────
+
+    /** Water, two sliced gingers, blaze powder, four clockwise stirs; {@code slip} adds one anticlockwise stir first. */
+    static List<ItemStack> pepperupActs(boolean slip) {
+        Item ginger = ingredient("ginger_root");
+        List<ItemStack> acts = new ArrayList<>();
+        acts.add(new ItemStack(Items.WATER_BUCKET));
+        acts.add(PrepStacks.prepared(new ItemStack(ginger), PrepForm.SLICED, 80));
+        acts.add(PrepStacks.prepared(new ItemStack(ginger), PrepForm.SLICED, 80));
+        acts.add(new ItemStack(Items.BLAZE_POWDER));
+        if (slip) acts.add(ladle(true));
+        for (int i = 0; i < 4; i++) acts.add(ladle(false));
+        return acts;
+    }
+
+    /** A ladle stack; {@code anticlockwise} marks it so {@link #click} sneaks. */
+    private static ItemStack ladle(boolean anticlockwise) {
+        ItemStack s = new ItemStack(BrewIngredientRegistry.LADLE.get());
+        if (anticlockwise) s.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                net.minecraft.network.chat.Component.literal("anticlockwise"));
+        return s;
+    }
+
+    private static void clicks(GameTestSequence seq, GameTestHelper helper, ServerPlayer p, BlockPos at,
+                               List<ItemStack> acts) {
+        for (ItemStack act : acts) {
+            seq.thenExecute(() -> click(helper, p, at, act)).thenIdle(GAP);
+        }
+    }
+
+    /** The block's own use path, with {@code stack} in the main hand. A ladle named "anticlockwise" sneaks. */
+    static void click(GameTestHelper helper, ServerPlayer p, BlockPos at, ItemStack stack) {
+        BlockPos abs = helper.absolutePos(at);
+        boolean sneak = stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+        p.setShiftKeyDown(sneak || p.isShiftKeyDown());
+        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+        var state = helper.getLevel().getBlockState(abs);
+        var result = state.useItemOn(stack, helper.getLevel(), p, InteractionHand.MAIN_HAND, hit);
+        if (stack.isEmpty() || result == net.minecraft.world.InteractionResult.TRY_WITH_EMPTY_HAND) {
+            state.useWithoutItem(helper.getLevel(), p, hit);
+        }
+        if (sneak) p.setShiftKeyDown(false);
+    }
+
+    // ── setup ───────────────────────────────────────────────────────────
+
+    static CauldronBlockEntity pot(GameTestHelper helper, BlockPos at, Block block, Block heat) {
+        helper.setBlock(at.below(), heat);
+        helper.setBlock(at, block);
+        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(at)) instanceof CauldronBlockEntity pot)) {
+            throw new IllegalStateException("no cauldron block entity at " + at);
+        }
+        return pot;
+    }
+
+    static Item ingredient(String id) {
+        return BrewIngredientRegistry.ingredients().get(id).get();
+    }
+
+    /** Ticks a recipe's simmering and maturing take in this pot, with a little to spare (never overbrewing). */
+    static long simmerTicks(String procedureId, CauldronMetal metal) {
+        BrewProcedure p = BrewTuningService.forBrewing(BrewProcedures.byId(procedureId));
+        long total = metal.settleTicks() + 5;
+        for (BrewStep s : p.steps()) {
+            if (s.kind() == BrewStep.Kind.SIMMER || s.kind() == BrewStep.Kind.MATURE) total += metal.scaled(s.ticks());
+        }
+        return total;
+    }
+
+    private static ServerPlayer player(GameTestHelper helper, String name) {
+        ServerPlayer p = WizardTestSupport.placeMockPlayer(helper, name, GameType.SURVIVAL);
+        WizardTestSupport.parkAtOrigin(helper, p);
+        p.getInventory().clearContent();
+        return p;
+    }
+
+    private static ItemStack find(ServerPlayer p, String brewId) {
+        for (ItemStack s : p.getInventory().getNonEquipmentItems()) {
+            if (brewId.equals(s.get(ModDataComponents.BREW_ID.get()))) return s;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private static String state(CauldronBlockEntity pot) {
+        var r = pot.reading();
+        return (r.procedure() == null ? (r.muddled() ? "muddle" : "water") : r.procedure().id())
+                + " " + (r.state() == null ? "" : r.state().status() + " step " + r.state().step() + " wait "
+                + r.state().waitTicks() + " slips " + r.state().slips()) + " now "
+                + (pot.getLevel() == null ? -1 : pot.getLevel().getGameTime()) + " events " + pot.events();
+    }
+
+    @SuppressWarnings("unused")
+    private static void each(List<ItemStack> acts, Consumer<ItemStack> act) {
+        acts.forEach(act);
+    }
+}

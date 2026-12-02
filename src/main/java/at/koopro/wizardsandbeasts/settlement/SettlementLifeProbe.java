@@ -3,7 +3,6 @@ package at.koopro.wizardsandbeasts.settlement;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity;
 import at.koopro.wizardsandbeasts.brew.CauldronHeat;
-import at.koopro.wizardsandbeasts.brew.CauldronTier;
 import at.koopro.wizardsandbeasts.chamber.ChamberQuestService;
 import at.koopro.wizardsandbeasts.chamber.ChamberSealBlock;
 import at.koopro.wizardsandbeasts.chamber.ChamberStage;
@@ -476,16 +475,16 @@ public final class SettlementLifeProbe {
                 || s.is(ModBlocks.WIZARDING_COPPER_CAULDRON.get()));
         check("three cauldrons", cauldrons.size() == 3, cauldrons.size());
         for (BlockPos pos : cauldrons) {
-            check("cauldron on heat at " + pos.toShortString(), CauldronHeat.hasHeatSource(level, pos.below()),
+            check("cauldron on heat at " + pos.toShortString(), CauldronHeat.hasHeatSource(level, pos),
                     BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos.below()).getBlock()));
         }
         for (BlockPos pos : find(level, s -> s.is(ModBlocks.PEWTER_CAULDRON.get()))) {
             if (level.getBlockEntity(pos) instanceof CauldronBlockEntity pot) {
-                pot.setFilled(true);
-                pot.addIngredient(new ItemStack(Items.BLAZE_POWDER));
-                pot.addIngredient(new ItemStack(Items.SUGAR));
-                CauldronBlockEntity.StartResult started = pot.startBrewing(CauldronTier.PEWTER, customer.getUUID());
-                check("a brew starts in the pewter cauldron", started == CauldronBlockEntity.StartResult.STARTED, started);
+                pot.empty();
+                boolean filled = pot.fill();
+                CauldronBlockEntity.AddResult added = pot.add(new ItemStack(Items.BLAZE_POWDER), customer);
+                check("the pewter cauldron fills and takes an ingredient",
+                        filled && added == CauldronBlockEntity.AddResult.ADDED, added);
             }
         }
     }

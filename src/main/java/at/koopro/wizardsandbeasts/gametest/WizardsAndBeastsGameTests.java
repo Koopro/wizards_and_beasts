@@ -108,7 +108,7 @@ public final class WizardsAndBeastsGameTests {
         HealersWardTests.contribute(registrar);
         FormalDuelTests.contribute(registrar);
         ChestWardTests.contribute(registrar);
-        CauldronBrewingTests.contribute(registrar);
+        PotTests.contribute(registrar);
         RegistrySyncTests.contribute(registrar);
         HeritageCommitTests.contribute(registrar);
         HeritageConditionDoorTests.contribute(registrar);

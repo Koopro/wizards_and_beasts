@@ -2,7 +2,8 @@ package at.koopro.wizardsandbeasts.brew.tuning;
 
 import at.koopro.wizardsandbeasts.Config;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
+import at.koopro.wizardsandbeasts.brew.process.HeatLevel;
 import at.koopro.wizardsandbeasts.brew.CauldronHeat;
 import at.koopro.wizardsandbeasts.network.brew.BrewDataSyncPayload;
 import net.minecraft.core.BlockPos;
@@ -53,24 +54,28 @@ public final class BrewTuningService {
         return Config.brewingEnabled;
     }
 
-    /** The heat time a brew started now gets: the recipe's, divided by the speed rule. */
-    public static int heatTimeFor(BrewingRecipe recipe) {
-        return Math.max(1, Math.round(recipe.heatTimeTicks() / Math.max(0.1f, Config.brewSpeedMultiplier)));
+    /** The procedure a pot brews by now: its simmering and maturing divided by the speed rule. */
+    public static BrewProcedure forBrewing(BrewProcedure procedure) {
+        return BrewTuning.scaled(procedure, 1.0 / Math.max(0.1, Config.brewSpeedMultiplier));
     }
 
-    /** The recipe's own failure chance at the completion roll, scaled by the failure rule; at most 1. */
-    public static float baseFailureFor(BrewingRecipe recipe) {
-        return Math.min(1f, Math.max(0f, recipe.failureChance() * Config.brewFailureMultiplier));
+    /**
+     * The heat a pot at {@code potPos} is on. With the heat-source rule off, a pot with nothing under it counts as
+     * on a medium flame, so every recipe that wants medium heat can be brewed anywhere.
+     */
+    public static HeatLevel heatUnder(Level level, BlockPos potPos) {
+        HeatLevel heat = CauldronHeat.under(level, potPos);
+        return heat == HeatLevel.OFF && !Config.brewRequireHeatSource ? HeatLevel.MEDIUM : heat;
     }
 
-    /** Whether a cauldron over {@code heatPos} counts as heated: it does, when heat is not required. */
-    public static boolean heated(Level level, BlockPos heatPos) {
-        return !Config.brewRequireHeatSource || CauldronHeat.hasHeatSource(level, heatPos);
-    }
-
-    /** Failure chance added by one wrong item in a working pot. */
-    public static float contaminationPenalty() {
-        return Config.brewContaminationPenalty;
+    /**
+     * How much the pot's mistakes cost (the {@code brewFailureMultiplier} rule): the accuracy a bottle lost to slips,
+     * scaled. 0 forgives every slip that did not ruin the brew; 2 doubles the cost.
+     */
+    public static int scaledAccuracy(int accuracy) {
+        if (accuracy >= 100) return accuracy;
+        double lost = (100 - accuracy) * Math.max(0.0, Config.brewFailureMultiplier);
+        return (int) Math.max(0, Math.round(100 - lost));
     }
 
     @SubscribeEvent

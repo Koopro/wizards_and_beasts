@@ -15,7 +15,6 @@ import at.koopro.wizardsandbeasts.azkaban.structure.AzkabanStructures;
 import at.koopro.wizardsandbeasts.chamber.structure.ChamberOfSecretsStructures;
 import at.koopro.wizardsandbeasts.settlement.structure.SettlementStructures;
 import at.koopro.wizardsandbeasts.brew.def.BrewReloadListener;
-import at.koopro.wizardsandbeasts.brew.def.BrewingRecipeReloadListener;
 import at.koopro.wizardsandbeasts.broom.BroomDefinitionLoader;
 import at.koopro.wizardsandbeasts.wand.customization.WandModuleLoader;
 import at.koopro.wizardsandbeasts.wand.customization.WandModuleRegistry;
@@ -167,9 +166,6 @@ public class WizardsAndBeastsMod {
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "brew_reload_listener"),
                     new BrewReloadListener());
-            event.addListener(
-                    Identifier.fromNamespaceAndPath(MODID, "brewing_recipe_reload_listener"),
-                    new BrewingRecipeReloadListener());
             // Brewing as steps (brewing remake): the procedures, with admin overrides on top (brew.tuning.BrewTuning).
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "brew_procedure_reload_listener"),

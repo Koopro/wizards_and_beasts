@@ -11,7 +11,6 @@ import at.koopro.wizardsandbeasts.admin.brew.BrewSettingIds;
 import at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity;
 import at.koopro.wizardsandbeasts.brew.Brew;
 import at.koopro.wizardsandbeasts.brew.Brews;
-import at.koopro.wizardsandbeasts.brew.CauldronTier;
 import at.koopro.wizardsandbeasts.brew.effect.BrewEffect;
 import at.koopro.wizardsandbeasts.brew.tuning.BrewTuning;
 import at.koopro.wizardsandbeasts.item.brew.BrewItem;
@@ -89,10 +88,13 @@ public final class AdminBrewTests {
         return pot;
     }
 
-    private static void fillPepperup(CauldronBlockEntity pot) {
-        pot.addIngredient(new ItemStack(Items.BLAZE_POWDER));
-        pot.addIngredient(new ItemStack(Items.SUGAR));
-        pot.setFilled(true);
+    /** A whole Pepperup through the pot's own acts, then aged past its simmer: ready to bottle. */
+    private static void brewPepperup(CauldronBlockEntity pot, ServerPlayer brewer) {
+        pot.empty();
+        pot.fill();
+        for (ItemStack act : PotTests.pepperupActs(false).subList(1, 4)) pot.add(act, brewer);
+        for (int i = 0; i < 4; i++) pot.stir(at.koopro.wizardsandbeasts.brew.process.StirDirection.CLOCKWISE, brewer);
+        pot.ageBy(PotTests.simmerTicks(PEPPERUP, pot.metal()));
     }
 
     // ── enabled ──
@@ -102,13 +104,14 @@ public final class AdminBrewTests {
         try {
             WizardTestSupport.parkAtOrigin(helper, brewer);
             CauldronBlockEntity pot = heatedCauldron(helper);
-            fillPepperup(pot);
+            brewPepperup(pot, brewer);
 
             AdminResult off = service().change(CONSOLE, brewId(PEPPERUP, BrewSettingIds.ENABLED), "false");
             check(helper, off.applied() && !BrewTuning.enabled(PEPPERUP), () -> "disabling the brew was not applied: " + off);
-            CauldronBlockEntity.StartResult refused = pot.startBrewing(CauldronTier.PEWTER, brewer.getUUID());
-            check(helper, refused == CauldronBlockEntity.StartResult.BREW_DISABLED, () -> "a disabled brew started: " + refused);
-            check(helper, !pot.isEmptyOfIngredients(), () -> "a refused brew consumed its ingredients");
+            CauldronBlockEntity.BottleResult refused = pot.bottle(brewer, false);
+            check(helper, refused.kind() == CauldronBlockEntity.BottleKind.DISABLED,
+                    () -> "a disabled brew bottled: " + refused.kind());
+            check(helper, pot.dosesLeft() == 0 && pot.isFilled(), () -> "a refused bottle changed the pot");
 
             ItemStack bottle = BrewItem.of(Brews.byId(PEPPERUP));
             bottle.finishUsingItem(helper.getLevel(), brewer);
@@ -121,14 +124,15 @@ public final class AdminBrewTests {
             AdminResult brewingOff = service().change(CONSOLE, brewing, "false", true);
             check(helper, brewingOff.applied(), () -> "switching brewing off was refused: " + brewingOff);
             try {
-                CauldronBlockEntity.StartResult globally = pot.startBrewing(CauldronTier.PEWTER, brewer.getUUID());
-                check(helper, globally == CauldronBlockEntity.StartResult.BREWING_DISABLED,
-                        () -> "brewing started with the brewing rule off: " + globally);
+                pot.empty();
+                check(helper, !pot.fill(), () -> "a pot filled with the brewing rule off");
             } finally {
                 service().reset(CONSOLE, brewing, true);
             }
-            CauldronBlockEntity.StartResult started = pot.startBrewing(CauldronTier.PEWTER, brewer.getUUID());
-            check(helper, started == CauldronBlockEntity.StartResult.STARTED, () -> "the re-enabled brew did not start: " + started);
+            brewPepperup(pot, brewer);
+            CauldronBlockEntity.BottleResult made = pot.bottle(brewer, false);
+            check(helper, made.kind() == CauldronBlockEntity.BottleKind.BOTTLED,
+                    () -> "the re-enabled brew did not bottle: " + made.kind());
             helper.succeed();
         } finally {
             service().reset(CONSOLE, brewId(PEPPERUP, BrewSettingIds.ENABLED), false);

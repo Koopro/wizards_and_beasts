@@ -3,7 +3,6 @@ package at.koopro.wizardsandbeasts.spell.lib;
 import at.koopro.wizardsandbeasts.spell.core.*;
 
 import at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity;
-import at.koopro.wizardsandbeasts.brew.CauldronPhase;
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -45,8 +44,7 @@ public final class AguamentiHelper {
         // never matched it and the jet went on to stack a source block against the pot. Filled the way a water
         // bucket fills it — an idle, empty pot only; anything else is splashed and left alone.
         if (level.getBlockEntity(hit) instanceof CauldronBlockEntity pot) {
-            if (pot.phase() == CauldronPhase.IDLE && !pot.isFilled()) {
-                pot.setFilled(true);
+            if (!pot.isFilled() && pot.fill()) {
                 level.playSound(null, hit, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0f, 1.0f);
                 PlayerFeedback.actionBar(caster, Component.translatable("brew.wizards_and_beasts.cauldron.filled"));
             }

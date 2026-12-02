@@ -4,7 +4,6 @@ import at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity;
 import at.koopro.wizardsandbeasts.brew.BrewPotency;
 import at.koopro.wizardsandbeasts.brew.BrewQuality;
 import at.koopro.wizardsandbeasts.brew.Brews;
-import at.koopro.wizardsandbeasts.brew.CauldronTier;
 import at.koopro.wizardsandbeasts.item.brew.BrewItem;
 import at.koopro.wizardsandbeasts.owl.OWLGrade;
 import at.koopro.wizardsandbeasts.owl.OWLSubject;
@@ -38,35 +37,10 @@ public final class BrewQualityTests {
     private BrewQualityTests() {}
 
     static void contribute(WizardTestSupport.Registrar tests) {
-        tests.add("brew_quality_is_the_brewers",
-                "brewing: a brewer with three levels of potion_potency and an Outstanding in Potions starts a "
-                        + "batch at 130%; an untrained one at 85%",
-                BrewQualityTests::qualityIsTheBrewers);
         tests.add("brew_quality_is_in_the_bottle",
                 "brewing: a 130% Pepperup drunk by an untrained player lasts 30% longer than a plain one drunk by a "
                         + "master",
                 BrewQualityTests::qualityIsInTheBottle);
-    }
-
-    private static void qualityIsTheBrewers(GameTestHelper helper) {
-        ServerPlayer master = player(helper, "QualityMaster");
-        ServerPlayer novice = player(helper, "QualityNovice");
-        try {
-            makeMaster(master);
-            makeNovice(novice);
-            CauldronBlockEntity good = pepperupPot(helper, new BlockPos(0, 1, 0));
-            check(helper, good.startBrewing(CauldronTier.PEWTER, master) == CauldronBlockEntity.StartResult.STARTED,
-                    () -> "setup: the master's Pepperup did not start");
-            check(helper, good.quality() == BrewQuality.MAX, () -> "the master's batch is " + good.quality() + "%");
-            CauldronBlockEntity thin = pepperupPot(helper, new BlockPos(3, 1, 0));
-            check(helper, thin.startBrewing(CauldronTier.PEWTER, novice) == CauldronBlockEntity.StartResult.STARTED,
-                    () -> "setup: the novice's Pepperup did not start");
-            check(helper, thin.quality() == BrewQuality.MIN, () -> "the novice's batch is " + thin.quality() + "%");
-            helper.succeed();
-        } finally {
-            WizardTestSupport.retire(helper, master);
-            WizardTestSupport.retire(helper, novice);
-        }
     }
 
     private static void qualityIsInTheBottle(GameTestHelper helper) {
@@ -105,18 +79,6 @@ public final class BrewQualityTests {
     private static void makeNovice(ServerPlayer player) {
         SkillSystemAPI.getSkillData(player).setSkillLevel(BrewPotency.SKILL_ID, 0);
         player.setData(ModAttachments.OWL_DATA.get(), PlayerOWLData.DEFAULT);
-    }
-
-    private static CauldronBlockEntity pepperupPot(GameTestHelper helper, BlockPos at) {
-        helper.setBlock(at.below(), Blocks.MAGMA_BLOCK);
-        helper.setBlock(at, ModBlocks.PEWTER_CAULDRON.get());
-        if (!(helper.getLevel().getBlockEntity(helper.absolutePos(at)) instanceof CauldronBlockEntity pot)) {
-            throw new IllegalStateException("no cauldron block entity at " + at);
-        }
-        pot.setFilled(true);
-        pot.addIngredient(new ItemStack(Items.BLAZE_POWDER));
-        pot.addIngredient(new ItemStack(Items.SUGAR));
-        return pot;
     }
 
     private static ServerPlayer player(GameTestHelper helper, String name) {

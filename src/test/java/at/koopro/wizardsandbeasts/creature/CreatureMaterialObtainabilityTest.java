@@ -47,7 +47,7 @@ class CreatureMaterialObtainabilityTest {
      * sells bicorn horn and snake fangs, brewing remake 2026-12-01), and so do chest loot modifiers.
      */
     private static final List<String> SOURCE_DIRECTORIES =
-            List.of("loot_table", "recipe", "bestiary/harvest", "brewing_recipes", "ollivander_pool",
+            List.of("loot_table", "recipe", "bestiary/harvest", "brew_procedures", "ollivander_pool",
                     "creatures", "creature_bonds", "locations", "loot_modifiers");
 
     /**

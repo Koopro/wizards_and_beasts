@@ -44,9 +44,9 @@ class QualificationDataTest {
 
     @BeforeAll
     static void read() throws IOException {
-        try (Stream<Path> files = Files.list(DATA.resolve("brewing_recipes"))) {
+        try (Stream<Path> files = Files.list(DATA.resolve("brew_procedures"))) {
             for (Path f : files.toList()) {
-                brews.add(json(f).get("outputBrewId").getAsString());
+                brews.add(json(f).get("brew").getAsString());
             }
         }
         try (Stream<Path> files = Files.walk(DATA.resolve("skill_nodes"))) {

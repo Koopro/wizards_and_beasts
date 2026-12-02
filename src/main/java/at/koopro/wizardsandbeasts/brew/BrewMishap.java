@@ -6,7 +6,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,7 +25,7 @@ import org.jspecify.annotations.NullMarked;
  *       {@link #SPLASH_RADIUS} blocks: retching, and a little scalding.</li>
  *   <li>{@link Kind#SMOKE}: it gives up in a cloud of smoke the colour of what it was meant to be.</li>
  * </ul>
- * Which one is picked from the pot and the dice; it never depends on who is standing nearby.
+ * Which one comes from the recipe's own failure and whether the pot melted (brew.process: CauldronMetal, BrewProcedure.Failure).
  */
 @NullMarked
 public final class BrewMishap {
@@ -34,17 +33,8 @@ public final class BrewMishap {
     public enum Kind { MELT, BOIL_OVER, SMOKE }
 
     public static final double SPLASH_RADIUS = 3.0;
-    public static final float MELT_CHANCE_PEWTER = 0.25f;
-    public static final float BOIL_OVER_CHANCE = 0.5f;
 
     private BrewMishap() {}
-
-    public static Kind pick(CauldronTier tier, RandomSource random) {
-        if (tier == CauldronTier.PEWTER && random.nextFloat() < MELT_CHANCE_PEWTER) {
-            return Kind.MELT;
-        }
-        return random.nextFloat() < BOIL_OVER_CHANCE ? Kind.BOIL_OVER : Kind.SMOKE;
-    }
 
     /**
      * Plays the mishap out.

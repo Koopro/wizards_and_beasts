@@ -253,21 +253,16 @@ public class Config {
                     "already made can still be drunk.")
             .define("brewingEnabled", true);
     private static final ModConfigSpec.DoubleValue BREW_SPEED_MULTIPLIER = BUILDER
-            .comment("Divides every recipe's heat time when a brew starts: 2.0 brews twice as fast. Brews",
-                    "already on the heat keep the time they started with.")
+            .comment("Divides every simmer and maturing step of every recipe: 2.0 brews twice as fast.")
             .defineInRange("brewSpeedMultiplier", 1.0, 0.1, 10.0);
     private static final ModConfigSpec.DoubleValue BREW_FAILURE_MULTIPLIER = BUILDER
-            .comment("Scales every recipe's authored failure chance at the completion roll. 0 removes the",
-                    "recipes' own risk (mistakes in the pot still count); brewing skill still reduces it.")
+            .comment("Scales what a slip at the pot costs a bottle's quality: 0 forgives every slip that did not",
+                    "ruin the brew, 2 doubles the cost. Ruinous mistakes still ruin.")
             .defineInRange("brewFailureMultiplier", 1.0, 0.0, 3.0);
     private static final ModConfigSpec.BooleanValue BREW_REQUIRE_HEAT_SOURCE = BUILDER
             .comment("If true (as shipped), a cauldron needs a heat source under it to start and keep brewing,",
                     "and spoils when left cold. False lets any cauldron brew without one.")
             .define("brewRequireHeatSource", true);
-    private static final ModConfigSpec.DoubleValue BREW_CONTAMINATION_PENALTY = BUILDER
-            .comment("Failure chance added for each item dropped into a working pot that does not belong in",
-                    "the brew (as shipped 0.25: two mistakes are recoverable, four are not).")
-            .defineInRange("brewContaminationPenalty", 0.25, 0.0, 1.0);
     private static final ModConfigSpec.BooleanValue SHOW_SPELL_POWER_IN_TOOLTIP = BUILDER
             .comment("If true, spell tooltips show the caster's effective damage multiplier and where it",
                     "comes from. The number is computed by the same class the server casts with, so it",
@@ -634,7 +629,6 @@ public class Config {
     public static float brewSpeedMultiplier = 1.0f;
     public static float brewFailureMultiplier = 1.0f;
     public static boolean brewRequireHeatSource = true;
-    public static float brewContaminationPenalty = 0.25f;
     /**
      * Floo timings and risk, all seeded with their shipped defaults.
      *
@@ -818,7 +812,6 @@ public class Config {
         brewSpeedMultiplier = BREW_SPEED_MULTIPLIER.get().floatValue();
         brewFailureMultiplier = BREW_FAILURE_MULTIPLIER.get().floatValue();
         brewRequireHeatSource = BREW_REQUIRE_HEAT_SOURCE.get();
-        brewContaminationPenalty = BREW_CONTAMINATION_PENALTY.get().floatValue();
         // Pushed for the same reason: Spell reads SpellTuning, never Config, and SpellTuning is also what a
         // remote server's values arrive in. This publishes the local layer and tells connected clients.
         at.koopro.wizardsandbeasts.spell.tuning.SpellTuningService.onGlobalsChanged(

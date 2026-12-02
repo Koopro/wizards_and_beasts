@@ -110,7 +110,6 @@ public final class ConfigSettingCatalog {
             server("brew_failure_multiplier", "brewFailureMultiplier", AdminCategory.BREWING, Danger.NONE),
             // Lets any cauldron brew with nothing under it: the heat-source economy stops mattering.
             server("brew_require_heat_source", "brewRequireHeatSource", AdminCategory.BREWING, Danger.WHEN_TURNED_OFF),
-            server("brew_contamination_penalty", "brewContaminationPenalty", AdminCategory.BREWING, Danger.NONE),
 
             // ── Creatures → Rules: which beasts appear on their own (the per-creature switch is a creature rule) ──
             server("creature_natural_spawns", "creatureNaturalSpawns", AdminCategory.CREATURES, Danger.NONE),

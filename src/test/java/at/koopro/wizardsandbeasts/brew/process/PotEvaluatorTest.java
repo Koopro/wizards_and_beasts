@@ -352,4 +352,12 @@ class PotEvaluatorTest {
         assertEquals(0x8A929C, clean.cue().colour());
         assertEquals(Cue.blend(0x8A929C, 0x3A3A3E, PotEvaluator.SLIP_TINT), slipped.cue().colour());
     }
+
+    @Test
+    void timesBeforeTickZeroAreRealTimes() {
+        // a pot aged in a brand-new world has events before tick 0; they must not collapse onto tick 0
+        List<PotEvent> e = beforeSimmer(-5000);
+        long done = -5000 + 23 + CauldronMetal.BRASS.settleTicks() + CauldronMetal.BRASS.scaled(SIMMER);
+        assertEquals(4, eval(peace(5), CauldronMetal.BRASS, e, done + 1).step(), "the simmer ran from its own time");
+    }
 }

@@ -1,34 +1,42 @@
 package at.koopro.wizardsandbeasts.block.brew;
 
 import at.koopro.wizardsandbeasts.brew.Brew;
-import at.koopro.wizardsandbeasts.brew.BrewFailure;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipe;
-import at.koopro.wizardsandbeasts.brew.BrewingRecipes;
-import at.koopro.wizardsandbeasts.brew.CauldronPhase;
-import at.koopro.wizardsandbeasts.brew.CauldronTier;
-import at.koopro.wizardsandbeasts.brew.CauldronVisual;
+import at.koopro.wizardsandbeasts.brew.BrewMishap;
+import at.koopro.wizardsandbeasts.brew.BrewQuality;
 import at.koopro.wizardsandbeasts.brew.Brews;
-import at.koopro.wizardsandbeasts.brew.effect.BrewEffectContext;
-import at.koopro.wizardsandbeasts.brew.effect.BrewEffectEntry;
-import at.koopro.wizardsandbeasts.brew.effect.BrewEffectPhase;
+import at.koopro.wizardsandbeasts.brew.CauldronVisual;
+import at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge;
+import at.koopro.wizardsandbeasts.brew.prep.PrepStacks;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedures;
+import at.koopro.wizardsandbeasts.brew.process.CauldronMetal;
+import at.koopro.wizardsandbeasts.brew.process.Cue;
+import at.koopro.wizardsandbeasts.brew.process.HeatLevel;
+import at.koopro.wizardsandbeasts.brew.process.PotEvent;
+import at.koopro.wizardsandbeasts.brew.process.PotReading;
+import at.koopro.wizardsandbeasts.brew.process.PotState;
+import at.koopro.wizardsandbeasts.brew.process.StirDirection;
+import at.koopro.wizardsandbeasts.brew.tuning.BrewTuning;
+import at.koopro.wizardsandbeasts.brew.tuning.BrewTuningService;
+import at.koopro.wizardsandbeasts.feedback.NoticeKind;
+import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModBlockEntities;
-import at.koopro.wizardsandbeasts.skill.data.PlayerSkillData;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -42,81 +50,71 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
- * A cauldron that is actually a station.
+ * A pot that brews by steps (brewing remake P3, plan {@code tasks/todo_brewing_remake_2026_12_01.md}).
  *
- * <h2>What this replaced</h2>
- * <p>Brewing used to live in a {@code static HashMap<BrewSite, ActiveBrew>} in {@code CauldronBrewing},
- * and the ingredients lived in the brewer's backpack. That had four consequences, all of which this
- * class exists to end:
- * <ul>
- *   <li><b>Brews evaporated on restart.</b> The map was never saved. Ingredients had already been
- *       eaten, so a server restart mid-brew silently destroyed them and produced nothing.</li>
- *   <li><b>A cold cauldron held its brew forever.</b> The tick skipped unheated sites rather than
- *       failing them, so the entry sat in the map for the life of the process.</li>
- *   <li><b>The cap was global.</b> 512 abandoned brews anywhere on the server blocked brewing for
- *       everybody. Per-cauldron state has no shared budget to exhaust.</li>
- *   <li><b>Nothing was visible.</b> Ingredients were matched against the player's inventory, so a
- *       cauldron was a trigger you clicked rather than a pot with things in it — nobody could see
- *       what was brewing, and nobody else could contribute.</li>
- * </ul>
+ * <h2>What it holds</h2>
+ * <p>Water, and a log of what happened to it since it was filled ({@link PotEvent}: heat changes, things added,
+ * stirs, a bottle taken to it), each with its game time. That log is the pot's whole state: where it stands is
+ * {@link PotReading#read read} from it against the live procedures every time it is asked, so a restart, an
+ * unloaded chunk catching up, or a reloaded recipe all give the same answer as watching it live. Ingredients are not
+ * kept: they went into the brew.
  *
- * <h2>Where the ingredients live</h2>
- * <p>{@link #SLOTS} slots on the block entity, filled one interaction at a time. The recipe search
- * runs against <b>these slots only</b> — never the player's inventory — which is the whole point:
- * standing next to a cauldron holding a backpack full of dittany must not start anything.
+ * <h2>Which recipe</h2>
+ * <p>Until the brewing page lets a brewer choose one (P5), every pot starts as an experiment: it is whichever recipes
+ * its events still fit without a slip. When exactly one fits, the pot <em>recognises</em> it and locks on, and from
+ * then on a mistake is a slip against that recipe rather than a muddle. If nothing fits before it is recognised, the
+ * pot is a muddle and gives only sludge.
  *
- * <h2>Why the brew is held rather than popped</h2>
- * <p>The old flow popped a bottle onto the floor the instant the timer ran out. This holds the
- * finished brew in {@link CauldronPhase#DONE} until somebody comes with an empty bottle. It is the
- * difference between a machine that outputs and a pot that has something in it, and it is what makes
- * "collect it later" and "somebody else collects it" both work.
+ * <h2>Bottling</h2>
+ * <p>The first bottle judges the batch (a {@link PotEvent.Bottle} on the log): good, it fixes the brew, its quality
+ * (the brewer's own times the pot's accuracy) and how many doses it holds, and later bottles take the same; ruined,
+ * the batch goes the recipe's own way wrong. A bottle taken to an unfinished pot only judges it when the brewer means
+ * it (sneaking): otherwise it is told where the brew stands.
+ *
+ * <h2>Old saves</h2>
+ * <p>A pot saved before the remake (a {@code phase} and ingredient slots, no event log) is reset to empty and its
+ * old ingredients are handed back on its first tick (owner 2026-12-01: mid-brew pots may reset).
  */
 public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
 
-    /** Ingredient slots. Six is enough for every shipped recipe with room to grow. */
-    public static final int SLOTS = 6;
+    /** Events a pot holds. Far past any recipe; it stops a pot being fed forever. */
+    public static final int MAX_EVENTS = 256;
+    public static final int HEAT_CHECK_TICKS = 10;
+    public static final int READ_TICKS = 20;
+    public static final String RUINED_BREW_ID = "wizards_and_beasts:ruined_potion";
+    private static final String KEY = "brew.wizards_and_beasts.cauldron.";
 
-    /**
-     * How long a brew survives off the heat before it is ruined. Ten seconds.
-     *
-     * <p>Long enough to survive a torch being knocked out or a lava source being tidied up, short
-     * enough that walking away from a cauldron has a cost. The old behaviour was to pause forever,
-     * which meant heat mattered only at the moment you pressed start.
-     */
-    public static final int SPOIL_TICKS_WITHOUT_HEAT = 200;
-
-    private final NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-
-    private CauldronPhase phase = CauldronPhase.IDLE;
     private boolean filled;
-    private @Nullable String brewId;
-    private int remainingTicks;
-    private int totalTicks;
+    private final List<PotEvent> events = new ArrayList<>();
+    private @Nullable String locked;
+    private boolean chosenByBrewer;
+    private long seed;
     private @Nullable UUID brewerId;
-    private int brewPoints;
-    private int spoilTicksWithoutHeat;
-    private int stirCount;
+    private HeatLevel heat = HeatLevel.OFF;
+    private @Nullable String refinedTo;
+    private @Nullable String bottledBrew;
+    private int bottledQuality;
+    private int dosesLeft;
+    private boolean spoilNoticed;
+    private final List<ItemStack> legacyReturns = new ArrayList<>();
+    /** What the pot shows, kept for the client (P4 tints the liquid with it). */
+    private int cueColour = Cue.WATER.colour();
+    private Cue.Vapour cueVapour = Cue.Vapour.NONE;
 
-    /** Accumulated in the pot: a missed catalyst, anything wrong dropped in. Never the recipe's own. */
-    private float penalties;
-
-    /** Whether this brew's timed add has been satisfied. Meaningless for a recipe without one. */
-    private boolean catalystAdded;
-    /** Brewing a recipe its brewer was never taught: riskier, and taught to them if it works (BrewKnowledge). */
-    private boolean experiment;
-    /** The quality the brewer puts in this batch, set as it starts (BrewQuality); plain when nobody is known. */
-    private int quality = at.koopro.wizardsandbeasts.brew.BrewQuality.PLAIN;
-
-    /** The recipe being run, so completion can read its difficulty and its catalyst. */
-    private @Nullable String recipeId;
-    /** Sentinel for "this pot has never been touched"; see {@link #acceptInteraction}. */
     private static final long NEVER_INTERACTED = Long.MIN_VALUE;
-
     private long lastInteractGameTime = NEVER_INTERACTED;
+
+    private @Nullable PotReading cached;
+    private long cachedSecond = Long.MIN_VALUE;
+    private int cachedEvents = -1;
 
     private final AnimatableInstanceCache animatableCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -126,29 +124,12 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
 
     // -- rendering -------------------------------------------------------------------------------
 
-    /**
-     * One controller, and the clip it plays is whatever {@link CauldronVisual} the blockstate says.
-     *
-     * <p>The visual property is already the block's synced summary of "what does this pot look like",
-     * computed by {@link #refreshVisual()} and written into the blockstate — so the animation needs no
-     * packet of its own and cannot disagree with what the debug command prints.
-     *
-     * <p>This is also where the empty pot comes from. GeckoLib 5's {@code GeoBone} has no
-     * {@code setHidden}, so bone visibility is the animation's job: each clip scales the four liquid
-     * surfaces it does not want to zero, and the {@code empty} clip zeroes all five. That is why the
-     * clip set and {@link CauldronVisual} have to stay in step, and why {@code CauldronRigTest} fails
-     * the build if they drift.
-     *
-     * <p>The transition length is 0: a pot going from boiling to ruined should snap, not ease. Blending
-     * two liquid surfaces would show both at once, which is the one thing the scale-to-zero scheme
-     * cannot survive.
-     */
+    /** One controller playing whatever {@link CauldronVisual} the blockstate says (the P4 rig replaces this). */
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>("cauldron_visual", 0, state -> {
             CauldronVisual visual = getBlockState().hasProperty(CauldronVisual.PROPERTY)
-                    ? getBlockState().getValue(CauldronVisual.PROPERTY)
-                    : CauldronVisual.EMPTY;
+                    ? getBlockState().getValue(CauldronVisual.PROPERTY) : CauldronVisual.EMPTY;
             return state.setAndContinue(RawAnimation.begin()
                     .thenLoop("animation.wizarding_cauldron." + visual.getSerializedName()));
         }));
@@ -159,662 +140,367 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
         return animatableCache;
     }
 
-    // -- state readers ---------------------------------------------------------------------------
+    // -- reading ---------------------------------------------------------------------------------
 
-    public CauldronPhase phase() {
-        return phase;
+    public CauldronMetal metal() {
+        return getBlockState().getBlock() instanceof WizardingCauldronBlock pot ? pot.metal() : CauldronMetal.PEWTER;
     }
 
-    /** Whether the pot has its water base. Nothing brews in an empty cauldron. */
     public boolean isFilled() {
         return filled;
     }
 
-    public @Nullable String brewId() {
-        return brewId;
+    public List<PotEvent> events() {
+        return List.copyOf(events);
     }
 
-    public int remainingTicks() {
-        return remainingTicks;
+    public HeatLevel heat() {
+        return heat;
     }
 
-    public int totalTicks() {
-        return totalTicks;
+    public @Nullable String lockedRecipe() {
+        return locked;
     }
 
-    public int stirCount() {
-        return stirCount;
+    public Optional<UUID> brewerId() {
+        return Optional.ofNullable(brewerId);
     }
 
-    /** 0 at the start of a brew, 1 at the end. 0 when nothing is brewing. */
-    public float progress() {
-        if (totalTicks <= 0) {
-            return 0f;
-        }
-        return Math.min(1f, Math.max(0f, 1f - (float) remainingTicks / totalTicks));
+    /** Doses left in a bottled batch; 0 while it is still brewing. */
+    public int dosesLeft() {
+        return dosesLeft;
     }
 
-    public boolean isEmptyOfIngredients() {
-        for (ItemStack stack : items) {
-            if (!stack.isEmpty()) {
-                return false;
-            }
-        }
-        return true;
+    public @Nullable String bottledBrew() {
+        return bottledBrew;
     }
 
-    public int usedSlots() {
-        int used = 0;
-        for (ItemStack stack : items) {
-            if (!stack.isEmpty()) {
-                used++;
-            }
-        }
-        return used;
+    public int cueColour() {
+        return cueColour;
     }
 
-    /**
-     * The slots as a {@link Container}, for recipe matching.
-     *
-     * <p>A copy, not a view. Matching must not be able to mutate the pot — the consume step is a
-     * separate, deliberate call — and a {@link SimpleContainer} wrapping the live list would hand
-     * every caller a way to empty a cauldron by accident.
-     */
-    public Container contentsView() {
-        SimpleContainer container = new SimpleContainer(SLOTS);
-        for (int i = 0; i < SLOTS; i++) {
-            container.setItem(i, items.get(i).copy());
-        }
-        return container;
+    public Cue.Vapour cueVapour() {
+        return cueVapour;
     }
 
-    // -- ingredients -----------------------------------------------------------------------------
-
-    /**
-     * Put one item in the pot.
-     *
-     * <p>One at a time on purpose. Dropping a whole stack in would make the pot a hopper and would
-     * make the "ordered addition" this class exists to enable impossible to express later — the order
-     * things went in is only meaningful if they went in one at a time.
-     *
-     * @return true when the item was taken
-     */
-    public boolean addIngredient(ItemStack from) {
-        if (!phase.acceptsIngredients() || from.isEmpty()) {
-            return false;
-        }
-        // Merge into a matching stack first, so six slots hold six *kinds* rather than six items.
-        for (int i = 0; i < SLOTS; i++) {
-            ItemStack slot = items.get(i);
-            if (!slot.isEmpty() && ItemStack.isSameItemSameComponents(slot, from)
-                    && slot.getCount() < slot.getMaxStackSize()) {
-                slot.grow(1);
-                setChangedAndSync();
-                return true;
-            }
-        }
-        for (int i = 0; i < SLOTS; i++) {
-            if (items.get(i).isEmpty()) {
-                ItemStack one = from.copy();
-                one.setCount(1);
-                items.set(i, one);
-                setChangedAndSync();
-                return true;
-            }
-        }
-        return false;
+    private long now() {
+        return level == null ? 0L : level.getGameTime();
     }
 
-    /** Take the last thing that went in. Used by the sneak-with-empty-hand scoop. */
-    public ItemStack removeLastIngredient() {
-        for (int i = SLOTS - 1; i >= 0; i--) {
-            ItemStack slot = items.get(i);
-            if (!slot.isEmpty()) {
-                ItemStack one = slot.split(1);
-                setChangedAndSync();
-                return one;
-            }
-        }
-        return ItemStack.EMPTY;
+    /** Where the pot stands now. */
+    public PotReading reading() {
+        return reading(now());
     }
 
-    /** Everything in the pot, for dropping when the block breaks. */
-    public NonNullList<ItemStack> contentsForDrop() {
-        NonNullList<ItemStack> copy = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-        for (int i = 0; i < SLOTS; i++) {
-            copy.set(i, items.get(i).copy());
-        }
-        return copy;
+    public PotReading reading(long now) {
+        long second = now / READ_TICKS;
+        if (cached != null && cachedEvents == events.size() && cachedSecond == second) return cached;
+        List<BrewProcedure> live = BrewProcedures.all().stream().map(BrewTuningService::forBrewing).toList();
+        cached = PotReading.read(live, metal(), events, now, seed, locked);
+        cachedEvents = events.size();
+        cachedSecond = second;
+        return cached;
     }
 
-    public void setFilled(boolean filled) {
-        this.filled = filled;
-        setChangedAndSync();
+    private void invalidate() {
+        cached = null;
     }
 
-    // -- the brew --------------------------------------------------------------------------------
-
-    /** Why a start attempt was refused, or that it took. */
-    public enum StartResult {
-        STARTED,
-        NOT_IDLE,
-        NOT_FILLED,
-        EMPTY,
-        NO_MATCH,
-        UNKNOWN_BREW,
-        /** The server's brewing rule is off. */
-        BREWING_DISABLED,
-        /** The recipe's brew has been disabled by an administrator. */
-        BREW_DISABLED,
-        /** The brew is advanced study the brewer is not qualified for ({@code education.QualificationGates}). */
-        UNQUALIFIED
+    /** Whether the batch is ruined (or melted): pour it away. */
+    public boolean isSpoiled() {
+        PotReading r = reading();
+        return filled && dosesLeft == 0 && (r.muddled() ? false : r.state() != null && r.state().status().spoiled());
     }
 
-    /**
-     * Try to start brewing whatever is in the pot.
-     *
-     * <p>The recipe search reads {@link #contentsView()} and nothing else. That is the acceptance
-     * criterion this whole slice was written for: a player carrying a second set of ingredients must
-     * not be able to start a brew the cauldron cannot actually make.
-     */
-    public StartResult startBrewing(CauldronTier tier, ServerPlayer brewer) {
-        // Checked here, where a player is known and before anything is consumed: an advanced brew asks for a
-        // qualification, and a refusal costs the brewer nothing.
-        String brewId = matchedBrewId(tier);
-        if (phase == CauldronPhase.IDLE && brewId != null && at.koopro.wizardsandbeasts.education.QualificationGates
-                .firstUnmet(brewer, at.koopro.wizardsandbeasts.education.QualificationGates.Kind.BREW, brewId) != null) {
-            return StartResult.UNQUALIFIED;
-        }
-        BrewingRecipe match = phase == CauldronPhase.IDLE ? BrewingRecipes.findMatch(contentsView(), tier) : null;
-        StartResult result = startBrewing(tier, brewer.getUUID());
-        if (result == StartResult.STARTED && match != null
-                && !at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge.knows(brewer, match.id())) {
-            experiment = true;
-        }
-        if (result == StartResult.STARTED) {
-            quality = at.koopro.wizardsandbeasts.brew.BrewQuality.of(brewer);
-            setChangedAndSync();
-        }
-        return result;
-    }
+    // -- acts ------------------------------------------------------------------------------------
 
-    /** Whether the brew heating here is an experiment: a recipe its brewer does not know. */
-    public boolean isExperiment() {
-        return experiment;
-    }
-
-    /** The quality the batch heating here will bottle at (BrewQuality percent). */
-    public int quality() {
-        return quality;
-    }
-
-    /** The brew the pot's contents would make on {@code tier}, or {@code null} when nothing matches. */
-    public @org.jspecify.annotations.Nullable String matchedBrewId(CauldronTier tier) {
-        BrewingRecipe recipe = BrewingRecipes.findMatch(contentsView(), tier);
-        return recipe == null ? null : recipe.outputBrewId();
-    }
-
-    /**
-     * Start brewing, crediting {@code brewerId}.
-     *
-     * <p>Takes the id rather than the player because that is all the pot ever needed: the OWL credit
-     * is looked up by UUID at completion, and the player object captured at start might have logged
-     * out, changed dimension, or died long before the bottle exists. Holding a reference to them for
-     * the length of a brew was never right.
-     */
-    public StartResult startBrewing(CauldronTier tier, java.util.UUID brewerId) {
-        if (phase != CauldronPhase.IDLE) {
-            return StartResult.NOT_IDLE;
-        }
-        if (!filled) {
-            return StartResult.NOT_FILLED;
-        }
-        if (isEmptyOfIngredients()) {
-            return StartResult.EMPTY;
-        }
-        if (!at.koopro.wizardsandbeasts.brew.tuning.BrewTuningService.brewingEnabled()) {
-            return StartResult.BREWING_DISABLED;
-        }
-        BrewingRecipe recipe = BrewingRecipes.findMatch(contentsView(), tier);
-        if (recipe == null) {
-            return StartResult.NO_MATCH;
-        }
-        Brew brew = Brews.byId(recipe.outputBrewId());
-        if (brew == null) {
-            return StartResult.UNKNOWN_BREW;
-        }
-        // Checked before anything is consumed, so a disabled brew costs the brewer nothing.
-        if (!at.koopro.wizardsandbeasts.brew.tuning.BrewTuning.enabled(brew.id())) {
-            return StartResult.BREW_DISABLED;
-        }
-
-        consumeFromSlots(recipe);
-        this.recipeId = recipe.id();
-        this.penalties = 0f;
-        this.catalystAdded = false;
-        this.experiment = false;
-        this.quality = at.koopro.wizardsandbeasts.brew.BrewQuality.PLAIN;
-        this.brewId = brew.id();
-        // The server's brewing-speed rule applies to the brew as it starts; a pot already on the heat keeps its time.
-        this.totalTicks = at.koopro.wizardsandbeasts.brew.tuning.BrewTuningService.heatTimeFor(recipe);
-        this.remainingTicks = this.totalTicks;
-        this.phase = CauldronPhase.BREWING;
-        this.brewerId = brewerId;
-        // The recipe's own tier, not the pot's: a Pepperup in a copper cauldron is first-year work, and paying it
-        // as N.E.W.T. work made the cheapest brew in the richest pot the fastest route to an Outstanding.
-        this.brewPoints = recipe.cauldronTier().brewPoints();
-        this.spoilTicksWithoutHeat = 0;
-        this.stirCount = 0;
-        setChangedAndSync();
-        return StartResult.STARTED;
-    }
-
-    /**
-     * Swap what is heating without disturbing the clock. The Occamy eggshell's whole mechanic.
-     *
-     * @return false when this cauldron is not brewing anything
-     */
-    public boolean retarget(String newBrewId) {
-        if (phase != CauldronPhase.BREWING) {
-            return false;
-        }
-        this.brewId = newBrewId;
-        setChangedAndSync();
-        return true;
-    }
-
-    /**
-     * Take the finished brew out, and hand the OWL credit to whoever started it.
-     *
-     * <p>Credit goes to the <b>brewer</b>, not to whoever holds the bottle. A cauldron that paid out
-     * to the collector would make stealing somebody's finished brew pay twice.
-     */
-    public @Nullable Brew collect() {
-        if (phase != CauldronPhase.DONE || brewId == null) {
-            return null;
-        }
-        Brew brew = Brews.byId(brewId);
-        // A brew a datapack has since removed bottles as nothing and earns nothing: it was paid as a success.
-        if (brew != null) {
-            awardBrewPoints();
-        }
-        resetToIdle();
-        return brew;
-    }
-
-    /** Empty a ruined batch. Gives nothing back. */
-    public void discardSpoiled() {
-        if (phase == CauldronPhase.SPOILED) {
-            resetToIdle();
-        }
-    }
-
-    private void resetToIdle() {
-        phase = CauldronPhase.IDLE;
-        brewId = null;
-        remainingTicks = 0;
-        totalTicks = 0;
+    /** Fills the pot with fresh water and starts a new log. Refused while brewing is switched off. */
+    public boolean fill() {
+        if (filled || !BrewTuningService.brewingEnabled()) return false;
+        filled = true;
+        events.clear();
+        heat = level == null ? HeatLevel.OFF : BrewTuningService.heatUnder(level, getBlockPos());
+        events.add(new PotEvent.Heat(now(), heat));
+        seed = level == null ? 0L : level.getRandom().nextLong();
+        locked = null;
+        chosenByBrewer = false;
         brewerId = null;
-        brewPoints = 0;
-        spoilTicksWithoutHeat = 0;
-        stirCount = 0;
-        penalties = 0f;
-        catalystAdded = false;
-        experiment = false;
-        quality = at.koopro.wizardsandbeasts.brew.BrewQuality.PLAIN;
-        recipeId = null;
-        // The water goes with the brew. A pot you have just poured out of is an empty pot, and
-        // leaving it filled would let one bucket serve every brew a cauldron ever makes.
+        refinedTo = null;
+        bottledBrew = null;
+        dosesLeft = 0;
+        spoilNoticed = false;
+        afterChange();
+        return true;
+    }
+
+    /** Old name, kept for callers that only want water in it (Aguamenti, tests). */
+    public void setFilled(boolean value) {
+        if (value) fill();
+        else empty();
+    }
+
+    /** Tips everything out. */
+    public void empty() {
         filled = false;
-        // Whatever the recipe did not use comes back out rather than vanishing with the water.
-        popLeftovers();
-        items.clear();
-        setChangedAndSync();
-    }
-
-    /** Drops every item still in the slots on top of the cauldron. */
-    private void popLeftovers() {
-        if (level == null || level.isClientSide()) {
-            return;
-        }
-        for (ItemStack stack : items) {
-            if (!stack.isEmpty()) {
-                net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX() + 0.5,
-                        worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, stack.copy());
-            }
-        }
-    }
-
-    /** An experiment that worked: the brewer now knows the recipe (they must be online to take it in). */
-    private void teachExperiment(ServerLevel level) {
-        if (!experiment || recipeId == null || brewerId == null || level.getServer() == null) {
-            return;
-        }
-        ServerPlayer brewer = level.getServer().getPlayerList().getPlayer(brewerId);
-        if (brewer != null && !at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge.learn(brewer,
-                java.util.List.of(recipeId)).isEmpty()) {
-            at.koopro.wizardsandbeasts.feedback.PlayerFeedback.toast(brewer,
-                    at.koopro.wizardsandbeasts.feedback.NoticeKind.SUCCESS,
-                    net.minecraft.network.chat.Component.translatable("brew.wizards_and_beasts.experiment.learned.title"),
-                    net.minecraft.network.chat.Component.translatable("brew.wizards_and_beasts.experiment.learned.body",
-                            at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge.name(recipeId)));
-        }
-    }
-
-    /** A toast for the brewer, if they are online. */
-    private void tellBrewer(ServerLevel level, String titleKey, String bodyKey) {
-        if (brewerId == null || level.getServer() == null) {
-            return;
-        }
-        ServerPlayer brewer = level.getServer().getPlayerList().getPlayer(brewerId);
-        if (brewer != null) {
-            at.koopro.wizardsandbeasts.feedback.PlayerFeedback.toast(brewer,
-                    at.koopro.wizardsandbeasts.feedback.NoticeKind.FAIL,
-                    net.minecraft.network.chat.Component.translatable(titleKey),
-                    net.minecraft.network.chat.Component.translatable(bodyKey));
-        }
-    }
-
-    private void awardBrewPoints() {
-        if (brewPoints <= 0 || brewerId == null || level == null || level.getServer() == null) {
-            return;
-        }
-        ServerPlayer brewer = level.getServer().getPlayerList().getPlayer(brewerId);
-        if (brewer == null) {
-            return;
-        }
-        PlayerSkillData skillData = brewer.getData(ModAttachments.SKILL_DATA.get());
-        // A clear head is worth ten percent of what you study. The fractional part is paid as a
-        // chance, because brew points are ones and twos — see HogwartsComfort#scaleStudy.
-        skillData.addPotionBrewPoints(
-                at.koopro.wizardsandbeasts.pumpkinjuice.HogwartsComfort.scaleStudy(brewer, brewPoints));
-        // A brewing career is paid for the day's work at the cauldron.
-        at.koopro.wizardsandbeasts.owl.career.CareerWork.record(brewer, at.koopro.wizardsandbeasts.owl.career.CareerWork.Kind.BREWING);
-    }
-
-    // -- the clock -------------------------------------------------------------------------------
-
-    /**
-     * One tick of a working cauldron.
-     *
-     * <p>Heat is checked every tick rather than only at the start, which is what makes the fire part
-     * of the process instead of part of the paperwork. Losing it does not cancel immediately —
-     * a brew off the boil is recoverable for {@link #SPOIL_TICKS_WITHOUT_HEAT} — but it is no longer
-     * free, which the old pause-forever behaviour made it.
-     */
-    public static void serverTick(@NonNull Level level, @NonNull BlockPos pos,
-                                  @NonNull BlockState state, @NonNull CauldronBlockEntity be) {
-        if (!(level instanceof ServerLevel serverLevel) || !be.phase.isActive()) {
-            return;
-        }
-
-        if (!at.koopro.wizardsandbeasts.brew.tuning.BrewTuningService.heated(serverLevel, pos.below())) {
-            be.spoilTicksWithoutHeat++;
-            if (be.spoilTicksWithoutHeat >= SPOIL_TICKS_WITHOUT_HEAT) {
-                // Said out loud: a pot that went cold used to spoil with no word to anyone.
-                be.tellBrewer(serverLevel, "brew.wizards_and_beasts.spoiled_cold.title",
-                        "brew.wizards_and_beasts.spoiled_cold.body");
-                be.spoil(serverLevel, pos, false);
-            } else if (be.spoilTicksWithoutHeat % 40 == 0) {
-                // Only sync on the beat, not every tick: this is a cosmetic countdown and a packet
-                // twenty times a second per cold cauldron is a real cost for a warning.
-                be.setChangedAndSync();
-            }
-            return;
-        }
-
-        if (be.spoilTicksWithoutHeat != 0) {
-            be.spoilTicksWithoutHeat = 0;
-            be.setChangedAndSync();
-        }
-
-        be.remainingTicks--;
-        if (be.remainingTicks <= 0) {
-            be.remainingTicks = 0;
-            if (be.rollFailure(serverLevel)) {
-                be.spoil(serverLevel, pos, true);
-                return;
-            }
-            be.phase = CauldronPhase.DONE;
-            be.teachExperiment(serverLevel);
-            serverLevel.playSound(null, pos, net.minecraft.sounds.SoundEvents.BREWING_STAND_BREW,
-                    net.minecraft.sounds.SoundSource.BLOCKS, 0.8f, 1.1f);
-            be.runBrewCompleteComponents(serverLevel);
-            be.setChangedAndSync();
-            return;
-        }
-        // Progress is a smooth number and the client interpolates nothing, so it is synced on a beat
-        // rather than per tick. Twice a second is enough for a bar and a bubble rate.
-        if (be.remainingTicks % 10 == 0) {
-            be.setChangedAndSync();
-        } else {
-            be.setChanged();
-        }
-    }
-
-    /**
-     * Fire any {@code on_brew_complete} components, at the moment the pot finishes.
-     *
-     * <p>The subject is the <b>brewer</b>, and only if they are online and in this world — a
-     * component that acts on somebody has to have somebody to act on, and a brewer who logged out an
-     * hour ago is not standing over the cauldron. A brew whose components are all {@code on_drink}
-     * costs nothing here: {@link BrewEffectEntry#hasPhase} short-circuits before anything is built.
-     */
-    private void runBrewCompleteComponents(ServerLevel level) {
-        Brew brew = Brews.byId(brewId);
-        if (brew == null
-                || !BrewEffectEntry.hasPhase(brew.components(), BrewEffectPhase.ON_BREW_COMPLETE)) {
-            return;
-        }
-        if (brewerId == null || level.getServer() == null) {
-            return;
-        }
-        ServerPlayer brewer = level.getServer().getPlayerList().getPlayer(brewerId);
-        if (brewer == null || brewer.level() != level) {
-            return;
-        }
-        BrewEffectEntry.run(brew.components(),
-                BrewEffectContext.onBrewComplete(brew, brewer, level));
-    }
-
-    /**
-     * Whether this batch is ruined at the moment it would otherwise be finished.
-     *
-     * <p>Rolled <b>once</b>, at completion, rather than continuously — a per-tick chance would make a
-     * long brew riskier than a short one for no reason a player could reason about, and would make
-     * {@code heatTimeTicks} a difficulty knob by accident.
-     *
-     * <p>A recipe with no declared difficulty and nothing gone wrong in the pot skips the roll
-     * entirely, so an ordinary potion is exactly as reliable as it was before failure existed.
-     */
-    private boolean rollFailure(ServerLevel level) {
-        BrewingRecipe recipe = recipeId == null ? null : BrewingRecipes.byId(recipeId);
-        float base = recipe == null ? 0f : at.koopro.wizardsandbeasts.brew.tuning.BrewTuningService.baseFailureFor(recipe);
-        if (experiment) {
-            // Nobody showed the brewer how: guessing the method costs a third of the batches.
-            base += at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge.EXPERIMENT_PENALTY;
-        }
-
-        // A catalyst that was never added is charged for here rather than when its window closed,
-        // because the brewer can still be told about it in the same breath as the result.
-        float missed = penalties;
-        if (recipe != null && recipe.catalyst().isPresent() && !catalystAdded) {
-            missed += recipe.catalyst().get().missPenalty();
-        }
-        if (base <= 0f && missed <= 0f) {
-            return false;
-        }
-
-        ServerPlayer brewer = brewerId == null || level.getServer() == null
-                ? null : level.getServer().getPlayerList().getPlayer(brewerId);
-        float chance = BrewFailure.chanceFor(brewer, base, missed);
-        boolean failed = level.getRandom().nextFloat() < chance;
-        if (failed && brewer != null) {
-            at.koopro.wizardsandbeasts.feedback.PlayerFeedback.toast(brewer,
-                    at.koopro.wizardsandbeasts.feedback.NoticeKind.FAIL,
-                    net.minecraft.network.chat.Component.translatable(
-                            "brew.wizards_and_beasts.failed.title"),
-                    net.minecraft.network.chat.Component.translatable(
-                            "brew.wizards_and_beasts.failed.body"));
-        }
-        return failed;
-    }
-
-    /** What happened when something was dropped into a working pot. */
-    public enum TimedAddResult {
-        /** The catalyst, in its window. */
-        CATALYST_ACCEPTED,
-        /** The catalyst, but too early or too late. */
-        CATALYST_MISTIMED,
-        /** Already added; a second one does nothing and costs nothing. */
-        CATALYST_ALREADY,
-        /** Something that does not belong in this brew. */
-        CONTAMINATED
-    }
-
-    /**
-     * Drop something into a pot that is already brewing.
-     *
-     * <p>This is what makes a brew a process rather than a wait. Nothing here ruins a batch outright:
-     * every outcome moves the failure chance, and the roll still happens at the end. Being able to
-     * make a brew *probably* fail and then watch it succeed anyway is a better story than being told
-     * immediately that you have wasted ten minutes.
-     *
-     * <p>Contamination is charged per item, so emptying a stack of gravel into somebody's cauldron
-     * costs them dearly — but each individual click is survivable, which is the difference between a
-     * mistake and a griefing tool.
-     */
-    /** Whether {@code stack} is the catalyst the recipe heating here asks for. */
-    public boolean isCatalyst(ItemStack stack) {
-        BrewingRecipe recipe = recipeId == null ? null : BrewingRecipes.byId(recipeId);
-        return recipe != null && recipe.catalyst().isPresent() && stack.is(recipe.catalyst().get().item());
-    }
-
-    public TimedAddResult timedAdd(ItemStack stack) {
-        BrewingRecipe recipe = recipeId == null ? null : BrewingRecipes.byId(recipeId);
-        var catalyst = recipe == null ? java.util.Optional.<BrewingRecipe.Catalyst>empty()
-                : recipe.catalyst();
-
-        if (catalyst.isPresent() && stack.is(catalyst.get().item())) {
-            if (catalystAdded) {
-                return TimedAddResult.CATALYST_ALREADY;
-            }
-            if (catalyst.get().acceptsAt(progress())) {
-                catalystAdded = true;
-                setChangedAndSync();
-                return TimedAddResult.CATALYST_ACCEPTED;
-            }
-            // Mistimed, not wasted: the penalty is the miss penalty rather than contamination, and
-            // the catalyst counts as spent so a second attempt cannot fish for the window.
-            catalystAdded = true;
-            penalties += catalyst.get().missPenalty();
-            setChangedAndSync();
-            return TimedAddResult.CATALYST_MISTIMED;
-        }
-
-        penalties += at.koopro.wizardsandbeasts.brew.tuning.BrewTuningService.contaminationPenalty();
-        setChangedAndSync();
-        return TimedAddResult.CONTAMINATED;
-    }
-
-    /**
-     * How much one wrong item costs as shipped. A quarter, so two mistakes are recoverable and four are not. The live
-     * value is the {@code brewContaminationPenalty} rule ({@code BrewTuningService#contaminationPenalty}), whose
-     * default this is.
-     */
-    public static final float CONTAMINATION_PENALTY = 0.25f;
-
-    /** The failure chance as it currently stands, for tooltips and tests. */
-    public float accumulatedPenalties() {
-        return penalties;
-    }
-
-    public boolean isCatalystAdded() {
-        return catalystAdded;
-    }
-
-    public @Nullable String recipeId() {
-        return recipeId;
-    }
-
-    /** How long this pot has been off the heat. Read by the inspector command. */
-    public int spoilTicksWithoutHeatForDebug() {
-        return spoilTicksWithoutHeat;
-    }
-
-    /**
-     * The batch is ruined. A brew that failed on the heat goes wrong in one of {@link BrewMishap}'s ways (a pewter
-     * pot may melt, most boil over); one that went cold just gives up in smoke of its own colour.
-     */
-    private void spoil(ServerLevel level, BlockPos pos, boolean onTheHeat) {
-        Brew ruined = brewId == null ? null : Brews.byId(brewId);
-        int colour = ruined != null ? ruined.color() : 0xFF6A6A6A;
-        phase = CauldronPhase.SPOILED;
-        remainingTicks = 0;
-        brewId = null;
+        events.clear();
+        locked = null;
+        chosenByBrewer = false;
         brewerId = null;
-        brewPoints = 0;
-        spoilTicksWithoutHeat = 0;
-        at.koopro.wizardsandbeasts.brew.BrewMishap.Kind kind = onTheHeat
-                && getBlockState().getBlock() instanceof WizardingCauldronBlock cauldron
-                ? at.koopro.wizardsandbeasts.brew.BrewMishap.pick(cauldron.tier(), level.getRandom())
-                : at.koopro.wizardsandbeasts.brew.BrewMishap.Kind.SMOKE;
-        setChangedAndSync();
-        at.koopro.wizardsandbeasts.brew.BrewMishap.happen(level, pos, kind, colour);
+        refinedTo = null;
+        bottledBrew = null;
+        dosesLeft = 0;
+        spoilNoticed = false;
+        afterChange();
+    }
+
+    public enum AddResult { ADDED, NOT_FILLED, FINISHED, SPOILED, FULL }
+
+    /** One of {@code stack}'s item goes in. Consumes nothing itself: the caller takes the item. */
+    public AddResult add(ItemStack stack, @Nullable ServerPlayer by) {
+        AddResult refused = refusal();
+        if (refused != null) return refused;
+        String item = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        Set<String> tags = stack.getTags().map(t -> t.location().toString()).collect(Collectors.toSet());
+        events.add(new PotEvent.Add(now(), item, tags, PrepStacks.form(stack), PrepStacks.quality(stack)));
+        if (brewerId == null && by != null) brewerId = by.getUUID();
+        afterChange();
+        return AddResult.ADDED;
+    }
+
+    /** One stir. */
+    public AddResult stir(StirDirection dir, @Nullable ServerPlayer by) {
+        AddResult refused = refusal();
+        if (refused != null) return refused;
+        events.add(new PotEvent.Stir(now(), dir));
+        if (brewerId == null && by != null) brewerId = by.getUUID();
+        afterChange();
+        return AddResult.ADDED;
+    }
+
+    private @Nullable AddResult refusal() {
+        if (!filled) return AddResult.NOT_FILLED;
+        if (dosesLeft > 0) return AddResult.FINISHED;
+        if (isSpoiled()) return AddResult.SPOILED;
+        if (events.size() >= MAX_EVENTS) return AddResult.FULL;
+        return null;
+    }
+
+    public enum BottleKind { BOTTLED, NOT_FINISHED, NOTHING, RUINED, DISABLED, UNQUALIFIED }
+
+    /** @param bottle the filled bottle to hand over, or empty */
+    public record BottleResult(BottleKind kind, ItemStack bottle) {
+    }
+
+    /**
+     * Takes a bottle to the pot. A batch already judged gives its next dose; otherwise this judges it.
+     *
+     * @param deliberate the brewer means to bottle it now even if it is not finished (sneaking)
+     */
+    public BottleResult bottle(@Nullable ServerPlayer by, boolean deliberate) {
+        if (dosesLeft > 0 && bottledBrew != null) return nextDose();
+        if (!filled) return new BottleResult(BottleKind.NOTHING, ItemStack.EMPTY);
+        PotReading r = reading();
+        if (r.muddled() || (r.state() != null && r.state().status().spoiled())) {
+            return new BottleResult(BottleKind.RUINED, ItemStack.EMPTY);
+        }
+        if (r.procedure() == null || r.state() == null) return new BottleResult(BottleKind.NOTHING, ItemStack.EMPTY);
+        if (r.state().status() == PotState.Status.BREWING && !deliberate) {
+            return new BottleResult(BottleKind.NOT_FINISHED, ItemStack.EMPTY);
+        }
+        String brewId = r.procedure().brew();
+        if (!BrewTuning.enabled(brewId)) return new BottleResult(BottleKind.DISABLED, ItemStack.EMPTY);
+        // An advanced brew asks for a qualification (education.QualificationGates); refusing costs nothing.
+        if (by != null && at.koopro.wizardsandbeasts.education.QualificationGates.firstUnmet(by,
+                at.koopro.wizardsandbeasts.education.QualificationGates.Kind.BREW, brewId) != null) {
+            return new BottleResult(BottleKind.UNQUALIFIED, ItemStack.EMPTY);
+        }
+        events.add(new PotEvent.Bottle(now()));
+        invalidate();
+        PotReading judged = reading();
+        PotState s = judged.state();
+        if (s == null || s.status() != PotState.Status.BOTTLED) {
+            afterChange();
+            return new BottleResult(BottleKind.RUINED, ItemStack.EMPTY);
+        }
+        ServerPlayer brewer = brewer();
+        int own = brewer != null ? BrewQuality.of(brewer) : BrewQuality.PLAIN;
+        bottledQuality = BrewQuality.forBottle(own, BrewTuningService.scaledAccuracy(s.accuracy()));
+        bottledBrew = refinedTo != null ? refinedTo : brewId;
+        dosesLeft = Math.max(1, s.doses());
+        if (brewer != null) reward(brewer, judged);
+        return nextDose();
+    }
+
+    private BottleResult nextDose() {
+        Brew brew = bottledBrew == null ? null : Brews.byId(bottledBrew);
+        if (brew == null) {
+            empty();
+            return new BottleResult(BottleKind.NOTHING, ItemStack.EMPTY);
+        }
+        ItemStack out = BrewQuality.stamp(at.koopro.wizardsandbeasts.item.brew.BrewItem.of(brew), bottledQuality);
+        dosesLeft--;
+        if (dosesLeft <= 0) empty();
+        else afterChange();
+        return new BottleResult(BottleKind.BOTTLED, out);
+    }
+
+    /** The brewer learns a recipe they brewed without being taught it, earns study points, and is paid as a brewer. */
+    private void reward(ServerPlayer brewer, PotReading judged) {
+        BrewProcedure p = judged.procedure();
+        if (p == null) return;
+        if (!chosenByBrewer && !BrewKnowledge.knows(brewer, p.id())
+                && !BrewKnowledge.learn(brewer, List.of(p.id())).isEmpty()) {
+            PlayerFeedback.toast(brewer, NoticeKind.SUCCESS,
+                    Component.translatable("brew.wizards_and_beasts.experiment.learned.title"),
+                    Component.translatable("brew.wizards_and_beasts.experiment.learned.body", BrewKnowledge.name(p.id())));
+        }
+        int points = 1 + p.grade() / 2;
+        brewer.getData(ModAttachments.SKILL_DATA.get()).addPotionBrewPoints(
+                at.koopro.wizardsandbeasts.pumpkinjuice.HogwartsComfort.scaleStudy(brewer, points));
+        at.koopro.wizardsandbeasts.owl.career.CareerWork.record(brewer,
+                at.koopro.wizardsandbeasts.owl.career.CareerWork.Kind.BREWING);
+    }
+
+    private @Nullable ServerPlayer brewer() {
+        if (brewerId == null || !(level instanceof ServerLevel server)) return null;
+        return server.getServer().getPlayerList().getPlayer(brewerId);
+    }
+
+    /**
+     * An Occamy eggshell dropped into a working silver-based brew refines the batch (FB: pure silver). Only while it is
+     * still brewing or waiting for its bottle, never once bottled.
+     */
+    public boolean refineInto(String variant) {
+        if (!filled || dosesLeft > 0 || isSpoiled()) return false;
+        PotReading r = reading();
+        if (r.procedure() == null) return false;
+        refinedTo = variant;
+        afterChange();
+        return true;
+    }
+
+    /** The brew this pot is making, if it is making one: what silver refining and tooltips ask. */
+    public @Nullable String brewing() {
+        if (bottledBrew != null && dosesLeft > 0) return bottledBrew;
+        PotReading r = reading();
+        if (r.procedure() == null || r.state() == null || r.state().status().spoiled()) return null;
+        return refinedTo != null ? refinedTo : r.procedure().brew();
+    }
+
+    /**
+     * Moves everything in the pot's log {@code ticks} into the past: the same as having waited that long, because the
+     * pot is judged from its log. For GameTests and the debug command; a real pot only ever waits.
+     */
+    public void ageBy(long ticks) {
+        if (ticks <= 0 || events.isEmpty()) return;
+        List<PotEvent> shifted = new ArrayList<>();
+        for (PotEvent e : events) {
+            shifted.add(switch (e) {
+                case PotEvent.Heat h -> new PotEvent.Heat(h.time() - ticks, h.level());
+                case PotEvent.Add a -> new PotEvent.Add(a.time() - ticks, a.item(), a.tags(), a.prep(), a.prepQuality());
+                case PotEvent.Stir st -> new PotEvent.Stir(st.time() - ticks, st.dir());
+                case PotEvent.Bottle b -> new PotEvent.Bottle(b.time() - ticks);
+            });
+        }
+        events.clear();
+        events.addAll(shifted);
+        afterChange();
     }
 
     // -- anti-spam -------------------------------------------------------------------------------
 
     /**
-     * Whether this interaction is far enough from the last one to act on.
-     *
-     * <p>A right-click on a block fires on both hands in some situations and repeats while the button
-     * is held. Without a floor, holding the button empties a stack into the pot one item per tick,
-     * which is neither the intended feel nor something a player can stop precisely.
+     * Whether this interaction is far enough from the last one to act on. Unchanged from the old station: the
+     * never-interacted sentinel is checked before any arithmetic, because subtracting it overflowed and every pot in
+     * the world refused every item for good (2026-10).
      */
     public boolean acceptInteraction(long gameTime, int minimumGap) {
-        // NEVER_INTERACTED is checked before any arithmetic, and that is the whole point.
-        //
-        // This used to be `gameTime - lastInteractGameTime < minimumGap`, with the field starting at
-        // Long.MIN_VALUE. On a fresh cauldron that subtraction OVERFLOWS — 1000 - (-2^63) wraps round
-        // to a large negative number, which is less than the gap, so the guard refused. It then
-        // returned without stamping, so the next call overflowed identically. Every cauldron in the
-        // world refused every item-in-hand interaction, permanently, and said nothing while doing it:
-        // no water, no ingredients, no bottling. The field is not persisted either, so a world reload
-        // put every pot straight back into it.
-        //
-        // Subtracting only once a real timestamp exists is what makes the arithmetic safe.
         if (lastInteractGameTime != NEVER_INTERACTED) {
             long since = gameTime - lastInteractGameTime;
-            // A negative gap means the clock went backwards — a world restore or a rollback. Allow it
-            // rather than barring the player until the clock catches up again.
-            if (since >= 0 && since < minimumGap) {
-                return false;
-            }
+            if (since >= 0 && since < minimumGap) return false;
         }
         lastInteractGameTime = gameTime;
-        setChanged();
         return true;
     }
 
-    /**
-     * Take the recipe's ingredients out of the real slots.
-     *
-     * <p>Copy out, consume, copy back — rather than handing {@code consumeFrom} a container built
-     * over {@code items.toArray()}. That array is a <em>copy</em>: {@code NonNullList.toArray}
-     * allocates, so a {@link SimpleContainer} wrapping it writes to nothing the cauldron owns, the
-     * ingredients survive the brew, and every potion becomes free. The bug is invisible from the
-     * outside because the brew still starts and still finishes.
-     */
-    private void consumeFromSlots(BrewingRecipe recipe) {
-        SimpleContainer working = new SimpleContainer(SLOTS);
-        for (int i = 0; i < SLOTS; i++) {
-            working.setItem(i, items.get(i).copy());
+    // -- the clock -------------------------------------------------------------------------------
+
+    public static void serverTick(@NonNull Level level, @NonNull BlockPos pos, @NonNull BlockState state,
+                                  @NonNull CauldronBlockEntity pot) {
+        if (!(level instanceof ServerLevel server)) return;
+        if (!pot.legacyReturns.isEmpty()) {
+            for (ItemStack s : pot.legacyReturns) Block.popResource(server, pos.above(), s);
+            pot.legacyReturns.clear();
+            pot.setChanged();
         }
-        recipe.consumeFrom(working);
-        for (int i = 0; i < SLOTS; i++) {
-            items.set(i, working.getItem(i));
+        long t = level.getGameTime();
+        if (!pot.filled) return;
+        if (t % HEAT_CHECK_TICKS == 0) {
+            HeatLevel now = BrewTuningService.heatUnder(level, pos);
+            if (now != pot.heat) {
+                pot.heat = now;
+                PotEvent last = pot.events.isEmpty() ? null : pot.events.get(pot.events.size() - 1);
+                // heat flickering while nothing else happens is one change, not a growing log
+                if (last instanceof PotEvent.Heat && !PotReading.touched(pot.events)) {
+                    pot.events.set(pot.events.size() - 1, new PotEvent.Heat(t, now));
+                } else if (pot.events.size() < MAX_EVENTS) {
+                    pot.events.add(new PotEvent.Heat(t, now));
+                }
+                pot.afterChange();
+                return;
+            }
         }
+        if (t % READ_TICKS == 0 && PotReading.touched(pot.events) && pot.dosesLeft == 0) {
+            pot.afterChange();
+        }
+    }
+
+    /** Re-reads the pot after anything happened: locks on a recognised recipe, plays a ruin once, refreshes the look. */
+    private void afterChange() {
+        invalidate();
+        if (level instanceof ServerLevel server && filled && dosesLeft == 0) {
+            PotReading r = reading();
+            if (locked == null && r.procedure() != null && r.candidates() == 1 && !r.muddled()) {
+                locked = r.procedure().id();
+                invalidate();
+                r = reading();
+            }
+            PotState s = r.state();
+            boolean spoiled = r.muddled() ? false : s != null && s.status().spoiled();
+            if (spoiled && !spoilNoticed) {
+                spoilNoticed = true;
+                if (ruin(server, r)) return;
+            }
+            Cue cue = s != null ? s.cue() : Cue.WATER;
+            cueColour = cue.colour();
+            cueVapour = cue.vapour();
+        } else if (!filled) {
+            cueColour = Cue.WATER.colour();
+            cueVapour = Cue.Vapour.NONE;
+        }
+        setChangedAndSync();
+    }
+
+    /** The batch went wrong. Returns whether the pot itself is gone (melted). */
+    private boolean ruin(ServerLevel server, PotReading r) {
+        BrewProcedure p = r.procedure();
+        PotState s = r.state();
+        int colour = 0xFF000000 | (p == null ? 0x6A6A6A : p.failure().colour());
+        BrewMishap.Kind kind;
+        if (s != null && s.status() == PotState.Status.MELTED) {
+            kind = BrewMishap.Kind.MELT;
+        } else if (p != null && p.failure().kind() == BrewProcedure.FailureKind.BOIL_OVER) {
+            kind = BrewMishap.Kind.BOIL_OVER;
+        } else {
+            kind = BrewMishap.Kind.SMOKE;
+        }
+        ServerPlayer brewer = brewer();
+        if (brewer != null) {
+            PlayerFeedback.toast(brewer, NoticeKind.FAIL, Component.translatable(KEY + "ruined.title"),
+                    Component.translatable(KEY + "ruined." + kind.name().toLowerCase(java.util.Locale.ROOT)));
+        }
+        setChanged();
+        return BrewMishap.happen(server, getBlockPos(), kind, colour);
     }
 
     // -- persistence -----------------------------------------------------------------------------
@@ -822,77 +508,61 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
     @Override
     protected void saveAdditional(@NonNull ValueOutput output) {
         super.saveAdditional(output);
-        output.store("phase", Codec.STRING, phase.getSerializedName());
         output.store("filled", Codec.BOOL, filled);
-        output.store("remainingTicks", Codec.INT, remainingTicks);
-        output.store("totalTicks", Codec.INT, totalTicks);
-        output.store("brewPoints", Codec.INT, brewPoints);
-        output.store("spoilTicksWithoutHeat", Codec.INT, spoilTicksWithoutHeat);
-        output.store("stirCount", Codec.INT, stirCount);
-        output.store("penalties", Codec.FLOAT, penalties);
-        output.store("catalystAdded", Codec.BOOL, catalystAdded);
-        output.store("experiment", Codec.BOOL, experiment);
-        output.store("quality", Codec.INT, quality);
-        if (recipeId != null) {
-            output.store("recipeId", Codec.STRING, recipeId);
-        }
-        if (brewId != null) {
-            output.store("brewId", Codec.STRING, brewId);
-        }
-        if (brewerId != null) {
-            output.store("brewerId", UUIDUtil.CODEC, brewerId);
-        }
-        for (int i = 0; i < SLOTS; i++) {
-            ItemStack stack = items.get(i);
-            if (!stack.isEmpty()) {
-                output.store("item" + i, ItemStack.CODEC, stack);
-            }
-        }
+        output.store("events", PotEvent.CODEC.listOf(), List.copyOf(events));
+        if (locked != null) output.store("locked", Codec.STRING, locked);
+        output.store("chosen", Codec.BOOL, chosenByBrewer);
+        output.store("seed", Codec.LONG, seed);
+        if (brewerId != null) output.store("brewer", UUIDUtil.CODEC, brewerId);
+        output.store("heat", HeatLevel.CODEC, heat);
+        if (refinedTo != null) output.store("refinedTo", Codec.STRING, refinedTo);
+        if (bottledBrew != null) output.store("bottledBrew", Codec.STRING, bottledBrew);
+        output.store("bottledQuality", Codec.INT, bottledQuality);
+        output.store("doses", Codec.INT, dosesLeft);
+        output.store("spoilNoticed", Codec.BOOL, spoilNoticed);
+        output.store("cue", Codec.INT, cueColour);
+        output.store("vapour", Cue.Vapour.CODEC, cueVapour);
     }
 
     @Override
     protected void loadAdditional(@NonNull ValueInput input) {
         super.loadAdditional(input);
-        phase = CauldronPhase.byName(
-                input.read("phase", Codec.STRING).orElse(CauldronPhase.IDLE.getSerializedName()),
-                CauldronPhase.IDLE);
+        events.clear();
+        legacyReturns.clear();
+        if (input.read("events", PotEvent.CODEC.listOf()).isEmpty() && input.read("phase", Codec.STRING).isPresent()) {
+            // A pot from before the remake: reset it, and hand its ingredients back on the first tick.
+            for (int i = 0; i < 6; i++) input.read("item" + i, ItemStack.CODEC).ifPresent(legacyReturns::add);
+            filled = false;
+            locked = null;
+            bottledBrew = null;
+            dosesLeft = 0;
+            invalidate();
+            return;
+        }
         filled = input.read("filled", Codec.BOOL).orElse(false);
-        remainingTicks = input.read("remainingTicks", Codec.INT).orElse(0);
-        totalTicks = input.read("totalTicks", Codec.INT).orElse(0);
-        brewPoints = input.read("brewPoints", Codec.INT).orElse(0);
-        spoilTicksWithoutHeat = input.read("spoilTicksWithoutHeat", Codec.INT).orElse(0);
-        stirCount = input.read("stirCount", Codec.INT).orElse(0);
-        penalties = input.read("penalties", Codec.FLOAT).orElse(0f);
-        catalystAdded = input.read("catalystAdded", Codec.BOOL).orElse(false);
-        experiment = input.read("experiment", Codec.BOOL).orElse(false);
-        quality = input.read("quality", Codec.INT).orElse(at.koopro.wizardsandbeasts.brew.BrewQuality.PLAIN);
-        recipeId = input.read("recipeId", Codec.STRING).orElse(null);
-        brewId = input.read("brewId", Codec.STRING).orElse(null);
-        brewerId = input.read("brewerId", UUIDUtil.CODEC).orElse(null);
-        items.clear();
-        for (int i = 0; i < SLOTS; i++) {
-            items.set(i, input.read("item" + i, ItemStack.CODEC).orElse(ItemStack.EMPTY));
-        }
+        events.addAll(input.read("events", PotEvent.CODEC.listOf()).orElse(List.of()));
+        locked = input.read("locked", Codec.STRING).orElse(null);
+        chosenByBrewer = input.read("chosen", Codec.BOOL).orElse(false);
+        seed = input.read("seed", Codec.LONG).orElse(0L);
+        brewerId = input.read("brewer", UUIDUtil.CODEC).orElse(null);
+        heat = input.read("heat", HeatLevel.CODEC).orElse(HeatLevel.OFF);
+        refinedTo = input.read("refinedTo", Codec.STRING).orElse(null);
+        bottledBrew = input.read("bottledBrew", Codec.STRING).orElse(null);
+        bottledQuality = input.read("bottledQuality", Codec.INT).orElse(BrewQuality.PLAIN);
+        dosesLeft = input.read("doses", Codec.INT).orElse(0);
+        spoilNoticed = input.read("spoilNoticed", Codec.BOOL).orElse(false);
+        cueColour = input.read("cue", Codec.INT).orElse(Cue.WATER.colour());
+        cueVapour = input.read("vapour", Cue.Vapour.CODEC).orElse(Cue.Vapour.NONE);
+        invalidate();
+    }
 
-        // A brew whose id no longer resolves cannot finish, and leaving it BREWING would tick a
-        // cauldron forever towards a bottle that cannot be made. Datapacks change between sessions;
-        // this is the honest outcome for a recipe that was removed under a running pot.
-        if (phase.isActive() && (brewId == null || Brews.byId(brewId) == null)) {
-            phase = CauldronPhase.SPOILED;
-            brewId = null;
-        }
+    /** Old pot contents waiting to be handed back (a save from before the remake). For tests. */
+    public List<ItemStack> legacyReturns() {
+        return List.copyOf(legacyReturns);
     }
 
     // -- client sync -----------------------------------------------------------------------------
 
-    /**
-     * Everything the client needs and nothing it does not.
-     *
-     * <p>The full save is sent rather than a hand-picked subset. The block entity is small, it
-     * changes on a beat rather than per tick, and the alternative — two serialisation formats for one
-     * object — is how a field ends up saved but not synced and a cauldron renders idle while it
-     * brews.
-     */
     @Override
     public @NonNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return saveWithoutMetadata(registries);
@@ -905,39 +575,32 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
 
     private void setChangedAndSync() {
         setChanged();
-        if (level == null || level.isClientSide()) {
-            return;
-        }
+        if (level == null || level.isClientSide()) return;
         refreshVisual();
         level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
     }
 
-    /**
-     * Push the pot's condition into its blockstate, so it is visible without clicking it.
-     *
-     * <p>Derived here rather than set by each caller: every transition already funnels through
-     * {@link #setChangedAndSync()}, so hanging the projection off that one place means a new phase
-     * cannot be added and forgotten. Writes only on an actual change — {@code setBlock} on an
-     * unchanged state is a needless block update and a needless client packet.
-     */
-    private void refreshVisual() {
-        if (level == null) {
-            return;
-        }
-        BlockState current = getBlockState();
-        if (!current.hasProperty(CauldronVisual.PROPERTY)) {
-            return;
-        }
-        CauldronVisual wanted = CauldronVisual.of(phase, filled, !isEmptyOfIngredients());
-        if (current.getValue(CauldronVisual.PROPERTY) != wanted) {
-            // Flag 3 = update neighbours + tell clients. No flag 8: this is not a state a comparator
-            // or an observer should treat as a redstone event on every ingredient.
-            level.setBlock(getBlockPos(), current.setValue(CauldronVisual.PROPERTY, wanted), 3);
-        }
+    /** What the pot looks like from across the room, written into the blockstate. */
+    public CauldronVisual visual() {
+        if (!filled) return CauldronVisual.EMPTY;
+        if (dosesLeft > 0) return CauldronVisual.DONE;
+        PotReading r = reading();
+        if (r.muddled()) return heat.isOn() ? CauldronVisual.BREWING : CauldronVisual.INGREDIENTS;
+        if (r.state() == null) return CauldronVisual.WATER;
+        return switch (r.state().status()) {
+            case RUINED, MELTED -> CauldronVisual.SPOILED;
+            case READY, BOTTLED -> CauldronVisual.DONE;
+            case BREWING -> heat.isOn() ? CauldronVisual.BREWING : CauldronVisual.INGREDIENTS;
+        };
     }
 
-    /** The brewer, for tests and tooltips. */
-    public Optional<UUID> brewerId() {
-        return Optional.ofNullable(brewerId);
+    private void refreshVisual() {
+        if (level == null) return;
+        BlockState current = getBlockState();
+        if (!current.hasProperty(CauldronVisual.PROPERTY)) return;
+        CauldronVisual wanted = visual();
+        if (current.getValue(CauldronVisual.PROPERTY) != wanted) {
+            level.setBlock(getBlockPos(), current.setValue(CauldronVisual.PROPERTY, wanted), 3);
+        }
     }
 }

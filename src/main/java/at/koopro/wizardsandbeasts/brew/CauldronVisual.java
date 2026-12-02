@@ -23,7 +23,7 @@ import org.jspecify.annotations.NullMarked;
  * decision — a second, writable copy of the pot's phase is exactly how the two end up disagreeing
  * about whether something is brewing.
  *
- * <p>It is deliberately <em>coarser</em> than {@link CauldronPhase}: IDLE splits into three
+ * <p>It is deliberately <em>coarser</em> than the pot's reading (brewing remake: CauldronBlockEntity#visual): IDLE splits into three
  * (nothing in it / water / water and ingredients) because those look different, while BREWING stays
  * one state because the progress is already carried by the particles and does not want six more
  * blockstates.
@@ -55,21 +55,6 @@ public enum CauldronVisual implements StringRepresentable {
     @Override
     public String getSerializedName() {
         return name().toLowerCase(java.util.Locale.ROOT);
-    }
-
-    /**
-     * The visual a pot in this condition should be showing.
-     *
-     * <p>Pure, so the projection rule is one expression that can be read and tested rather than a
-     * scattering of {@code setBlock} calls that each decide part of it.
-     */
-    public static CauldronVisual of(CauldronPhase phase, boolean filled, boolean hasIngredients) {
-        return switch (phase) {
-            case BREWING -> BREWING;
-            case DONE -> DONE;
-            case SPOILED -> SPOILED;
-            case IDLE -> !filled ? EMPTY : (hasIngredients ? INGREDIENTS : WATER);
-        };
     }
 
     /** Whether a pot showing this has liquid in it worth tinting. */

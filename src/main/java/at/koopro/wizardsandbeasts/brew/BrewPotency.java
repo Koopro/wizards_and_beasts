@@ -5,7 +5,7 @@ package at.koopro.wizardsandbeasts.brew;
  *
  * <p>It used to scale every potion by the <em>drinker's</em> level. Since 2026-10-22 it is the brewer's: it raises
  * the quality stamped on the bottle ({@link BrewQuality}) and lowers the chance of a ruined batch
- * ({@link BrewFailure}). This class keeps only the skill id both read.
+ * (BrewQuality). This class keeps only the skill id it reads.
  */
 public final class BrewPotency {
 

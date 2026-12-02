@@ -1,6 +1,5 @@
 package at.koopro.wizardsandbeasts.item.consumable;
 
-import at.koopro.wizardsandbeasts.brew.CauldronBrewing;
 import at.koopro.wizardsandbeasts.brew.SilverRefining;
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import net.minecraft.ChatFormatting;
@@ -51,7 +50,7 @@ public class OccamyEggshellItem extends BlockItem {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
 
-        if (!CauldronBrewing.isCauldron(level.getBlockState(pos).getBlock())) {
+        if (!at.koopro.wizardsandbeasts.block.brew.WizardingCauldronBlock.isCauldron(level.getBlockState(pos).getBlock())) {
             return super.useOn(context);
         }
         // Client predicts the swing; the refinement is server state and is decided there.

@@ -14,58 +14,29 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CauldronVisualTest {
 
-    @Test
-    void anUnfilledIdlePotIsEmpty() {
-        assertEquals(CauldronVisual.EMPTY, CauldronVisual.of(CauldronPhase.IDLE, false, false));
+    private static at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity pot() {
+        return new at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity(net.minecraft.core.BlockPos.ZERO,
+                at.koopro.wizardsandbeasts.registry.ModBlocks.PEWTER_CAULDRON.get().defaultBlockState());
     }
 
     @Test
-    void ingredientsInAnUnfilledPotStillReadAsEmpty() {
-        // Cannot happen through the block — ingredients are refused until it is filled — but the
-        // projection must not invent a state for it. Unfilled is unfilled.
-        assertEquals(CauldronVisual.EMPTY, CauldronVisual.of(CauldronPhase.IDLE, false, true));
+    void anUnfilledPotIsEmpty() {
+        assertEquals(CauldronVisual.EMPTY, pot().visual());
     }
 
     @Test
     void aFilledPotWithNothingInItIsWater() {
-        assertEquals(CauldronVisual.WATER, CauldronVisual.of(CauldronPhase.IDLE, true, false));
+        var pot = pot();
+        pot.fill();
+        assertEquals(CauldronVisual.WATER, pot.visual());
     }
 
     @Test
-    void aFilledPotWithSomethingInItIsIngredients() {
-        assertEquals(CauldronVisual.INGREDIENTS, CauldronVisual.of(CauldronPhase.IDLE, true, true));
-    }
-
-    @Test
-    void theWorkingPhasesMapStraightThrough() {
-        // Ingredients are consumed at start, so the flags are false while brewing — the phase has to
-        // win over them, or a working pot would show as WATER.
-        assertEquals(CauldronVisual.BREWING, CauldronVisual.of(CauldronPhase.BREWING, true, false));
-        assertEquals(CauldronVisual.DONE, CauldronVisual.of(CauldronPhase.DONE, true, false));
-        assertEquals(CauldronVisual.SPOILED, CauldronVisual.of(CauldronPhase.SPOILED, true, false));
-    }
-
-    @Test
-    void everyPhaseProjectsToSomething() {
-        for (CauldronPhase phase : CauldronPhase.values()) {
-            for (boolean filled : new boolean[]{false, true}) {
-                for (boolean loaded : new boolean[]{false, true}) {
-                    assertTrue(CauldronVisual.of(phase, filled, loaded) != null,
-                            phase + "/" + filled + "/" + loaded);
-                }
-            }
-        }
-    }
-
-    @Test
-    void idleIsTheOnlyPhaseThatSplits() {
-        // Three visuals out of IDLE and one each from the rest. If a future phase needs two looks,
-        // this is the assertion that should be revisited deliberately rather than quietly broken.
-        assertEquals(3, java.util.Arrays.stream(new CauldronVisual[]{
-                        CauldronVisual.of(CauldronPhase.IDLE, false, false),
-                        CauldronVisual.of(CauldronPhase.IDLE, true, false),
-                        CauldronVisual.of(CauldronPhase.IDLE, true, true)})
-                .distinct().count());
+    void somethingInACoolPotThatNoRecipeKnowsShowsAsIngredients() {
+        var pot = pot();
+        pot.fill();
+        pot.add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SUGAR), null);
+        assertEquals(CauldronVisual.INGREDIENTS, pot.visual(), "a cold muddle: something is in it, nothing is brewing");
     }
 
     @Test

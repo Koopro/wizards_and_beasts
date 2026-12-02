@@ -74,11 +74,8 @@ public final class CauldronDebugCommands {
 
         switch (action) {
             case "fill" -> be.setFilled(true);
-            case "start" -> {
-                CauldronBlockEntity.StartResult result = be.startBrewing(
-                        ((WizardingCauldronBlock) before.getBlock()).tier(), player.getUUID());
-                source.sendSuccess(() -> Component.literal("startBrewing -> " + result), false);
-            }
+            case "start" -> source.sendSuccess(() -> Component.literal("status -> ")
+                    .append(WizardingCauldronBlock.status(be)), false);
             default -> {
                 source.sendFailure(Component.literal("unknown action " + action));
                 return 0;
@@ -90,7 +87,7 @@ public final class CauldronDebugCommands {
         source.sendSuccess(() -> Component.literal(
                 "visual " + beforeVisual + " -> " + afterVisual
                         + "  |  filled=" + be.isFilled()
-                        + "  phase=" + be.phase()).withStyle(
+                        + "  events=" + be.events().size()).withStyle(
                 beforeVisual.equals(afterVisual) && !"empty".equals(afterVisual)
                         ? ChatFormatting.YELLOW : ChatFormatting.GREEN), false);
         return 1;

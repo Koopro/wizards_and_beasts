@@ -68,7 +68,8 @@ public final class PotEvaluator {
         int idx;
         long stepStart = Long.MIN_VALUE;
         long firstTime = Long.MIN_VALUE;
-        long lastTime;
+        /** The latest time handled; a log is in order, and times before tick 0 are real (a pot aged in a new world). */
+        long lastTime = Long.MIN_VALUE;
         int progress;
         // stir tracking within the current step
         int mainPos;

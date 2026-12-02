@@ -2,7 +2,7 @@ package at.koopro.wizardsandbeasts.registry;
 
 import at.koopro.wizardsandbeasts.block.AmbientParticleBlock;
 import at.koopro.wizardsandbeasts.block.brew.WizardingCauldronBlock;
-import at.koopro.wizardsandbeasts.brew.CauldronTier;
+import at.koopro.wizardsandbeasts.brew.process.CauldronMetal;
 import at.koopro.wizardsandbeasts.block.FloatingCandleBlock;
 import at.koopro.wizardsandbeasts.block.HouseBannerBlock;
 import at.koopro.wizardsandbeasts.block.MallowsweetBlock;
@@ -91,21 +91,21 @@ final class WizardingWorldBlockRegistry {
      * block lerps from it towards the brew's own colour.
      */
     private static WizardingCauldronBlock cauldron(BlockBehaviour.Properties props,
-                                                    CauldronTier tier, int argb) {
-        return new WizardingCauldronBlock(props, tier, argb);
+                                                    CauldronMetal metal, int argb) {
+        return new WizardingCauldronBlock(props, metal, argb);
     }
 
     static final DeferredBlock<WizardingCauldronBlock> BRASS_CAULDRON =
             ModBlocks.BLOCKS.registerBlock("brass_cauldron",
-                    props -> cauldron(props, CauldronTier.BRASS, 0xFF8FD6B0),
+                    props -> cauldron(props, CauldronMetal.BRASS, 0xFF8FD6B0),
                     RegistryUtils::metalCauldronProps);
     static final DeferredBlock<WizardingCauldronBlock> WIZARDING_COPPER_CAULDRON =
             ModBlocks.BLOCKS.registerBlock("wizarding_copper_cauldron",
-                    props -> cauldron(props, CauldronTier.COPPER, 0xFFB08FD6),
+                    props -> cauldron(props, CauldronMetal.COPPER, 0xFFB08FD6),
                     RegistryUtils::metalCauldronProps);
     static final DeferredBlock<WizardingCauldronBlock> PEWTER_CAULDRON =
             ModBlocks.BLOCKS.registerBlock("pewter_cauldron",
-                    props -> cauldron(props, CauldronTier.PEWTER, 0xFF9AB5C2),
+                    props -> cauldron(props, CauldronMetal.PEWTER, 0xFF9AB5C2),
                     RegistryUtils::metalCauldronProps);
     static final DeferredBlock<SpellScriptoriumBlock> SPELL_TEACHER =
             ModBlocks.BLOCKS.registerBlock("spell_teacher", SpellScriptoriumBlock::new,
