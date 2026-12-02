@@ -1,5 +1,8 @@
 package at.koopro.wizardsandbeasts.event.form;
 
+import at.koopro.wizardsandbeasts.form.control.FormController;
+import at.koopro.wizardsandbeasts.network.form.FormStateS2CPayload;
+
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.form.FormSystemAPI;
 import at.koopro.wizardsandbeasts.network.form.FormSyncS2CPayload;
@@ -34,6 +37,7 @@ public final class FormLifecycleHandler {
         if (!(event.getTarget() instanceof ServerPlayer target)) return;
         FormSyncS2CPayload.syncTo(observer, target);
         HeritageIdentitySyncS2CPayload.syncTo(observer, target);
+        FormStateS2CPayload.tell(observer, target, FormController.state(target));
     }
 
     /**
@@ -51,6 +55,7 @@ public final class FormLifecycleHandler {
         for (ServerPlayer target : server.getPlayerList().getPlayers()) {
             FormSyncS2CPayload.syncTo(observer, target);
             HeritageIdentitySyncS2CPayload.syncTo(observer, target);
+            FormStateS2CPayload.tell(observer, target, FormController.state(target));
         }
     }
 
@@ -61,6 +66,7 @@ public final class FormLifecycleHandler {
         FormSystemAPI.reapplyCurrentForm(player);
         FormSyncS2CPayload.syncToTracking(player);
         HeritageIdentitySyncS2CPayload.syncToTracking(player);
+        FormStateS2CPayload.broadcast(player, FormController.state(player));
     }
 
     /** Changing dimension re-creates the tracking set, so re-announce the form to it. */
@@ -70,5 +76,6 @@ public final class FormLifecycleHandler {
         FormSystemAPI.reapplyCurrentForm(player);
         FormSyncS2CPayload.syncToTracking(player);
         HeritageIdentitySyncS2CPayload.syncToTracking(player);
+        FormStateS2CPayload.broadcast(player, FormController.state(player));
     }
 }

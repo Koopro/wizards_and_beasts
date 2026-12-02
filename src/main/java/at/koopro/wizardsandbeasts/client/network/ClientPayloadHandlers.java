@@ -175,6 +175,12 @@ public final class ClientPayloadHandlers {
                 at.koopro.wizardsandbeasts.animagus.AnimagusFormRegistry.setClientForms(payload.forms()));
     }
 
+    public static void handleFormState(
+            at.koopro.wizardsandbeasts.network.form.FormStateS2CPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> at.koopro.wizardsandbeasts.client.form.state.ClientFormStates
+                .put(payload.player(), payload.state()));
+    }
+
     public static void handleSyncFormDefinitions(
             at.koopro.wizardsandbeasts.network.form.SyncFormDefinitionsPayload payload, IPayloadContext context) {
         context.enqueueWork(() ->

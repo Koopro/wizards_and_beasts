@@ -119,7 +119,8 @@ longer carries form size, so the goblin-width bug class dies.
 - [x] P1.3 `FormController` + `FormSource`; werewolf, obscurus, veela moved onto it (9eba06ad, bf36b580). Vampire bat
       and Selkie toggle removed (canon). **Animagus deferred to P3/P5**: only the stag has a new definition; moving
       cat/dog/hare/hawk/beetle now would leave them with nothing to draw until their rigs exist.
-- [ ] P1.4 `FormStateS2CPayload` + `ClientFormStates`; readers switched.
+- [x] P1.4 `FormStateS2CPayload` + `ClientFormStates` (per UUID): sent on every change, StartTracking, login,
+      respawn, dimension change. Client readers switch in P1.5 with render.
 - [ ] P1.5 Render + hitbox + constraints + first person read the definition. Existing rigs as v0 definitions so
       nothing looks worse before P2.
 - [ ] P1.6 Old stores behind an adapter; GameTests green; two-client check remote player sees shift.

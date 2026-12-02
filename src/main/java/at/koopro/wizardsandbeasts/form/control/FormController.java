@@ -9,6 +9,7 @@ import at.koopro.wizardsandbeasts.form.def.FormShift;
 import at.koopro.wizardsandbeasts.form.state.FormState;
 import at.koopro.wizardsandbeasts.form.state.LegacyFormMigration;
 import at.koopro.wizardsandbeasts.heritage.data.PlayerHeritageData;
+import at.koopro.wizardsandbeasts.network.form.FormStateS2CPayload;
 import at.koopro.wizardsandbeasts.pose.PlayerGesture;
 import at.koopro.wizardsandbeasts.pose.PlayerGestures;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
@@ -297,5 +298,6 @@ public final class FormController {
 
     private static void set(ServerPlayer player, FormState state) {
         player.setData(ModAttachments.FORM_STATE.get(), state);
+        FormStateS2CPayload.broadcast(player, state);
     }
 }
