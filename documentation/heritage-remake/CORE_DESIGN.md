@@ -121,6 +121,8 @@ longer carries form size, so the goblin-width bug class dies.
       cat/dog/hare/hawk/beetle now would leave them with nothing to draw until their rigs exist.
 - [x] P1.4 `FormStateS2CPayload` + `ClientFormStates` (per UUID): sent on every change, StartTracking, login,
       respawn, dimension change. Client readers switch in P1.5 with render.
-- [ ] P1.5 Render + hitbox + constraints + first person read the definition. Existing rigs as v0 definitions so
-      nothing looks worse before P2.
+- [x] P1.5 `FormBodyRenderer` draws every controller form from its definition + variant (crossfade at 60 %),
+      `PlayerBoxOverrides` takes the exact body box (both sides via common `KnownFormStates`), hand + nametag hidden by
+      event. Seen in a real client 2026-12-02 (werewolf, obscurus, veela_harpy: shift, move, hurt, back, death,
+      respawn). First-person arms wait for the P2 rigs.
 - [ ] P1.6 Old stores behind an adapter; GameTests green; two-client check remote player sees shift.

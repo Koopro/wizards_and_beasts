@@ -177,8 +177,14 @@ public final class ClientPayloadHandlers {
 
     public static void handleFormState(
             at.koopro.wizardsandbeasts.network.form.FormStateS2CPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> at.koopro.wizardsandbeasts.client.form.state.ClientFormStates
-                .put(payload.player(), payload.state()));
+        context.enqueueWork(() -> {
+            at.koopro.wizardsandbeasts.client.form.state.ClientFormStates.put(payload.player(), payload.state());
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            var player = level == null ? null : level.getPlayerByUUID(payload.player());
+            if (player != null) {
+                player.refreshDimensions();
+            }
+        });
     }
 
     public static void handleSyncFormDefinitions(

@@ -98,6 +98,23 @@ public final class PlayerFormGeoRenderer extends GeoObjectRenderer<PlayerFormAni
         if (rig == null) {
             return false;
         }
+        return render(rig, playerUUID, walkSpeed, bodyYaw, sprinting, airborne, attacking, hurt,
+                poseStack, collector, camera, packedLight);
+    }
+
+    /** Draws an explicit rig: the {@code heritage_form} path ({@code FormBodyRenderer}). */
+    public static boolean render(PlayerFormRig rig, UUID playerUUID, LivingEntityRenderState state,
+                                 boolean sprinting, boolean airborne,
+                                 PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        boolean attacking = state instanceof ArmedEntityRenderState armed && armed.attackTime > 0.0f;
+        return render(rig, playerUUID, state.walkAnimationSpeed, state.bodyRot, sprinting, airborne, attacking,
+                state.hasRedOverlay, poseStack, collector, camera, state.lightCoords);
+    }
+
+    private static boolean render(PlayerFormRig rig, UUID playerUUID, float walkSpeed, float bodyYaw,
+                                  boolean sprinting, boolean airborne, boolean attacking, boolean hurt,
+                                  PoseStack poseStack, SubmitNodeCollector collector,
+                                  CameraRenderState camera, int packedLight) {
         PlayerFormAnimatable animatable = PlayerFormAnimatable.forPlayer(playerUUID, rig, walkSpeed,
                 sprinting, airborne, attacking, hurt);
         BODY_YAW.set(bodyYaw);

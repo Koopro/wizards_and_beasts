@@ -42,6 +42,7 @@ public class FormRenderStateModifier {
 
     @SuppressWarnings("unchecked")
     public static void registerModifiers(RegisterRenderStateModifiersEvent event) {
+        FormBodyRenderer.registerModifier(event);
         event.registerEntityModifier(
                 (Class) LivingEntityRenderer.class,
                 (entity, renderState) -> {

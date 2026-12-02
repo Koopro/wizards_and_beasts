@@ -84,6 +84,10 @@ public final class PlayerBoxOverrides {
      */
     @Nullable
     private static EntityDimensions formBox(Player player) {
+        EntityDimensions defined = definedBox(player);
+        if (defined != null) {
+            return defined;
+        }
         String formId = resolveFormId(player);
         if (!AnimagusForms.isAnimagusForm(formId)) {
             return null;
@@ -111,6 +115,26 @@ public final class PlayerBoxOverrides {
      * <p>An Animagus in flight is a bird, not a prone human, so {@link #formBox} is
      * consulted first and this never sees them.
      */
+    /**
+     * The exact box of a form on {@code FormController}, from its {@code heritage_form} body. Mid-shift the box
+     * is the form's already: a change does not let a player slip through a gap the form would not fit.
+     */
+    @Nullable
+    private static EntityDimensions definedBox(Player player) {
+        var state = at.koopro.wizardsandbeasts.form.state.KnownFormStates.of(player);
+        if (state.form().isEmpty()) {
+            return null;
+        }
+        var def = player.level().isClientSide()
+                ? at.koopro.wizardsandbeasts.form.def.FormDefinitions.clientGet(state.form().get())
+                : at.koopro.wizardsandbeasts.form.def.FormDefinitions.get(state.form().get());
+        if (def == null) {
+            return null;
+        }
+        var body = def.body();
+        return EntityDimensions.scalable(body.width(), body.height()).withEyeHeight(body.eye());
+    }
+
     @Nullable
     private static EntityDimensions flightBox(Player player, EntityDimensions vanilla) {
         if (!ModuleManager.isEnabled(Module.PLAYER_ANIMATION)) {

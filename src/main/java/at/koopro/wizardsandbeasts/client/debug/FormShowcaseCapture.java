@@ -4,8 +4,12 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.ability.AnimagusTransformService;
 import at.koopro.wizardsandbeasts.ability.PlayerAbilityHelper;
 import at.koopro.wizardsandbeasts.animagus.AnimagusFormBinding;
-import at.koopro.wizardsandbeasts.form.SizeProfile;
-import at.koopro.wizardsandbeasts.form.SizeProfileRegistry;
+import at.koopro.wizardsandbeasts.form.control.FormController;
+import at.koopro.wizardsandbeasts.form.state.FormState;
+import at.koopro.wizardsandbeasts.heritage.ConditionOrigin;
+import at.koopro.wizardsandbeasts.heritage.Heritage;
+import at.koopro.wizardsandbeasts.heritage.HeritageAPI;
+import at.koopro.wizardsandbeasts.heritage.HeritageVariant;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -164,6 +168,10 @@ public final class FormShowcaseCapture {
     /** The script, the same for every form. */
     private static void buildScript(String formId) {
         SCRIPT.clear();
+        if (formId.startsWith(HERITAGE_PREFIX)) {
+            buildHeritageScript(formId.substring(HERITAGE_PREFIX.length()));
+            return;
+        }
         // Human first, reset to the start line: the before of the transformation.
         SCRIPT.add(new Step("human", 30, true, Cam.QUARTER, p -> keys(false, false, false), p -> {
             reset(p);
@@ -189,6 +197,69 @@ public final class FormShowcaseCapture {
         SCRIPT.add(new Step("recover", 20, false, Cam.SIDE, NONE, NOTHING));
         SCRIPT.add(new Step("transform_back", 50, true, Cam.QUARTER, NONE, AnimagusTransformService::toggleTransform));
         SCRIPT.add(new Step("retransform", 50, true, Cam.QUARTER, NONE, AnimagusTransformService::toggleTransform));
+        SCRIPT.add(new Step("death_side", 8, true, Cam.SIDE, NONE,
+                p -> p.hurtServer(p.level(), p.damageSources().generic(), 1000.0F)));
+        SCRIPT.add(new Step("respawn", 30, false, Cam.QUARTER, p -> {
+            Minecraft.getInstance().setScreen(null);
+            p.respawn();
+        }, NOTHING));
+        SCRIPT.add(new Step("after_respawn", 20, true, Cam.QUARTER, NONE, NOTHING));
+    }
+
+    /** {@code WB_FORM_SHOWCASE=heritage:werewolf,...} runs a {@code heritage_form} through FormController. */
+    private static final String HERITAGE_PREFIX = "heritage:";
+
+    /**
+     * A FormController form: set the player up as its owner would, shift in with shots before and after the
+     * crossfade, move, hurt, shift out, die, respawn. Same cameras and beats as the Animagus script.
+     */
+    private static void buildHeritageScript(String path) {
+        Identifier form = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, path);
+        FormState.Cause cause = switch (path) {
+            case "werewolf" -> FormState.Cause.MOON;
+            case "obscurus" -> FormState.Cause.EMOTION;
+            default -> FormState.Cause.WILL;
+        };
+        Consumer<ServerPlayer> enter = p -> {
+            var outcome = FormController.enter(p, form, cause);
+            LOGGER.info("Form showcase: enter {} -> {}", form, outcome);
+        };
+        Consumer<ServerPlayer> leave = p -> {
+            var outcome = FormController.leave(p, cause);
+            LOGGER.info("Form showcase: leave {} -> {}", form, outcome);
+        };
+        SCRIPT.add(new Step("human", 30, true, Cam.QUARTER, p -> keys(false, false, false), p -> {
+            reset(p);
+            FormController.force(p, null, FormState.Cause.ADMIN);
+            HeritageAPI.clear(p, false);
+            switch (path) {
+                case "werewolf" -> {
+                    HeritageAPI.commit(p, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
+                    HeritageAPI.afflict(p, ConditionOrigin.BITTEN);
+                    p.level().setDayTime(18000L); // midnight of day 0: moon phase 0, full
+                }
+                case "obscurus" -> {
+                    HeritageAPI.commit(p, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
+                    HeritageAPI.afflict(p, ConditionOrigin.UNLEASHED);
+                }
+                case "veela_harpy" -> HeritageAPI.commit(p, Heritage.VEELA, HeritageVariant.VEELA_FULL);
+                default -> { }
+            }
+        }));
+        SCRIPT.add(new Step("shift_in_early", 12, true, Cam.QUARTER, NONE, enter));
+        SCRIPT.add(new Step("shift_in_late", 40, true, Cam.QUARTER, NONE, NOTHING));
+        SCRIPT.add(new Step("idle_quarter", 30, true, Cam.QUARTER, NONE, NOTHING));
+        SCRIPT.add(new Step("idle_side", 4, true, Cam.SIDE, NONE, NOTHING));
+        SCRIPT.add(new Step("idle_front", 4, true, Cam.FRONT, NONE, NOTHING));
+        SCRIPT.add(new Step("walk_side", 22, true, Cam.SIDE, p -> keys(true, false, false), NOTHING));
+        SCRIPT.add(new Step("sprint_side", 16, true, Cam.SIDE, p -> keys(true, true, false), NOTHING));
+        SCRIPT.add(new Step("jump_side", 5, true, Cam.SIDE, p -> keys(true, true, true), NOTHING));
+        SCRIPT.add(new Step("land", 20, false, Cam.SIDE, p -> keys(false, false, false), NOTHING));
+        SCRIPT.add(new Step("hurt_side", 3, true, Cam.SIDE, NONE,
+                p -> p.hurtServer(p.level(), p.damageSources().generic(), 1.0F)));
+        SCRIPT.add(new Step("recover", 20, false, Cam.SIDE, NONE, NOTHING));
+        SCRIPT.add(new Step("shift_out", 40, true, Cam.QUARTER, NONE, leave));
+        SCRIPT.add(new Step("re_enter", 80, true, Cam.QUARTER, NONE, enter));
         SCRIPT.add(new Step("death_side", 8, true, Cam.SIDE, NONE,
                 p -> p.hurtServer(p.level(), p.damageSources().generic(), 1000.0F)));
         SCRIPT.add(new Step("respawn", 30, false, Cam.QUARTER, p -> {
@@ -273,7 +344,7 @@ public final class FormShowcaseCapture {
         }
         captureThisFrame = false;
         Minecraft mc = Minecraft.getInstance();
-        String name = FORMS.get(form) + "__" + SCRIPT.get(step).name() + ".png";
+        String name = FORMS.get(form).replace(':', '_') + "__" + SCRIPT.get(step).name() + ".png";
         Path file = mc.gameDirectory.toPath().resolve(out()).resolve(name);
         Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> Util.ioPool().execute(() -> {
             try (image) {
@@ -331,8 +402,8 @@ public final class FormShowcaseCapture {
             camera = new ArmorStand(EntityType.ARMOR_STAND, mc.level);
             camera.setInvisible(true);
         }
-        SizeProfile size = SizeProfileRegistry.get(FORMS.get(form));
-        float height = size != null ? size.hitboxHeight() : 1.8F;
+        // The live box: right for the legacy Animagus profiles and the heritage_form bodies alike.
+        float height = Math.max(0.5F, player.getBbHeight());
         double distance = height * 2.2 + 1.6;
         double angle = switch (cam) {
             case SIDE -> 0.0;       // south of an east-facing player: its left flank

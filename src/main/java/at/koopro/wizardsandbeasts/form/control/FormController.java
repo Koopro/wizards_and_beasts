@@ -280,14 +280,26 @@ public final class FormController {
     private static void settleHuman(ServerPlayer player, FormDefinition def, @Nullable FormSource source,
                                     FormState.Cause cause) {
         set(player, FormState.human(player.level().getGameTime(), cause));
+        // Legacy id first: a source that derives its state from ActiveForm (the Obscurus) must already see the
+        // human body when it is told the change is over.
+        mirrorHuman(player);
         if (source != null) {
             source.onLeft(player, def, cause);
         }
-        mirrorHuman(player);
     }
 
+    /**
+     * Mirrors the human body into the legacy ActiveForm, asked for explicitly with {@code NORMAL}: the legacy
+     * TransformationState may still say TRANSFORMED here, and the bridge would hand the form straight back.
+     */
     private static void mirrorHuman(ServerPlayer player) {
-        FormSystemAPI.resetToDefault(player);
+        PlayerHeritageData data = player.getData(ModAttachments.HERITAGE_DATA.get());
+        var heritage = data.getSelectedHeritage();
+        String human = heritage == null ? "human_default"
+                : at.koopro.wizardsandbeasts.heritage.HeritageFormBridge.getDefaultFormId(heritage,
+                        data.getSelectedHeritageVariant(), data.getCondition(),
+                        at.koopro.wizardsandbeasts.heritage.TransformationState.NORMAL);
+        FormSystemAPI.setPlayerForm(player, human);
     }
 
     private static void startLeg(ServerPlayer player, FormShift.Leg leg) {
@@ -298,6 +310,7 @@ public final class FormController {
 
     private static void set(ServerPlayer player, FormState state) {
         player.setData(ModAttachments.FORM_STATE.get(), state);
+        player.refreshDimensions();
         FormStateS2CPayload.broadcast(player, state);
     }
 }

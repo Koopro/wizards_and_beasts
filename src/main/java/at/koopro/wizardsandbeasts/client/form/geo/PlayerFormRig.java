@@ -32,7 +32,31 @@ import java.util.Map;
 @NullMarked
 public record PlayerFormRig(String asset, String idleClip, @Nullable String movementClip,
                             @Nullable String attackClip, @Nullable String hurtClip,
-                            @Nullable String runClip, @Nullable String airClip) {
+                            @Nullable String runClip, @Nullable String airClip,
+                            @Nullable Identifier texture) {
+
+    /** A legacy-map rig: texture at {@code textures/entity/<asset>.png}. */
+    public PlayerFormRig(String asset, String idleClip, @Nullable String movementClip,
+                         @Nullable String attackClip, @Nullable String hurtClip,
+                         @Nullable String runClip, @Nullable String airClip) {
+        this(asset, idleClip, movementClip, attackClip, hurtClip, runClip, airClip, null);
+    }
+
+    /**
+     * The rig a {@code heritage_form} definition describes, wearing {@code variant}: texture
+     * {@code textures/entity/form/<asset>/<variant>.png}, clips by role.
+     */
+    public static PlayerFormRig of(at.koopro.wizardsandbeasts.form.def.FormRig rig, String variant) {
+        return new PlayerFormRig(rig.asset(),
+                rig.clip("idle").orElseThrow(),
+                rig.clip("walk").orElse(null),
+                rig.clip("attack").orElse(null),
+                rig.clip("hurt").orElse(null),
+                rig.clip("run").orElse(null),
+                rig.clip("air").orElse(null),
+                Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID,
+                        "textures/entity/form/" + rig.asset() + "/" + rig.variantOrDefault(variant) + ".png"));
+    }
 
     /** A rig with no sprint or airborne clips, which is every form but the stag. */
     public PlayerFormRig(String asset, String idleClip, @Nullable String movementClip,
@@ -107,6 +131,9 @@ public record PlayerFormRig(String asset, String idleClip, @Nullable String move
 
     /** Textures are the one path GeckoLib does not expand — it must be written out in full. */
     public Identifier textureResource() {
+        if (texture != null) {
+            return texture;
+        }
         return Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID,
                 "textures/entity/" + asset + ".png");
     }

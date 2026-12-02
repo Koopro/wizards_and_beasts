@@ -30,6 +30,17 @@ public class LivingEntityRendererMixin {
             SubmitNodeCollector collector, CameraRenderState camera,
             CallbackInfo ci) {
 
+        // Forms on FormController (heritage_form definitions) first. A player claimed here never reaches the
+        // legacy path below, even mid-shift while the human body still shows.
+        at.koopro.wizardsandbeasts.client.form.FormBodyRenderer.Body body =
+                at.koopro.wizardsandbeasts.client.form.FormBodyRenderer.bodyOf(state);
+        if (body != null) {
+            if (at.koopro.wizardsandbeasts.client.form.FormBodyRenderer.render(body, state, poseStack, collector,
+                    camera)) {
+                ci.cancel();
+            }
+            return;
+        }
         FormRenderStateModifier.FormRenderData formData =
                 FormRenderStateModifier.getFormData(state);
         if (formData == null || formData.modelType() == ModelType.HUMANOID) return;
