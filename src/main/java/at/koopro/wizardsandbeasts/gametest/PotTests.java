@@ -86,6 +86,9 @@ public final class PotTests {
                 PotTests::boilOverRaisesBoils);
         tests.add("pot_book_holds_the_pot_to_its_recipe", "pot: choosing a recipe on the brewing page locks the pot to it",
                 PotTests::bookHoldsThePot);
+        tests.add("wolfsbane_one_cup_on_the_night_is_not_enough",
+                "wolfsbane: a dose counts for the mind only after doses on the days before (PA18)",
+                PotTests::wolfsbaneCourse);
     }
 
     // ── scenarios ───────────────────────────────────────────────────────
@@ -364,6 +367,26 @@ public final class PotTests {
         check(helper, shrinking.equals(pot.lockedRecipe()), () -> "the book's recipe was not chosen: " + pot.lockedRecipe());
         BrewPage.choose(p, abs, 0, swelling);
         check(helper, shrinking.equals(pot.lockedRecipe()), () -> "a chosen pot switched recipe: " + pot.lockedRecipe());
+        WizardTestSupport.retire(helper, p);
+        helper.succeed();
+    }
+
+    private static void wolfsbaneCourse(GameTestHelper helper) {
+        ServerPlayer p = player(helper, "PotWolf");
+        var course = ModAttachments.WOLFSBANE_COURSE.get();
+        p.setData(course, at.koopro.wizardsandbeasts.heritage.werewolf.WolfsbaneCourse.EMPTY);
+        long today = at.koopro.wizardsandbeasts.heritage.werewolf.WolfsbaneCourse.today(p);
+        int need = at.koopro.wizardsandbeasts.heritage.werewolf.WerewolfConfig.wolfsbaneCourseDays;
+        at.koopro.wizardsandbeasts.heritage.werewolf.Wolfsbane.apply(p);
+        check(helper, p.getData(course).days().contains(today), () -> "the dose was not noted: " + p.getData(course));
+        check(helper, need <= 0 || !at.koopro.wizardsandbeasts.heritage.werewolf.WerewolfRules.hasWolfsbane(p),
+                () -> "one cup on the night kept the mind");
+        var kept = p.getData(course);
+        for (int d = 1; d <= need; d++) kept = kept.with(today - d);
+        p.setData(course, kept);
+        check(helper, at.koopro.wizardsandbeasts.heritage.werewolf.WerewolfRules.hasWolfsbane(p),
+                () -> "a kept course did not keep the mind: " + p.getData(course));
+        p.removeEffect(at.koopro.wizardsandbeasts.effect.ModEffects.WOLFSBANE);
         WizardTestSupport.retire(helper, p);
         helper.succeed();
     }

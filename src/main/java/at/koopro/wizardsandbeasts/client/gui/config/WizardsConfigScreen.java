@@ -98,6 +98,7 @@ public class WizardsConfigScreen extends Screen {
             Map.entry("werewolfWolfsbaneSuppressesTransform", "Heritage"),
             Map.entry("werewolfWolfsbaneDurationTicks", "Heritage"),
             Map.entry("werewolfWolfsbaneAmplifierExtendsDuration", "Heritage"),
+            Map.entry("werewolfWolfsbaneCourseDays", "Heritage"),
             Map.entry("werewolfPostTransformDebuffTicks", "Heritage"),
             Map.entry("werewolfHealthBonus", "Heritage"),
             Map.entry("werewolfSpeedBonus", "Heritage"),

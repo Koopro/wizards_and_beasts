@@ -48,6 +48,7 @@ public final class WerewolfConfig {
     private static ModConfigSpec.BooleanValue WOLFSBANE_SUPPRESSES_TRANSFORM;
     private static ModConfigSpec.IntValue WOLFSBANE_DURATION_TICKS;
     private static ModConfigSpec.BooleanValue WOLFSBANE_AMPLIFIER_EXTENDS;
+    private static ModConfigSpec.IntValue WOLFSBANE_COURSE_DAYS;
     private static ModConfigSpec.IntValue POST_TRANSFORM_DEBUFF_TICKS;
     private static ModConfigSpec.DoubleValue HEALTH_BONUS;
     private static ModConfigSpec.DoubleValue SPEED_BONUS;
@@ -74,6 +75,8 @@ public final class WerewolfConfig {
     public static boolean wolfsbaneSuppressesTransform = false;
     public static int wolfsbaneDurationTicks = 3600;
     public static boolean wolfsbaneAmplifierExtendsDuration = true;
+    /** Days before the full moon a Wolfsbane dose must be taken on as well as the night itself (PA18); 0: no course. */
+    public static int wolfsbaneCourseDays = 2;
     public static int postTransformDebuffTicks = 200;
     public static double healthBonus = 6.0;
     public static double speedBonus = 0.035;
@@ -176,6 +179,12 @@ public final class WerewolfConfig {
                         "than being more potent — there is nothing for potency to do, since reason is not a",
                         "quantity. Off makes every dose the base duration regardless of amplifier.")
                 .define("werewolfWolfsbaneAmplifierExtendsDuration", true);
+        WOLFSBANE_COURSE_DAYS = builder
+                .comment("Wolfsbane is a course (PA18: every day for the week before the full moon). A werewolf keeps",
+                        "their mind only with a dose on each of this many days before the night, as well as one",
+                        "running on the night. Two by default: the canon week on Minecraft's eight-day moon.",
+                        "0 = no course, a single dose on the night is enough.")
+                .defineInRange("werewolfWolfsbaneCourseDays", 2, 0, 7);
         POST_TRANSFORM_DEBUFF_TICKS = builder
                 .comment("How long the exhaustion after a change lasts: Weakness, Slowness and Hunger.",
                         "Set 0 to walk away from a night as a wolf with nothing to show for it.")
@@ -220,6 +229,7 @@ public final class WerewolfConfig {
         wolfsbaneSuppressesTransform = WOLFSBANE_SUPPRESSES_TRANSFORM.get();
         wolfsbaneDurationTicks = WOLFSBANE_DURATION_TICKS.get();
         wolfsbaneAmplifierExtendsDuration = WOLFSBANE_AMPLIFIER_EXTENDS.get();
+        wolfsbaneCourseDays = WOLFSBANE_COURSE_DAYS.get();
         postTransformDebuffTicks = POST_TRANSFORM_DEBUFF_TICKS.get();
         healthBonus = HEALTH_BONUS.get();
         speedBonus = SPEED_BONUS.get();

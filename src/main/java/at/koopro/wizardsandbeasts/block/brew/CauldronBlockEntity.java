@@ -487,6 +487,7 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
         if (t % READ_TICKS == 0 && PotReading.touched(pot.events) && pot.dosesLeft == 0) {
             pot.afterChange();
         }
+        if (t % SCENT_TICKS == 0) pot.amortentiaScent(server, t);
     }
 
     /** Re-reads the pot after anything happened: locks on a recognised recipe, plays a ruin once, refreshes the look. */
@@ -547,6 +548,31 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
         }
         setChanged();
         return BrewMishap.happen(server, getBlockPos(), kind, colour, p == null ? null : p.failure().splash().orElse(null));
+    }
+
+    /** How often a pot of Amortentia breathes on whoever stands over it. */
+    private static final int SCENT_TICKS = 100;
+    private static final double SCENT_RANGE = 3.0;
+
+    /**
+     * Amortentia, once it has its mother-of-pearl sheen and spiralling steam, smells to each person over the pot of what
+     * draws them (HBP9: Hermione smells freshly mown grass, new parchment and spearmint toothpaste from across the
+     * dungeon). Each wizard smells their own three scents ({@code Amortentia#scents}), one at a time.
+     */
+    private void amortentiaScent(ServerLevel server, long t) {
+        boolean ready = dosesLeft > 0 || cueVapour == Cue.Vapour.SPIRAL;
+        if (!ready || !at.koopro.wizardsandbeasts.brew.amortentia.Amortentia.is(brewing())) return;
+        net.minecraft.world.phys.Vec3 centre = getBlockPos().getCenter();
+        for (ServerPlayer player : server.players()) {
+            if (player.isSpectator() || player.distanceToSqr(centre) > SCENT_RANGE * SCENT_RANGE) continue;
+            List<at.koopro.wizardsandbeasts.brew.amortentia.Amortentia.Scent> scents =
+                    at.koopro.wizardsandbeasts.brew.amortentia.Amortentia.scents(player.getUUID(),
+                            at.koopro.wizardsandbeasts.house.HouseService.houseOf(player));
+            if (scents.isEmpty()) continue;
+            var scent = scents.get((int) ((t / SCENT_TICKS) % scents.size()));
+            PlayerFeedback.actionBar(player, Component.translatable(KEY + "amortentia_scent",
+                    Component.translatable(scent.key())).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+        }
     }
 
     // -- persistence -----------------------------------------------------------------------------

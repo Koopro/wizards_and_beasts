@@ -129,7 +129,10 @@ public final class WerewolfRules {
      * command or an addon would set. Either counts, so neither path silently stops working.
      */
     public static boolean hasWolfsbane(Player player) {
-        return player.hasEffect(ModEffects.WOLFSBANE) || PlayerAbilityHelper.isWolfsbaneActive(player);
+        // The effect counts only after a course of doses on the days before (WolfsbaneCourse, PA18); the admin flag
+        // stands for a werewolf known to be dosed and needs no course.
+        return player.hasEffect(ModEffects.WOLFSBANE) && WolfsbaneCourse.kept(player)
+                || PlayerAbilityHelper.isWolfsbaneActive(player);
     }
 
     // ── the loss-of-control switch ─────────────────────────────────────
