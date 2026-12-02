@@ -33,13 +33,13 @@
   "clips": [
     "strike",
     "hiss",
+    "takeoff",
+    "land",
     "hit",
     "death",
     "stretch",
     "shake",
-    "graze",
-    "takeoff",
-    "land"
+    "graze"
   ],
   "fx": {
     "footfall": 0.5,
