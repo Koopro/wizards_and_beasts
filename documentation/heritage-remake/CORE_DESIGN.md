@@ -116,7 +116,9 @@ longer carries form size, so the goblin-width bug class dies.
 - [x] P1.1 `FormDefinition` codec + datapack registry + client sync; unit tests (codec, every shipped JSON loads,
       every referenced asset exists).
 - [x] P1.2 `FormState` attachment + v3 migrator + tests on real v2 saves.
-- [ ] P1.3 `FormController` + `FormSource`; werewolf, obscurial, animagus, veela, vampire, merpeople moved onto it.
+- [x] P1.3 `FormController` + `FormSource`; werewolf, obscurus, veela moved onto it (9eba06ad, bf36b580). Vampire bat
+      and Selkie toggle removed (canon). **Animagus deferred to P3/P5**: only the stag has a new definition; moving
+      cat/dog/hare/hawk/beetle now would leave them with nothing to draw until their rigs exist.
 - [ ] P1.4 `FormStateS2CPayload` + `ClientFormStates`; readers switched.
 - [ ] P1.5 Render + hitbox + constraints + first person read the definition. Existing rigs as v0 definitions so
       nothing looks worse before P2.
