@@ -449,7 +449,8 @@ Manual. You need a survival world, a pewter and a brass cauldron on a heat sourc
 
 ## November 2026: houses, Hogsmeade, systems audit, wardrobe and bonds (2026-11-25)
 
-Manual, and **never yet run in a live client**: the steps below were checked by unit tests and GameTests only.
+Manual. First run in live clients on 2026-12-01, by a scripted two-client probe rather than by hand; the results
+and the preconditions the steps leave out are under "Results" at the end of this section.
 Survival world, two players for steps 4, 11 and 13. Work through it in order: the first join leads into the rest.
 
 1. **First join.** New player: the heritage ceremony opens; pick Wizardkind. Get a wand (Ollivander's or the
@@ -492,3 +493,48 @@ Survival world, two players for steps 4, 11 and 13. Work through it in order: th
     arrives, witnesses forget, the record stays.
 17. **Painful memories.** Lose a companion, or survive a Dementor: a painful memory is recorded and the Patronus is
     harder. A Swooping Evil's sting removes the newest one.
+
+### Results: first live run (2026-12-01, dev ef4b6af4)
+
+How it was run:
+- Two real clients (NovA, NovB) and one dedicated server, all on hidden desktops, on fresh worlds with seed 20261201.
+- The clients were driven from inside by the dev-only `client/debug/NovemberSmokeProbe` + `NovemberSmokeScript`
+  (`WB_NOV_SMOKE=a|b`, `WB_NOV_SMOKE_ONLY=<steps>`).
+- There were six runs in total. Runs 1-2 failed on harness bugs and do not count. The verdicts below come from runs
+  3-6, and each verdict is the last valid observation of that step.
+- Evidence: logs and screenshots in `C:/tmp/wb-lw-alpha/nov_run{3,4,5,6}_logs/` (local only).
+
+Two shortcuts were used throughout, and every verdict assumes them:
+- The wand came from `/wandb item wand give` with the bond forced, so the probe never visited Ollivander's.
+- The trace was passed by sending back the server's own path, not drawn by hand.
+
+Clients were muted, so nothing here judges how anything sounds. Sound checks only confirm which sound event arrived.
+
+**Preconditions this section did not state.** Two of them blocked the run until fixed:
+- On a fresh server, operators cannot use the `/wandb` admin commands. `adminUuids` ships as a closed allow-list
+  holding the authors' UUIDs and the Dev account, so testers must add their own UUIDs to it first.
+- The Ministry, Azkaban and Dark Arts modules all ship **disabled**.
+  - Steps 13 and 16 need Ministry on (without it the Trace is off, and the record command says "the Trace is
+    disabled").
+  - Step 17's Dementor needs Azkaban on; with it off the Dementor is inert.
+  - Steps 13 and 14 need Dark Arts on.
+
+| # | Verdict | What was seen |
+|---|---|---|
+| 1 | PASS, step is stale | The ceremony opens on join. A new player knows no spell, so Lumos cannot be cast until it is learned. The chapter screen opens, the trace passes, and Lumos is cast from the wand. **The step text is out of date** since the textbook remake: Lumos comes from *The Dark Forces*, not from day one and not from Grade 1. The path's first hint sends the player to a Wandmaker's Bench beside a villager. |
+| 2 | PASS / **FAIL** | The Sorting screen opens within 1 s, with the Hat's own `sorting_hat_speech` sound, and the house is announced in chat and synced to the client. **The character sheet does not show the house**: nothing under `client/gui/character` reads it (found in code). |
+| 3 | PASS | A plain scarf has no house livery while the wearer is unsorted, then takes `house_serpent` after the Sorting. A scarf in Gryffindor colours keeps them on a Slytherin. The crafting itself was skipped: the probe gave the recipe's result directly. Colours were checked through the renderer's livery resolver, not in the pixels. |
+| 4 | PASS | A sees B's plain scarf grey, B is sorted (Ravenclaw), and A sees it change without either player relogging. |
+| 5 | PASS | A cycle with no points gives no Cup, which is correct. A cycle with points (Slytherin 22, earned by bonding) gives the feast chat line, the toast "Slytherin wins the House Cup", the `house_cup_feast` sound, and a Prophet story. The Prophet prints the standings. Losing points was **not reached**: the Killing Curse on a cow with nobody watching filed no incident, so no -50. |
+| 6 | PASS | Outside exam week the desk shows the toast "The examiners are not here…". The Prophet announces "papers will be sat in 3 days" and then "EXAMINATIONS BEGIN TODAY". The sitting opens, and results come at once. The probe handed in an empty paper, so every subject was T and no points were awarded. |
+| 7 | PASS, minor defect | Duelist is refused without a DADA O.W.L. ("Cannot Declare · Needs an O.W.L. in Defence Against the Dark Arts at A or better") and accepted with an A. **The toast title shows the raw id `duelist`**: `VocationCommitC2SPayload.java:56` uses the id path instead of `vocation.wizards_and_beasts.duelist.name`. The Wandmaker, Healer, Curse-Breaker and Magizoologist mechanics were **not run**. |
+| 8 | PASS | `/locate` found a Hogsmeade 1784 blocks away. Keepers were present for Honeydukes, the Three Broomsticks, the Hog's Head, Zonko's and Scrivenshaft's, plus one more NPC with role `keeper`. The snowy roofs and the walk to the shack were not judged. |
+| 9 | PASS | Owl: eats rabbit (`parrot.eat`), a second feed inside the cooldown is refused (`parrot.hurt`), and it follows after 6 feeds. Kneazle: eats cod (`cat.eat`), hisses inside the cooldown, and follows after 10 feeds. Feathers from 60 were not checked. |
+| 10 | PARTIAL, **defects** | Mount, `broom_wind_slow`, `broom_boost_school`, `broom_boost_firebolt` and dismount all play the mod's own sounds. Problems: (a) pressing into a wall floods the action bar with "Your broom's bristles are badly frayed" (65-123 times per pass, about 5 a second); (b) not one `broom_crash_minor` or `broom_crash_severe` sound reached the rider in three passes; (c) the speed guard once set a school broom down mid-boost (server measured 6.64 > 1.37 blocks/tick). Polish was not exercised: the broom entity was gone after dismount. Whether the gusts blend or stutter can't be judged with sound muted. |
+| 11 | PASS | The challenge works (A is a duelist), B gets "NovA challenges you…", B accepts, both see "Face each other and bow", and the yield gives "NovB wins the duel; NovA yields." Whether an incident was filed was not checked with the Ministry module on. |
+| 12 | PASS, step needs a note | The normal tooltip shows "Condition: Sound", and "Condition: Worn" at integrity 0.5. The Stability figure ("-50% power from the wand's condition") is only shown with **Shift held and the Wandlore figures node learned**, and the step does not say so. Diffindo on an iron golem did 5.77 damage with the intact wand and 2.89 with the cracked one: exactly half. |
+| 13 | PASS | With Dark Arts and Ministry on: the cow between caster and target died and the sheep behind it lived (`spell_impact_avada`), and a stone wall stops the curse. |
+| 14 | NOT PROVEN | The cast fires (`blaze.shoot`, cooldown on the wheel). In 2 runs the locket lying about 6 blocks ahead did not shatter, no `horcrux_shatter` sound played, and no "turned" line appeared. The fire lives 20 s, and the probe moved away after 1.5 s. Needs a look by hand (the Fiendfyre GameTest is also among the known flakes). |
+| 15 | PASS | Sniffing gives three scents, one of them "lake water against the glass, and cool green stone" for Slytherin. Then "You drop one of NovB's hairs…" and the tooltip says "Brewed for NovB". The drinker sees hearts over NovB (screenshot) and gets the line "NovB is right there. You could just... talk to them." B's view was hidden behind a Sorting screen the probe had left open, so "nobody else sees them" rests on the code: hearts are sent to the drinker only. |
+| 16 | NOT VERIFIED | No Obliviator appeared in 3 attempts. One had the Ministry module off; two had harness casting faults. Rerun by hand with Ministry on. |
+| 17 | PASS / not checked | Near death (a 17-point blow that left A on 3 hearts) gives "A memory you would rather not keep."; the Swooping Evil's sting gives "The sting draws a bad memory out, and it is gone." The Dementor (Azkaban on) did no damage in 60 s, so it formed no memory. **The Patronus penalty was not checked**: it is server-only, with no command to read it. |
