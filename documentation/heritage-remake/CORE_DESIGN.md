@@ -125,4 +125,6 @@ longer carries form size, so the goblin-width bug class dies.
       `PlayerBoxOverrides` takes the exact body box (both sides via common `KnownFormStates`), hand + nametag hidden by
       event. Seen in a real client 2026-12-02 (werewolf, obscurus, veela_harpy: shift, move, hurt, back, death,
       respawn). First-person arms wait for the P2 rigs.
-- [ ] P1.6 Old stores behind an adapter; GameTests green; two-client check remote player sees shift.
+- [x] P1.6 Old stores live behind the bridge (controller mirrors into ActiveForm) until P7. Two real clients on a
+      dedicated server 2026-12-02: B's client sees A shift in, become the werewolf (box 0.78x2.34, nametag hidden) and
+      come back human at dawn (0.63x1.89, the legacy werewolf_human profile). Full suite: 646/646 GameTests, unit green.

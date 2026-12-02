@@ -298,7 +298,11 @@ public final class NovemberSmokeProbe {
         if (joinedAt < 0) {
             joinedAt = now;
             log("joined as {}", mc.player.getName().getString());
-            NovemberSmokeScript.build("a".equals(ROLE));
+            if ("forms".equals(System.getenv("WB_NOV_SMOKE_SCRIPT"))) {
+                FormWatchScript.build("a".equals(ROLE));
+            } else {
+                NovemberSmokeScript.build("a".equals(ROLE));
+            }
             QUEUE.add(new Action("done", t -> true, m -> {
                 step = "end";
                 log("done");

@@ -97,7 +97,9 @@ public final class HeritageCommands {
                         .requires(WizardsAndBeastsCommandPermissions.ADMIN)
                         .then(Commands.literal("set")
                                 .then(Commands.argument("player", EntityArgument.player())
-                                        .then(Commands.argument("origin", StringArgumentType.word())
+                                        // Greedy, not word(): the suggestions are "condition/origin", and word()
+                                        // refuses the slash, so no suggested value could ever be run.
+                                        .then(Commands.argument("origin", StringArgumentType.greedyString())
                                                 .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
                                                         Arrays.stream(ConditionOrigin.values())
                                                                 .map(origin -> origin.condition().getId()
