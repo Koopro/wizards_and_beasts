@@ -234,6 +234,9 @@ public class WizardsAndBeastsMod {
                     Identifier.fromNamespaceAndPath(MODID, "floo_hearth_reload_listener"),
                     new at.koopro.wizardsandbeasts.floo.hearth.HearthPatterns());
             event.addListener(
+                    Identifier.fromNamespaceAndPath(MODID, "form_definition_reload_listener"),
+                    new at.koopro.wizardsandbeasts.form.def.FormDefinitionLoader());
+            event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "animagus_form_reload_listener"),
                     new at.koopro.wizardsandbeasts.animagus.AnimagusFormLoader());
             event.addListener(

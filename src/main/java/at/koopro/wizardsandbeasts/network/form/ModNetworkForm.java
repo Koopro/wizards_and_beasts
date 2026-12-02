@@ -14,6 +14,11 @@ public final class ModNetworkForm {
                 FormSyncS2CPayload.STREAM_CODEC,
                 ClientPayloadHandlers::handleFormSync);
 
+        registrar.playToClient(
+                SyncFormDefinitionsPayload.TYPE,
+                SyncFormDefinitionsPayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleSyncFormDefinitions);
+
         registrar.playToServer(
                 FormChangeRequestC2SPayload.TYPE,
                 FormChangeRequestC2SPayload.STREAM_CODEC,

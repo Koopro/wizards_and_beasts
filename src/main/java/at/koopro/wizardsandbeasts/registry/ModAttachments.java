@@ -61,6 +61,18 @@ public class ModAttachments {
     public static final Supplier<AttachmentType<PlayerHeritageData>> HERITAGE_DATA =
             registerData("type_data", PlayerHeritageData::new);
 
+    /**
+     * The body a player is in and whether they are changing ({@code form.state.FormState}), save v3.
+     *
+     * <p>Not {@code copyOnDeath}: a player respawns in the human body, and the source that owns a form puts them
+     * back at its next trigger. A non-death clone (leaving the End) keeps it, as every serialised attachment does.
+     */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.form.state.FormState>> FORM_STATE =
+            ATTACHMENTS.register("form_state", () -> AttachmentType
+                    .builder(() -> at.koopro.wizardsandbeasts.form.state.FormState.HUMAN)
+                    .serialize(at.koopro.wizardsandbeasts.form.state.FormState.CODEC.fieldOf("state"))
+                    .build());
+
     public static final Supplier<AttachmentType<PlayerSkillData>> SKILL_DATA =
             registerData("skill_data", PlayerSkillData::new);
 
