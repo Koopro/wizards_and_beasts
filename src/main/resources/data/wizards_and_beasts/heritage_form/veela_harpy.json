@@ -2,13 +2,35 @@
   "kind": "rage",
   "rig": {
     "asset": "veela_harpy",
-    "variants": ["default"],
-    "clips": { "idle": "idle", "walk": "walk", "attack": "attack", "hurt": "hit" }
+    "variants": [
+      "default"
+    ],
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "attack": "attack",
+      "hurt": "hit"
+    }
   },
-  "body": { "width": 0.66, "height": 1.98, "eye": 1.78, "scale": 0.99 },
+  "body": {
+    "width": 0.66,
+    "height": 1.98,
+    "eye": 1.78,
+    "scale": 0.99
+  },
   "attributes": {
     "minecraft:entity_interaction_range": 0.5,
     "minecraft:knockback_resistance": 0.1
+  },
+  "shift": {
+    "in": {
+      "seconds": 0.75,
+      "freeze": true
+    },
+    "out": {
+      "seconds": 0.75,
+      "freeze": true
+    }
   },
   "provenance": {
     "look": "Goblet of Fire ch. 8 (no film Veela exist; book only)",

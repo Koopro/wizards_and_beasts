@@ -28,7 +28,6 @@ public final class MigratedAbilityBehaviors {
         AbilityBehaviors.register(AbilityIds.VEELA_FORM, HeritageFormAbilityBehavior.VEELA);
         AbilityBehaviors.register(AbilityIds.VEELA_ALLURE,
                 new SimpleAbilityBehavior(VeelaAllure::allure));
-        AbilityBehaviors.register(AbilityIds.VAMPIRE_FORM, HeritageFormAbilityBehavior.VAMPIRE);
         // House-elf arts: a miss (nothing looked at, nothing raw to cook, no elf to call) spends no cooldown.
         AbilityBehaviors.register(AbilityIds.ELF_SNAP, new at.koopro.wizardsandbeasts.ability.trigger.AbilityBehavior() {
             @Override

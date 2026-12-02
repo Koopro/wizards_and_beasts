@@ -65,7 +65,6 @@ public final class VeelaHeritageHandler {
         }
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             PlayerHeritageData data = player.getData(ModAttachments.HERITAGE_DATA.get());
-            // formHeritage: a Veela who has been turned changes into the bat now, and fury must not reach for it.
             if (HeritageTransformService.formHeritage(data) != Heritage.VEELA
                     || !HeritageTransformService.canTransform(data)) {
                 continue;
@@ -90,7 +89,7 @@ public final class VeelaHeritageHandler {
 
         if (!transformed) {
             FURY_FORCED.remove(player.getUUID());
-            if (ratio <= FURY_HP_THRESHOLD && HeritageTransformService.enter(player, data)) {
+            if (ratio <= FURY_HP_THRESHOLD && HeritageTransformService.enterInFury(player)) {
                 FURY_FORCED.add(player.getUUID());
                 onFury(player, level);
             }

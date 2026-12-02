@@ -23,9 +23,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *       and <b>read by nothing</b>. Direct sun now burns. {@code blood_hunger} has since been picked up
  *       too, by {@code heritage.nutrition.NutritionPolicyResolver}; the merpeople's {@code water_dwelling}
  *       by {@code HeritageTransformService} (water breathing).</li>
- *   <li><b>The bat form is voluntary</b>, so it is not triggered here at all — it lives on the ability
- *       wheel ({@code VampireFormAbilityBehavior} → {@code HeritageTransformService.toggle}). This class
- *       only ever pushes a vampire <em>out</em> of the sky, never into it.</li>
+ *   <li><b>No bat form.</b> No canon source gives an HP vampire one (owner ruling 2026-12-02), so the
+ *       old wheel toggle is gone; this class only burns.</li>
  * </ul>
  *
  * <p>The burn deliberately mirrors {@code ObscurialRules.shouldApplyDaylightVulnerability}, which solves

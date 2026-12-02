@@ -2,8 +2,6 @@
   "ability.wizards_and_beasts.debug_active": "Debug Active",
   "ability.wizards_and_beasts.veela_form": "Veela Fury",
   "ability.wizards_and_beasts.veela_form.desc": "Call up wings of flame. Grave wounds will call them up for you.",
-  "ability.wizards_and_beasts.vampire_form": "Bat Form",
-  "ability.wizards_and_beasts.vampire_form.desc": "Take the shape of a bat. Daylight burns you either way.",
   "ability.wizards_and_beasts.debug_active.desc": "Framework test ability (ACTIVE). Fires a log-only behavior.",
   "ability.wizards_and_beasts.debug_toggle": "Debug Toggle",
   "ability.wizards_and_beasts.debug_toggle.desc": "Framework test ability (TOGGLE). Flips a log-only state.",
@@ -10341,5 +10339,7 @@
   "message.wizards_and_beasts.werewolf.only_the_moon": "Only the full moon makes the wolf. Nobody calls it.",
   "message.wizards_and_beasts.werewolf.change_disabled": "Forced werewolf changes are switched off on this server.",
   "message.wizards_and_beasts.werewolf.only_the_dawn": "Only the setting moon gives the shape back.",
-  "obscurial.wizards_and_beasts.not_obscurial": "There is no Obscurus in you."
+  "obscurial.wizards_and_beasts.not_obscurial": "There is no Obscurus in you.",
+  "message.wizards_and_beasts.veela.not_full": "Only a full Veela's fury takes her shape.",
+  "message.wizards_and_beasts.veela.rule_closed": "The Veela's change is closed on this server."
 }
