@@ -305,11 +305,12 @@ public class WizardingCauldronBlock extends BaseEntityBlock {
             case BOTTLED -> {
                 if (!player.getAbilities().instabuild) bottle.shrink(1);
                 ItemStack filled = result.bottle();
+                // named before it moves: the inventory takes the stack's contents and leaves it empty ("Air")
+                Component name = filled.getHoverName();
                 give(level, pos, player, filled);
                 level.playSound(null, pos, at.koopro.wizardsandbeasts.registry.ModSounds.BREW_BOTTLE.get(),
                         SoundSource.BLOCKS, 0.8f, 1.0f);
-                PlayerFeedback.toast(player, NoticeKind.SUCCESS, Component.translatable(KEY + "bottled"),
-                        filled.getHoverName());
+                PlayerFeedback.toast(player, NoticeKind.SUCCESS, Component.translatable(KEY + "bottled"), name);
             }
             case RUINED -> {
                 Brew sludge = Brews.byId(RUINED_BREW_ID);

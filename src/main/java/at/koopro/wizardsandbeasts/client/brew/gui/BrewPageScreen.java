@@ -343,7 +343,10 @@ public final class BrewPageScreen extends Screen {
         int tw = w - 36;
         Component now;
         Component sub;
-        if (state == null) {
+        if (!pot.isFilled()) {
+            now = Component.translatable(KEY + "now.empty");
+            sub = Component.empty();
+        } else if (state == null) {
             now = Component.translatable(KEY + "now.water");
             sub = Component.empty();
         } else {

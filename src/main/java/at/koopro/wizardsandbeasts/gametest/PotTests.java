@@ -358,13 +358,12 @@ public final class PotTests {
                 CanonItemRegistry.MAGICAL_DRAUGHTS_AND_POTIONS.get()));
         String shrinking = "wizards_and_beasts:shrinking_solution";
         String swelling = "wizards_and_beasts:swelling_solution";
-        BrewPage.choose(p, abs, 0, shrinking);
-        check(helper, pot.lockedRecipe() == null, () -> "an empty pot took a recipe");
-        pot.fill();
         BrewPage.choose(p, abs, 0, "wizards_and_beasts:felix_felicis");
         check(helper, pot.lockedRecipe() == null, () -> "a recipe the book does not hold was chosen");
+        // the book is opened before the water goes in: an empty pot keeps the choice through filling
         BrewPage.choose(p, abs, 0, shrinking);
-        check(helper, shrinking.equals(pot.lockedRecipe()), () -> "the book's recipe was not chosen: " + pot.lockedRecipe());
+        pot.fill();
+        check(helper, shrinking.equals(pot.lockedRecipe()), () -> "the choice did not survive the water: " + pot.lockedRecipe());
         BrewPage.choose(p, abs, 0, swelling);
         check(helper, shrinking.equals(pot.lockedRecipe()), () -> "a chosen pot switched recipe: " + pot.lockedRecipe());
         WizardTestSupport.retire(helper, p);

@@ -97,8 +97,9 @@ public class CauldronBrewingCategory implements IRecipeCategory<BrewProcedure> {
             graphics.drawString(font, at.koopro.wizardsandbeasts.client.gui.ui.UiText.fit(font, line, getWidth() - 4),
                     1, STEPS_TOP + i * STEP_H, step.critical() ? 0xFF8E2320 : 0xFF404040, false);
         }
-        graphics.drawString(font, at.koopro.wizardsandbeasts.brew.page.BrewStepText.grade(recipe.grade(),
-                recipe.strictness()), 1, getHeight() - 10, 0xFF606060, false);
+        graphics.drawString(font, at.koopro.wizardsandbeasts.client.gui.ui.UiText.fit(font,
+                at.koopro.wizardsandbeasts.brew.page.BrewStepText.grade(recipe.grade(), recipe.strictness()).getString(),
+                getWidth() - 4), 1, getHeight() - 10, 0xFF606060, false);
     }
 
     /** One stack per add step, carrying the step's preparation. Tag-named steps (a donor's hair) are skipped. */

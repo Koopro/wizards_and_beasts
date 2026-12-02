@@ -216,15 +216,15 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
         return PotReading.read(all, metal(), events, now, seed, locked);
     }
 
-    public enum ChooseResult { CHOSEN, NOT_FILLED, FINISHED, SPOILED, OTHER_RECIPE, UNKNOWN }
+    public enum ChooseResult { CHOSEN, FINISHED, SPOILED, OTHER_RECIPE, UNKNOWN }
 
     /**
      * The brewer opens the book at {@code procedureId} (the brewing page): the pot is held to that recipe from now on,
      * so a wrong act is a slip rather than a new experiment, and bottling it teaches nothing new (it was read, not
-     * found). Refused once the pot has settled on another recipe.
+     * found). Refused once the pot has settled on another recipe. An empty pot takes the choice and keeps it when it is
+     * filled.
      */
     public ChooseResult choose(String procedureId, @Nullable ServerPlayer by) {
-        if (!filled) return ChooseResult.NOT_FILLED;
         if (dosesLeft > 0) return ChooseResult.FINISHED;
         if (isSpoiled()) return ChooseResult.SPOILED;
         if (BrewProcedures.byId(procedureId) == null) return ChooseResult.UNKNOWN;
@@ -256,9 +256,11 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
         heat = level == null ? HeatLevel.OFF : BrewTuningService.heatUnder(level, getBlockPos());
         events.add(new PotEvent.Heat(now(), heat));
         seed = level == null ? 0L : level.getRandom().nextLong();
-        locked = null;
-        chosenByBrewer = false;
-        brewerId = null;
+        // A recipe chosen on the page while the pot stood empty is kept: the book is opened before the water goes in.
+        if (!chosenByBrewer) {
+            locked = null;
+            brewerId = null;
+        }
         refinedTo = null;
         bottledBrew = null;
         dosesLeft = 0;

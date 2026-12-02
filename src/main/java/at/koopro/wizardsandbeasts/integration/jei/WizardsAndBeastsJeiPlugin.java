@@ -82,9 +82,20 @@ public class WizardsAndBeastsJeiPlugin implements IModPlugin {
                 ModBlocks.COLLAPSIBLE_CAULDRON_ITEM.get());
     }
 
+    /** The live runtime, for development captures that open a recipe view (client/debug). */
+    private static volatile @Nullable IJeiRuntime current;
+
+    /** Development captures only: opens JEI's cauldron brewing recipes, if JEI is running. */
+    public static void showCauldronRecipes() {
+        IJeiRuntime jei = current;
+        if (jei == null) return;
+        jei.getRecipesGui().showTypes(java.util.List.of(CauldronBrewingCategory.TYPE));
+    }
+
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         this.runtime = jeiRuntime;
+        current = jeiRuntime;
         // Both triggers matter. A module flip is the case this exists for; a brew sync changes which
         // recipes exist at all, and arrives on join and on every /reload.
         ClientModuleState.whenApplied(this::applyHiding);
@@ -95,6 +106,7 @@ public class WizardsAndBeastsJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeUnavailable() {
         this.runtime = null;
+        current = null;
     }
 
     /**
