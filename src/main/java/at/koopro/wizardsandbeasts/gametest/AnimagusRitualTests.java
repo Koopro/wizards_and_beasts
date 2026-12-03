@@ -1,0 +1,338 @@
+package at.koopro.wizardsandbeasts.gametest;
+
+import at.koopro.wizardsandbeasts.ability.PlayerAbilityHelper;
+import at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual;
+import at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual.Stage;
+import at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService;
+import at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService.Sky;
+import at.koopro.wizardsandbeasts.animagus.ritual.RitualItems;
+import at.koopro.wizardsandbeasts.animagus.ritual.RitualPhialBlock;
+import at.koopro.wizardsandbeasts.animagus.ritual.RitualPhialBlock.Contents;
+import at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry;
+import at.koopro.wizardsandbeasts.skill.SkillSystemAPI;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
+
+import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
+
+/**
+ * The Animagus ritual, step by step (heritage remake P5a; CANON_ANIMAGUS.md §1). The sky is faked per player
+ * ({@link AnimagusRitualService#testSky}) because the clock and weather are the whole test world's.
+ */
+public final class AnimagusRitualTests {
+
+    /** Own height: the phial's open sky and the dew's dark must not be anyone else's blocks. */
+    private static final int HEIGHT = 268;
+    private static final long DAY = 24000L;
+    /** A full-moon day far from the real clock (day % 8 == 0). */
+    private static final long LEAF_DAY = 800L;
+
+    private AnimagusRitualTests() {}
+
+    static void contribute(WizardTestSupport.Registrar tests) {
+        tests.add("animagus_ritual_leaf_and_swallow",
+                "the leaf goes under the tongue only on a full-moon night; eating anything swallows it",
+                AnimagusRitualTests::leafAndSwallow);
+        tests.add("animagus_ritual_whole_rite",
+                "leaf in the phial at the next full moon, hair + dew + chrysalis, dark, six recitals, storm, red, drunk",
+                AnimagusRitualTests::wholeRite);
+        tests.add("animagus_ritual_cloud_and_sun",
+                "a cloudy full moon spends the leaf; daylight on the sealed phial spoils it",
+                AnimagusRitualTests::cloudAndSun);
+        tests.add("animagus_ritual_disturbed_brews_murky",
+                "someone else touching the phial makes the storm leave a murky mouthful, not a red one",
+                AnimagusRitualTests::disturbedBrewsMurky);
+        tests.add("animagus_ritual_dew",
+                "dew wants a sunless spot and seven days; feet on it start the count again",
+                AnimagusRitualTests::dew);
+    }
+
+    // ── scenarios ───────────────────────────────────────────────────────
+
+    private static void leafAndSwallow(GameTestHelper helper) {
+        ServerPlayer p = wizard(helper, "LeafHolder");
+        try {
+            sky(p, LEAF_DAY, 6000, false, false);
+            check(helper, !AnimagusRitualService.tuckLeaf(p), () -> "a leaf went in by daylight");
+            sky(p, LEAF_DAY + 4, 18000, false, false);
+            check(helper, !AnimagusRitualService.tuckLeaf(p), () -> "a leaf went in at the new moon");
+            sky(p, LEAF_DAY, 18000, false, false);
+            check(helper, AnimagusRitualService.tuckLeaf(p), () -> "no leaf on a full-moon night");
+            check(helper, ritual(p).stage() == Stage.LEAF && ritual(p).leafDay() == LEAF_DAY,
+                    () -> "leaf not recorded: " + ritual(p));
+            AnimagusRitualService.ateOrDrank(p);
+            check(helper, ritual(p).stage() == Stage.NONE && ritual(p).restarts() == 1,
+                    () -> "eating did not swallow the leaf: " + ritual(p));
+            helper.succeed();
+        } finally {
+            retire(helper, p);
+        }
+    }
+
+    private static void wholeRite(GameTestHelper helper) {
+        ServerPlayer p = wizard(helper, "Prongs");
+        BlockPos phial = stand(helper, 1);
+        try {
+            AnimagusRitualService.set(p, AnimagusRitual.NONE.withLeaf(LEAF_DAY));
+            sky(p, LEAF_DAY + 3, 18000, false, false);
+            touch(helper, p, phial, ItemStack.EMPTY);
+            check(helper, ritual(p).stage() == Stage.LEAF, () -> "the leaf went into the phial early");
+            sealUnderTheMoon(helper, p, phial);
+
+            touch(helper, p, phial, new ItemStack(RitualItems.DEATHS_HEAD_CHRYSALIS.get()));
+            touch(helper, p, phial, new ItemStack(RitualItems.DEW_TEASPOON.get()));
+            check(helper, ritual(p).stage() == Stage.BREWING, () -> "full without a hair: " + ritual(p));
+            p.setShiftKeyDown(true);
+            touch(helper, p, phial, ItemStack.EMPTY);
+            p.setShiftKeyDown(false);
+            check(helper, ritual(p).stage() == Stage.STORED, () -> "not stored after all three: " + ritual(p));
+            check(helper, contents(helper, phial) == Contents.FULL, () -> "the phial does not show full");
+
+            // Into the dark: a roof over it, and the next morning it is still good.
+            helper.setBlock(phial.above(2), Blocks.STONE);
+            sky(p, LEAF_DAY + 9, 3000, false, false);
+            AnimagusRitualService.tick(p);
+            check(helper, ritual(p).stage() == Stage.STORED, () -> "a roofed phial spoiled: " + ritual(p));
+
+            // A storm before the second heartbeat brews nothing.
+            sky(p, LEAF_DAY + 9, 3000, true, true);
+            AnimagusRitualService.tick(p);
+            check(helper, ritual(p).stage() == Stage.STORED, () -> "brewed before the heartbeat");
+
+            // Noon is no time to recite; then six sunrises and sundowns, the same dawn counted once.
+            sky(p, LEAF_DAY + 9, 6000, false, false);
+            AnimagusRitualService.recite(p);
+            check(helper, ritual(p).recitals() == 0, () -> "a noon recital counted");
+            for (int i = 0; i < 3; i++) {
+                long day = LEAF_DAY + 10 + i;
+                sky(p, day, 500, false, false);
+                AnimagusRitualService.recite(p);
+                AnimagusRitualService.recite(p);
+                sky(p, day, 12500, false, false);
+                AnimagusRitualService.recite(p);
+            }
+            check(helper, ritual(p).recitals() == 6, () -> "recitals: " + ritual(p).recitals());
+
+            sky(p, LEAF_DAY + 13, 15000, true, true);
+            AnimagusRitualService.tick(p);
+            check(helper, ritual(p).stage() == Stage.BREWED && contents(helper, phial) == Contents.RED,
+                    () -> "the storm left no red mouthful: " + ritual(p));
+
+            touch(helper, p, phial, ItemStack.EMPTY);
+            check(helper, ritual(p).stage() == Stage.DRAUGHT && contents(helper, phial) == Contents.EMPTY,
+                    () -> "not poured: " + ritual(p));
+            ItemStack draught = find(p, RitualItems.ANIMAGUS_DRAUGHT.get().asItem());
+            check(helper, !draught.isEmpty(), () -> "no draught in hand");
+
+            ServerPlayer other = wizard(helper, "Wormtail");
+            try {
+                check(helper, !AnimagusRitualService.mayDrink(other, draught, InteractionHand.MAIN_HAND),
+                        () -> "someone else could drink it");
+            } finally {
+                retire(helper, other);
+            }
+            AnimagusRitualService.drink(p, draught, false);
+            check(helper, PlayerAbilityHelper.isAnimagusUnlocked(p), () -> "drunk, and no Animagus");
+            check(helper, PlayerAbilityHelper.getAnimagusFormId(p) != null, () -> "an Animagus with no animal");
+            check(helper, ritual(p).stage() == Stage.NONE && ritual(p).restarts() == 0,
+                    () -> "the rite did not close cleanly: " + ritual(p));
+            helper.succeed();
+        } finally {
+            retire(helper, p);
+            clear(helper, phial);
+        }
+    }
+
+    private static void cloudAndSun(GameTestHelper helper) {
+        ServerPlayer p = wizard(helper, "CloudWatcher");
+        BlockPos phial = stand(helper, 4);
+        try {
+            AnimagusRitualService.set(p, AnimagusRitual.NONE.withLeaf(LEAF_DAY));
+            sky(p, LEAF_DAY + 8, 15000, true, false);
+            touch(helper, p, phial, ItemStack.EMPTY);
+            check(helper, ritual(p).stage() == Stage.NONE && ritual(p).restarts() == 1,
+                    () -> "a cloudy full moon took the leaf: " + ritual(p));
+
+            AnimagusRitualService.set(p, AnimagusRitual.NONE.withLeaf(LEAF_DAY));
+            sealUnderTheMoon(helper, p, phial);
+            sky(p, LEAF_DAY + 9, 3000, false, false);
+            AnimagusRitualService.tick(p);
+            check(helper, ritual(p).stage() == Stage.NONE && contents(helper, phial) == Contents.EMPTY,
+                    () -> "sunlight did not spoil the phial: " + ritual(p));
+
+            AnimagusRitualService.set(p, AnimagusRitual.NONE.withLeaf(LEAF_DAY));
+            sky(p, LEAF_DAY + 9, 3000, false, false);
+            AnimagusRitualService.tick(p);
+            check(helper, ritual(p).stage() == Stage.NONE, () -> "a leaf held past its full moon was kept");
+            helper.succeed();
+        } finally {
+            retire(helper, p);
+            clear(helper, phial);
+        }
+    }
+
+    private static void disturbedBrewsMurky(GameTestHelper helper) {
+        ServerPlayer p = wizard(helper, "Skeeter");
+        ServerPlayer meddler = wizard(helper, "Meddler");
+        BlockPos phial = stand(helper, 7);
+        try {
+            AnimagusRitualService.set(p, AnimagusRitual.NONE.withLeaf(LEAF_DAY));
+            sealUnderTheMoon(helper, p, phial);
+            helper.setBlock(phial.above(2), Blocks.STONE);
+            AnimagusRitualService.set(p, ritual(p).withHair().withDew().withChrysalis());
+            touch(helper, meddler, phial, ItemStack.EMPTY);
+            check(helper, ritual(p).tainted(), () -> "a stranger's touch went unnoticed");
+            for (int i = 0; i < 6; i++) {
+                sky(p, LEAF_DAY + 10 + i, 500, false, false);
+                AnimagusRitualService.recite(p);
+            }
+            sky(p, LEAF_DAY + 16, 15000, true, true);
+            AnimagusRitualService.tick(p);
+            check(helper, contents(helper, phial) == Contents.MURKY, () -> "a disturbed phial brewed red");
+            touch(helper, p, phial, ItemStack.EMPTY);
+            ItemStack murky = find(p, RitualItems.MURKY_ANIMAGUS_DRAUGHT.get().asItem());
+            check(helper, !murky.isEmpty(), () -> "no murky mouthful");
+            AnimagusRitualService.drink(p, murky, true);
+            check(helper, !PlayerAbilityHelper.isAnimagusUnlocked(p) && ritual(p).stage() == Stage.NONE,
+                    () -> "a murky brew made an Animagus");
+            helper.succeed();
+        } finally {
+            retire(helper, p);
+            retire(helper, meddler);
+            clear(helper, phial);
+            helper.setBlock(phial.above(2), Blocks.AIR);
+        }
+    }
+
+    private static void dew(GameTestHelper helper) {
+        ServerPlayer p = wizard(helper, "DewGatherer");
+        BlockPos floor = new BlockPos(10, HEIGHT, 1);
+        BlockPos open = new BlockPos(13, HEIGHT, 1);
+        WizardTestSupport.forceChunks(helper, new BlockPos(8, HEIGHT, 0), new BlockPos(15, HEIGHT + 4, 3));
+        // A stone cell over the floor block: no sky light reaches the air above it.
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                for (int y = 0; y <= 2; y++) {
+                    boolean cell = x == 0 && z == 0 && y == 1;
+                    helper.setBlock(floor.offset(x, y, z), cell ? Blocks.AIR : Blocks.STONE);
+                }
+            }
+        }
+        helper.setBlock(open, Blocks.STONE);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RitualItems.SILVER_TEASPOON.get()));
+        helper.startSequence()
+                .thenWaitUntil(() -> check(helper, helper.getLevel().getBrightness(LightLayer.SKY,
+                        helper.absolutePos(floor.above())) == 0, () -> "setup: the cell is not dark yet"))
+                .thenExecute(() -> {
+                    sky(p, 1000L, 6000, false, false);
+                    AnimagusRitualService.useTeaspoon(p, helper.absolutePos(open), InteractionHand.MAIN_HAND);
+                    check(helper, ritual(p).dewSpot().isEmpty(), () -> "dew marked under the open sky");
+                    AnimagusRitualService.useTeaspoon(p, helper.absolutePos(floor), InteractionHand.MAIN_HAND);
+                    check(helper, ritual(p).dewSpot().isPresent(), () -> "the dark spot was not marked");
+                    sky(p, 1006L, 6000, false, false);
+                    AnimagusRitualService.useTeaspoon(p, helper.absolutePos(floor), InteractionHand.MAIN_HAND);
+                    check(helper, p.getMainHandItem().is(RitualItems.SILVER_TEASPOON.get()),
+                            () -> "dew taken after six days: " + p.getMainHandItem() + " " + ritual(p));
+                    AnimagusRitualService.dewTrodden(p);
+                    sky(p, 1012L, 6000, false, false);
+                    AnimagusRitualService.useTeaspoon(p, helper.absolutePos(floor), InteractionHand.MAIN_HAND);
+                    check(helper, p.getMainHandItem().is(RitualItems.SILVER_TEASPOON.get()),
+                            () -> "feet on the spot did not start the count again");
+                    sky(p, 1013L, 6000, false, false);
+                    AnimagusRitualService.useTeaspoon(p, helper.absolutePos(floor), InteractionHand.MAIN_HAND);
+                    check(helper, p.getMainHandItem().is(RitualItems.DEW_TEASPOON.get()),
+                            () -> "no dew after seven untouched days");
+                })
+                .thenExecute(() -> {
+                    retire(helper, p);
+                    for (int x = -1; x <= 1; x++) {
+                        for (int z = -1; z <= 1; z++) {
+                            for (int y = 0; y <= 2; y++) {
+                                helper.setBlock(floor.offset(x, y, z), Blocks.AIR);
+                            }
+                        }
+                    }
+                    helper.setBlock(open, Blocks.AIR);
+                })
+                .thenSucceed();
+    }
+
+    // ── setup ───────────────────────────────────────────────────────────
+
+    private static ServerPlayer wizard(GameTestHelper helper, String name) {
+        ServerPlayer p = WizardTestSupport.placeMockPlayer(helper, name, GameType.SURVIVAL);
+        WizardTestSupport.parkAtOrigin(helper, p);
+        SkillSystemAPI.forceUnlock(p, "animagus_study");
+        return p;
+    }
+
+    private static void retire(GameTestHelper helper, ServerPlayer p) {
+        AnimagusRitualService.testSky(p, null);
+        WizardTestSupport.retire(helper, p);
+    }
+
+    /** Stone at {@code x}, and a ritual phial set on it from a crystal phial. Returns the phial's relative pos. */
+    private static BlockPos stand(GameTestHelper helper, int x) {
+        BlockPos base = new BlockPos(x, HEIGHT, 1);
+        WizardTestSupport.forceChunks(helper, base, base.above(3));
+        helper.setBlock(base, Blocks.STONE);
+        ServerPlayer placer = WizardTestSupport.placeMockPlayer(helper, "Placer" + x, GameType.SURVIVAL);
+        try {
+            placer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BrewIngredientRegistry.CRYSTAL_PHIAL.get()));
+            check(helper, AnimagusRitualService.placePhial(placer, helper.absolutePos(base), Direction.UP,
+                    placer.getMainHandItem()), () -> "setup: no phial placed");
+        } finally {
+            WizardTestSupport.retire(helper, placer);
+        }
+        return base.above();
+    }
+
+    private static void clear(GameTestHelper helper, BlockPos phial) {
+        helper.setBlock(phial, Blocks.AIR);
+        helper.setBlock(phial.below(), Blocks.AIR);
+        helper.setBlock(phial.above(2), Blocks.AIR);
+    }
+
+    private static void sealUnderTheMoon(GameTestHelper helper, ServerPlayer p, BlockPos phial) {
+        sky(p, LEAF_DAY + 8, 18000, false, false);
+        touch(helper, p, phial, ItemStack.EMPTY);
+        check(helper, ritual(p).stage() == Stage.BREWING && contents(helper, phial) == Contents.LEAF,
+                () -> "the leaf did not go in at the full moon: " + ritual(p));
+    }
+
+    private static void touch(GameTestHelper helper, ServerPlayer p, BlockPos phial, ItemStack stack) {
+        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockPos at = helper.absolutePos(phial);
+        AnimagusRitualService.usePhial(p, at, helper.getLevel().getBlockState(at), p.getMainHandItem());
+    }
+
+    private static void sky(ServerPlayer p, long day, long timeOfDay, boolean cloudy, boolean thunder) {
+        AnimagusRitualService.testSky(p, new Sky(day * DAY + timeOfDay, cloudy, thunder));
+    }
+
+    private static AnimagusRitual ritual(ServerPlayer p) {
+        return AnimagusRitualService.get(p);
+    }
+
+    private static Contents contents(GameTestHelper helper, BlockPos phial) {
+        var state = helper.getLevel().getBlockState(helper.absolutePos(phial));
+        return state.is(RitualItems.RITUAL_PHIAL.get()) ? state.getValue(RitualPhialBlock.CONTENTS) : null;
+    }
+
+    private static ItemStack find(ServerPlayer p, net.minecraft.world.item.Item item) {
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (s.is(item)) {
+                return s;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+}

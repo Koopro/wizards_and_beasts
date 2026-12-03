@@ -100,6 +100,7 @@ public final class WizardsAndBeastsGameTests {
         PoachingTests.contribute(registrar);
         AuthorityTests.contribute(registrar);
         CanonRulingTests.contribute(registrar);
+        AnimagusRitualTests.contribute(registrar);
         AvadaRulingTests.contribute(registrar);
         HouseCupTests.contribute(registrar);
         FiendfyreTests.contribute(registrar);

@@ -34,6 +34,14 @@ public final class AnimagusCommands {
                         .executes(ctx -> transform(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("register")
                         .executes(ctx -> registerMinistry(ctx.getSource().getPlayerOrException())))
+                // Where the wizard stands in the Animagus ritual (heritage remake P5a); operators can wipe it.
+                .then(Commands.literal("ritual")
+                        .executes(ctx -> ritualStatus(ctx.getSource().getPlayerOrException()))
+                        .then(Commands.literal("reset")
+                                .requires(WizardsAndBeastsCommandPermissions.ADMIN)
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(ctx -> ritualReset(ctx.getSource(),
+                                                EntityArgument.getPlayer(ctx, "player"))))))
                 // Operator tool: an Animagus does not choose their form (CANON_AUDIT C-4).
                 .then(Commands.literal("form")
                         .requires(WizardsAndBeastsCommandPermissions.ADMIN)
@@ -221,5 +229,20 @@ public final class AnimagusCommands {
 
     private static void send(ServerPlayer player, String msg, ChatFormatting color) {
         player.sendSystemMessage(Component.literal(msg).withStyle(color));
+    }
+
+    private static int ritualStatus(ServerPlayer player) {
+        var ritual = at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService.get(player);
+        player.displayClientMessage(Component.translatable("animagus.wizards_and_beasts.ritual.status",
+                ritual.stage().name().toLowerCase(java.util.Locale.ROOT), ritual.recitals(), ritual.restarts()), false);
+        return 1;
+    }
+
+    private static int ritualReset(CommandSourceStack source, ServerPlayer target) {
+        at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService.set(target,
+                at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual.NONE);
+        source.sendSuccess(() -> Component.translatable("animagus.wizards_and_beasts.ritual.reset_done",
+                target.getDisplayName()), true);
+        return 1;
     }
 }

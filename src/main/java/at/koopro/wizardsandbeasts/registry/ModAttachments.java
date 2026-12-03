@@ -416,6 +416,17 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /**
+     * The Animagus ritual in progress (heritage remake P5). Kept on death: the phial on its shelf does not care;
+     * a leaf in the mouth does, and the ritual events spend it on death.
+     */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual>> ANIMAGUS_RITUAL =
+            ATTACHMENTS.register("animagus_ritual", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual.NONE)
+                    .serialize(at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual.CODEC.fieldOf("ritual"))
+                    .copyOnDeath()
+                    .build());
+
     /** Registry key string for Patronus form (e.g. minecraft:wolf). */
     public static final Supplier<AttachmentType<String>> PATRONUS_FORM =
             ATTACHMENTS.register("patronus_form", () -> AttachmentType.builder(() -> "")

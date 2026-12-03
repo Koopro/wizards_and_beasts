@@ -849,6 +849,19 @@
         "depth": 2,
         "min_tier": "regular",
         "weekly_limit": 1
+      },
+      {
+        "id": "silver_teaspoon",
+        "item": "wizards_and_beasts:silver_teaspoon",
+        "price_knuts": 58,
+        "depth": 4
+      },
+      {
+        "id": "deaths_head_chrysalis",
+        "item": "wizards_and_beasts:deaths_head_chrysalis",
+        "price_knuts": 29,
+        "depth": 4,
+        "min_tier": "regular"
       }
     ]
   }

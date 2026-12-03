@@ -2,34 +2,20 @@ package at.koopro.wizardsandbeasts.event.ability;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.ability.AnimagusAbilityService;
-import at.koopro.wizardsandbeasts.ability.AnimagusForms;
 import at.koopro.wizardsandbeasts.ability.AnimagusTransformService;
 import at.koopro.wizardsandbeasts.ability.PlayerAbilityHelper;
 import at.koopro.wizardsandbeasts.form.FormSystemAPI;
-import at.koopro.wizardsandbeasts.registry.ConsumableItemRegistry;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import at.koopro.wizardsandbeasts.feedback.NoticeKind;
-import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 
 /**
  * Server-side Animagus lifecycle:
  * <ul>
- *   <li>The mandrake-leaf ritual: a wizard who has learned the Animagus discipline
- *       right-clicks a mandrake during a thunderstorm to complete the transformation
- *       and gain the ability to assume a beast form.</li>
+ *   <li>The ritual that makes an Animagus lives in {@code animagus.ritual} (heritage remake P5).</li>
  *   <li>While in beast form, the player cannot use items or interact with blocks
  *       (a beast holds no wand), but may still melee — claw and bite.</li>
  *   <li>Death forces a revert out of beast form.</li>
@@ -39,59 +25,6 @@ import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 public final class AnimagusEvents {
 
     private AnimagusEvents() {}
-
-    @SubscribeEvent
-    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-
-        // The "no item use while transformed" cancel that used to open this method now lives in
-        // FormConstraintEvents, shared with the werewolf. It still runs -- and still runs first,
-        // because a cancelled event never reaches a later listener -- so a beast cannot start the
-        // ritual either.
-        ItemStack stack = event.getItemStack();
-        if (!stack.is(ConsumableItemRegistry.MANDRAKE.get())) return;
-        if (!(player.level() instanceof ServerLevel level)) return;
-
-        // Only a wizard who has learned the discipline can complete the ritual.
-        if (!AnimagusTransformService.hasAnimagusSkill(player)) return;
-        if (PlayerAbilityHelper.isAnimagusUnlocked(player)) return;
-
-        if (!level.isThundering()) {
-            player.displayClientMessage(Component.literal(
-                    "The mandrake stirs but the ritual needs the fury of a thunderstorm.")
-                    .withStyle(ChatFormatting.DARK_GREEN), true);
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.CONSUME);
-            return;
-        }
-
-        completeRitual(player, level, stack);
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.SUCCESS);
-    }
-
-    private static void completeRitual(ServerPlayer player, ServerLevel level, ItemStack mandrake) {
-        PlayerAbilityHelper.setAnimagusUnlocked(player, true);
-        if (PlayerAbilityHelper.getAnimagusFormId(player) == null) {
-            // Not chosen: the ritual reveals the animal the wizard already is (CANON_AUDIT C-4).
-            PlayerAbilityHelper.setAnimagusFormId(player, AnimagusForms.innateFormId(player.getUUID()));
-        }
-        if (!player.getAbilities().instabuild) {
-            mandrake.shrink(1);
-        }
-
-        level.sendParticles(at.koopro.wizardsandbeasts.particle.MagicMotes.magic(), player.getX(), player.getY() + 1.0, player.getZ(),
-                24, 0.5, 0.8, 0.5, 0.01);
-        level.sendParticles(at.koopro.wizardsandbeasts.particle.MagicMotes.magic(), player.getX(), player.getY() + 1.2, player.getZ(),
-                30, 0.5, 0.6, 0.5, 0.05);
-        level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 0.6f);
-
-        // One toast, not two chat lines: the second was a footnote to the first, and splitting them
-        // meant the Ministry hint scrolled away on its own.
-        PlayerFeedback.toast(player, NoticeKind.UNLOCK,
-                Component.translatable("animagus.wizards_and_beasts.achieved.title"),
-                Component.translatable("animagus.wizards_and_beasts.achieved.body"));
-    }
 
     /**
      * Death ends the transformation, body and all.

@@ -94,6 +94,7 @@ public class WizardsAndBeastsMod {
         ArmorItemRegistry.init();
         CanonItemRegistry.init();
         at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry.init();
+        at.koopro.wizardsandbeasts.animagus.ritual.RitualItems.init();
         ModCreatures.register();
         ModCreatures.registerSpawnEggs();
         ModEntities.ENTITY_TYPES.register(modEventBus);

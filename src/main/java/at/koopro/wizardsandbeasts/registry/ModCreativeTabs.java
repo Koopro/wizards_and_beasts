@@ -198,6 +198,8 @@ public class ModCreativeTabs {
                         // Potion ingredients and the tools that prepare them (brewing remake)
                         for (var tool : BrewIngredientRegistry.tools()) output.accept(tool.get());
                         for (var ingredient : BrewIngredientRegistry.ingredients().values()) output.accept(ingredient.get());
+                        // The Animagus ritual (heritage remake P5)
+                        for (var item : at.koopro.wizardsandbeasts.animagus.ritual.RitualItems.items()) output.accept(item.get());
                         // Gear & misc
                         output.accept(TrinketItemRegistry.REMEMBRALL.get());
                         output.accept(TrinketItemRegistry.OMNI_OCULARS.get());
