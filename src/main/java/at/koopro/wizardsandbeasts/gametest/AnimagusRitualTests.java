@@ -1,7 +1,14 @@
 package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.ability.PlayerAbilityHelper;
+import at.koopro.wizardsandbeasts.animagus.ritual.AnimagusMastery;
 import at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual;
+import at.koopro.wizardsandbeasts.animagus.ritual.AnimagusVision;
+import at.koopro.wizardsandbeasts.form.control.FormController;
+import at.koopro.wizardsandbeasts.form.state.FormState;
+import at.koopro.wizardsandbeasts.registry.ModAttachments;
+import at.koopro.wizardsandbeasts.registry.WandItemRegistry;
+import at.koopro.wizardsandbeasts.util.WandHelper;
 import at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual.Stage;
 import at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService;
 import at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService.Sky;
@@ -49,6 +56,12 @@ public final class AnimagusRitualTests {
         tests.add("animagus_ritual_disturbed_brews_murky",
                 "someone else touching the phial makes the storm leave a murky mouthful, not a red one",
                 AnimagusRitualTests::disturbedBrewsMurky);
+        tests.add("animagus_first_change",
+                "the red mouthful: pain, the animal named, the change; the wand stays behind; a beginner is held a while",
+                AnimagusRitualTests::firstChange);
+        tests.add("animagus_first_change_in_fear",
+                "moving once the animal is shown lets the animal mind hold them until dawn; a reversal spell still works",
+                AnimagusRitualTests::firstChangeInFear);
         tests.add("animagus_ritual_dew",
                 "dew wants a sunless spot and seven days; feet on it start the count again",
                 AnimagusRitualTests::dew);
@@ -260,6 +273,60 @@ public final class AnimagusRitualTests {
                         }
                     }
                     helper.setBlock(open, Blocks.AIR);
+                })
+                .thenSucceed();
+    }
+
+    private static void firstChange(GameTestHelper helper) {
+        ServerPlayer p = wizard(helper, "FirstChange");
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(WandItemRegistry.WAND.get()));
+        AnimagusRitualService.set(p, AnimagusRitual.NONE.withLeaf(LEAF_DAY).poured());
+        ItemStack draught = AnimagusRitualService.draughtFor(p, false);
+        helper.startSequence()
+                .thenExecute(() -> {
+                    check(helper, AnimagusRitualService.mayDrink(p, draught, InteractionHand.MAIN_HAND),
+                            () -> "could not drink with the wand in the other hand");
+                    AnimagusRitualService.drink(p, draught, false);
+                    check(helper, AnimagusVision.watching(p), () -> "no vision after the drink");
+                })
+                .thenIdle(AnimagusVision.CHANGE_AT + 30)
+                .thenExecute(() -> {
+                    check(helper, FormController.state(p).phase() == FormState.Phase.IN_FORM,
+                            () -> "no first change: " + FormController.state(p));
+                    check(helper, !WandHelper.isWand(p.getOffhandItem()), () -> "the wand changed with them");
+                    AnimagusMastery m = p.getData(ModAttachments.ANIMAGUS_MASTERY.get());
+                    check(helper, m.changes() == 1 && !m.animalMind() && m.locked(p.level().getGameTime()),
+                            () -> "not held as a beginner: " + m);
+                    check(helper, FormController.leave(p, FormState.Cause.WILL).refusal().isPresent(),
+                            () -> "a beginner willed themselves straight back");
+                })
+                .thenExecute(() -> {
+                    FormController.force(p, null, FormState.Cause.ADMIN);
+                    retire(helper, p);
+                })
+                .thenSucceed();
+    }
+
+    private static void firstChangeInFear(GameTestHelper helper) {
+        ServerPlayer p = wizard(helper, "Frightened");
+        AnimagusRitualService.set(p, AnimagusRitual.NONE.withLeaf(LEAF_DAY).poured());
+        ItemStack draught = AnimagusRitualService.draughtFor(p, false);
+        helper.startSequence()
+                .thenExecute(() -> AnimagusRitualService.drink(p, draught, false))
+                .thenIdle(AnimagusVision.SHOW_AT + 5)
+                .thenExecute(() -> p.teleportTo(p.getX() + 2.0, p.getY(), p.getZ()))
+                .thenIdle(AnimagusVision.CHANGE_AT - AnimagusVision.SHOW_AT + 30)
+                .thenExecute(() -> {
+                    AnimagusMastery m = p.getData(ModAttachments.ANIMAGUS_MASTERY.get());
+                    check(helper, m.animalMind(), () -> "fear did not let the animal mind in: " + m);
+                    check(helper, FormController.leave(p, FormState.Cause.WILL).refusal().isPresent(),
+                            () -> "the will beat the animal mind");
+                    check(helper, FormController.leave(p, FormState.Cause.SPELL).refusal().isEmpty(),
+                            () -> "a reversal spell could not bring them back");
+                })
+                .thenExecute(() -> {
+                    FormController.force(p, null, FormState.Cause.ADMIN);
+                    retire(helper, p);
                 })
                 .thenSucceed();
     }

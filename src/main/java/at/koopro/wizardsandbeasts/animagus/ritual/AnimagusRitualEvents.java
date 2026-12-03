@@ -57,6 +57,7 @@ public final class AnimagusRitualEvents {
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            AnimagusVision.stop(player.getUUID());
             AnimagusRitualService.died(player);
         }
     }
@@ -72,6 +73,7 @@ public final class AnimagusRitualEvents {
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
+        AnimagusVision.tick(server);
         if (server.getTickCount() % FEET_TICKS != 0) return;
         Map<GlobalPos, UUID> spots = AnimagusRitualService.dewSpots(server);
         if (spots.isEmpty()) return;

@@ -66,6 +66,27 @@ public final class AnimagusFormSource implements FormSource {
         return Optional.empty();
     }
 
+    /**
+     * A beginner may not change back at once, and a panicked first change lets the animal mind hold them until dawn
+     * (CANON_ANIMAGUS.md §1.3). Only the will is held back: a reversal spell, death or an operator still bring them
+     * home.
+     */
+    @Override
+    public Optional<Component> refuseLeave(ServerPlayer player, Identifier form, FormState.Cause cause) {
+        if (cause != FormState.Cause.WILL) {
+            return Optional.empty();
+        }
+        var mastery = player.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.ANIMAGUS_MASTERY.get());
+        long now = player.level().getGameTime();
+        if (!mastery.locked(now)) {
+            return Optional.empty();
+        }
+        return Optional.of(mastery.animalMind()
+                ? Component.translatable("message.wizards_and_beasts.animagus.animal_mind")
+                : Component.translatable("message.wizards_and_beasts.animagus.beginner",
+                        (mastery.lockUntil() - now + 19) / 20));
+    }
+
     @Override
     public void onEntered(ServerPlayer player, FormDefinition definition, FormState.Cause cause) {
         PlayerAbilityHelper.setCurrentlyTransformed(player, true);
@@ -75,6 +96,8 @@ public final class AnimagusFormSource implements FormSource {
         if (cause.instant()) {
             return;
         }
+        var masteryType = at.koopro.wizardsandbeasts.registry.ModAttachments.ANIMAGUS_MASTERY.get();
+        player.setData(masteryType, player.getData(masteryType).changed(player.level().getGameTime()));
         at.koopro.wizardsandbeasts.education.ExamSittings.practical(player,
                 at.koopro.wizardsandbeasts.owl.OWLSubject.TRANSFIGURATION);
         if (!PlayerAbilityHelper.isAnimagusRegistered(player)) {

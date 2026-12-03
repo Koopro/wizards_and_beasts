@@ -273,17 +273,23 @@ public final class AnimagusRitualService {
 
     /** Step 6: the mouthful out of the phial, into the hand. */
     private static InteractionResult pour(ServerPlayer player, AnimagusRitual ritual, GlobalPos here) {
-        ItemStack draught = new ItemStack(ritual.tainted()
-                ? RitualItems.MURKY_ANIMAGUS_DRAUGHT.get() : RitualItems.ANIMAGUS_DRAUGHT.get());
-        CompoundTag tag = new CompoundTag();
-        tag.putString(OWNER_KEY, player.getUUID().toString());
-        draught.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        ItemStack draught = draughtFor(player, ritual.tainted());
         set(player, ritual.poured());
         show(player.level(), here.pos(), Contents.EMPTY);
         player.getInventory().placeItemBackInInventory(draught);
         player.level().playSound(null, here.pos(), SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8f, 0.8f);
         say(player, ritual.tainted() ? "poured_murky" : "poured_red");
         return InteractionResult.SUCCESS;
+    }
+
+    /** A mouthful bound to its brewer. */
+    public static ItemStack draughtFor(ServerPlayer brewer, boolean murky) {
+        ItemStack draught = new ItemStack(murky
+                ? RitualItems.MURKY_ANIMAGUS_DRAUGHT.get() : RitualItems.ANIMAGUS_DRAUGHT.get());
+        CompoundTag tag = new CompoundTag();
+        tag.putString(OWNER_KEY, brewer.getUUID().toString());
+        draught.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        return draught;
     }
 
     /** Someone else touched a sealed phial. Canon names no consequence; ours is that it brews murky. */
@@ -461,8 +467,8 @@ public final class AnimagusRitualService {
     }
 
     /**
-     * The mouthful is drunk. Red: fiery pain, a double heartbeat, the animal they are (the vision and the first change
-     * come in P5b). Murky: P5e makes that a botched change; until then it is poured away and the rite starts over.
+     * The mouthful is drunk. Red: the vision ({@link AnimagusVision}) and the first change into the animal they are.
+     * Murky: P5e makes that a botched change; until then it is poured away and the rite starts over.
      */
     public static void drink(ServerPlayer player, ItemStack stack, boolean murky) {
         if (!isOwner(player, stack)) {
@@ -482,15 +488,30 @@ public final class AnimagusRitualService {
         PlayerAbilityHelper.setAnimagusUnlocked(player, true);
         if (PlayerAbilityHelper.getAnimagusFormId(player) == null) {
             // Not chosen: the rite shows the animal the wizard already is (CANON_ANIMAGUS.md §3.1, WBD04).
-            PlayerAbilityHelper.setAnimagusFormId(player, AnimagusForms.innateFormId(player.getUUID()));
+            PlayerAbilityHelper.setAnimagusFormId(player, drawForm(player));
         }
-        player.hurtServer(player.level(), player.damageSources().magic(), 4.0f);
-        player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 160, 0, false, false, true));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS,
-                1.2f, 1.4f);
-        PlayerFeedback.toast(player, NoticeKind.UNLOCK,
-                Component.translatable("animagus.wizards_and_beasts.achieved.title"),
-                Component.translatable("animagus.wizards_and_beasts.achieved.body"));
+        AnimagusVision.begin(player, PlayerAbilityHelper.getAnimagusFormId(player));
+    }
+
+    /**
+     * The animal for this person, among the forms that have a body, pulled toward their Patronus. A Patronus not yet
+     * cast is still theirs: the same determiner the charm uses names it.
+     */
+    public static String drawForm(ServerPlayer player) {
+        java.util.List<String> pool = AnimagusForms.IDS.stream()
+                .filter(id -> at.koopro.wizardsandbeasts.form.def.FormDefinitions.get(
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                                at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID, id)) != null)
+                .toList();
+        if (pool.isEmpty()) {
+            return AnimagusForms.innateFormId(player.getUUID());
+        }
+        String patronus = player.getData(ModAttachments.PATRONUS_FORM.get());
+        if (patronus == null || patronus.isBlank()) {
+            patronus = at.koopro.wizardsandbeasts.spell.patronus.PatronusFormDeterminer.determine(player.getUUID())
+                    .toString();
+        }
+        return AnimagusFormDraw.draw(player.getUUID(), patronus, pool);
     }
 
     private static boolean isOwner(ServerPlayer player, ItemStack stack) {

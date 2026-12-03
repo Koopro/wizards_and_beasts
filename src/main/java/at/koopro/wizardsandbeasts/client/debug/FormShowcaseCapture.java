@@ -186,6 +186,10 @@ public final class FormShowcaseCapture {
             buildPeopleScript(formId.substring(PEOPLE_PREFIX.length()));
             return;
         }
+        if (formId.startsWith(RITUAL_PREFIX)) {
+            buildRitualScript(formId.substring(RITUAL_PREFIX.length()));
+            return;
+        }
         // Human first, reset to the start line: the before of the transformation.
         SCRIPT.add(new Step("human", 30, true, Cam.QUARTER, p -> keys(false, false, false), p -> {
             reset(p);
@@ -218,6 +222,52 @@ public final class FormShowcaseCapture {
             p.respawn();
         }, NOTHING));
         SCRIPT.add(new Step("after_respawn", 20, true, Cam.QUARTER, NONE, NOTHING));
+    }
+
+    /**
+     * {@code ritual:vision} / {@code ritual:fear}: the Animagus draught drunk, the vision, the first change (heritage
+     * remake P5b). Eyes shots keep the GUI, so the titles and the Darkness show; {@code fear} steps away once the
+     * animal is named.
+     */
+    private static final String RITUAL_PREFIX = "ritual:";
+
+    private static void buildRitualScript(String which) {
+        boolean fear = which.equals("fear");
+        SCRIPT.add(new Step("human", 30, true, Cam.QUARTER, p -> keys(false, false, false), p -> {
+            reset(p);
+            FormController.force(p, null, FormState.Cause.ADMIN);
+            PlayerAbilityHelper.setAnimagusUnlocked(p, false);
+            PlayerAbilityHelper.setAnimagusFormId(p, null);
+            p.setData(at.koopro.wizardsandbeasts.registry.ModAttachments.ANIMAGUS_MASTERY.get(),
+                    at.koopro.wizardsandbeasts.animagus.ritual.AnimagusMastery.NONE);
+            at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService.set(p,
+                    at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual.NONE.withLeaf(0).poured());
+            p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,
+                    new net.minecraft.world.item.ItemStack(at.koopro.wizardsandbeasts.registry.WandItemRegistry.WAND.get()));
+        }));
+        SCRIPT.add(new Step("pain", 20, true, Cam.EYES, NONE, p -> {
+            var draught = at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService.draughtFor(p, false);
+            at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService.drink(p, draught, false);
+            LOGGER.info("Ritual showcase: drawn {}", PlayerAbilityHelper.getAnimagusFormId(p));
+        }));
+        SCRIPT.add(new Step("animal", 26, true, Cam.EYES, NONE, NOTHING));
+        if (fear) {
+            SCRIPT.add(new Step("fear", 12, true, Cam.EYES, NONE,
+                    p -> p.teleportTo(p.level(), p.getX() + 2.0, p.getY(), p.getZ(), Set.of(), -90.0F, 0.0F, true)));
+            SCRIPT.add(new Step("before_change", 40, true, Cam.EYES, NONE, NOTHING));
+        } else {
+            SCRIPT.add(new Step("no_fear", 30, true, Cam.EYES, NONE, NOTHING));
+            SCRIPT.add(new Step("before_change", 22, true, Cam.EYES, NONE, NOTHING));
+        }
+        SCRIPT.add(new Step("change", 12, true, Cam.QUARTER, NONE, NOTHING));
+        SCRIPT.add(new Step("in_form", 40, true, Cam.QUARTER, NONE, NOTHING));
+        SCRIPT.add(new Step("wand_left_behind", 4, true, Cam.SIDE, NONE, NOTHING));
+        SCRIPT.add(new Step("way_back_refused", 6, true, Cam.EYES, NONE,
+                p -> FormController.leave(p, FormState.Cause.WILL).refusal()
+                        .ifPresent(why -> p.displayClientMessage(why, true))));
+        SCRIPT.add(new Step("toast", 10, true, Cam.EYES, NONE, NOTHING));
+        SCRIPT.add(new Step("cleanup", 5, false, Cam.QUARTER, NONE,
+                p -> FormController.force(p, null, FormState.Cause.ADMIN)));
     }
 
     /** {@code people:metamorph} / {@code people:half_giant}: a people's own body, no change of form. */

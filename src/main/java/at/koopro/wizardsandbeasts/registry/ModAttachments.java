@@ -427,6 +427,14 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** How practised an Animagus is, and whether they can will themselves back yet (heritage remake P5b). */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.animagus.ritual.AnimagusMastery>> ANIMAGUS_MASTERY =
+            ATTACHMENTS.register("animagus_mastery", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.animagus.ritual.AnimagusMastery.NONE)
+                    .serialize(at.koopro.wizardsandbeasts.animagus.ritual.AnimagusMastery.CODEC.fieldOf("mastery"))
+                    .copyOnDeath()
+                    .build());
+
     /** Registry key string for Patronus form (e.g. minecraft:wolf). */
     public static final Supplier<AttachmentType<String>> PATRONUS_FORM =
             ATTACHMENTS.register("patronus_form", () -> AttachmentType.builder(() -> "")
