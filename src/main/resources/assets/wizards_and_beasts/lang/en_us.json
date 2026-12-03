@@ -10437,5 +10437,18 @@
   "item.wizards_and_beasts.spectacles.desc": "Worn on the face. An Animagus who wears them carries the rings into the animal.",
   "livery.wizards_and_beasts.spectacles_wire": "Wire",
   "livery.wizards_and_beasts.spectacles_gold": "Gold",
-  "livery.wizards_and_beasts.spectacles_horn": "Horn"
+  "livery.wizards_and_beasts.spectacles_horn": "Horn",
+  "location.wizards_and_beasts.service.animagus_registration": "Animagus Registry: register",
+  "location.wizards_and_beasts.service.animagus_register": "Animagus Registry: read the register",
+  "animagus.wizards_and_beasts.registry.not_animagus": "Only an Animagus can be registered.",
+  "animagus.wizards_and_beasts.registry.already": "You are already on the register.",
+  "animagus.wizards_and_beasts.registry.quote": "Your animal and markings go on the public record: %s. No fee.",
+  "animagus.wizards_and_beasts.registry.done": "Registered Animagus",
+  "animagus.wizards_and_beasts.registry.done.body": "Your animal and markings are on the public register. Your changes are lawful.",
+  "animagus.wizards_and_beasts.registry.read_quote": "The public register of Animagi: %s entries.",
+  "animagus.wizards_and_beasts.registry.heading": "Animagus Registry (%s)",
+  "animagus.wizards_and_beasts.registry.empty": "No one is registered.",
+  "animagus.wizards_and_beasts.registry.go_to_desk": "Register in person at a Ministry clerk: the Improper Use of Magic Office takes your animal and markings.",
+  "animagus.wizards_and_beasts.marking.spectacles": "spectacle markings round the eyes",
+  "spell.wizards_and_beasts.animagus_reversal.forced": "A blue-white flash: you are forced back into your own shape."
 }

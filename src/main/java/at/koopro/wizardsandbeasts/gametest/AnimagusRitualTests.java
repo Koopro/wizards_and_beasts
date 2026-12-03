@@ -65,6 +65,12 @@ public final class AnimagusRitualTests {
         tests.add("animagus_spectacles_become_rings",
                 "spectacles worn at the drink become the spectacle rings on the animal's coat (McGonagall)",
                 AnimagusRitualTests::spectaclesBecomeRings);
+        tests.add("animagus_registry",
+                "registering puts the animal and markings on the public register and makes changes lawful; revoking strikes it",
+                AnimagusRitualTests::registry);
+        tests.add("animagus_forced_reversal",
+                "the reversal effect brings an Animagus back even through a beginner's hold; a werewolf or a human is untouched",
+                AnimagusRitualTests::forcedReversal);
         tests.add("animagus_ritual_dew",
                 "dew wants a sunless spot and seven days; feet on it start the count again",
                 AnimagusRitualTests::dew);
@@ -356,6 +362,72 @@ public final class AnimagusRitualTests {
                     retire(helper, p);
                 })
                 .thenSucceed();
+    }
+
+    private static void registry(GameTestHelper helper) {
+        ServerPlayer p = wizard(helper, "Minerva2");
+        ServerPlayer muggle = wizard(helper, "NotAnAnimagus");
+        try {
+            check(helper, !at.koopro.wizardsandbeasts.animagus.registry.AnimagusRegister.register(muggle),
+                    () -> "a non-Animagus went on the register");
+            PlayerAbilityHelper.setAnimagusUnlocked(p, true);
+            PlayerAbilityHelper.setAnimagusFormId(p, "animagus_cat");
+            p.setData(ModAttachments.ANIMAGUS_MASTERY.get(), AnimagusMastery.NONE.withCoat("silver_tabby_spectacles"));
+            check(helper, at.koopro.wizardsandbeasts.animagus.registry.AnimagusRegister.register(p),
+                    () -> "an Animagus could not register");
+            check(helper, PlayerAbilityHelper.isAnimagusRegistered(p), () -> "registered, but the law does not know");
+            var entry = at.koopro.wizardsandbeasts.animagus.registry.AnimagusRegister.get(p.level().getServer())
+                    .entries().stream().filter(e -> e.who().equals(p.getUUID())).findFirst();
+            check(helper, entry.isPresent() && entry.get().coat().equals("silver_tabby_spectacles")
+                    && entry.get().form().equals("animagus_cat"), () -> "the register line is wrong: " + entry);
+            String text = at.koopro.wizardsandbeasts.animagus.registry.AnimagusRegister
+                    .describe("animagus_cat", "silver_tabby_spectacles").getString();
+            check(helper, text.contains("silver tabby") || text.contains("Silver"), () -> "description: " + text);
+            at.koopro.wizardsandbeasts.animagus.registry.AnimagusRegister.revoke(p);
+            check(helper, !PlayerAbilityHelper.isAnimagusRegistered(p)
+                    && at.koopro.wizardsandbeasts.animagus.registry.AnimagusRegister.get(p.level().getServer())
+                    .entries().stream().noneMatch(e -> e.who().equals(p.getUUID())), () -> "revoke left a trace");
+            helper.succeed();
+        } finally {
+            retire(helper, p);
+            retire(helper, muggle);
+        }
+    }
+
+    private static void forcedReversal(GameTestHelper helper) {
+        ServerPlayer p = wizard(helper, "Wormtail2");
+        ServerPlayer human = wizard(helper, "Bystander");
+        net.minecraft.resources.Identifier rat = net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID, "animagus_rat");
+        helper.startSequence()
+                .thenExecute(() -> {
+                    PlayerAbilityHelper.setAnimagusUnlocked(p, true);
+                    PlayerAbilityHelper.setAnimagusFormId(p, "animagus_rat");
+                    FormController.force(p, rat, FormState.Cause.ADMIN);
+                    p.setData(ModAttachments.ANIMAGUS_MASTERY.get(),
+                            AnimagusMastery.NONE.changed(p.level().getGameTime()));
+                    check(helper, FormController.leave(p, FormState.Cause.WILL).refusal().isPresent(),
+                            () -> "setup: the beginner's hold is not on");
+                    reverse(helper, p, human);
+                    reverse(helper, human, p);
+                    check(helper, FormController.state(human).phase() == FormState.Phase.HUMAN,
+                            () -> "the spell did something to a human");
+                })
+                .thenIdle(40)
+                .thenExecute(() -> check(helper, FormController.state(p).phase() == FormState.Phase.HUMAN,
+                        () -> "Pettigrew is still a rat: " + FormController.state(p)))
+                .thenExecute(() -> {
+                    FormController.force(p, null, FormState.Cause.ADMIN);
+                    retire(helper, p);
+                    retire(helper, human);
+                })
+                .thenSucceed();
+    }
+
+    private static void reverse(GameTestHelper helper, ServerPlayer target, ServerPlayer caster) {
+        new at.koopro.wizardsandbeasts.spell.effect.SpellEffectComponent.RevertAnimagus().apply(
+                new at.koopro.wizardsandbeasts.spell.effect.SpellEffectContext(caster, target, helper.getLevel(),
+                        target.position(), 1f, 1f, 1f));
     }
 
     // ── setup ───────────────────────────────────────────────────────────

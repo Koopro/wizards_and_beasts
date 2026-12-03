@@ -14,6 +14,8 @@ import at.koopro.wizardsandbeasts.spell.core.SpellFamily;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
 import at.koopro.wizardsandbeasts.spell.data.PlayerSpellData;
 import at.koopro.wizardsandbeasts.spell.lib.SpellHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -81,7 +83,8 @@ public sealed interface SpellEffectComponent permits
         SpellEffectComponent.SwapActiveSpell,
         SpellEffectComponent.InterruptCast,
         SpellEffectComponent.ParticleBurst,
-        SpellEffectComponent.BoggartBanish {
+        SpellEffectComponent.BoggartBanish,
+        SpellEffectComponent.RevertAnimagus {
 
     Logger LOGGER = LogUtils.getLogger();
 
@@ -135,7 +138,8 @@ public sealed interface SpellEffectComponent permits
         SWAP_ACTIVE_SPELL("swap_active_spell", SwapActiveSpell.CODEC),
         INTERRUPT_CAST("interrupt_cast", InterruptCast.CODEC),
         PARTICLE_BURST("particle_burst", ParticleBurst.CODEC),
-        BOGGART_BANISH("boggart_banish", BoggartBanish.CODEC);
+        BOGGART_BANISH("boggart_banish", BoggartBanish.CODEC),
+        REVERT_ANIMAGUS("revert_animagus", RevertAnimagus.CODEC);
 
         public static final Codec<Type> CODEC = StringRepresentable.fromValues(Type::values);
 
@@ -666,6 +670,42 @@ public sealed interface SpellEffectComponent permits
      * courage-steadying cast against ordinary fear. This is what makes Riddikulus the anti-Boggart
      * charm rather than a generic buff — the Boggart is the only thing it targets.
      */
+    /**
+     * Forces an Animagus back into human shape (PoA ch. 19: Lupin and Black, a blue-white flash from both wands, and
+     * Scabbers grows into Pettigrew). Does nothing to a true animal, and nothing to a werewolf, a Veela or anything else
+     * changed by something other than will: only an Animagus's own animal is undone.
+     */
+    record RevertAnimagus() implements SpellEffectComponent {
+        public static final MapCodec<RevertAnimagus> CODEC = MapCodec.unit(new RevertAnimagus());
+
+        @Override
+        public Type type() {
+            return Type.REVERT_ANIMAGUS;
+        }
+
+        @Override
+        public void apply(SpellEffectContext ctx) {
+            if (!standardEnabled() || !(ctx.target() instanceof ServerPlayer target)) return;
+            var state = at.koopro.wizardsandbeasts.form.control.FormController.state(target);
+            boolean animagus = state.form()
+                    .map(at.koopro.wizardsandbeasts.form.def.FormDefinitions::get)
+                    .map(def -> def.kind() == at.koopro.wizardsandbeasts.form.def.FormKind.ANIMAGUS)
+                    .orElse(false);
+            if (!animagus) return;
+            if (state.phase() != at.koopro.wizardsandbeasts.form.state.FormState.Phase.IN_FORM) {
+                at.koopro.wizardsandbeasts.form.control.FormController.force(target, null,
+                        at.koopro.wizardsandbeasts.form.state.FormState.Cause.SPELL);
+            } else {
+                at.koopro.wizardsandbeasts.form.control.FormController.leave(target,
+                        at.koopro.wizardsandbeasts.form.state.FormState.Cause.SPELL);
+            }
+            SpellHelper.spawnBurst(ctx.level(), SpellFamily.ARCANE, 0xFFD8ECFF,
+                    target.getBoundingBox().getCenter(), 40, 0.6);
+            target.displayClientMessage(Component.translatable("spell.wizards_and_beasts.animagus_reversal.forced"),
+                    true);
+        }
+    }
+
     record BoggartBanish(float radius) implements SpellEffectComponent {
         private static final Identifier BOGGART_ID =
                 Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "boggart");

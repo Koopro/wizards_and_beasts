@@ -134,7 +134,14 @@ public final class AnimagusCommands {
             send(player, "You are already a registered Animagus.", ChatFormatting.GRAY);
             return 1;
         }
-        PlayerAbilityHelper.setAnimagusRegistered(player, true);
+        // Registering is done in person at a Ministry clerk (P5d). With the Ministry switched off there is no desk to
+        // go to, so the old word-of-honour registration stands in.
+        if (at.koopro.wizardsandbeasts.module.ModuleManager.isEnabled(at.koopro.wizardsandbeasts.module.Module.MINISTRY)) {
+            player.displayClientMessage(Component.translatable("animagus.wizards_and_beasts.registry.go_to_desk")
+                    .withStyle(ChatFormatting.GRAY), false);
+            return 0;
+        }
+        at.koopro.wizardsandbeasts.animagus.registry.AnimagusRegister.register(player);
         send(player, "You are now a registered Animagus with the Ministry of Magic.", ChatFormatting.GREEN);
         return 1;
     }

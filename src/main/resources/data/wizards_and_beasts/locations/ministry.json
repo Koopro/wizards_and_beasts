@@ -1,5 +1,5 @@
 {
-  "_comment": "The Ministry as a place: any villager with the ministry_clerk profession (job site: an examination desk; the Wizarding Examinations Authority is a Ministry office) keeps it. Ministry module only. Contracts are Ministry notices: creature census for the Beast Division, curse clearance, and the lawful outlet for contraband and restricted goods (surrender pays less than a fence and carries no risk). The market is the Portkey Office: one registered Portkey a week. The licence office sells the papers a gate asks for (licence_<type>, fee from ministryLicenceFeeKnuts, not fee_knuts); licensed dark practice needs associate standing.",
+  "_comment": "The Ministry as a place: any villager with the ministry_clerk profession (job site: an examination desk; the Wizarding Examinations Authority is a Ministry office) keeps it. Ministry module only. Contracts are Ministry notices: creature census for the Beast Division, curse clearance, and the lawful outlet for contraband and restricted goods (surrender pays less than a fence and carries no risk). The market is the Portkey Office: one registered Portkey a week. The licence office sells the papers a gate asks for (licence_<type>, fee from ministryLicenceFeeKnuts, not fee_knuts); licensed dark practice needs associate standing. The Animagus Registry (Improper Use of Magic Office): an Animagus registers here, free, and anyone may read the public register.",
   "module": "ministry",
   "skin": "ministry",
   "presence": {
@@ -46,6 +46,8 @@
   "services": [
     { "service": "wizards_and_beasts:courier_dispatch", "min_tier": "visitor" },
     { "service": "wizards_and_beasts:apparition_test", "min_tier": "visitor", "fee_knuts": 5916 },
+    { "service": "wizards_and_beasts:animagus_registration", "min_tier": "visitor" },
+    { "service": "wizards_and_beasts:animagus_register", "min_tier": "visitor" },
     { "service": "wizards_and_beasts:licence_broom", "min_tier": "visitor" },
     { "service": "wizards_and_beasts:licence_ministry_access", "min_tier": "visitor" },
     { "service": "wizards_and_beasts:licence_restricted_substances", "min_tier": "visitor" },
