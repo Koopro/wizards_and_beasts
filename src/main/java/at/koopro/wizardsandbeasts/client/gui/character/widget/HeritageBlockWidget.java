@@ -66,9 +66,35 @@ public final class HeritageBlockWidget {
                             + " (" + Component.translatable(condition.getTranslationKey()).getString() + ")");
         }
         y = row(g, font, x, y, w, "patronus", resolvePatronus());
-        String animagus = resolveAnimagus();
-        if (!NONE.equals(animagus)) {
-            y = row(g, font, x, y, w, "animagus", animagus);
+        // The Animagus record (heritage remake P6): the animal and its markings once known, the register, and how
+        // far the ritual has come while it runs.
+        var animagus = at.koopro.wizardsandbeasts.client.form.ClientAnimagus.get();
+        if (!animagus.form().isEmpty()) {
+            String coat = animagus.coat();
+            boolean rings = at.koopro.wizardsandbeasts.animagus.ritual.AnimagusCoat.marked(coat);
+            String plain = rings ? coat.substring(0, coat.lastIndexOf('_')) : coat;
+            String described = at.koopro.wizardsandbeasts.animagus.registry.AnimagusRegister
+                    .describe(animagus.form(), plain).getString();
+            y = row(g, font, x, y, w, animagus.mishap() ? "animagus_mishap" : "animagus", described);
+            if (rings) {
+                y = row(g, font, x, y, w, "animagus_markings", Component.translatable(
+                        "gui.wizards_and_beasts.character_sheet.identity.markings."
+                                + coat.substring(coat.lastIndexOf('_') + 1)).getString());
+            }
+            if (animagus.unlocked()) {
+                y = row(g, font, x, y, w, "animagus_register", Component.translatable(animagus.registered()
+                        ? "gui.wizards_and_beasts.character_sheet.identity.registered"
+                        : "gui.wizards_and_beasts.character_sheet.identity.unregistered").getString());
+            }
+        } else {
+            String transformedInto = resolveAnimagus();
+            if (!NONE.equals(transformedInto)) {
+                y = row(g, font, x, y, w, "animagus", transformedInto);
+            }
+        }
+        if (!"none".equals(animagus.stage())) {
+            y = row(g, font, x, y, w, "animagus_ritual", Component.translatable(
+                    "gui.wizards_and_beasts.character_sheet.identity.ritual." + animagus.stage()).getString());
         }
 
         for (HeritageTraits.Kind kind : HeritageTraits.Kind.values()) {

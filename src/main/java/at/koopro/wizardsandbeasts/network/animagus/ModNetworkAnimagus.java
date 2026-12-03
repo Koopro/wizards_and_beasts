@@ -19,6 +19,11 @@ public final class ModNetworkAnimagus {
                 AnimagusHairPayloads.Request.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         at.koopro.wizardsandbeasts.client.form.AnimagusHairSampler::answer));
+        registrar.playToClient(
+                AnimagusSummaryS2CPayload.TYPE,
+                AnimagusSummaryS2CPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> at.koopro.wizardsandbeasts.client.form.ClientAnimagus.set(payload)));
         registrar.playToServer(
                 AnimagusHairPayloads.Answer.TYPE,
                 AnimagusHairPayloads.Answer.STREAM_CODEC,

@@ -232,6 +232,10 @@ public final class FormShowcaseCapture {
     private static final String RITUAL_PREFIX = "ritual:";
 
     private static void buildRitualScript(String which) {
+        if (which.equals("hud")) {
+            buildHudLook();
+            return;
+        }
         if (which.equals("mishap")) {
             brighten();
             for (String beast : at.koopro.wizardsandbeasts.ability.AnimagusForms.BEAST_KEYS) {
@@ -289,6 +293,60 @@ public final class FormShowcaseCapture {
         SCRIPT.add(new Step("toast", 10, true, Cam.EYES, NONE, NOTHING));
         SCRIPT.add(new Step("cleanup", 5, false, Cam.QUARTER, NONE,
                 p -> FormController.force(p, null, FormState.Cause.ADMIN)));
+    }
+
+    /**
+     * {@code ritual:hud}: the P6 look. The Animagus chip at each ritual stage and in the animal, the Identity page with
+     * the Animagus record, and the heritage gate with the half-giant selected (its true height).
+     */
+    private static void buildHudLook() {
+        Identifier cat = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "animagus_cat");
+        var ritual = at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual.NONE;
+        SCRIPT.add(new Step("hud_leaf", 40, true, Cam.EYES, p -> keys(false, false, false), p -> {
+            reset(p);
+            FormController.force(p, null, FormState.Cause.ADMIN);
+            long day = p.level().getServer().overworld().getDayTime() / 24000L;
+            at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService.set(p, ritual.withLeaf(day));
+        }));
+        SCRIPT.add(new Step("hud_recite", 40, true, Cam.EYES, NONE, p -> {
+            long day = p.level().getServer().overworld().getDayTime() / 24000L;
+            var spot = p.blockPosition().offset(0, -1, 3);
+            p.level().setBlockAndUpdate(spot.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            p.level().setBlockAndUpdate(spot, at.koopro.wizardsandbeasts.animagus.ritual.RitualItems.RITUAL_PHIAL.get()
+                    .defaultBlockState());
+            var r = ritual.withLeaf(0).sealed(net.minecraft.core.GlobalPos.of(p.level().dimension(), spot), day)
+                    .withHair().withDew().withChrysalis().recited(1).recited(2).recited(3);
+            at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService.set(p, r);
+        }));
+        SCRIPT.add(new Step("hud_in_animal", 60, true, Cam.EYES, NONE, p -> {
+            at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService.set(p, ritual);
+            PlayerAbilityHelper.setAnimagusUnlocked(p, true);
+            PlayerAbilityHelper.setAnimagusFormId(p, "animagus_cat");
+            PlayerAbilityHelper.setAnimagusRegistered(p, false);
+            p.setData(at.koopro.wizardsandbeasts.registry.ModAttachments.ANIMAGUS_MASTERY.get(),
+                    at.koopro.wizardsandbeasts.animagus.ritual.AnimagusMastery.NONE.withCoat("silver_tabby_spectacles"));
+            FormController.enter(p, cat, FormState.Cause.WILL);
+        }));
+        SCRIPT.add(new Step("screen_identity_page", 30, true, Cam.EYES,
+                p -> Minecraft.getInstance().setScreen(
+                        at.koopro.wizardsandbeasts.client.gui.character.CharacterSheetScreen.onTab(
+                                at.koopro.wizardsandbeasts.client.gui.character.SheetTab.IDENTITY)),
+                p -> FormController.force(p, null, FormState.Cause.ADMIN)));
+        SCRIPT.add(new Step("screen_heritage_gate_half_giant", 20, true, Cam.EYES, p -> {
+            var screen = new at.koopro.wizardsandbeasts.client.heritage.gui.HeritageSelectionScreen();
+            Minecraft.getInstance().setScreen(screen);
+            try {
+                var h = screen.getClass().getDeclaredMethod("selectHeritage", at.koopro.wizardsandbeasts.heritage.Heritage.class);
+                h.setAccessible(true);
+                h.invoke(screen, at.koopro.wizardsandbeasts.heritage.Heritage.GIANT);
+                var v = screen.getClass().getDeclaredMethod("selectVariant", at.koopro.wizardsandbeasts.heritage.HeritageVariant.class);
+                v.setAccessible(true);
+                v.invoke(screen, at.koopro.wizardsandbeasts.heritage.HeritageVariant.GIANT_HALF);
+            } catch (ReflectiveOperationException e) {
+                LOGGER.error("HUD look: cannot select the half-giant", e);
+            }
+        }, NOTHING));
+        SCRIPT.add(new Step("close", 5, false, Cam.QUARTER, p -> Minecraft.getInstance().setScreen(null), NOTHING));
     }
 
     /**
@@ -540,7 +598,8 @@ public final class FormShowcaseCapture {
         if (SCRIPT.get(step).shoot()) {
             mc.gui.getChat().clearMessages(false);
             mc.getToastManager().clear();
-            if (mc.screen != null) {
+            // A "screen_" step photographs the screen it opened; every other shot is of the world.
+            if (mc.screen != null && !SCRIPT.get(step).name().startsWith("screen_")) {
                 mc.setScreen(null);
             }
             captureThisFrame = true;

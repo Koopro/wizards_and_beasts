@@ -227,6 +227,8 @@ public class WizardsAndBeastsClient {
         event.registerAboveAll(at.koopro.wizardsandbeasts.client.travel.TimeTrialClient.ID,
                 at.koopro.wizardsandbeasts.client.travel.TimeTrialClient::render);
         event.registerAboveAll(ObscurusOverlay.ID, ObscurusOverlay::render);
+        event.registerAboveAll(at.koopro.wizardsandbeasts.client.form.AnimagusHud.ID,
+                at.koopro.wizardsandbeasts.client.form.AnimagusHud::render);
         event.registerAboveAll(MobEffectFullscreenOverlays.ID, MobEffectFullscreenOverlays::render);
         event.registerAboveAll(CrucioScreenRenderer.ID, CrucioScreenRenderer::render);
         event.registerAboveAll(TransitionEffectRenderer.ID, TransitionEffectRenderer::render);

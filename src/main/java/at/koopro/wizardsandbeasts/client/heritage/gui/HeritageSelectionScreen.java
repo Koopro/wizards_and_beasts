@@ -457,7 +457,15 @@ public class HeritageSelectionScreen extends Screen {
             return;
         }
         if (minecraft != null && minecraft.player instanceof LocalPlayer player) {
+            var body = at.koopro.wizardsandbeasts.heritage.body.PeopleBody.of(selectedHeritage, selectedVariant);
+            viewport.setBodyHeight(body.height());
             viewport.render(g, S, pv.x(), pv.y(), pv.w(), pv.h(), partialTick, player, mouseX, mouseY);
+            if (!body.human()) {
+                // The height in blocks under the figure: what the box will be.
+                String label = String.format(java.util.Locale.ROOT, "%.1f", body.height());
+                g.drawString(font, Component.translatable("gui.wizards_and_beasts.heritage.height", label),
+                        pv.x() + 4, pv.bottom() - font.lineHeight - 3, WizardsPalette.PAGE_INK_3, false);
+            }
         } else {
             Ui.inset(g, S, pv.x(), pv.y(), pv.w(), pv.h());
         }

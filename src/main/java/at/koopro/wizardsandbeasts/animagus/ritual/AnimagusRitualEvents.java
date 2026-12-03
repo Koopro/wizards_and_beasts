@@ -64,9 +64,18 @@ public final class AnimagusRitualEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % CLOCK_TICKS == 0) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (player.tickCount % CLOCK_TICKS == 0) {
             AnimagusRitualService.tick(player);
         }
+        if (player.tickCount % 20 == 0) {
+            AnimagusSummary.pushIfChanged(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        AnimagusSummary.forget(event.getEntity().getUUID());
     }
 
     /** Human feet on a dew spot start its seven days over. */
