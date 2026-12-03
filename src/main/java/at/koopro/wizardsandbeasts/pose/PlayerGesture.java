@@ -45,7 +45,12 @@ public enum PlayerGesture {
     /** A stoop to pick something off the ground: a creature's sign. */
     STOOP("stoop", 14),
     /** Doubled over, arms clutched to the chest, shaking: the werewolf change coming on. */
-    HUNCH("hunch", 50);
+    HUNCH("hunch", 50),
+    /**
+     * The werewolf change on the human body (PoA 2004, the hill): rigid, head up to the moon, then shaking, then
+     * doubled over clutching the chest. Ends on the pose the wolf rig's {@code emerge} clip starts from.
+     */
+    WEREWOLF_THROES("werewolf_throes", 60);
 
     private final String id;
     private final int ticks;

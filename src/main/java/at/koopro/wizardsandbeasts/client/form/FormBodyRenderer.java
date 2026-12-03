@@ -39,7 +39,8 @@ public final class FormBodyRenderer {
      * What the render state carries: whose body it is, the form to draw (empty: the human, mid-shift), and the
      * live movement flags the clip choice needs.
      */
-    public record Body(UUID player, Optional<ClientFormStates.View> view, boolean sprinting, boolean airborne) {}
+    public record Body(UUID player, Optional<ClientFormStates.View> view, boolean sprinting, boolean airborne,
+                       boolean swimming, boolean sneaking) {}
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void registerModifier(RegisterRenderStateModifiersEvent event) {
@@ -53,8 +54,23 @@ public final class FormBodyRenderer {
             boolean airborne = !player.onGround() && !player.isInWater() && !player.isPassenger()
                     && !player.getAbilities().flying;
             living.setRenderData(BODY, new Body(player.getUUID(), ClientFormStates.drawn(player.getUUID()),
-                    player.isSprinting(), airborne));
+                    player.isSprinting(), airborne, player.isInWater() && !player.onGround(),
+                    player.isCrouching()));
         });
+    }
+
+    /** The definition's one-shot clip for a running shift (emerge in, recede out), qualified; null when settled. */
+    static @Nullable String shiftClip(ClientFormStates.View view) {
+        var phase = view.state().phase();
+        if (!phase.shifting()) {
+            return null;
+        }
+        var rig = view.definition().rig();
+        return view.definition().shift()
+                .flatMap(shift -> (phase == at.koopro.wizardsandbeasts.form.state.FormState.Phase.SHIFTING_IN
+                        ? shift.in() : shift.out()).formClip())
+                .map(rig::qualify)
+                .orElse(null);
     }
 
     public static @Nullable Body bodyOf(LivingEntityRenderState state) {
@@ -77,7 +93,7 @@ public final class FormBodyRenderer {
         poseStack.scale(scale, scale, scale);
         try {
             return PlayerFormGeoRenderer.render(rig, body.player(), state, body.sprinting(), body.airborne(),
-                    poseStack, collector, camera);
+                    body.swimming(), body.sneaking(), shiftClip(view), poseStack, collector, camera);
         } finally {
             poseStack.popPose();
         }

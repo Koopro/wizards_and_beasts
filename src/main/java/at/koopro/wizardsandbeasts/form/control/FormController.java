@@ -201,6 +201,25 @@ public final class FormController {
         settleIn(player, form, def, source, variant, cause);
     }
 
+    /**
+     * Changes the skin a changed player wears, nothing else: no shift, no source hooks. For admin tools, the
+     * showcase, and a source that derives the coat from the person (hair colour) after the fact. False when the
+     * player is human or the form has no such variant.
+     */
+    public static boolean restyle(ServerPlayer player, String variant) {
+        FormState current = state(player);
+        if (current.form().isEmpty()) {
+            return false;
+        }
+        FormDefinition def = FormDefinitions.get(current.form().get());
+        if (def == null || !def.rig().variants().contains(variant)) {
+            return false;
+        }
+        set(player, new FormState(current.form(), variant, current.phase(), current.phaseStart(),
+                current.phaseTicks(), current.cause()));
+        return true;
+    }
+
     // ── the clock ───────────────────────────────────────────────────────────────────────────────────────────
 
     @SubscribeEvent

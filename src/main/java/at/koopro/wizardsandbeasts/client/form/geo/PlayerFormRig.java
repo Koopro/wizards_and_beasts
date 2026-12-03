@@ -33,13 +33,14 @@ import java.util.Map;
 public record PlayerFormRig(String asset, String idleClip, @Nullable String movementClip,
                             @Nullable String attackClip, @Nullable String hurtClip,
                             @Nullable String runClip, @Nullable String airClip,
-                            @Nullable Identifier texture) {
+                            @Nullable Identifier texture,
+                            @Nullable String swimClip, @Nullable String sneakClip) {
 
     /** A legacy-map rig: texture at {@code textures/entity/<asset>.png}. */
     public PlayerFormRig(String asset, String idleClip, @Nullable String movementClip,
                          @Nullable String attackClip, @Nullable String hurtClip,
                          @Nullable String runClip, @Nullable String airClip) {
-        this(asset, idleClip, movementClip, attackClip, hurtClip, runClip, airClip, null);
+        this(asset, idleClip, movementClip, attackClip, hurtClip, runClip, airClip, null, null, null);
     }
 
     /**
@@ -55,7 +56,9 @@ public record PlayerFormRig(String asset, String idleClip, @Nullable String move
                 rig.clip("run").orElse(null),
                 rig.clip("air").orElse(null),
                 Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID,
-                        "textures/entity/form/" + rig.asset() + "/" + rig.variantOrDefault(variant) + ".png"));
+                        "textures/entity/form/" + rig.asset() + "/" + rig.variantOrDefault(variant) + ".png"),
+                rig.clip("swim").orElse(null),
+                rig.clip("sneak").orElse(null));
     }
 
     /** A rig with no sprint or airborne clips, which is every form but the stag. */
@@ -166,6 +169,33 @@ public record PlayerFormRig(String asset, String idleClip, @Nullable String move
      * falls through when the rig does not declare the clip, so a rig without the newer clips chooses
      * exactly what it always did.
      */
+    /**
+     * The clip for the live body, every role: hurt, attack, swim, airborne, sneak, run, walk, idle, first that
+     * the rig has wins.
+     */
+    public String clipFor(boolean moving, boolean sprinting, boolean airborne, boolean swimming, boolean sneaking,
+                          boolean attacking, boolean hurt) {
+        if (hurt && hurtClip != null) {
+            return hurtClip;
+        }
+        if (attacking && attackClip != null) {
+            return attackClip;
+        }
+        if (swimming && swimClip != null) {
+            return swimClip;
+        }
+        if (airborne && airClip != null) {
+            return airClip;
+        }
+        if (sneaking && sneakClip != null) {
+            return sneakClip;
+        }
+        if (moving && sprinting && runClip != null) {
+            return runClip;
+        }
+        return moving && movementClip != null ? movementClip : idleClip;
+    }
+
     public String clipFor(boolean moving, boolean sprinting, boolean airborne, boolean attacking,
                           boolean hurt) {
         if (hurt && hurtClip != null) {

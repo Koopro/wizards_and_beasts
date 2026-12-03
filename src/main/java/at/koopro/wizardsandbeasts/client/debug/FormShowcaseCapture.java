@@ -76,11 +76,13 @@ public final class FormShowcaseCapture {
     private static final int STAGE_Y = 200;
     /** Walks run east along the stage, from here. */
     private static final double START_X = -24.5;
+    /** A three-deep pool at the far end of the runway, for the swim shot. */
+    private static final double POOL_X = 26.5;
 
     private enum Stage { IDLE, OPENING, LOADING, RUNNING, DONE }
 
     /** Where the follow camera sits relative to the player's facing east (+X). */
-    private enum Cam { SIDE, FRONT, QUARTER }
+    private enum Cam { SIDE, FRONT, QUARTER, EYES, BEHIND, FACE }
 
     /**
      * One beat of the script: what to do, how long to let it play, and whether to shoot at the end.
@@ -133,6 +135,13 @@ public final class FormShowcaseCapture {
      * camera entity, and the follow camera is not. So the impulses are set on the player directly,
      * the same fields its own input would have written.
      */
+    private static boolean sneak;
+
+    private static void sneak(boolean on) {
+        sneak = on;
+        Minecraft.getInstance().options.keyShift.setDown(on);
+    }
+
     private static void keys(boolean forward, boolean sprint, boolean jump) {
         FormShowcaseCapture.forward = forward;
         FormShowcaseCapture.sprint = sprint;
@@ -160,6 +169,7 @@ public final class FormShowcaseCapture {
         player.xxa = 0.0F;
         player.setSprinting(forward && sprint);
         player.setJumping(jump);
+        player.setShiftKeyDown(sneak);
     }
 
     private static final Consumer<LocalPlayer> NONE = p -> {};
@@ -214,6 +224,7 @@ public final class FormShowcaseCapture {
      * crossfade, move, hurt, shift out, die, respawn. Same cameras and beats as the Animagus script.
      */
     private static void buildHeritageScript(String path) {
+        brighten();
         Identifier form = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, path);
         FormState.Cause cause = switch (path) {
             case "werewolf" -> FormState.Cause.MOON;
@@ -246,20 +257,60 @@ public final class FormShowcaseCapture {
                 default -> { }
             }
         }));
-        SCRIPT.add(new Step("shift_in_early", 12, true, Cam.QUARTER, NONE, enter));
-        SCRIPT.add(new Step("shift_in_late", 40, true, Cam.QUARTER, NONE, NOTHING));
-        SCRIPT.add(new Step("idle_quarter", 30, true, Cam.QUARTER, NONE, NOTHING));
+        // Shots spread across the definition's shift (the werewolf's 5 s: throes, crossfade at 60 %, emerge, howl).
+        var def = at.koopro.wizardsandbeasts.form.def.FormDefinitions.get(form);
+        int in = def == null ? 20 : def.shift().map(sh -> sh.in().ticks()).orElse(1);
+        int out = def == null ? 20 : def.shift().map(sh -> sh.out().ticks()).orElse(1);
+        int[] inShots = {Math.round(in * 0.12f), Math.round(in * 0.3f), Math.round(in * 0.55f), Math.round(in * 0.66f),
+                Math.round(in * 0.8f), Math.round(in * 0.9f)};
+        String[] inNames = {"shift_a_rigid", "shift_b_shaking", "shift_c_doubled", "shift_d_emerge",
+                "shift_e_straighten", "shift_f_howl"};
+        int last = 0;
+        for (int i = 0; i < inShots.length; i++) {
+            int wait = Math.max(1, inShots[i] - last);
+            SCRIPT.add(new Step(inNames[i], wait, true, Cam.QUARTER, NONE, i == 0 ? enter : NOTHING));
+            last = inShots[i];
+        }
+        SCRIPT.add(new Step("idle_quarter", Math.max(1, in - last) + 25, true, Cam.QUARTER, NONE, NOTHING));
         SCRIPT.add(new Step("idle_side", 4, true, Cam.SIDE, NONE, NOTHING));
         SCRIPT.add(new Step("idle_front", 4, true, Cam.FRONT, NONE, NOTHING));
+        // Alternative placements a capture can compare (wb.form_arm); the shipped one is FormArmsRenderer.PLACEMENT.
+        String[] arms = System.getenv().getOrDefault("WB_FORM_ARM_TRIES", "").isBlank()
+                ? new String[0] : System.getenv("WB_FORM_ARM_TRIES").split(";");
+        for (int i = 0; i < arms.length; i++) {
+            String arm = arms[i];
+            SCRIPT.add(new Step("first_person_" + (char) ('a' + i), 6, true, Cam.EYES,
+                    p -> System.setProperty("wb.form_arm", arm), NOTHING));
+        }
+        SCRIPT.add(new Step("first_person", 4, true, Cam.EYES, p -> System.clearProperty("wb.form_arm"), NOTHING));
+        SCRIPT.add(new Step("first_person_swing", 3, true, Cam.EYES, p -> p.swing(net.minecraft.world.InteractionHand.MAIN_HAND), NOTHING));
+        for (String coat : def == null ? java.util.List.<String>of() : def.rig().variants()) {
+            SCRIPT.add(new Step("coat_" + coat, 6, true, Cam.SIDE, NONE, p -> FormController.restyle(p, coat)));
+        }
         SCRIPT.add(new Step("walk_side", 22, true, Cam.SIDE, p -> keys(true, false, false), NOTHING));
         SCRIPT.add(new Step("sprint_side", 16, true, Cam.SIDE, p -> keys(true, true, false), NOTHING));
+        SCRIPT.add(new Step("sprint_face", 14, true, Cam.FACE, p -> keys(true, true, false), NOTHING));
         SCRIPT.add(new Step("jump_side", 5, true, Cam.SIDE, p -> keys(true, true, true), NOTHING));
         SCRIPT.add(new Step("land", 20, false, Cam.SIDE, p -> keys(false, false, false), NOTHING));
+        SCRIPT.add(new Step("sneak_face", 20, true, Cam.FACE, p -> {
+            sneak(true);
+            keys(true, false, false);
+        }, NOTHING));
+        SCRIPT.add(new Step("sneak_end", 4, false, Cam.FACE, p -> {
+            sneak(false);
+            keys(false, false, false);
+        }, NOTHING));
+        SCRIPT.add(new Step("swim_face", 30, true, Cam.FACE, p -> keys(true, false, false), p -> {
+            p.teleportTo(p.level(), POOL_X, STAGE_Y - 2.0, 0.5, Set.of(), -90.0F, 0.0F, true);
+        }));
+        SCRIPT.add(new Step("swim_out", 10, false, Cam.SIDE, p -> keys(false, false, false), p -> reset(p)));
+        SCRIPT.add(new Step("attack_side", 4, true, Cam.SIDE, p -> p.swing(net.minecraft.world.InteractionHand.MAIN_HAND), NOTHING));
         SCRIPT.add(new Step("hurt_side", 3, true, Cam.SIDE, NONE,
                 p -> p.hurtServer(p.level(), p.damageSources().generic(), 1.0F)));
         SCRIPT.add(new Step("recover", 20, false, Cam.SIDE, NONE, NOTHING));
-        SCRIPT.add(new Step("shift_out", 40, true, Cam.QUARTER, NONE, leave));
-        SCRIPT.add(new Step("re_enter", 80, true, Cam.QUARTER, NONE, enter));
+        SCRIPT.add(new Step("shift_out_recede", Math.max(1, Math.round(out * 0.25f)), true, Cam.QUARTER, NONE, leave));
+        SCRIPT.add(new Step("shift_out_human", Math.max(1, Math.round(out * 0.5f)), true, Cam.QUARTER, NONE, NOTHING));
+        SCRIPT.add(new Step("after_shift_out", out + 20, true, Cam.QUARTER, NONE, NOTHING));
         SCRIPT.add(new Step("death_side", 8, true, Cam.SIDE, NONE,
                 p -> p.hurtServer(p.level(), p.damageSources().generic(), 1000.0F)));
         SCRIPT.add(new Step("respawn", 30, false, Cam.QUARTER, p -> {
@@ -398,6 +449,18 @@ public final class FormShowcaseCapture {
      */
     private static void follow(LocalPlayer player, Cam cam) {
         Minecraft mc = Minecraft.getInstance();
+        // hideGui also hides the first-person hand, so the eyes shots keep the GUI (the hotbar shows).
+        mc.options.hideGui = cam != Cam.EYES;
+        if (cam == Cam.EYES || cam == Cam.BEHIND || cam == Cam.FACE) {
+            // The player as the camera: its own input counts again (sprint, sneak, swim), which it does not under
+            // the follow camera.
+            mc.options.setCameraType(cam == Cam.EYES ? CameraType.FIRST_PERSON
+                    : cam == Cam.BEHIND ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
+            if (mc.getCameraEntity() != player) {
+                mc.setCameraEntity(player);
+            }
+            return;
+        }
         if (camera == null || camera.level() != mc.level) {
             camera = new ArmorStand(EntityType.ARMOR_STAND, mc.level);
             camera.setInvisible(true);
@@ -408,7 +471,7 @@ public final class FormShowcaseCapture {
         double angle = switch (cam) {
             case SIDE -> 0.0;       // south of an east-facing player: its left flank
             case FRONT -> 90.0;     // east, ahead of it
-            case QUARTER -> 40.0;
+            case QUARTER, EYES, BEHIND, FACE -> 40.0;
         };
         double rad = Math.toRadians(angle);
         double camX = player.getX() + Math.sin(rad) * distance;
@@ -438,6 +501,11 @@ public final class FormShowcaseCapture {
     }
 
     /** A long stone runway in clear sky, day, survival, full health. */
+    /** Night shots are unreadable at default gamma; the showcase runs at full brightness. */
+    private static void brighten() {
+        Minecraft.getInstance().options.gamma().set(1.0);
+    }
+
     private static void buildStage(MinecraftServer server) {
         ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
         ServerLevel level = player.level();
@@ -450,6 +518,14 @@ public final class FormShowcaseCapture {
                 level.setBlockAndUpdate(new BlockPos(x, STAGE_Y - 1, z), Blocks.SMOOTH_STONE.defaultBlockState());
                 for (int y = 0; y < 6; y++) {
                     level.setBlockAndUpdate(new BlockPos(x, STAGE_Y + y, z), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+        for (int x = 22; x <= 30; x++) {
+            for (int z = -6; z <= 6; z++) {
+                level.setBlockAndUpdate(new BlockPos(x, STAGE_Y - 4, z), Blocks.SMOOTH_STONE.defaultBlockState());
+                for (int y = 1; y <= 3; y++) {
+                    level.setBlockAndUpdate(new BlockPos(x, STAGE_Y - y, z), Blocks.WATER.defaultBlockState());
                 }
             }
         }

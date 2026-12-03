@@ -16,8 +16,8 @@ import org.jspecify.annotations.NullMarked;
  * What a player in a {@code heritage_form} body shows of themselves: no human hand in first person, and no name
  * over the form when its definition hides it. Events, not mixins: NeoForge exposes both.
  *
- * <p>The form's own first-person arms (paws, claws) arrive with the P2 rigs; until then the hand is simply not drawn,
- * the same as the Animagus beasts.
+ * <p>In first person the human hand gives way to the form's own arm ({@code FormArmsRenderer}) when the definition
+ * asks for {@code arms}; a form with {@code none} (a beetle, a smoke mass) shows nothing.
  */
 @NullMarked
 @EventBusSubscriber(modid = WizardsAndBeastsMod.MODID, value = Dist.CLIENT)
@@ -27,9 +27,24 @@ public final class FormClientViewHandler {
 
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
-        Player self = Minecraft.getInstance().player;
-        if (self != null && ClientFormStates.drawn(self.getUUID()).isPresent()) {
-            event.setCanceled(true);
+        var self = Minecraft.getInstance().player;
+        if (self == null) {
+            return;
+        }
+        var view = ClientFormStates.drawn(self.getUUID());
+        if (view.isEmpty()) {
+            return;
+        }
+        event.setCanceled(true);
+        // One arm, in the main-hand slot: a paw has nothing to hold in the other.
+        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) {
+            return;
+        }
+        var rig = at.koopro.wizardsandbeasts.client.form.geo.FormArmsRenderer.armsFor(self);
+        if (rig != null) {
+            at.koopro.wizardsandbeasts.client.form.geo.FormArmsRenderer.render(rig,
+                    view.get().definition().body().scale(), event.getPoseStack(), event.getSubmitNodeCollector(),
+                    event.getPackedLight(), event.getSwingProgress(), event.getEquipProgress());
         }
     }
 

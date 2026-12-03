@@ -3,11 +3,18 @@
   "rig": {
     "asset": "werewolf",
     "variants": [
-      "default"
+      "grey",
+      "silver",
+      "brown",
+      "dark"
     ],
     "clips": {
       "idle": "idle",
       "walk": "walk",
+      "run": "run",
+      "air": "leap",
+      "swim": "swim",
+      "sneak": "stalk",
       "attack": "attack",
       "hurt": "hit",
       "idle_alt": "howl"
@@ -39,17 +46,19 @@
   ],
   "shift": {
     "in": {
-      "human_clip": "hunch",
-      "seconds": 3.5,
+      "human_clip": "werewolf_throes",
+      "form_clip": "emerge",
+      "seconds": 5.0,
       "freeze": true
     },
     "out": {
-      "seconds": 0.75,
+      "form_clip": "recede",
+      "seconds": 2.0,
       "freeze": true
     }
   },
   "provenance": {
-    "look": "Prisoner of Azkaban film (2004), Hogwarts grounds; tufted tail kept from PoA book (owner 2026-12-02)",
+    "look": "Prisoner of Azkaban film (2004): gaunt near-hairless hybrid, the hill transformation (rigid, shaking, doubling over, lengthening, howl); tufted tail kept from the PoA book (owner 2026-12-02). Coats: Lupin grey (book/film), silver (Chiara Lobosca, game tier), brown (Lupin's light-brown hair), dark (Greyback)",
     "rules": "PoA ch. 17-20; Fantastic Beasts (book) 'Werewolf'; Pottermore 'Werewolves'"
   }
 }

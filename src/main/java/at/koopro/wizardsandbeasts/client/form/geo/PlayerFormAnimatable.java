@@ -65,6 +65,10 @@ public final class PlayerFormAnimatable implements GeoAnimatable {
     private boolean airborne;
     private boolean attacking;
     private boolean hurt;
+    private boolean swimming;
+    private boolean sneaking;
+    /** A one-shot clip that overrides the movement choice (a shift's emerge/recede), or null. */
+    private @org.jspecify.annotations.Nullable String forcedClip;
 
     private PlayerFormAnimatable(PlayerFormRig rig) {
         this.rig = rig;
@@ -103,6 +107,21 @@ public final class PlayerFormAnimatable implements GeoAnimatable {
         animatable.airborne = airborne;
         animatable.attacking = attacking;
         animatable.hurt = hurt;
+        animatable.swimming = false;
+        animatable.sneaking = false;
+        animatable.forcedClip = null;
+        return animatable;
+    }
+
+    /** Every role, plus a one-shot clip that wins over all of them while it is set (the heritage_form shift). */
+    public static PlayerFormAnimatable forPlayer(UUID playerUUID, PlayerFormRig rig, float walkSpeed,
+                                                 boolean sprinting, boolean airborne, boolean swimming,
+                                                 boolean sneaking, boolean attacking, boolean hurt,
+                                                 @org.jspecify.annotations.Nullable String forcedClip) {
+        PlayerFormAnimatable animatable = forPlayer(playerUUID, rig, walkSpeed, sprinting, airborne, attacking, hurt);
+        animatable.swimming = swimming;
+        animatable.sneaking = sneaking;
+        animatable.forcedClip = forcedClip;
         return animatable;
     }
 
@@ -129,8 +148,13 @@ public final class PlayerFormAnimatable implements GeoAnimatable {
 
     /** The clip this animatable would play right now. Split out so a test can assert the choice. */
     public RawAnimation currentClip() {
-        return clip(rig.clipFor(moving, sprinting, airborne, attacking, hurt));
+        if (forcedClip != null) {
+            return ONCE.computeIfAbsent(forcedClip, n -> RawAnimation.begin().thenPlayAndHold(n));
+        }
+        return clip(rig.clipFor(moving, sprinting, airborne, swimming, sneaking, attacking, hurt));
     }
+
+    private static final Map<String, RawAnimation> ONCE = new ConcurrentHashMap<>();
 
     private static RawAnimation clip(String name) {
         return CLIPS.computeIfAbsent(name, n -> RawAnimation.begin().thenLoop(n));
