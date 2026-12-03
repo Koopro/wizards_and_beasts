@@ -6,8 +6,6 @@ import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.heritage.state.ClientHeritageDataState;
 import at.koopro.wizardsandbeasts.client.spell.state.ClientSignatureSpellState;
-import at.koopro.wizardsandbeasts.form.FormRegistry;
-import at.koopro.wizardsandbeasts.form.PlayerForm;
 import at.koopro.wizardsandbeasts.heritage.ConditionOrigin;
 import at.koopro.wizardsandbeasts.heritage.Heritage;
 import at.koopro.wizardsandbeasts.heritage.HeritageTraits;
@@ -150,15 +148,7 @@ public final class HeritageBlockWidget {
         if (formId == null || formId.isEmpty() || !formId.startsWith("animagus_")) {
             return NONE;
         }
-        PlayerForm form = FormRegistry.get(formId);
-        if (form == null) {
-            return words(formId.substring("animagus_".length()));
-        }
-        // "Animagus (Stag)" under the label "Animagus" says it twice; keep the animal.
-        String name = form.displayName();
-        int open = name.indexOf('(');
-        int close = name.lastIndexOf(')');
-        return open >= 0 && close > open ? name.substring(open + 1, close) : name;
+        return words(formId.substring("animagus_".length()));
     }
 
     private static String words(String id) {

@@ -6,7 +6,6 @@ import at.koopro.wizardsandbeasts.heritage.obscurial.ObscurialRules;
 import at.koopro.wizardsandbeasts.heritage.vampire.VampireBloodAPI;
 import at.koopro.wizardsandbeasts.network.heritage.HeritageDataSyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.heritage.HeritageIdentitySyncS2CPayload;
-import at.koopro.wizardsandbeasts.form.FormSystemAPI;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.stats.PlayerStatsAPI;
 import at.koopro.wizardsandbeasts.stats.StatResistModifiers;
@@ -76,9 +75,9 @@ public final class HeritageAPI {
      * Wizardkind body, the Wizardkind POWER band, stale heritage-source ability grants, and an appearance
      * only they could see, because the identity payload that reaches other clients was never sent.
      *
-     * <p>One ordering here is load-bearing: {@code FormSystemAPI.resetToDefault} reads the heritage and
-     * lineage fields back off the attachment to work out which body to assign, so it has to run after they
-     * are written and not alongside them.
+     * <p>One ordering here is load-bearing: {@code PeopleBodyService.reset} reads the heritage and lineage
+     * fields back off the attachment to work out which body to assign, so it has to run after they are written
+     * and not alongside them.
      *
      * <p><b>Not gated on {@link at.koopro.wizardsandbeasts.module.Module#PLAYER_STATS}, deliberately.</b>
      * Every other stat write in the mod is — training, the cast modifiers, the study rate — because
@@ -135,7 +134,7 @@ public final class HeritageAPI {
         // The body that goes with the heritage. Without it the commit sets a heritage, a variant and a stat
         // spread and leaves activeFormId pointing at whatever the player was before, so the size profile
         // never changes and every heritage after the first looks like the first one.
-        FormSystemAPI.resetToDefault(player);
+        at.koopro.wizardsandbeasts.heritage.body.PeopleBodyService.reset(player);
 
         HeritageDataSyncS2CPayload.syncToPlayer(player, false);
         // ...and to everyone who can see them. The line above reaches only this player, which is enough for
@@ -177,7 +176,7 @@ public final class HeritageAPI {
         data.setCondition(condition);
         applyStats(player);
         VampireBloodAPI.seed(player);
-        FormSystemAPI.resetToDefault(player);
+        at.koopro.wizardsandbeasts.heritage.body.PeopleBodyService.reset(player);
         HeritageDataSyncS2CPayload.syncToPlayer(player, false);
         HeritageIdentitySyncS2CPayload.syncToTracking(player);
         PlayerStateSyncService.syncAbilityGrants(player);
@@ -203,7 +202,7 @@ public final class HeritageAPI {
         applyStats(player);
         // A cured vampire's pool goes the way clear() sends it: reset, not left behind to come back at a stale value.
         VampireBloodAPI.clear(player);
-        FormSystemAPI.resetToDefault(player);
+        at.koopro.wizardsandbeasts.heritage.body.PeopleBodyService.reset(player);
         HeritageDataSyncS2CPayload.syncToPlayer(player, false);
         HeritageIdentitySyncS2CPayload.syncToTracking(player);
         PlayerStateSyncService.syncAbilityGrants(player);
@@ -228,7 +227,7 @@ public final class HeritageAPI {
 
         removeStats(player);
         PlayerStatsAPI.clearHeritageRoll(player);
-        FormSystemAPI.clearForm(player);
+        at.koopro.wizardsandbeasts.heritage.body.PeopleBodyService.reset(player);
         VampireBloodAPI.clear(player);
 
         HeritageDataSyncS2CPayload.syncToPlayer(player, openSelector);

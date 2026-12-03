@@ -34,21 +34,15 @@ class FormRigScaleTest {
             "wizards_and_beasts", "geckolib", "models", "entity");
 
     /**
-     * Form id → the rig asset it draws, mirroring {@code PlayerFormRig.BY_FORM_ID}, and the size
-     * profile that form resolves to (they are not always the same id — {@code merfolk_water} uses
-     * profile {@code merpeople_water}, which {@code FormRegistry} states explicitly).
+     * The rigged peoples' everyday bodies (heritage remake P7: PeopleBody, drawn by PeopleBodyRenderer) → the rig
+     * asset each draws. Forms on FormController carry their own body in their heritage_form definition.
      */
-    private static final Map<String, String[]> RIG_FORMS = new LinkedHashMap<>();
+    private static final Map<at.koopro.wizardsandbeasts.heritage.Heritage, String> RIG_PEOPLES = new LinkedHashMap<>();
 
     static {
-        RIG_FORMS.put("werewolf_wolf", new String[]{"werewolf", "werewolf_wolf"});
-        RIG_FORMS.put("centaur_default", new String[]{"centaur", "centaur_default"});
-        RIG_FORMS.put("goblin_default", new String[]{"goblin_teller", "goblin_default"});
-        RIG_FORMS.put("obscurial_dark", new String[]{"obscurus", "obscurial_dark"});
-        RIG_FORMS.put("merfolk_water", new String[]{"merperson", "merpeople_water"});
-        RIG_FORMS.put("house_elf_default", new String[]{"house_elf", "house_elf_default"});
-        RIG_FORMS.put("veela_harpy", new String[]{"veela_harpy", "veela_harpy"});
-        RIG_FORMS.put("animagus_stag", new String[]{"animagus_stag", "animagus_stag"});
+        RIG_PEOPLES.put(at.koopro.wizardsandbeasts.heritage.Heritage.CENTAUR, "centaur");
+        RIG_PEOPLES.put(at.koopro.wizardsandbeasts.heritage.Heritage.GOBLIN, "goblin_teller");
+        RIG_PEOPLES.put(at.koopro.wizardsandbeasts.heritage.Heritage.HOUSE_ELF, "house_elf");
     }
 
     /** Height of a GeckoLib rig in blocks, from the extent of its cubes. 16 model units per block. */
@@ -80,25 +74,18 @@ class FormRigScaleTest {
     }
 
     @Test
-    void everyRigDrawnFormRendersAtTheHeightOfItsHitbox() throws IOException {
-        for (Map.Entry<String, String[]> entry : RIG_FORMS.entrySet()) {
-            String formId = entry.getKey();
-            String asset = entry.getValue()[0];
-            String profileId = entry.getValue()[1];
-
-            SizeProfile profile = SizeProfileRegistry.get(profileId);
-            assertTrue(profile != null, formId + " resolves to no size profile (" + profileId + ")");
-
-            double rigHeight = rigHeightBlocks(asset);
-            double rendered = rigHeight * profile.modelScale();
-            double box = profile.hitboxHeight();
-
+    void everyRiggedPeopleRendersAtTheHeightOfItsBox() throws IOException {
+        for (Map.Entry<at.koopro.wizardsandbeasts.heritage.Heritage, String> entry : RIG_PEOPLES.entrySet()) {
+            var body = at.koopro.wizardsandbeasts.heritage.body.PeopleBody.of(entry.getKey(), null);
+            assertTrue(body.rigged(), entry.getKey() + " is not drawn by its rig");
+            double rigHeight = rigHeightBlocks(entry.getValue());
+            double rendered = rigHeight * body.rigScale();
+            double box = body.height();
             // 5%: rigs are hand-sculpted and a couple of model units either way is not a defect.
             assertEquals(box, rendered, box * 0.05,
-                    String.format("%s renders %.2f blocks inside a %.2f-block hitbox — modelScale "
-                                    + "should be hitboxHeight/rigHeight = %.3f, not %.3f. modelScale is a "
-                                    + "rig-unit conversion for rig-drawn forms, not a fraction of 1.8.",
-                            formId, rendered, box, box / rigHeight, profile.modelScale()));
+                    String.format("%s renders %.2f blocks inside a %.2f-block box: rigScale should be "
+                                    + "height/rigHeight = %.3f, not %.3f.",
+                            entry.getKey(), rendered, box, box / rigHeight, body.rigScale()));
         }
     }
 }

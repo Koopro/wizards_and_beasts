@@ -38,7 +38,7 @@ import java.util.List;
  *
  * <p>Professions, O.W.L.s, form and size all used to hang off this node. They read heritage but are
  * their own systems, so they now sit beside it under {@code player} rather than inside it — see
- * {@link ProfessionCommands} and {@link AppearanceCommands}.
+ * {@link ProfessionCommands}.
  */
 public final class HeritageCommands {
 

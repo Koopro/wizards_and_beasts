@@ -390,6 +390,21 @@ public final class FormShowcaseCapture {
             HeritageAPI.commit(p, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
             at.koopro.wizardsandbeasts.heritage.identity.Metamorphmagus.grant(p, false);
         }));
+        if (who.equals("goblin") || who.equals("house_elf") || who.equals("centaur")) {
+            // A rigged people's everyday body (heritage remake P7: PeopleBody + PeopleBodyRenderer).
+            Heritage people = Heritage.valueOf(who.toUpperCase(java.util.Locale.ROOT));
+            SCRIPT.add(new Step("settle", 40, false, Cam.QUARTER, NONE, p -> {
+                HeritageAPI.clear(p, false);
+                HeritageAPI.commit(p, people, people.getSubtypes().get(0));
+                reset(p);
+            }));
+            SCRIPT.add(new Step(who + "_quarter", 10, true, Cam.QUARTER, NONE,
+                    p -> LOGGER.info("Form showcase: {} box {} x {}", who, p.getBbWidth(), p.getBbHeight())));
+            SCRIPT.add(new Step(who + "_side", 6, true, Cam.SIDE, NONE, NOTHING));
+            SCRIPT.add(new Step(who + "_walk", 20, true, Cam.SIDE, p -> keys(true, false, false), NOTHING));
+            SCRIPT.add(new Step("end", 4, false, Cam.SIDE, p -> keys(false, false, false), NOTHING));
+            return;
+        }
         if (who.equals("half_giant")) {
             SCRIPT.add(new Step("settle", 40, false, Cam.QUARTER, NONE, p -> {
                 HeritageAPI.clear(p, false);

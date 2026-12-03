@@ -154,7 +154,6 @@ public class ModModelProvider extends ModelProvider {
     @Override
     protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
         itemModels.generateFlatItem(WandItemRegistry.DEBUG_WAND.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(WandItemRegistry.MORPH_WAND.get(), ModelTemplates.FLAT_ITEM);
         itemModels.declareCustomModelItem(WandItemRegistry.WAND.get());
         flatOrGeo(itemModels, BroomItemRegistry.BROOM_ITEM.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         flatOrGeo(itemModels, BroomItemRegistry.CLEANSWEEP_SEVEN.get(), ModelTemplates.FLAT_HANDHELD_ITEM);

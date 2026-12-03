@@ -67,7 +67,6 @@ public class ModCreativeTabs {
                         CreativeModeTab.Output output = gated(rawOutput);
                         // Debug tools
                         output.accept(WandItemRegistry.DEBUG_WAND.get());
-                        output.accept(WandItemRegistry.MORPH_WAND.get());
 
                         // Magical Tools
                         output.accept(WandItemRegistry.WAND.get());

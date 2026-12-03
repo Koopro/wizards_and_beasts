@@ -1,6 +1,5 @@
 package at.koopro.wizardsandbeasts.command;
 
-import at.koopro.wizardsandbeasts.heritage.command.AppearanceCommands;
 import at.koopro.wizardsandbeasts.heritage.command.HeritageCommands;
 import at.koopro.wizardsandbeasts.heritage.command.ProfessionCommands;
 import at.koopro.wizardsandbeasts.owl.command.OWLCommands;
@@ -32,7 +31,6 @@ public final class PlayerCommands {
                 .then(ProfessionCommands.register())
                 .then(OWLCommands.register())
                 .then(at.koopro.wizardsandbeasts.owl.post.OwlPostCommands.register())
-                .then(AppearanceCommands.register())
                 .then(at.koopro.wizardsandbeasts.disguise.command.DisguiseCommands.register())
                 .then(StatsCommands.register())
                 .then(SkillCommands.register())

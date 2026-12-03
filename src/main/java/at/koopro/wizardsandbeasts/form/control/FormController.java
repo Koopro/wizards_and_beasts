@@ -1,7 +1,6 @@
 package at.koopro.wizardsandbeasts.form.control;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.form.FormSystemAPI;
 import at.koopro.wizardsandbeasts.form.constraint.FormConstraintSet;
 import at.koopro.wizardsandbeasts.form.def.FormDefinition;
 import at.koopro.wizardsandbeasts.form.def.FormDefinitions;
@@ -41,7 +40,7 @@ import java.util.Optional;
  *
  * <p><b>Bridge (P1.3-P1.5):</b> render, size and hitbox still read the legacy
  * {@code PlayerHeritageData.ActiveForm}, so every settled change is mirrored into it through
- * {@link FormSystemAPI}. The bridge goes when those readers move onto {@link FormState} (P1.5).
+ * the legacy ActiveForm mirror (PeopleBodyService.mirror), which the Obscurial rules and HUD still read.
  */
 @NullMarked
 @EventBusSubscriber(modid = WizardsAndBeastsMod.MODID)
@@ -290,7 +289,9 @@ public final class FormController {
     private static void settleIn(ServerPlayer player, Identifier form, FormDefinition def,
                                  @Nullable FormSource source, String variant, FormState.Cause cause) {
         set(player, FormState.inForm(form, variant, player.level().getGameTime(), cause));
-        LegacyFormMigration.legacyIdFor(form).ifPresent(legacyId -> FormSystemAPI.setPlayerForm(player, legacyId));
+        at.koopro.wizardsandbeasts.heritage.body.PeopleBodyService.applyForm(player, def);
+        LegacyFormMigration.legacyIdFor(form).ifPresent(legacyId ->
+                at.koopro.wizardsandbeasts.heritage.body.PeopleBodyService.mirror(player, legacyId));
         if (source != null) {
             source.onEntered(player, def, cause);
         }
@@ -307,18 +308,11 @@ public final class FormController {
         }
     }
 
-    /**
-     * Mirrors the human body into the legacy ActiveForm, asked for explicitly with {@code NORMAL}: the legacy
-     * TransformationState may still say TRANSFORMED here, and the bridge would hand the form straight back.
-     */
+    /** Back in the everyday body: its size, and its id in the legacy ActiveForm mirror. */
     private static void mirrorHuman(ServerPlayer player) {
-        PlayerHeritageData data = player.getData(ModAttachments.HERITAGE_DATA.get());
-        var heritage = data.getSelectedHeritage();
-        String human = heritage == null ? "human_default"
-                : at.koopro.wizardsandbeasts.heritage.HeritageFormBridge.getDefaultFormId(heritage,
-                        data.getSelectedHeritageVariant(), data.getCondition(),
-                        at.koopro.wizardsandbeasts.heritage.TransformationState.NORMAL);
-        FormSystemAPI.setPlayerForm(player, human);
+        at.koopro.wizardsandbeasts.heritage.body.PeopleBodyService.apply(player);
+        at.koopro.wizardsandbeasts.heritage.body.PeopleBodyService.mirror(player,
+                at.koopro.wizardsandbeasts.heritage.body.PeopleBodyService.bodyOf(player).bodyId());
     }
 
     private static void startLeg(ServerPlayer player, FormShift.Leg leg) {

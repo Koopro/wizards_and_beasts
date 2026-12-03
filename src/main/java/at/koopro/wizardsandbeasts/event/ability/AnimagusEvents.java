@@ -4,7 +4,6 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.ability.AnimagusAbilityService;
 import at.koopro.wizardsandbeasts.ability.AnimagusTransformService;
 import at.koopro.wizardsandbeasts.ability.PlayerAbilityHelper;
-import at.koopro.wizardsandbeasts.form.FormSystemAPI;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -42,7 +41,7 @@ public final class AnimagusEvents {
             boolean wasBeast = AnimagusTransformService.isInBeastForm(player);
             AnimagusTransformService.forceRevert(player);
             if (wasBeast) {
-                FormSystemAPI.resetToDefault(player);
+                at.koopro.wizardsandbeasts.heritage.body.PeopleBodyService.reset(player);
             }
         }
     }

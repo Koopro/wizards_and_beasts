@@ -4,8 +4,6 @@ import at.koopro.wizardsandbeasts.form.control.FormController;
 import at.koopro.wizardsandbeasts.network.form.FormStateS2CPayload;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.form.FormSystemAPI;
-import at.koopro.wizardsandbeasts.network.form.FormSyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.heritage.HeritageIdentitySyncS2CPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -35,7 +33,6 @@ public final class FormLifecycleHandler {
     public static void onStartTracking(PlayerEvent.StartTracking event) {
         if (!(event.getEntity() instanceof ServerPlayer observer)) return;
         if (!(event.getTarget() instanceof ServerPlayer target)) return;
-        FormSyncS2CPayload.syncTo(observer, target);
         HeritageIdentitySyncS2CPayload.syncTo(observer, target);
         FormStateS2CPayload.tell(observer, target, FormController.state(target));
     }
@@ -48,13 +45,12 @@ public final class FormLifecycleHandler {
     public static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer observer)) return;
 
-        FormSystemAPI.reapplyCurrentForm(observer);
+        at.koopro.wizardsandbeasts.heritage.body.PeopleBodyService.reapply(observer);
 
         if (!(observer.level() instanceof ServerLevel level)) return;
         MinecraftServer server = level.getServer();
         for (ServerPlayer target : server.getPlayerList().getPlayers()) {
-            FormSyncS2CPayload.syncTo(observer, target);
-            HeritageIdentitySyncS2CPayload.syncTo(observer, target);
+                HeritageIdentitySyncS2CPayload.syncTo(observer, target);
             FormStateS2CPayload.tell(observer, target, FormController.state(target));
         }
     }
@@ -63,8 +59,7 @@ public final class FormLifecycleHandler {
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        FormSystemAPI.reapplyCurrentForm(player);
-        FormSyncS2CPayload.syncToTracking(player);
+        at.koopro.wizardsandbeasts.heritage.body.PeopleBodyService.reapply(player);
         HeritageIdentitySyncS2CPayload.syncToTracking(player);
         FormStateS2CPayload.broadcast(player, FormController.state(player));
     }
@@ -73,8 +68,7 @@ public final class FormLifecycleHandler {
     @SubscribeEvent
     public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        FormSystemAPI.reapplyCurrentForm(player);
-        FormSyncS2CPayload.syncToTracking(player);
+        at.koopro.wizardsandbeasts.heritage.body.PeopleBodyService.reapply(player);
         HeritageIdentitySyncS2CPayload.syncToTracking(player);
         FormStateS2CPayload.broadcast(player, FormController.state(player));
     }

@@ -12,16 +12,13 @@ import at.koopro.wizardsandbeasts.client.wand.gui.OllivanderTrialScreen;
 import at.koopro.wizardsandbeasts.client.wand.gui.WandmakersBenchScreen;
 import at.koopro.wizardsandbeasts.registry.ModMenuTypes;
 import at.koopro.wizardsandbeasts.client.broom.BroomRiderRenderer;
-import at.koopro.wizardsandbeasts.client.form.FormRenderStateModifier;
 import at.koopro.wizardsandbeasts.client.form.AnimagusClientViewHandler;
 import at.koopro.wizardsandbeasts.client.form.ObscurialClientViewHandler;
-import at.koopro.wizardsandbeasts.client.form.TransitionEffectRenderer;
 import at.koopro.wizardsandbeasts.client.render.outline.ClientOutlineState;
 import at.koopro.wizardsandbeasts.client.render.outline.EntityOutlines;
 import at.koopro.wizardsandbeasts.client.spell.SpellClientInputHandler;
 import at.koopro.wizardsandbeasts.client.spell.SpellKeyBindings;
 import at.koopro.wizardsandbeasts.client.particle.ModParticleProviders;
-import at.koopro.wizardsandbeasts.client.form.hud.FormDebugOverlay;
 import at.koopro.wizardsandbeasts.client.hud.MobEffectFullscreenOverlays;
 import at.koopro.wizardsandbeasts.client.spell.render.CrucioScreenRenderer;
 import at.koopro.wizardsandbeasts.client.hud.ObscurusOverlay;
@@ -70,7 +67,8 @@ public class WizardsAndBeastsClient {
         modEventBus.addListener(at.koopro.wizardsandbeasts.client.brew.BrewTintSource::register);
         modEventBus.addListener(BroomRiderRenderer::registerModifiers);
         modEventBus.addListener(at.koopro.wizardsandbeasts.client.pose.MovementPosePass::registerModifiers);
-        modEventBus.addListener(FormRenderStateModifier::registerModifiers);
+        modEventBus.addListener(at.koopro.wizardsandbeasts.client.form.FormBodyRenderer::registerModifier);
+        modEventBus.addListener(at.koopro.wizardsandbeasts.client.form.PeopleBodyRenderer::registerModifier);
         modEventBus.addListener(EntityOutlines::registerModifiers);
         // Disguise before petrify, and the order is load-bearing. Both write AvatarRenderState.skin,
         // NeoForge runs render-state modifiers in registration order, and petrify derives its stone
@@ -231,7 +229,6 @@ public class WizardsAndBeastsClient {
                 at.koopro.wizardsandbeasts.client.form.AnimagusHud::render);
         event.registerAboveAll(MobEffectFullscreenOverlays.ID, MobEffectFullscreenOverlays::render);
         event.registerAboveAll(CrucioScreenRenderer.ID, CrucioScreenRenderer::render);
-        event.registerAboveAll(TransitionEffectRenderer.ID, TransitionEffectRenderer::render);
         // Hearth before transit: the wash for standing in a fire has to draw under the spin for
         // travelling through one, or a hop that begins in a grate flashes green over its own swirl.
         event.registerAboveAll(at.koopro.wizardsandbeasts.client.floo.FlooHearthOverlay.ID,
@@ -258,7 +255,6 @@ public class WizardsAndBeastsClient {
         event.registerAboveAll(at.koopro.wizardsandbeasts.client.debug.WorldDebugPanel.ID,
                 at.koopro.wizardsandbeasts.client.debug.WorldDebugPanel::render);
         if (Config.enableDebugTools) {
-            event.registerAboveAll(FormDebugOverlay.ID, FormDebugOverlay::render);
             event.registerAboveAll(DebugHudRenderer.ID, DebugHudRenderer::render);
         }
     }

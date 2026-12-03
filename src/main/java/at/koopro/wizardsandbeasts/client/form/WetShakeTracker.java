@@ -1,6 +1,5 @@
 package at.koopro.wizardsandbeasts.client.form;
 
-import at.koopro.wizardsandbeasts.client.form.state.ClientFormDataState;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -95,7 +94,7 @@ public final class WetShakeTracker {
     }
 
     private static boolean isDogForm(Player player) {
-        ClientFormDataState.FormData data = ClientFormDataState.get(player.getUUID());
-        return data != null && "animagus_dog".equals(data.formId());
+        return at.koopro.wizardsandbeasts.client.form.state.ClientFormStates.get(player.getUUID()).form()
+                .map(id -> "animagus_dog".equals(id.getPath())).orElse(false);
     }
 }
