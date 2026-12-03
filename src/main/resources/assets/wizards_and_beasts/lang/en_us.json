@@ -3602,8 +3602,8 @@
   "trait.wizards_and_beasts.bound_service.desc": "Tied to a household until they are given clothing, and not a moment before.",
   "trait.wizards_and_beasts.allure": "Veela allure",
   "trait.wizards_and_beasts.allure.desc": "People lose the thread of what they were saying. It is not charm and it cannot be switched off.",
-  "trait.wizards_and_beasts.spell_resistant_hide": "Spell-resistant hide",
-  "trait.wizards_and_beasts.spell_resistant_hide.desc": "Thick enough that most spells slide off it. Giants have never needed wands.",
+  "trait.wizards_and_beasts.spell_resistant_hide": "Hard to Stun",
+  "trait.wizards_and_beasts.spell_resistant_hide.desc": "One Stunner will not drop a giant's blood; it takes several cast together (Order of the Phoenix, ch. 31).",
   "trait.wizards_and_beasts.star_reading": "A reader of the stars",
   "trait.wizards_and_beasts.star_reading.desc": "Years of watching the sky, and what it says about what is coming. Not fortune-telling on demand.",
   "trait.wizards_and_beasts.forest_law": "Bound by the forest's own law",
@@ -10344,5 +10344,6 @@
   "message.wizards_and_beasts.veela.rule_closed": "The Veela's change is closed on this server.",
   "message.wizards_and_beasts.animagus.module_off": "Animagus changes are switched off on this server.",
   "message.wizards_and_beasts.animagus.not_learned": "You have not completed the Animagus transformation.",
-  "message.wizards_and_beasts.animagus.not_your_animal": "That is not the animal you are."
+  "message.wizards_and_beasts.animagus.not_your_animal": "That is not the animal you are.",
+  "heritage.wizards_and_beasts.lineage_gated": "That lineage carries no wand and cannot be chosen for a new character."
 }

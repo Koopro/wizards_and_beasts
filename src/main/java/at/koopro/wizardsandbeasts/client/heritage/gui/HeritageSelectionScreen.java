@@ -114,7 +114,7 @@ public class HeritageSelectionScreen extends Screen {
         super.init();
         if (selectedHeritage == null) {
             selectedHeritage = Heritage.values()[0];
-            selectedVariant = selectedHeritage.getSubtypes().isEmpty() ? null : selectedHeritage.getSubtypes().get(0);
+            selectedVariant = firstOpen(selectedHeritage);
         }
         rebuild();
     }
@@ -185,7 +185,7 @@ public class HeritageSelectionScreen extends Screen {
         Rect c = layout.confirm();
         confirmButton = new ThemedButton(c.x(), c.y(), c.w(), c.h(), confirmLabel(), this::openConfirm)
                 .tone(McStylePanel.ButtonTone.CONFIRM);
-        confirmButton.active = HeritageRules.selectable(selectedHeritage) && selectedVariant != null;
+        confirmButton.active = selectedVariant != null && HeritageRules.selectableVariant(selectedVariant);
         addRenderableWidget(confirmButton);
     }
 
@@ -207,7 +207,7 @@ public class HeritageSelectionScreen extends Screen {
             return;
         }
         selectedHeritage = heritage;
-        selectedVariant = heritage.getSubtypes().isEmpty() ? null : heritage.getSubtypes().get(0);
+        selectedVariant = firstOpen(heritage);
         // A condition belongs to the character they were building, not to whoever they just became.
         selectedCondition = Optional.empty();
         dossierScroll = 0;
@@ -261,9 +261,10 @@ public class HeritageSelectionScreen extends Screen {
             return;
         }
         Heritage heritage = available.get(RANDOM.nextInt(available.size()));
-        List<HeritageVariant> variants = heritage.getSubtypes();
+        // A randomiser must never land on something the player cannot confirm (a gated lineage).
+        List<HeritageVariant> variants = heritage.getSubtypes().stream().filter(HeritageRules::selectableVariant).toList();
         selectedHeritage = heritage;
-        selectedVariant = variants.get(RANDOM.nextInt(variants.size()));
+        selectedVariant = variants.isEmpty() ? firstOpen(heritage) : variants.get(RANDOM.nextInt(variants.size()));
         // Never rolled. Lycanthropy and an Obscurus shape a whole character; being handed one by a dice button
         // you pressed for a starting lineage is not a choice anybody made.
         selectedCondition = Optional.empty();
@@ -280,6 +281,12 @@ public class HeritageSelectionScreen extends Screen {
     }
 
     /** Move the lineage selection by {@code dir} (±1), wrapping within the heritage's lineages. */
+    /** The first lineage a player may pick, or the first lineage at all when none is open (shown, not pickable). */
+    private static @org.jspecify.annotations.Nullable HeritageVariant firstOpen(Heritage heritage) {
+        List<HeritageVariant> all = heritage.getSubtypes();
+        return all.stream().filter(HeritageRules::selectableVariant).findFirst().orElse(all.isEmpty() ? null : all.get(0));
+    }
+
     private void cycleVariant(int dir) {
         if (selectedHeritage == null) {
             return;
@@ -293,7 +300,7 @@ public class HeritageSelectionScreen extends Screen {
     }
 
     private void openConfirm() {
-        if (selectedHeritage != null && HeritageRules.selectable(selectedHeritage) && selectedVariant != null) {
+        if (selectedHeritage != null && selectedVariant != null && HeritageRules.selectableVariant(selectedVariant)) {
             confirmOpen = true;
             rebuild();
         }
