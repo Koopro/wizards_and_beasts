@@ -6,7 +6,11 @@
       "emerald",
       "black",
       "bronze",
-      "blue"
+      "blue",
+      "emerald_spectacles",
+      "black_spectacles",
+      "bronze_spectacles",
+      "blue_spectacles"
     ],
     "clips": {
       "idle": "idle",

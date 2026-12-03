@@ -6,7 +6,11 @@
       "red",
       "fallow",
       "dark",
-      "pale"
+      "pale",
+      "red_spectacles",
+      "fallow_spectacles",
+      "dark_spectacles",
+      "pale_spectacles"
     ],
     "clips": {
       "idle": "idle",

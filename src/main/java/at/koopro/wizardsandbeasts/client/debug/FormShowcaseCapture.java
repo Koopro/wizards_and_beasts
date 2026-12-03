@@ -232,8 +232,8 @@ public final class FormShowcaseCapture {
     private static final String RITUAL_PREFIX = "ritual:";
 
     private static void buildRitualScript(String which) {
-        if (which.equals("look")) {
-            buildMarkingLook();
+        if (which.startsWith("look")) {
+            buildMarkingLook(which.startsWith("look:") ? which.substring("look:".length()) : "cat");
             return;
         }
         boolean fear = which.equals("fear");
@@ -278,9 +278,9 @@ public final class FormShowcaseCapture {
      * {@code ritual:look}: the P5c look sheet. Spectacles on the person, then the cat in every coat, plain and with the
      * spectacle rings, face on and from the quarter.
      */
-    private static void buildMarkingLook() {
+    private static void buildMarkingLook(String animal) {
         brighten();
-        Identifier cat = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "animagus_cat");
+        Identifier cat = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "animagus_" + animal);
         SCRIPT.add(new Step("spectacles_front", 30, true, Cam.FRONT, p -> keys(false, false, false), p -> {
             reset(p);
             FormController.force(p, null, FormState.Cause.ADMIN);
@@ -291,13 +291,13 @@ public final class FormShowcaseCapture {
         SCRIPT.add(new Step("spectacles_side", 6, true, Cam.SIDE, NONE, NOTHING));
         SCRIPT.add(new Step("into_cat", 40, false, Cam.QUARTER, NONE, p -> {
             PlayerAbilityHelper.setAnimagusUnlocked(p, true);
-            PlayerAbilityHelper.setAnimagusFormId(p, "animagus_cat");
+            PlayerAbilityHelper.setAnimagusFormId(p, "animagus_" + animal);
             FormController.force(p, cat, FormState.Cause.ADMIN);
         }));
         var def = at.koopro.wizardsandbeasts.form.def.FormDefinitions.clientGet(cat);
         for (String coat : def == null ? java.util.List.<String>of() : def.rig().variants()) {
-            SCRIPT.add(new Step("cat_" + coat + "_front", 6, true, Cam.FRONT, NONE, p -> FormController.restyle(p, coat)));
-            SCRIPT.add(new Step("cat_" + coat + "_quarter", 4, true, Cam.QUARTER, NONE, NOTHING));
+            SCRIPT.add(new Step(animal + "_" + coat + "_front", 6, true, Cam.FRONT, NONE, p -> FormController.restyle(p, coat)));
+            SCRIPT.add(new Step(animal + "_" + coat + "_quarter", 4, true, Cam.QUARTER, NONE, NOTHING));
         }
         SCRIPT.add(new Step("cleanup", 5, false, Cam.QUARTER, NONE,
                 p -> FormController.force(p, null, FormState.Cause.ADMIN)));

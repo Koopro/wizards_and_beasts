@@ -6,7 +6,11 @@
       "black",
       "grey",
       "brown",
-      "pale"
+      "pale",
+      "black_spectacles",
+      "grey_spectacles",
+      "brown_spectacles",
+      "pale_spectacles"
     ],
     "clips": {
       "idle": "idle",
