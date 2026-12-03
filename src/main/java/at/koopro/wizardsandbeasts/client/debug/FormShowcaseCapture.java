@@ -232,6 +232,10 @@ public final class FormShowcaseCapture {
     private static final String RITUAL_PREFIX = "ritual:";
 
     private static void buildRitualScript(String which) {
+        if (which.equals("look")) {
+            buildMarkingLook();
+            return;
+        }
         boolean fear = which.equals("fear");
         SCRIPT.add(new Step("human", 30, true, Cam.QUARTER, p -> keys(false, false, false), p -> {
             reset(p);
@@ -266,6 +270,35 @@ public final class FormShowcaseCapture {
                 p -> FormController.leave(p, FormState.Cause.WILL).refusal()
                         .ifPresent(why -> p.displayClientMessage(why, true))));
         SCRIPT.add(new Step("toast", 10, true, Cam.EYES, NONE, NOTHING));
+        SCRIPT.add(new Step("cleanup", 5, false, Cam.QUARTER, NONE,
+                p -> FormController.force(p, null, FormState.Cause.ADMIN)));
+    }
+
+    /**
+     * {@code ritual:look}: the P5c look sheet. Spectacles on the person, then the cat in every coat, plain and with the
+     * spectacle rings, face on and from the quarter.
+     */
+    private static void buildMarkingLook() {
+        brighten();
+        Identifier cat = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "animagus_cat");
+        SCRIPT.add(new Step("spectacles_front", 30, true, Cam.FRONT, p -> keys(false, false, false), p -> {
+            reset(p);
+            FormController.force(p, null, FormState.Cause.ADMIN);
+            at.koopro.wizardsandbeasts.equipment.EquipmentAPI.tryEquip(p, new net.minecraft.world.item.ItemStack(
+                    at.koopro.wizardsandbeasts.registry.ArmorItemRegistry.SPECTACLES.get()));
+        }));
+        SCRIPT.add(new Step("spectacles_quarter", 6, true, Cam.QUARTER, NONE, NOTHING));
+        SCRIPT.add(new Step("spectacles_side", 6, true, Cam.SIDE, NONE, NOTHING));
+        SCRIPT.add(new Step("into_cat", 40, false, Cam.QUARTER, NONE, p -> {
+            PlayerAbilityHelper.setAnimagusUnlocked(p, true);
+            PlayerAbilityHelper.setAnimagusFormId(p, "animagus_cat");
+            FormController.force(p, cat, FormState.Cause.ADMIN);
+        }));
+        var def = at.koopro.wizardsandbeasts.form.def.FormDefinitions.clientGet(cat);
+        for (String coat : def == null ? java.util.List.<String>of() : def.rig().variants()) {
+            SCRIPT.add(new Step("cat_" + coat + "_front", 6, true, Cam.FRONT, NONE, p -> FormController.restyle(p, coat)));
+            SCRIPT.add(new Step("cat_" + coat + "_quarter", 4, true, Cam.QUARTER, NONE, NOTHING));
+        }
         SCRIPT.add(new Step("cleanup", 5, false, Cam.QUARTER, NONE,
                 p -> FormController.force(p, null, FormState.Cause.ADMIN)));
     }

@@ -6,7 +6,11 @@
       "silver_tabby",
       "brown_tabby",
       "ginger",
-      "black"
+      "black",
+      "silver_tabby_spectacles",
+      "brown_tabby_spectacles",
+      "ginger_spectacles",
+      "black_spectacles"
     ],
     "clips": {
       "idle": "idle",

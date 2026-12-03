@@ -14,5 +14,18 @@ public final class ModNetworkAnimagus {
                 SyncAnimagusFormsPayload.TYPE,
                 SyncAnimagusFormsPayload.STREAM_CODEC,
                 ClientPayloadHandlers::handleSyncAnimagusForms);
+        registrar.playToClient(
+                AnimagusHairPayloads.Request.TYPE,
+                AnimagusHairPayloads.Request.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        at.koopro.wizardsandbeasts.client.form.AnimagusHairSampler::answer));
+        registrar.playToServer(
+                AnimagusHairPayloads.Answer.TYPE,
+                AnimagusHairPayloads.Answer.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                        at.koopro.wizardsandbeasts.animagus.ritual.AnimagusVision.hairAnswered(sp, payload.rgb());
+                    }
+                }));
     }
 }

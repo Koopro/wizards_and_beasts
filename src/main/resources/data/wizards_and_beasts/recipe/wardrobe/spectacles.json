@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "G#G"
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "#": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "wizards_and_beasts:spectacles",
+    "count": 1
+  }
+}

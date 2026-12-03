@@ -50,11 +50,17 @@ public final class AnimagusVision {
     private record Watch(String form, long start, @Nullable Vec3 anchor, boolean panicked) {}
 
     private static final Map<UUID, Watch> WATCHING = new ConcurrentHashMap<>();
+    /** Hair colours the drinkers' clients reported, kept until the change. */
+    private static final Map<UUID, Integer> HAIR = new ConcurrentHashMap<>();
 
     private AnimagusVision() {}
 
     public static void begin(ServerPlayer player, String form) {
         WATCHING.put(player.getUUID(), new Watch(form, player.level().getGameTime(), null, false));
+        HAIR.remove(player.getUUID());
+        // The coat follows the hair (P5c): the drinker's client reads it from their own skin.
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                new at.koopro.wizardsandbeasts.network.animagus.AnimagusHairPayloads.Request());
         player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, CHANGE_AT + 30, 0, false, false, false));
         player.hurtServer(player.level(), player.damageSources().magic(), 4.0f);
         titles(player, Component.empty(),
@@ -67,6 +73,32 @@ public final class AnimagusVision {
 
     public static void stop(UUID player) {
         WATCHING.remove(player);
+        HAIR.remove(player);
+    }
+
+    /** The drinker's client answered: their hair colour (RGB, or -1). Only while their vision runs. */
+    public static void hairAnswered(ServerPlayer player, int rgb) {
+        if (WATCHING.containsKey(player.getUUID())) {
+            HAIR.put(player.getUUID(), rgb);
+        }
+    }
+
+    /**
+     * The coat the person carries into the animal, fixed now and for good: the plain coat nearest their hair, and the
+     * spectacle rings when they wear spectacles (McGonagall, PS ch. 1; CANON_ANIMAGUS.md §7).
+     */
+    static void fixCoat(ServerPlayer player, int hairRgb) {
+        var formId = AnimagusFormSource.formOf(player).orElse(null);
+        var def = formId == null ? null : at.koopro.wizardsandbeasts.form.def.FormDefinitions.get(formId);
+        if (def == null) {
+            return;
+        }
+        boolean spectacles = at.koopro.wizardsandbeasts.equipment.EquipmentAPI.getEquippedMask(player)
+                .is(at.koopro.wizardsandbeasts.registry.ArmorItemRegistry.SPECTACLES.get());
+        String fallback = AnimagusFormSource.INSTANCE.variantFor(player, def);
+        String coat = AnimagusCoat.choose(def.rig().variants(), hairRgb, spectacles ? "spectacles" : null, fallback);
+        var type = ModAttachments.ANIMAGUS_MASTERY.get();
+        player.setData(type, player.getData(type).withCoat(coat));
     }
 
     /** Every server tick. */
@@ -115,6 +147,8 @@ public final class AnimagusVision {
     }
 
     private static void firstChange(ServerPlayer player, boolean panicked) {
+        Integer hair = HAIR.remove(player.getUUID());
+        fixCoat(player, hair == null ? -1 : hair);
         // The wand does not change with you (PP via WW: "pick up your wand and hide it").
         boolean dropped = false;
         for (InteractionHand hand : InteractionHand.values()) {

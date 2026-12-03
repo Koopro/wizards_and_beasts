@@ -359,6 +359,7 @@ public class ModCreativeTabs {
                         output.accept(ArmorItemRegistry.WIZENGAMOT_ROBE_CHEST.get());
                         output.accept(ArmorItemRegistry.FOUNDER_ROBE_CHEST.get());
                         output.accept(ArmorItemRegistry.WIZARD_RING.get());
+                        output.accept(ArmorItemRegistry.SPECTACLES.get());
                         output.accept(ArmorItemRegistry.FUR_MANTLE.get());
                         output.accept(ArmorItemRegistry.HOOD.get());
                         output.accept(ArmorItemRegistry.BOBBLE_HAT.get());
@@ -377,6 +378,8 @@ public class ModCreativeTabs {
                         output.accept(outfit(ArmorItemRegistry.FOUNDER_ROBE_CHEST.get(), "house_badger", 0));
                         output.accept(outfit(ArmorItemRegistry.WIZARD_RING.get(), "ring_silver_sapphire", 0));
                         output.accept(outfit(ArmorItemRegistry.WIZARD_RING.get(), "ring_gold_signet", 0));
+                        output.accept(outfit(ArmorItemRegistry.SPECTACLES.get(), "spectacles_gold", 0));
+                        output.accept(outfit(ArmorItemRegistry.SPECTACLES.get(), "spectacles_horn", 0));
                         output.accept(outfit(ArmorItemRegistry.FUR_MANTLE.get(), "fur_sable", 0));
                         output.accept(outfit(ArmorItemRegistry.HOOD.get(), "hood_brown", 0));
                         output.accept(outfit(ArmorItemRegistry.HOOD.get(), "hood_black", 0));

@@ -62,6 +62,9 @@ public final class AnimagusRitualTests {
         tests.add("animagus_first_change_in_fear",
                 "moving once the animal is shown lets the animal mind hold them until dawn; a reversal spell still works",
                 AnimagusRitualTests::firstChangeInFear);
+        tests.add("animagus_spectacles_become_rings",
+                "spectacles worn at the drink become the spectacle rings on the animal's coat (McGonagall)",
+                AnimagusRitualTests::spectaclesBecomeRings);
         tests.add("animagus_ritual_dew",
                 "dew wants a sunless spot and seven days; feet on it start the count again",
                 AnimagusRitualTests::dew);
@@ -323,6 +326,30 @@ public final class AnimagusRitualTests {
                             () -> "the will beat the animal mind");
                     check(helper, FormController.leave(p, FormState.Cause.SPELL).refusal().isEmpty(),
                             () -> "a reversal spell could not bring them back");
+                })
+                .thenExecute(() -> {
+                    FormController.force(p, null, FormState.Cause.ADMIN);
+                    retire(helper, p);
+                })
+                .thenSucceed();
+    }
+
+    private static void spectaclesBecomeRings(GameTestHelper helper) {
+        ServerPlayer p = wizard(helper, "Minerva");
+        PlayerAbilityHelper.setAnimagusFormId(p, "animagus_cat");   // her form, set before the drink keeps it
+        check(helper, at.koopro.wizardsandbeasts.equipment.EquipmentAPI.tryEquip(p,
+                new ItemStack(at.koopro.wizardsandbeasts.registry.ArmorItemRegistry.SPECTACLES.get())),
+                () -> "setup: spectacles would not go on");
+        AnimagusRitualService.set(p, AnimagusRitual.NONE.withLeaf(LEAF_DAY).poured());
+        ItemStack draught = AnimagusRitualService.draughtFor(p, false);
+        helper.startSequence()
+                .thenExecute(() -> AnimagusRitualService.drink(p, draught, false))
+                .thenIdle(AnimagusVision.CHANGE_AT + 30)
+                .thenExecute(() -> {
+                    String coat = p.getData(ModAttachments.ANIMAGUS_MASTERY.get()).coat();
+                    check(helper, coat.endsWith("_spectacles"), () -> "no rings on the cat: " + coat);
+                    check(helper, FormController.state(p).variant().equals(coat),
+                            () -> "drawn as " + FormController.state(p).variant() + ", recorded " + coat);
                 })
                 .thenExecute(() -> {
                     FormController.force(p, null, FormState.Cause.ADMIN);

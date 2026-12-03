@@ -67,6 +67,21 @@ public final class AnimagusFormSource implements FormSource {
     }
 
     /**
+     * The coat recorded at the first change (from the person's hair and markings); for an Animagus without one, a
+     * stable plain coat, never a marked one they did not earn.
+     */
+    @Override
+    public String variantFor(ServerPlayer player, FormDefinition definition) {
+        var variants = definition.rig().variants();
+        String coat = player.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.ANIMAGUS_MASTERY.get()).coat();
+        if (!coat.isEmpty() && variants.contains(coat)) {
+            return coat;
+        }
+        var plain = at.koopro.wizardsandbeasts.animagus.ritual.AnimagusCoat.plain(variants);
+        return plain.get(Math.floorMod(player.getUUID().hashCode(), plain.size()));
+    }
+
+    /**
      * A beginner may not change back at once, and a panicked first change lets the animal mind hold them until dawn
      * (CANON_ANIMAGUS.md §1.3). Only the will is held back: a reversal spell, death or an operator still bring them
      * home.

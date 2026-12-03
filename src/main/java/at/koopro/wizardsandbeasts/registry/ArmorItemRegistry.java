@@ -86,6 +86,9 @@ public final class ArmorItemRegistry {
             ModItems.ITEMS.registerItem("founder_robe_chest", props -> new RobeCutItem(props, "founder_robe", "house_lion", true));
     public static final DeferredItem<AccessoryItem> WIZARD_RING =
             ModItems.ITEMS.registerItem("wizard_ring", props -> new AccessoryItem(props, "ring", "ring_gold_ruby", ArmorType.CHESTPLATE));
+    /** Plain spectacles in the face slot (heritage remake P5c): an Animagus wearing them carries the rings. */
+    public static final DeferredItem<AccessoryItem> SPECTACLES =
+            ModItems.ITEMS.registerItem("spectacles", props -> new AccessoryItem(props, "spectacles", "spectacles_wire", ArmorType.HELMET));
     public static final DeferredItem<AccessoryItem> FUR_MANTLE =
             ModItems.ITEMS.registerItem("fur_mantle", props -> new AccessoryItem(props, "fur_mantle", "fur_ermine", ArmorType.CHESTPLATE));
     public static final DeferredItem<AccessoryItem> HOOD =

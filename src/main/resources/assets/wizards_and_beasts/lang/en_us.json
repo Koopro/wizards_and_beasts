@@ -10432,5 +10432,10 @@
   "animagus.wizards_and_beasts.animal.goat": "A Goat",
   "animagus.wizards_and_beasts.animal.bat": "A Bat",
   "message.wizards_and_beasts.animagus.animal_mind": "The animal mind holds you. Your human shape will not come before sunrise.",
-  "message.wizards_and_beasts.animagus.beginner": "You cannot find your human shape yet. Picture it clearly. (%ss)"
+  "message.wizards_and_beasts.animagus.beginner": "You cannot find your human shape yet. Picture it clearly. (%ss)",
+  "item.wizards_and_beasts.spectacles": "Spectacles",
+  "item.wizards_and_beasts.spectacles.desc": "Worn on the face. An Animagus who wears them carries the rings into the animal.",
+  "livery.wizards_and_beasts.spectacles_wire": "Wire",
+  "livery.wizards_and_beasts.spectacles_gold": "Gold",
+  "livery.wizards_and_beasts.spectacles_horn": "Horn"
 }
