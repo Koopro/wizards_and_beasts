@@ -56,7 +56,11 @@ public enum PlayerGesture {
     /** An Obscurial breaking (Fantastic Beasts 2016): rigid, arms flung down and back, head up, convulsing. */
     OBSCURUS_BREAK("obscurus_break", 30),
     /** The host left behind when the Obscurus pulls back in: on the knees, doubled over, then getting up. */
-    OBSCURUS_SPENT("obscurus_spent", 40);
+    OBSCURUS_SPENT("obscurus_spent", 40),
+    /** An Animagus going down into the animal: a quick drop forward (McGonagall changes mid-leap). */
+    ANIMAGUS_DROP("animagus_drop", 12),
+    /** An Animagus coming back up out of the animal. */
+    ANIMAGUS_RISE("animagus_rise", 12);
 
     private final String id;
     private final int ticks;

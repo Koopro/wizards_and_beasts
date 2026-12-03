@@ -244,6 +244,16 @@ public final class GesturePoseConstants {
             k(0.6f, r(-60f, -30f, 0f), 1f, r(-60f, 30f, 0f), 1f, 26f, 0.65f),
             k(1f, r(-10f, 0f, 0f), 1f, r(-10f, 0f, 0f), 1f, 4f, 0.05f)}, 0f, 0f, 2f);
 
+    /** An Animagus going down into the animal: arms reach for the ground as the body drops forward. */
+    static final Clip ANIMAGUS_DROP = new Clip(new Key[]{
+            k(0f, r(0f, 0f, 0f), 1f, r(0f, 0f, 0f), 1f, 0f, 0f),
+            k(1f, r(-80f, -10f, 0f), 1f, r(-80f, 10f, 0f), 1f, 30f, 0.7f)}, 0f, 0f, 1.5f);
+
+    /** An Animagus coming back up: from the crouch to standing. */
+    static final Clip ANIMAGUS_RISE = new Clip(new Key[]{
+            k(0f, r(-80f, -10f, 0f), 1f, r(-80f, 10f, 0f), 1f, 30f, 0.7f),
+            k(1f, r(0f, 0f, 0f), 1f, r(0f, 0f, 0f), 1f, 0f, 0f)}, 0f, 0f, 0f);
+
     /** The clip a keyframed gesture plays; null for one with its own code (the inspect). */
     public static @org.jspecify.annotations.Nullable Clip clip(at.koopro.wizardsandbeasts.pose.PlayerGesture gesture) {
         return switch (gesture) {
@@ -266,6 +276,8 @@ public final class GesturePoseConstants {
             case VEELA_FURY -> VEELA_FURY;
             case OBSCURUS_BREAK -> OBSCURUS_BREAK;
             case OBSCURUS_SPENT -> OBSCURUS_SPENT;
+            case ANIMAGUS_DROP -> ANIMAGUS_DROP;
+            case ANIMAGUS_RISE -> ANIMAGUS_RISE;
         };
     }
 

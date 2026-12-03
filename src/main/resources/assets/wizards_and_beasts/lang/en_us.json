@@ -10341,5 +10341,8 @@
   "message.wizards_and_beasts.werewolf.only_the_dawn": "Only the setting moon gives the shape back.",
   "obscurial.wizards_and_beasts.not_obscurial": "There is no Obscurus in you.",
   "message.wizards_and_beasts.veela.not_full": "Only a full Veela's fury takes her shape.",
-  "message.wizards_and_beasts.veela.rule_closed": "The Veela's change is closed on this server."
+  "message.wizards_and_beasts.veela.rule_closed": "The Veela's change is closed on this server.",
+  "message.wizards_and_beasts.animagus.module_off": "Animagus changes are switched off on this server.",
+  "message.wizards_and_beasts.animagus.not_learned": "You have not completed the Animagus transformation.",
+  "message.wizards_and_beasts.animagus.not_your_animal": "That is not the animal you are."
 }

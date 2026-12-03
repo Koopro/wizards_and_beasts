@@ -21,11 +21,13 @@ public final class AnimagusForms {
             "animagus_stag",
             "animagus_hawk",
             "animagus_hare",
-            "animagus_beetle");
+            "animagus_beetle",
+            // Pettigrew's Scabbers (PoA ch. 17): one of the canon five, selectable since the heritage remake P3b.
+            "animagus_rat");
 
     /** Short beast keys (without the {@code animagus_} prefix) for command suggestions. */
     public static final List<String> BEAST_KEYS = List.of(
-            "cat", "dog", "stag", "hawk", "hare", "beetle");
+            "cat", "dog", "stag", "hawk", "hare", "beetle", "rat");
 
     /** The first selectable form: a fallback for tooling, never what a player is given. */
     public static String defaultFormId() {

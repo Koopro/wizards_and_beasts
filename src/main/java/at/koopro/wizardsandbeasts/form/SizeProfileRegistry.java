@@ -205,6 +205,12 @@ public final class SizeProfileRegistry {
                 1.0f, 1.0f, 1.0f,
                 -1.0f, 0.0f, 0.0f,
                 0.20f));
+        // Rat (heritage remake P3b, legacy bridge): matches animagus_forms/rat.json.
+        register(new SizeProfile("animagus_rat",
+                0.40f, 0.35f,
+                1.0f, 1.0f, 1.0f,
+                -1.0f, 0.0f, 0.0f,
+                0.25f));
     }
 
     public static void register(SizeProfile profile) {

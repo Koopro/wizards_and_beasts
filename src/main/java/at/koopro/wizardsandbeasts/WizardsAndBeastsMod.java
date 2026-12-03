@@ -157,6 +157,8 @@ public class WizardsAndBeastsMod {
                     at.koopro.wizardsandbeasts.heritage.obscurial.ObscurusFormSource.INSTANCE);
             at.koopro.wizardsandbeasts.form.control.FormSources.register(
                     at.koopro.wizardsandbeasts.heritage.veela.VeelaFormSource.INSTANCE);
+            at.koopro.wizardsandbeasts.form.control.FormSources.register(
+                    at.koopro.wizardsandbeasts.animagus.AnimagusFormSource.INSTANCE);
             at.koopro.wizardsandbeasts.form.constraint.FormConstraints.bootstrap();
             at.koopro.wizardsandbeasts.form.sense.FormSenses.bootstrap();
         });

@@ -97,6 +97,10 @@ public final class FormRegistry {
                 "entity/form/animagus_hare", "animagus_hare", EnumSet.of(RenderFlag.TAIL_LAYER)));
         register(form("animagus_beetle", "Animagus (Beetle)", ModelType.SMALL_HUMANOID,
                 "entity/form/animagus_beetle", "animagus_beetle", EnumSet.noneOf(RenderFlag.class)));
+        // Legacy bridge only (heritage remake P3b): the rat draws from heritage_form/animagus_rat.json; this entry
+        // keeps the mirrored ActiveForm resolvable until the old registries go (P7).
+        register(form("animagus_rat", "Animagus (Rat)", ModelType.SMALL_HUMANOID,
+                "entity/form/animagus_rat/grey", "animagus_rat", EnumSet.noneOf(RenderFlag.class)));
     }
 
     /**

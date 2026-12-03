@@ -2,19 +2,59 @@
   "kind": "animagus",
   "rig": {
     "asset": "animagus_stag",
-    "variants": ["default"],
-    "clips": { "idle": "idle", "walk": "walk", "run": "run", "air": "leap", "hurt": "hit" }
+    "variants": [
+      "red",
+      "fallow",
+      "dark",
+      "pale"
+    ],
+    "clips": {
+      "idle": "idle",
+      "walk": "walk",
+      "run": "run",
+      "air": "leap",
+      "swim": "swim",
+      "sneak": "stalk",
+      "attack": "attack",
+      "hurt": "hit",
+      "idle_alt": "call"
+    },
+    "first_person": "none"
   },
-  "body": { "width": 0.9, "height": 1.6, "eye": 1.45, "scale": 0.87 },
-  "attributes": {
-    "minecraft:entity_interaction_range": 0.4,
-    "minecraft:knockback_resistance": 0.3,
-    "minecraft:step_height": 1.0
+  "body": {
+    "width": 0.9,
+    "height": 1.6,
+    "eye": 1.45,
+    "scale": 0.87
   },
-  "constraints": ["no_item_use", "no_block_interact", "no_block_break", "no_entity_interact", "no_inventory",
-                  "no_item_drop", "no_spellcasting"],
+  "constraints": [
+    "no_item_use",
+    "no_block_interact",
+    "no_block_break",
+    "no_entity_interact",
+    "no_inventory",
+    "no_item_drop",
+    "no_spellcasting"
+  ],
+  "senses": [
+    "scent_track"
+  ],
+  "shift": {
+    "in": {
+      "human_clip": "animagus_drop",
+      "form_clip": "appear",
+      "seconds": 1.0,
+      "freeze": true
+    },
+    "out": {
+      "human_clip": "animagus_rise",
+      "form_clip": "vanish",
+      "seconds": 1.0,
+      "freeze": true
+    }
+  },
   "provenance": {
-    "look": "Prisoner of Azkaban film (2004), Prongs Patronus as stag reference",
-    "rules": "PoA ch. 18 (James Potter, Prongs); Wizarding World 'Animagi'"
+    "look": "Prongs, James Potter's stag (PoA ch. 18; the Patronus stag in the PoA film as reference)",
+    "rules": "Wizarding World 'Animagi'; CANON_ANIMAGUS.md: changed by will, into the one animal the person is, natural size"
   }
 }

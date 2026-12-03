@@ -254,7 +254,13 @@ public final class FormShowcaseCapture {
                     HeritageAPI.afflict(p, ConditionOrigin.UNLEASHED);
                 }
                 case "veela_harpy" -> HeritageAPI.commit(p, Heritage.VEELA, HeritageVariant.VEELA_FULL);
-                default -> { }
+                default -> {
+                    if (path.startsWith("animagus_")) {
+                        HeritageAPI.commit(p, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
+                        PlayerAbilityHelper.setAnimagusUnlocked(p, true);
+                        PlayerAbilityHelper.setAnimagusFormId(p, path);
+                    }
+                }
             }
         }));
         // Shots spread across the definition's shift (the werewolf's 5 s: throes, crossfade at 60 %, emerge, howl).

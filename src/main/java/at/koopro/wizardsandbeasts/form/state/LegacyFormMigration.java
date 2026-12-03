@@ -24,7 +24,11 @@ public final class LegacyFormMigration {
             "werewolf_wolf", "werewolf",
             "obscurial_dark", "obscurus",
             "veela_harpy", "veela_harpy",
-            "animagus_stag", "animagus_stag");
+            "animagus_stag", "animagus_stag",
+            "animagus_cat", "animagus_cat",
+            "animagus_dog", "animagus_dog",
+            "animagus_beetle", "animagus_beetle",
+            "animagus_rat", "animagus_rat");
 
     private LegacyFormMigration() {}
 

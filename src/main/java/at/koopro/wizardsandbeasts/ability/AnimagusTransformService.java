@@ -97,6 +97,13 @@ public final class AnimagusTransformService {
     }
 
     /** True if the player has completed the ritual and may transform. */
+    /** Whether the player's animal has a heritage_form definition, so FormController owns the change. */
+    public static boolean onController(ServerPlayer player) {
+        return at.koopro.wizardsandbeasts.animagus.AnimagusFormSource.formOf(player)
+                .map(id -> at.koopro.wizardsandbeasts.form.def.FormDefinitions.get(id) != null)
+                .orElse(false);
+    }
+
     public static boolean canTransform(ServerPlayer player) {
         return ModuleManager.isEnabled(Module.PLAYER_ABILITIES)
                 && PlayerAbilityHelper.isAnimagusUnlocked(player)
@@ -115,6 +122,19 @@ public final class AnimagusTransformService {
             return;
         }
         if (TransitionManager.isTransitioning(player.getUUID())) {
+            return;
+        }
+        // Heritage remake P3b: an animal with a heritage_form definition changes through FormController (the canon
+        // five); the rest keep the old path until their rigs exist.
+        if (onController(player)) {
+            var controlled = at.koopro.wizardsandbeasts.form.control.FormController.state(player).transformed()
+                    ? at.koopro.wizardsandbeasts.form.control.FormController.leave(player,
+                            at.koopro.wizardsandbeasts.form.state.FormState.Cause.WILL)
+                    : at.koopro.wizardsandbeasts.form.control.FormController.enter(player,
+                            at.koopro.wizardsandbeasts.animagus.AnimagusFormSource.formOf(player).orElseThrow(),
+                            at.koopro.wizardsandbeasts.form.state.FormState.Cause.WILL);
+            controlled.refusal().ifPresent(why -> player.displayClientMessage(
+                    why.copy().withStyle(ChatFormatting.GRAY), true));
             return;
         }
 
@@ -174,6 +194,17 @@ public final class AnimagusTransformService {
 
     /** Reverts the player to their default form. Safe to call when not transformed. */
     public static void revert(ServerPlayer player) {
+        if (at.koopro.wizardsandbeasts.form.control.FormController.state(player).form()
+                .map(id -> at.koopro.wizardsandbeasts.form.def.FormDefinitions.get(id) != null
+                        && at.koopro.wizardsandbeasts.form.def.FormDefinitions.get(id).kind()
+                        == at.koopro.wizardsandbeasts.form.def.FormKind.ANIMAGUS)
+                .orElse(false)) {
+            at.koopro.wizardsandbeasts.form.control.FormController.force(player, null,
+                    ModuleManager.isEnabled(Module.PLAYER_ABILITIES)
+                            ? at.koopro.wizardsandbeasts.form.state.FormState.Cause.ADMIN
+                            : at.koopro.wizardsandbeasts.form.state.FormState.Cause.MODULE_OFF);
+            return;
+        }
         if (!PlayerAbilityHelper.isCurrentlyTransformed(player)) {
             return;
         }
