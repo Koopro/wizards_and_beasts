@@ -24,9 +24,13 @@ import java.util.function.Function;
  * @param variants    skin variants, at least one; the first is the default
  * @param clips       role → clip name; {@code idle} and {@code walk} are required
  * @param firstPerson what the owner sees of their own body in first person
+ * @param firstPersonPose where the arm sits in first person: tx, ty, tz, rotX, rotZ, scale; empty for the default
+ *                        (tuned on the werewolf). A rig's own rest pose moves the shoulder, so a rig whose arm does not
+ *                        read at the default carries its own.
  */
 @NullMarked
-public record FormRig(String asset, List<String> variants, Map<String, String> clips, FirstPerson firstPerson) {
+public record FormRig(String asset, List<String> variants, Map<String, String> clips, FirstPerson firstPerson,
+                      List<Float> firstPersonPose) {
 
     /**
      * Every role the renderer knows. A role outside this set would be a clip nothing ever plays, so the codec
@@ -41,7 +45,8 @@ public record FormRig(String asset, List<String> variants, Map<String, String> c
             Codec.STRING.fieldOf("asset").forGetter(FormRig::asset),
             Codec.STRING.listOf().fieldOf("variants").forGetter(FormRig::variants),
             Codec.unboundedMap(Codec.STRING, Codec.STRING).fieldOf("clips").forGetter(FormRig::clips),
-            FirstPerson.CODEC.optionalFieldOf("first_person", FirstPerson.ARMS).forGetter(FormRig::firstPerson)
+            FirstPerson.CODEC.optionalFieldOf("first_person", FirstPerson.ARMS).forGetter(FormRig::firstPerson),
+            Codec.FLOAT.listOf().optionalFieldOf("first_person_pose", List.of()).forGetter(FormRig::firstPersonPose)
     ).apply(i, FormRig::new));
 
     public static final Codec<FormRig> CODEC = RAW.comapFlatMap(FormRig::validate, Function.identity());
@@ -49,6 +54,7 @@ public record FormRig(String asset, List<String> variants, Map<String, String> c
     public FormRig {
         variants = List.copyOf(variants);
         clips = Map.copyOf(clips);
+        firstPersonPose = List.copyOf(firstPersonPose);
     }
 
     private static DataResult<FormRig> validate(FormRig rig) {
@@ -60,6 +66,10 @@ public record FormRig(String asset, List<String> variants, Map<String, String> c
                 return DataResult.error(() -> "rig '" + rig.asset + "' has no clip for the required role '"
                         + role + "'");
             }
+        }
+        if (!rig.firstPersonPose.isEmpty() && rig.firstPersonPose.size() != 6) {
+            return DataResult.error(() -> "rig '" + rig.asset + "' first_person_pose needs 6 numbers "
+                    + "(tx, ty, tz, rotX, rotZ, scale)");
         }
         for (String role : rig.clips.keySet()) {
             if (!ROLES.contains(role)) {

@@ -35,11 +35,15 @@ public final class FormArmsRenderer extends GeoObjectRenderer<PlayerFormAnimatab
 
     private static @Nullable FormArmsRenderer instance;
 
+    /** Shoulder-to-hand length, in units, of the werewolf arm the placement was tuned on. */
+    private static final float REFERENCE_REACH = 15f;
+
     /** Key of the first-person arm's own animatable (never a real player's UUID). */
     private static final java.util.UUID FIRST_PERSON_KEY = new java.util.UUID(0x77eb0f0fL, 0xa7a5L);
 
     private FormArmsRenderer() {
         super(new PlayerFormGeoModel());
+        withRenderLayer(new MaskedGlowLayer<>(this));
     }
 
     static FormArmsRenderer get() {
@@ -55,8 +59,9 @@ public final class FormArmsRenderer extends GeoObjectRenderer<PlayerFormAnimatab
      * Draws the local player's form arm in the hand slot. Returns false when there is no form arm to draw (the caller
      * then just hides the human hand).
      */
-    public static boolean render(PlayerFormRig rig, float formScale, PoseStack poseStack, SubmitNodeCollector collector,
-                                 int packedLight, float swingProgress, float equipProgress) {
+    public static boolean render(PlayerFormRig rig, float formScale, java.util.List<Float> pose, PoseStack poseStack,
+                                 SubmitNodeCollector collector, int packedLight, float swingProgress,
+                                 float equipProgress) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer self = mc.player;
         // Only when the eyes are the player's own: a spectator camera or a showcase camera is not "first person".
@@ -71,16 +76,13 @@ public final class FormArmsRenderer extends GeoObjectRenderer<PlayerFormAnimatab
         poseStack.pushPose();
         try {
             float swing = Mth.sin(Mth.sqrt(swingProgress) * Mth.PI);
-            float[] p = placement();
+            float[] p = placement(pose);
             // Shoulder low and right of centre, the arm raised forward into view; a swing rakes it across and down.
             poseStack.translate(p[0] + swing * -0.18f, p[1] - equipProgress * 0.6f, p[2]);
             poseStack.mulPose(Axis.XP.rotationDegrees(p[3] - swing * 38f));
             poseStack.mulPose(Axis.ZP.rotationDegrees(p[4] + swing * 20f));
             float scale = formScale * p[5];
             poseStack.scale(scale, scale, scale);
-            // Shoulder pivot of the arm in model space (werewolf rig: x 5, y 20.5 units). GeckoLib draws model X
-            // mirrored, so the +5 arm lands at -5 and is brought back by +5.
-            poseStack.translate(5f / 16f, -20.5f / 16f, 0f);
             get().performRenderPass(animatable, null, poseStack, collector,
                     mc.levelRenderer.levelRenderState.cameraRenderState, packedLight, OverlayTexture.NO_OVERLAY);
         } finally {
@@ -95,13 +97,20 @@ public final class FormArmsRenderer extends GeoObjectRenderer<PlayerFormAnimatab
     private static final float[] PLACEMENT = {0.5f, -0.9f, -0.6f, 150f, -10f, 0.6f};
 
     /** The placement, or in a dev run the {@code wb.form_arm} property ("tx,ty,tz,rx,rz") so a capture can tune it. */
-    private static float[] placement() {
+    private static float[] placement(java.util.List<Float> pose) {
+        float[] own = PLACEMENT;
+        if (pose.size() == 6) {
+            own = new float[6];
+            for (int i = 0; i < 6; i++) {
+                own[i] = pose.get(i);
+            }
+        }
         if (net.neoforged.fml.loading.FMLEnvironment.isProduction()) {
-            return PLACEMENT;
+            return own;
         }
         String tune = System.getProperty("wb.form_arm");
         if (tune == null) {
-            return PLACEMENT;
+            return own;
         }
         try {
             String[] parts = tune.split(",");
@@ -112,7 +121,7 @@ public final class FormArmsRenderer extends GeoObjectRenderer<PlayerFormAnimatab
             }
             return out;
         } catch (RuntimeException e) {
-            return PLACEMENT;
+            return own;
         }
     }
 
@@ -125,7 +134,18 @@ public final class FormArmsRenderer extends GeoObjectRenderer<PlayerFormAnimatab
 
     @Override
     public void adjustRenderPose(RenderPassInfo<GeoRenderState> info) {
-        // No body yaw here: the first-person pose stack is already the camera's.
+        // No body yaw: the first-person pose stack is already the camera's. Only bring the arm's shoulder to the
+        // origin, read off whichever rig is drawn (GeckoLib's baked pivot, X already mirrored).
+        var model = info.model();
+        model.getBone(ARM).ifPresent(shoulder -> {
+            // Every arm reaches as far into the view as the werewolf's, the one the placement was tuned on: a
+            // Veela's slight arm at the same scale ended below the screen edge.
+            float reach = model.getBone(ARM + "_hand")
+                    .map(hand -> Math.abs(shoulder.pivotY() - hand.pivotY())).orElse(REFERENCE_REACH);
+            float fit = reach > 1f ? REFERENCE_REACH / reach : 1f;
+            info.poseStack().scale(fit, fit, fit);
+            info.poseStack().translate(-shoulder.pivotX() / 16f, -shoulder.pivotY() / 16f, -shoulder.pivotZ() / 16f);
+        });
     }
 
     @Override

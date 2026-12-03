@@ -3,14 +3,29 @@
   "rig": {
     "asset": "veela_harpy",
     "variants": [
-      "default"
+      "silver",
+      "white_gold",
+      "moon"
     ],
     "clips": {
       "idle": "idle",
       "walk": "walk",
+      "run": "run",
+      "air": "leap",
+      "swim": "swim",
+      "sneak": "stalk",
       "attack": "attack",
-      "hurt": "hit"
-    }
+      "hurt": "hit",
+      "idle_alt": "flare"
+    },
+    "first_person_pose": [
+      0.45,
+      -0.5,
+      -0.8,
+      120,
+      -10,
+      0.6
+    ]
   },
   "body": {
     "width": 0.66,
@@ -24,16 +39,19 @@
   },
   "shift": {
     "in": {
-      "seconds": 0.75,
+      "human_clip": "veela_fury",
+      "form_clip": "burst",
+      "seconds": 2.0,
       "freeze": true
     },
     "out": {
-      "seconds": 0.75,
+      "form_clip": "fold",
+      "seconds": 1.5,
       "freeze": true
     }
   },
   "provenance": {
-    "look": "Goblet of Fire ch. 8 (no film Veela exist; book only)",
+    "look": "Goblet of Fire ch. 8 (no film Veela exist; book only): faces lengthening into cruel-beaked bird heads, long scaly wings bursting from the shoulders, fire thrown. Coats are the hair: silvery-blonde (Fleur, GoF ch. 16), white-gold and moon-pale (GoF ch. 8)",
     "rules": "Goblet of Fire ch. 8: full Veela only (owner 2026-12-02)"
   }
 }

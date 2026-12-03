@@ -43,7 +43,8 @@ public final class FormClientViewHandler {
         var rig = at.koopro.wizardsandbeasts.client.form.geo.FormArmsRenderer.armsFor(self);
         if (rig != null) {
             at.koopro.wizardsandbeasts.client.form.geo.FormArmsRenderer.render(rig,
-                    view.get().definition().body().scale(), event.getPoseStack(), event.getSubmitNodeCollector(),
+                    view.get().definition().body().scale(), view.get().definition().rig().firstPersonPose(),
+                    event.getPoseStack(), event.getSubmitNodeCollector(),
                     event.getPackedLight(), event.getSwingProgress(), event.getEquipProgress());
         }
     }

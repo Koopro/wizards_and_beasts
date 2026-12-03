@@ -62,6 +62,18 @@ public final class ObscurusFormSource implements FormSource {
         return Optional.empty();
     }
 
+    /**
+     * The coat follows the path: a suppressed host's Obscurus is the tight violet-black mass of Credence's first
+     * breaks; an unleashed one burns red at the core (Fantastic Beasts 2016 / 2018).
+     */
+    @Override
+    public String variantFor(ServerPlayer player, FormDefinition definition) {
+        var origin = data(player).getCondition();
+        String wanted = origin == at.koopro.wizardsandbeasts.heritage.ConditionOrigin.UNLEASHED
+                ? "unleashed" : "suppressed";
+        return definition.rig().variantOrDefault(wanted);
+    }
+
     @Override
     public void onShiftIn(ServerPlayer player, FormDefinition definition, FormState.Cause cause) {
         markChanging(player);

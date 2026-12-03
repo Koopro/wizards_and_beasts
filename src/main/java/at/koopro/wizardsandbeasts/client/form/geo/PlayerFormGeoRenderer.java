@@ -46,6 +46,7 @@ public final class PlayerFormGeoRenderer extends GeoObjectRenderer<PlayerFormAni
 
     private PlayerFormGeoRenderer() {
         super(new PlayerFormGeoModel());
+        withRenderLayer(new MaskedGlowLayer<>(this));
     }
 
     /**
