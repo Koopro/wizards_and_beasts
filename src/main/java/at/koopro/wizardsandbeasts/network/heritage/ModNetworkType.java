@@ -40,6 +40,10 @@ public final class ModNetworkType {
                 ClientPayloadHandlers::handleSyncHeritageAppearance);
 
         registrar.playToClient(
+                MetamorphHairS2CPayload.TYPE,
+                MetamorphHairS2CPayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleMetamorphHair);
+        registrar.playToClient(
                 HeritageIdentitySyncS2CPayload.TYPE,
                 HeritageIdentitySyncS2CPayload.STREAM_CODEC,
                 ClientPayloadHandlers::handleHeritageIdentitySync);

@@ -187,6 +187,12 @@ public final class ClientPayloadHandlers {
         });
     }
 
+    public static void handleMetamorphHair(
+            at.koopro.wizardsandbeasts.network.heritage.MetamorphHairS2CPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> at.koopro.wizardsandbeasts.client.heritage.MetamorphHairLayer
+                .remember(payload.player(), payload.colour()));
+    }
+
     public static void handleSyncFormDefinitions(
             at.koopro.wizardsandbeasts.network.form.SyncFormDefinitionsPayload payload, IPayloadContext context) {
         context.enqueueWork(() ->

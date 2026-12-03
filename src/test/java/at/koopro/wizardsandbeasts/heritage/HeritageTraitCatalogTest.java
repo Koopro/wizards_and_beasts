@@ -35,6 +35,7 @@ class HeritageTraitCatalogTest {
         for (ConditionOrigin origin : ConditionOrigin.values()) {
             ids.addAll(origin.traits());
         }
+        ids.addAll(HeritageTraits.BIRTH);
         return ids;
     }
 

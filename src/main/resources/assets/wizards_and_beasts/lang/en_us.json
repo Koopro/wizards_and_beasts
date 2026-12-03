@@ -10345,5 +10345,11 @@
   "message.wizards_and_beasts.animagus.module_off": "Animagus changes are switched off on this server.",
   "message.wizards_and_beasts.animagus.not_learned": "You have not completed the Animagus transformation.",
   "message.wizards_and_beasts.animagus.not_your_animal": "That is not the animal you are.",
-  "heritage.wizards_and_beasts.lineage_gated": "That lineage carries no wand and cannot be chosen for a new character."
+  "heritage.wizards_and_beasts.lineage_gated": "That lineage carries no wand and cannot be chosen for a new character.",
+  "ability.wizards_and_beasts.metamorph_hair": "Change Hair",
+  "ability.wizards_and_beasts.metamorph_hair.desc": "Screw up your eyes and change your hair's colour. Badly hurt, it drains to mousy brown on its own.",
+  "trait.wizards_and_beasts.metamorphmagus": "Metamorphmagus",
+  "trait.wizards_and_beasts.metamorphmagus.desc": "Born able to change their own looks at will, as Tonks was. Rare; cannot be learned.",
+  "message.wizards_and_beasts.metamorph.born.title": "Born a Metamorphmagus",
+  "message.wizards_and_beasts.metamorph.born.body": "One witch or wizard in many can change their looks at will. You are one."
 }

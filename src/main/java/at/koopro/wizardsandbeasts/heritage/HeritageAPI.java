@@ -124,6 +124,10 @@ public final class HeritageAPI {
 
         applyStats(player);
         seedResolve(player, heritage);
+        // Born, not made: the Metamorphmagus roll happens once, the first time a character is committed.
+        if (previous == null) {
+            at.koopro.wizardsandbeasts.heritage.identity.Metamorphmagus.rollAtBirth(player, heritage, player.getRandom());
+        }
         // The pool that goes with the body. Unconditional rather than gated on the blood policy: a player
         // leaving a blood heritage needs the pool cleared just as much as one arriving at it needs it
         // filled, and VampireBloodAPI.seed is the same call for both.

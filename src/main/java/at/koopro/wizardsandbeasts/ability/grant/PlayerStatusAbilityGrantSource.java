@@ -69,6 +69,11 @@ public final class PlayerStatusAbilityGrantSource implements AbilityGrantSource 
         if (VeelaAllure.canAllure(player)) {
             out.add(AbilityIds.VEELA_ALLURE.toString());
         }
+        // A Metamorphmagus changes their hair at will, in their own body only.
+        if (at.koopro.wizardsandbeasts.heritage.identity.Metamorphmagus.is(player)
+                && !at.koopro.wizardsandbeasts.form.control.FormController.state(player).transformed()) {
+            out.add(AbilityIds.METAMORPH_HAIR.toString());
+        }
         // House-elf magic, wandless, in the elf's own shape; and the call, for anyone an elf serves.
         if (at.koopro.wizardsandbeasts.heritage.elf.ElfMagic.canUse(player)) {
             out.add(AbilityIds.ELF_SNAP.toString());

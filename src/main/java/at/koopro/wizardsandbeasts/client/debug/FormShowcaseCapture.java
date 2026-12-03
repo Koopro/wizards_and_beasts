@@ -182,6 +182,10 @@ public final class FormShowcaseCapture {
             buildHeritageScript(formId.substring(HERITAGE_PREFIX.length()));
             return;
         }
+        if (formId.startsWith(PEOPLE_PREFIX)) {
+            buildPeopleScript(formId.substring(PEOPLE_PREFIX.length()));
+            return;
+        }
         // Human first, reset to the start line: the before of the transformation.
         SCRIPT.add(new Step("human", 30, true, Cam.QUARTER, p -> keys(false, false, false), p -> {
             reset(p);
@@ -214,6 +218,57 @@ public final class FormShowcaseCapture {
             p.respawn();
         }, NOTHING));
         SCRIPT.add(new Step("after_respawn", 20, true, Cam.QUARTER, NONE, NOTHING));
+    }
+
+    /** {@code people:metamorph} / {@code people:half_giant}: a people's own body, no change of form. */
+    private static final String PEOPLE_PREFIX = "people:";
+
+    private static void buildPeopleScript(String who) {
+        brighten();
+        SCRIPT.add(new Step("wizard", 30, true, Cam.QUARTER, p -> keys(false, false, false), p -> {
+            reset(p);
+            FormController.force(p, null, FormState.Cause.ADMIN);
+            HeritageAPI.clear(p, false);
+            HeritageAPI.commit(p, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
+            at.koopro.wizardsandbeasts.heritage.identity.Metamorphmagus.grant(p, false);
+        }));
+        if (who.equals("half_giant")) {
+            SCRIPT.add(new Step("settle", 40, false, Cam.QUARTER, NONE, p -> {
+                HeritageAPI.clear(p, false);
+                HeritageAPI.commit(p, Heritage.GIANT, HeritageVariant.GIANT_HALF);
+                // A size reference beside the start line: a 2-block and a 3-block pillar.
+                var level = p.level();
+                for (int y = 0; y < 3; y++) {
+                    level.setBlockAndUpdate(new BlockPos((int) Math.floor(START_X), STAGE_Y + y, 2),
+                            y < 2 ? Blocks.OAK_PLANKS.defaultBlockState() : Blocks.GOLD_BLOCK.defaultBlockState());
+                }
+                reset(p);
+            }));
+            SCRIPT.add(new Step("half_giant_quarter", 10, true, Cam.QUARTER, NONE, NOTHING));
+            SCRIPT.add(new Step("half_giant_side", 6, true, Cam.SIDE, NONE,
+                    p -> LOGGER.info("Form showcase: half-giant box {} x {}", p.getBbWidth(), p.getBbHeight())));
+            SCRIPT.add(new Step("half_giant_walk", 20, true, Cam.SIDE, p -> keys(true, false, false), NOTHING));
+            SCRIPT.add(new Step("end", 4, false, Cam.SIDE, p -> keys(false, false, false), NOTHING));
+            return;
+        }
+        SCRIPT.add(new Step("metamorph_granted", 10, false, Cam.QUARTER, NONE,
+                p -> at.koopro.wizardsandbeasts.heritage.identity.Metamorphmagus.grant(p, true)));
+        for (int i = 0; i < at.koopro.wizardsandbeasts.heritage.identity.Metamorphmagus.PALETTE.size(); i++) {
+            SCRIPT.add(new Step("hair_" + i, 8, true, i % 2 == 0 ? Cam.QUARTER : Cam.FRONT, NONE,
+                    at.koopro.wizardsandbeasts.heritage.identity.Metamorphmagus::cycle));
+        }
+        SCRIPT.add(new Step("hair_back_side", 6, true, Cam.SIDE, NONE, NOTHING));
+        SCRIPT.add(new Step("grief_low_health", 30, true, Cam.QUARTER, NONE,
+                p -> {
+                    p.getFoodData().setFoodLevel(2);
+                    p.setHealth(3.0F);
+                }));
+        SCRIPT.add(new Step("grief_check", 2, false, Cam.QUARTER,
+                p -> LOGGER.info("Form showcase: client health {} / {}", p.getHealth(), p.getMaxHealth()), NOTHING));
+        SCRIPT.add(new Step("natural_again", 10, true, Cam.QUARTER, NONE, p -> {
+            p.setHealth(p.getMaxHealth());
+            at.koopro.wizardsandbeasts.heritage.identity.Metamorphmagus.cycle(p);
+        }));
     }
 
     /** {@code WB_FORM_SHOWCASE=heritage:werewolf,...} runs a {@code heritage_form} through FormController. */

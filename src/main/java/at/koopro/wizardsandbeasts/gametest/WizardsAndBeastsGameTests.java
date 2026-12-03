@@ -117,6 +117,7 @@ public final class WizardsAndBeastsGameTests {
         ObscurialMasteryTests.contribute(registrar);
         HeritageIdentityTests.contribute(registrar);
         FormControllerTests.contribute(registrar);
+        MetamorphmagusTests.contribute(registrar);
         HouseElfTests.contribute(registrar);
         MerpeopleBreathTests.contribute(registrar);
         CorruptionTollTests.contribute(registrar);

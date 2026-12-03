@@ -156,6 +156,7 @@ public class ClientSetup {
                         new at.koopro.wizardsandbeasts.client.gillyweed.GillyweedTintLayer(renderer));
                 renderer.addLayer(
                         new at.koopro.wizardsandbeasts.client.floo.FlooFlameTintLayer(renderer));
+                renderer.addLayer(new at.koopro.wizardsandbeasts.client.heritage.MetamorphHairLayer(renderer));
             }
         }
     }

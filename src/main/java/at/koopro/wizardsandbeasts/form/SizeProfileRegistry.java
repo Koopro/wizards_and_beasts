@@ -102,9 +102,11 @@ public final class SizeProfileRegistry {
                 2.0f, 0.6f, 1.5f));
 
         // Half-giant: 1.6× scale
+        // Film height, owner ruling 2026-12-03: Hagrid is 8'6" on screen, about 2.6 blocks (x1.44). The book's
+        // "twice as tall" (3.6 blocks) does not fit through anything a player builds.
         register(new SizeProfile("giant_half",
-                0.96f, 2.88f,   // 1.6× human height
-                1.6f, 0.813f, 0.813f,
+                0.86f, 2.60f,
+                1.44f, 1.0f, 1.0f,
                 1.0f, 0.3f, 0.5f));
 
         // ── Centaur ──

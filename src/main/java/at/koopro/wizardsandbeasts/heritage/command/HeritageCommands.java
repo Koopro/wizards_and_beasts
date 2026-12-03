@@ -119,6 +119,14 @@ public final class HeritageCommands {
                 .then(BloodCommands.register())
                 // No "revert" verb: canon gives a werewolf no choice in either direction (owner ruling
                 // 2026-12-02). Only dawn gives the shape back.
+                // Born, not made; an operator can still grant or take it (heritage remake P4d).
+                .then(Commands.literal("metamorph")
+                        .requires(WizardsAndBeastsCommandPermissions.ADMIN)
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.literal("on").executes(ctx -> metamorph(ctx.getSource(),
+                                        EntityArgument.getPlayer(ctx, "player"), true)))
+                                .then(Commands.literal("off").executes(ctx -> metamorph(ctx.getSource(),
+                                        EntityArgument.getPlayer(ctx, "player"), false)))))
                 .then(Commands.literal("werewolf")
                         .then(Commands.literal("status")
                                 .executes(ctx -> werewolfStatus(
@@ -427,6 +435,13 @@ public final class HeritageCommands {
             }
         }
         report.send(source);
+        return 1;
+    }
+
+    private static int metamorph(CommandSourceStack source, ServerPlayer target, boolean on) {
+        at.koopro.wizardsandbeasts.heritage.identity.Metamorphmagus.grant(target, on);
+        source.sendSuccess(() -> Component.literal(target.getName().getString()
+                + (on ? " is now a Metamorphmagus." : " is no longer a Metamorphmagus.")), true);
         return 1;
     }
 }
