@@ -28,7 +28,8 @@ public final class LegacyFormMigration {
             "animagus_cat", "animagus_cat",
             "animagus_dog", "animagus_dog",
             "animagus_beetle", "animagus_beetle",
-            "animagus_rat", "animagus_rat");
+            "animagus_rat", "animagus_rat",
+            "animagus_hare", "animagus_hare");
 
     private LegacyFormMigration() {}
 

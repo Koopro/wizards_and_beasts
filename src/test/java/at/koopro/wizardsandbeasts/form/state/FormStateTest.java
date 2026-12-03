@@ -75,7 +75,7 @@ class FormStateTest {
         assertEquals("obscurus", LegacyFormMigration.map("obscurial_dark").orElseThrow().getPath());
         assertTrue(LegacyFormMigration.map("vampire_bat").isEmpty());
         assertEquals("animagus_cat", LegacyFormMigration.map("animagus_cat").orElseThrow().getPath());
-        assertTrue(LegacyFormMigration.map("animagus_hare").isEmpty());
+        assertTrue(LegacyFormMigration.map("animagus_hawk").isEmpty());
         assertTrue(LegacyFormMigration.map("merfolk_water").isEmpty());
         assertTrue(LegacyFormMigration.map(null).isEmpty());
         assertEquals(FormState.HUMAN, LegacyFormMigration.migrate("human_default", 10));

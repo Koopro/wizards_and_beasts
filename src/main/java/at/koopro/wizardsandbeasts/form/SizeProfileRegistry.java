@@ -211,6 +211,32 @@ public final class SizeProfileRegistry {
                 1.0f, 1.0f, 1.0f,
                 -1.0f, 0.0f, 0.0f,
                 0.25f));
+        // Legacy bridge (P3c): Patronus-pool Animagus on vanilla models; boxes match heritage_form.
+        register(new SizeProfile("animagus_horse",
+                1.4f, 1.6f,
+                1.0f, 1.0f, 1.0f,
+                0.0f, 0.0f, 0.0f,
+                1.52f));
+        register(new SizeProfile("animagus_wolf",
+                0.6f, 0.85f,
+                1.0f, 1.0f, 1.0f,
+                0.0f, 0.0f, 0.0f,
+                0.68f));
+        register(new SizeProfile("animagus_fox",
+                0.6f, 0.7f,
+                1.0f, 1.0f, 1.0f,
+                0.0f, 0.0f, 0.0f,
+                0.4f));
+        register(new SizeProfile("animagus_goat",
+                0.9f, 1.3f,
+                1.0f, 1.0f, 1.0f,
+                0.0f, 0.0f, 0.0f,
+                1.1f));
+        register(new SizeProfile("animagus_bat",
+                0.5f, 0.9f,
+                1.0f, 1.0f, 1.0f,
+                0.0f, 0.0f, 0.0f,
+                0.45f));
     }
 
     public static void register(SizeProfile profile) {

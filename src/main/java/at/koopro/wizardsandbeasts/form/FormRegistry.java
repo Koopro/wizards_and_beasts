@@ -101,6 +101,17 @@ public final class FormRegistry {
         // keeps the mirrored ActiveForm resolvable until the old registries go (P7).
         register(form("animagus_rat", "Animagus (Rat)", ModelType.SMALL_HUMANOID,
                 "entity/form/animagus_rat/grey", "animagus_rat", EnumSet.noneOf(RenderFlag.class)));
+        // Legacy bridge only (P3c): these draw Mojang's own models through heritage_form definitions.
+        register(form("animagus_horse", "Animagus (Horse)", ModelType.SMALL_HUMANOID,
+                "entity/form/placeholder", "animagus_horse", EnumSet.noneOf(RenderFlag.class)));
+        register(form("animagus_wolf", "Animagus (Wolf)", ModelType.SMALL_HUMANOID,
+                "entity/form/placeholder", "animagus_wolf", EnumSet.noneOf(RenderFlag.class)));
+        register(form("animagus_fox", "Animagus (Fox)", ModelType.SMALL_HUMANOID,
+                "entity/form/placeholder", "animagus_fox", EnumSet.noneOf(RenderFlag.class)));
+        register(form("animagus_goat", "Animagus (Goat)", ModelType.SMALL_HUMANOID,
+                "entity/form/placeholder", "animagus_goat", EnumSet.noneOf(RenderFlag.class)));
+        register(form("animagus_bat", "Animagus (Bat)", ModelType.SMALL_HUMANOID,
+                "entity/form/placeholder", "animagus_bat", EnumSet.noneOf(RenderFlag.class)));
     }
 
     /**

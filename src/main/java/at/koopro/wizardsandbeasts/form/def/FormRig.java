@@ -30,7 +30,7 @@ import java.util.function.Function;
  */
 @NullMarked
 public record FormRig(String asset, List<String> variants, Map<String, String> clips, FirstPerson firstPerson,
-                      List<Float> firstPersonPose) {
+                      List<Float> firstPersonPose, java.util.Optional<VanillaBody> vanilla) {
 
     /**
      * Every role the renderer knows. A role outside this set would be a clip nothing ever plays, so the codec
@@ -42,11 +42,12 @@ public record FormRig(String asset, List<String> variants, Map<String, String> c
     public static final List<String> REQUIRED_ROLES = List.of("idle", "walk");
 
     private static final Codec<FormRig> RAW = RecordCodecBuilder.create(i -> i.group(
-            Codec.STRING.fieldOf("asset").forGetter(FormRig::asset),
+            Codec.STRING.optionalFieldOf("asset", "").forGetter(FormRig::asset),
             Codec.STRING.listOf().fieldOf("variants").forGetter(FormRig::variants),
             Codec.unboundedMap(Codec.STRING, Codec.STRING).fieldOf("clips").forGetter(FormRig::clips),
             FirstPerson.CODEC.optionalFieldOf("first_person", FirstPerson.ARMS).forGetter(FormRig::firstPerson),
-            Codec.FLOAT.listOf().optionalFieldOf("first_person_pose", List.of()).forGetter(FormRig::firstPersonPose)
+            Codec.FLOAT.listOf().optionalFieldOf("first_person_pose", List.of()).forGetter(FormRig::firstPersonPose),
+            VanillaBody.CODEC.optionalFieldOf("vanilla").forGetter(FormRig::vanilla)
     ).apply(i, FormRig::new));
 
     public static final Codec<FormRig> CODEC = RAW.comapFlatMap(FormRig::validate, Function.identity());
@@ -60,6 +61,19 @@ public record FormRig(String asset, List<String> variants, Map<String, String> c
     private static DataResult<FormRig> validate(FormRig rig) {
         if (rig.variants.isEmpty()) {
             return DataResult.error(() -> "rig '" + rig.asset + "' declares no variants");
+        }
+        if (rig.vanilla.isPresent()) {
+            // A vanilla body animates itself (its own model's walk, sit, flap): no GeckoLib asset, no clips.
+            for (String variant : rig.variants) {
+                if (!rig.vanilla.get().variants().containsKey(variant)) {
+                    return DataResult.error(() -> "vanilla rig '" + rig.vanilla.get().entity() + "' has no components for"
+                            + " variant '" + variant + "'");
+                }
+            }
+            return DataResult.success(rig);
+        }
+        if (rig.asset.isBlank()) {
+            return DataResult.error(() -> "a rig needs an asset or a vanilla body");
         }
         for (String role : REQUIRED_ROLES) {
             if (!rig.clips.containsKey(role)) {
@@ -94,6 +108,28 @@ public record FormRig(String asset, List<String> variants, Map<String, String> c
     /** The variant to draw: {@code wanted} if the rig has it, otherwise the default. */
     public String variantOrDefault(String wanted) {
         return variants.contains(wanted) ? wanted : variants.getFirst();
+    }
+
+    /**
+     * A vanilla entity drawn as the body instead of a GeckoLib rig: Mojang's own animals, at their own size, with their
+     * own animation (owner 2026-12-03, for the Patronus-pool Animagus). Each variant is the data components that set the
+     * entity's coat ({@code {"minecraft:fox/variant": "snow"}}), parsed by each component's own codec.
+     *
+     * @param entity   the entity type
+     * @param variants variant name → component id → component value
+     */
+    public record VanillaBody(net.minecraft.resources.Identifier entity,
+                              Map<String, Map<net.minecraft.resources.Identifier, com.google.gson.JsonElement>> variants) {
+        public static final Codec<VanillaBody> CODEC = RecordCodecBuilder.create(i -> i.group(
+                net.minecraft.resources.Identifier.CODEC.fieldOf("entity").forGetter(VanillaBody::entity),
+                Codec.unboundedMap(Codec.STRING, Codec.unboundedMap(net.minecraft.resources.Identifier.CODEC,
+                                net.minecraft.util.ExtraCodecs.JSON))
+                        .optionalFieldOf("variants", Map.of()).forGetter(VanillaBody::variants)
+        ).apply(i, VanillaBody::new));
+
+        public VanillaBody {
+            variants = Map.copyOf(variants);
+        }
     }
 
     /** What the owner sees of the form in first person. */

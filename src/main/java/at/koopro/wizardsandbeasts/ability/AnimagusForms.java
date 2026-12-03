@@ -23,11 +23,17 @@ public final class AnimagusForms {
             "animagus_hare",
             "animagus_beetle",
             // Pettigrew's Scabbers (PoA ch. 17): one of the canon five, selectable since the heritage remake P3b.
-            "animagus_rat");
+            "animagus_rat",
+            // Patronus-pool animals on Mojang's own models (heritage remake P3c, owner 2026-12-03).
+            "animagus_horse",
+            "animagus_wolf",
+            "animagus_fox",
+            "animagus_goat",
+            "animagus_bat");
 
     /** Short beast keys (without the {@code animagus_} prefix) for command suggestions. */
     public static final List<String> BEAST_KEYS = List.of(
-            "cat", "dog", "stag", "hawk", "hare", "beetle", "rat");
+            "cat", "dog", "stag", "hawk", "hare", "beetle", "rat", "horse", "wolf", "fox", "goat", "bat");
 
     /** The first selectable form: a fallback for tooling, never what a player is given. */
     public static String defaultFormId() {

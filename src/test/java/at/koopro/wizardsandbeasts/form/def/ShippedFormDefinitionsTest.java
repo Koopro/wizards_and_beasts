@@ -52,6 +52,9 @@ class ShippedFormDefinitionsTest {
         List<String> missing = new ArrayList<>();
         for (Map.Entry<String, FormDefinition> entry : loadAll().entrySet()) {
             FormRig rig = entry.getValue().rig();
+            if (rig.vanilla().isPresent()) {
+                continue; // Mojang's model, Mojang's textures: nothing of ours on disk.
+            }
             Path geo = ASSETS.resolve("geckolib/models/entity/" + rig.asset() + ".geo.json");
             Path anim = ASSETS.resolve("geckolib/animations/entity/" + rig.asset() + ".animation.json");
             if (!Files.exists(geo)) missing.add(entry.getKey() + ": " + geo);

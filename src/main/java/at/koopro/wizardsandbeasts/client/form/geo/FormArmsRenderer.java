@@ -174,7 +174,8 @@ public final class FormArmsRenderer extends GeoObjectRenderer<PlayerFormAnimatab
     public static @Nullable PlayerFormRig armsFor(LocalPlayer self) {
         return ClientFormStates.drawn(self.getUUID())
                 .filter(view -> view.definition().rig().firstPerson()
-                        == at.koopro.wizardsandbeasts.form.def.FormRig.FirstPerson.ARMS)
+                        == at.koopro.wizardsandbeasts.form.def.FormRig.FirstPerson.ARMS
+                        && view.definition().rig().vanilla().isEmpty())
                 .map(view -> PlayerFormRig.of(view.definition().rig(), view.state().variant()))
                 .orElse(null);
     }

@@ -59,6 +59,24 @@ public final class FormBodyRenderer {
         });
     }
 
+    /**
+     * A vanilla body has no shift clip of its own, so its share of a shift is a scale: up out of the person's crouch
+     * (0.55 to 1) entering, back down leaving. A GeckoLib body plays its own clip and stays at 1.
+     */
+    static float shiftScale(ClientFormStates.View view) {
+        var state = view.state();
+        if (view.definition().rig().vanilla().isEmpty() || !state.phase().shifting()) {
+            return 1f;
+        }
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        float p = state.progress(level == null ? state.phaseStart() : level.getGameTime());
+        float share = 1f - at.koopro.wizardsandbeasts.form.def.FormShift.CROSSFADE;
+        float t = state.phase() == at.koopro.wizardsandbeasts.form.state.FormState.Phase.SHIFTING_IN
+                ? (p - at.koopro.wizardsandbeasts.form.def.FormShift.CROSSFADE) / share
+                : 1f - p / share;
+        return 0.55f + 0.45f * net.minecraft.util.Mth.clamp(t, 0f, 1f);
+    }
+
     /** The definition's one-shot clip for a running shift (emerge in, recede out), qualified; null when settled. */
     static @Nullable String shiftClip(ClientFormStates.View view) {
         var phase = view.state().phase();
@@ -87,8 +105,20 @@ public final class FormBodyRenderer {
             return false;
         }
         ClientFormStates.View view = body.view().get();
+        float scale = view.definition().body().scale() * shiftScale(view);
+        var vanilla = view.definition().rig().vanilla();
+        if (vanilla.isPresent()) {
+            poseStack.pushPose();
+            poseStack.scale(scale, scale, scale);
+            try {
+                return VanillaFormRenderer.render(body.player(), vanilla.get(),
+                        view.definition().rig().variantOrDefault(view.state().variant()), state, poseStack, collector,
+                        camera);
+            } finally {
+                poseStack.popPose();
+            }
+        }
         PlayerFormRig rig = PlayerFormRig.of(view.definition().rig(), view.state().variant());
-        float scale = view.definition().body().scale();
         poseStack.pushPose();
         poseStack.scale(scale, scale, scale);
         try {
