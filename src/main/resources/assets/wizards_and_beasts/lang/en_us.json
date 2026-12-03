@@ -10450,5 +10450,11 @@
   "animagus.wizards_and_beasts.registry.empty": "No one is registered.",
   "animagus.wizards_and_beasts.registry.go_to_desk": "Register in person at a Ministry clerk: the Improper Use of Magic Office takes your animal and markings.",
   "animagus.wizards_and_beasts.marking.spectacles": "spectacle markings round the eyes",
-  "spell.wizards_and_beasts.animagus_reversal.forced": "A blue-white flash: you are forced back into your own shape."
+  "spell.wizards_and_beasts.animagus_reversal.forced": "A blue-white flash: you are forced back into your own shape.",
+  "animagus.wizards_and_beasts.ritual.murky_warning": "It is murky, not blood-red. Something went wrong. Drink again to drink it anyway.",
+  "animagus.wizards_and_beasts.ritual.already_mishap": "Your body already carries a change gone wrong.",
+  "animagus.wizards_and_beasts.mishap.title": "The Change Went Wrong",
+  "animagus.wizards_and_beasts.mishap.body": "Half of you stayed animal, and there is no known cure. The full change will never come.",
+  "animagus.wizards_and_beasts.mishap.cured": "The botched change on %s is lifted.",
+  "message.wizards_and_beasts.animagus.mishap": "Your change went wrong; the animal will not come."
 }

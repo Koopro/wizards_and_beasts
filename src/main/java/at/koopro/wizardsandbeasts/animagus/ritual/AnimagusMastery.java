@@ -13,11 +13,12 @@ import org.jspecify.annotations.NullMarked;
  * @param animalMind    the current lock is the animal mind's (panic), not a beginner's
  * @param coat          the animal's coat variant, fixed at the first change from the person (hair colour, markings);
  *                      empty for an Animagus made before it was recorded
+ * @param mishap        the brew went wrong and they were drunk anyway: half-human, half-animal for good (P5e)
  */
 @NullMarked
-public record AnimagusMastery(int changes, long lockUntil, boolean animalMind, String coat) {
+public record AnimagusMastery(int changes, long lockUntil, boolean animalMind, String coat, boolean mishap) {
 
-    public static final AnimagusMastery NONE = new AnimagusMastery(0, 0L, false, "");
+    public static final AnimagusMastery NONE = new AnimagusMastery(0, 0L, false, "", false);
 
     /** Changes after which the way back is at will. */
     public static final int PRACTISED = 5;
@@ -28,7 +29,8 @@ public record AnimagusMastery(int changes, long lockUntil, boolean animalMind, S
             Codec.INT.optionalFieldOf("changes", 0).forGetter(AnimagusMastery::changes),
             Codec.LONG.optionalFieldOf("lock_until", 0L).forGetter(AnimagusMastery::lockUntil),
             Codec.BOOL.optionalFieldOf("animal_mind", false).forGetter(AnimagusMastery::animalMind),
-            Codec.STRING.optionalFieldOf("coat", "").forGetter(AnimagusMastery::coat)
+            Codec.STRING.optionalFieldOf("coat", "").forGetter(AnimagusMastery::coat),
+            Codec.BOOL.optionalFieldOf("mishap", false).forGetter(AnimagusMastery::mishap)
     ).apply(i, AnimagusMastery::new));
 
     /** How long a beginner is held in the animal after their {@code done}-th change (0-based). */
@@ -46,15 +48,19 @@ public record AnimagusMastery(int changes, long lockUntil, boolean animalMind, S
     public AnimagusMastery changed(long gameTime) {
         long beginner = gameTime + beginnerLockTicks(changes);
         boolean keepMind = animalMind && lockUntil > beginner;
-        return new AnimagusMastery(changes + 1, keepMind ? lockUntil : beginner, keepMind, coat);
+        return new AnimagusMastery(changes + 1, keepMind ? lockUntil : beginner, keepMind, coat, mishap);
     }
 
     public AnimagusMastery seized(long until) {
-        return new AnimagusMastery(changes, until, true, coat);
+        return new AnimagusMastery(changes, until, true, coat, mishap);
     }
 
     public AnimagusMastery withCoat(String variant) {
-        return new AnimagusMastery(changes, lockUntil, animalMind, variant);
+        return new AnimagusMastery(changes, lockUntil, animalMind, variant, mishap);
+    }
+
+    public AnimagusMastery withMishap(boolean value) {
+        return new AnimagusMastery(changes, lockUntil, animalMind, coat, value);
     }
 
     public boolean locked(long gameTime) {

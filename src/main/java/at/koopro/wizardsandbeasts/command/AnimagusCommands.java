@@ -34,6 +34,19 @@ public final class AnimagusCommands {
                         .executes(ctx -> transform(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("register")
                         .executes(ctx -> registerMinistry(ctx.getSource().getPlayerOrException())))
+                // A botched change has no in-game cure (P5e); an operator can lift it.
+                .then(Commands.literal("mishap")
+                        .requires(WizardsAndBeastsCommandPermissions.ADMIN)
+                        .then(Commands.literal("cure")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(ctx -> {
+                                            ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
+                                            at.koopro.wizardsandbeasts.animagus.mishap.AnimagusMishap.cure(target);
+                                            ctx.getSource().sendSuccess(() -> Component.translatable(
+                                                    "animagus.wizards_and_beasts.mishap.cured",
+                                                    target.getDisplayName()), true);
+                                            return 1;
+                                        }))))
                 // Where the wizard stands in the Animagus ritual (heritage remake P5a); operators can wipe it.
                 .then(Commands.literal("ritual")
                         .executes(ctx -> ritualStatus(ctx.getSource().getPlayerOrException()))

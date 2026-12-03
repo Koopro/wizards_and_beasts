@@ -157,6 +157,7 @@ public class ClientSetup {
                 renderer.addLayer(
                         new at.koopro.wizardsandbeasts.client.floo.FlooFlameTintLayer(renderer));
                 renderer.addLayer(new at.koopro.wizardsandbeasts.client.heritage.MetamorphHairLayer(renderer));
+                renderer.addLayer(new at.koopro.wizardsandbeasts.client.heritage.AnimagusMishapLayer(renderer));
             }
         }
     }

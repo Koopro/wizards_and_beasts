@@ -449,10 +449,28 @@ public final class AnimagusRitualService {
     // ── steps 6-9: the drink ───────────────────────────────────────────
 
     /** Checked as the drink starts: their own brew, and a wand in the other hand to hold to the heart. */
+    /** When each drinker was last warned off a murky mouthful (game time). Drinking again soon after is a choice. */
+    private static final Map<UUID, Long> MURKY_WARNED = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final long MURKY_CHOICE_TICKS = 200L;
+
     public static boolean mayDrink(ServerPlayer player, ItemStack stack, InteractionHand hand) {
         if (!isOwner(player, stack)) {
             say(player, "not_your_draught");
             return false;
+        }
+        if (at.koopro.wizardsandbeasts.animagus.mishap.AnimagusMishap.has(player)) {
+            say(player, "already_mishap");
+            return false;
+        }
+        if (stack.getItem() instanceof AnimagusDraughtItem draught && draught.murky()) {
+            long now = player.level().getGameTime();
+            Long warned = MURKY_WARNED.get(player.getUUID());
+            if (warned == null || now - warned > MURKY_CHOICE_TICKS) {
+                MURKY_WARNED.put(player.getUUID(), now);
+                player.displayClientMessage(Component.translatable("animagus.wizards_and_beasts.ritual.murky_warning")
+                        .withStyle(ChatFormatting.RED), true);
+                return false;
+            }
         }
         if (PlayerAbilityHelper.isAnimagusUnlocked(player)) {
             say(player, "already_animagus");
@@ -477,7 +495,14 @@ public final class AnimagusRitualService {
         stack.consume(1, player);
         if (murky) {
             if (get(player).stage() == Stage.DRAUGHT) {
-                restart(player, "murky_spat");
+                // Drunk anyway, after the warning: the change goes wrong and stays wrong (P5e).
+                MURKY_WARNED.remove(player.getUUID());
+                set(player, get(player).finished());
+                if (PlayerAbilityHelper.getAnimagusFormId(player) == null) {
+                    PlayerAbilityHelper.setAnimagusFormId(player, drawForm(player));
+                }
+                at.koopro.wizardsandbeasts.animagus.mishap.AnimagusMishap.befall(player,
+                        PlayerAbilityHelper.getAnimagusFormId(player), AnimagusVision.coatFor(player, -1));
             } else {
                 // An old mouthful from an earlier attempt: spat out, the attempt under way is not touched.
                 say(player, "poured_murky");

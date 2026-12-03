@@ -88,17 +88,25 @@ public final class AnimagusVision {
      * spectacle rings when they wear spectacles (McGonagall, PS ch. 1; CANON_ANIMAGUS.md §7).
      */
     static void fixCoat(ServerPlayer player, int hairRgb) {
+        String coat = coatFor(player, hairRgb);
+        if (coat.isEmpty()) {
+            return;
+        }
+        var type = ModAttachments.ANIMAGUS_MASTERY.get();
+        player.setData(type, player.getData(type).withCoat(coat));
+    }
+
+    /** The coat this person's animal takes (empty when the animal has no body definition). */
+    public static String coatFor(ServerPlayer player, int hairRgb) {
         var formId = AnimagusFormSource.formOf(player).orElse(null);
         var def = formId == null ? null : at.koopro.wizardsandbeasts.form.def.FormDefinitions.get(formId);
         if (def == null) {
-            return;
+            return "";
         }
         boolean spectacles = at.koopro.wizardsandbeasts.equipment.EquipmentAPI.getEquippedMask(player)
                 .is(at.koopro.wizardsandbeasts.registry.ArmorItemRegistry.SPECTACLES.get());
         String fallback = AnimagusFormSource.INSTANCE.variantFor(player, def);
-        String coat = AnimagusCoat.choose(def.rig().variants(), hairRgb, spectacles ? "spectacles" : null, fallback);
-        var type = ModAttachments.ANIMAGUS_MASTERY.get();
-        player.setData(type, player.getData(type).withCoat(coat));
+        return AnimagusCoat.choose(def.rig().variants(), hairRgb, spectacles ? "spectacles" : null, fallback);
     }
 
     /** Every server tick. */

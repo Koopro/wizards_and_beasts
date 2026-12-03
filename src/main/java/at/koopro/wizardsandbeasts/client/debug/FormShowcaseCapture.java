@@ -232,6 +232,23 @@ public final class FormShowcaseCapture {
     private static final String RITUAL_PREFIX = "ritual:";
 
     private static void buildRitualScript(String which) {
+        if (which.equals("mishap")) {
+            brighten();
+            for (String beast : at.koopro.wizardsandbeasts.ability.AnimagusForms.BEAST_KEYS) {
+                SCRIPT.add(new Step("mishap_" + beast + "_quarter", 12, true, Cam.QUARTER, p -> keys(false, false, false), p -> {
+                    reset(p);
+                    p.removeAllEffects();
+                    at.koopro.wizardsandbeasts.animagus.mishap.AnimagusMishap.befall(p, "animagus_" + beast, "");
+                    p.removeAllEffects();
+                    p.setHealth(p.getMaxHealth());
+                }));
+                SCRIPT.add(new Step("mishap_" + beast + "_side", 4, true, Cam.SIDE, NONE, NOTHING));
+                SCRIPT.add(new Step("mishap_" + beast + "_behind", 4, true, Cam.BEHIND, NONE, NOTHING));
+            }
+            SCRIPT.add(new Step("cleanup", 5, false, Cam.QUARTER, NONE,
+                    at.koopro.wizardsandbeasts.animagus.mishap.AnimagusMishap::cure));
+            return;
+        }
         if (which.startsWith("look")) {
             buildMarkingLook(which.startsWith("look:") ? which.substring("look:".length()) : "cat");
             return;

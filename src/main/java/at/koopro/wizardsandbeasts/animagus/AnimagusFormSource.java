@@ -57,6 +57,9 @@ public final class AnimagusFormSource implements FormSource {
         if (!ModuleManager.isEnabled(Module.PLAYER_ABILITIES)) {
             return Optional.of(Component.translatable("message.wizards_and_beasts.animagus.module_off"));
         }
+        if (player.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.ANIMAGUS_MASTERY.get()).mishap()) {
+            return Optional.of(Component.translatable("message.wizards_and_beasts.animagus.mishap"));
+        }
         if (!PlayerAbilityHelper.isAnimagusUnlocked(player)) {
             return Optional.of(Component.translatable("message.wizards_and_beasts.animagus.not_learned"));
         }

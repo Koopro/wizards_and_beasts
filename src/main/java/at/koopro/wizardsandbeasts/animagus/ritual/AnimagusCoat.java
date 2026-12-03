@@ -33,6 +33,18 @@ public final class AnimagusCoat {
 
     private AnimagusCoat() {}
 
+    /** The colour of a coat variant (marking ignored), RGB, or -1 when the table does not know it. */
+    public static int colourOf(String variant) {
+        String plain = variant;
+        for (String m : MARKINGS) {
+            if (plain.endsWith("_" + m)) {
+                plain = plain.substring(0, plain.length() - m.length() - 1);
+            }
+        }
+        Integer colour = COLOURS.get(plain);
+        return colour == null ? -1 : colour;
+    }
+
     public static boolean marked(String variant) {
         return MARKINGS.stream().anyMatch(m -> variant.endsWith("_" + m));
     }

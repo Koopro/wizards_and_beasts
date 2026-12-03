@@ -71,6 +71,9 @@ public final class AnimagusRitualTests {
         tests.add("animagus_forced_reversal",
                 "the reversal effect brings an Animagus back even through a beginner's hold; a werewolf or a human is untouched",
                 AnimagusRitualTests::forcedReversal);
+        tests.add("animagus_murky_warns_then_botches",
+                "a murky mouthful is refused once with a warning; drunk anyway it leaves a permanent half-change, lifted only by an operator",
+                AnimagusRitualTests::murkyBotches);
         tests.add("animagus_ritual_dew",
                 "dew wants a sunless spot and seven days; feet on it start the count again",
                 AnimagusRitualTests::dew);
@@ -222,8 +225,9 @@ public final class AnimagusRitualTests {
             ItemStack murky = find(p, RitualItems.MURKY_ANIMAGUS_DRAUGHT.get().asItem());
             check(helper, !murky.isEmpty(), () -> "no murky mouthful");
             AnimagusRitualService.drink(p, murky, true);
-            check(helper, !PlayerAbilityHelper.isAnimagusUnlocked(p) && ritual(p).stage() == Stage.NONE,
-                    () -> "a murky brew made an Animagus");
+            check(helper, !PlayerAbilityHelper.isAnimagusUnlocked(p) && ritual(p).stage() == Stage.NONE
+                            && at.koopro.wizardsandbeasts.animagus.mishap.AnimagusMishap.has(p),
+                    () -> "a murky brew made an Animagus, or no mishap");
             helper.succeed();
         } finally {
             retire(helper, p);
@@ -428,6 +432,32 @@ public final class AnimagusRitualTests {
         new at.koopro.wizardsandbeasts.spell.effect.SpellEffectComponent.RevertAnimagus().apply(
                 new at.koopro.wizardsandbeasts.spell.effect.SpellEffectContext(caster, target, helper.getLevel(),
                         target.position(), 1f, 1f, 1f));
+    }
+
+    private static void murkyBotches(GameTestHelper helper) {
+        ServerPlayer p = wizard(helper, "Botcher");
+        try {
+            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(WandItemRegistry.WAND.get()));
+            AnimagusRitualService.set(p, AnimagusRitual.NONE.withLeaf(LEAF_DAY).poured());
+            ItemStack murky = AnimagusRitualService.draughtFor(p, true);
+            check(helper, !AnimagusRitualService.mayDrink(p, murky, InteractionHand.MAIN_HAND),
+                    () -> "a murky mouthful went down without a warning");
+            check(helper, AnimagusRitualService.mayDrink(p, murky, InteractionHand.MAIN_HAND),
+                    () -> "drinking it anyway, after the warning, was refused");
+            AnimagusRitualService.drink(p, murky, true);
+            check(helper, at.koopro.wizardsandbeasts.animagus.mishap.AnimagusMishap.has(p),
+                    () -> "no mishap from a botched brew");
+            check(helper, !PlayerAbilityHelper.isAnimagusUnlocked(p), () -> "a botched brew made an Animagus");
+            var form = at.koopro.wizardsandbeasts.animagus.AnimagusFormSource.formOf(p);
+            check(helper, form.isPresent() && FormController.enter(p, form.get(), FormState.Cause.WILL)
+                    .refusal().isPresent(), () -> "the botched one could still change");
+            at.koopro.wizardsandbeasts.animagus.mishap.AnimagusMishap.cure(p);
+            check(helper, !at.koopro.wizardsandbeasts.animagus.mishap.AnimagusMishap.has(p),
+                    () -> "the operator's cure did nothing");
+            helper.succeed();
+        } finally {
+            retire(helper, p);
+        }
     }
 
     // ── setup ───────────────────────────────────────────────────────────
