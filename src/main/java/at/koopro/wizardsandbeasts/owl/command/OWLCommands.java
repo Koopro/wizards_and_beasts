@@ -149,7 +149,10 @@ public final class OWLCommands {
         }
 
         PlayerOWLData existing = player.getData(ModAttachments.OWL_DATA.get());
-        Map<OWLSubject, OWLGrade> newGrades = new EnumMap<>(existing.grades());
+        // Keyed by class, then filled: EnumMap's map-copy constructor throws on an empty non-EnumMap, which is what a
+        // player who never sat an O.W.L. has, so the command failed for exactly the players it is for.
+        Map<OWLSubject, OWLGrade> newGrades = new EnumMap<>(OWLSubject.class);
+        newGrades.putAll(existing.grades());
         newGrades.put(subject, grade);
         PlayerOWLData updated = existing.withGrades(java.util.Collections.unmodifiableMap(newGrades));
         player.setData(ModAttachments.OWL_DATA.get(), updated);

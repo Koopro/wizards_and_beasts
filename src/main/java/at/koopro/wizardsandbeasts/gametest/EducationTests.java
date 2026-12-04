@@ -73,6 +73,9 @@ final class EducationTests {
         tests.add("education_two_candidates_are_marked_apart",
                 "education: one candidate's practical never credits another's sitting",
                 EducationTests::twoCandidates);
+        tests.add("education_set_grade_works_without_any_owl",
+                "education: the admin set_grade command grades a player who has never sat an O.W.L.",
+                EducationTests::setGradeFromNothing);
         tests.add("education_sitting_survives_a_relog",
                 "education: a sitting and its practicals are saved",
                 EducationTests::survivesRelog);
@@ -412,6 +415,27 @@ final class EducationTests {
             check(helper, potions == OWLGrade.A, () -> "five lessons marked Potions " + potions);
             OWLGrade newt = OWLGradeCalculator.calculateAll(player, Qualification.NEWT).get(OWLSubject.POTIONS);
             check(helper, newt == OWLGrade.T, () -> "lessons counted at N.E.W.T.: " + newt);
+            helper.succeed();
+        } finally {
+            retire(helper, player);
+        }
+    }
+
+    /** A player with no O.W.L. at all holds an empty grade map; the command copied it into an EnumMap and threw. */
+    private static void setGradeFromNothing(GameTestHelper helper) {
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, "OwlFromNothing");
+        try {
+            player.setData(ModAttachments.OWL_DATA.get(),
+                    player.getData(ModAttachments.OWL_DATA.get()).withGrades(Map.of()));
+            List<String> said = new java.util.ArrayList<>();
+            var source = helper.getLevel().getServer().createCommandSourceStack()
+                    .withSource(WizardTestSupport.recordingSource(said));
+            helper.getLevel().getServer().getCommands().performPrefixedCommand(source,
+                    "wandb player owls set_grade " + player.getGameProfile().name() + " DEFENCE_AGAINST_DARK_ARTS A");
+            OWLGrade now = player.getData(ModAttachments.OWL_DATA.get()).grades()
+                    .get(OWLSubject.DEFENCE_AGAINST_DARK_ARTS);
+            check(helper, now == OWLGrade.A, () -> "set_grade on a player with no O.W.L.s left the grade at " + now
+                    + "; the command said " + said);
             helper.succeed();
         } finally {
             retire(helper, player);
