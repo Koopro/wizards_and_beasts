@@ -9481,6 +9481,7 @@
   "entity.wizards_and_beasts.settlement_npc": "Shopkeeper",
   "entity.wizards_and_beasts.owl": "Owl",
   "memory.wizards_and_beasts.painful.formed": "A memory you would rather not keep.",
+  "memory.wizards_and_beasts.painful.dementor_chill": "The cold finds a memory you had buried.",
   "memory.wizards_and_beasts.painful.forgotten": "The sting draws a bad memory out, and it is gone.",
   "entity.wizards_and_beasts.ghost": "Ghost",
   "item.wizards_and_beasts.ghost_spawn_egg": "Ghost Spawn Egg",

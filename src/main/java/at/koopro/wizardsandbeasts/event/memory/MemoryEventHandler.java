@@ -53,6 +53,37 @@ public final class MemoryEventHandler {
     private static final float NEAR_DEATH_HEALTH = 4.0f;
     private static final float NEAR_DEATH_BLOW   = 4.0f;
 
+    // ---- the Dementor's cold (owner, 2026-12-04): its passive chill leaves a faint painful memory, deeper the closer
+    // you stand. PoA ch.10 (Lupin): "Get too near a Dementor and every good feeling, every happy memory, will be sucked
+    // out of you"; ch.5 and ch.9: inside its cold Harry hears his mother's last moments. The Kiss stays apart and
+    // heavier: DEMENTOR_INTENSITY under the key "dementor", formed in onHurt.
+    /**
+     * Painful intensity per chill band ({@code DementorChillEffect}: 0 cold, 1 fear, 2 drain, 3 swarm). Each band
+     * forms at most once a day, so a full approach through every band sums to 0.34, under the Kiss's 0.5 alone.
+     */
+    static final float[] DEMENTOR_CHILL_INTENSITY = {0.03f, 0.06f, 0.10f, 0.15f};
+    public static final String DEMENTOR_CHILL_KEY = "dementor_chill_";
+
+    /**
+     * One second inside a Dementor's chill at {@code band}. Forms that band's memory unless it formed today, and puts
+     * every shallower band on the same cooldown: walking out through the bands you came in by surfaces nothing new.
+     * Called from the chill's once-a-second effect tick, never per damage tick.
+     */
+    public static void dementorChill(ServerPlayer player, int band) {
+        int deepest = Math.max(0, Math.min(DEMENTOR_CHILL_INTENSITY.length - 1, band));
+        if (MemoryService.tryFormMemory(player, MemoryType.PAINFUL, DEMENTOR_CHILL_INTENSITY[deepest],
+                DEMENTOR_CHILL_KEY + deepest, PAIN_COOLDOWN)) {
+            at.koopro.wizardsandbeasts.memory.PlayerMemoryData data =
+                    player.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.MEMORIES.get());
+            long until = player.level().getGameTime() + PAIN_COOLDOWN;
+            for (int shallower = 0; shallower < deepest; shallower++) {
+                data.setCooldown(DEMENTOR_CHILL_KEY + shallower, until);
+            }
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "memory.wizards_and_beasts.painful.dementor_chill").withStyle(net.minecraft.ChatFormatting.GRAY), true);
+        }
+    }
+
     /** Forms a painful memory and says so, quietly. */
     public static void pain(ServerPlayer player, float intensity, String key, long cooldown) {
         if (MemoryService.tryFormMemory(player, MemoryType.PAINFUL, intensity, key, cooldown)) {

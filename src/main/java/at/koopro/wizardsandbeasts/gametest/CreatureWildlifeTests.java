@@ -164,6 +164,9 @@ public final class CreatureWildlifeTests {
                 "dementor: chill by distance band, a swarm deepens it once, one Kiss per soul that nothing cures, "
                         + "a Patronus wards by strength and drives it off, blows do nothing, dissipation unravels it",
                 CreatureWildlifeTests::dementorChillsByDistanceAndFleesTheLight);
+        tests.add("creature_dementor_chill_leaves_painful_memories",
+                "dementor: its chill leaves a faint painful memory per band, deeper closer, once a day, under the Kiss",
+                CreatureWildlifeTests::dementorChillLeavesPainfulMemories);
         tests.add("creature_thestral_is_real_to_everyone",
                 "thestral: a person's death seen grants sight, a cow's does not; unseen, it is still fed, ridden and struck",
                 CreatureWildlifeTests::thestralIsRealToEveryone);
@@ -853,6 +856,46 @@ public final class CreatureWildlifeTests {
     }
 
     // ── the dementor ──────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * The chill's memory, through the effect's own tick (owner 2026-12-04). Before, only the Kiss formed a Dementor
+     * memory: the chill's drain hurts with an attacker-less magic source, which the memory handler could not tell
+     * from any other.
+     */
+    private static void dementorChillLeavesPainfulMemories(GameTestHelper helper) {
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, "wandb-chill-memory", GameType.SURVIVAL);
+        try {
+            ServerLevel level = helper.getLevel();
+            var chill = ModEffects.DEMENTOR_CHILL.get();
+            player.setData(ModAttachments.MEMORIES.get(), new at.koopro.wizardsandbeasts.memory.PlayerMemoryData());
+            java.util.function.Supplier<List<at.koopro.wizardsandbeasts.memory.MemoryEntry>> painful = () ->
+                    player.getData(ModAttachments.MEMORIES.get()).memories().stream()
+                            .filter(m -> m.type() == at.koopro.wizardsandbeasts.memory.MemoryType.PAINFUL).toList();
+
+            chill.applyEffectTick(level, player, 1);
+            chill.applyEffectTick(level, player, 1);
+            List<at.koopro.wizardsandbeasts.memory.MemoryEntry> afterFear = painful.get();
+            check(helper, afterFear.size() == 1, () -> "two seconds in the fear band formed " + afterFear.size()
+                    + " painful memories; one is right, once a day");
+            check(helper, afterFear.getFirst().source().equals("dementor_chill_1"),
+                    () -> "the fear band's memory is keyed " + afterFear.getFirst().source());
+
+            chill.applyEffectTick(level, player, 0);
+            check(helper, painful.get().size() == 1,
+                    () -> "stepping back into the cold surfaced another memory; shallower bands are spent with the deeper");
+
+            chill.applyEffectTick(level, player, 3);
+            List<at.koopro.wizardsandbeasts.memory.MemoryEntry> afterSwarm = painful.get();
+            check(helper, afterSwarm.size() == 2 && afterSwarm.getLast().intensity() > afterFear.getFirst().intensity(),
+                    () -> "a swarm at arm's length did not leave a deeper memory: " + afterSwarm);
+            float sum = player.getData(ModAttachments.MEMORIES.get())
+                    .intensitySum(at.koopro.wizardsandbeasts.memory.MemoryType.PAINFUL);
+            check(helper, sum < 0.5f, () -> "the chill alone weighs " + sum + ", as much as the Kiss (0.5)");
+            helper.succeed();
+        } finally {
+            retire(helper, player);
+        }
+    }
 
     private static void dementorChillsByDistanceAndFleesTheLight(GameTestHelper helper) {
         stage(helper, DEMENTOR_Y);

@@ -19,6 +19,9 @@ import org.jspecify.annotations.NonNull;
  *   <li><b>3 — a swarm at arm's length</b>: slower, weaker, a sliver every two seconds.</li>
  * </ul>
  *
+ * <p>Every band also leaves a faint painful memory, deeper the closer it is, once a day per band
+ * ({@code MemoryEventHandler.dementorChill}); the Kiss's memory is separate and heavier.
+ *
  * <p>The chill wears you down; it never kills. It stops taking health at {@link #HEALTH_FLOOR}: what a Dementor
  * finishes, it finishes with the Kiss. The old ladder hurt at every band, including 24 blocks off.
  */
@@ -33,6 +36,9 @@ public final class DementorChillEffect extends MobEffect {
 
     @Override
     public boolean applyEffectTick(@NonNull ServerLevel level, @NonNull LivingEntity entity, int amplifier) {
+        if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+            at.koopro.wizardsandbeasts.event.memory.MemoryEventHandler.dementorChill(player, amplifier);
+        }
         if (amplifier >= 1) {   // durations outlast the one-second tick, so these hold steady while chilled
             entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 42, amplifier - 1, false, false, true));
             if (entity instanceof Player player) {
