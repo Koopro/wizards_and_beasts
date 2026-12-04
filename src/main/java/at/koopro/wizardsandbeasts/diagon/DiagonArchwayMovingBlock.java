@@ -102,8 +102,10 @@ public final class DiagonArchwayMovingBlock extends BaseEntityBlock {
 
     /** Closes the arch once it has stood open long enough and nobody stands in it. */
     private static void closeWhenClear(ServerLevel level, BlockPos key, BlockState state, DiagonArchwayBlockEntity brick) {
+        // No opening time on record (placed open, or saved before changed_at existed) counts as long enough:
+        // subtracting the Long.MIN_VALUE sentinel overflowed negative and such an arch never closed.
         if (!state.getValue(OPEN) || level.getGameTime() % 10 != 0
-                || level.getGameTime() - brick.changedAt() < OPEN_TICKS) {
+                || (brick.changedAt() != Long.MIN_VALUE && level.getGameTime() - brick.changedAt() < OPEN_TICKS)) {
             return;
         }
         List<BlockPos> bricks = DiagonArchwayBlock.group(level, key);

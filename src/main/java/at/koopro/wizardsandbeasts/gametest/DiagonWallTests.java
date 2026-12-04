@@ -38,17 +38,24 @@ public final class DiagonWallTests {
         tests.addAlone("diagon_wall_opens_to_a_wand_and_closes_behind",
                 "diagon: a wand on the key opens the whole arch, which closes again when nobody stands in it",
                 DiagonWallTests::opensAndCloses, CLOSED_BY + 100);
+        tests.addAlone("diagon_wall_open_without_a_start_time_still_closes",
+                "diagon: an arch saved open with no changed_at (placed, or from old data) closes when nobody is in it",
+                DiagonWallTests::openWithoutStartTimeCloses, CLOSED_BY + 100);
     }
 
     /** The arch's bricks, test-relative: the wall runs along z at x 2. */
     private static List<BlockPos> arch() {
+        return arch(HEIGHT);
+    }
+
+    private static List<BlockPos> arch(int base) {
         List<BlockPos> bricks = new ArrayList<>();
         for (int z = 0; z < 5; z++) {
             for (int y = 0; y < 6; y++) {
                 if ((y == 4 && (z == 0 || z == 4)) || (y == 5 && z != 2)) {
                     continue;
                 }
-                bricks.add(new BlockPos(2, HEIGHT + y, z));
+                bricks.add(new BlockPos(2, base + y, z));
             }
         }
         return bricks;
@@ -90,6 +97,31 @@ public final class DiagonWallTests {
                             () -> "the key brick lost its key after closing");
                 })
                 .thenExecute(() -> WizardTestSupport.retire(helper, wizard))
+                .thenSucceed();
+    }
+
+    /**
+     * Bricks that are open with no opening time on record: {@code changed_at} absent, so it reads as the
+     * never-set sentinel. The close check once subtracted from that sentinel, overflowed negative, and read
+     * "opened a moment ago" forever, so such an arch never closed.
+     */
+    private static void openWithoutStartTimeCloses(GameTestHelper helper) {
+        int base = HEIGHT - 20;
+        BlockPos key = new BlockPos(2, base + 2, 2);
+        WizardTestSupport.forceChunks(helper, new BlockPos(0, base, 0), new BlockPos(4, base + 6, 4));
+        for (BlockPos brick : arch(base)) {
+            helper.setBlock(brick, ModBlocks.DIAGON_ARCHWAY_MOVING.get().defaultBlockState()
+                    .setValue(DiagonArchwayMovingBlock.OPEN, true)
+                    .setValue(DiagonArchwayMovingBlock.KEY, brick.equals(key)));
+        }
+        helper.startSequence()
+                .thenExecuteAfter(CLOSED_BY, () -> {
+                    for (BlockPos brick : arch(base)) {
+                        BlockState now = helper.getBlockState(brick);
+                        check(helper, now.is(ModBlocks.DIAGON_ARCHWAY.get()),
+                                () -> "the brick at " + brick + " is still not resting wall: " + now);
+                    }
+                })
                 .thenSucceed();
     }
 }
