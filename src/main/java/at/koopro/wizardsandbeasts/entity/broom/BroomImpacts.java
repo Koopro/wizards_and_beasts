@@ -79,8 +79,8 @@ final class BroomImpacts {
         if (impactSeverity >= BroomTuning.MODERATE_IMPACT_THRESHOLD) {
             b.applyDurabilityDamage(b.resolveDefinition().handling().moderateImpactDurabilityLoss());
             // Harder than a minor knock, so it is heard and told too: this band used to wear the broom in silence.
-            announceDamage(b, false);
-            if (b.level() instanceof ServerLevel moderateLevel) {
+            if (b.level() instanceof ServerLevel moderateLevel && b.takeImpactFeedback()) {
+                announceDamage(b, false);
                 moderateLevel.playSound(null, b.blockPosition(), ModSounds.BROOM_CRASH_MINOR.get(),
                         SoundSource.PLAYERS, 0.75f, 0.8f + b.getRandom().nextFloat() * 0.1f);
             }
@@ -97,8 +97,10 @@ final class BroomImpacts {
             BroomDefinition minorDef = b.resolveDefinition();
             b.applyDurabilityDamage(HandlingProfileRegistry.of(minorDef).minorImpactDurabilityLoss(
                     minorDef.handling().minorImpactDurabilityLoss(), minorDef));
-            announceDamage(b, false);
-            if (b.level() instanceof ServerLevel minorLevel) {
+            // Told and heard at most once per IMPACT_FEEDBACK_INTERVAL_TICKS: scraping along a wall is a report
+            // every few ticks, and each one wears the broom, but a line and a crack each time is noise.
+            if (b.level() instanceof ServerLevel minorLevel && b.takeImpactFeedback()) {
+                announceDamage(b, false);
                 minorLevel.playSound(null, b.blockPosition(), ModSounds.BROOM_CRASH_MINOR.get(),
                         SoundSource.PLAYERS, 0.5f, 1.0f + b.getRandom().nextFloat() * 0.2f);
             }

@@ -48,6 +48,9 @@ public final class BroomRideTests {
         tests.add("broom_crash_report_reaches_the_server",
                 "broom: the rider's first crash report costs durability, a second inside the interval does not",
                 BroomRideTests::crashReportReachesTheServer);
+        tests.add("broom_crash_feedback_is_paced",
+                "broom: scraping a wall is told and heard once a second, not on every report",
+                BroomRideTests::crashFeedbackIsPaced);
     }
 
     // -- scenarios ---------------------------------------------------------------------------------
@@ -153,6 +156,27 @@ public final class BroomRideTests {
                 helper.succeed();
             } finally {
                 WizardTestSupport.retire(helper, player);
+                broom.discard();
+            }
+        });
+    }
+
+    private static void crashFeedbackIsPaced(GameTestHelper helper) {
+        clearTheSite(helper, 5);
+        BroomEntity broom = helper.spawn(ModEntities.BROOM.get(), BROOM_AT);
+        helper.runAfterDelay(1, () -> {
+            WizardTestSupport.check(helper, broom.takeImpactFeedback(), () -> "the first crash of a broom was not told");
+            WizardTestSupport.check(helper, !broom.takeImpactFeedback(),
+                    () -> "a second crash in the same tick was told again");
+        });
+        helper.runAfterDelay(11, () -> WizardTestSupport.check(helper, !broom.takeImpactFeedback(),
+                () -> "a crash half a second later was told again"));
+        helper.runAfterDelay(22, () -> {
+            try {
+                WizardTestSupport.check(helper, broom.takeImpactFeedback(),
+                        () -> "a crash more than a second later was not told");
+                helper.succeed();
+            } finally {
                 broom.discard();
             }
         });

@@ -793,6 +793,22 @@ public class BroomEntity extends Entity implements GeoEntity {
     /** Server game tick the last impact report from this broom's rider was acted on. */
     private long lastImpactReportTick = Long.MIN_VALUE;
 
+    /** Fewest ticks between two crash lines and crash sounds for one broom. Wear still lands on every report. */
+    static final int IMPACT_FEEDBACK_INTERVAL_TICKS = 20;
+
+    /** Game time the rider was last told about crash wear. One interval back, so the first crash is always told. */
+    private long lastImpactFeedbackTick = -IMPACT_FEEDBACK_INTERVAL_TICKS;
+
+    /** Whether a crash now should be told and heard; claims the slot when it should. Server-side. */
+    public boolean takeImpactFeedback() {
+        long now = level().getGameTime();
+        if (now - lastImpactFeedbackTick < IMPACT_FEEDBACK_INTERVAL_TICKS) {
+            return false;
+        }
+        lastImpactFeedbackTick = now;
+        return true;
+    }
+
     /**
      * Tells the server about a collision only this client could see. Client-side; see
      * {@link at.koopro.wizardsandbeasts.network.broom.BroomImpactC2SPayload}.
