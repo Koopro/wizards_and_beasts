@@ -73,7 +73,7 @@ public final class StandingCommands {
 
     private static int show(CommandSourceStack source, ServerPlayer target) {
         source.sendSuccess(() -> Component.literal("Standing — ").withStyle(ChatFormatting.GOLD)
-                .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE)), false);
+                .append(target.getName().copy().withStyle(ChatFormatting.WHITE)), false);
 
         for (StandingAxis axis : StandingAxis.values()) {
             float value = StandingService.valueOf(target, axis);
@@ -111,7 +111,7 @@ public final class StandingCommands {
         source.sendSuccess(() -> Component.literal("Set ").withStyle(ChatFormatting.GREEN)
                 .append(axis.displayName().copy().withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(" for "))
-                .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE))
+                .append(target.getName().copy().withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(String.format(Locale.ROOT, " to %+.1f",
                         StandingService.valueOf(target, axis)))), true);
         return 1;
@@ -121,7 +121,7 @@ public final class StandingCommands {
         StandingService.reset(target);
         source.sendSuccess(() -> Component.literal("Reset stored standing for ")
                 .withStyle(ChatFormatting.GREEN)
-                .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE))
+                .append(target.getName().copy().withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(" — derived axes are unchanged.")
                         .withStyle(ChatFormatting.DARK_GRAY)), true);
         return 1;

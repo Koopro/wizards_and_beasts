@@ -59,7 +59,7 @@ public final class AbilityFrameworkCommands {
 
         source.sendSuccess(() -> Component.literal("Abilities for ")
                 .withStyle(ChatFormatting.GOLD)
-                .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE)), false);
+                .append(target.getName().copy().withStyle(ChatFormatting.WHITE)), false);
 
         int shown = 0;
         for (AbilityDefinition def : AbilityDefinitionRegistry.getAll()) {
@@ -92,7 +92,7 @@ public final class AbilityFrameworkCommands {
         resync(target);
         source.sendSuccess(() -> Component.literal((added ? "Granted " : "Already granted ") + id + " to ")
                 .withStyle(ChatFormatting.GRAY)
-                .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE)), true);
+                .append(target.getName().copy().withStyle(ChatFormatting.WHITE)), true);
         if (!AbilityDefinitionRegistry.contains(id)) {
             source.sendSuccess(() -> Component.literal("  note: no definition registered for " + id)
                     .withStyle(ChatFormatting.YELLOW), false);
@@ -105,7 +105,7 @@ public final class AbilityFrameworkCommands {
         resync(target);
         source.sendSuccess(() -> Component.literal((removed ? "Revoked " : "Was not granted ") + id + " from ")
                 .withStyle(ChatFormatting.GRAY)
-                .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE)), true);
+                .append(target.getName().copy().withStyle(ChatFormatting.WHITE)), true);
         return removed ? 1 : 0;
     }
 

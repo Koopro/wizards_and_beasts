@@ -199,7 +199,7 @@ public final class MinistryCaseworkCommands {
         long now = MinistryTrace.now(source.getServer());
         PlayerMinistryRecord record = MinistryRecords.get(wizard);
         say(source, Component.literal("Dossier — ").withStyle(ChatFormatting.GOLD)
-                .append(wizard.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE)));
+                .append(wizard.getName().copy().withStyle(ChatFormatting.WHITE)));
         say(source, Component.literal("  Conduct with the Ministry: " + record.conduct()).withStyle(ChatFormatting.GRAY));
         for (LicenseType type : LicenseType.values()) {
             if (record.suspendedAt(type, now)) {

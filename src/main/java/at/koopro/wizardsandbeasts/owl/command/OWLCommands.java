@@ -81,7 +81,7 @@ public final class OWLCommands {
                 .count();
 
         ChatReport report = ChatReport.of(Component.literal("O.W.L. Results — ")
-                        .append(player.getDisplayName().plainCopy()))
+                        .append(player.getName().copy()))
                 .subtitle(passed + " of " + examined + " passed, " + data.sittings() + " sitting(s)");
 
         for (OWLSubject subject : OWLSubject.values()) {
@@ -108,7 +108,7 @@ public final class OWLCommands {
         OWLExaminationHandler.resetExam(player);
         source.sendSuccess(() -> Component.literal("Reset OWL data for ")
                 .withStyle(ChatFormatting.GREEN)
-                .append(player.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE)), true);
+                .append(player.getName().copy().withStyle(ChatFormatting.WHITE)), true);
         return 1;
     }
 
@@ -126,7 +126,7 @@ public final class OWLCommands {
         OWLExaminationHandler.syncToPlayer(player);
         source.sendSuccess(() -> Component.literal("Set profession of ")
                 .withStyle(ChatFormatting.GREEN)
-                .append(player.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE))
+                .append(player.getName().copy().withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(" to ").withStyle(ChatFormatting.GREEN))
                 .append(Component.translatable(profession.translationKey()).withStyle(ChatFormatting.AQUA)), true);
         return 1;
@@ -164,7 +164,7 @@ public final class OWLCommands {
                 .append(Component.literal(" to ").withStyle(ChatFormatting.GREEN))
                 .append(Component.literal(grade.name()).withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal(" for ").withStyle(ChatFormatting.GREEN))
-                .append(player.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE)), true);
+                .append(player.getName().copy().withStyle(ChatFormatting.WHITE)), true);
         return 1;
     }
 }

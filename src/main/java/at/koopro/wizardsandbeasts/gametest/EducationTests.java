@@ -436,6 +436,9 @@ final class EducationTests {
                     .get(OWLSubject.DEFENCE_AGAINST_DARK_ARTS);
             check(helper, now == OWLGrade.A, () -> "set_grade on a player with no O.W.L.s left the grade at " + now
                     + "; the command said " + said);
+            String name = player.getGameProfile().name();
+            check(helper, said.stream().anyMatch(line -> line.contains(name)),
+                    () -> "set_grade's confirmation does not name the player: " + said);
             helper.succeed();
         } finally {
             retire(helper, player);

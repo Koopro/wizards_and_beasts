@@ -192,7 +192,7 @@ public final class MinistryCommandsImpl {
         PlayerMinistryRecord record = MinistryRecords.get(target);
 
         say(source, Component.literal("Ministry record — ").withStyle(ChatFormatting.GOLD)
-                .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE)));
+                .append(target.getName().copy().withStyle(ChatFormatting.WHITE)));
 
         if (!TraceService.isActive()) {
             say(source, Component.literal("  (the Trace is disabled — nothing is being recorded)")
@@ -243,7 +243,7 @@ public final class MinistryCommandsImpl {
             }
             shown++;
             say(source, Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY)
-                    .append(player.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE))
+                    .append(player.getName().copy().withStyle(ChatFormatting.WHITE))
                     .append(Component.literal("  "))
                     .append(record.wantedLevel().displayName())
                     .append(Component.literal(record.fugitive() ? "  (fugitive)" : "")
@@ -295,14 +295,14 @@ public final class MinistryCommandsImpl {
         long owed = MinistryFines.owed(target);
         if (owed <= 0L) {
             say(source, Component.literal("Nothing outstanding against ").withStyle(ChatFormatting.GRAY)
-                    .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE)));
+                    .append(target.getName().copy().withStyle(ChatFormatting.WHITE)));
             return 0;
         }
         MinistryFines.waive(target);
         say(source, Component.literal("Waived ").withStyle(ChatFormatting.GREEN)
                 .append(MinistryFines.money(owed).copy().withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(" against "))
-                .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE))
+                .append(target.getName().copy().withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(" — the file remains.").withStyle(ChatFormatting.DARK_GRAY)));
         return 1;
     }
@@ -315,7 +315,7 @@ public final class MinistryCommandsImpl {
                 Component.translatable("ministry.wizards_and_beasts.notice.pardon.subject"),
                 Component.translatable("ministry.wizards_and_beasts.notice.pardon.body"));
         say(source, Component.literal("Pardoned ").withStyle(ChatFormatting.GREEN)
-                .append(target.getDisplayName().plainCopy())
+                .append(target.getName().copy())
                 .append(Component.literal(" — the file remains.").withStyle(ChatFormatting.DARK_GRAY)));
         return 1;
     }
@@ -338,7 +338,7 @@ public final class MinistryCommandsImpl {
                 Component.translatable("ministry.wizards_and_beasts.notice.appointment.subject"),
                 Component.translatable("ministry.wizards_and_beasts.notice.appointment.body", applied.displayName()));
         say(source, Component.literal("Appointed ").withStyle(ChatFormatting.GREEN)
-                .append(target.getDisplayName().plainCopy())
+                .append(target.getName().copy())
                 .append(Component.literal(" as "))
                 .append(applied.displayName()));
         return 1;
@@ -353,7 +353,7 @@ public final class MinistryCommandsImpl {
                         : "ministry.wizards_and_beasts.notice.licence.revoked"));
         say(source, Component.literal((granted ? "Granted" : "Revoked") + " Apparition licence for ")
                 .withStyle(granted ? ChatFormatting.GREEN : ChatFormatting.YELLOW)
-                .append(target.getDisplayName().plainCopy()));
+                .append(target.getName().copy()));
         return 1;
     }
 
@@ -361,7 +361,7 @@ public final class MinistryCommandsImpl {
         PlayerAbilityHelper.setAnimagusRegistered(target, registered);
         say(source, Component.literal((registered ? "Registered " : "Struck from the register: "))
                 .withStyle(registered ? ChatFormatting.GREEN : ChatFormatting.YELLOW)
-                .append(target.getDisplayName().plainCopy())
+                .append(target.getName().copy())
                 .append(Component.literal(registered ? " on the Animagus Registry." : "")));
         return 1;
     }
@@ -371,7 +371,7 @@ public final class MinistryCommandsImpl {
                 Component.translatable("ministry.wizards_and_beasts.notice.generic.subject"),
                 Component.literal(message));
         say(source, Component.literal("Notice delivered to ").withStyle(ChatFormatting.GREEN)
-                .append(target.getDisplayName().plainCopy()));
+                .append(target.getName().copy()));
         return 1;
     }
 
@@ -424,7 +424,7 @@ public final class MinistryCommandsImpl {
         Dossier dossier = MinistryCaseData.get(source.getServer()).dossier(wizard.getUUID());
         int years = MinistryRecords.get(wizard).ageAt(MinistryTrace.now(source.getServer()), MinistryTrace.ticksPerYear());
         say(source, Component.literal("Case file — ").withStyle(ChatFormatting.GOLD)
-                .append(wizard.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE)));
+                .append(wizard.getName().copy().withStyle(ChatFormatting.WHITE)));
         say(source, Component.literal("  Age: " + (years == WizardingAge.UNSET ? "of age (no birth record)"
                         : years + (WizardingAge.isUnderage(years) ? " — under the Trace" : "")))
                 .withStyle(ChatFormatting.GRAY));

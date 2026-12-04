@@ -213,7 +213,7 @@ public final class WandbCommands {
         DebugOutlines.clear(target);
         source.sendSuccess(() -> Component.literal("Glow debug for ")
                 .withStyle(ChatFormatting.GRAY)
-                .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE))
+                .append(target.getName().copy().withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal("OFF").withStyle(ChatFormatting.RED)), true);
         return 1;
@@ -223,7 +223,7 @@ public final class WandbCommands {
         DebugOutlines.setHashColor(target);
         source.sendSuccess(() -> Component.literal("Glow debug for ")
                 .withStyle(ChatFormatting.GRAY)
-                .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE))
+                .append(target.getName().copy().withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal("HASH").withStyle(ChatFormatting.GREEN)), true);
         return 1;
@@ -238,7 +238,7 @@ public final class WandbCommands {
         DebugOutlines.setColor(target, Integer.parseInt(hex, 16));
         source.sendSuccess(() -> Component.literal("Glow debug for ")
                 .withStyle(ChatFormatting.GRAY)
-                .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE))
+                .append(target.getName().copy().withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal("#" + hex).withStyle(ChatFormatting.GREEN)), true);
         return 1;
@@ -268,7 +268,7 @@ public final class WandbCommands {
         SpellOutlines.highlightEntities(List.of(target), new OutlineStyle(rgb, seconds * 20));
         source.sendSuccess(() -> Component.literal("Timed glow on ")
                 .withStyle(ChatFormatting.GRAY)
-                .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE))
+                .append(target.getName().copy().withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal(label).withStyle(ChatFormatting.GREEN))
                 .append(Component.literal(" for " + seconds + "s").withStyle(ChatFormatting.GRAY)), true);
@@ -282,7 +282,7 @@ public final class WandbCommands {
         SpellOutlines.clearEntity(target);
         source.sendSuccess(() -> Component.literal("Timed glow on ")
                 .withStyle(ChatFormatting.GRAY)
-                .append(target.getDisplayName().plainCopy().withStyle(ChatFormatting.WHITE))
+                .append(target.getName().copy().withStyle(ChatFormatting.WHITE))
                 .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal("OFF").withStyle(ChatFormatting.RED)), true);
         return 1;
