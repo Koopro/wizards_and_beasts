@@ -819,7 +819,9 @@ public class BroomEntity extends Entity implements GeoEntity {
             return;
         }
         long now = serverLevel.getGameTime();
-        if (now - lastImpactReportTick
+        // The sentinel is compared, never subtracted from: now - Long.MIN_VALUE overflows negative, which read
+        // as "reported a moment ago" forever, and the server threw away every crash its riders ever had.
+        if (lastImpactReportTick != Long.MIN_VALUE && now - lastImpactReportTick
                 < at.koopro.wizardsandbeasts.network.broom.BroomImpactC2SPayload.IMPACT_REPORT_INTERVAL_TICKS) {
             return;
         }

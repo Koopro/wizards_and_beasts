@@ -45,6 +45,9 @@ public final class BroomRideTests {
         tests.add("broom_let_go_settles_rather_than_drops",
                 "broom: with nobody riding it, a broom in mid-air sinks gently instead of falling",
                 BroomRideTests::letGoBroomSettles);
+        tests.add("broom_crash_report_reaches_the_server",
+                "broom: the rider's first crash report costs durability, a second inside the interval does not",
+                BroomRideTests::crashReportReachesTheServer);
     }
 
     // -- scenarios ---------------------------------------------------------------------------------
@@ -112,6 +115,41 @@ public final class BroomRideTests {
                 WizardTestSupport.check(helper, after == before,
                         () -> JITTER_TICKS + " ticks of packet-shaped position steps cost " + (before - after)
                                 + " durability. A broom that hit nothing must lose nothing.");
+                helper.succeed();
+            } finally {
+                WizardTestSupport.retire(helper, player);
+                broom.discard();
+            }
+        });
+    }
+
+    /**
+     * The server half of a crash. A ridden broom's collisions are seen only by the rider's client, so every
+     * crash consequence that is server state hangs off {@code acceptImpactReport}. Its rate limit once
+     * started from {@code Long.MIN_VALUE}; {@code now - MIN_VALUE} overflowed negative and every report, the
+     * first included, was dropped as too soon.
+     */
+    private static void crashReportReachesTheServer(GameTestHelper helper) {
+        clearTheSite(helper, 5);
+        BroomEntity broom = helper.spawn(ModEntities.BROOM.get(), BROOM_AT);
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, "BroomCrash");
+        player.startRiding(broom);
+        int before = broom.getCurrentDurability();
+        // Moderate on BroomTuning's scale: wears the broom without destroying it.
+        float moderate = 0.8f;
+
+        helper.runAfterDelay(2, () -> {
+            try {
+                broom.acceptImpactReport(false, moderate);
+                int afterFirst = broom.getCurrentDurability();
+                WizardTestSupport.check(helper, afterFirst < before,
+                        () -> "a moderate crash report left durability at " + afterFirst + " (was " + before
+                                + "); the server dropped the rider's first report");
+                broom.acceptImpactReport(false, moderate);
+                int afterSecond = broom.getCurrentDurability();
+                WizardTestSupport.check(helper, afterSecond == afterFirst,
+                        () -> "a second report in the same tick cost " + (afterFirst - afterSecond)
+                                + " more durability; the per-broom rate limit is gone");
                 helper.succeed();
             } finally {
                 WizardTestSupport.retire(helper, player);
