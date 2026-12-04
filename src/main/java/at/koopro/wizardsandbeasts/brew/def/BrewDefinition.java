@@ -104,9 +104,14 @@ public record BrewDefinition(
         // The components that were AUTHORED, not the resolved list. toBrew appends an apply_effects
         // component derived from the effects list, and sending that back alongside the effects it was
         // derived from would double every effect the moment a client round-tripped a brew.
-        List<BrewEffectEntry> authored = brew.components().stream()
-                .filter(entry -> !(entry.component() instanceof BrewEffect.ApplyEffects))
-                .toList();
+        // Only that one derived entry is dropped: toBrew appends it last, and only when the effects list resolved
+        // to something. Filtering out every apply_effects also threw away apply_effects a brew was AUTHORED with,
+        // so a brew made of nothing else (Draught of Living Death) reached the client empty and toBrew refused it.
+        List<BrewEffectEntry> authored = new java.util.ArrayList<>(brew.components());
+        if (!brew.effects().isEmpty() && !authored.isEmpty()
+                && authored.getLast().component() instanceof BrewEffect.ApplyEffects) {
+            authored.removeLast();
+        }
         return new BrewDefinition(brew.displayName(), brew.color(), entries,
                 Optional.ofNullable(brew.flavorText()), Optional.ofNullable(brew.silverVariant()),
                 authored);

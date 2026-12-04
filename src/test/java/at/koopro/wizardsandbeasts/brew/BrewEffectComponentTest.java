@@ -264,4 +264,41 @@ class BrewEffectComponentTest {
                 .count();
         assertEquals(1, applyEffects, "exactly one derived apply_effects must survive three syncs");
     }
+
+    @Test
+    void anAuthoredApplyEffectsSurvivesTheSync() {
+        // Draught of Living Death is nothing but an authored apply_effects. fromBrew used to drop every
+        // apply_effects as if it were the derived one, so the client got an empty brew, toBrew refused it,
+        // and the brewing page fell back to the bare name key.
+        BrewDefinition def = new BrewDefinition("brew.test.name", 0xFF00FF00,
+                List.of(), Optional.empty(), Optional.empty(),
+                List.of(BrewEffectEntry.onDrink(new BrewEffect.ApplyEffects(List.of(
+                        new BrewEffect.ApplyEffects.EffectSpec(Identifier.parse("minecraft:slowness"), 600, 5, false))))));
+
+        Brew brew = def.toBrew("test:authored_apply");
+        assertNotNull(brew);
+        Brew onClient = BrewDefinition.fromBrew(brew).toBrew("test:authored_apply");
+
+        assertNotNull(onClient, "a brew authored as a single apply_effects must reach the client");
+        assertEquals(1, onClient.components().size());
+        assertInstanceOf(BrewEffect.ApplyEffects.class, onClient.components().getFirst().component());
+    }
+
+    @Test
+    void anAuthoredApplyEffectsBesideALegacyListKeepsBoth() {
+        BrewDefinition def = new BrewDefinition("brew.test.name", 0xFF00FF00,
+                List.of(new BrewDefinition.EffectEntry(Identifier.parse("minecraft:speed"), 200, 0, false)),
+                Optional.empty(), Optional.empty(),
+                List.of(BrewEffectEntry.onDrink(new BrewEffect.ApplyEffects(List.of(
+                        new BrewEffect.ApplyEffects.EffectSpec(Identifier.parse("minecraft:slowness"), 600, 0, false))))));
+
+        Brew brew = def.toBrew("test:both_apply");
+        assertNotNull(brew);
+        assertEquals(2, brew.components().size(), "the authored apply_effects plus the derived one");
+        for (int round = 1; round <= 3; round++) {
+            brew = BrewDefinition.fromBrew(brew).toBrew("test:both_apply");
+            assertNotNull(brew, "round " + round + " lost the brew");
+            assertEquals(2, brew.components().size(), "components changed on sync round " + round);
+        }
+    }
 }
