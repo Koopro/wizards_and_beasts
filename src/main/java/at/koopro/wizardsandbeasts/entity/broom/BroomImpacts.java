@@ -78,6 +78,12 @@ final class BroomImpacts {
 
         if (impactSeverity >= BroomTuning.MODERATE_IMPACT_THRESHOLD) {
             b.applyDurabilityDamage(b.resolveDefinition().handling().moderateImpactDurabilityLoss());
+            // Harder than a minor knock, so it is heard and told too: this band used to wear the broom in silence.
+            announceDamage(b, false);
+            if (b.level() instanceof ServerLevel moderateLevel) {
+                moderateLevel.playSound(null, b.blockPosition(), ModSounds.BROOM_CRASH_MINOR.get(),
+                        SoundSource.PLAYERS, 0.75f, 0.8f + b.getRandom().nextFloat() * 0.1f);
+            }
             b.currentSpeed *= BroomTuning.MODERATE_SPEED_DAMPING;
             b.setDeltaMovement(b.getDeltaMovement().scale(0.55).add(0, BroomTuning.MODERATE_BUMP_Y, 0));
             if (rider != null) {
