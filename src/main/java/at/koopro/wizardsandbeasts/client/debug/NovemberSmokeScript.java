@@ -144,8 +144,10 @@ final class NovemberSmokeScript {
         waitChat("Hat announces the house", "Sorting Hat considers", 10_000);
         waitUntil("A has a house on the client", 5000, mc -> HouseService.houseOf(mc.player) != null);
         run("house", mc -> log("A sorted into {}", HouseService.houseOf(mc.player)));
-        run("sheet", mc -> log("FAIL character sheet shows the house: no client code reads the house "
-                + "(client/gui/character has no house reference) -- code check, not a screen check"));
+        run("sheet", mc -> mc.setScreen(new at.koopro.wizardsandbeasts.client.gui.character.CharacterSheetScreen()));
+        waitMs(1500);
+        shot("02_sheet_house");
+        run("close sheet", mc -> mc.setScreen(null));
         cmd("item replace entity @s armor.head with air");
 
         }
@@ -329,6 +331,30 @@ final class NovemberSmokeScript {
         run("gusts", mc -> log("NOTE gust blend vs stutter not judgeable: hidden client is muted; judge from the "
                 + "broom_wind_* event cadence logged above"));
 
+        }
+        // ---- w. Wand model poses (not a checklist step): in hand, on a shelf, on the ground --------------------------
+        if (want("w")) {
+        step("w-wand-look");
+        arena(1200);
+        cmd("clear @s");
+        cmd("wandb item wand give holly phoenix_feather");
+        waitMs(1000);
+        hold(0);
+        first();
+        run("look ahead", mc -> mc.player.setXRot(10));
+        waitMs(1000);
+        shot("w_wand_first_person");
+        cmd("setblock 1202 150 0 minecraft:oak_shelf[facing=west]");
+        cmd("data modify block 1202 150 0 Items set value [{Slot:1b,id:\"wizards_and_beasts:wand\",count:1}]");
+        cmd("summon minecraft:item 1202 150 -2 {Item:{id:\"wizards_and_beasts:wand\",count:1},PickupDelay:32767s,Age:-32768s}");
+        hold(8);
+        cmd("tp @s 1200.5 150 -0.5");
+        run("hide gui", mc -> mc.options.hideGui = true);
+        run("look at shelf", mc -> mc.player.lookAt(EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(1202.3, 150.5, -1.0)));
+        waitMs(1500);
+        shot("w_wand_shelf_ground");
+        run("show gui", mc -> mc.options.hideGui = false);
         }
         // ---- 12. Wand tooltip ------------------------------------------------------------------------------------
         if (want("12")) {
