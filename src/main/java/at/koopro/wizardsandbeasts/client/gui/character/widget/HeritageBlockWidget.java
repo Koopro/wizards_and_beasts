@@ -13,6 +13,8 @@ import at.koopro.wizardsandbeasts.heritage.Heritage;
 import at.koopro.wizardsandbeasts.heritage.HeritageTraits;
 import at.koopro.wizardsandbeasts.heritage.HeritageVariant;
 import at.koopro.wizardsandbeasts.heritage.data.PlayerHeritageData;
+import at.koopro.wizardsandbeasts.house.House;
+import at.koopro.wizardsandbeasts.house.HouseService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -24,7 +26,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Renders the heritage block at the top of the sheet's Identity page: who this character is.
  *
- * <p>Heritage, lineage, any condition they carry, and then their traits, magical affinities and special
+ * <p>Heritage, lineage, house, any condition they carry, and then their traits, magical affinities and special
  * characteristics by name ({@link HeritageTraits}). The block used to print heritage, variant, patronus and animagus
  * and stop there, which told a player their label and nothing about what it meant.
  *
@@ -59,6 +61,10 @@ public final class HeritageBlockWidget {
 
         y = row(g, font, x, y, w, "heritage", heritage != null ? heritage.getDisplayName() : NONE);
         y = row(g, font, x, y, w, "lineage", variant != null ? variant.getDisplayName() : NONE);
+        // The house the Sorting Hat chose, synced on the player's HOUSE attachment; a dash until sorted.
+        @Nullable House house = Minecraft.getInstance().player == null ? null
+                : HouseService.houseOf(Minecraft.getInstance().player);
+        y = row(g, font, x, y, w, "house", house != null ? Component.translatable(house.nameKey()).getString() : NONE);
         if (condition != null) {
             // Named, not hidden: the character knows. A condition is a fact about them, like a scar.
             y = row(g, font, x, y, w, "condition",

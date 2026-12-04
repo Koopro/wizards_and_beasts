@@ -7565,6 +7565,7 @@
   "gui.wizards_and_beasts.spell_menu.no_selection_hint": "Pick a spell from the list to see what it costs, what it needs and how well you know it.",
   "gui.wizards_and_beasts.character_sheet.identity.heritage": "Heritage",
   "gui.wizards_and_beasts.character_sheet.identity.lineage": "Lineage",
+  "gui.wizards_and_beasts.character_sheet.identity.house": "House",
   "gui.wizards_and_beasts.character_sheet.identity.condition": "Condition",
   "gui.wizards_and_beasts.character_sheet.identity.patronus": "Patronus",
   "gui.wizards_and_beasts.character_sheet.identity.animagus": "Animagus",
