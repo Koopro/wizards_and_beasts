@@ -112,7 +112,11 @@ final class BroomImpacts {
      * amount of information about somebody else's broom.
      */
     private static void announceDamage(BroomEntity b, boolean severe) {
-        if (!(b.getControllingPassenger() instanceof net.minecraft.world.entity.player.Player rider)) {
+        // Server only. The rider's client runs apply() for the kinematics on every tick that touches a wall,
+        // and announcing from there flooded the action bar; the server hears at most one report per
+        // IMPACT_REPORT_INTERVAL_TICKS and tells the rider from that.
+        if (b.level().isClientSide()
+                || !(b.getControllingPassenger() instanceof net.minecraft.world.entity.player.Player rider)) {
             return;
         }
         PlayerFeedback.actionBar(rider, Component.translatable(severe
