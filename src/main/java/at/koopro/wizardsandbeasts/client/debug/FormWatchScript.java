@@ -87,6 +87,28 @@ final class FormWatchScript {
                 "dawn gave A the human body back"));
         signal("human");
         awaitPeer("seen_human", 60_000);
+
+        // Heritage remake P8: a people's body and an Animagus change, seen from the other client too.
+        step("A half-giant");
+        String me = Minecraft.getInstance().getUser().getName();
+        cmd("wandb player heritage condition clear " + me);
+        cmd("wandb player heritage set " + me + " giant half_giant");
+        waitMs(2500);
+        run("A giant", mc -> log("A is {}x{}", mc.player.getBbWidth(), mc.player.getBbHeight()));
+        signal("giant");
+        awaitPeer("seen_giant", 60_000);
+
+        step("A Animagus");
+        cmd("wandb player heritage set " + me + " wizardkind half_blood");
+        cmd("wandb magic animagus set " + me + " cat");
+        waitMs(1500);
+        cmd("wandb magic animagus transform");
+        waitMs(3000);
+        run("A cat", mc -> check(ClientFormStates.get(mc.player.getUUID()).form()
+                .map(f -> f.getPath().equals("animagus_cat")).orElse(false), "A's own client shows A as the cat"));
+        shot("a_cat_first_person");
+        signal("cat");
+        awaitPeer("seen_cat", 60_000);
     }
 
     private static void buildB() {
@@ -131,6 +153,27 @@ final class FormWatchScript {
         shot("b_human_again");
         awaitPeer("human", 30_000);
         signal("seen_human");
+
+        step("B watches the half-giant");
+        awaitPeer("giant", 60_000);
+        waitUntil("A at film height", 15_000, mc -> peer(mc) != null && Math.abs(peer(mc).getBbHeight() - 2.6f) < 0.05f);
+        run("B giant", mc -> log("B sees A's box {}x{}", peer(mc).getBbWidth(), peer(mc).getBbHeight()));
+        shot("b_half_giant");
+        signal("seen_giant");
+
+        step("B watches the Animagus");
+        awaitPeer("cat", 60_000);
+        waitUntil("A is the cat", 15_000, mc -> stateOfPeer(mc).form()
+                .map(f -> f.getPath().equals("animagus_cat")).orElse(false)
+                && phaseOfPeer(mc) == FormState.Phase.IN_FORM);
+        waitMs(500);
+        run("B cat", mc -> {
+            Player p = peer(mc);
+            log("B sees A: {} box {}x{}", stateOfPeer(mc), p.getBbWidth(), p.getBbHeight());
+            check(Math.abs(p.getBbHeight() - 0.7f) < 0.05f, "B's client gives A the cat's box");
+        });
+        shot("b_cat");
+        signal("seen_cat");
     }
 
     private static @Nullable Player peer(Minecraft mc) {
