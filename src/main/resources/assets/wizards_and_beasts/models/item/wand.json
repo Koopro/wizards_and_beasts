@@ -1,10 +1,12 @@
 {
   "credit": "Made with Blockbench",
-  "parent": "builtin/entity",
   "texture_size": [
     96,
     96
   ],
+  "textures": {
+    "particle": "wizards_and_beasts:item/wand"
+  },
   "display": {
     "thirdperson_righthand": {
       "rotation": [
@@ -120,6 +122,23 @@
         0.75,
         0.75,
         0.75
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        0,
+        0,
+        -40
+      ],
+      "translation": [
+        -3.91,
+        -5.15,
+        0
+      ],
+      "scale": [
+        0.618,
+        0.618,
+        0.618
       ]
     }
   }
