@@ -80,6 +80,12 @@ public final class AnimagusFormSource implements FormSource {
         if (!coat.isEmpty() && variants.contains(coat)) {
             return coat;
         }
+        // A marking the form no longer draws (the cat and dog moved onto Mojang's models): the plain coat under it.
+        String plainCoat = coat.contains("_") && at.koopro.wizardsandbeasts.animagus.ritual.AnimagusCoat.marked(coat)
+                ? coat.substring(0, coat.lastIndexOf('_')) : coat;
+        if (!plainCoat.isEmpty() && variants.contains(plainCoat)) {
+            return plainCoat;
+        }
         var plain = at.koopro.wizardsandbeasts.animagus.ritual.AnimagusCoat.plain(variants);
         return plain.get(Math.floorMod(player.getUUID().hashCode(), plain.size()));
     }

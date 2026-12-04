@@ -70,7 +70,9 @@ public final class VampireSiringTests {
 
             List<String> grants = new ArrayList<>();
             HeritageTransformService.grantsFor(wizard, grants);
-            check(helper, grants.isEmpty(), () -> "the turned wizard was given a shape: " + grants);
+            // The bat came back as game tier (owner 2026-12-04): a turned wizard gets it, and nothing else.
+            check(helper, grants.equals(List.of(at.koopro.wizardsandbeasts.ability.AbilityIds.VAMPIRE_FORM.toString())),
+                    () -> "the turned wizard's shapes: " + grants);
             helper.succeed();
         } finally {
             WizardTestSupport.retire(helper, sire);

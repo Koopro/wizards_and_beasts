@@ -10476,5 +10476,13 @@
   "hud.wizards_and_beasts.animagus.draught": "Drink with your wand to your heart",
   "gui.wizards_and_beasts.heritage.height": "%s blocks tall",
   "gui.wizards_and_beasts.character_sheet.identity.animagus_markings": "Markings",
-  "gui.wizards_and_beasts.character_sheet.identity.markings.spectacles": "Spectacle rings"
+  "gui.wizards_and_beasts.character_sheet.identity.markings.spectacles": "Spectacle rings",
+  "ability.wizards_and_beasts.vampire_form": "Bat Form",
+  "ability.wizards_and_beasts.vampire_form.desc": "Take a bat's shape and fly. Daylight burns you either way.",
+  "message.wizards_and_beasts.vampire.no_bat": "Only a vampire can take a bat's shape.",
+  "gui.wizards_and_beasts.heritage.forms": "Forms",
+  "gui.wizards_and_beasts.heritage.form.veela_harpy": "Veela fury",
+  "gui.wizards_and_beasts.heritage.form.vampire_bat": "Bat",
+  "gui.wizards_and_beasts.heritage.form.werewolf": "Werewolf, at the full moon",
+  "gui.wizards_and_beasts.heritage.form.obscurus": "Obscurus, unleashed"
 }

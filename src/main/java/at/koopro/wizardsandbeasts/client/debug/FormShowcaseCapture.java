@@ -232,6 +232,10 @@ public final class FormShowcaseCapture {
     private static final String RITUAL_PREFIX = "ritual:";
 
     private static void buildRitualScript(String which) {
+        if (which.equals("gate")) {
+            buildGateLook();
+            return;
+        }
         if (which.equals("hud")) {
             buildHudLook();
             return;
@@ -293,6 +297,53 @@ public final class FormShowcaseCapture {
         SCRIPT.add(new Step("toast", 10, true, Cam.EYES, NONE, NOTHING));
         SCRIPT.add(new Step("cleanup", 5, false, Cam.QUARTER, NONE,
                 p -> FormController.force(p, null, FormState.Cause.ADMIN)));
+    }
+
+    /**
+     * {@code ritual:gate}: the heritage gate's preview on each kind of body (owner 2026-12-04): a rigged people, a full
+     * Veela and her fury, a vampire and the bat, a bitten wizard and the werewolf.
+     */
+    private static void buildGateLook() {
+        gateShot("goblin", at.koopro.wizardsandbeasts.heritage.Heritage.GOBLIN, null, null, 0);
+        gateShot("veela_everyday", at.koopro.wizardsandbeasts.heritage.Heritage.VEELA,
+                at.koopro.wizardsandbeasts.heritage.HeritageVariant.VEELA_FULL, null, 0);
+        gateShot("veela_fury", at.koopro.wizardsandbeasts.heritage.Heritage.VEELA,
+                at.koopro.wizardsandbeasts.heritage.HeritageVariant.VEELA_FULL, null, 1);
+        gateShot("vampire_bat", at.koopro.wizardsandbeasts.heritage.Heritage.VAMPIRE,
+                at.koopro.wizardsandbeasts.heritage.HeritageVariant.VAMPIRE_BORN, null, 1);
+        gateShot("werewolf", at.koopro.wizardsandbeasts.heritage.Heritage.WIZARDKIND,
+                at.koopro.wizardsandbeasts.heritage.HeritageVariant.HALF_BLOOD, ConditionOrigin.BITTEN, 1);
+        SCRIPT.add(new Step("close", 5, false, Cam.QUARTER, p -> Minecraft.getInstance().setScreen(null), NOTHING));
+    }
+
+    private static void gateShot(String name, at.koopro.wizardsandbeasts.heritage.Heritage heritage,
+                                 at.koopro.wizardsandbeasts.heritage.@org.jspecify.annotations.Nullable HeritageVariant variant,
+                                 @org.jspecify.annotations.Nullable ConditionOrigin condition, int form) {
+        SCRIPT.add(new Step("screen_gate_" + name, 20, true, Cam.EYES, p -> {
+            var screen = new at.koopro.wizardsandbeasts.client.heritage.gui.HeritageSelectionScreen();
+            Minecraft.getInstance().setScreen(screen);
+            try {
+                var c = screen.getClass();
+                var h = c.getDeclaredMethod("selectHeritage", at.koopro.wizardsandbeasts.heritage.Heritage.class);
+                h.setAccessible(true);
+                h.invoke(screen, heritage);
+                if (variant != null) {
+                    var v = c.getDeclaredMethod("selectVariant", at.koopro.wizardsandbeasts.heritage.HeritageVariant.class);
+                    v.setAccessible(true);
+                    v.invoke(screen, variant);
+                }
+                if (condition != null) {
+                    var f = c.getDeclaredField("selectedCondition");
+                    f.setAccessible(true);
+                    f.set(screen, java.util.Optional.of(condition));
+                }
+                var pf = c.getDeclaredField("previewForm");
+                pf.setAccessible(true);
+                pf.setInt(screen, form);
+            } catch (ReflectiveOperationException e) {
+                LOGGER.error("Gate look: cannot set up {}", name, e);
+            }
+        }, NOTHING));
     }
 
     /**
@@ -482,6 +533,10 @@ public final class FormShowcaseCapture {
                     HeritageAPI.afflict(p, ConditionOrigin.UNLEASHED);
                 }
                 case "veela_harpy" -> HeritageAPI.commit(p, Heritage.VEELA, HeritageVariant.VEELA_FULL);
+                case "vampire_bat" -> {
+                    HeritageAPI.commit(p, Heritage.VAMPIRE, HeritageVariant.VAMPIRE_BORN);
+                    p.level().setDayTime(18000L); // night: daylight would burn the bat
+                }
                 default -> {
                     if (path.startsWith("animagus_")) {
                         HeritageAPI.commit(p, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
@@ -520,6 +575,27 @@ public final class FormShowcaseCapture {
         SCRIPT.add(new Step("first_person_swing", 3, true, Cam.EYES, p -> p.swing(net.minecraft.world.InteractionHand.MAIN_HAND), NOTHING));
         for (String coat : def == null ? java.util.List.<String>of() : def.rig().variants()) {
             SCRIPT.add(new Step("coat_" + coat, 6, true, Cam.SIDE, NONE, p -> FormController.restyle(p, coat)));
+        }
+        if (def != null && def.flight().isPresent()) {
+            // Wings (owner 2026-12-04): climb on held jump, then glide forward; the height is logged both times.
+            SCRIPT.add(new Step("fly_ground", 4, false, Cam.SIDE, p -> keys(false, false, false),
+                    p -> LOGGER.info("Form showcase: {} flight start y={}", path, p.getY())));
+            SCRIPT.add(new Step("fly_climb", 30, true, Cam.SIDE, p -> keys(true, false, true),
+                    p -> LOGGER.info("Form showcase: {} climbing from y={}", path, p.getY())));
+            SCRIPT.add(new Step("fly_glide", 20, true, Cam.SIDE, p -> {
+                keys(true, false, false);
+                var st = at.koopro.wizardsandbeasts.client.form.state.ClientFormStates.get(p.getUUID());
+                LOGGER.info("Form showcase: client y={} onGround={} state={} clientFlight={}", p.getY(), p.onGround(),
+                        st.phase(), st.form().map(at.koopro.wizardsandbeasts.form.def.FormDefinitions::clientGet)
+                                .map(d -> d.flight().isPresent()).orElse(null));
+            },
+                    p -> LOGGER.info("Form showcase: {} top of climb y={}", path, p.getY())));
+            SCRIPT.add(new Step("fly_landed", 40, true, Cam.SIDE, p -> keys(false, false, false),
+                    p -> LOGGER.info("Form showcase: {} gliding y={}", path, p.getY())));
+            SCRIPT.add(new Step("fly_reset", 4, false, Cam.SIDE, NONE, p -> {
+                LOGGER.info("Form showcase: {} landed y={}", path, p.getY());
+                reset(p);
+            }));
         }
         SCRIPT.add(new Step("walk_side", 22, true, Cam.SIDE, p -> keys(true, false, false), NOTHING));
         SCRIPT.add(new Step("sprint_side", 16, true, Cam.SIDE, p -> keys(true, true, false), NOTHING));

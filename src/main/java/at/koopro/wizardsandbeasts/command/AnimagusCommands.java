@@ -169,6 +169,15 @@ public final class AnimagusCommands {
     }
 
     private static int opReset(ServerPlayer player) {
+        // The body is FormController's since the heritage remake: out of the animal first, or the reset would leave
+        // the player wearing an animal they no longer have.
+        var state = at.koopro.wizardsandbeasts.form.control.FormController.state(player);
+        boolean inAnimal = state.form().map(at.koopro.wizardsandbeasts.form.def.FormDefinitions::get)
+                .map(def -> def.kind() == at.koopro.wizardsandbeasts.form.def.FormKind.ANIMAGUS).orElse(false);
+        if (inAnimal) {
+            at.koopro.wizardsandbeasts.form.control.FormController.force(player, null,
+                    at.koopro.wizardsandbeasts.form.state.FormState.Cause.ADMIN);
+        }
         AnimagusTransformService.forceRevert(player);
         PlayerAbilityHelper.setCurrentlyTransformed(player, false);
         PlayerAbilityHelper.setAnimagusUnlocked(player, false);

@@ -19,7 +19,18 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public final class PeopleBodyRenderer {
 
+    /** A body to draw instead, for the heritage gate's preview of a people the player is not (yet). */
+    private static final java.util.Map<java.util.UUID, PeopleBody> PREVIEW = new java.util.concurrent.ConcurrentHashMap<>();
+
     private PeopleBodyRenderer() {}
+
+    public static void preview(java.util.UUID player, @Nullable PeopleBody body) {
+        if (body == null) {
+            PREVIEW.remove(player);
+        } else {
+            PREVIEW.put(player, body);
+        }
+    }
 
     /** What the renderer needs of the player, gathered while the render state is extracted. */
     public record Rigged(PeopleBody body, java.util.UUID player, boolean sprinting, boolean airborne) {}
@@ -36,11 +47,12 @@ public final class PeopleBodyRenderer {
                             || !(renderState instanceof LivingEntityRenderState living)) {
                         return;
                     }
+                    PeopleBody preview = PREVIEW.get(player.getUUID());
                     var identity = ClientHeritageIdentityState.get(player.getUUID());
-                    if (identity == null) {
+                    if (preview == null && identity == null) {
                         return;
                     }
-                    PeopleBody body = PeopleBody.of(identity.heritage(), identity.variant());
+                    PeopleBody body = preview != null ? preview : PeopleBody.of(identity.heritage(), identity.variant());
                     if (body.rigged()) {
                         living.setRenderData(RIGGED, new Rigged(body, player.getUUID(), player.isSprinting(),
                                 !player.onGround()));

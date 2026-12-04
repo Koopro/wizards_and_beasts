@@ -1,29 +1,51 @@
 {
   "kind": "animagus",
   "rig": {
-    "asset": "animagus_cat",
     "variants": [
       "silver_tabby",
-      "brown_tabby",
       "ginger",
       "black",
-      "silver_tabby_spectacles",
-      "brown_tabby_spectacles",
-      "ginger_spectacles",
-      "black_spectacles"
+      "grey",
+      "white",
+      "calico",
+      "tuxedo",
+      "cream",
+      "siamese"
     ],
-    "clips": {
-      "idle": "idle",
-      "walk": "walk",
-      "run": "run",
-      "air": "leap",
-      "swim": "swim",
-      "sneak": "stalk",
-      "attack": "attack",
-      "hurt": "hit",
-      "idle_alt": "call"
-    },
-    "first_person": "none"
+    "clips": {},
+    "first_person": "none",
+    "vanilla": {
+      "entity": "minecraft:cat",
+      "variants": {
+        "silver_tabby": {
+          "minecraft:cat/variant": "minecraft:tabby"
+        },
+        "ginger": {
+          "minecraft:cat/variant": "minecraft:red"
+        },
+        "black": {
+          "minecraft:cat/variant": "minecraft:all_black"
+        },
+        "grey": {
+          "minecraft:cat/variant": "minecraft:british_shorthair"
+        },
+        "white": {
+          "minecraft:cat/variant": "minecraft:white"
+        },
+        "calico": {
+          "minecraft:cat/variant": "minecraft:calico"
+        },
+        "tuxedo": {
+          "minecraft:cat/variant": "minecraft:black"
+        },
+        "cream": {
+          "minecraft:cat/variant": "minecraft:persian"
+        },
+        "siamese": {
+          "minecraft:cat/variant": "minecraft:siamese"
+        }
+      }
+    }
   },
   "body": {
     "width": 0.6,
@@ -46,19 +68,17 @@
   "shift": {
     "in": {
       "human_clip": "animagus_drop",
-      "form_clip": "appear",
       "seconds": 1.0,
       "freeze": true
     },
     "out": {
       "human_clip": "animagus_rise",
-      "form_clip": "vanish",
       "seconds": 1.0,
       "freeze": true
     }
   },
   "provenance": {
-    "look": "McGonagall's tabby (PS ch. 1, PS film 2001, the change mid-leap); coats are real cat coats",
+    "look": "McGonagall's tabby (PS ch. 1) on Mojang's own cat (owner 2026-12-04); the coat follows the hair",
     "rules": "Wizarding World 'Animagi'; CANON_ANIMAGUS.md: changed by will, into the one animal the person is, natural size"
   }
 }

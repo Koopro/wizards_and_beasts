@@ -63,7 +63,7 @@ public final class AnimagusRitualTests {
                 "moving once the animal is shown lets the animal mind hold them until dawn; a reversal spell still works",
                 AnimagusRitualTests::firstChangeInFear);
         tests.add("animagus_spectacles_become_rings",
-                "spectacles worn at the drink become the spectacle rings on the animal's coat (McGonagall)",
+                "spectacles worn at the drink become the spectacle rings on the animal's coat (McGonagall's rule, on the stag)",
                 AnimagusRitualTests::spectaclesBecomeRings);
         tests.add("animagus_registry",
                 "registering puts the animal and markings on the public register and makes changes lawful; revoking strikes it",
@@ -74,6 +74,9 @@ public final class AnimagusRitualTests {
         tests.add("animagus_murky_warns_then_botches",
                 "a murky mouthful is refused once with a warning; drunk anyway it leaves a permanent half-change, lifted only by an operator",
                 AnimagusRitualTests::murkyBotches);
+        tests.add("vampire_bat_flies",
+                "a vampire takes the bat by will and gets wings (may fly, light gravity), lost again on landing back; a dhampir cannot",
+                AnimagusRitualTests::vampireBat);
         tests.add("animagus_ritual_dew",
                 "dew wants a sunless spot and seven days; feet on it start the count again",
                 AnimagusRitualTests::dew);
@@ -346,7 +349,8 @@ public final class AnimagusRitualTests {
 
     private static void spectaclesBecomeRings(GameTestHelper helper) {
         ServerPlayer p = wizard(helper, "Minerva");
-        PlayerAbilityHelper.setAnimagusFormId(p, "animagus_cat");   // her form, set before the drink keeps it
+        // The stag: the cat moved onto Mojang's model (owner 2026-12-04), which draws no rings.
+        PlayerAbilityHelper.setAnimagusFormId(p, "animagus_stag");
         check(helper, at.koopro.wizardsandbeasts.equipment.EquipmentAPI.tryEquip(p,
                 new ItemStack(at.koopro.wizardsandbeasts.registry.ArmorItemRegistry.SPECTACLES.get())),
                 () -> "setup: spectacles would not go on");
@@ -357,7 +361,7 @@ public final class AnimagusRitualTests {
                 .thenIdle(AnimagusVision.CHANGE_AT + 30)
                 .thenExecute(() -> {
                     String coat = p.getData(ModAttachments.ANIMAGUS_MASTERY.get()).coat();
-                    check(helper, coat.endsWith("_spectacles"), () -> "no rings on the cat: " + coat);
+                    check(helper, coat.endsWith("_spectacles"), () -> "no rings on the stag: " + coat);
                     check(helper, FormController.state(p).variant().equals(coat),
                             () -> "drawn as " + FormController.state(p).variant() + ", recorded " + coat);
                 })
@@ -458,6 +462,42 @@ public final class AnimagusRitualTests {
         } finally {
             retire(helper, p);
         }
+    }
+
+    private static void vampireBat(GameTestHelper helper) {
+        ServerPlayer vampire = wizard(helper, "Sanguini");
+        ServerPlayer dhampir = wizard(helper, "Halfblood");
+        var bat = at.koopro.wizardsandbeasts.heritage.vampire.VampireBatSource.FORM;
+        helper.startSequence()
+                .thenExecute(() -> {
+                    at.koopro.wizardsandbeasts.heritage.HeritageAPI.commit(vampire,
+                            at.koopro.wizardsandbeasts.heritage.Heritage.VAMPIRE,
+                            at.koopro.wizardsandbeasts.heritage.HeritageVariant.VAMPIRE_BORN);
+                    at.koopro.wizardsandbeasts.heritage.HeritageAPI.commit(dhampir,
+                            at.koopro.wizardsandbeasts.heritage.Heritage.VAMPIRE,
+                            at.koopro.wizardsandbeasts.heritage.HeritageVariant.VAMPIRE_DHAMPIR);
+                    check(helper, FormController.enter(dhampir, bat, FormState.Cause.WILL).refusal().isPresent(),
+                            () -> "a dhampir took the bat");
+                    check(helper, FormController.enter(vampire, bat, FormState.Cause.WILL).refusal().isEmpty(),
+                            () -> "a born vampire could not take the bat");
+                })
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    check(helper, FormController.state(vampire).phase() == FormState.Phase.IN_FORM,
+                            () -> "not settled in the bat: " + FormController.state(vampire));
+                    check(helper, vampire.getAbilities().mayfly, () -> "the bat has no wings");
+                    var gravity = vampire.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.GRAVITY);
+                    check(helper, gravity != null && gravity.getValue() < 0.05, () -> "gravity not lightened");
+                    FormController.leave(vampire, FormState.Cause.WILL);
+                })
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    check(helper, !vampire.getAbilities().mayfly, () -> "the wings stayed after the bat");
+                    FormController.force(vampire, null, FormState.Cause.ADMIN);
+                    retire(helper, vampire);
+                    retire(helper, dhampir);
+                })
+                .thenSucceed();
     }
 
     // ── setup ───────────────────────────────────────────────────────────

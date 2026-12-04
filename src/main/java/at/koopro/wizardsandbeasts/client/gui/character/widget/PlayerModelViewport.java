@@ -30,8 +30,16 @@ public final class PlayerModelViewport {
     /** The body's height in blocks; a standard player unless set. */
     private float bodyHeight = PLAYER_UNITS;
 
+    /** Draws the model at its own size (a form or a people's rig already is its height), not stretched to it. */
+    private boolean trueSize;
+
     public void setBodyHeight(float blocks) {
+        setBody(blocks, false);
+    }
+
+    public void setBody(float blocks, boolean drawnAtTrueSize) {
         this.bodyHeight = blocks <= 0 ? PLAYER_UNITS : blocks;
+        this.trueSize = drawnAtTrueSize;
     }
 
     /**
@@ -58,7 +66,7 @@ public final class PlayerModelViewport {
         float entityHeight = Math.max(0.1f, player.getBbHeight());
         float body = bodyHeight != PLAYER_UNITS ? bodyHeight : entityHeight;
         float unit = h * FILL_FRACTION / Math.max(body, PLAYER_UNITS);
-        int scale = Math.max(1, Math.round(unit * body / entityHeight));
+        int scale = Math.max(1, Math.round(trueSize ? unit : unit * body / entityHeight));
         if (Math.abs(body - PLAYER_UNITS) > 0.05f) {
             int feet = y + h - Math.round(h * (1f - FILL_FRACTION) / 2f);
             int humanTop = feet - Math.round(unit * PLAYER_UNITS);

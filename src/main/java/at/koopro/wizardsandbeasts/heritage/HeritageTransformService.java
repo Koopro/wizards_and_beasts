@@ -16,7 +16,8 @@ import java.util.Set;
 /**
  * A people's own change of shape: since the heritage remake, only a full Veela's fury.
  *
- * <p>The vampire bat and the Selkie's land/water toggle are gone (no canon source; owner ruling 2026-12-02). The
+ * <p>The Selkie's land/water toggle is gone (no canon source; owner ruling 2026-12-02). The vampire's bat came
+ * back as game tier (owner 2026-12-04) on its own source, {@code VampireBatSource}. The
  * change itself runs on {@code FormController} through {@link VeelaFormSource}; this class keeps the questions
  * the wheel, the admin rules and the identity pages ask.
  */
@@ -87,6 +88,9 @@ public final class HeritageTransformService {
 
     public static void grantsFor(ServerPlayer player, java.util.List<String> out) {
         PlayerHeritageData data = data(player);
+        if (at.koopro.wizardsandbeasts.heritage.vampire.VampireBatSource.mayTakeBat(data)) {
+            out.add(at.koopro.wizardsandbeasts.ability.AbilityIds.VAMPIRE_FORM.toString());
+        }
         if (!canTransform(data) || (!entryAllowed(data) && !isTransformed(data))) {
             return;
         }

@@ -44,7 +44,16 @@
     }
   },
   "provenance": {
-    "look": "A bat (Patronus roster); Mojang's own model (owner 2026-12-03)",
+    "look": "A bat (Patronus roster); Mojang's own model, flapping; flies (owner 2026-12-04)",
     "rules": "Wizarding World 'Animagi'; CANON_ANIMAGUS.md: changed by will, into the one animal the person is, natural size"
+  },
+  "flight": {
+    "takeoff_impulse": 0.45,
+    "flap_impulse": 0.38,
+    "flap_cooldown_ticks": 5,
+    "max_speed": 0.32,
+    "stall_speed": 0.06,
+    "glide_drag": 0.93,
+    "flight_ceiling_offset": 48
   }
 }

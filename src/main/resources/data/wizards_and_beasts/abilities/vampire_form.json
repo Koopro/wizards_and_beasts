@@ -1,0 +1,9 @@
+{
+  "_comment": "The vampire's bat (owner 2026-12-04, game tier). FormController owns the state; VampireBatSource decides who may.",
+  "type": "toggle",
+  "icon": "wizards_and_beasts:textures/ability/vampire_form.png",
+  "nameKey": "ability.wizards_and_beasts.vampire_form",
+  "descriptionKey": "ability.wizards_and_beasts.vampire_form.desc",
+  "cooldownTicks": 0,
+  "sortOrder": 24
+}

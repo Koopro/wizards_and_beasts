@@ -20,6 +20,8 @@ public final class AbilityIds {
     public static final Identifier OBSCURIAL_FORM = id("obscurial_form");
     /** Veela wings, taken by choice. The fury path in {@code VeelaHeritageHandler} needs no ability. */
     public static final Identifier VEELA_FORM = id("veela_form");
+    /** The vampire's bat (owner 2026-12-04, game tier). */
+    public static final Identifier VAMPIRE_FORM = id("vampire_form");
     public static final Identifier VEELA_ALLURE = id("veela_allure");
     public static final Identifier METAMORPH_HAIR = id("metamorph_hair");
     /** A vampire's bat shape. Purely voluntary; nothing forces it. */

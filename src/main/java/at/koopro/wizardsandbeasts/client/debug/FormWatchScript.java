@@ -29,6 +29,8 @@ import static at.koopro.wizardsandbeasts.client.debug.NovemberSmokeProbe.waitUnt
  */
 final class FormWatchScript {
 
+    private static float healthBeforeFlight;
+
     private FormWatchScript() {}
 
     static void build(boolean a) {
@@ -58,6 +60,12 @@ final class FormWatchScript {
         cmd("fill -8 149 -8 16 149 8 minecraft:stone");
         cmd("fill -8 150 -8 16 158 8 minecraft:air");
         cmd("tp @s 0 150 0 -90 0");
+        // A clean character every run: the server world keeps A's last body (an Animagus, a bat) between runs.
+        String self = Minecraft.getInstance().getUser().getName();
+        cmd("wandb magic animagus reset " + self);
+        cmd("wandb player heritage condition clear " + self);
+        cmd("wandb player heritage set " + self + " wizardkind half_blood");
+        waitMs(1500);
         cmd("wandb player heritage condition set " + Minecraft.getInstance().getUser().getName()
                 + " lycanthropy/bitten");
         cmd("wandb player heritage werewolf moon");
@@ -109,6 +117,36 @@ final class FormWatchScript {
         shot("a_cat_first_person");
         signal("cat");
         awaitPeer("seen_cat", 60_000);
+
+        // Wings (owner 2026-12-04): the bat Animagus climbs on held jump and glides down, unhurt and not kicked.
+        step("A bat");
+        // Setting a new animal drops A out of the cat first (the beginner's hold binds only the will).
+        cmd("wandb magic animagus set " + me + " bat");
+        waitMs(800);
+        cmd("wandb magic animagus transform");
+        waitMs(2500);
+        run("A takes off", mc -> {
+            healthBeforeFlight = mc.player.getHealth();
+            mc.options.keyJump.setDown(true);
+        });
+        waitMs(2500);
+        run("A up", mc -> {
+            log("A flies at y={}", mc.player.getY());
+            check(mc.player.getY() > 153.0, "A climbed on its wings");
+        });
+        signal("flying");
+        awaitPeer("seen_flying", 60_000);
+        run("A glides", mc -> mc.options.keyJump.setDown(false));
+        waitMs(6000);
+        run("A down", mc -> {
+            // The bat's own maximum is lower than a person's (its max-health cut), so "unhurt" is measured against that.
+            float expected = Math.min(healthBeforeFlight, mc.player.getMaxHealth());
+            log("A landed at y={} health {} (before {}, max {})", mc.player.getY(), mc.player.getHealth(),
+                    healthBeforeFlight, mc.player.getMaxHealth());
+            check(mc.player.getHealth() >= expected - 0.01f, "A landed unhurt");
+        });
+        cmd("wandb magic animagus reset " + me);
+        signal("landed");
     }
 
     private static void buildB() {
@@ -174,6 +212,18 @@ final class FormWatchScript {
         });
         shot("b_cat");
         signal("seen_cat");
+
+        step("B watches the bat fly");
+        awaitPeer("flying", 90_000);
+        waitMs(300);
+        run("B flying", mc -> {
+            Player p = peer(mc);
+            log("B sees A at y={} state {}", p.getY(), stateOfPeer(mc));
+            check(p.getY() > 153.0, "B's client sees A up in the air (the server took the flight)");
+        });
+        shot("b_bat_flying");
+        signal("seen_flying");
+        awaitPeer("landed", 60_000);
     }
 
     private static @Nullable Player peer(Minecraft mc) {

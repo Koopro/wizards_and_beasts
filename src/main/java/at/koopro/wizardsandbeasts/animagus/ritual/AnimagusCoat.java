@@ -26,7 +26,11 @@ public final class AnimagusCoat {
             Map.entry("red", 0x8C4A2A), Map.entry("fallow", 0xB08A5A), Map.entry("dark", 0x3A2A22),
             Map.entry("chestnut", 0x7E3E22), Map.entry("woods", 0x6A5038), Map.entry("ashen", 0xA2A2A0),
             Map.entry("gold", 0xC8A050), Map.entry("salt", 0xA89A8A), Map.entry("splotched", 0xC8C8C4),
-            Map.entry("emerald", 0x2E7A4A), Map.entry("bronze", 0x8A6A2A), Map.entry("blue", 0x2A4A8A));
+            Map.entry("emerald", 0x2E7A4A), Map.entry("bronze", 0x8A6A2A), Map.entry("blue", 0x2A4A8A),
+            // Mojang's cats and wolves (owner 2026-12-04: the cat and dog Animagus on vanilla models)
+            Map.entry("calico", 0xB08A68), Map.entry("tuxedo", 0x34323A), Map.entry("cream", 0xE4D4B2),
+            Map.entry("siamese", 0xD2C2A2), Map.entry("rusty", 0x9A5A30), Map.entry("spotted", 0xC4B49C),
+            Map.entry("striped", 0x8A7A64));
 
     /** Markings a coat variant can carry, as name suffixes ({@code silver_tabby_spectacles}). */
     public static final List<String> MARKINGS = List.of("spectacles");
