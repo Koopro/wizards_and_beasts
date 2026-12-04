@@ -42,7 +42,16 @@ public final class ClientProtegoChargeState {
     }
 
     public static boolean isCharging() {
-        return clientTick() - lastUpdateTick <= STALE_AFTER_TICKS;
+        return isFresh(clientTick(), lastUpdateTick);
+    }
+
+    /**
+     * Whether a report that arrived at {@code lastUpdate} still counts at {@code now}. The never-reported
+     * sentinel is compared, not subtracted from: {@code now - Long.MIN_VALUE} overflows negative, which read
+     * as "just reported" and drew the vignette and the tinted wand from the moment a world was joined.
+     */
+    static boolean isFresh(long now, long lastUpdate) {
+        return lastUpdate != Long.MIN_VALUE && now - lastUpdate <= STALE_AFTER_TICKS;
     }
 
     public static ProtegoTier tier() {
@@ -59,6 +68,9 @@ public final class ClientProtegoChargeState {
 
     /** 1 immediately after a threshold, falling to 0 over half a second — the punch on a tier step. */
     public static float stepFlash(float partialTick) {
+        if (lastStepTick == Long.MIN_VALUE) {
+            return 0.0f;
+        }
         float age = (clientTick() - lastStepTick) + partialTick;
         if (age < 0.0f || age > 10.0f) {
             return 0.0f;
