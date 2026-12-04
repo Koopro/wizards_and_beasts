@@ -53,7 +53,10 @@ public record VocationCommitC2SPayload(String vocationId) implements CustomPacke
             }
             // Declaring a vocation happens inside the vocation screen, so the result has to be a toast:
             // chat draws under an open screen and the player would see nothing either way.
-            Component name = Component.literal(id.getPath().replace('_', ' '));
+            // The vocation's own display name; the bare id only when no definition is loaded for it.
+            var definition = at.koopro.wizardsandbeasts.skill.vocation.VocationRegistry.get(id);
+            Component name = definition != null ? definition.displayName()
+                    : Component.literal(id.getPath().replace('_', ' '));
             String L = "vocation.wizards_and_beasts.commit.";
             switch (VocationManager.commit(player, id)) {
                 case OK -> PlayerFeedback.toast(player, NoticeKind.UNLOCK, name,
