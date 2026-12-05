@@ -60,7 +60,7 @@ import java.util.Set;
  * {@code WB_ITEM_SHOWCASE_WORLD} names the save to open (a disposable copy — the scene is built
  * into it) and {@code WB_ITEM_SHOWCASE_OUT} the folder under {@code screenshots/} to write to.
  * The client quits when the last item is done. Two shots per item: {@code <id>__fp.png} (hotbar,
- * first-person hand, the item on the ground and in a frame) and {@code <id>__tp.png} (third person,
+ * first-person hand, the item on the ground, in a frame and on a shelf) and {@code <id>__tp.png} (third person,
  * from the front).
  */
 @EventBusSubscriber(modid = WizardsAndBeastsMod.MODID, value = Dist.CLIENT)
@@ -72,6 +72,8 @@ public final class ItemShowcaseCapture {
     private static final int SETTLE_TICKS = 12;
     private static final int LOAD_TICKS = 80;
     private static final int STAGE_Y = 200;
+    /** A shelf on the back wall, beside the frame, for the {@code on_shelf} display context. */
+    private static final BlockPos SHELF = new BlockPos(-2, STAGE_Y + 1, -3);
 
     private enum View { FIRST_PERSON, THIRD_PERSON }
 
@@ -241,6 +243,10 @@ public final class ItemShowcaseCapture {
             AABB area = new AABB(-8, STAGE_Y - 2, -10, 8, STAGE_Y + 6, 6);
             level.getEntitiesOfClass(ItemFrame.class, area).forEach(frame -> frame.setItem(shown.copy(), false));
             level.getEntitiesOfClass(ItemEntity.class, area).forEach(item -> item.setItem(shown.copy()));
+            // The shelf's middle slot: the "on_shelf" display context, which an item definition can draw differently.
+            if (level.getBlockEntity(SHELF) instanceof net.minecraft.world.level.block.entity.ShelfBlockEntity shelf) {
+                shelf.setItem(1, shown.copy());
+            }
         });
         wait = SETTLE_TICKS;
     }
@@ -269,6 +275,8 @@ public final class ItemShowcaseCapture {
                 level.setBlockAndUpdate(new BlockPos(x, STAGE_Y + y, -4), Blocks.SPRUCE_PLANKS.defaultBlockState());
             }
         }
+        level.setBlockAndUpdate(SHELF, Blocks.OAK_SHELF.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.ShelfBlock.FACING, Direction.SOUTH));
         ItemFrame frame = new ItemFrame(level, new BlockPos(1, STAGE_Y + 1, -3), Direction.SOUTH);
         level.addFreshEntity(frame);
         ItemEntity dropped = new ItemEntity(level, -1.0, STAGE_Y, -1.5, new ItemStack(Items.STONE), 0, 0, 0);

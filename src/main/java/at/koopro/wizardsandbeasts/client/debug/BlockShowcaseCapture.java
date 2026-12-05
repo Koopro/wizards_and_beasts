@@ -181,6 +181,9 @@ public final class BlockShowcaseCapture {
             steps.add(new Step(tag + "_front", 20, p -> {}));
             steps.add(new Step("", 15, p -> look(p, 4.0, -3.0, 135f, 24f)));
             steps.add(new Step(tag + "_quarter", 20, p -> {}));
+            // Steeply down into the row: what is inside a pot or a tray only shows from above.
+            steps.add(new Step("", 15, p -> look(p, -0.5, -4.4, 180f, 40f)));
+            steps.add(new Step(tag + "_top", 20, p -> {}));
         }
         return steps;
     }
