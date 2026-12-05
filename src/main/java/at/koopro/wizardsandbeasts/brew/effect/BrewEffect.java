@@ -408,7 +408,12 @@ public sealed interface BrewEffect permits
             int n = Math.max(1, Math.min(64, count));
             // Opaque: a DustParticleOptions colour with a zero alpha byte reads as "no colour" and
             // draws nothing, which is the silent-failure shape this repo has hit before on outlines.
-            int rgb = useBrewColor.orElse(true) ? ctx.brew().color() & 0x00FFFFFF : 0x00FFFFFF;
+            // The bottle's colour, not only the brew's: a Polyjuice with a hair in it bursts in its donor's colour,
+            // the same colour the drinker saw in the bottle.
+            int rgb = useBrewColor.orElse(true)
+                    ? at.koopro.wizardsandbeasts.polyjuice.PolyjuiceEssence.liquidColour(
+                            ctx.source(), ctx.brew().id(), ctx.brew().color())
+                    : 0x00FFFFFF;
             ctx.level().sendParticles(
                     new net.minecraft.core.particles.DustParticleOptions(0xFF000000 | rgb, 1.1f),
                     drinker.getX(), drinker.getY() + 1.0, drinker.getZ(), n, 0.35, 0.5, 0.35, 0.01);

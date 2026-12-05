@@ -164,6 +164,48 @@ class BrewTintTest {
         assertEquals("wizards_and_beasts:item/brew_liquid", textures.get("layer1").getAsString());
     }
 
+    /**
+     * Polyjuice has its own flask, but its liquid still has to take the tint: it is mud until a hair goes in and the
+     * donor's colour after (CS12). Glass on layer0 untinted, a greyscale liquid on layer1 tinted.
+     */
+    @Test
+    void polyjuiceKeepsItsOwnFlaskButTintsItsLiquid() throws IOException {
+        JsonObject slot = read(DEFINITION).getAsJsonObject("model").getAsJsonArray("cases").get(0).getAsJsonObject()
+                .getAsJsonObject("model");
+        JsonObject polyjuice = null;
+        for (var element : slot.getAsJsonArray("cases")) {
+            if ("wizards_and_beasts:polyjuice_potion".equals(element.getAsJsonObject().get("when").getAsString())) {
+                polyjuice = element.getAsJsonObject().getAsJsonObject("model");
+            }
+        }
+        assertTrue(polyjuice != null, "polyjuice has a slot case");
+        JsonArray tints = polyjuice.getAsJsonArray("tints");
+        assertTrue(tints != null && tints.size() == 2, "one tint per icon layer");
+        assertEquals("minecraft:constant", tints.get(0).getAsJsonObject().get("type").getAsString());
+        assertEquals(-1, tints.get(0).getAsJsonObject().get("value").getAsInt(), "the flask stays untinted");
+        assertBrewTint(tints.get(1).getAsJsonObject());
+
+        JsonObject textures = read(Path.of("src/main/resources/assets/wizards_and_beasts/models/item/polyjuice_potion.json"))
+                .getAsJsonObject("textures");
+        assertEquals("wizards_and_beasts:item/polyjuice_potion", textures.get("layer0").getAsString());
+        assertEquals("wizards_and_beasts:item/polyjuice_potion_liquid", textures.get("layer1").getAsString());
+
+        // The tint multiplies, so a coloured mask would skew every donor's colour towards it.
+        java.awt.image.BufferedImage liquid = javax.imageio.ImageIO.read(
+                Path.of("src/main/resources/assets/wizards_and_beasts/textures/item/polyjuice_potion_liquid.png").toFile());
+        int opaque = 0;
+        for (int y = 0; y < liquid.getHeight(); y++) {
+            for (int x = 0; x < liquid.getWidth(); x++) {
+                int argb = liquid.getRGB(x, y);
+                if ((argb >>> 24) == 0) continue;
+                opaque++;
+                int r = (argb >> 16) & 0xFF, g = (argb >> 8) & 0xFF, b = argb & 0xFF;
+                assertTrue(r == g && g == b, "liquid mask must be grey at " + x + "," + y);
+            }
+        }
+        assertTrue(opaque > 30, "the liquid mask is nearly empty: " + opaque + " pixels");
+    }
+
     @Test
     void theGeneratedDefinitionDoesNotWinTheMerge() {
         // src/main overrides src/generated at processResources. This asserts the hand-written file is

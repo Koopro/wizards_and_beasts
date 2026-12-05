@@ -181,6 +181,27 @@ public class BrewItem extends ConsumedItem {
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
         user.level().playSound(null, target.getX(), target.getY(), target.getZ(),
                 SoundEvents.SHEEP_SHEAR, user.getSoundSource(), 0.4f, 1.6f);
+        if (POLYJUICE.equals(bottle.get(ModDataComponents.BREW_ID.get()))) {
+            froth(user, bottle);
+        }
+    }
+
+    /**
+     * The hair goes in, and the potion froths and turns (CS12). Shown at the bottle in the colour it turned, so the
+     * taker sees what they got and anybody watching sees a bottle change colour. No name is shown: the colour is the
+     * only clue to whose hair it is (owner 2026-12-05).
+     */
+    private static void froth(ServerPlayer user, ItemStack bottle) {
+        if (!(user.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+            return;
+        }
+        int rgb = at.koopro.wizardsandbeasts.polyjuice.PolyjuiceEssence.liquidColour(bottle, POLYJUICE, 0);
+        net.minecraft.world.phys.Vec3 at = user.getEyePosition()
+                .add(user.getLookAngle().scale(0.5)).subtract(0, 0.35, 0);
+        level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xFF000000 | rgb, 0.8f),
+                at.x, at.y, at.z, 12, 0.08, 0.08, 0.08, 0.01);
+        level.playSound(null, user.getX(), user.getY(), user.getZ(),
+                SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, user.getSoundSource(), 0.6f, 1.2f);
     }
 
     private static void pourOver(ItemStack stack, ServerPlayer user, ServerPlayer target) {

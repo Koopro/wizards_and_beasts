@@ -47,7 +47,17 @@
               "when": "wizards_and_beasts:polyjuice_potion",
               "model": {
                 "type": "minecraft:model",
-                "model": "wizards_and_beasts:item/polyjuice_potion"
+                "model": "wizards_and_beasts:item/polyjuice_potion",
+                "tints": [
+                  {
+                    "type": "minecraft:constant",
+                    "value": -1
+                  },
+                  {
+                    "type": "wizards_and_beasts:brew",
+                    "default": 8022842
+                  }
+                ]
               }
             },
             {

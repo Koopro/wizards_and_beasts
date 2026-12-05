@@ -93,6 +93,17 @@ public final class BrewSourceTests {
                     .filter(s -> PolyjuiceSample.read(s).isPresent()).findFirst().orElse(ItemStack.EMPTY);
             check(helper, PolyjuiceSample.read(withHair).id().filter(target.getUUID()::equals).isPresent(),
                     () -> "no bottle carries the target's hair");
+            // The hair turns the bottle the donor's colour (CS12); the bottle without one is still mud.
+            int mud = Brews.byId(BrewItem.POLYJUICE).color() & 0xFFFFFF;
+            int turned = at.koopro.wizardsandbeasts.polyjuice.PolyjuiceEssence
+                    .liquidColour(withHair, BrewItem.POLYJUICE, mud);
+            check(helper, turned != mud
+                            && turned == at.koopro.wizardsandbeasts.polyjuice.PolyjuiceEssence
+                                    .colourOf(target.getUUID(), target.getName().getString()),
+                    () -> "the bottle with a hair did not take its donor's colour: " + Integer.toHexString(turned));
+            check(helper, at.koopro.wizardsandbeasts.polyjuice.PolyjuiceEssence
+                            .liquidColour(bottles, BrewItem.POLYJUICE, mud) == mud,
+                    () -> "the bottle without a hair changed colour");
 
             withHair.getItem().interactLivingEntity(withHair, user, other, InteractionHand.MAIN_HAND);
             check(helper, PolyjuiceSample.read(withHair).id().filter(target.getUUID()::equals).isPresent(),

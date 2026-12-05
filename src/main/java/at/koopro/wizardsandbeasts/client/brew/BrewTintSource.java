@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.client.brew;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.brew.Brew;
+import at.koopro.wizardsandbeasts.polyjuice.PolyjuiceEssence;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 
 import com.mojang.serialization.MapCodec;
@@ -66,7 +67,9 @@ public record BrewTintSource(int fallback) implements ItemTintSource {
             return ARGB.opaque(fallback);
         }
         Brew brew = ClientBrewData.brew(brewId);
-        return ARGB.opaque(brew != null ? brew.color() : fallback);
+        // A Polyjuice bottle with a hair in it is the donor's colour, even before the brew data has synced: the
+        // colour comes from the hair, not from the brew.
+        return ARGB.opaque(PolyjuiceEssence.liquidColour(stack, brewId, brew != null ? brew.color() : fallback));
     }
 
     @Override
