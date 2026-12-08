@@ -1,6 +1,8 @@
 package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.entity.broom.BroomEntity;
+import at.koopro.wizardsandbeasts.entity.broom.BroomSpeedGuard;
+import at.koopro.wizardsandbeasts.registry.BroomItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -51,6 +53,14 @@ public final class BroomRideTests {
         tests.add("broom_crash_feedback_is_paced",
                 "broom: scraping a wall is told and heard once a second, not on every report",
                 BroomRideTests::crashFeedbackIsPaced);
+        // Both alone: one stalls the server thread on purpose, the other must not be judged on a server some other
+        // batch is slowing down.
+        tests.addAlone("broom_speed_guard_spares_an_honest_rider_on_a_lagging_server",
+                "broom: a server 100 ms late every tick hands the guard two ticks of honest travel a tick; the rider "
+                        + "stays on", helper -> speedGuard(helper, "BroomLagged", 100, false), 200);
+        tests.addAlone("broom_speed_guard_sets_down_a_forged_speed",
+                "broom: three times the server's ceiling, sustained, sets the rider down within seconds",
+                helper -> speedGuard(helper, "BroomForger", 0, true), 200);
     }
 
     // -- scenarios ---------------------------------------------------------------------------------
@@ -215,6 +225,75 @@ public final class BroomRideTests {
                     }
                 })
                 .thenSucceed();
+    }
+
+    /**
+     * The speed guard against real server time (stability pass F8). A boosted Nimbus 2000 is snapped out or back
+     * each tick, the way {@code ServerboundMoveVehiclePacket} moves a ridden broom. Honest: the server thread first
+     * sleeps {@code stallMillis}, so each tick really comes that late, and the broom covers what its rider's client
+     * flew meanwhile at boosted top speed: two client ticks' worth for a 100 ms stall, past the per-tick ceiling,
+     * which is what the guard used to set riders down for. Forged: three ceilings a tick on a healthy server.
+     * Out and back keeps the broom inside the forced chunks while every tick still covers the full distance.
+     */
+    private static void speedGuard(GameTestHelper helper, String name, long stallMillis, boolean expectSetDown) {
+        clearTheSite(helper, 5);
+        BlockPos siteMin = new BlockPos(0, 0, 0);
+        BlockPos siteMax = new BlockPos(24, 5, 2);
+        WizardTestSupport.forceChunks(helper, siteMin, siteMax);
+        BroomEntity broom = helper.spawn(ModEntities.BROOM.get(), BROOM_AT);
+        broom.setBroomStack(BroomItemRegistry.NIMBUS_2000.get().getDefaultInstance());
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, name);
+        player.startRiding(broom);
+        double homeX = broom.getX();
+        float ceiling = BroomSpeedGuard.ceiling(broom, player);
+        // the guard's own ceiling is top x boost x 1.5 + 0.3 (BroomSpeedGuard.TOLERANCE, SLACK)
+        double honestTop = (ceiling - 0.3) / 1.5;
+        double step = expectSetDown ? 3 * ceiling : honestTop * stallMillis / 50.0;
+        if (!expectSetDown) {
+            WizardTestSupport.check(helper, step > ceiling, () -> "the lagged step " + step + " is under the per-tick "
+                    + "ceiling " + ceiling + "; the scenario would not show the old fault");
+        }
+        int flightTicks = 100;
+        int[] setDownAt = { -1 };
+        for (int tick = 1; tick <= flightTicks; tick++) {
+            boolean out = tick % 2 == 1;
+            int t = tick;
+            helper.runAfterDelay(tick, () -> {
+                if (setDownAt[0] >= 0) return;
+                if (player.getVehicle() != broom) {
+                    setDownAt[0] = t;
+                    return;
+                }
+                if (stallMillis > 0) {
+                    try {
+                        Thread.sleep(stallMillis);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+                broom.absSnapTo(out ? homeX + step : homeX, broom.getY(), broom.getZ(), broom.getYRot(),
+                        broom.getXRot());
+            });
+        }
+        helper.runAfterDelay(flightTicks + 2, () -> {
+            try {
+                WizardTestSupport.check(helper, step < 24, () -> "a step of " + step + " leaves the forced site");
+                if (expectSetDown) {
+                    WizardTestSupport.check(helper, setDownAt[0] > 0,
+                            () -> "a broom forged to " + step + " blocks a tick for " + flightTicks
+                                    + " ticks was never stopped");
+                } else {
+                    WizardTestSupport.check(helper, setDownAt[0] < 0 && player.getVehicle() == broom,
+                            () -> "an honest rider on a server " + stallMillis + " ms late every tick was set down at "
+                                    + "tick " + setDownAt[0] + " (" + step + " blocks a tick, all of it time the "
+                                    + "server owed)");
+                }
+                helper.succeed();
+            } finally {
+                WizardTestSupport.retire(helper, player);
+                broom.discard();
+            }
+        });
     }
 
     // -- helpers -----------------------------------------------------------------------------------

@@ -736,8 +736,8 @@ public class BroomEntity extends Entity implements GeoEntity {
         return resolveDefinition().maxSpeed();
     }
 
-    /** {@link BroomSpeedGuard}'s running count of ticks over the server's ceiling. Server-side, not saved. */
-    int speedStrikes;
+    /** {@link BroomSpeedGuard}'s running judgement of this broom's travel. Server-side, not saved. */
+    final BroomSpeedGuard.Window speedWindow = new BroomSpeedGuard.Window();
 
     /** Which {@link BroomWear} band {@link #currentDef} was resolved at. */
     private @Nullable BroomWear currentDefWear;
