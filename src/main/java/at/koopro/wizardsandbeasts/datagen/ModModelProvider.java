@@ -462,9 +462,19 @@ public class ModModelProvider extends ModelProvider {
         for (Block pot : java.util.List.of(ModBlocks.BRASS_CAULDRON.get(),
                 ModBlocks.WIZARDING_COPPER_CAULDRON.get(), ModBlocks.PEWTER_CAULDRON.get(),
                 ModBlocks.SILVER_CAULDRON.get(), ModBlocks.GOLD_CAULDRON.get(), ModBlocks.IMPORTED_CAULDRON.get(),
-                ModBlocks.SELF_STIRRING_CAULDRON.get(), ModBlocks.COLLAPSIBLE_CAULDRON.get())) {
+                ModBlocks.SELF_STIRRING_CAULDRON.get())) {
             propBlock(blockModels, pot, cauldron, sideTop(pot, "_side"), false);
         }
+        // The collapsible pot is carried folded (it only folds empty, WizardingCauldronBlock#fold), so its item is
+        // the folded pot, not a small open one; placed, it is the same open pot as the others.
+        Block collapsible = ModBlocks.COLLAPSIBLE_CAULDRON.get();
+        propBlockState(blockModels, collapsible, cauldron, sideTop(collapsible, "_side"), false);
+        blockModels.registerSimpleItemModel(collapsible, foldedCauldronModel().createWithSuffix(collapsible, "_folded",
+                new TextureMapping()
+                        .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(collapsible, "_folded_side"))
+                        .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(collapsible, "_folded_side"))
+                        .put(TextureSlot.TOP, TextureMapping.getBlockTexture(collapsible, "_folded_top")),
+                blockModels.modelOutput));
 
         eggshellBlock(blockModels);
         propBlock(blockModels, ModBlocks.SPELL_TEACHER.get(), lecternModel(),
@@ -832,6 +842,61 @@ public class ModModelProvider extends ModelProvider {
     }
 
     /**
+     * The collapsible pot folded flat (PS5 sign, "Collapsible"; the folded look is ours, from the owner-approved P0
+     * sheet, docs/development/brewing_p0_look.png): the wall telescoped into three nested rings, 14, 12 and 10 px
+     * across, each one pixel higher than the one outside it, on a floor plate, with the bail handle's stub out to the
+     * west. Three pixels tall in all, so a carried pot reads as a flat stepped tray, never as a small open pot.
+     *
+     * <p>Display: the slot and the hand lift it toward the middle (the disc sits on the model floor, five pixels
+     * under the centre a block's transforms are built around); a frame stands it on its rim, face out and brought
+     * forward of the backing, since lying flat it would be a three-pixel strip seen edge on; a shelf lays it down
+     * flat like any block, where its stepped edge is what reads (stood up at shelf scale it was a dark square).
+     * Textures from {@code tools/brew_cauldron_rig.py} in the placed pot's own collapsible ramp.
+     */
+    private static ExtendedModelTemplate foldedCauldronModel() {
+        ExtendedModelTemplateBuilder builder = prop(TextureSlot.PARTICLE, TextureSlot.SIDE, TextureSlot.TOP);
+        builder.element(e -> e.from(2, 0, 2).to(14, 1, 14)
+                .textureAll(TextureSlot.SIDE)
+                .face(Direction.UP, f -> f.texture(TextureSlot.TOP)));
+        int[][] rings = { { 14, 0 }, { 12, 1 }, { 10, 2 } };   // {size, y}
+        for (int[] ring : rings) {
+            float s = ring[0], y = ring[1], o = 8 - s / 2;
+            float[][] walls = {
+                    { o, o, o + s, o + 1 },                     // north
+                    { o, o + s - 1, o + s, o + s },             // south
+                    { o, o + 1, o + 1, o + s - 1 },             // west
+                    { o + s - 1, o + 1, o + s, o + s - 1 },     // east
+            };
+            for (float[] w : walls) {
+                builder.element(e -> e.from(w[0], y, w[1]).to(w[2], y + 1, w[3])
+                        .textureAll(TextureSlot.SIDE)
+                        .face(Direction.UP, f -> f.texture(TextureSlot.TOP)));
+            }
+        }
+        builder.element(e -> e.from(0, 0, 7).to(1, 1, 9)
+                .textureAll(TextureSlot.SIDE)
+                .face(Direction.UP, f -> f.texture(TextureSlot.TOP)));
+        return builder
+                .transform(net.minecraft.world.item.ItemDisplayContext.GUI,
+                        t -> t.rotation(30, 225, 0).translation(0, 2.5F, 0).scale(0.8F))
+                .transform(net.minecraft.world.item.ItemDisplayContext.GROUND,
+                        t -> t.rotation(0, 0, 0).translation(0, 3, 0).scale(0.3F))
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIXED,
+                        t -> t.rotation(-90, 0, 0).translation(0, 0, -7).scale(0.75F))
+                .transform(net.minecraft.world.item.ItemDisplayContext.ON_SHELF,
+                        t -> t.rotation(0, 180, 0).translation(0, 0, 0).scale(1.0F))
+                .transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+                        t -> t.rotation(75, 45, 0).translation(0, 2.5F, 1.5F).scale(0.375F))
+                .transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND,
+                        t -> t.rotation(75, 45, 0).translation(0, 2.5F, 1.5F).scale(0.375F))
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
+                        t -> t.rotation(0, 45, 0).translation(0, 3, 0).scale(0.4F))
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
+                        t -> t.rotation(0, 225, 0).translation(0, 3, 0).scale(0.4F))
+                .build();
+    }
+
+    /**
      * The O.W.L. examination desk at vanilla's level of prop detail (a lectern, a grindstone): a top with
      * an apron under its edge, four legs tied by low stretchers, and on the top an exam paper and an
      * inkwell with its quill. It was a slab on four posts, which read as any table.
@@ -969,12 +1034,18 @@ public class ModModelProvider extends ModelProvider {
 
     private void propBlock(BlockModelGenerators blockModels, Block block,
                            ExtendedModelTemplate template, TextureMapping mapping, boolean rotated) {
+        blockModels.registerSimpleItemModel(block, propBlockState(blockModels, block, template, mapping, rotated));
+    }
+
+    /** {@link #propBlock} without the item model, for a block whose item looks different from the placed block. */
+    private static Identifier propBlockState(BlockModelGenerators blockModels, Block block,
+                                             ExtendedModelTemplate template, TextureMapping mapping, boolean rotated) {
         Identifier model = template.create(block, mapping, blockModels.modelOutput);
         MultiVariantGenerator generator =
                 MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(model));
         blockModels.blockStateOutput.accept(
                 rotated ? generator.with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING) : generator);
-        blockModels.registerSimpleItemModel(block, model);
+        return model;
     }
 
     /**

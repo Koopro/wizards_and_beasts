@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "wizards_and_beasts:block/collapsible_cauldron"
+    "model": "wizards_and_beasts:block/collapsible_cauldron_folded"
   }
 }

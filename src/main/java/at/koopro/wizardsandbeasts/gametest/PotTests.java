@@ -5,6 +5,7 @@ import at.koopro.wizardsandbeasts.block.brew.PotionBurnerBlock;
 import at.koopro.wizardsandbeasts.brew.BrewMishap;
 import at.koopro.wizardsandbeasts.brew.BrewQuality;
 import at.koopro.wizardsandbeasts.brew.CauldronHeat;
+import at.koopro.wizardsandbeasts.brew.CauldronVisual;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge;
 import at.koopro.wizardsandbeasts.brew.knowledge.BrewRecipeBook;
@@ -296,6 +297,27 @@ public final class PotTests {
                     helper.assertBlockNotPresent(ModBlocks.COLLAPSIBLE_CAULDRON.get(), at);
                     check(helper, p.getInventory().countItem(ModBlocks.COLLAPSIBLE_CAULDRON_ITEM.get()) == 1,
                             () -> "the folded pot is not in the hand");
+                })
+                .thenIdle(GAP)
+                .thenExecute(() -> {
+                    // Set down again through the player's own use path: it unfolds into the open, empty pot.
+                    int slot = p.getInventory().findSlotMatchingItem(
+                            new ItemStack(ModBlocks.COLLAPSIBLE_CAULDRON_ITEM.get()));
+                    check(helper, slot >= 0, () -> "no folded pot to set down");
+                    ItemStack folded = p.getInventory().removeItemNoUpdate(slot);
+                    p.setItemInHand(InteractionHand.MAIN_HAND, folded);
+                    BlockPos ground = helper.absolutePos(at.below());
+                    p.gameMode.useItemOn(p, helper.getLevel(), folded, InteractionHand.MAIN_HAND,
+                            new BlockHitResult(Vec3.atCenterOf(ground).add(0, 0.5, 0), Direction.UP, ground, false));
+                    helper.assertBlockPresent(ModBlocks.COLLAPSIBLE_CAULDRON.get(), at);
+                    check(helper, helper.getLevel().getBlockEntity(helper.absolutePos(at))
+                                    instanceof CauldronBlockEntity again && !again.isFilled() && again.events().isEmpty(),
+                            () -> "the unfolded pot is not an open, empty pot");
+                    check(helper, helper.getBlockState(at).getValue(CauldronVisual.PROPERTY) == CauldronVisual.EMPTY,
+                            () -> "the unfolded pot does not look empty");
+                    check(helper, p.getInventory().countItem(ModBlocks.COLLAPSIBLE_CAULDRON_ITEM.get()) == 0
+                                    && p.getMainHandItem().isEmpty(),
+                            () -> "setting the pot down did not use the folded pot up");
                 })
                 .thenExecute(() -> WizardTestSupport.retire(helper, p))
                 .thenSucceed();
