@@ -10,9 +10,9 @@
     },
     "foliage_placer": {
       "type": "minecraft:blob_foliage_placer",
-      "height": 2,
+      "radius": 2,
       "offset": 0,
-      "radius": 2
+      "height": 3
     },
     "foliage_provider": {
       "type": "minecraft:simple_state_provider",
@@ -34,10 +34,32 @@
       "upper_size": 1
     },
     "trunk_placer": {
-      "type": "minecraft:forking_trunk_placer",
-      "base_height": 4,
+      "type": "wizards_and_beasts:spreading_trunk_placer",
+      "base_height": 5,
       "height_rand_a": 1,
-      "height_rand_b": 0
+      "height_rand_b": 0,
+      "leader": false,
+      "branch_count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 3,
+        "max_inclusive": 4
+      },
+      "branch_start_offset_from_top": {
+        "type": "minecraft:uniform",
+        "min_inclusive": -10,
+        "max_inclusive": -10
+      },
+      "branch_length": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 3,
+        "max_inclusive": 4
+      },
+      "branch_rise": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 3,
+        "max_inclusive": 4
+      },
+      "arching": true
     },
     "trunk_provider": {
       "type": "minecraft:simple_state_provider",

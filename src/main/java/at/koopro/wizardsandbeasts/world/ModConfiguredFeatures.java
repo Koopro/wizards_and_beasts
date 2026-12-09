@@ -11,8 +11,12 @@ public class ModConfiguredFeatures {
 
     public static final ResourceKey<ConfiguredFeature<?, ?>> ELDER_TREE_KEY =
             key("elder_tree");
+    /** The ancient yew: a 2x2 trunk, grown in the wild and from four saplings planted in a square. */
     public static final ResourceKey<ConfiguredFeature<?, ?>> YEW_TREE_KEY =
             key("yew_tree");
+    /** A young yew: what a single planted sapling grows into, since the ancient form needs a 2x2 trunk. */
+    public static final ResourceKey<ConfiguredFeature<?, ?>> YEW_YOUNG_TREE_KEY =
+            key("yew_young_tree");
     public static final ResourceKey<ConfiguredFeature<?, ?>> HOLLY_TREE_KEY =
             key("holly_tree");
     public static final ResourceKey<ConfiguredFeature<?, ?>> ROWAN_TREE_KEY =

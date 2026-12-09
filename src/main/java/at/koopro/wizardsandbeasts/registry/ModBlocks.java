@@ -40,7 +40,8 @@ public class ModBlocks {
     private static final TreeGrower ELDER_TREE_GROWER =
             new TreeGrower("elder", Optional.empty(), Optional.of(ModConfiguredFeatures.ELDER_TREE_KEY), Optional.empty());
     private static final TreeGrower YEW_TREE_GROWER =
-            new TreeGrower("yew", Optional.empty(), Optional.of(ModConfiguredFeatures.YEW_TREE_KEY), Optional.empty());
+            new TreeGrower("yew", Optional.of(ModConfiguredFeatures.YEW_TREE_KEY),
+                    Optional.of(ModConfiguredFeatures.YEW_YOUNG_TREE_KEY), Optional.empty());
     private static final TreeGrower HOLLY_TREE_GROWER =
             new TreeGrower("holly", Optional.empty(), Optional.of(ModConfiguredFeatures.HOLLY_TREE_KEY), Optional.empty());
     private static final TreeGrower ROWAN_TREE_GROWER =

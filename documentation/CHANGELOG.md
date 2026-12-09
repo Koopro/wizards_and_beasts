@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Wandwood trees grow in their real shapes (2026-12-09)
+
+- **Changed:** every wandwood tree grows in the form the real species has. The ash is tall with a clear trunk and an
+  open crown, the walnut broad with long level limbs, the willow leans and hangs its curtain to the ground, the rowan
+  is slender and upswept, the hawthorn small and flat-topped, the holly a narrow evergreen cone, the elder and
+  blackthorn many-stemmed shrubs, and the yew squat and ancient on a 2x2 trunk.
+- **Added:** a single yew sapling grows a young yew; four planted in a square grow the ancient one.
+- **Added:** a spreading trunk placer and a hanging-leaves decorator for these shapes, and a unit test that grows
+  every species and checks its form. The debug tree wand covers all nine species.
+- **Note:** only newly generated chunks get the new shapes; trees already in a world stay as they are.
+
 ### Lore corrections (2026-12-09)
 
 - **Fixed:** the werewolf profile no longer says silvered weapons hurt the wolf. Silver is no werewolf weakness in canon,

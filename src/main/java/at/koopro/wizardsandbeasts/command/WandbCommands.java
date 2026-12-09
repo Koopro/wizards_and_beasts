@@ -17,6 +17,7 @@ import at.koopro.wizardsandbeasts.render.outline.DebugOutlines;
 import at.koopro.wizardsandbeasts.render.outline.OutlineStyle;
 import at.koopro.wizardsandbeasts.render.outline.SpellOutlines;
 import at.koopro.wizardsandbeasts.util.RgbHex;
+import at.koopro.wizardsandbeasts.world.tree.TreeDebugUtil;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -58,7 +59,7 @@ import at.koopro.wizardsandbeasts.registry.WandItemRegistry;
 @NullMarked
 public final class WandbCommands {
 
-    private static final Set<String> TREE_TYPES = Set.of("elder", "yew", "holly", "rowan");
+    private static final Set<String> TREE_TYPES = Set.of(TreeDebugUtil.TREE_TYPES);
     private static final int TIMED_GLOW_DEFAULT_SECONDS = 5;
     private static final int HIGHLIGHT_DEFAULT_SECONDS = 4;
     /** Revelio's own colour ({@code "color": 16777130} in {@code spells/revelio.json}), so the test looks like the spell. */

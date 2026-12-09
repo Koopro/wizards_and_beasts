@@ -3250,6 +3250,39 @@ own fallback applies. The upwards-branching trunk carries the knotted read alone
 `can_grow_through: "#minecraft:leaves"` so branches push through the canopy, plus a light
 `leave_vine` decorator at 0.08 for the ancient look.
 
+### Update 2026-12-09: growth forms from the real species
+
+The table above is superseded. All nine wandwood trees now grow in the form the real tree has, judged
+against photographs of each species. Two pieces vanilla does not ship were added, registered in
+`registry/ModTreeParts`:
+
+- **`wizards_and_beasts:spreading_trunk_placer`** throws limbs out in every direction, walked block by
+  block with face contact. Its numbers alone cover a tall clear bole with climbing limbs, a short bole
+  with long level limbs, and a many-stemmed shrub with no bole (`leader: false`). Optional `lean`,
+  `arching` and `inner_foliage`.
+- **`wizards_and_beasts:hanging_leaves`** hangs the willow's curtain from the crown. Strands stop at
+  leaf-decay distance 6 and are never persistent, so nothing it places decays or lingers.
+
+| species | trunk | foliage | silhouette |
+| --- | --- | --- | --- |
+| ash | spreading, tall | fancy | tall clear bole, limbs climbing near the top, open domed crown |
+| blackthorn | spreading, no leader | bush | low thicket of many stems |
+| elder | spreading, no leader | blob | multi-stemmed shrub |
+| hawthorn | forking | cherry | small, wide, flat-topped crown |
+| holly | straight | pine | narrow evergreen cone |
+| rowan | spreading | dark oak | slender, upswept airy crown |
+| walnut | spreading | jungle | short bole, long level limbs, broad round crown |
+| willow | spreading, leaning | cherry + hanging leaves | leaning trunk, curtain hanging to the ground |
+| yew | dark oak (2x2) | jungle | ancient: massive squat trunk, dense low dome |
+
+**Saplings:** four yew saplings planted in a square grow the ancient 2x2 yew; a single sapling grows the
+new `yew_young_tree` (straight trunk, blob crown). The other species grow their wild form from one sapling.
+
+`WandwoodGrowthFormTest` grows every species from its shipped JSON in an in-memory world and checks size,
+shape and that no leaf is placed out of decay range, so a tuning slip fails the unit tests instead of a
+screenshot review. The debug tree wand (`wandtool <species>`) now offers all nine (plus `yew_young`); `TreeShowcaseCapture`
+(dev only, `WB_TREE_SHOWCASE=1`) photographs each species beside vanilla oaks for scale.
+
 ---
 
 # Spell corpus placeholder registration — 2026-08-21

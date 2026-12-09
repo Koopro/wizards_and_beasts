@@ -38,6 +38,7 @@ import at.koopro.wizardsandbeasts.registry.ModCreativeTabs;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
 import at.koopro.wizardsandbeasts.registry.ModFeatures;
+import at.koopro.wizardsandbeasts.registry.ModTreeParts;
 import at.koopro.wizardsandbeasts.registry.ModBlockEntities;
 import at.koopro.wizardsandbeasts.registry.ModMenuTypes;
 import at.koopro.wizardsandbeasts.registry.ArmorItemRegistry;
@@ -100,6 +101,8 @@ public class WizardsAndBeastsMod {
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
         ModFeatures.FEATURES.register(modEventBus);
+        ModTreeParts.TRUNK_PLACERS.register(modEventBus);
+        ModTreeParts.TREE_DECORATORS.register(modEventBus);
         ModSounds.SOUND_EVENTS.register(modEventBus);
         ModAttachments.ATTACHMENTS.register(modEventBus);
         ModAttributes.ATTRIBUTES.register(modEventBus);
