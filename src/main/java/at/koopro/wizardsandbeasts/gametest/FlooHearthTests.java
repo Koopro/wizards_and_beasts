@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.NullMarked;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -107,10 +108,15 @@ final class FlooHearthTests {
             traveller = WizardTestSupport.placeMockPlayer(helper, "Hopper", UUID.randomUUID(), GameType.SURVIVAL);
             traveller.teleportTo(level, a.getX() + 0.5, a.getY() + 0.25, a.getZ() + 0.5, java.util.Set.of(), 0, 0, false);
             FlooTravelHandler.clearCooldown(traveller);
+            WizardTestSupport.drainClientbound(traveller);
             FlooTravelHandler.beginTravel(traveller, to, true);
             ServerPlayer hopper = traveller;
+            // Failed once in nine full runs (2026-12-09) with no reason given: say which refusal it was.
+            List<String> told = WizardTestSupport.drainClientbound(hopper).lines();
             check(helper, FlooDeparture.isDeparting(hopper.getUUID()),
-                    () -> "standing in the green fire and saying the address did not start a departure");
+                    () -> "standing in the green fire and saying the address did not start a departure; told " + told
+                            + ", windup " + FlooDeparture.windupTicks() + ", fire " + fire(level, a) + ", at "
+                            + hopper.blockPosition().toShortString() + " (grate " + a.toShortString() + ")");
             for (int i = 0; i <= FlooDeparture.windupTicks() && FlooDeparture.isDeparting(hopper.getUUID()); i++) {
                 FlooDeparture.tick(hopper);
             }
