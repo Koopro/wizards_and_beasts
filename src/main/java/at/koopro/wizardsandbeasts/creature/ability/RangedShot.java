@@ -117,19 +117,35 @@ public record RangedShot(
 
     /** Send one missile at {@code target} now. */
     public void release(ServerLevel level, GenericBeastEntity shooter, LivingEntity target) {
+        release(level, shooter, target, kind.spread);
+    }
+
+    /**
+     * {@link #release} with a chosen spread. With 0 the missile flies exactly the arc this shot computes, which is how
+     * a test asks whether the aim itself is right, apart from the hand that throws it.
+     */
+    public void release(ServerLevel level, GenericBeastEntity shooter, LivingEntity target, float spread) {
         Projectile missile = switch (kind) {
             case ARROW -> arrow(level, shooter);
             case BOULDER -> CreatureMissile.boulder(level, shooter, damage, effect.orElse(null));
             case SPIT -> CreatureMissile.spit(level, shooter, damage, effect.orElse(null));
         };
-        double dx = target.getX() - shooter.getX();
-        double dz = target.getZ() - shooter.getZ();
-        double flat = Math.sqrt(dx * dx + dz * dz);
-        double dy = target.getY(0.5) - missile.getY() + lift(flat, kind.speed, kind.gravity);
-        missile.shoot(dx, dy, dz, kind.speed, kind.spread);
+        net.minecraft.world.phys.Vec3 aim = aim(kind, missile.position(), target);
+        missile.shoot(aim.x, aim.y, aim.z, kind.speed, spread);
         level.addFreshEntity(missile);
         level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), kind.sound(), SoundSource.HOSTILE,
                 1.0f, kind.pitch);
+    }
+
+    /**
+     * The direction a {@code kind} missile leaving {@code from} is sent in to come down on {@code target}'s middle,
+     * before any spread: straight at it, raised by {@link #lift} for the fall over the flat distance.
+     */
+    public static net.minecraft.world.phys.Vec3 aim(Kind kind, net.minecraft.world.phys.Vec3 from, LivingEntity target) {
+        double dx = target.getX() - from.x;
+        double dz = target.getZ() - from.z;
+        double flat = Math.sqrt(dx * dx + dz * dz);
+        return new net.minecraft.world.phys.Vec3(dx, target.getY(0.5) - from.y + lift(flat, kind.speed, kind.gravity), dz);
     }
 
     private Arrow arrow(ServerLevel level, GenericBeastEntity shooter) {

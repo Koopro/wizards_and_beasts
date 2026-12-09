@@ -1,6 +1,9 @@
 package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.creature.CreatureDefinition;
+import at.koopro.wizardsandbeasts.creature.CreatureDefinitionRegistry;
+import at.koopro.wizardsandbeasts.creature.ability.RangedShot;
 import at.koopro.wizardsandbeasts.entity.creature.CreatureMissile;
 import at.koopro.wizardsandbeasts.entity.creature.GenericBeastEntity;
 import at.koopro.wizardsandbeasts.entity.creature.ai.CombatRhythm;
@@ -14,6 +17,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Combat identity (BR-4, {@code documentation/BEAST_RENAISSANCE.md} §4.7) in a running world: a declared combat
@@ -52,8 +59,11 @@ public final class CombatIdentityTests {
                 "combat: a centaur hurts its target with an arrow and does not close with it",
                 CombatIdentityTests::centaurShootsFromRange, 600);
         tests.addAlone("combat_giant_throws_a_boulder_from_afar",
-                "combat: a giant throws a boulder at a distant target before it reaches it",
+                "combat: a giant throws a boulder at a distant target before it reaches it, and keeps coming",
                 CombatIdentityTests::giantThrowsABoulder, 500);
+        tests.addAlone("combat_a_boulder_thrown_true_lands_on_its_target",
+                "combat: a giant's boulder sent without spread comes down on its target across the whole throwing band",
+                CombatIdentityTests::boulderThrownTrueLands, 300);
         tests.addAlone("combat_a_caster_without_a_profile_still_closes",
                 "combat: an obscurus (hex bolt, vanilla melee, no profile) closes with its target instead of standing off",
                 CombatIdentityTests::casterStillCloses, 500);
@@ -303,17 +313,53 @@ public final class CombatIdentityTests {
         });
     }
 
+    /** The giant's boulder throw as its definition declares it. */
+    private static RangedShot boulderShot() {
+        CreatureDefinition giant = CreatureDefinitionRegistry.get(
+                Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "giant"));
+        return giant == null ? null : giant.abilities().stream()
+                .filter(RangedShot.class::isInstance).map(RangedShot.class::cast)
+                .filter(shot -> shot.kind() == RangedShot.Kind.BOULDER)
+                .findFirst().orElse(null);
+    }
+
+    /**
+     * The widest angle, in degrees, between a missile's launch direction and the one it was aimed along. Vanilla's
+     * {@code Projectile.getMovementToShoot} adds to the unit aim a random amount of at most {@code 0.0172275 * spread}
+     * on each axis, so the push is at most the square root of three times that.
+     */
+    private static double spreadCone(float spread) {
+        return Math.toDegrees(Math.asin(Math.min(1.0, Math.sqrt(3.0) * 0.0172275 * spread)));
+    }
+
+    /**
+     * What the giant's combat profile promises in a running world: from afar it throws, and it keeps coming.
+     *
+     * <p>This guarantees the throw, not where the boulder lands. A boulder leaves with a spread (vanilla's figure 3),
+     * so a hit at the far end of the band is likely, not certain: modelled from the launch figures logged here, about
+     * one throw in 250 from fifteen blocks passes beside an iron golem. The scenario therefore asks for a boulder of
+     * the giant's own, sent while the target is inside the shot's band and before any blow has landed, leaving in a
+     * direction no further from the computed aim than that spread allows; and for the giant to walk in meanwhile (it
+     * once stood and threw). That the computed aim comes down on the target is asked without the spread in
+     * {@link #boulderThrownTrueLands}.
+     */
     private static void giantThrowsABoulder(GameTestHelper helper) {
         sweepMissiles(helper);
         WizardTestSupport.forceChunks(helper, at(-16, 1, -16), at(40, 1, 24));
         FlightFrameworkTests.Scene scene = new FlightFrameworkTests.Scene(helper).floor(-2, -2, 26, 12, HEIGHT + 1);
         GenericBeastEntity giant = beast(scene, "giant", at(3, 2, 5));
         IronGolem foe = foe(scene, at(19, 2, 5));
+        RangedShot shot = boulderShot();
+        if (shot == null) {
+            scene.finish("the giant's definition declares no boulder throw");
+            return;
+        }
+        double cone = spreadCone(shot.kind().spread);
         float full = foe.getHealth();
         int[] tick = {0};
-        boolean[] boulderSeen = {false};
-        boolean[] boulderHit = {false};
         double[] start = {-1.0};
+        String[] thrown = {null};
+        Set<Integer> judged = new HashSet<>();
         helper.onEachTick(() -> {
             if (!aimAt(giant, foe)) {
                 return;
@@ -323,25 +369,135 @@ public final class CombatIdentityTests {
             if (start[0] < 0) {
                 start[0] = gap;
             }
-            boulderSeen[0] |= !helper.getLevel().getEntitiesOfClass(CreatureMissile.class,
-                    giant.getBoundingBox().inflate(32.0), CreatureMissile::isBoulder).isEmpty();
-            if (!boulderHit[0] && foe.getHealth() < full) {
-                if (!boulderSeen[0]) {
-                    scene.finish("the foe was hurt with no boulder thrown (gap " + gap + ")");
+            for (CreatureMissile boulder : helper.getLevel().getEntitiesOfClass(CreatureMissile.class,
+                    giant.getBoundingBox().inflate(32.0), CreatureMissile::isBoulder)) {
+                if (!judged.add(boulder.getId())) {
+                    continue;
+                }
+                if (boulder.getOwner() != giant) {
+                    scene.finish("a boulder that is not the giant's flew through the scene");
                     return;
                 }
-                if (gap < 5.0) {
-                    scene.finish("the foe was first hurt at arm's length, not by the boulder (gap " + gap + ")");
+                if (!shot.inBand(gap)) {
+                    scene.finish("a boulder was thrown at a target " + gap + " blocks off, outside the band "
+                            + shot.minRange() + ".." + shot.range());
                     return;
                 }
-                boulderHit[0] = true;
+                // Seen in the tick it was thrown, it still has its launch velocity and stands where it left the hand;
+                // later, gravity has bent it and only its heading can be judged.
+                Vec3 sent = boulder.getDeltaMovement();
+                Vec3 aim = RangedShot.aim(shot.kind(), boulder.position(), foe);
+                double off = boulder.tickCount == 0 ? angle(sent, aim) : angle(sent.multiply(1, 0, 1), aim.multiply(1, 0, 1));
+                if (off > cone) {
+                    scene.finish(String.format(java.util.Locale.ROOT,
+                            "a boulder left %.1f degrees off its aim; a spread of %.1f allows %.1f (sent %s, aim %s)",
+                            off, shot.kind().spread, cone, sent, aim));
+                    return;
+                }
+                if (thrown[0] == null) {
+                    thrown[0] = String.format(java.util.Locale.ROOT, "thrown at tick %d from %.1f blocks, %.1f degrees off",
+                            tick[0], gap, off);
+                }
+            }
+            if (thrown[0] == null && foe.getHealth() < full) {
+                scene.finish("the foe was hurt before any boulder was thrown (gap " + gap + ")");
+                return;
             }
             // It throws on the way in; it does not stand and throw. The ranged goal once held it where it stood.
-            if (boulderHit[0] && gap < start[0] - 6.0) {
+            if (thrown[0] != null && gap < start[0] - 6.0) {
                 scene.finish(null);
             } else if (tick[0] > 420) {
-                scene.finish("boulder hit " + boulderHit[0] + " (seen " + boulderSeen[0] + "), and the giant went from "
-                        + start[0] + " to " + gap + " blocks: it must both hit from afar and walk in");
+                scene.finish("boulder " + (thrown[0] == null ? "never thrown" : thrown[0]) + ", and the giant went from "
+                        + start[0] + " to " + gap + " blocks: it must both throw from afar and walk in");
+            }
+        });
+    }
+
+    private static double angle(Vec3 a, Vec3 b) {
+        double cos = a.dot(b) / (a.length() * b.length());
+        return Math.toDegrees(Math.acos(Math.max(-1.0, Math.min(1.0, cos))));
+    }
+
+    /**
+     * Where a boulder thrown true comes down: on its target, from the near edge of the giant's band to the far one.
+     * Sent without spread, it flies exactly the arc the throw computes, so this asks whether that arc is right (the
+     * lift for the fall, the height it leaves the giant's hand at, its speed against its weight and drag), and that
+     * a hit is a boulder's: the thrown damage, from the giant.
+     */
+    private static void boulderThrownTrueLands(GameTestHelper helper) {
+        sweepMissiles(helper);
+        WizardTestSupport.forceChunks(helper, at(-8, 1, -8), at(32, 1, 32));
+        FlightFrameworkTests.Scene scene = new FlightFrameworkTests.Scene(helper).floor(-2, -2, 26, 26, HEIGHT + 1);
+        RangedShot shot = boulderShot();
+        if (shot == null) {
+            scene.finish("the giant's definition declares no boulder throw");
+            return;
+        }
+        // The near edge, the middle and the far edge of the band, each in a lane of its own ten blocks apart.
+        int[] distances = {(int) Math.ceil(shot.minRange()) + 1, (int) Math.round((shot.minRange() + shot.range()) / 2),
+                (int) Math.floor(shot.range())};
+        GenericBeastEntity[] giants = new GenericBeastEntity[distances.length];
+        IronGolem[] foes = new IronGolem[distances.length];
+        float[] full = new float[distances.length];
+        CreatureMissile[] boulders = new CreatureMissile[distances.length];
+        Vec3[] landed = new Vec3[distances.length];
+        for (int lane = 0; lane < distances.length; lane++) {
+            giants[lane] = beast(scene, "giant", at(2, 2, 2 + lane * 10));
+            giants[lane].setNoAi(true);
+            foes[lane] = foe(scene, at(2 + distances[lane], 2, 2 + lane * 10));
+            full[lane] = foes[lane].getHealth();
+        }
+        int[] tick = {0};
+        helper.onEachTick(() -> {
+            tick[0]++;
+            if (tick[0] == 1) {
+                for (int lane = 0; lane < distances.length; lane++) {
+                    shot.release(helper.getLevel(), giants[lane], foes[lane], 0.0f);
+                    GenericBeastEntity giant = giants[lane];
+                    boulders[lane] = helper.getLevel().getEntitiesOfClass(CreatureMissile.class,
+                                    giant.getBoundingBox().inflate(2.0), m -> m.isBoulder() && m.getOwner() == giant)
+                            .stream().findFirst().orElse(null);
+                    if (boulders[lane] == null) {
+                        scene.finish("no boulder left the giant in lane " + lane);
+                        return;
+                    }
+                }
+                return;
+            }
+            boolean allHit = true;
+            for (int lane = 0; lane < distances.length; lane++) {
+                if (landed[lane] == null && boulders[lane].isRemoved()) {
+                    landed[lane] = boulders[lane].position();
+                }
+                allHit &= foes[lane].getHealth() < full[lane];
+            }
+            if (allHit) {
+                for (int lane = 0; lane < distances.length; lane++) {
+                    var source = foes[lane].getLastDamageSource();
+                    float taken = full[lane] - foes[lane].getHealth();
+                    if (source == null || source.getEntity() != giants[lane]
+                            || !(source.getDirectEntity() instanceof CreatureMissile missile && missile.isBoulder())) {
+                        scene.finish("the foe " + distances[lane] + " blocks off was hurt, but not by the giant's boulder: "
+                                + source);
+                        return;
+                    }
+                    if (Math.abs(taken - shot.damage()) > 0.01f) {
+                        scene.finish("the foe " + distances[lane] + " blocks off took " + taken + ", not a boulder's "
+                                + shot.damage());
+                        return;
+                    }
+                }
+                scene.finish(null);
+            } else if (tick[0] > 120) {
+                StringBuilder where = new StringBuilder();
+                for (int lane = 0; lane < distances.length; lane++) {
+                    where.append(String.format(java.util.Locale.ROOT, " [%d blocks: hurt %s, boulder came down at %s, foe at %s]",
+                            distances[lane], foes[lane].getHealth() < full[lane],
+                            landed[lane] == null ? "nowhere yet (" + boulders[lane].position() + ")"
+                                    : landed[lane].subtract(foes[lane].position()) + " from its feet",
+                            foes[lane].position()));
+                }
+                scene.finish("a boulder thrown true missed its target:" + where);
             }
         });
     }
