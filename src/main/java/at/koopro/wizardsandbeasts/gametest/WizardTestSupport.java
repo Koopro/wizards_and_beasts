@@ -248,28 +248,81 @@ public final class WizardTestSupport {
     }
 
     /**
-     * Force-loads every chunk under a box given in test-relative block coordinates.
+     * Force-loads every chunk under a box given in test-relative block coordinates, and returns once they all tick
+     * entities.
      *
      * <p>A test only forces its structure's own chunks — one, for {@link #EMPTY_STRUCTURE} — and tests land at
      * arbitrary offsets. An entity placed two blocks out can sit across a chunk boundary, where it is neither
      * ticked nor found: {@code ServerLevel.getEntity(UUID)} returned null for an Imperius victim standing in
-     * plain sight, one run in six. Pair with {@link #checkChunksTick} as the first step of the sequence;
-     * {@code GameTestRunner} unforces every forced chunk when the batch ends.
+     * plain sight, one run in six. {@code GameTestRunner} unforces every forced chunk when the batch ends.
+     *
+     * <p>The wait is in real time, holding the server thread while the chunk system works, the way vanilla waits
+     * for a chunk it needs at once ({@code ServerChunkCache.getChunk}). A forced chunk ticks entities only when every
+     * chunk two around it has been generated on the worker threads, and a GameTest server never waits between ticks:
+     * in full suites (2026-12-09) 500 ticks went by in 160 ms and 1200 in 256 ms while forced chunks were still on
+     * their way. Counted in ticks, that wait made a red cap that never ticked time out, a giant walk up to the edge of
+     * a chunk that did not tick and stop there with its boulder frozen in the air, and an ecology scenario's
+     * 1200-tick wait run out. Held here, the slowest of 85 waits in a full suite took 409 ms. Vanilla does the same
+     * for its own structure: a test's clock does not start until its chunks tick entities.
      */
     public static void forceChunks(GameTestHelper helper, BlockPos relativeMin, BlockPos relativeMax) {
-        ServerLevel level = helper.getLevel();
-        ChunkPos.rangeClosed(new ChunkPos(helper.absolutePos(relativeMin)), new ChunkPos(helper.absolutePos(relativeMax)))
-                .forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
+        forceChunksAt(helper.getLevel(), helper.absolutePos(relativeMin), helper.absolutePos(relativeMax));
     }
 
-    /** Waits out {@link #forceChunks}: a forced ticket reaches entity-ticking a tick or two later. */
+    /** {@link #forceChunks} for a box already in world coordinates. */
+    public static void forceChunksAt(ServerLevel level, BlockPos min, BlockPos max) {
+        List<ChunkPos> area = ChunkPos.rangeClosed(new ChunkPos(min), new ChunkPos(max)).toList();
+        area.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
+        ChunkReadiness.await(level, area, min.getY(), CHUNK_WAIT_LIMIT_NANOS);
+        area.stream().filter(chunk -> !ChunkReadiness.entityTicking(level, chunk, min.getY())).findFirst()
+                .ifPresent(stuck -> LogUtils.getLogger().warn("Forced chunks still not ticking entities after {} s: {}; {}",
+                        java.util.concurrent.TimeUnit.NANOSECONDS.toSeconds(CHUNK_WAIT_LIMIT_NANOS),
+                        ChunkReadiness.describe(level, stuck), ChunkReadiness.server(level)));
+    }
+
+    /**
+     * Real time forced chunks get to reach entity-ticking: twenty-four times the slowest wait seen (409 ms). Past it
+     * a chunk is not slow but stuck, and {@link #forceChunksAt} logs, and {@link #checkChunksTick} fails with, what
+     * it was doing.
+     */
+    private static final long CHUNK_WAIT_LIMIT_NANOS = java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+
+    /**
+     * Asserts that the chunks {@link #forceChunks} loaded tick entities; as a wait step it also covers chunks forced
+     * some other way. A failure names the first chunk that does not and says why: its tickets, both ticket levels,
+     * its holder's status and its entity section, with what the chunk system still had queued.
+     */
     public static void checkChunksTick(GameTestHelper helper, BlockPos relativeMin, BlockPos relativeMax) {
         ServerLevel level = helper.getLevel();
         BlockPos min = helper.absolutePos(relativeMin);
-        boolean ticking = ChunkPos.rangeClosed(new ChunkPos(min), new ChunkPos(helper.absolutePos(relativeMax)))
-                .allMatch(chunk -> level.isPositionEntityTicking(
-                        new BlockPos(chunk.getMinBlockX(), min.getY(), chunk.getMinBlockZ())));
-        check(helper, ticking, () -> "the chunks under the scenario never started ticking entities");
+        List<ChunkPos> area = ChunkPos.rangeClosed(new ChunkPos(min), new ChunkPos(helper.absolutePos(relativeMax))).toList();
+        List<ChunkPos> waiting = area.stream().filter(chunk -> !ChunkReadiness.entityTicking(level, chunk, min.getY())).toList();
+        check(helper, waiting.isEmpty(), () -> "the chunks under the scenario never started ticking entities: "
+                + waiting.size() + " of " + area.size() + " not ticking; first " + ChunkReadiness.describe(level, waiting.get(0))
+                + "; " + ChunkReadiness.server(level));
+    }
+
+    /** One tick of a real server. */
+    private static final long REAL_TICK_NANOS = java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(50);
+
+    /**
+     * A wait step ({@code thenWaitUntil}) for work the server finishes in real time inside its own tick, so that
+     * {@link #forceChunks}' way of holding the thread cannot be used: entities read back from disk are only added by
+     * the level's tick, a chunk is only unloaded by it. While {@code check} fails, the tick it failed in is stretched
+     * to a real server's 50 ms before the next try, so the wait runs at the pace the work was written for rather than
+     * at a GameTest server's, which never waits between ticks. Seen 2026-12-09: the entities of one of nine reloaded
+     * chunks came back from disk 80 ms after the others, by which time 333 ticks had gone by and too little of the
+     * scenario's 400 was left for its last step; at a real pace that wait is two ticks.
+     */
+    public static Runnable inRealTime(Runnable check) {
+        return () -> {
+            try {
+                check.run();
+            } catch (RuntimeException e) {
+                java.util.concurrent.locks.LockSupport.parkNanos(REAL_TICK_NANOS);
+                throw e;
+            }
+        };
     }
 
     /**

@@ -657,9 +657,15 @@ public final class SettlementTests {
         BlockPos at = helper.absolutePos(POST).offset(512, 0, 0);
         ChunkPos chunk = new ChunkPos(at);
         String site = SettlementData.siteKey(level, chunk);
-        java.util.function.Consumer<Boolean> force = on -> ChunkPos.rangeClosed(
-                new ChunkPos(chunk.x - 1, chunk.z - 1), new ChunkPos(chunk.x + 1, chunk.z + 1))
-                .forEach(c -> level.setChunkForced(c.x, c.z, on));
+        java.util.function.Consumer<Boolean> force = on -> {
+            if (on) {
+                WizardTestSupport.forceChunksAt(level, new ChunkPos(chunk.x - 1, chunk.z - 1).getWorldPosition(),
+                        new ChunkPos(chunk.x + 1, chunk.z + 1).getWorldPosition());
+            } else {
+                ChunkPos.rangeClosed(new ChunkPos(chunk.x - 1, chunk.z - 1), new ChunkPos(chunk.x + 1, chunk.z + 1))
+                        .forEach(c -> level.setChunkForced(c.x, c.z, false));
+            }
+        };
         Runnable restore = () -> {
             clockBack.run();
             if (level.isLoaded(at)) {
@@ -687,7 +693,8 @@ public final class SettlementTests {
                     force.accept(false);
                 }))
                 // A positive control: the scenario means nothing unless the chunk really went.
-                .thenWaitUntil(() -> check(helper, !level.areEntitiesLoaded(chunk.toLong()), () -> "setup: the chunk never unloaded"))
+                .thenWaitUntil(WizardTestSupport.inRealTime(() -> check(helper, !level.areEntitiesLoaded(chunk.toLong()),
+                        () -> "setup: the chunk never unloaded")))
                 .thenExecute(guarded(restore, () -> level.setDayTime(recordAt(level, at).dawn() + 100)))
                 .thenExecuteAfter(40, guarded(restore, () -> {
                     check(helper, recordAt(level, at).status() == PostRules.Status.AWAY,
@@ -695,9 +702,11 @@ public final class SettlementTests {
                     force.accept(true);
                 }))
                 // Entities come back from disk after the chunk itself, and a post judges nothing until all nine have.
-                .thenWaitUntil(() -> check(helper, ChunkPos.rangeClosed(new ChunkPos(chunk.x - 1, chunk.z - 1),
-                        new ChunkPos(chunk.x + 1, chunk.z + 1)).allMatch(c -> level.areEntitiesLoaded(c.toLong())),
-                        () -> "setup: the chunks' entities never came back"))
+                // That is disk work, done in real time: one of nine once took 80 ms, which was 333 ticks of this server.
+                .thenWaitUntil(WizardTestSupport.inRealTime(() -> check(helper, ChunkPos.rangeClosed(
+                        new ChunkPos(chunk.x - 1, chunk.z - 1), new ChunkPos(chunk.x + 1, chunk.z + 1))
+                                .allMatch(c -> level.areEntitiesLoaded(c.toLong())),
+                        () -> "setup: the chunks' entities never came back")))
                 .thenExecuteAfter(45, guarded(restore, () -> {
                     List<Entity> back = keepers(level, at);
                     check(helper, back.size() == 1 && back.get(0).getCustomName().getString().equals(name[0]),

@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -248,11 +247,8 @@ public final class SpellClashTests {
          * releases every forced chunk when the batch ends, exactly as it does the test's own.
          */
         private static void loadTheLane(GameTestHelper helper, Lane lane) {
-            ServerLevel level = helper.getLevel();
-            ChunkPos.rangeClosed(
-                            new ChunkPos(BlockPos.containing(helper.absoluteVec(lane.casterA()))),
-                            new ChunkPos(BlockPos.containing(helper.absoluteVec(lane.casterB()))))
-                    .forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
+            WizardTestSupport.forceChunksAt(helper.getLevel(), BlockPos.containing(helper.absoluteVec(lane.casterA())),
+                    BlockPos.containing(helper.absoluteVec(lane.casterB())));
         }
 
         private static ServerPlayer readyCaster(GameTestHelper helper, String name, Vec3 at, float yaw) {

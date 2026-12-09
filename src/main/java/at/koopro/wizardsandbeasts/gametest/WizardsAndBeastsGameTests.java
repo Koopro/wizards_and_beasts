@@ -177,5 +177,6 @@ public final class WizardsAndBeastsGameTests {
         BeastRenaissanceTests.contribute(registrar);
         FlightFrameworkTests.contribute(registrar);
         CombatIdentityTests.contribute(registrar);
+        HarnessTimingTests.contribute(registrar);
     }
 }

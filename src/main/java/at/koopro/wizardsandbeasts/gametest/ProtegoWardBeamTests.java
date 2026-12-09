@@ -17,7 +17,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
@@ -274,11 +273,8 @@ public final class ProtegoWardBeamTests {
      * are. The runner releases these with the test's own when the batch ends.
      */
     private static void loadThePath(GameTestHelper helper, Vec3 fromLocal, Vec3 toLocal) {
-        ServerLevel level = helper.getLevel();
-        ChunkPos.rangeClosed(
-                        new ChunkPos(BlockPos.containing(helper.absoluteVec(fromLocal))),
-                        new ChunkPos(BlockPos.containing(helper.absoluteVec(toLocal))))
-                .forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
+        WizardTestSupport.forceChunksAt(helper.getLevel(), BlockPos.containing(helper.absoluteVec(fromLocal)),
+                BlockPos.containing(helper.absoluteVec(toLocal)));
     }
 
     private static String describe(ProtegoShieldEntity shield) {
