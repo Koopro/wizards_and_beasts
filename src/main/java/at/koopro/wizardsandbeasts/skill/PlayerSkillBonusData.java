@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Map;
@@ -35,6 +36,25 @@ public record PlayerSkillBonusData(
             Codec.FLOAT.optionalFieldOf("broom_speed_bonus", 0.0f).forGetter(PlayerSkillBonusData::broomSpeedBonus),
             BESTIARY_CATEGORY_FLOAT_MAP_CODEC.optionalFieldOf("bestiary_xp_multipliers", Map.of()).forGetter(PlayerSkillBonusData::bestiaryXpMultipliers)
     ).apply(instance, PlayerSkillBonusData::new));
+
+    /**
+     * The local player's bonuses as the server last sent them ({@code SkillBonusSyncS2CPayload}). Kept here, not only
+     * in the client cache, so that common code simulating on the client (broom flight) can read it without touching a
+     * client class.
+     */
+    private static volatile @NonNull PlayerSkillBonusData localPlayer = DEFAULT;
+
+    public static void setLocalPlayer(@NonNull PlayerSkillBonusData data) {
+        localPlayer = data;
+    }
+
+    /**
+     * The bonuses for a player on either side: the server's own record for a {@link ServerPlayer}, the synced copy for
+     * the local player on a client. A client only ever simulates its own player, so that is the one it can ask about.
+     */
+    public static @NonNull PlayerSkillBonusData forEitherSide(Player player) {
+        return player instanceof ServerPlayer serverPlayer ? forPlayer(serverPlayer) : localPlayer;
+    }
 
     public static @NonNull PlayerSkillBonusData forPlayer(ServerPlayer player) {
         return player.getExistingData(ModAttachments.SKILL_BONUS_DATA.get()).orElse(DEFAULT);

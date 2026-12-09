@@ -184,4 +184,56 @@ class BroomSpeedGuardWindowTest {
         window.reset();
         assertFalse(window.boostCounts(101), "a reset forgets the boost");
     }
+
+    @Test
+    void aWindowThatOwesNothingSaysSoOnTheTickItCloses() {
+        // The set-down puts a rider back where the last such window closed.
+        BroomSpeedGuard.Window window = new BroomSpeedGuard.Window();
+        long now = 0;
+        int cleanCloses = 0;
+        for (int i = 0; i < 41; i++) {
+            window.observe(HONEST, CEILING, now, MS_PER_TICK);
+            if (window.closedOwingNothing()) cleanCloses++;
+            now += 50;
+        }
+        assertEquals(4, cleanCloses, "four honest half-seconds");
+        window = new BroomSpeedGuard.Window();
+        now = 0;
+        boolean anyClean = false;
+        for (int i = 0; i < 11; i++) {
+            window.observe(HONEST * 2.5, CEILING, now, MS_PER_TICK);
+            anyClean |= window.closedOwingNothing();
+            now += 50;
+        }
+        assertFalse(anyClean, "a half-second that ran up a debt is no place to put anyone back");
+    }
+
+    @Test
+    void aWindowSaysWhenItOpensOnTheFirstTickAndOnEachClose() {
+        // The guard's anchor is where the last clean window opened, so a forged jump on a window's closing tick,
+        // small enough for the window to absorb, is not where a set-down rider is put back.
+        BroomSpeedGuard.Window window = new BroomSpeedGuard.Window();
+        long now = 0;
+        int opened = 0;
+        int closes = 0;
+        for (int i = 0; i < 41; i++) {
+            window.observe(HONEST, CEILING, now, MS_PER_TICK);
+            if (window.openedThisTick()) {
+                opened++;
+                assertTrue(i % 10 == 0, "opened on tick " + i + ", not the first tick or a close");
+            }
+            if (window.closedOwingNothing()) {
+                closes++;
+                assertTrue(window.openedThisTick(), "a window that closes starts the next one the same tick");
+            }
+            now += 50;
+        }
+        assertEquals(1 + closes, opened, "the first tick and each of the " + closes + " closes");
+        assertEquals(5, opened);
+        window.reset();
+        window.observe(HONEST, CEILING, now, MS_PER_TICK);
+        assertTrue(window.openedThisTick(), "after a reset the next tick opens a window");
+        window.observe(HONEST, CEILING, now + 50, MS_PER_TICK);
+        assertFalse(window.openedThisTick(), "a tick inside a window opens nothing");
+    }
 }

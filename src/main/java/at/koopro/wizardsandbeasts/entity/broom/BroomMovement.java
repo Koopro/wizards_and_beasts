@@ -9,7 +9,7 @@ import at.koopro.wizardsandbeasts.entity.broom.handling.HandlingMath;
 import at.koopro.wizardsandbeasts.entity.broom.handling.HandlingProfileRegistry;
 import at.koopro.wizardsandbeasts.broom.SnidgetFeather;
 import net.minecraft.util.Mth;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
 
@@ -53,14 +53,13 @@ final class BroomMovement {
         float accelerationRate = def.acceleration();
         float skillBonus = 0.0f;
         boolean snidget = false;
-        if (b.getControllingPassenger() instanceof ServerPlayer player) {
-            skillBonus = PlayerSkillBonusData.forPlayer(player).broomSpeedBonus();
+        // Read on whichever side flies the broom, which for a ridden one is the rider's client. This used to ask for
+        // a ServerPlayer, and once the server stopped simulating ridden brooms neither bonus reached the flight at
+        // all: the rider's client never sees a ServerPlayer. The feather's wear is charged by the server
+        // (BroomEntity#tick), which is the only side that can write the stack.
+        if (b.getControllingPassenger() instanceof Player player) {
+            skillBonus = PlayerSkillBonusData.forEitherSide(player).broomSpeedBonus();
             snidget = SnidgetFeather.isHeld(player);
-            if (snidget && b.inputForward) {
-                // Charged only against powered flight. A broom parked in the air with a feather in
-                // the rider's off hand is not borrowing anything from it.
-                SnidgetFeather.wear(player, b.tickCount);
-            }
         }
         // How the top speed is built (config, skill, feather, boost, profile): cruiseTopSpeed / forwardTopSpeed.
         float personal = BroomRules.personalSpeedMultiplier(at.koopro.wizardsandbeasts.Config.broomSpeedMultiplier);
@@ -206,7 +205,7 @@ final class BroomMovement {
         Vec3 travelled = here.subtract(previous);
         b.currentSpeed = (float) travelled.horizontalDistance();
         if (!b.level().isClientSide()) {
-            BroomSpeedGuard.observe(b, travelled.horizontalDistance());
+            BroomSpeedGuard.observe(b, travelled);
         }
         b.verticalVelocity = (float) travelled.y;
         b.setDeltaMovement(travelled);

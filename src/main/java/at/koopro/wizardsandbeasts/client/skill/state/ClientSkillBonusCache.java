@@ -15,5 +15,6 @@ public final class ClientSkillBonusCache {
 
     public static void set(@NonNull PlayerSkillBonusData newData) {
         data = newData;
+        PlayerSkillBonusData.setLocalPlayer(newData);
     }
 }

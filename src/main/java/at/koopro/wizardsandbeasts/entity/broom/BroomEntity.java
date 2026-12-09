@@ -167,6 +167,13 @@ public class BroomEntity extends Entity implements GeoEntity {
             if (!level().isClientSide()) {
                 ensureBoostInitialized();
                 BroomMovement.tickBoost(this);
+                // Charged only against powered flight, and here because only the server can wear the stack: the
+                // flight itself is simulated on the rider's client. A broom parked in the air with a feather in the
+                // rider's off hand is not borrowing anything from it.
+                if (inputForward && rider instanceof Player featherHolder
+                        && at.koopro.wizardsandbeasts.broom.SnidgetFeather.isHeld(featherHolder)) {
+                    at.koopro.wizardsandbeasts.broom.SnidgetFeather.wear(featherHolder, tickCount);
+                }
                 // Time in the air is a Quidditch player's training day; checked every five seconds.
                 if (tickCount % 100 == 0 && !onGround()
                         && rider instanceof net.minecraft.server.level.ServerPlayer flyer) {
@@ -514,6 +521,9 @@ public class BroomEntity extends Entity implements GeoEntity {
 
         if (!level().isClientSide() && getControllingPassenger() == null && !player.isPassenger()) {
             // The other half of the broom licence gate; BroomItem.use covers the spawn-and-ride path.
+            if (BroomSpeedGuard.refuseMount(player)) {
+                return InteractionResult.FAIL;
+            }
             if (at.koopro.wizardsandbeasts.ministry.licence.BroomLicence.refuse(player, resolveDefinition())) {
                 return InteractionResult.FAIL;
             }
@@ -738,6 +748,12 @@ public class BroomEntity extends Entity implements GeoEntity {
 
     /** {@link BroomSpeedGuard}'s running judgement of this broom's travel. Server-side, not saved. */
     final BroomSpeedGuard.Window speedWindow = new BroomSpeedGuard.Window();
+    /** The same for vertical travel. */
+    final BroomSpeedGuard.Window climbWindow = new BroomSpeedGuard.Window();
+    /** Where this broom last flew within the guard's rules; a set-down rider is put back here. Server-side. */
+    @Nullable Vec3 guardAnchor;
+    /** Where the speed guard's current window began; becomes {@link #guardAnchor} when that window closes clean. */
+    @Nullable Vec3 guardWindowStart;
 
     /** Which {@link BroomWear} band {@link #currentDef} was resolved at. */
     private @Nullable BroomWear currentDefWear;

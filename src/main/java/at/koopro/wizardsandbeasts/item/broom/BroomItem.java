@@ -78,6 +78,9 @@ public class BroomItem extends Item implements AnimatedItem {
             // Papers, before anything is spawned or mounted. Checked off the stack's own definition so
             // the refusal happens without a BroomEntity ever existing to clean up.
             Identifier riddenId = stack.getOrDefault(ModDataComponents.BROOM_DEFINITION.get(), FALLBACK_ID);
+            if (at.koopro.wizardsandbeasts.entity.broom.BroomSpeedGuard.refuseMount(player)) {
+                return InteractionResult.FAIL;
+            }
             if (BroomLicence.refuse(player, BroomDefinitionRegistry.getOrFallback(riddenId))) {
                 return InteractionResult.FAIL;
             }

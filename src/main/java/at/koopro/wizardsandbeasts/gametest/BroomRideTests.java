@@ -64,6 +64,12 @@ public final class BroomRideTests {
         tests.addAlone("broom_speed_guard_holds_an_unboosted_broom_to_its_cruise",
                 "broom: a rider who is not boosting, held at the boosted speed the old ceiling let through, is set "
                         + "down", helper -> unboostedAtBoostSpeed(helper), 200);
+        tests.addAlone("broom_speed_guard_catches_a_forged_climb",
+                "broom: a broom forged to climb and drop half again faster than it can is set down",
+                BroomRideTests::forgedClimb, 200);
+        tests.addAlone("broom_speed_guard_puts_a_forger_back_and_bars_a_remount",
+                "broom: a rider set down by the guard is put back where they last flew within the rules, falls "
+                        + "slowly and may not mount again at once", BroomRideTests::forgerPutBack, 200);
     }
 
     // -- scenarios ---------------------------------------------------------------------------------
@@ -270,6 +276,100 @@ public final class BroomRideTests {
                 WizardTestSupport.check(helper, setDownAt[0] > 0,
                         () -> "an unboosted broom held at " + step + " blocks a tick (cruise ceiling " + ceiling
                                 + ") for " + flightTicks + " ticks was never stopped");
+                helper.succeed();
+            } finally {
+                WizardTestSupport.retire(helper, player);
+                broom.discard();
+            }
+        });
+    }
+
+    /** Before, only horizontal travel was measured: a forged client could climb or drop at any speed. */
+    private static void forgedClimb(GameTestHelper helper) {
+        clearTheSite(helper, 5);
+        WizardTestSupport.forceChunks(helper, new BlockPos(0, 0, 0), new BlockPos(2, 5, 2));
+        BroomEntity broom = helper.spawn(ModEntities.BROOM.get(), BROOM_AT);
+        broom.setBroomStack(BroomItemRegistry.NIMBUS_2000.get().getDefaultInstance());
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, "BroomClimber");
+        player.startRiding(broom);
+        double homeY = broom.getY();
+        float climb = BroomSpeedGuard.climbCeiling(broom, player, false);
+        double step = climb * 1.5;
+        int flightTicks = 100;
+        int[] setDownAt = { -1 };
+        for (int tick = 1; tick <= flightTicks; tick++) {
+            boolean up = tick % 2 == 1;
+            int t = tick;
+            helper.runAfterDelay(tick, () -> {
+                if (setDownAt[0] >= 0) return;
+                if (player.getVehicle() != broom) {
+                    setDownAt[0] = t;
+                    return;
+                }
+                broom.absSnapTo(broom.getX(), up ? homeY + step : homeY, broom.getZ(), broom.getYRot(),
+                        broom.getXRot());
+            });
+        }
+        helper.runAfterDelay(flightTicks + 2, () -> {
+            try {
+                WizardTestSupport.check(helper, setDownAt[0] > 0,
+                        () -> "a broom forged to climb and drop " + step + " blocks a tick (climb ceiling " + climb
+                                + ") for " + flightTicks + " ticks was never stopped");
+                helper.succeed();
+            } finally {
+                WizardTestSupport.retire(helper, player);
+                broom.discard();
+            }
+        });
+    }
+
+    /**
+     * What being caught costs: honest flight long enough to leave a clean position behind, then a forged dash. The
+     * rider must end up back near the honest part of the flight, not out at the forged spot, with slow falling, and a
+     * mount right after must be refused.
+     */
+    private static void forgerPutBack(GameTestHelper helper) {
+        BlockPos siteMax = new BlockPos(24, 5, 2);
+        WizardTestSupport.forceChunks(helper, new BlockPos(0, 0, 0), siteMax);
+        BroomEntity broom = helper.spawn(ModEntities.BROOM.get(), BROOM_AT);
+        broom.setBroomStack(BroomItemRegistry.NIMBUS_2000.get().getDefaultInstance());
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, "BroomPutBack");
+        player.startRiding(broom);
+        double homeX = broom.getX();
+        double honest = BroomSpeedGuard.topSpeed(broom, player, false) * 0.5;
+        double forged = BroomSpeedGuard.ceiling(broom, player) * 3;
+        clearTheSite(helper, Math.min(siteMax.getX(), BROOM_AT.getX() + (int) Math.ceil(forged) + 2), 5);
+        int honestTicks = 40;
+        int flightTicks = 100;
+        int[] setDownAt = { -1 };
+        boolean[] refusedAtOnce = { false };
+        for (int tick = 1; tick <= flightTicks; tick++) {
+            boolean out = tick % 2 == 1;
+            double step = tick <= honestTicks ? honest : forged;
+            int t = tick;
+            helper.runAfterDelay(tick, () -> {
+                if (setDownAt[0] >= 0) return;
+                if (player.getVehicle() != broom) {
+                    setDownAt[0] = t;
+                    refusedAtOnce[0] = BroomSpeedGuard.refuseMount(player);
+                    return;
+                }
+                broom.absSnapTo(out ? homeX + step : homeX, broom.getY(), broom.getZ(), broom.getYRot(),
+                        broom.getXRot());
+            });
+        }
+        helper.runAfterDelay(flightTicks + 2, () -> {
+            try {
+                WizardTestSupport.check(helper, setDownAt[0] > honestTicks,
+                        () -> "the forged dash was " + (setDownAt[0] < 0 ? "never stopped"
+                                : "stopped at tick " + setDownAt[0] + ", inside the honest part"));
+                double fromHome = player.getX() - homeX;
+                WizardTestSupport.check(helper, fromHome < honest + 0.5,
+                        () -> "the rider was left " + fromHome + " blocks out; the forged steps were " + forged
+                                + " and the honest ones " + honest + ": the forged ground was kept");
+                WizardTestSupport.check(helper, player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING),
+                        () -> "a rider set down in the air must fall slowly");
+                WizardTestSupport.check(helper, refusedAtOnce[0], () -> "a remount right after was not refused");
                 helper.succeed();
             } finally {
                 WizardTestSupport.retire(helper, player);
