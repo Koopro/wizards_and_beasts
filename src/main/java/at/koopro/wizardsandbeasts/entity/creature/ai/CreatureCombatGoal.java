@@ -133,6 +133,10 @@ public final class CreatureCombatGoal extends Goal {
             }
             default -> { }
         }
+        if ((step.event() == CombatRhythm.Event.STRIKE || step.event() == CombatRhythm.Event.WHIFF)
+                && step.phase() == CombatRhythm.Phase.BACK_OFF) {
+            mob.scheduleEvade();     // a harrier springs clear after its blow; the rig shows it when it can
+        }
         move(step, target);
     }
 

@@ -41,6 +41,10 @@
     "sniff",
     "shake",
     "lie_down",
-    "wake"
+    "wake",
+    "bite_snap",
+    "bite_pounce",
+    "hit_side",
+    "evade"
   ]
 }

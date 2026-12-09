@@ -39,7 +39,13 @@
     "sniff",
     "shake",
     "lie_down",
-    "wake"
+    "wake",
+    "bite_pounce",
+    "bite_shake",
+    "bite_snap",
+    "hit_side",
+    "defend",
+    "evade"
   ],
   "behaviour": {
     "sounds": {

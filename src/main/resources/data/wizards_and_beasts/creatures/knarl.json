@@ -30,7 +30,9 @@
     "sniff",
     "shake",
     "lie_down",
-    "wake"
+    "wake",
+    "flinch_side",
+    "defend"
   ],
   "coats": {
     "base_weight": 98,

@@ -108,6 +108,10 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
      * {@code death} clip to a rig is the only step needed, with no Java change per creature.
      */
     private static final List<String> CLIPS_DEATH = List.of("death", "die", "collapse");
+    /** A guard against a blow: crouch, ears back, spines out. Played instead of a flinch, see {@link #DEFEND_CHANCE}. */
+    private static final List<String> CLIPS_DEFEND = List.of("defend");
+    /** Springing clear after its own blow. */
+    private static final List<String> CLIPS_EVADE = List.of("evade");
 
     /**
      * Clip played with the creature's ambient noise: the ghoul's groan, the basilisk's hiss, the
@@ -770,7 +774,9 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
         if (hurt && isAlive()) {
-            triggerFirstDeclared(CLIPS_HIT);
+            boolean guards = getHealth() > getMaxHealth() * 0.5f && getRandom().nextFloat() < DEFEND_CHANCE
+                    && !variantsOf(declaredClips(), CLIPS_DEFEND).isEmpty();
+            triggerFirstDeclared(guards ? CLIPS_DEFEND : CLIPS_HIT);
         }
         if (hurt && ModuleManager.isEnabled(Module.CREATURES)) {
             onBondedHurt(source);
@@ -914,6 +920,12 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
             }
         }
         tickBond();
+        if (evadeAt >= 0 && tickCount >= evadeAt && !level().isClientSide()) {
+            evadeAt = -1;
+            if (isAlive()) {
+                triggerFirstDeclared(CLIPS_EVADE);
+            }
+        }
         if (!level().isClientSide() && has(Trait.REGEN) && AiCadence.every(this, 40)
                 && getHealth() < getMaxHealth() && isAlive()) {
             heal(1.0f);
@@ -1052,13 +1064,63 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
         if (!getGuise().isEmpty()) {
             return;
         }
-        List<String> declared = declaredClips();
-        for (String clip : preference) {
-            if (declared.contains(clip)) {
-                triggerAnim(BEAST_ACTION_CONTROLLER, clip);
-                return;
+        List<String> variants = variantsOf(declaredClips(), preference);
+        if (variants.isEmpty()) {
+            return;
+        }
+        String clip = pickVariant(variants, lastVariant.get(variants.get(0)), getRandom().nextInt(variants.size()));
+        lastVariant.put(variants.get(0), clip);
+        triggerAnim(BEAST_ACTION_CONTROLLER, clip);
+    }
+
+    /** The variant each beat played last, so the same swing is not shown twice running. */
+    private final Map<String, String> lastVariant = new java.util.HashMap<>();
+
+    /**
+     * The clips that can play for one beat: the first name in {@code preference} the creature declares, plus every
+     * declared clip named after it with a suffix ({@code lunge}, {@code lunge_swipe}, {@code lunge_bite}). A rig adds
+     * a variant by declaring it; no Java change per creature. The base name comes first.
+     */
+    public static List<String> variantsOf(List<String> declared, List<String> preference) {
+        for (String base : preference) {
+            if (declared.contains(base)) {
+                List<String> out = new ArrayList<>();
+                out.add(base);
+                for (String clip : declared) {
+                    if (clip.startsWith(base + "_")) {
+                        out.add(clip);
+                    }
+                }
+                return out;
             }
         }
+        return List.of();
+    }
+
+    /**
+     * One variant, never the one played last time when there is another: {@code roll} is a uniform index into
+     * {@code variants}, and a repeat steps on to the next.
+     */
+    public static String pickVariant(List<String> variants, @Nullable String last, int roll) {
+        String pick = variants.get(Math.floorMod(roll, variants.size()));
+        if (variants.size() > 1 && pick.equals(last)) {
+            pick = variants.get(Math.floorMod(roll + 1, variants.size()));
+        }
+        return pick;
+    }
+
+    /** Chance that a blow taken while healthy is met with a guard instead of a flinch, when the rig declares one. */
+    public static final float DEFEND_CHANCE = 0.35f;
+    /** Ticks after its own blow before a harrier is seen springing clear, so the swing is not cut short. */
+    public static final int EVADE_DELAY = 8;
+    private int evadeAt = -1;
+
+    /** The creature broke off after a blow (harrier, skirmisher): show it springing clear once the swing is done. */
+    public void scheduleEvade() {
+        if (variantsOf(declaredClips(), CLIPS_EVADE).isEmpty()) {
+            return;
+        }
+        evadeAt = tickCount + EVADE_DELAY;
     }
 
     /**

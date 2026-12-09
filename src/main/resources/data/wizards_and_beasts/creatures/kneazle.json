@@ -43,7 +43,13 @@
     "sniff",
     "shake",
     "lie_down",
-    "wake"
+    "wake",
+    "lunge_pounce",
+    "lunge_swipe",
+    "lunge_snap",
+    "hit_side",
+    "defend",
+    "evade"
   ],
   "behaviour": {
     "combat": {

@@ -6,13 +6,22 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
-### The Kneazle gets a new body and coat (2026-12-09)
+### Cats and small beasts rebuilt, with varied fights (2026-12-10)
 
-- **Changed:** the Kneazle is rebuilt from a few broad boxes instead of many thin slivers, on a 64x64 skin. Its
-  coat follows *Fantastic Beasts*: ginger-tan fur with dark rosettes and speckles, big pink-lined ears with dark
-  backs, and a long tail ending in a dark lion-like tuft. The rare smoke coat wears the same markings in greys.
-- **Note:** all bone names stay the same, so every existing Kneazle animation still drives it. The hind legs now
-  stand straight at rest instead of in a zig-zag.
+- **Changed:** the Kneazle, Matagot, Wampus cat, Crup, Knarl, Jarvey, Nogtail, Puffskein and Pygmy Puff are rebuilt
+  from a few broad boxes with painted fur, hue-shifted shading (cool shadows, warm lights) and clear markings, after
+  their descriptions in *Fantastic Beasts* and the films: a spotted Kneazle with a lion-like tuft, a hairless black
+  Matagot, a cougar-like Wampus cat with yellow eyes, a terrier Crup with a forked tail, a spined Knarl, a ferret-like
+  Jarvey, a long-legged piglet Nogtail, custard-yellow Puffskeins and pink or purple Pygmy Puffs. Coat variants are
+  repainted to match.
+- **Changed:** resting animals lie on their bellies with the legs folded, sleeping ones lie on their side with the
+  tail curled; lying down and waking up move through those poses.
+- **Added:** fights vary. A creature picks among its attack clips at random and never shows the same one twice in a
+  row (a pounce, a paw swipe, a snapping or shaking bite); it is sometimes knocked aside instead of flinching, it may
+  guard against a blow (a cat arches and hisses, a Knarl rolls into its spines, a Puffskein flattens), and a harrier
+  springs clear after it strikes. A rig gets a variant by declaring a clip named after the beat, such as
+  `lunge_swipe`; no code per creature.
+- **Note:** all bone names stay the same, so every older clip still drives the new bodies.
 
 ### Wandwood trees grow in their real shapes (2026-12-09)
 

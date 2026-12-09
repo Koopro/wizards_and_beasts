@@ -29,6 +29,8 @@
     "squirm",
     "settle",
     "lie_down",
-    "wake"
+    "wake",
+    "flinch_side",
+    "defend"
   ]
 }

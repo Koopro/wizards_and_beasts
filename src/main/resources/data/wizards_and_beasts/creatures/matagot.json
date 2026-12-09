@@ -37,6 +37,12 @@
     "sniff",
     "shake",
     "lie_down",
-    "wake"
+    "wake",
+    "strike_pounce",
+    "strike_swipe",
+    "strike_snap",
+    "hit_side",
+    "defend",
+    "evade"
   ]
 }
