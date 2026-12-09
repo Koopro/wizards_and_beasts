@@ -241,10 +241,10 @@ historical log of individual work passes — those are records of what was done,
 
 - [MEDIUM] **`tasks/` is still invisible to git.** `todo.md`, `lessons.md` and `ministry_plan.md` are
   covered by `.gitignore:154:/tasks/` and were deliberately NOT moved: those exact paths are prescribed
-  by the user's global `CLAUDE.md` workflow ("write plan to `tasks/todo.md`", "update
+  by the owner's global workflow file ("write plan to `tasks/todo.md`", "update
   `tasks/lessons.md`"), so relocating them would break a convention this migration had no mandate to
   change. They have the same silent-discard failure mode as the docs did. Needs a ruling: relocate and
-  update `CLAUDE.md`, or un-ignore `/tasks/`.
+  update that workflow file, or un-ignore `/tasks/`.
 
 - [LOW] **CI references a file that does not exist.** `.github/workflows/ci.yml:42` prints "Update
   KNOWN_ISSUES.md with reproducible failure details before retagging" on failure. There is no
@@ -266,10 +266,10 @@ historical log of individual work passes — those are records of what was done,
 
 - [MEDIUM] **`tasks/` is still invisible to git.** `todo.md`, `lessons.md` and `ministry_plan.md` are
   covered by `.gitignore:154:/tasks/` and were deliberately NOT moved: those exact paths are prescribed
-  by the user's global `CLAUDE.md` workflow ("write plan to `tasks/todo.md`", "update
+  by the owner's global workflow file ("write plan to `tasks/todo.md`", "update
   `tasks/lessons.md`"), so relocating them would break a convention this migration had no mandate to
   change. They have the same silent-discard failure mode as the docs did. Needs a ruling: relocate and
-  update `CLAUDE.md`, or un-ignore `/tasks/`.
+  update that workflow file, or un-ignore `/tasks/`.
 
 - [LOW] **CI references a file that does not exist.** `.github/workflows/ci.yml:42` prints "Update
   KNOWN_ISSUES.md with reproducible failure details before retagging" on failure. There is no

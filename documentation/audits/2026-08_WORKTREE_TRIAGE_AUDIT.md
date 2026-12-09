@@ -233,7 +233,7 @@ of registered content, or any canon-value edit.
 ## Phase 2 — sequenced commits (executed 2026-08-01, Option 1 approved)
 
 No Phase 1 fixes were needed: the tree already built green, so `MIGRATION_DELTAS.md` is empty (no
-behavioural deltas introduced). Repo hook `.git/hooks/commit-msg` forbids a Claude co-author trailer;
+behavioural deltas introduced). Repo hook `.git/hooks/commit-msg` forbids co-author trailers;
 none was added.
 
 | # | SHA | Message | Pathspec (explicit) | Build @ SHA |
