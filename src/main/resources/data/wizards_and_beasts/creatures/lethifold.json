@@ -13,9 +13,7 @@
   "texture": "wizards_and_beasts:textures/entity/lethifold.png",
   "animation": "wizards_and_beasts:geckolib/animations/entity/lethifold.animation.json",
   "attackDamage": 11.0,
-  "traits": [
-    "DEATH_GAZE"
-  ],
+  "traits": [],
   "abilities": [
     {
       "type": "lethifold_smother",

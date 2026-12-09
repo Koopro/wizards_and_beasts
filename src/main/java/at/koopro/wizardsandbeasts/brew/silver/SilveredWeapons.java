@@ -16,7 +16,7 @@ import org.jspecify.annotations.NullMarked;
  *
  * <p>A weapon is silvered once, permanently, by pure silver drawn out of an Occamy shell; after that
  * it bites harder on anything the pack calls a dark creature. Both halves are deliberately small:
- * one boolean component and one entity tag, so the mechanic reaches werewolves, Dementors, Inferi and
+ * one boolean component and one entity tag, so the mechanic reaches Dementors, the Obscurus, the undead and
  * anything a datapack adds without this class learning a single mob's name.
  *
  * <p><b>Flat bonus, not a multiplier.</b> Silver helps a dagger and a battleaxe by the same amount,

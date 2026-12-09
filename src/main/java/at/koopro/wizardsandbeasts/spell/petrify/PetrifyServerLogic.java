@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Basilisk-gaze petrification: a player caught by a glancing gaze (see {@code DeathGazeGoal}) is
- * frozen solid — pinned in place, unable to act — until cured with a Mandrake Restoration Draught.
+ * frozen solid — pinned in place, unable to act — until cured with a Mandrake Restorative Draught.
  * No tick-down, unlike {@link at.koopro.wizardsandbeasts.spell.imperio.ImperioControlState}: canon
  * petrification lasts until cured, not for a fixed duration.
  *

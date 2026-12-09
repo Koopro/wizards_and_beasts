@@ -35,7 +35,8 @@ import java.util.UUID;
  * outcome lands once: death for direct sight, petrification for indirect. The outcome is decided here, on the
  * server, from fresh geometry; the telegraph effect expiring decides nothing.
  *
- * <p><b>Debuff gaze</b> (no {@code LETHAL_GAZE}; the lethifold): unchanged — a met stare withers and blinds, a
+ * <p><b>Debuff gaze</b> (no {@code LETHAL_GAZE}; no built-in creature since the lethifold lost it, being an eyeless
+ * cloak in Fantastic Beasts, so it is kept for datapack creatures): a met stare withers and blinds, a
  * glancing one slows.
  *
  * <p>Cost: one player query per interval, one block ray per player in range, a handful of fluid lookups only when
@@ -167,7 +168,7 @@ public final class DeathGazeGoal extends Goal {
         return mob instanceof BasiliskEntity basilisk ? basilisk.headPosition() : mob.getEyePosition();
     }
 
-    // ── debuff (lethifold) ──────────────────────────────────────────────────
+    // ── debuff (datapack creatures) ─────────────────────────────────────────
 
     private void debuffGaze() {
         Vec3 mobEye = mob.getEyePosition();

@@ -124,7 +124,7 @@ class ShippedBrewDataTest {
                 "these signature potions are back to being plain vanilla effect lists: " + fake);
     }
 
-    /** Wiggenweld and Mandrake Restoration predate components and must keep working untouched. */
+    /** Wiggenweld and the Mandrake Restorative Draught predate components and must keep working untouched. */
     @Test
     void theTwoOriginalBrewsStillBakeFromTheirLegacyEffectsList() throws IOException {
         Map<String, BrewDefinition> brews = decodeBrews();

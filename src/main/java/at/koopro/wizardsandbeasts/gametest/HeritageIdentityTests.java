@@ -62,9 +62,9 @@ public final class HeritageIdentityTests {
         tests.add("heritage_squib_kinship_is_trusted_by_beasts",
                 "heritage: a Squib is let near a wary unicorn a wizard who has only met one is not",
                 HeritageIdentityTests::squibKinshipIsTrusted);
-        tests.add("heritage_silver_bites_the_wolf_not_the_wizard",
-                "heritage: silver bites a bitten wizard only while the moon has them in wolf shape",
-                HeritageIdentityTests::silverBitesTheWolf);
+        tests.add("heritage_silver_is_no_werewolf_bane",
+                "heritage: silver bites a bitten wizard in neither shape",
+                HeritageIdentityTests::silverIsNoWerewolfBane);
     }
 
     // ── scenarios ───────────────────────────────────────────────────────────────────────────────
@@ -237,8 +237,8 @@ public final class HeritageIdentityTests {
         }
     }
 
-    /** Canon, strict: silver is metal to a werewolf in either shape (Pottermore; owner ruling 2026-12-02). */
-    private static void silverBitesTheWolf(GameTestHelper helper) {
+    /** Canon, strict: silver is no weakness to a werewolf in either shape (Pottermore; owner ruling 2026-12-02). */
+    private static void silverIsNoWerewolfBane(GameTestHelper helper) {
         ServerPlayer bitten = player(helper, "SilverBitten");
         try {
             HeritageAPI.commit(bitten, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);

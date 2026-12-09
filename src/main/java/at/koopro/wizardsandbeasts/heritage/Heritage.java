@@ -42,7 +42,7 @@ public enum Heritage {
             true, MagicSource.HYBRID, 0, 0, 0, SizeCategory.NORMAL, 0xFFFFCCEE, true),
 
     GIANT("giant", "Giant",
-            "Colossal near-human folk once common across northern Europe, diminished by Muggle warfare and bloody feuds of their own. "
+            "Colossal near-human folk once common across Europe, driven into the mountains by wizards and dwindled by their own bloody feuds. "
                     + "One Stunner will not drop them; it takes several at once (Order of the Phoenix, ch. 31).",
             // Wand use is decided per lineage: a half-giant is raised and trained as a witch or wizard — Hagrid keeps
             // his broken wand in his umbrella, Madame Maxime heads Beauxbatons — while full giants and clan wardens
@@ -61,8 +61,8 @@ public enum Heritage {
             true, MagicSource.HYBRID, 0, 0, 0, SizeCategory.NORMAL, 0xFF330055, false),
 
     MERPEOPLE("merpeople", "Merpeople",
-            "Merrows, selkies, and stranger branches share a love of deep water and a disdain for surface Ministry classification. "
-                    + "Hogwarts' lake merpeople kept their own chief, their own law, and a song that almost drowned a champion.",
+            "Selkies of Scottish lochs, merrows of Irish seas and sirens of warm Greek waters share a love of deep water and a disdain for surface Ministry classification. "
+                    + "The Hogwarts lake selkies keep their own chieftainess, their own law, and a song that only sounds right below the surface.",
             false, MagicSource.INNATE, 0, 0, 0, SizeCategory.NORMAL, 0xFF2288AA, false);
 
     private static final Map<String, Heritage> BY_ID = new HashMap<>();

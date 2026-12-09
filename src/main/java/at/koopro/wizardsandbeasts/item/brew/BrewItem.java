@@ -141,7 +141,7 @@ public class BrewItem extends ConsumedItem {
 
     /**
      * Two brews are used on another person. A Polyjuice bottle pressed to someone takes one of their hairs (a
-     * bottle of a stack is split off for it); a Mandrake Restoration Draught is poured over someone petrified, who
+     * bottle of a stack is split off for it); a Mandrake Restorative Draught is poured over someone petrified, who
      * cannot lift a bottle themselves. Both answer on the client too, so the click is not also taken as a drink.
      */
     @Override

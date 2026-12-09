@@ -42,7 +42,7 @@ public final class BrewSourceTests {
                         + "a bottle with a hair is not refilled",
                 BrewSourceTests::polyjuiceTakesAHair);
         tests.add("brew_source_restoration_poured_over_the_petrified",
-                "brewing: a Mandrake Restoration Draught used on a petrified player cures them and leaves a glass "
+                "brewing: a Mandrake Restorative Draught used on a petrified player cures them and leaves a glass "
                         + "bottle; on a player who is not petrified it is kept",
                 BrewSourceTests::restorationPouredOver);
     }

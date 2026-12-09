@@ -45,7 +45,7 @@ public final class ProtegoDarkThreats {
     }
 
     /**
-     * Whether this blow is Dark in origin — a dementor's chill, an inferius' hands, a wither skull.
+     * Whether this blow is Dark in origin — a dementor's chill, an Obscurus, a wither skull.
      *
      * <p>Reads the attacker, not the damage type: "dark" is a judgement about the fiction, and the
      * tag that already encodes that judgement for silvered weapons is the same list a shield charm

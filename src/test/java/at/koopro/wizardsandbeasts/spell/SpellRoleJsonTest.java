@@ -1,6 +1,5 @@
 package at.koopro.wizardsandbeasts.spell;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -27,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * that interacts with the world "not just [as a] damage number". So the damage was the part that did
  * not belong, and this is the assertion that keeps it from coming back.
  *
- * <p>Deliberately narrow. It does not say a utility spell may never touch a mob — Lumos still blinds
+ * <p>Deliberately narrow. It does not say a utility spell may never touch a mob — Lumos Maxima blinds
  * and marks, Aguamenti still extinguishes, Accio still pulls. It says a spell filed under utility may
  * not deal raw damage, which is the specific line that was crossed.
  */
@@ -90,26 +89,28 @@ class SpellRoleJsonTest {
     }
 
     /**
-     * The half of Lumos that is supposed to be there, pinned so that removing the damage is not
-     * quietly widened into removing the spell's reason to exist.
+     * Lumos is light and nothing else (Philosopher's Stone onward: the wand tip lights up). Blinding and
+     * marking what the light falls on belongs to Lumos Maxima, the film's blinding burst, so the pair is
+     * pinned here: Lumos reaches no mob, Lumos Maxima blinds and marks monsters.
      */
     @Test
-    void lumosStillBlindsAndMarksWhatItLightsUp() throws IOException {
+    void lumosIsLightAndLumosMaximaBlinds() throws IOException {
         JsonObject lumos = JsonParser.parseString(
                 Files.readString(SPELL_DIR.resolve("lumos.json"))).getAsJsonObject();
+        assertTrue(aoeOf(lumos) == null, "Lumos is a light charm: it should not reach the mobs around it");
 
-        JsonArray effects = lumos.getAsJsonArray("effects");
-        JsonObject aoe = null;
-        for (JsonElement entry : effects) {
-            JsonObject object = entry.getAsJsonObject();
-            if ("aoe_apply".equals(object.get("type").getAsString())) {
-                aoe = object;
-            }
-        }
-        assertTrue(aoe != null, "Lumos no longer reaches the things around it at all");
+        List<Float> damage = new ArrayList<>();
+        collectDamage(lumos.getAsJsonArray("effects"), damage);
+        assertTrue(damage.isEmpty(), "Lumos is a light charm, not a weapon: " + damage);
+        assertFalse(lumos.has("baseDamage") && lumos.get("baseDamage").getAsFloat() > 0.0f,
+                "Lumos must not carry a base damage either");
+
+        JsonObject maxima = JsonParser.parseString(
+                Files.readString(SPELL_DIR.resolve("lumos_maxima.json"))).getAsJsonObject();
+        JsonObject aoe = aoeOf(maxima);
+        assertTrue(aoe != null, "Lumos Maxima no longer reaches the things around it at all");
         assertTrue("monsters".equals(aoe.get("filter").getAsString()),
-                "Lumos should still single out monsters rather than everything alive");
-
+                "Lumos Maxima should single out monsters rather than everything alive");
         List<String> applied = new ArrayList<>();
         for (JsonElement entry : aoe.getAsJsonArray("effects")) {
             JsonObject object = entry.getAsJsonObject();
@@ -117,13 +118,18 @@ class SpellRoleJsonTest {
                 applied.add(object.get("effect").getAsString());
             }
         }
-        assertTrue(applied.contains("minecraft:blindness"), "a light in the eyes should still blind");
-        assertTrue(applied.contains("minecraft:glowing"), "Lumos should still mark what it reveals");
+        assertTrue(applied.contains("minecraft:blindness"), "the burst of light should blind");
+        assertTrue(applied.contains("minecraft:glowing"), "Lumos Maxima should mark what it reveals");
+    }
 
-        List<Float> damage = new ArrayList<>();
-        collectDamage(effects, damage);
-        assertTrue(damage.isEmpty(), "Lumos is a light charm, not a weapon: " + damage);
-        assertFalse(lumos.has("baseDamage") && lumos.get("baseDamage").getAsFloat() > 0.0f,
-                "Lumos must not carry a base damage either");
+    private static JsonObject aoeOf(JsonObject spell) {
+        JsonObject aoe = null;
+        for (JsonElement entry : spell.getAsJsonArray("effects")) {
+            JsonObject object = entry.getAsJsonObject();
+            if ("aoe_apply".equals(object.get("type").getAsString())) {
+                aoe = object;
+            }
+        }
+        return aoe;
     }
 }

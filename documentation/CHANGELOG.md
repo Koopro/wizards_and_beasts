@@ -1,10 +1,23 @@
 # Changelog
 
-> **Status:** Live, updated as work lands · last changed 2026-12-02.
+> **Status:** Live, updated as work lands · last changed 2026-12-09.
 
 All notable changes to this project are documented in this file.
 
 ## [Unreleased]
+
+### Lore corrections (2026-12-09)
+
+- **Fixed:** the werewolf profile no longer says silvered weapons hurt the wolf. Silver is no werewolf weakness in canon,
+  which the code already followed; the line now says so.
+- **Fixed:** the merpeople lineages follow *Fantastic Beasts*: selkies are the Scottish merpeople of the Hogwarts lake,
+  merrows the Irish, sirens the Greek. The seal-skin folk tale and two invented second-task details are gone.
+- **Fixed:** Fleur Delacour is named as a quarter-Veela, not a half-Veela; the half-Veela text names her mother instead.
+- **Fixed:** giants are no longer said to have been thinned by Muggle wars, pure-bloods are not all of the Sacred
+  Twenty-Eight, and a half-blood is anyone with Muggle or Muggle-born family, not only a child of one Muggle parent.
+- **Changed:** the Lethifold has no killing stare any more. It is an eyeless living cloak; it smothers in the dark.
+- **Changed:** Lumos is light only. Blinding and marking nearby monsters stays with Lumos Maxima.
+- **Fixed:** the Mandrake Restorative Draught carries its book name.
 
 ### Brewing and cauldrons, remade (2026-12-02)
 

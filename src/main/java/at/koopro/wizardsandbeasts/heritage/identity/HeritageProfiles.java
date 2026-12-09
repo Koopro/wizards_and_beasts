@@ -275,7 +275,7 @@ public final class HeritageProfiles {
             b.add(Section.STATE, Component.translatable(K + "wolf.wolfsbane"), Tone.GOOD);
         }
         b.add(Section.SOCIAL, Component.translatable(K + "wolf.silver"),
-                Component.translatable(K + "wolf.silver.detail"), Tone.BAD);
+                Component.translatable(K + "wolf.silver.detail"), Tone.NEUTRAL);
     }
 
     static void obscurial(HeritageProfile.Builder b, ServerPlayer player) {

@@ -55,7 +55,7 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
 
         // Vanilla crop drops: the Mandrake itself only when fully grown, seeds otherwise. Dropping seeds
         // at every age (the previous dropOther) left the Mandrake item unobtainable in survival, which
-        // took the Mandrake Restoration Draught and the Animagus ritual with it.
+        // took the Mandrake Restorative Draught and the Animagus ritual with it.
         add(ModBlocks.MANDRAKE_CROP.get(), block -> createCropDrops(
                 block,
                 ConsumableItemRegistry.MANDRAKE.get(),

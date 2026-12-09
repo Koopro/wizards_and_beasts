@@ -21,12 +21,12 @@ import java.util.Set;
 public enum HeritageVariant {
     // Wizardkind
     PURE_BLOOD("pure_blood", Heritage.WIZARDKIND, "Pure-Blood",
-            "Descended from families named in the Sacred Twenty-Eight, steeped in rites, registers, and the politics of blood status. "
+            "From old wizarding families, some of them among the Sacred Twenty-Eight, steeped in rites, registers, and the politics of blood status. "
                     + "Their children inherit not only vaults and portraits but centuries of whispered lore about dark curses survived and survived again.",
             0, 0, 0, 0xFFC9B8F2,
             Set.of("old_family", "wandwork", "learned_arts")),
     HALF_BLOOD("half_blood", Heritage.WIZARDKIND, "Half-Blood",
-            "Born of one magical parent and one without, they bridge two worlds and are often the quiet majority in any common room. "
+            "With Muggles or Muggle-borns somewhere in the family tree, they bridge two worlds and are the quiet majority in any common room. "
                     + "Neither pedigree nor novelty defines them — only how they choose to stand when old prejudices flare.",
             0, 0, 0, 0xFFB0A0E6,
             Set.of("two_worlds", "wandwork", "learned_arts")),
@@ -88,12 +88,12 @@ public enum HeritageVariant {
             Set.of("transformation", "no_wand", "allure")),
     VEELA_HALF("half", Heritage.VEELA, "Half-Veela",
             "One parent walked as legend and fire; the child walks corridors and classrooms with only a shimmer of that legacy. "
-                    + "Fleur Delacour's grace in the Triwizard maze showed how quarter-blood can still outshine a crowd.",
+                    + "Apolline Delacour is one: no wings and no fire, but a wand in hand and an allure that still turns every head in the room.",
             0, 0, 0, 0xFFFFB0DD,
             Set.of("allure")),
     VEELA_QUARTER("quarter", Heritage.VEELA, "Quarter-Veela",
-            "A single Veela grandparent leaves little more than silvery hair and an unfair advantage at first impressions. "
-                    + "They pass for ordinary witches or wizards until anger thins the mask — then the room remembers old stories.",
+            "A single Veela grandparent leaves silvery hair and an unfair advantage at first impressions, as Fleur and Gabrielle Delacour show. "
+                    + "They pass for ordinary witches and wizards, wand and all, until they choose to be noticed.",
             0, 0, 0, 0xFFE5B8D0,
             Set.of("allure")),
 
@@ -150,18 +150,18 @@ public enum HeritageVariant {
 
     // Merpeople
     MERPEOPLE_MERROW("merrow", Heritage.MERPEOPLE, "Merrow",
-            "Grey-green sentinels of cold lakes, with nets of bone and voices that carry through water clearer than any Sonorus. "
-                    + "Dumbledore spoke Mermish to broker the second task; the chief still demanded a champion's breath as forfeit.",
+            "The merpeople of Irish waters, less lovely than the old stories promise. "
+                    + "Like all their kind they speak Mermish, a screech above the surface and music beneath it, and keep their own law far from any Ministry.",
             0, 0, 0, 0xFF3A9CBA,
             Set.of("water_dwelling", "mermish")),
     MERPEOPLE_SELKIE("selkie", Heritage.MERPEOPLE, "Selkie",
-            "Scottish and Irish shores tell of seals who shrug off skin to dance on land until the tide calls them home again. "
-                    + "Their songs taste of brine and bargains — and of hearts left folded in a creel beside the boat.",
+            "The merpeople of Scottish lochs, Hogwarts' Black Lake among them: grey skin, wild dark-green hair, yellow eyes, spears in hand and grindylows kept as guards. "
+                    + "After the second task Dumbledore spoke Mermish with their chieftainess, Murcus.",
             0, 0, 0, 0xFF1A76A0,
             Set.of("water_dwelling", "mermish")),
     MERPEOPLE_SIREN("siren", Heritage.MERPEOPLE, "Siren",
-            "Where Merrow negotiate, sirens hunt — weaving dissonance into hymn until the listener forgets which way is air. "
-                    + "Ancient mariners blamed them for more wrecks than weather; modern Ministries still file them under 'highly dangerous'.",
+            "The merpeople of warm Greek waters and the oldest recorded of their kind, the beauties of Muggle legend; a painting of one hangs in the Hogwarts prefects' bathroom. "
+                    + "Their songs are the ones sailors' stories remember.",
             0, 0, 0, 0xFF2C8098,
             Set.of("water_dwelling", "mermish"));
 

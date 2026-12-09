@@ -1,7 +1,7 @@
 {
   "displayName": "brew.wizards_and_beasts.strengthening_solution.name",
   "color": -13457766,
-  "flavorText": "Griffin claw and salamander blood. Let it stand for a week, or it will not take.",
+  "flavorText": "Griffin claw and salamander blood. Let it stand and mature, or it will not take.",
   "components": [
     {
       "type": "apply_effects",

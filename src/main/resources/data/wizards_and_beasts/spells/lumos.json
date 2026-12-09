@@ -25,27 +25,6 @@
       "type": "swap_active_spell",
       "spell": "nox",
       "learn": true
-    },
-    {
-      "type": "aoe_apply",
-      "radius": 5.0,
-      "filter": "monsters",
-      "effects": [
-        {
-          "type": "apply_effect",
-          "effect": "minecraft:blindness",
-          "duration": 80,
-          "amplifier": 0,
-          "target": true
-        },
-        {
-          "type": "apply_effect",
-          "effect": "minecraft:glowing",
-          "duration": 120,
-          "amplifier": 0,
-          "target": true
-        }
-      ]
     }
   ],
   "vfx": {

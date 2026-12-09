@@ -114,7 +114,7 @@ The tragedy, restated: mechanically they were never reskins — 95/96 have real 
 
 Spells — the strongest pillar (7/10 magic design, up from 6). 27 JSON spells + 6 bespoke Java (Avada Kedavra, Imperio, Expecto Patronum, Protego, 2 Obscurus). These are good:
 
-	•	Real Minecraft interaction — Lumos applies a light field, blinds and marks nearby monsters, and swaps your active spell to Nox (spells/lumos.json). Incendio is a cone that ignites. Not just "damage number."
+	•	Real Minecraft interaction — Lumos applies a light field and swaps your active spell to Nox (spells/lumos.json); Lumos Maxima blinds and marks nearby monsters. Incendio is a cone that ignites. Not just "damage number."
 	•	Real progression gating — Incendio needs Stupefy at proficient; Avada Kedavra requires PROFICIENT on both Imperio and Crucio (AvadaKedavra.buildRequirement). Note the canon reasoning is recorded in-source: the three Unforgivables are independent, so the Killing Curse is gated behind command of the other two rather than mastery of a parent.
 	•	Real mastery — ProficiencyScaler.java is a well-tuned S-curve across five axes: damage 0.65× → 1.50×, cooldown 1.40× → 0.70×, duration 0.75× → 1.40×, control 0.82× → 1.30×, accuracy improving 20%. Cast-to-improve is exactly right for Minecraft.
 	•	Avada Kedavra is a dodgeable projectile (speed 2.2, "jet of green light") on a long cooldown behind a deep dark-path gate — a defensibly balanced instant-kill, though isUnblockable() returning true in multiplayer still deserves a second look.

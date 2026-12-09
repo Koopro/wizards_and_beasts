@@ -8,7 +8,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Applied by drinking the Mandrake Restoration Draught. A momentary effect — its only purpose is the
+ * Applied by drinking the Mandrake Restorative Draught. A momentary effect — its only purpose is the
  * {@link #onEffectAdded} hook, which cures basilisk-gaze petrification. The brew system
  * ({@link at.koopro.wizardsandbeasts.brew.def.BrewDefinition}) only knows how to apply mob effects, so
  * the cure is implemented as one rather than adding a bespoke "on drink" hook to the brew pipeline.
