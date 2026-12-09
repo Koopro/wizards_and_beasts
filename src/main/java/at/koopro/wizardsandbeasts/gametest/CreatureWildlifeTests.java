@@ -1418,6 +1418,7 @@ public final class CreatureWildlifeTests {
     private static void nifflerWantsGoldMost(GameTestHelper helper) {
         stage(helper, NIFFLER_Y);
         NifflerEntity niffler = helper.spawn(ModEntities.NIFFLER.get(), new BlockPos(2, NIFFLER_Y, 2));
+        WizardTestSupport.withoutLitter(helper, niffler);
         niffler.setNoAi(true);
         ItemEntity copper = drop(helper, Items.COPPER_INGOT, NIFFLER_Y, 3, 2);
         ItemEntity gold = drop(helper, Items.GOLD_INGOT, NIFFLER_Y, 5, 6);
@@ -1453,8 +1454,10 @@ public final class CreatureWildlifeTests {
                 .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, min(NIFFLER_DIG_Y), max(NIFFLER_DIG_Y)))
                 .thenExecute(() -> {
                     NifflerEntity pocket = helper.spawn(ModEntities.NIFFLER.get(), new BlockPos(1, NIFFLER_DIG_Y, 1));
+                    WizardTestSupport.withoutLitter(helper, pocket);
                     pocket.setNoAi(true);
                     NifflerEntity digger = helper.spawn(ModEntities.NIFFLER.get(), new BlockPos(3, NIFFLER_DIG_Y, 3));
+                    WizardTestSupport.withoutLitter(helper, digger);
                     digger.setNoAi(true);
                     spawned.add(pocket);
                     spawned.add(digger);

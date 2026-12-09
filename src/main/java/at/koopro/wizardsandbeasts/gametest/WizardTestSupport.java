@@ -392,6 +392,19 @@ public final class WizardTestSupport {
         cleanups.addLast(cleanup);
     }
 
+    /**
+     * Takes back the litter a fresh adult niffler brings into the world (three times in ten, one to three babies within
+     * two blocks, AI on: {@code NifflerEventHandler.onNifflerJoinLevel}). Real behaviour, and no scenario's subject:
+     * the babies were never cleared with their parent, and turned up beside later scenarios' creatures (2026-12-09,
+     * found by ScenarioIsolation before chamber_ and ecology_ scenarios). Call right after spawning the adult: the
+     * litter joins in the same call, so it is the babies within three blocks that have not ticked yet.
+     */
+    public static void withoutLitter(GameTestHelper helper, net.minecraft.world.entity.Entity adult) {
+        helper.getLevel().getEntitiesOfClass(at.koopro.wizardsandbeasts.entity.niffler.BabyNifflerEntity.class,
+                        adult.getBoundingBox().inflate(3.0), baby -> baby.tickCount == 0 && baby != adult)
+                .forEach(net.minecraft.world.entity.Entity::discard);
+    }
+
     /** {@link #atEnd} cleanups per running test. Server thread only. */
     private static final java.util.Map<net.minecraft.gametest.framework.GameTestInfo, java.util.Deque<Runnable>> AT_END =
             new java.util.IdentityHashMap<>();

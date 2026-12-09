@@ -68,6 +68,9 @@ public final class CreatureArena {
     /** Any entity, frozen at ({@code x}, {@code z}). */
     public <E extends Entity> E spawn(EntityType<E> type, int x, int z) {
         E entity = helper.spawn(type, new BlockPos(x, y, z));
+        if (entity instanceof at.koopro.wizardsandbeasts.entity.niffler.NifflerEntity niffler && !niffler.isBaby()) {
+            WizardTestSupport.withoutLitter(helper, niffler);
+        }
         if (entity instanceof Mob mob) {
             mob.setNoAi(true);
         }

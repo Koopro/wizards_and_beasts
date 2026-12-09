@@ -50,7 +50,9 @@ final class AdminReportTests {
     }
 
     private static NifflerEntity niffler(GameTestHelper helper) {
-        return helper.spawn(ModEntities.NIFFLER.get(), new BlockPos(1, 2, 1));
+        NifflerEntity niffler = helper.spawn(ModEntities.NIFFLER.get(), new BlockPos(1, 2, 1));
+        WizardTestSupport.withoutLitter(helper, niffler);
+        return niffler;
     }
 
     private static void everyReportBuilds(GameTestHelper helper) {

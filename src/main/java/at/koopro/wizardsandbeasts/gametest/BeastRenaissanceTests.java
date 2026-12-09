@@ -354,8 +354,7 @@ public final class BeastRenaissanceTests {
     // -- helpers -----------------------------------------------------------------------------------
 
     private static void discardLitter(GameTestHelper helper, Entity around) {
-        helper.getLevel().getEntitiesOfClass(BabyNifflerEntity.class, around.getBoundingBox().inflate(6))
-                .forEach(Entity::discard);
+        WizardTestSupport.withoutLitter(helper, around);
     }
 
     private static void face(ServerPlayer player, float yaw) {
