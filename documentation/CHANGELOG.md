@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### The Kneazle gets a new body and coat (2026-12-09)
+
+- **Changed:** the Kneazle is rebuilt from a few broad boxes instead of many thin slivers, on a 64x64 skin. Its
+  coat follows *Fantastic Beasts*: ginger-tan fur with dark rosettes and speckles, big pink-lined ears with dark
+  backs, and a long tail ending in a dark lion-like tuft. The rare smoke coat wears the same markings in greys.
+- **Note:** all bone names stay the same, so every existing Kneazle animation still drives it. The hind legs now
+  stand straight at rest instead of in a zig-zag.
+
 ### Wandwood trees grow in their real shapes (2026-12-09)
 
 - **Changed:** every wandwood tree grows in the form the real species has. The ash is tall with a clear trunk and an
