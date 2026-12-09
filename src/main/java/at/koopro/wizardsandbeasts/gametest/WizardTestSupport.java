@@ -121,6 +121,9 @@ public final class WizardTestSupport {
          * Registers a scenario that rewrites server-wide configuration (applies a whole profile in replace mode,
          * restores a snapshot). Scenarios in one environment run together in one batch, and such a scenario would
          * reset values a neighbour in the same batch has just set; its own environment puts it in a batch of its own.
+         *
+         * <p>Alone in space too: {@link ScenarioIsolation} clears the level of whatever earlier scenarios left there
+         * before the body runs, keeps it clear while it runs, and takes down what the scenario itself left at its end.
          */
         public void addAlone(String name, String description, Consumer<GameTestHelper> scenario) {
             addAlone(name, description, scenario, maxTicks);
@@ -136,7 +139,10 @@ public final class WizardTestSupport {
                     new TestEnvironmentDefinition.AllOf());
             event.registerTest(
                     Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, name),
-                    new ScenarioTest(description, scenario, new TestData<>(own, EMPTY_STRUCTURE, ticks, 0, true)));
+                    new ScenarioTest(description, helper -> {
+                        ScenarioIsolation.begin(helper);
+                        scenario.accept(helper);
+                    }, new TestData<>(own, EMPTY_STRUCTURE, ticks, 0, true)));
         }
 
         /** Registers one scenario against a named structure. */
@@ -274,6 +280,10 @@ public final class WizardTestSupport {
         List<ChunkPos> area = ChunkPos.rangeClosed(new ChunkPos(min), new ChunkPos(max)).toList();
         area.forEach(chunk -> level.setChunkForced(chunk.x, chunk.z, true));
         ChunkReadiness.await(level, area, min.getY(), CHUNK_WAIT_LIMIT_NANOS);
+        ChunkPos low = new ChunkPos(min);
+        ChunkPos high = new ChunkPos(max);
+        ScenarioIsolation.sweep(level, new BlockPos(low.getMinBlockX(), min.getY(), low.getMinBlockZ()),
+                new BlockPos(high.getMaxBlockX(), max.getY(), high.getMaxBlockZ()));
         area.stream().filter(chunk -> !ChunkReadiness.entityTicking(level, chunk, min.getY())).findFirst()
                 .ifPresent(stuck -> LogUtils.getLogger().warn("Forced chunks still not ticking entities after {} s: {}; {}",
                         java.util.concurrent.TimeUnit.NANOSECONDS.toSeconds(CHUNK_WAIT_LIMIT_NANOS),
@@ -324,6 +334,67 @@ public final class WizardTestSupport {
             }
         };
     }
+
+    /**
+     * Runs {@code cleanup} when the scenario ends, pass or fail, timeout included: the place for taking down what a
+     * scenario put into the world (its creatures, a time of day it set). A {@code finally} only covers the setup call,
+     * and a last sequence step or the end of an {@code onEachTick} only runs on the path that reaches it: a failed
+     * {@code check} throws past both. That is how {@code creature_ai_event_wakes_within_a_few_ticks} left its unicorn
+     * alive with its AI on, for the next three scenarios to sense (2026-12-05).
+     *
+     * <p>Cleanups run last registered first, from the test's own listener once the test is done; by then the runner
+     * may already have set up the next batch, whose scenarios have not started.
+     */
+    public static void atEnd(GameTestHelper helper, Runnable cleanup) {
+        java.util.Deque<Runnable> cleanups = AT_END.get(helper.testInfo);
+        if (cleanups == null) {
+            java.util.Deque<Runnable> fresh = new java.util.ArrayDeque<>();
+            AT_END.put(helper.testInfo, fresh);
+            helper.testInfo.addListener(new net.minecraft.gametest.framework.GameTestListener() {
+                private void run(net.minecraft.gametest.framework.GameTestInfo info) {
+                    AT_END.remove(info);
+                    // Last registered first, like undo: what a scenario built is taken down before the isolation
+                    // registered at its start looks for leftovers.
+                    for (Runnable next = fresh.pollLast(); next != null; next = fresh.pollLast()) {
+                        try {
+                            next.run();
+                        } catch (RuntimeException e) {
+                            // The result is already reported; a cleanup that throws must not stop the others.
+                            LogUtils.getLogger().error("GameTest cleanup after {} failed", info.id(), e);
+                        }
+                    }
+                }
+
+                @Override
+                public void testStructureLoaded(net.minecraft.gametest.framework.GameTestInfo info) {
+                }
+
+                @Override
+                public void testPassed(net.minecraft.gametest.framework.GameTestInfo info,
+                                       net.minecraft.gametest.framework.GameTestRunner runner) {
+                    run(info);
+                }
+
+                @Override
+                public void testFailed(net.minecraft.gametest.framework.GameTestInfo info,
+                                       net.minecraft.gametest.framework.GameTestRunner runner) {
+                    run(info);
+                }
+
+                @Override
+                public void testAddedForRerun(net.minecraft.gametest.framework.GameTestInfo old,
+                                              net.minecraft.gametest.framework.GameTestInfo rerun,
+                                              net.minecraft.gametest.framework.GameTestRunner runner) {
+                }
+            });
+            cleanups = fresh;
+        }
+        cleanups.addLast(cleanup);
+    }
+
+    /** {@link #atEnd} cleanups per running test. Server thread only. */
+    private static final java.util.Map<net.minecraft.gametest.framework.GameTestInfo, java.util.Deque<Runnable>> AT_END =
+            new java.util.IdentityHashMap<>();
 
     /**
      * Makes a player wandkind, so {@code SpellNetworkGuards.canUseWand} passes: {@code WIZARDKIND} declares
