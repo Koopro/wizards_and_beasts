@@ -19,7 +19,7 @@ import org.jspecify.annotations.NullMarked;
  * <p>The first wand is free. A new character has no money and cannot cast without a wand, so charging for the first
  * would lock them out of the game; that is the Minecraft compromise, and it is the only one. Every wand after it is
  * paid for from the vault, all or nothing, while the Gringotts module is on — so losing a wand to a rival, or
- * snapping one, costs something again (documentation/CANON_AUDIT.md C-8). {@code ollivanderWandPriceKnuts} = 0
+ * snapping one, costs something again (documentation/lore/CANON_AUDIT.md C-8). {@code ollivanderWandPriceKnuts} = 0
  * makes every wand free.
  */
 @NullMarked

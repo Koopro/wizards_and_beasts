@@ -32,7 +32,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 
 /**
- * The progression loop's rules in a live server (documentation/PROGRESSION_MAP.md): practice is spread over days, the
+ * The progression loop's rules in a live server (documentation/design/character/PROGRESSION_MAP.md): practice is spread over days, the
  * tier and the power curve tell the same story, vanilla XP buys no wizardry, and a bestiary page completed pays the
  * skill web.
  */

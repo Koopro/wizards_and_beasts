@@ -1,5 +1,7 @@
 # Known Issues — 0.1.0-alpha.1
 
+> **Status:** Live, updated as work lands · last changed 2026-11-05.
+
 Player-facing limitations of the current build. Derived from
 [`ModuleDefaults`](../src/main/java/at/koopro/wizardsandbeasts/module/ModuleDefaults.java)
 and the shipped data, not from design intent.
@@ -42,7 +44,7 @@ exist in the registry, which is why a `/give` can hand you something the module 
 | Module | Why |
 |---|---|
 | `AZKABAN` | The fortress jigsaw start pool points at `data/wizards_and_beasts/structure/azkaban.nbt`, a **225-byte placeholder** with no reachable content. No Dementor spawn table, no loot. Turning it on generates an empty crag. |
-| `CHAMBER_OF_SECRETS` | **Resolved 2026-10-29:** the placeholder box was replaced by a playable dungeon (`tools/gen_chamber_nbt.py`, `documentation/CHAMBER_OF_SECRETS.md`) and the module ships as PREVIEW. `ChamberOfSecretsStructure` still gates generation on the module. |
+| `CHAMBER_OF_SECRETS` | **Resolved 2026-10-29:** the placeholder box was replaced by a playable dungeon (`tools/gen_chamber_nbt.py`, `documentation/design/world/CHAMBER_OF_SECRETS.md`) and the module ships as PREVIEW. `ChamberOfSecretsStructure` still gates generation on the module. |
 | `MINISTRY` | Law enforcement — the Trace (by evidence, not by cast), cases, hearings, fines, licences, ranks. Aurors are procedural (no mob) and Azkaban sentences are not served in-game — see §5k. Never enabled in any shipped build; preserved off so existing worlds do not suddenly gain a police force. With it off, illegal magic is legal. |
 | `DARK_ARTS` | Dark-arts gating layer. Off, so the content it would gate falls back to whatever other module owns it. |
 
@@ -401,7 +403,7 @@ nothing ever told a player it existed.
 `skill.wizards_and_beasts.filler.minor_*` display key, to 107 nodes with 30 pathways.** What was
 wrong was not the node count on its own: 41 of those 100 paid a raw attribute, so the cheapest thing
 a player could do with a point was buy the fourteenth +0.5 max health. The design sheet
-[`SKILL_WEB.md`](SKILL_WEB.md) carries the chain-by-chain account; the parts that matter here:
+[`SKILL_WEB.md`](design/magic/SKILL_WEB.md) carries the chain-by-chain account; the parts that matter here:
 
 - **No small node may grant an attribute**, enforced by
   `SkillNodeJsonTest.noSmallNodeGrantsARawAttribute`. Pathways pay in their region's own currency —
@@ -436,7 +438,7 @@ Known limitations:
   Any other is inert; a test now enforces that none ship. 14 nodes use it, all notables where
   toughness is the fantasy — it was 55 before the purge.
 - **Spell power is `PREVIEW`-grade tuning, not balance.** The formula and its bounds are locked by
-  `SpellPowerTest` and documented in [`DEVELOPER_REFERENCE.md`](DEVELOPER_REFERENCE.md); the numbers
+  `SpellPowerTest` and documented in [`DEVELOPER_REFERENCE.md`](dev/DEVELOPER_REFERENCE.md); the numbers
   in it are provisional. Proficiency at zero still lands a freshly-learned spell at 0.65×, which is a
   tuning decision inherited from `ProficiencyScaler` and not yet revisited.
 - **The spell detail panel's power readout excludes the situational channel** — wand corruption,
@@ -591,7 +593,7 @@ Heritage answers "who is this character", not "which race did you pick". The rew
 - **33 spells ship** — 27 datapack JSON under `data/wizards_and_beasts/spells/` plus 6
   bespoke Java in `spell/impl/` (`avada_kedavra`, `expecto_patronum`, `imperio`,
   `obscurus_grasp`, `obscurus_surge`, `protego`). The canon roster in
-  [`SPELL_CORPUS_ROSTER.md`](SPELL_CORPUS_ROSTER.md) lists 154; the remaining 121 are unwritten.
+  [`SPELL_CORPUS_ROSTER.md`](design/magic/SPELL_CORPUS_ROSTER.md) lists 154; the remaining 121 are unwritten.
 - **The loadout is four slots.** Arrow keys pick a slot, `G` opens the full assignment menu.
   A wizard who knows thirty spells still casts from four.
 - **The spell wheel arms the active slot, it does not bypass it.** Hold `X`, sweep to a spell,
@@ -615,7 +617,7 @@ Heritage answers "who is this character", not "which race did you pick". The rew
   declare one. Before this, `ModParticles.typeFor` picked a particle from the spell's *family*, so
   every spell in a family drew the same shape and differed only in hue — Stupefy and Expelliarmus were
   the same red bolt twice. An absent block still falls back to the family look, so a datapack spell
-  that authors nothing is unchanged. See §8 of [`SPELLS.md`](SPELLS.md) for the plug points.
+  that authors nothing is unchanged. See §8 of [`SPELLS.md`](design/magic/SPELLS.md) for the plug points.
 - **Particle counts are capped in the codec**, not trusted: 48 per impact burst, 6 per trail tick.
   Trails are client-side; impact bursts go through `sendParticles` and cost the server too.
 - **A wand hold belongs to the spell it was pressed for.** Switching the active spell mid-hold ends
@@ -1006,7 +1008,7 @@ Still left:
   written by no gameplay (only the Ministry dev kit resets them).
 - ~~**Players are never informants.**~~ Since 2026-10-15 a player the server recorded as an eyewitness may testify
   (`/wandb ministry testify`); their word is capped and never names anyone on its own
-  ([MINISTRY_LAW.md](MINISTRY_LAW.md)).
+  ([MINISTRY_LAW.md](design/world/MINISTRY_LAW.md)).
 - **Casework is chat.** The Auror board, the dossier and the plea are commands with clickable buttons; there is no
   screen yet. An Auror is credited for a closed case only if online when it closes.
 - **Dangerous creatures count only at a cast.** A creature rated XXXX or above in a Muggle's view makes the
@@ -1057,7 +1059,7 @@ Still left:
   spreading a client's packets over more server ticks.
 - Everything else in the mod still has **no in-world coverage**: no block entity, structure, GUI,
   brewing, Floo or creature behaviour is exercised by a game test.
-- The vertical slice is verified by hand — see [`ALPHA_SMOKE.md`](ALPHA_SMOKE.md).
+- The vertical slice is verified by hand — see [`ALPHA_SMOKE.md`](release/ALPHA_SMOKE.md).
 - Pure logic is covered by JUnit under `src/test/java`; that is the preferred home for anything
   that does not need a live world.
 

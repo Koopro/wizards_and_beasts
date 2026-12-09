@@ -84,7 +84,7 @@ public final class MinistryTrace {
      * An Unforgivable Curse reached {@code victim}. The crime is using one "on a fellow human being" (<i>Goblet of
      * Fire</i> ch. 14), so on a person — a player, a villager or trader, an illager — it is filed as the Unforgivable
      * it is. On a creature it is filed as Dark magic: it still leaves wand residue, still weighs in any case, and
-     * witnesses still report it, but it is not the life-sentence charge (documentation/CANON_AUDIT.md C-2).
+     * witnesses still report it, but it is not the life-sentence charge (documentation/lore/CANON_AUDIT.md C-2).
      * {@code onSuccessfulCast} is no longer called for Unforgivables at release, so a curse that hits no one is not
      * an incident.
      */

@@ -35,7 +35,7 @@ import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.retire;
 
 /**
- * Regressions for the Beast Renaissance correctness pass (BR-0, {@code documentation/BEAST_RENAISSANCE.md} §2.3).
+ * Regressions for the Beast Renaissance correctness pass (BR-0, {@code documentation/design/creatures/BEAST_RENAISSANCE.md} §2.3).
  * Each scenario names the defect it pins. Rules that need no world are unit tests; these are the claims only a
  * running server can answer.
  */

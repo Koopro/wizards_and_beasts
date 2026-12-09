@@ -25,7 +25,7 @@ public record RequestOWLExamPacket() implements CustomPacketPayload {
             if (!(context.player() instanceof ServerPlayer player)) return;
             // Opens an O.W.L. sitting. ExamSittings.begin makes every check — the module, the desk within reach
             // (the screen is opened client-side, so the server never saw the desk: 2026-09-29,
-            // documentation/MULTIPLAYER_AUDIT.md), the resit wait, a sitting already open.
+            // documentation/audits/2026-09_MULTIPLAYER_AUDIT.md), the resit wait, a sitting already open.
             at.koopro.wizardsandbeasts.education.ExamSittings.begin(player,
                     at.koopro.wizardsandbeasts.owl.Qualification.OWL, true);
         });

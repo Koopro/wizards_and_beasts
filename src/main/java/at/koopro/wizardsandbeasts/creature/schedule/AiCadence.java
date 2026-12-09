@@ -5,7 +5,7 @@ import org.jspecify.annotations.NullMarked;
 
 /**
  * How often a piece of creature behaviour runs. Every behaviour picks one tier and says so; the tier decides its
- * cost (documentation/CREATURE_AI_SCHEDULING.md).
+ * cost (documentation/dev/CREATURE_AI_SCHEDULING.md).
  *
  * <ul>
  *   <li>{@link #FAST} — every tick. Movement-critical state only: steering, the look target, a pursuit's next step.

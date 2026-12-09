@@ -26,7 +26,7 @@ import java.util.Map;
  * <p>Cooldowns are per player and per deed, saved on the {@code DEED_COOLDOWNS} attachment against absolute game
  * time. They used to be held in memory only and cleared at logout, which meant a relog reset every one of them: a
  * player could cast the Patronus, log out, log in and cast it again for another three points of standing
- * (2026-09-29, documentation/MULTIPLAYER_AUDIT.md). Game time is monotonic across restarts, so a saved cooldown
+ * (2026-09-29, documentation/audits/2026-09_MULTIPLAYER_AUDIT.md). Game time is monotonic across restarts, so a saved cooldown
  * never owes anyone standing — it only stops the same deed scoring twice inside its window.
  */
 @NullMarked

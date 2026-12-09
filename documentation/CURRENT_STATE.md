@@ -1,4 +1,6 @@
-Wizards & Beasts — Design Audit (Rev 2 · 2026-08-10)
+# Current state — design audit (Rev 2 · 2026-08-10)
+
+> **Status:** Live, updated as work lands · last changed 2026-11-25.
 
 Lead Game Designer / Minecraft + Wizarding World consultant review. Based on reading the actual repo (1,137 Java files, ~99.5k LOC, 682 hand-authored + 891 generated data files), not the docs — which I treated as stale where they disagreed with source. Re-verified from scratch; where this revision disagrees with Rev 1, the code moved.
 
@@ -162,7 +164,7 @@ Heritage — genuinely excellent, and now well presented (best RPG idea in the m
 
 Worldgen / exploration — still nearly absent (3/10). Two structures total: azkaban_fortress and chamber_of_secrets, both one-per-world set pieces. There are 7 configured and 7 placed features — four wandwood trees plus devil's snare, mallowsweet and mandrake patches — so the overworld has magical flora, but no magical places. No wizard hamlet, no roadside shrine, no ruin with a spellbook, no reason to wander. One custom dimension (extension_realm) serves the trunk/pocket system. Creatures spawn naturally (BeastSpawnHandler) and now look like creatures, which helps. Minecraft's core verb is explore and discover; this mod still barely participates. Unchanged and now the clearest single weakest pillar.
 
-Currency — one sink lighter, and the remaining one is honest. The Gringotts vault (Knuts/Sickles/Galleons) gated both wand-buying and spell-learning; the spell half is gone with the vendor (2026-09-10), because charging for the contents of your own head is what made the early game read as a shop rather than a school. Money now buys objects only — a wand, a broom, a book someone else wrote. That left wand-buying and the skill respec fee as the sinks. **2026-10-07:** two service sinks added — Ollivander's wand care and the Ministry's licence endorsement fee — every charge now goes through one all-or-nothing door (`GringottsBilling`) with a per-world ledger of sources against sinks, and the full earn/spend design is in `documentation/ECONOMY.md`.
+Currency — one sink lighter, and the remaining one is honest. The Gringotts vault (Knuts/Sickles/Galleons) gated both wand-buying and spell-learning; the spell half is gone with the vendor (2026-09-10), because charging for the contents of your own head is what made the early game read as a shop rather than a school. Money now buys objects only — a wand, a broom, a book someone else wrote. That left wand-buying and the skill respec fee as the sinks. **2026-10-07:** two service sinks added — Ollivander's wand care and the Ministry's licence endorsement fee — every charge now goes through one all-or-nothing door (`GringottsBilling`) with a per-world ledger of sources against sinks, and the full earn/spend design is in `documentation/design/world/ECONOMY.md`.
 
 Vocations — thin (unchanged). 5 vocations, each granting 1–2 small abilities tied to a tree (Duelist = spell power + cast speed; Wandlore = +0.1 wand affinity). They point at different activities but the mechanical grant is minor; playstyle divergence comes from which abilities you unlock, not the vocation itself.
 

@@ -20,7 +20,7 @@ import java.util.Optional;
  * }</pre>
  *
  * Neither is needed: a plate is found at {@link IllustrationStage#conventionalTexture} when it exists, and the
- * journal falls back stage by stage to whatever art is there (documentation/BESTIARY_ILLUSTRATION_SPEC.md).
+ * journal falls back stage by stage to whatever art is there (documentation/design/creatures/BESTIARY_ILLUSTRATION_SPEC.md).
  *
  * @param art              stage → texture, overriding the conventional path
  * @param signatureCaption lang key for the line under the signature illustration

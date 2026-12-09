@@ -22,7 +22,7 @@ import org.jspecify.annotations.NullMarked;
  * standing on their last heartbeats, and the draught is spent. Drinking again once the day is out renews it. That is
  * the one thing the Elixir does: it keeps you alive. It is not a healing potion, a shield or a cleanse; the Stone used
  * to be a permanent Regeneration II / Absorption III / Resistance aura that wiped every effect
- * (documentation/CANON_AUDIT.md C-9). A Dementor's Kiss is not death, and the Elixir does nothing about it.
+ * (documentation/lore/CANON_AUDIT.md C-9). A Dementor's Kiss is not death, and the Elixir does nothing about it.
  */
 @NullMarked
 @EventBusSubscriber(modid = WizardsAndBeastsMod.MODID)

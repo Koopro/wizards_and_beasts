@@ -38,7 +38,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * werewolf layers; this system only declares which set applies, through
  * {@code ObscurialRules.constraintsFor}. Casting is deliberately excluded from that set — dark form is
  * the one transformed state in the mod that is <em>supposed</em> to cast, and its spell policy is gated
- * separately by {@code SpellCastGate}. See {@code documentation/TRANSFORMED_PLAYER_CONTRACT.md}.
+ * separately by {@code SpellCastGate}. See {@code documentation/dev/TRANSFORMED_PLAYER_CONTRACT.md}.
  */
 @EventBusSubscriber(modid = WizardsAndBeastsMod.MODID)
 public final class ObscurialHeritageHandler {

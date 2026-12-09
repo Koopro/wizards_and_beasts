@@ -38,7 +38,7 @@ import java.util.List;
 /**
  * Builds a creature's {@link Perception}. The only place the ecology layer touches the world.
  *
- * <p><b>Cost</b> (the MEDIUM tier, documentation/CREATURE_AI_SCHEDULING.md). One bounded entity query
+ * <p><b>Cost</b> (the MEDIUM tier, documentation/dev/CREATURE_AI_SCHEDULING.md). One bounded entity query
  * ({@code sense_radius}, at most 32 blocks) per creature every {@link #INTERVAL} ticks, staggered by entity id so a
  * herd does not look around on the same tick, plus at most one more per event wake. Everything — kin, threats, prey,
  * people, things on the ground — is classified in that one pass, into a reused list ({@link AiScratch}), comparing

@@ -23,7 +23,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Combat identity (BR-4, {@code documentation/BEAST_RENAISSANCE.md} §4.7) in a running world: a declared combat
+ * Combat identity (BR-4, {@code documentation/design/creatures/BEAST_RENAISSANCE.md} §4.7) in a running world: a declared combat
  * profile is fought as declared, and physical missiles fly and land. The beat itself, tick by tick, is in
  * {@code CombatRhythmTest}.
  */

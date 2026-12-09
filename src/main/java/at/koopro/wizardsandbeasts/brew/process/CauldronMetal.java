@@ -8,7 +8,7 @@ import java.util.Locale;
 /**
  * What a pot is made of, and how that changes a brew (owner 2026-12-01: each metal behaves differently).
  *
- * <p>No book gives a metal a brewing effect (docs/development/BREWING_CANON.md §A). The hooks are: Pottermore's
+ * <p>No book gives a metal a brewing effect (documentation/lore/BREWING_CANON.md §A). The hooks are: Pottermore's
  * brewing game (pewter slowest, brass middle, copper about a quarter faster), Neville melting pewter pots (PS8, GF14),
  * Percy's thin imported cauldron bottoms that leak (GF5), the Diagon Alley sign (copper, brass, pewter, silver,
  * self-stirring, collapsible; PS5) and Harry wanting a solid gold one (PS5). Everything past those hooks is ours.

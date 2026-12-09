@@ -35,13 +35,16 @@ Apparition, brewing, creatures and a skill web.
 2. Drop into `mods/`:
    - the Wizards & Beasts jar (from a CI run's `wizards-and-beasts-mod-artifact`, or `build/libs/`)
    - **[GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) `5.4.5`** — required, not bundled
+   - **[Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) `14.0.0`+** — required, not bundled (robes, cloaks, hats, rings and amulets are worn in Curios slots)
    - [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) — optional, adds recipe viewing
 3. The mod must be on **both** client and server.
 
 ### First steps
 
-- On first join you pick a **heritage**. The dossier screen previews what each one changes
-  (health, speed, armour, size, magic power, whether it can hold a wand at all).
+- On first join you pick a **heritage**: Wizardkind, Goblin, House-Elf, Veela, Giant, Centaur, Vampire or
+  Merpeople. The dossier screen previews what each one changes (health, speed, armour, size, magic power,
+  whether it can hold a wand at all). Lycanthropy, an Obscurus and vampirism are **conditions** you can
+  catch or develop later, not starting choices.
 - Get a wand from Ollivander. No wand bonds without a heritage.
 - Spells are **found, not bought**: spellbooks turn up in village houses, stronghold libraries and
   other loot. Hold right-click to read one. A wizard who knows a spell can write a copy at a Study
@@ -59,7 +62,7 @@ deliberately unfinished in this build. Bug reports use the
 | Pillar | Highlights |
 |---|---|
 | **Wands & spells** | Datapack-defined woods and cores with visible cast stats in the tooltip; wand allegiance (a stolen wand casts worse); four-slot loadout + spell wheel; Java and JSON spells; per-spell proficiency curve |
-| **Character** | Heritages and variants, innate player stats (POWER / PRECISION / REFLEXES / WILLPOWER), skill web, vocations, Animagus and Obscurial forms, character sheet |
+| **Character** | Eight heritages with variants, three acquired conditions (werewolf, Obscurial, vampire), innate player stats (POWER / PRECISION / REFLEXES / WILLPOWER), skill web, vocations, Animagus and Obscurial forms, character sheet |
 | **Getting around** | Tiered brooms with real flight physics, Floo Network (powder → light → speak → arrive), Apparition, pocket dimensions / expanded trunks |
 | **Brewing & herbology** | Cauldron block entity with tiers; signature brews (Veritaserum, Draught of Living Death, Amortentia, …) built on a component codec; mod flora as ingredients |
 | **Creatures** | GeckoLib-rigged, data-driven creature roster with ability kits; bonding, gifts and breeding on selected species; Bestiary that unlocks on sight |
@@ -76,13 +79,17 @@ All rebindable under *Options → Controls*.
 | `X` (hold) | Spell wheel — aim, release to arm the hovered spell |
 | Arrow keys | Select spell slot up / right / down / left |
 | `G` | Spell menu |
+| `I` | Inspect the held wand |
 | `K` | Skill web |
 | `C` | Character sheet |
+| `J` | Journal |
+| `O` | Brewing log |
+| `U` | Menagerie (companions) |
 | `V` (hold) | Ability wheel |
 | `R` | Use selected ability |
 | `N` / `M` / `B` | Quick ability slots 1–3 |
 | `H` | Toggle hood |
-| *unbound* | Toggle stat HUD |
+| *unbound* | Toggle stat HUD, open wardrobe |
 
 `F6` / `F7` / `F8` belong to the model debug editor and are not meant for play.
 
@@ -121,8 +128,8 @@ with `/wandb admin module set`.
 | `DISABLED` | Off; content stays registered, access is refused. Operators can turn it on |
 | `COMING_SOON` | Off and out of an operator's reach (nothing ships in this state) |
 
-Shipped **off** by default: `AZKABAN` and `CHAMBER_OF_SECRETS` (placeholder structures),
-`MINISTRY` (law enforcement), `DARK_ARTS`. The full table and the reason for each `PREVIEW` is in
+Shipped **off** by default: `AZKABAN` (placeholder structure), `MINISTRY` (law enforcement) and
+`DARK_ARTS`. `CHAMBER_OF_SECRETS` ships as `PREVIEW`. The full table and the reason for each `PREVIEW` is in
 [`KNOWN_ISSUES.md` §1–3](documentation/KNOWN_ISSUES.md); the source of truth is
 [`ModuleDefaults`](src/main/java/at/koopro/wizardsandbeasts/module/ModuleDefaults.java).
 
@@ -207,7 +214,7 @@ src/main/java/at/koopro/wizardsandbeasts/
 src/main/resources/   hand-authored assets and datapack JSON (spells, brews, creatures, skills, wand woods/cores, …)
 src/generated/        datagen output, committed
 src/test/             JUnit tests
-documentation/        design docs, audits, changelog — see below
+documentation/        design docs, references, lore research, audits, changelog — see below
 ```
 
 Features are rooted by package; don't introduce a generic `common/` package.
@@ -230,23 +237,23 @@ Features are rooted by package; don't introduce a generic `common/` package.
 
 ## Documentation map
 
-Everything lives in [`documentation/`](documentation/). Put new docs there — **root-level `.md` files
-other than this README are git-ignored** and will silently never be committed
-([why](documentation/README.md)).
+Everything lives in [`documentation/`](documentation), and
+[`documentation/README.md`](documentation/README.md) indexes every file. Put new docs there: **root-level
+`.md` files other than this README, and anything under `docs/`, are git-ignored** and silently never
+committed ([why](documentation/README.md#why-documentation-and-not-docs)).
 
-| Start here | For |
+| Folder | What is in it |
 |---|---|
-| [`CHANGELOG.md`](documentation/CHANGELOG.md) | What changed, build by build |
-| [`KNOWN_ISSUES.md`](documentation/KNOWN_ISSUES.md) | Player-facing limitations of this build |
-| [`DEVELOPER_REFERENCE.md`](documentation/DEVELOPER_REFERENCE.md) | Package layout, registries, datapack architecture, networking, key classes, extension guide |
-| [`ALPHA_RELEASE_GATE.md`](documentation/ALPHA_RELEASE_GATE.md) | Tagging decision procedure — work top to bottom, ends in "tag" or "fix X first" |
-| [`ALPHA_SMOKE.md`](documentation/ALPHA_SMOKE.md) | By-hand in-game checks the automated gate cannot cover |
-| [`CURRENT_STATE.md`](documentation/CURRENT_STATE.md) | Design audit: what the mod is, what's strong, what's still thin |
+| [`documentation/`](documentation) | The live files: [`CHANGELOG.md`](documentation/CHANGELOG.md), [`KNOWN_ISSUES.md`](documentation/KNOWN_ISSUES.md), [`CURRENT_STATE.md`](documentation/CURRENT_STATE.md), [`AUDIT_PUNCHLIST.md`](documentation/AUDIT_PUNCHLIST.md) |
+| [`release/`](documentation/release) | [Release gate](documentation/release/ALPHA_RELEASE_GATE.md) and the [by-hand smoke checks](documentation/release/ALPHA_SMOKE.md) the automated gate cannot cover |
+| [`admin/`](documentation/admin) | The in-game Control Center and `/wandb admin`, one page per section |
+| [`dev/`](documentation/dev) | [Developer reference](documentation/dev/DEVELOPER_REFERENCE.md), [system interaction map](documentation/dev/SYSTEM_INTERACTION_MAP.md), schemas and pipelines |
+| [`design/`](documentation/design) | System designs by area (magic, character, creatures, world, visual) and the [design decisions](documentation/design/DESIGN_DECISIONS.md) log |
+| [`status/`](documentation/status) | Per-feature state of creatures, heritages and artefacts |
+| [`lore/`](documentation/lore) | Wizarding World research with sources, and the canon audits |
+| [`audits/`](documentation/audits) | Dated audit snapshots, oldest first |
+| [`history/`](documentation/history) | Superseded plans and logs |
 
-System deep-dives: [`SPELLS.md`](documentation/SPELLS.md),
-[`SPELL_EFFECT_COMPONENTS.md`](documentation/SPELL_EFFECT_COMPONENTS.md),
-[`SKILL_WEB.md`](documentation/SKILL_WEB.md), [`CREATURES.md`](documentation/CREATURES.md),
-[`GUI_DESIGN_SYSTEM.md`](documentation/GUI_DESIGN_SYSTEM.md),
-[`PLAYER_POSE_LAYER_SCHEMA.md`](documentation/PLAYER_POSE_LAYER_SCHEMA.md).
-
-Superseded design docs are kept in [`documentation/history/`](documentation/history/).
+Every document opens with a status line (Live, Reference, Snapshot or Superseded) so you can tell at a
+glance whether to trust it over the code. `DocumentationLinksTest` fails the build when a link between
+documents, or a document path named in code, no longer resolves.

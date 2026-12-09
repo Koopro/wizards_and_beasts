@@ -21,7 +21,7 @@ import java.util.Optional;
  *       {@code resist_fraction}, which is what the single number meant before the two were split.</li>
  * </ul>
  *
- * <p>Split for the dragons (documentation/CANON_AUDIT.md C-12): a dragon takes "about half a dozen wizards" to stun
+ * <p>Split for the dragons (documentation/lore/CANON_AUDIT.md C-12): a dragon takes "about half a dozen wizards" to stun
  * (<i>Goblet of Fire</i> ch. 19), but giving it the same number as damage heal-back would have been a combat
  * rebalance nobody asked for. The mod's spells deal {@code damageSources().magic()} ({@link DamageTypes#MAGIC});
  * indirect magic is covered too.

@@ -33,7 +33,7 @@ import java.util.Optional;
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 
 /**
- * Integrations between systems that used to run side by side (documentation/SYSTEM_INTERACTION_MAP.md): one hide rule
+ * Integrations between systems that used to run side by side (documentation/dev/SYSTEM_INTERACTION_MAP.md): one hide rule
  * for creatures and heritage, a wand that bonds through practice, and a creature bond that completes its bestiary
  * page and so pays the skill web.
  */

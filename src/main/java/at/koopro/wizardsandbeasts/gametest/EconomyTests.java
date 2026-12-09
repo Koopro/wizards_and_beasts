@@ -34,7 +34,7 @@ import java.util.Map;
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 
 /**
- * The economy's transaction safety and its two new sinks against the live server (documentation/ECONOMY.md §5–6):
+ * The economy's transaction safety and its two new sinks against the live server (documentation/design/world/ECONOMY.md §5–6):
  * a refused charge leaves every coin where it was, Ollivander's wand care quotes then bills once, the Ministry's
  * endorsement fee is taken only on success, and the ledger books each flow.
  *

@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Finds water to drink and food to forage without scanning the world.
  *
- * <p><b>Cost</b> (the SLOW tier, documentation/CREATURE_AI_SCHEDULING.md). A search reads at most
+ * <p><b>Cost</b> (the SLOW tier, documentation/dev/CREATURE_AI_SCHEDULING.md). A search reads at most
  * {@link #COLUMNS} columns — a grid every {@link #STRIDE} blocks out to {@link #RADIUS}, shifted by a random offset
  * each time so repeated searches cover the gaps, nearest columns first so the nearest find wins — each
  * {@link #DEPTH} blocks tall: at most 392 block reads, never into an unloaded chunk. It runs only when a need is close

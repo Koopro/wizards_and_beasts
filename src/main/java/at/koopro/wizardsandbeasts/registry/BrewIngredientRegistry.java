@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * The canon potion ingredients and the brewing tools (brewing remake P2; sources and cites in
- * docs/development/BREWING_CANON.md §D). Ingredients are plain items now; Herbology crops come later (owner
+ * documentation/lore/BREWING_CANON.md §D). Ingredients are plain items now; Herbology crops come later (owner
  * 2026-12-01). A prepared ingredient is the same item with a {@code prep_form} component.
  */
 @NullMarked

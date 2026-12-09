@@ -27,7 +27,7 @@ public final class CreatureDefinitionRegistry {
      * The current definitions map itself. A reload replaces it with a new instance, so a caller that remembers
      * which instance it read from can cache a lookup and know exactly when the cache went stale — which is what
      * {@code GenericBeastEntity.definition()} does, because vanilla asks a creature things like
-     * {@code fireImmune()} many times per tick (documentation/PERFORMANCE_AUDIT.md).
+     * {@code fireImmune()} many times per tick (documentation/audits/2026-09_PERFORMANCE_AUDIT.md).
      */
     public static Map<Identifier, CreatureDefinition> snapshot() {
         return DEFINITIONS;

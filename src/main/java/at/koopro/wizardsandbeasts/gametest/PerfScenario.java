@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A load scenario for documentation/PERFORMANCE_AUDIT.md, not a correctness test.
+ * A load scenario for documentation/audits/2026-09_PERFORMANCE_AUDIT.md, not a correctness test.
  *
  * <p>Registered only when the JVM runs with {@code -Dwandb.perf=true}, and then <em>instead of</em> every other
  * scenario, so the server is doing nothing else: a walled 33x33 arena, one of every registered creature (twice over),

@@ -31,7 +31,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Photographs the look previews (docs/development/LOOK_PREVIEW_REFERENCE.md): the Quidditch balls, Norbert's egg in a
+ * Photographs the look previews (documentation/lore/LOOK_PREVIEW_REFERENCE.md): the Quidditch balls, Norbert's egg in a
  * fire, and the Dark Mark over the trees at night. Development only, inert unless {@code WB_LOOK_PREVIEW=1};
  * {@code WB_LOOK_PREVIEW_WORLD} names the save. Shots go to {@code screenshots/look_preview}.
  */

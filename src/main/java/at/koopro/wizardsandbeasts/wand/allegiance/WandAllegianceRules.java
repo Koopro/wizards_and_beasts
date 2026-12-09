@@ -30,7 +30,7 @@ public final class WandAllegianceRules {
      * Defeats of the master that win an ordinary wand, before temperament: one. Harry wins Draco's hawthorn and
      * unicorn-hair wand, and through it the Elder Wand, in a single struggle at Malfoy Manor (<i>Deathly
      * Hallows</i> ch. 24, 36), and Ollivander speaks of a wand "won", never of a count. It was two, which
-     * contradicted that (documentation/CANON_AUDIT.md C-3). Woods and cores Ollivander calls hard to part from
+     * contradicted that (documentation/lore/CANON_AUDIT.md C-3). Woods and cores Ollivander calls hard to part from
      * their owner still add to it through {@code extra_wins}.
      */
     public static final int BASE_WINS_TO_TRANSFER = 1;

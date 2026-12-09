@@ -82,7 +82,7 @@ public final class AdminOpsCommands {
 
     /**
      * {@code /wandb admin economy ledger}: Gringotts' totals per money flow, and sources against sinks — whether this
-     * world's money is being made faster than it is spent (documentation/ECONOMY.md §5). Read-only; needs the
+     * world's money is being made faster than it is spent (documentation/design/world/ECONOMY.md §5). Read-only; needs the
      * Economy section's capability.
      */
     public static LiteralArgumentBuilder<CommandSourceStack> economy() {

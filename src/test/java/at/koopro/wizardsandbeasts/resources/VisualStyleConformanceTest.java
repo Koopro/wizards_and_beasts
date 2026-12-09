@@ -22,7 +22,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The measurable rules of {@code documentation/VISUAL_STYLE_GUIDE.md}, checked on the shipped files.
+ * The measurable rules of {@code documentation/design/visual/VISUAL_STYLE_GUIDE.md}, checked on the shipped files.
  *
  * <p>Each rule here exists because the mod once shipped the opposite and nobody saw it until it
  * was measured against vanilla (visual consistency audit, 2026-09-27): castle stone that was a
