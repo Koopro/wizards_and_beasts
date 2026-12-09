@@ -49,6 +49,14 @@ public final class PoachingTests {
     private static void filedWhenSeen(GameTestHelper helper) {
         Runnable ministry = WizardTestSupport.leaseModule(Module.MINISTRY);
         ServerPlayer hunter = player(helper, "UnicornHunter");
+        // Batches reuse coordinates, and a failed scenario elsewhere can leave an official behind, saved with its chunk
+        // (two goblin tellers of age 0 watched this one, full suite 2026-12-09). This scenario runs alone: any official
+        // in range now is a leftover, not part of it.
+        helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                hunter.getBoundingBox().inflate(48.0),
+                e -> !(e instanceof net.minecraft.world.entity.player.Player)
+                        && e.getType().is(at.koopro.wizardsandbeasts.ministry.licence.MinistryLicenceTags.MINISTRY_OFFICIALS))
+                .forEach(net.minecraft.world.entity.Entity::discard);
         Mob official = null;
         try {
             Mob unicorn = (Mob) creature("unicorn").spawn(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 3)),

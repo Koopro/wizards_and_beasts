@@ -252,8 +252,9 @@ final class HouseElfTests {
         Runnable ministry = WizardTestSupport.leaseModule(Module.MINISTRY);
         ServerPlayer goblin = player(helper, "Griphook", Heritage.GOBLIN, HeritageVariant.GOBLIN_COMMON);
         ServerPlayer wizard = wizard(helper, "Ollivander");
+        Mob official = null;
         try {
-            Mob official = (Mob) ModEntities.GOBLIN_TELLER.get().spawn(helper.getLevel(),
+            official = (Mob) ModEntities.GOBLIN_TELLER.get().spawn(helper.getLevel(),
                     helper.absolutePos(new BlockPos(2, 1, 2)), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             check(helper, official != null, () -> "no official to watch");
             official.setNoAi(true);
@@ -271,9 +272,13 @@ final class HouseElfTests {
                     () -> "the offence was not filed");
             check(helper, !CodeOfWandUse.check(goblin), () -> "the same wand was reported twice in one day");
             check(helper, !CodeOfWandUse.check(wizard), () -> "a wizard was fined for carrying a wand");
-            official.discard();
             helper.succeed();
         } finally {
+            // Always, pass or fail: a teller left behind is saved with its chunk and watches the next batch's
+            // scenarios (poaching_is_filed_when_an_official_sees_it found two, full suite 2026-12-09).
+            if (official != null) {
+                official.discard();
+            }
             retire(helper, goblin);
             retire(helper, wizard);
             ministry.run();
