@@ -113,6 +113,12 @@ public final class SettlementTests {
     private SettlementTests() {}
 
     public static void contribute(WizardTestSupport.Registrar tests) {
+        tests.addAlone("settlement_a_post_is_gone_after_its_scenario_a",
+                "settlement: a post a scenario staffed is gone, with its person, once that scenario ends",
+                helper -> postGoneAfterItsScenario(helper, "a"));
+        tests.addAlone("settlement_a_post_is_gone_after_its_scenario_b",
+                "settlement: a post a scenario staffed is gone, with its person, once that scenario ends",
+                helper -> postGoneAfterItsScenario(helper, "b"));
         tests.addAlone("settlement_post_fills_itself_once",
                 "settlement: a post brings its person once, named and with a role; further looks bring nobody else",
                 SettlementTests::postFillsOnce);
@@ -261,14 +267,37 @@ public final class SettlementTests {
 
     /** A post for {@code role} at the plot's post position, on a site wiped clean for this scenario. */
     private static SettlementPostBlockEntity post(GameTestHelper helper, String role) {
+        return postAt(helper, helper.absolutePos(POST), role);
+    }
+
+    /**
+     * A post for {@code role} at {@code pos} (world coordinates), on a site wiped clean for this scenario, and taken
+     * down with its person and its record when the scenario ends, pass or fail. A post is a spawner: one left standing
+     * in a plot staffed itself whenever a later scenario forced that chunk, and its person walked into scenarios that
+     * had nothing to do with settlements (2026-12-09, found by ScenarioIsolation in flight_, combat_, creature_ai_).
+     */
+    private static SettlementPostBlockEntity postAt(GameTestHelper helper, BlockPos pos, String role) {
         ServerLevel level = helper.getLevel();
-        BlockPos pos = helper.absolutePos(POST);
         SettlementData.get(level).forget(SettlementData.siteKey(level, new ChunkPos(pos)));
         level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         level.setBlockAndUpdate(pos, ModBlocks.SETTLEMENT_POST.get().defaultBlockState());
+        WizardTestSupport.atEnd(helper, () -> takeDownPost(level, pos));
         SettlementPostBlockEntity post = (SettlementPostBlockEntity) level.getBlockEntity(pos);
         post.setRole(id(role).toString());
         return post;
+    }
+
+    /** The post at {@code pos} gone, its person with it, and its site's record forgotten. */
+    static void takeDownPost(ServerLevel level, BlockPos pos) {
+        String site = SettlementData.siteKey(level, new ChunkPos(pos));
+        SettlementData.Post record = SettlementData.get(level).post(new PostRef(site, pos.asLong()));
+        if (record != null) {
+            record.npc().map(level::getEntity).ifPresent(Entity::discard);
+        }
+        if (level.isLoaded(pos) && level.getBlockState(pos).is(ModBlocks.SETTLEMENT_POST.get())) {
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+        }
+        SettlementData.get(level).forget(site);
     }
 
     private static PostRef ref(GameTestHelper helper) {
@@ -310,6 +339,33 @@ public final class SettlementTests {
     }
 
     // -- scenarios -------------------------------------------------------------------------------------
+
+    /** Where the other half of the pair left its post; batch order is not fixed, so each half checks and leaves. */
+    private static @org.jspecify.annotations.Nullable BlockPos postLeftAt;
+    private static String postLeftBy = "";
+
+    /**
+     * A post left standing is a spawner: whenever a later scenario forces its chunk, it staffs itself. Each half first
+     * brings the other's post's chunks up and finds neither the post nor anyone from it, then staffs a post of its own
+     * and ends without taking it down itself, as {@code settlement_post_fills_itself_once} did until 2026-12-09.
+     */
+    private static void postGoneAfterItsScenario(GameTestHelper helper, String name) {
+        ServerLevel level = helper.getLevel();
+        if (postLeftAt != null) {
+            BlockPos at = postLeftAt;
+            WizardTestSupport.forceChunksAt(level, at.offset(-16, 0, -16), at.offset(16, 0, 16));
+            check(helper, !level.getBlockState(at).is(ModBlocks.SETTLEMENT_POST.get()),
+                    () -> "the post scenario " + postLeftBy + " staffed still stands at " + at.toShortString());
+            List<Entity> people = level.getEntities((Entity) null, new AABB(at).inflate(32.0),
+                    entity -> entity.hasData(ModAttachments.SETTLEMENT_POST.get()));
+            check(helper, people.isEmpty(), () -> "people from posts are near where " + postLeftBy + " left one: " + people);
+        }
+        SettlementPostBlockEntity post = post(helper, "keeper");
+        staffed(helper, post);
+        postLeftAt = helper.absolutePos(POST);
+        postLeftBy = name;
+        helper.succeed();
+    }
 
     private static void postFillsOnce(GameTestHelper helper) {
         SettlementPostBlockEntity post = post(helper, "keeper");
@@ -602,6 +658,7 @@ public final class SettlementTests {
             check(helper, new ChunkPos(keeperAt).equals(new ChunkPos(scholarAt)), () -> "setup: the two posts straddle a chunk");
             SettlementPostBlockEntity keeperPost = post(helper, "keeper");
             level.setBlockAndUpdate(scholarAt, ModBlocks.SETTLEMENT_POST.get().defaultBlockState());
+            WizardTestSupport.atEnd(helper, () -> takeDownPost(level, scholarAt));
             SettlementPostBlockEntity scholarPost = (SettlementPostBlockEntity) level.getBlockEntity(scholarAt);
             scholarPost.setRole(id("scholar").toString());
             keeperPost.lookLoaded(level, keeperAt);
@@ -676,6 +733,12 @@ public final class SettlementTests {
             SettlementData.get(level).forget(site);
         };
         String[] name = new String[1];
+        // A timeout passes no guarded step; the post would stay, and staff itself when anything forces this chunk.
+        WizardTestSupport.atEnd(helper, () -> {
+            force.accept(true);
+            takeDownPost(level, at);
+            restore.run();
+        });
         force.accept(true);
         helper.startSequence()
                 .thenWaitUntil(() -> check(helper, level.isPositionEntityTicking(at), () -> "setup: the far chunk never ticked"))
@@ -1757,9 +1820,21 @@ public final class SettlementTests {
         throw new IllegalStateException("no plaza turned " + rotation);
     }
 
+    /**
+     * Places a whole hamlet, and takes it down again when the scenario ends, pass or fail: its posts are spawners, and
+     * a scene left standing after a failed check staffed itself whenever a later scenario loaded it.
+     */
     private static void place(GameTestHelper helper, StructureStart start) {
         ServerLevel level = helper.getLevel();
         BoundingBox all = start.getBoundingBox();
+        BoundingBox feet = footprint(start);
+        WizardTestSupport.atEnd(helper, () -> {
+            BoundingBox scene = new BoundingBox(feet.minX(), Math.min(feet.minY(), SCENE_FLOOR - SCENE_ROCK - 4), feet.minZ(),
+                    feet.maxX(), feet.maxY(), feet.maxZ());
+            level.getEntities((Entity) null, AABB.of(scene).inflate(8.0), entity -> entity.hasData(ModAttachments.SETTLEMENT_POST.get()))
+                    .forEach(Entity::discard);
+            fill(level, scene, Blocks.AIR.defaultBlockState());
+        });
         ChunkPos.rangeClosed(new ChunkPos(new BlockPos(all.minX(), 0, all.minZ())), new ChunkPos(new BlockPos(all.maxX(), 0, all.maxZ())))
                 .forEach(chunk -> start.placeInChunk(level, level.structureManager(), level.getChunkSource().getGenerator(),
                         level.getRandom(), new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(),
@@ -1867,9 +1942,7 @@ public final class SettlementTests {
             }
         }
         masonryFits(helper, terrain, rotation, all, cellar);
-        // The scene is shared ground: nothing of it may outlive the test.
-        fill(level, new BoundingBox(all.minX(), SCENE_FLOOR - SCENE_ROCK - 4, all.minZ(), all.maxX(), all.maxY(), all.maxZ()),
-                Blocks.AIR.defaultBlockState());
+        // The scene is shared ground: place() takes it down when the scenario ends.
         helper.succeed();
     }
 
@@ -1952,18 +2025,13 @@ public final class SettlementTests {
         lay(helper, Terrain.FLOODED, start, shop.getBoundingBox(), centre);
         place(helper, start);
         BoundingBox all = footprint(start);
-        try {
-            // The positive control: an old start on wet ground does flood, or this proves nothing.
-            List<String> before = wet(helper, pieces);
-            check(helper, !before.isEmpty(), () -> rotation + ": setup: an old start placed on water held none");
-            ChunkPos.rangeClosed(new ChunkPos(new BlockPos(all.minX(), 0, all.minZ())), new ChunkPos(new BlockPos(all.maxX(), 0, all.maxZ())))
-                    .forEach(chunk -> SettlementRooms.clear(level, level.getChunk(chunk.x, chunk.z), start));
-            List<String> after = wet(helper, pieces);
-            check(helper, after.isEmpty(), () -> rotation + ": " + after.size() + " of " + before.size() + " still hold water: " + after);
-        } finally {
-            fill(level, new BoundingBox(all.minX(), SCENE_FLOOR - SCENE_ROCK - 4, all.minZ(), all.maxX(), all.maxY(), all.maxZ()),
-                    Blocks.AIR.defaultBlockState());
-        }
+        // The positive control: an old start on wet ground does flood, or this proves nothing.
+        List<String> before = wet(helper, pieces);
+        check(helper, !before.isEmpty(), () -> rotation + ": setup: an old start placed on water held none");
+        ChunkPos.rangeClosed(new ChunkPos(new BlockPos(all.minX(), 0, all.minZ())), new ChunkPos(new BlockPos(all.maxX(), 0, all.maxZ())))
+                .forEach(chunk -> SettlementRooms.clear(level, level.getChunk(chunk.x, chunk.z), start));
+        List<String> after = wet(helper, pieces);
+        check(helper, after.isEmpty(), () -> rotation + ": " + after.size() + " of " + before.size() + " still hold water: " + after);
         helper.succeed();
     }
 
@@ -2004,7 +2072,6 @@ public final class SettlementTests {
             check(helper, level.getBlockState(pos).is(Blocks.OAK_LEAVES) == outdoors.contains(pos),
                     () -> rotation + ": wrong at " + pos + ", " + level.getBlockState(pos));
         }
-        fill(level, new BoundingBox(all.minX(), all.minY(), all.minZ(), all.maxX(), all.maxY(), all.maxZ()), Blocks.AIR.defaultBlockState());
         helper.succeed();
     }
 
