@@ -52,6 +52,11 @@ import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.retire;
 public final class CreatureLifeTests {
 
     private static final int Y = 6;
+    /**
+     * Every scenario here first waits for its forced chunks to tick entities; on a cold server generating them took
+     * most of the default 400 ticks ("never started ticking entities", 2026-12-09).
+     */
+    private static final int LIFE_TICKS = 1200;
     /*
      * Each scenario has a species of its own, used by no other GameTest: scenarios run side by side, and a profile
      * override is per species. Plain, ability-free walkers where the scenario moves.
@@ -76,34 +81,34 @@ public final class CreatureLifeTests {
 
     static void contribute(WizardTestSupport.Registrar tests) {
         tests.addAlone("ecology_life_drinks_at_water", "ecology: a thirsty creature finds the pond, walks to it and drinks",
-                CreatureLifeTests::drinksAtWater);
+                CreatureLifeTests::drinksAtWater, LIFE_TICKS);
         tests.addAlone("ecology_life_grazes", "ecology: a hungry grazer finds grass and eats until sated, and shows it",
-                CreatureLifeTests::grazes);
+                CreatureLifeTests::grazes, LIFE_TICKS);
         tests.addAlone("ecology_life_finishes_a_meal_its_memory_outlasted",
                 "ecology: a grazer half way through its meal when the food memory runs out keeps eating",
-                CreatureLifeTests::finishesAMealItsMemoryOutlasted);
+                CreatureLifeTests::finishesAMealItsMemoryOutlasted, LIFE_TICKS);
         tests.addAlone("ecology_life_gives_up_on_unreachable_water",
                 "ecology: water it cannot reach is given up after the timeout and not tried again at once",
-                CreatureLifeTests::givesUpOnUnreachableWater);
+                CreatureLifeTests::givesUpOnUnreachableWater, LIFE_TICKS);
         tests.addAlone("ecology_life_sleeps_by_its_rhythm", "ecology: a diurnal creature sleeps at night and wakes by day",
-                CreatureLifeTests::sleepsByRhythm);
+                CreatureLifeTests::sleepsByRhythm, LIFE_TICKS);
         tests.addAlone("ecology_life_shelters_from_rain",
                 "ecology: a weather-shy creature takes cover in rain and stays under it until the rain stops",
-                CreatureLifeTests::sheltersFromRain);
+                CreatureLifeTests::sheltersFromRain, LIFE_TICKS);
         tests.addAlone("ecology_life_flees_fire", "ecology: a burning creature gets out, whatever else it was doing",
-                CreatureLifeTests::fleesFire);
+                CreatureLifeTests::fleesFire, LIFE_TICKS);
         tests.addAlone("ecology_life_solitary_keeps_distance", "ecology: a solitary creature moves off from its own kind",
-                CreatureLifeTests::solitaryKeepsDistance);
+                CreatureLifeTests::solitaryKeepsDistance, LIFE_TICKS);
         tests.addAlone("ecology_life_noise_scatters_and_draws",
                 "ecology: an explosion sends prey running and draws the curious; a second one at once is rate-limited",
-                CreatureLifeTests::noiseScattersAndDraws);
+                CreatureLifeTests::noiseScattersAndDraws, LIFE_TICKS);
         tests.addAlone("ecology_life_running_person_frightens_the_shy",
                 "ecology: a person running out of a shy creature's sight is heard and sends it off; walking is not",
-                CreatureLifeTests::runningPersonFrightensShy);
+                CreatureLifeTests::runningPersonFrightensShy, LIFE_TICKS);
         tests.addAlone("ecology_life_scavenger_visits_a_kill", "ecology: a scavenger goes to where something died",
-                CreatureLifeTests::scavengerVisitsKill);
+                CreatureLifeTests::scavengerVisitsKill, LIFE_TICKS);
         tests.addAlone("ecology_life_state_survives_a_save", "ecology: home and needs survive a save and load",
-                CreatureLifeTests::stateSurvivesSave);
+                CreatureLifeTests::stateSurvivesSave, LIFE_TICKS);
         tests.addAlone("ecology_life_forty_creatures_within_budget",
                 "ecology: forty living creatures look, search and decide within their schedule's budget",
                 CreatureLifeTests::fortyWithinBudget, 800);
@@ -163,6 +168,15 @@ public final class CreatureLifeTests {
 
     /** A floor of {@code block} from x0..x1, z0..z1 under the arena, fenced with glass two high; returns its undo. */
     private static Runnable pen(GameTestHelper helper, int x0, int x1, int z0, int z1, Block block) {
+        // Batches reuse the same coordinates and this height is crowded: clear what earlier scenarios left in the
+        // pen's air first (full suite 2026-12-09: a drinker failed to path to water it could see).
+        for (int x = x0 - 1; x <= x1 + 1; x++) {
+            for (int z = z0 - 1; z <= z1 + 1; z++) {
+                for (int y = Y; y <= Y + 6; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                }
+            }
+        }
         for (int x = x0 - 1; x <= x1 + 1; x++) {
             for (int z = z0 - 1; z <= z1 + 1; z++) {
                 boolean edge = x < x0 || x > x1 || z < z0 || z > z1;
@@ -366,6 +380,16 @@ public final class CreatureLifeTests {
         // column would take the open sky away before the roof goes on.
         int high = Y + 40;
         CreatureArena arena = CreatureArena.at(helper, high);
+        // Open sky is every block above, up to the build limit: a block an earlier batch left anywhere in that column
+        // made the creature read as already under cover (full suite 2026-12-09, "exposed=false").
+        int top = level.getMaxY() - helper.absolutePos(BlockPos.ZERO).getY();
+        for (int x = 0; x <= 2; x++) {
+            for (int z = 0; z <= 2; z++) {
+                for (int y = high + 1; y <= top; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                }
+            }
+        }
         BlockPos roof = new BlockPos(1, high + 3, 1);
         Runnable built = undo(helper, () -> {
             helper.setBlock(roof, Blocks.AIR);
