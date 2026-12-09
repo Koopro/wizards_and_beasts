@@ -27,6 +27,7 @@ public final class LocationServices {
         at.koopro.wizardsandbeasts.ministry.licence.LicenceOffice.register(LocationServices::register);
         at.koopro.wizardsandbeasts.education.LessonServices.register(LocationServices::register);
         at.koopro.wizardsandbeasts.travel.TravelServices.register(LocationServices::register);
+        at.koopro.wizardsandbeasts.animagus.registry.AnimagusRegistryServices.register(LocationServices::register);
     }
 
     private LocationServices() {}

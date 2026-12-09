@@ -16,7 +16,6 @@ import at.koopro.wizardsandbeasts.entity.beast.ThestralEntity;
 import at.koopro.wizardsandbeasts.entity.broom.BroomEntity;
 import at.koopro.wizardsandbeasts.entity.dummy.DuellingDummyEntity;
 import at.koopro.wizardsandbeasts.entity.creature.BeastHexProjectile;
-import at.koopro.wizardsandbeasts.entity.form.FormMannequinEntity;
 import at.koopro.wizardsandbeasts.entity.goblin.GoblinTellerEntity;
 import at.koopro.wizardsandbeasts.entity.niffler.BabyNifflerEntity;
 import at.koopro.wizardsandbeasts.entity.niffler.NifflerEntity;
@@ -109,9 +108,6 @@ public class ModEntities {
             EntityHelper.registerMisc(ENTITY_TYPES, "chocolate_frog",
                     ChocolateFrogEntity::new, 0.3f, 0.3f);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<FormMannequinEntity>> FORM_MANNEQUIN =
-            EntityHelper.register(ENTITY_TYPES, "form_mannequin", FormMannequinEntity::new, MobCategory.MISC, 0.6f, 1.8f);
-    static { EntityAttributeBindings.queue(FORM_MANNEQUIN, FormMannequinEntity::createAttributes); }
 
     /** What a player rides while sitting on a chair, bench or armchair (furniture). Invisible, never saved. */
     public static final DeferredHolder<EntityType<?>, EntityType<at.koopro.wizardsandbeasts.block.furniture.SeatEntity>> SEAT =

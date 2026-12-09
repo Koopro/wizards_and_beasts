@@ -1,73 +1,40 @@
 package at.koopro.wizardsandbeasts.heritage;
 
-import at.koopro.wizardsandbeasts.form.FormRegistry;
-import at.koopro.wizardsandbeasts.form.PlayerForm;
-import at.koopro.wizardsandbeasts.form.SizeProfile;
-import at.koopro.wizardsandbeasts.form.SizeProfileRegistry;
+import at.koopro.wizardsandbeasts.heritage.body.PeopleBody;
+
 import at.koopro.wizardsandbeasts.stats.PowerBandTable;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Guards the four data lookups {@code HeritageAPI.commit} makes on the way through.
- *
- * <p>{@code HeritageGateReachabilityTest} covers whether the gate can be <em>completed</em>; this covers
- * whether completing it produces a whole character. Commit rolls POWER against
- * {@link PowerBandTable}, then hands {@code FormSystemAPI.resetToDefault} a form id from
- * {@link HeritageFormBridge}, which is looked up in {@link FormRegistry} and whose size profile is looked
- * up in {@link SizeProfileRegistry}. Every one of those lookups fails <b>silently</b>:
- * {@code setPlayerForm} returns null for an unknown form and changes nothing, and
- * {@code SizeProfileRegistry.getOrDefault} substitutes a standard-player profile for a missing one. A
- * Giant committing to a form id nobody registered would be a normal-sized human with no error anywhere.
+ * Guards the lookups {@code HeritageAPI.commit} makes on the way through: the Power band, and the everyday body
+ * ({@link PeopleBody}, which replaced the form bridge, the form registry and the size profiles in the heritage remake
+ * P7). A body that resolved to nothing would leave a Giant human-sized with no error anywhere.
  */
 class HeritageCommitReachabilityTest {
 
-    /**
-     * Both transformation states, because a werewolf, an Obscurial, a Veela, a vampire and merpeople each
-     * resolve to a different form id depending on which one they are in, and the transformed half is only
-     * reached long after the gate.
-     */
-    private static final TransformationState[] STATES = {
-        TransformationState.NORMAL, TransformationState.TRANSFORMED
-    };
-
     @Test
-    void everyHeritageAndLineageResolvesToARegisteredForm() {
+    void everyHeritageAndLineageHasABody() {
         for (Heritage heritage : Heritage.values()) {
             for (HeritageVariant variant : heritage.getSubtypes()) {
-                for (TransformationState state : STATES) {
-                    String formId = HeritageFormBridge.getDefaultFormId(heritage, variant, state);
-                    assertNotNull(formId,
-                            heritage.getId() + "/" + variant.getId() + " in " + state + " has no default form");
-                    PlayerForm form = FormRegistry.get(formId);
-                    assertNotNull(form,
-                            heritage.getId() + "/" + variant.getId() + " in " + state + " wants form '"
-                                    + formId + "', which is not registered — setPlayerForm returns null and "
-                                    + "the commit silently leaves the player in their previous body");
-                }
+                PeopleBody body = PeopleBody.of(heritage, variant);
+                assertTrue(body.height() > 0.3f && body.height() < 8f,
+                        heritage.getId() + "/" + variant.getId() + " has an impossible height " + body.height());
+                assertFalse(body.bodyId().isEmpty(), heritage.getId() + "/" + variant.getId() + " has no body id");
             }
         }
     }
 
     @Test
-    void everyDefaultFormHasItsOwnSizeProfile() {
-        for (Heritage heritage : Heritage.values()) {
-            for (HeritageVariant variant : heritage.getSubtypes()) {
-                for (TransformationState state : STATES) {
-                    PlayerForm form = FormRegistry.get(
-                            HeritageFormBridge.getDefaultFormId(heritage, variant, state));
-                    assertNotNull(form);
-                    SizeProfile profile = SizeProfileRegistry.getOrDefault(form.sizeProfileId());
-                    assertNotSame(SizeProfile.DEFAULT, profile,
-                            form.formId() + " asks for size profile '" + form.sizeProfileId()
-                                    + "', which is not registered — getOrDefault substitutes the standard "
-                                    + "player build, so an authored heritage renders human-sized in silence");
-                }
-            }
-        }
+    void theHalfGiantStandsAtHagridsFilmHeightAndTheFullGiantAbove() {
+        assertEquals(2.6f, PeopleBody.of(Heritage.GIANT, HeritageVariant.GIANT_HALF).height(), 0.01f);
+        assertTrue(PeopleBody.of(Heritage.GIANT, HeritageVariant.GIANT_FULL).height() > 2.6f);
+        assertEquals(PeopleBody.HUMAN, PeopleBody.of(Heritage.WIZARDKIND, null));
     }
 
     /**
@@ -88,19 +55,5 @@ class HeritageCommitReachabilityTest {
                         variant.getId() + " has a negative growth cap");
             }
         }
-    }
-
-    /**
-     * The one lineage the commit path treats specially: {@code getDefaultFormId} distinguishes Giants by
-     * the literal id {@code "full_giant"}, so renaming it would quietly demote every Full Giant to the
-     * half-giant body rather than failing.
-     */
-    @Test
-    void theFullGiantLineageIdTheFormBridgeMatchesOnStillExists() {
-        boolean present = Heritage.GIANT.getSubtypes().stream()
-                .anyMatch(variant -> "full_giant".equals(variant.getId()));
-        assertTrue(present,
-                "HeritageFormBridge matches the Giant body on the literal lineage id 'full_giant'; "
-                        + "with it gone every Giant silently resolves to half_giant_default");
     }
 }

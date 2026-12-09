@@ -119,8 +119,6 @@ public final class ConfigSettingCatalog {
             server("werewolf_loss_of_control", "werewolfLossOfControl", AdminCategory.HERITAGES, Danger.NONE),
             // Spreads a heritage condition from player to player.
             server("werewolf_bite_infects", "werewolfBiteInfects", AdminCategory.HERITAGES, Danger.WHEN_TURNED_ON),
-            server("werewolf_wolfsbane_suppresses_transform", "werewolfWolfsbaneSuppressesTransform",
-                    AdminCategory.HERITAGES, Danger.NONE),
             server("werewolf_wolfsbane_course_days", "werewolfWolfsbaneCourseDays", AdminCategory.HERITAGES, Danger.NONE),
             // The two heritage PvP rules that exist: a feral wolf turning on other werewolves, a vampire feeding on
             // players. Both turn a heritage into a way to attack players who did not opt into PvP.

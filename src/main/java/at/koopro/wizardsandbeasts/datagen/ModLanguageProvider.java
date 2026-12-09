@@ -94,9 +94,7 @@ public class ModLanguageProvider extends LanguageProvider {
     private void debugTools() {
         // Debug tools
         add("item.wizards_and_beasts.debug_wand", "Debug Wand");
-        add("item.wizards_and_beasts.morph_wand", "Morphologist's Wand");
         add("item.wizards_and_beasts.debug_wand.desc", "Developer testing wand for debug actions.");
-        add("item.wizards_and_beasts.morph_wand.desc", "Prototype wand for morph and form testing.");
 
     }
 
@@ -349,7 +347,6 @@ public class ModLanguageProvider extends LanguageProvider {
         // goblin_teller because it is world-facing.
         add("entity.wizards_and_beasts.goblin_teller", "Gringotts Goblin");
         add("entity.wizards_and_beasts.niffler", "Niffler");
-        add("entity.wizards_and_beasts.form_mannequin", "Form Mannequin");
         add("item.wizards_and_beasts.goblin_teller_spawn_egg", "Goblin Teller Spawn Egg");
         add("item.wizards_and_beasts.niffler_spawn_egg", "Niffler Spawn Egg");
         add("item.wizards_and_beasts.goblin_teller_spawn_egg.desc", "Spawns a Goblin Teller for testing and encounters.");

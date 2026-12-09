@@ -100,6 +100,7 @@ public final class WizardsAndBeastsGameTests {
         PoachingTests.contribute(registrar);
         AuthorityTests.contribute(registrar);
         CanonRulingTests.contribute(registrar);
+        AnimagusRitualTests.contribute(registrar);
         AvadaRulingTests.contribute(registrar);
         HouseCupTests.contribute(registrar);
         FiendfyreTests.contribute(registrar);
@@ -116,6 +117,8 @@ public final class WizardsAndBeastsGameTests {
         VampireSiringTests.contribute(registrar);
         ObscurialMasteryTests.contribute(registrar);
         HeritageIdentityTests.contribute(registrar);
+        FormControllerTests.contribute(registrar);
+        MetamorphmagusTests.contribute(registrar);
         HouseElfTests.contribute(registrar);
         MerpeopleBreathTests.contribute(registrar);
         CorruptionTollTests.contribute(registrar);

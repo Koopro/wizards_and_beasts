@@ -358,7 +358,15 @@ public final class MinistryCommandsImpl {
     }
 
     private static int setAnimagusRegistered(CommandSourceStack source, ServerPlayer target, boolean registered) {
-        PlayerAbilityHelper.setAnimagusRegistered(target, registered);
+        // Through the public register (heritage remake P5d), so the record and the law's flag never disagree. A
+        // non-Animagus can still be flagged by an operator, as before, without a line on the register.
+        if (registered) {
+            if (!at.koopro.wizardsandbeasts.animagus.registry.AnimagusRegister.register(target)) {
+                PlayerAbilityHelper.setAnimagusRegistered(target, true);
+            }
+        } else {
+            at.koopro.wizardsandbeasts.animagus.registry.AnimagusRegister.revoke(target);
+        }
         say(source, Component.literal((registered ? "Registered " : "Struck from the register: "))
                 .withStyle(registered ? ChatFormatting.GREEN : ChatFormatting.YELLOW)
                 .append(target.getName().copy())

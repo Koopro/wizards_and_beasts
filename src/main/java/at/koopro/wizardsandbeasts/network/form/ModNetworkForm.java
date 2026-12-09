@@ -10,36 +10,15 @@ public final class ModNetworkForm {
 
     public static void register(PayloadRegistrar registrar) {
         registrar.playToClient(
-                FormSyncS2CPayload.TYPE,
-                FormSyncS2CPayload.STREAM_CODEC,
-                ClientPayloadHandlers::handleFormSync);
-
-        registrar.playToServer(
-                FormChangeRequestC2SPayload.TYPE,
-                FormChangeRequestC2SPayload.STREAM_CODEC,
-                FormChangeRequestC2SPayload::handle);
-
-        // The Obscurial form toggle / stress vent and both Animagus payloads are gone: those abilities
-        // now trigger through the ability framework's AbilityUseC2SPayload (see AbilityIds).
-
-        registrar.playToServer(
-                SizeOverrideC2SPayload.TYPE,
-                SizeOverrideC2SPayload.STREAM_CODEC,
-                SizeOverrideC2SPayload::handle);
+                FormStateS2CPayload.TYPE,
+                FormStateS2CPayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleFormState);
 
         registrar.playToClient(
-                TransitionStartS2CPayload.TYPE,
-                TransitionStartS2CPayload.STREAM_CODEC,
-                ClientPayloadHandlers::handleTransitionStart);
-
-        registrar.playToClient(
-                TransitionEndS2CPayload.TYPE,
-                TransitionEndS2CPayload.STREAM_CODEC,
-                ClientPayloadHandlers::handleTransitionEnd);
-
-        registrar.playToClient(
-                DebugOverlayToggleS2CPayload.TYPE,
-                DebugOverlayToggleS2CPayload.STREAM_CODEC,
-                ClientPayloadHandlers::handleDebugOverlayToggle);
+                SyncFormDefinitionsPayload.TYPE,
+                SyncFormDefinitionsPayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleSyncFormDefinitions);
+        // The legacy form sync, transition and size-override payloads went with the old form system (heritage
+        // remake P7): FormStateS2CPayload carries every form, and a people's size is a synced attribute.
     }
 }

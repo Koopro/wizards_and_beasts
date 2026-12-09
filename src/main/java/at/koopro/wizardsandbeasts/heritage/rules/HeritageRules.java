@@ -62,6 +62,23 @@ public final class HeritageRules {
     }
 
     /**
+     * Lineages a new character cannot pick even when their people is open: they carry no wand, so they have no school
+     * life to play. Admins still assign them. A set here, not a lineage tag: every tag is shown to players as a trait.
+     */
+    public static final java.util.Set<at.koopro.wizardsandbeasts.heritage.HeritageVariant> GATED =
+            java.util.EnumSet.of(at.koopro.wizardsandbeasts.heritage.HeritageVariant.VEELA_FULL,
+                    at.koopro.wizardsandbeasts.heritage.HeritageVariant.GIANT_FULL,
+                    at.koopro.wizardsandbeasts.heritage.HeritageVariant.GIANT_CLAN);
+
+    /**
+     * Whether a new character may choose {@code variant}: its people must be open and the lineage itself not gated.
+     * Full Veela, full giants and clan wardens carry no wand, so they stay with the admin tools (heritage remake P4a).
+     */
+    public static boolean selectableVariant(at.koopro.wizardsandbeasts.heritage.HeritageVariant variant) {
+        return selectable(variant.getParentHeritage()) && !GATED.contains(variant);
+    }
+
+    /**
      * Whether this heritage's plain two-form change may <em>begin</em>. Only ever consulted for entering the
      * second shape: leaving it is always allowed, so closing the rule can never trap a player in a form.
      */

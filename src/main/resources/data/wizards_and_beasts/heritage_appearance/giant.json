@@ -4,12 +4,18 @@
   "mechanisms": [
     {
       "type": "proportion",
-      "scale": 1.6,
+      "scale": 1.44,
       "boneOffsets": {
-        "right_arm": { "x": 0.5 },
-        "left_arm": { "x": -0.5 }
+        "right_arm": {
+          "x": 0.5
+        },
+        "left_arm": {
+          "x": -0.5
+        }
       }
     }
   ],
-  "provenance": { "citation": "Goblet of Fire, ch. 23" }
+  "provenance": {
+    "citation": "Goblet of Fire, ch. 23; height from the films (Hagrid 8'6\"), owner ruling 2026-12-03"
+  }
 }

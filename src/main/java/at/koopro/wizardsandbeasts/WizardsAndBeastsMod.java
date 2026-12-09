@@ -94,6 +94,7 @@ public class WizardsAndBeastsMod {
         ArmorItemRegistry.init();
         CanonItemRegistry.init();
         at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry.init();
+        at.koopro.wizardsandbeasts.animagus.ritual.RitualItems.init();
         ModCreatures.register();
         ModCreatures.registerSpawnEggs();
         ModEntities.ENTITY_TYPES.register(modEventBus);
@@ -150,6 +151,17 @@ public class WizardsAndBeastsMod {
             // Registered here rather than from a static block on each system because a static block only
             // runs when something touches the class, and the constraint wall has to be standing before
             // anything asks it a question.
+            // The owners of each form FormController changes a player into (heritage remake P1.3).
+            at.koopro.wizardsandbeasts.form.control.FormSources.register(
+                    at.koopro.wizardsandbeasts.heritage.werewolf.WerewolfFormSource.INSTANCE);
+            at.koopro.wizardsandbeasts.form.control.FormSources.register(
+                    at.koopro.wizardsandbeasts.heritage.obscurial.ObscurusFormSource.INSTANCE);
+            at.koopro.wizardsandbeasts.form.control.FormSources.register(
+                    at.koopro.wizardsandbeasts.heritage.veela.VeelaFormSource.INSTANCE);
+            at.koopro.wizardsandbeasts.form.control.FormSources.register(
+                    at.koopro.wizardsandbeasts.animagus.AnimagusFormSource.INSTANCE);
+            at.koopro.wizardsandbeasts.form.control.FormSources.register(
+                    at.koopro.wizardsandbeasts.heritage.vampire.VampireBatSource.INSTANCE);
             at.koopro.wizardsandbeasts.form.constraint.FormConstraints.bootstrap();
             at.koopro.wizardsandbeasts.form.sense.FormSenses.bootstrap();
         });
@@ -233,6 +245,9 @@ public class WizardsAndBeastsMod {
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "floo_hearth_reload_listener"),
                     new at.koopro.wizardsandbeasts.floo.hearth.HearthPatterns());
+            event.addListener(
+                    Identifier.fromNamespaceAndPath(MODID, "form_definition_reload_listener"),
+                    new at.koopro.wizardsandbeasts.form.def.FormDefinitionLoader());
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "animagus_form_reload_listener"),
                     new at.koopro.wizardsandbeasts.animagus.AnimagusFormLoader());

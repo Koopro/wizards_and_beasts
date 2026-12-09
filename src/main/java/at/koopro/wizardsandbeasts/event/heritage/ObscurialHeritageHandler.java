@@ -4,8 +4,9 @@ import at.koopro.wizardsandbeasts.heritage.obscurial.ObscurialMastery;
 import net.minecraft.ChatFormatting;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.heritage.data.PlayerHeritageData;
-import at.koopro.wizardsandbeasts.form.TransitionManager;
-import at.koopro.wizardsandbeasts.event.form.FormEvents;
+import at.koopro.wizardsandbeasts.form.control.FormController;
+import at.koopro.wizardsandbeasts.form.state.FormState;
+import at.koopro.wizardsandbeasts.heritage.obscurial.ObscurusFormSource;
 import at.koopro.wizardsandbeasts.network.heritage.HeritageDataSyncS2CPayload;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.heritage.obscurial.ObscurialCombatRules;
@@ -63,29 +64,19 @@ public final class ObscurialHeritageHandler {
 
     private ObscurialHeritageHandler() {}
 
-    @SubscribeEvent
-    public static void onTransitionStart(FormEvents.PlayerFormTransitionStartEvent event) {
-        ServerPlayer player = event.getPlayer();
+    /**
+     * Brings the legacy transformation state in line with the body after {@code FormController} settled a change.
+     * Called by {@link ObscurusFormSource}; the shift itself is marked TRANSITIONING there.
+     */
+    public static void settleState(ServerPlayer player) {
         PlayerHeritageData data = player.getData(ModAttachments.HERITAGE_DATA.get());
-        if (!ObscurialRules.isObscurial(data)) {
-            return;
-        }
-
-        if (event.getFromFormId().startsWith("obscurial_") || event.getToFormId().startsWith("obscurial_")) {
-            data.setTransformationState(TransformationState.TRANSITIONING);
-            HeritageAPI.syncTransformation(player);
+        if (ObscurialRules.isObscurial(data)) {
+            syncStateFromActiveForm(player, data, true);
         }
     }
 
-    @SubscribeEvent
-    public static void onTransitionEnd(FormEvents.PlayerFormTransitionEndEvent event) {
-        ServerPlayer player = event.getPlayer();
-        PlayerHeritageData data = player.getData(ModAttachments.HERITAGE_DATA.get());
-        if (!ObscurialRules.isObscurial(data)) {
-            return;
-        }
-
-        syncStateFromActiveForm(player, data, true);
+    private static boolean shifting(ServerPlayer player) {
+        return FormController.state(player).phase().shifting();
     }
 
     @SubscribeEvent
@@ -231,7 +222,7 @@ public final class ObscurialHeritageHandler {
 
     private static void maybeTriggerLowHpTransform(ServerPlayer player, ServerLevel level, PlayerHeritageData data) {
         if (ObscurialRules.isDarkForm(data)) return;
-        if (TransitionManager.isTransitioning(player.getUUID())) return;
+        if (shifting(player)) return;
         if (ObscurialResourceManager.isTransformLockedOut(player, level.getGameTime())) return;
 
         float hpRatio = player.getHealth() / Math.max(1.0f, player.getMaxHealth());
@@ -251,7 +242,7 @@ public final class ObscurialHeritageHandler {
                 && ObscurialResourceManager.getStress(player) >= EMOTIONAL_TRIGGER_MIN_STRESS;
         if (!lowHpTrigger && !volatileStressTrigger) return;
 
-        if (TransitionManager.startTransition(player, "obscurial_dark")) {
+        if (FormController.enter(player, ObscurusFormSource.FORM, FormState.Cause.EMOTION).done()) {
             data.setFlag(FLAG_AUTO_TRANSFORM_READY_TICK, String.valueOf(now + AUTO_TRANSFORM_COOLDOWN_TICKS));
             data.setFlag(FLAG_FORCED_DARK_UNTIL_TICK, String.valueOf(now + ObscurialCombatRules.getForcedDarkFormDurationTicks()));
             player.displayClientMessage(Component.translatable("obscurial.wizards_and_beasts.breaks_loose")
@@ -313,7 +304,7 @@ public final class ObscurialHeritageHandler {
             ObscurialResourceManager.setStress(player, ObscurialResourceManager.getStress(player) + stressGain - stressRecovery);
             // Holding human form while agitated is the discipline mastery is made of.
             if (ObscurialRules.getStressTier(ObscurialResourceManager.getStress(player)) != ObscurialRules.StressTier.CALM
-                    && !TransitionManager.isTransitioning(player.getUUID())) {
+                    && !shifting(player)) {
                 ObscurialResourceManager.addMastery(player, ObscurialMastery.HELD_GAIN_PER_TICK);
             }
         }
@@ -330,8 +321,8 @@ public final class ObscurialHeritageHandler {
 
         if (ObscurialRules.isDarkForm(data)
                 && (updatedStability <= 0f || updatedCharge <= 0f)
-                && !TransitionManager.isTransitioning(player.getUUID())) {
-            if (TransitionManager.startTransition(player, "obscurial_human")) {
+                && !shifting(player)) {
+            if (FormController.leave(player, FormState.Cause.EMOTION).done()) {
                 collapse(player, data, level, path, mastery);
                 data.setFlag(FLAG_COLLAPSE_CAST_INSTABILITY_UNTIL,
                         String.valueOf(gameTime + ObscurialCombatRules.getCollapseCastInstabilityTicks()));
@@ -366,7 +357,7 @@ public final class ObscurialHeritageHandler {
         if (!ObscurialRules.isDarkForm(data)) {
             // A forced break that ended any other way (a collapse, a cure of the form) must not outlive it: a stale
             // deadline in the past threw the next voluntary dark form straight back out.
-            if (data.getFlag(FLAG_FORCED_DARK_UNTIL_TICK) != null && !TransitionManager.isTransitioning(player.getUUID())) {
+            if (data.getFlag(FLAG_FORCED_DARK_UNTIL_TICK) != null && !shifting(player)) {
                 data.removeFlag(FLAG_FORCED_DARK_UNTIL_TICK);
             }
             return;
@@ -374,8 +365,8 @@ public final class ObscurialHeritageHandler {
         long forcedUntil = ObscurialValueCodec.parseLong(data.getFlag(FLAG_FORCED_DARK_UNTIL_TICK), 0L);
         if (forcedUntil <= 0L) return;
         if (level.getGameTime() < forcedUntil) return;
-        if (TransitionManager.isTransitioning(player.getUUID())) return;
-        if (TransitionManager.startTransition(player, "obscurial_human")) {
+        if (shifting(player)) return;
+        if (FormController.leave(player, FormState.Cause.EMOTION).done()) {
             data.removeFlag(FLAG_FORCED_DARK_UNTIL_TICK);
             player.displayClientMessage(Component.translatable("obscurial.wizards_and_beasts.forced_back")
                     .withStyle(ChatFormatting.DARK_PURPLE), true);

@@ -4,7 +4,6 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.item.wand.BenchToolItem;
 import at.koopro.wizardsandbeasts.item.wand.DebugWandItem;
 import at.koopro.wizardsandbeasts.wand.bench.BenchTool;
-import at.koopro.wizardsandbeasts.item.wand.MorphWandItem;
 import at.koopro.wizardsandbeasts.item.wand.WandBlankItem;
 import at.koopro.wizardsandbeasts.item.wand.WandCoreMaterialItem;
 import at.koopro.wizardsandbeasts.item.wand.WandItem;
@@ -36,8 +35,6 @@ public final class WandItemRegistry {
     public static final DeferredItem<DebugWandItem> DEBUG_WAND =
             ModItems.ITEMS.registerItem("debug_wand", props -> new DebugWandItem(props.stacksTo(1)));
 
-    public static final DeferredItem<MorphWandItem> MORPH_WAND =
-            ModItems.ITEMS.registerItem("morph_wand", props -> new MorphWandItem(props.stacksTo(1)));
 
     // --- Wand Core Materials ---
 

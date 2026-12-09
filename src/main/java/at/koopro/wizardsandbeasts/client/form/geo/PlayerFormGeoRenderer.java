@@ -46,6 +46,7 @@ public final class PlayerFormGeoRenderer extends GeoObjectRenderer<PlayerFormAni
 
     private PlayerFormGeoRenderer() {
         super(new PlayerFormGeoModel());
+        withRenderLayer(new MaskedGlowLayer<>(this));
     }
 
     /**
@@ -98,8 +99,32 @@ public final class PlayerFormGeoRenderer extends GeoObjectRenderer<PlayerFormAni
         if (rig == null) {
             return false;
         }
+        return render(rig, playerUUID, walkSpeed, bodyYaw, sprinting, airborne, attacking, hurt,
+                poseStack, collector, camera, packedLight);
+    }
+
+    /** Draws an explicit rig: the {@code heritage_form} path ({@code FormBodyRenderer}). */
+    public static boolean render(PlayerFormRig rig, UUID playerUUID, LivingEntityRenderState state,
+                                 boolean sprinting, boolean airborne, boolean swimming, boolean sneaking,
+                                 @Nullable String forcedClip,
+                                 PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        boolean attacking = state instanceof ArmedEntityRenderState armed && armed.attackTime > 0.0f;
+        PlayerFormAnimatable animatable = PlayerFormAnimatable.forPlayer(playerUUID, rig, state.walkAnimationSpeed,
+                sprinting, airborne, swimming, sneaking, attacking, state.hasRedOverlay, forcedClip);
+        return draw(animatable, state.bodyRot, poseStack, collector, camera, state.lightCoords);
+    }
+
+    private static boolean render(PlayerFormRig rig, UUID playerUUID, float walkSpeed, float bodyYaw,
+                                  boolean sprinting, boolean airborne, boolean attacking, boolean hurt,
+                                  PoseStack poseStack, SubmitNodeCollector collector,
+                                  CameraRenderState camera, int packedLight) {
         PlayerFormAnimatable animatable = PlayerFormAnimatable.forPlayer(playerUUID, rig, walkSpeed,
                 sprinting, airborne, attacking, hurt);
+        return draw(animatable, bodyYaw, poseStack, collector, camera, packedLight);
+    }
+
+    private static boolean draw(PlayerFormAnimatable animatable, float bodyYaw, PoseStack poseStack,
+                                SubmitNodeCollector collector, CameraRenderState camera, int packedLight) {
         BODY_YAW.set(bodyYaw);
         try {
             get().performRenderPass(animatable, null, poseStack, collector, camera,

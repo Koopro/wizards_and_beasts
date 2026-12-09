@@ -6,8 +6,6 @@ import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.heritage.state.ClientHeritageDataState;
 import at.koopro.wizardsandbeasts.client.spell.state.ClientSignatureSpellState;
-import at.koopro.wizardsandbeasts.form.FormRegistry;
-import at.koopro.wizardsandbeasts.form.PlayerForm;
 import at.koopro.wizardsandbeasts.heritage.ConditionOrigin;
 import at.koopro.wizardsandbeasts.heritage.Heritage;
 import at.koopro.wizardsandbeasts.heritage.HeritageTraits;
@@ -72,9 +70,35 @@ public final class HeritageBlockWidget {
                             + " (" + Component.translatable(condition.getTranslationKey()).getString() + ")");
         }
         y = row(g, font, x, y, w, "patronus", resolvePatronus());
-        String animagus = resolveAnimagus();
-        if (!NONE.equals(animagus)) {
-            y = row(g, font, x, y, w, "animagus", animagus);
+        // The Animagus record (heritage remake P6): the animal and its markings once known, the register, and how
+        // far the ritual has come while it runs.
+        var animagus = at.koopro.wizardsandbeasts.client.form.ClientAnimagus.get();
+        if (!animagus.form().isEmpty()) {
+            String coat = animagus.coat();
+            boolean rings = at.koopro.wizardsandbeasts.animagus.ritual.AnimagusCoat.marked(coat);
+            String plain = rings ? coat.substring(0, coat.lastIndexOf('_')) : coat;
+            String described = at.koopro.wizardsandbeasts.animagus.registry.AnimagusRegister
+                    .describe(animagus.form(), plain).getString();
+            y = row(g, font, x, y, w, animagus.mishap() ? "animagus_mishap" : "animagus", described);
+            if (rings) {
+                y = row(g, font, x, y, w, "animagus_markings", Component.translatable(
+                        "gui.wizards_and_beasts.character_sheet.identity.markings."
+                                + coat.substring(coat.lastIndexOf('_') + 1)).getString());
+            }
+            if (animagus.unlocked()) {
+                y = row(g, font, x, y, w, "animagus_register", Component.translatable(animagus.registered()
+                        ? "gui.wizards_and_beasts.character_sheet.identity.registered"
+                        : "gui.wizards_and_beasts.character_sheet.identity.unregistered").getString());
+            }
+        } else {
+            String transformedInto = resolveAnimagus();
+            if (!NONE.equals(transformedInto)) {
+                y = row(g, font, x, y, w, "animagus", transformedInto);
+            }
+        }
+        if (!"none".equals(animagus.stage())) {
+            y = row(g, font, x, y, w, "animagus_ritual", Component.translatable(
+                    "gui.wizards_and_beasts.character_sheet.identity.ritual." + animagus.stage()).getString());
         }
 
         for (HeritageTraits.Kind kind : HeritageTraits.Kind.values()) {
@@ -130,15 +154,7 @@ public final class HeritageBlockWidget {
         if (formId == null || formId.isEmpty() || !formId.startsWith("animagus_")) {
             return NONE;
         }
-        PlayerForm form = FormRegistry.get(formId);
-        if (form == null) {
-            return words(formId.substring("animagus_".length()));
-        }
-        // "Animagus (Stag)" under the label "Animagus" says it twice; keep the animal.
-        String name = form.displayName();
-        int open = name.indexOf('(');
-        int close = name.lastIndexOf(')');
-        return open >= 0 && close > open ? name.substring(open + 1, close) : name;
+        return words(formId.substring("animagus_".length()));
     }
 
     private static String words(String id) {

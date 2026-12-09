@@ -161,6 +161,9 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.WARDING_STONE.get());
         dropSelf(ModBlocks.POCKET_CONFIGURATOR.get());
         dropSelf(ModBlocks.FLOO_POWDER_POT.get());
+        // The Animagus ritual phial gives its crystal back; whatever was brewing in it is lost.
+        add(at.koopro.wizardsandbeasts.animagus.ritual.RitualItems.RITUAL_PHIAL.get(), block -> createSingleItemTable(
+                at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry.CRYSTAL_PHIAL.get()));
         dropSelf(ModBlocks.EXAMINATION_DESK.get());
         dropSelf(ModBlocks.BROOM_RACK.get());
         // Both tents were registered without a loot entry, which hard-failed the whole datagen run

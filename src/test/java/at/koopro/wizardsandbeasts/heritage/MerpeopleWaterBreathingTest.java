@@ -73,10 +73,8 @@ class MerpeopleWaterBreathingTest {
                 shapeshifters.add(variant.getId());
             }
         }
-        assertFalse(shapeshifters.isEmpty(),
-                "the Selkie should still be able to change at the waterline");
-        assertTrue(shapeshifters.size() < 3,
-                "a form-gated grant would have left the non-shifting lineages drowning;"
-                        + " lineages that transform: " + shapeshifters);
+        // Canon merpeople never leave the water (GoF ch. 25), so no lineage changes shape at the waterline any
+        // more, the Selkie included (owner ruling 2026-12-02). Breathing keys on the trait alone.
+        assertTrue(shapeshifters.isEmpty(), "merpeople lineages that still transform: " + shapeshifters);
     }
 }

@@ -12,15 +12,14 @@ import java.util.Optional;
  * Translates between the form id persisted on {@code PlayerAbilityData} and the datapack registry.
  * <p>
  * The stored value is a plain {@code String} and stays one. It predates this registry, every live
- * reader keys on it ({@code AnimagusForms}, {@code FormRegistry}, {@code SizeProfileRegistry},
- * {@code TransitionManager}, the renderer's form switch), and it sits in every existing save.
+ * reader keys on it ({@code AnimagusForms}, {@code AnimagusFormSource}, which names the heritage_form
+ * definition by it), and it sits in every existing save.
  * Widening the column would have meant a migration plus a sweep through all of those for no gain
  * the players would notice, so the two vocabularies are reconciled here instead.
  * <p>
  * Legacy ids are prefixed ({@code "animagus_cat"}); datapack ids are namespaced
  * ({@code "wizards_and_beasts:cat"}). A legacy id with no datapack counterpart resolves to empty
- * rather than to a guess — {@code animagus_stag} and friends have no definition yet, and inventing
- * one would let a form load with someone else's physics.
+ * rather than to a guess: inventing one would let a form load with someone else's capabilities.
  */
 @NullMarked
 public final class AnimagusFormBinding {

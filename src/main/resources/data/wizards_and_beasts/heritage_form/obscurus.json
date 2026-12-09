@@ -1,0 +1,56 @@
+{
+  "kind": "condition",
+  "rig": {
+    "asset": "obscurus",
+    "variants": [
+      "suppressed",
+      "unleashed"
+    ],
+    "clips": {
+      "idle": "idle",
+      "walk": "fly",
+      "fly": "fly",
+      "attack": "attack",
+      "hurt": "hit",
+      "idle_alt": "squirm"
+    },
+    "first_person": "none"
+  },
+  "body": {
+    "width": 0.8,
+    "height": 2.2,
+    "eye": 1.8,
+    "scale": 1.25
+  },
+  "attributes": {
+    "minecraft:entity_interaction_range": 0.6,
+    "minecraft:knockback_resistance": 0.45,
+    "minecraft:step_height": 0.45
+  },
+  "constraints": [
+    "no_item_use",
+    "no_block_interact",
+    "no_block_break",
+    "no_entity_interact",
+    "no_inventory",
+    "no_item_drop"
+  ],
+  "shift": {
+    "in": {
+      "human_clip": "obscurus_break",
+      "form_clip": "erupt",
+      "seconds": 2.5,
+      "freeze": true
+    },
+    "out": {
+      "human_clip": "obscurus_spent",
+      "form_clip": "gather",
+      "seconds": 2.0,
+      "freeze": true
+    }
+  },
+  "provenance": {
+    "look": "Fantastic Beasts (2016, 2018): black oily smoke mass with a fiery core and the host's face surfacing; bursts out of the host under emotion, pulls back in leaving them on the ground. Coats: suppressed (violet-black, Credence's first breaks), unleashed (red-burning core)",
+    "rules": "Fantastic Beasts (2016) screenplay; Pottermore 'Obscurus'"
+  }
+}

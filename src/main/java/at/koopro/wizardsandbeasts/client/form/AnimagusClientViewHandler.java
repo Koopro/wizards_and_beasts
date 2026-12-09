@@ -1,7 +1,6 @@
 package at.koopro.wizardsandbeasts.client.form;
 
 import at.koopro.wizardsandbeasts.ability.AnimagusForms;
-import at.koopro.wizardsandbeasts.client.form.state.ClientFormDataState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.TriState;
 import net.minecraft.world.entity.player.Player;
@@ -38,7 +37,7 @@ public final class AnimagusClientViewHandler {
 
     /** True when the given player is currently in an Animagus beast form (per synced form data). */
     private static boolean isBeastForm(Player player) {
-        ClientFormDataState.FormData data = ClientFormDataState.get(player.getUUID());
-        return data != null && AnimagusForms.isAnimagusForm(data.formId());
+        return at.koopro.wizardsandbeasts.client.form.state.ClientFormStates.get(player.getUUID()).form()
+                .map(id -> AnimagusForms.isAnimagusForm(id.getPath())).orElse(false);
     }
 }

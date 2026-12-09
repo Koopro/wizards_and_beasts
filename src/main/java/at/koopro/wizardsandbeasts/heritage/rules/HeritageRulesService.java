@@ -66,7 +66,7 @@ public final class HeritageRulesService {
                 continue;
             }
             if (!allowed && HeritageTransformService.isTransformed(data)) {
-                HeritageTransformService.exit(player, data);
+                HeritageTransformService.forceExit(player);
             }
             PlayerStateSyncService.syncAbilityGrants(player);
         }

@@ -67,7 +67,6 @@ public class ModCreativeTabs {
                         CreativeModeTab.Output output = gated(rawOutput);
                         // Debug tools
                         output.accept(WandItemRegistry.DEBUG_WAND.get());
-                        output.accept(WandItemRegistry.MORPH_WAND.get());
 
                         // Magical Tools
                         output.accept(WandItemRegistry.WAND.get());
@@ -198,6 +197,8 @@ public class ModCreativeTabs {
                         // Potion ingredients and the tools that prepare them (brewing remake)
                         for (var tool : BrewIngredientRegistry.tools()) output.accept(tool.get());
                         for (var ingredient : BrewIngredientRegistry.ingredients().values()) output.accept(ingredient.get());
+                        // The Animagus ritual (heritage remake P5)
+                        for (var item : at.koopro.wizardsandbeasts.animagus.ritual.RitualItems.items()) output.accept(item.get());
                         // Gear & misc
                         output.accept(TrinketItemRegistry.REMEMBRALL.get());
                         output.accept(TrinketItemRegistry.OMNI_OCULARS.get());
@@ -357,6 +358,7 @@ public class ModCreativeTabs {
                         output.accept(ArmorItemRegistry.WIZENGAMOT_ROBE_CHEST.get());
                         output.accept(ArmorItemRegistry.FOUNDER_ROBE_CHEST.get());
                         output.accept(ArmorItemRegistry.WIZARD_RING.get());
+                        output.accept(ArmorItemRegistry.SPECTACLES.get());
                         output.accept(ArmorItemRegistry.FUR_MANTLE.get());
                         output.accept(ArmorItemRegistry.HOOD.get());
                         output.accept(ArmorItemRegistry.BOBBLE_HAT.get());
@@ -375,6 +377,8 @@ public class ModCreativeTabs {
                         output.accept(outfit(ArmorItemRegistry.FOUNDER_ROBE_CHEST.get(), "house_badger", 0));
                         output.accept(outfit(ArmorItemRegistry.WIZARD_RING.get(), "ring_silver_sapphire", 0));
                         output.accept(outfit(ArmorItemRegistry.WIZARD_RING.get(), "ring_gold_signet", 0));
+                        output.accept(outfit(ArmorItemRegistry.SPECTACLES.get(), "spectacles_gold", 0));
+                        output.accept(outfit(ArmorItemRegistry.SPECTACLES.get(), "spectacles_horn", 0));
                         output.accept(outfit(ArmorItemRegistry.FUR_MANTLE.get(), "fur_sable", 0));
                         output.accept(outfit(ArmorItemRegistry.HOOD.get(), "hood_brown", 0));
                         output.accept(outfit(ArmorItemRegistry.HOOD.get(), "hood_black", 0));

@@ -142,11 +142,18 @@ public final class AdminProfileTests {
         Runnable restore = remember(server);
         try {
             String damage = service().registry().get(id("spell_damage_multiplier")).currentText();
-            // Wizardkind is the only selectable heritage: closing it is refused in every pass ("last selectable").
-            Identifier wizardkind = HeritageRuleSettings.id(Heritage.WIZARDKIND, HeritageRuleSettings.Property.SELECTABLE);
-            List<ProfileValidator.Change> conflict = List.of(
-                    new ProfileValidator.Change(id("spell_damage_multiplier"), damage, "2", ApplyMode.RUNTIME, null),
-                    new ProfileValidator.Change(wizardkind, "true", "false", ApplyMode.RUNTIME, null));
+            // Closing every selectable heritage is refused ("last selectable"). Wizardkind was once the only one; since
+            // the heritage remake P4, Veela and Giant are open too, so all of them are closed together.
+            List<ProfileValidator.Change> conflict = new java.util.ArrayList<>();
+            conflict.add(new ProfileValidator.Change(id("spell_damage_multiplier"), damage, "2", ApplyMode.RUNTIME, null));
+            for (Heritage heritage : Heritage.values()) {
+                Identifier selectable = HeritageRuleSettings.id(heritage, HeritageRuleSettings.Property.SELECTABLE);
+                var setting = service().registry().get(selectable);
+                if (setting != null && "true".equals(setting.currentText())) {
+                    conflict.add(new ProfileValidator.Change(selectable, "true", "false", ApplyMode.RUNTIME, null));
+                }
+            }
+            check(helper, conflict.size() > 1, () -> "setup: no selectable heritage to close");
             ProfileApplier.Outcome refused = quietly(() -> ProfileApplier.apply(service(), CONSOLE, conflict,
                     "gametest:conflict", AdminChangeRecord.Kind.PROFILE, server));
             check(helper, !refused.applied() && refused.rollbackFailed().isEmpty()

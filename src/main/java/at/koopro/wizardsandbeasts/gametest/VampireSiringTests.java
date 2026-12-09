@@ -70,8 +70,9 @@ public final class VampireSiringTests {
 
             List<String> grants = new ArrayList<>();
             HeritageTransformService.grantsFor(wizard, grants);
-            check(helper, grants.contains(AbilityIds.VAMPIRE_FORM.toString()),
-                    () -> "the turned wizard was not given the bat: " + grants);
+            // The bat came back as game tier (owner 2026-12-04): a turned wizard gets it, and nothing else.
+            check(helper, grants.equals(List.of(at.koopro.wizardsandbeasts.ability.AbilityIds.VAMPIRE_FORM.toString())),
+                    () -> "the turned wizard's shapes: " + grants);
             helper.succeed();
         } finally {
             WizardTestSupport.retire(helper, sire);
@@ -175,9 +176,8 @@ public final class VampireSiringTests {
 
             List<String> grants = new ArrayList<>();
             HeritageTransformService.grantsFor(veela, grants);
-            check(helper, grants.contains(AbilityIds.VAMPIRE_FORM.toString())
-                            && !grants.contains(AbilityIds.VEELA_FORM.toString()),
-                    () -> "the turned Veela's shape buttons are " + grants);
+            check(helper, grants.contains(AbilityIds.VEELA_FORM.toString()),
+                    () -> "the turned Veela lost her fury: " + grants);
 
             // The cure, an operator's eraser, gives the food back.
             HeritageAPI.cure(veela);

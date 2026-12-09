@@ -103,6 +103,10 @@ public record HeritageSelectC2SPayload(String typeId, String subtypeId, String c
                         Component.literal("\u00A7cInvalid subtype: " + safeSubtypeId), true);
                 return;
             }
+            if (!HeritageRules.selectableVariant(variant)) {
+                player.displayClientMessage(Component.translatable("heritage.wizards_and_beasts.lineage_gated"), true);
+                return;
+            }
 
             // A condition is resolved before anything is committed, so a bad one refuses the whole selection
             // rather than leaving a committed character half-afflicted.

@@ -59,10 +59,10 @@ public final class WerewolfControlHandler {
                 continue;
             }
 
-            // Mid-change the body is held still by WerewolfTransformService.tickPending. The constraints
+            // Mid-change the body is held still by FormController's shift. The constraints
             // above still apply -- that is the whole reason the flag is set at the onset -- but driving a
             // body that is being remade would fight the freeze.
-            if (WerewolfState.hasPendingTransform(data)) {
+            if (WerewolfTransformService.changing(player)) {
                 continue;
             }
             FeralController.of(player).tick(player, level);

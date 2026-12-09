@@ -3,11 +3,9 @@ package at.koopro.wizardsandbeasts.ability;
 import at.koopro.wizardsandbeasts.animagus.AnimagusCapability;
 import at.koopro.wizardsandbeasts.animagus.AnimagusCapabilityService;
 import at.koopro.wizardsandbeasts.animagus.AnimagusFormBinding;
-import at.koopro.wizardsandbeasts.form.FormSystemAPI;
 import at.koopro.wizardsandbeasts.form.constraint.FormConstraintSet;
 import at.koopro.wizardsandbeasts.form.sense.FormSense;
 import at.koopro.wizardsandbeasts.form.sense.FormSenseService;
-import at.koopro.wizardsandbeasts.form.TransitionManager;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.skill.SkillSystemAPI;
@@ -25,7 +23,7 @@ import java.util.Set;
  * wizard's human form and their chosen beast form, and choosing which beast.
  * <p>
  * Transformation reuses the server-authoritative form system
- * ({@link TransitionManager} → {@link FormSystemAPI}); this service only
+ * (FormController); this service only
  * gates the action on Animagus state and tracks {@code currentlyTransformed}.
  */
 public final class AnimagusTransformService {
@@ -97,6 +95,13 @@ public final class AnimagusTransformService {
     }
 
     /** True if the player has completed the ritual and may transform. */
+    /** Whether the player's animal has a heritage_form definition, so FormController owns the change. */
+    public static boolean onController(ServerPlayer player) {
+        return at.koopro.wizardsandbeasts.animagus.AnimagusFormSource.formOf(player)
+                .map(id -> at.koopro.wizardsandbeasts.form.def.FormDefinitions.get(id) != null)
+                .orElse(false);
+    }
+
     public static boolean canTransform(ServerPlayer player) {
         return ModuleManager.isEnabled(Module.PLAYER_ABILITIES)
                 && PlayerAbilityHelper.isAnimagusUnlocked(player)
@@ -114,45 +119,28 @@ public final class AnimagusTransformService {
             revertIfModuleDisabled(player);
             return;
         }
-        if (TransitionManager.isTransitioning(player.getUUID())) {
+        // Every Animagus changes through FormController since the heritage remake P7 (the hawk was the last on the
+        // old transition path). An animal without a body definition cannot be taken at all.
+        if (!onController(player)) {
+            var controller = at.koopro.wizardsandbeasts.form.control.FormController.state(player);
+            if (controller.transformed()) {
+                at.koopro.wizardsandbeasts.form.control.FormController.leave(player,
+                        at.koopro.wizardsandbeasts.form.state.FormState.Cause.WILL);
+                return;
+            }
+            feedback(player, PlayerAbilityHelper.isAnimagusUnlocked(player)
+                    ? "Your animal has no body in this world yet." : "You have not completed the Animagus transformation.",
+                    ChatFormatting.GRAY);
             return;
         }
-
-        boolean transformed = PlayerAbilityHelper.isCurrentlyTransformed(player);
-        if (transformed) {
-            revert(player);
-            return;
-        }
-
-        if (!PlayerAbilityHelper.isAnimagusUnlocked(player)) {
-            feedback(player, "You have not completed the Animagus transformation.", ChatFormatting.GRAY);
-            return;
-        }
-        String formId = PlayerAbilityHelper.getAnimagusFormId(player);
-        if (!AnimagusForms.isAnimagusForm(formId)) {
-            feedback(player, "You have no Animagus form. Choose one with /wandb magic animagus form <beast>.", ChatFormatting.GRAY);
-            return;
-        }
-
-        boolean started = TransitionManager.startTransition(player, formId);
-        if (!started) {
-            feedback(player, "You cannot transform right now.", ChatFormatting.RED);
-            return;
-        }
-        PlayerAbilityHelper.setCurrentlyTransformed(player, true);
-        // Taking the form under the examiner's eye is the Transfiguration practical.
-        at.koopro.wizardsandbeasts.education.ExamSittings.practical(player,
-                at.koopro.wizardsandbeasts.owl.OWLSubject.TRANSFIGURATION);
-        // Senses arrive with the body rather than on the next refresh sweep.
-        FormSenseService.apply(player, sensesFor(player));
-        // And so does the definition's attribute block, which until now nothing read at all.
-        AnimagusFormBinding.resolve(formId)
-                .ifPresent(def -> AnimagusCapabilityService.applyAttributes(player, def));
-        // Transforming without being on the Animagus Registry is an offence — paperwork, not a manhunt.
-        if (!PlayerAbilityHelper.isAnimagusRegistered(player)) {
-            at.koopro.wizardsandbeasts.ministry.law.TraceService.report(
-                    player, at.koopro.wizardsandbeasts.ministry.law.MagicalOffence.UNREGISTERED_ANIMAGUS);
-        }
+        var controlled = at.koopro.wizardsandbeasts.form.control.FormController.state(player).transformed()
+                ? at.koopro.wizardsandbeasts.form.control.FormController.leave(player,
+                        at.koopro.wizardsandbeasts.form.state.FormState.Cause.WILL)
+                : at.koopro.wizardsandbeasts.form.control.FormController.enter(player,
+                        at.koopro.wizardsandbeasts.animagus.AnimagusFormSource.formOf(player).orElseThrow(),
+                        at.koopro.wizardsandbeasts.form.state.FormState.Cause.WILL);
+        controlled.refusal().ifPresent(why -> player.displayClientMessage(
+                why.copy().withStyle(ChatFormatting.GRAY), true));
     }
 
     /**
@@ -174,16 +162,20 @@ public final class AnimagusTransformService {
 
     /** Reverts the player to their default form. Safe to call when not transformed. */
     public static void revert(ServerPlayer player) {
-        if (!PlayerAbilityHelper.isCurrentlyTransformed(player)) {
+        if (at.koopro.wizardsandbeasts.form.control.FormController.state(player).form()
+                .map(id -> at.koopro.wizardsandbeasts.form.def.FormDefinitions.get(id) != null
+                        && at.koopro.wizardsandbeasts.form.def.FormDefinitions.get(id).kind()
+                        == at.koopro.wizardsandbeasts.form.def.FormKind.ANIMAGUS)
+                .orElse(false)) {
+            at.koopro.wizardsandbeasts.form.control.FormController.force(player, null,
+                    ModuleManager.isEnabled(Module.PLAYER_ABILITIES)
+                            ? at.koopro.wizardsandbeasts.form.state.FormState.Cause.ADMIN
+                            : at.koopro.wizardsandbeasts.form.state.FormState.Cause.MODULE_OFF);
             return;
         }
-        AnimagusFormBinding.resolve(PlayerAbilityHelper.getAnimagusFormId(player))
-                .ifPresent(def -> AnimagusCapabilityService.removeAttributes(player, def));
-        PlayerAbilityHelper.setCurrentlyTransformed(player, false);
-        AnimagusAbilityService.clearPassives(player);
-        FormSenseService.clear(player);
-        if (!TransitionManager.isTransitioning(player.getUUID())) {
-            FormSystemAPI.resetToDefault(player);
+        if (PlayerAbilityHelper.isCurrentlyTransformed(player)) {
+            // A flag left from the old transition path with no form behind it: clear it.
+            forceRevert(player);
         }
     }
 

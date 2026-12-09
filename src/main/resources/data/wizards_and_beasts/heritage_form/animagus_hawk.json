@@ -1,0 +1,52 @@
+{
+  "kind": "animagus",
+  "rig": {
+    "variants": [
+      "gray"
+    ],
+    "clips": {},
+    "first_person": "none",
+    "vanilla": {
+      "entity": "minecraft:parrot",
+      "variants": {
+        "gray": {
+          "minecraft:parrot/variant": "gray"
+        }
+      }
+    }
+  },
+  "body": {
+    "width": 0.5,
+    "height": 0.5,
+    "eye": 0.42,
+    "scale": 1.0
+  },
+  "constraints": [
+    "no_item_use",
+    "no_block_interact",
+    "no_block_break",
+    "no_entity_interact",
+    "no_inventory",
+    "no_item_drop",
+    "no_spellcasting"
+  ],
+  "senses": [
+    "keen_sight"
+  ],
+  "shift": {
+    "in": {
+      "human_clip": "animagus_drop",
+      "seconds": 1.0,
+      "freeze": true
+    },
+    "out": {
+      "human_clip": "animagus_rise",
+      "seconds": 1.0,
+      "freeze": true
+    }
+  },
+  "provenance": {
+    "look": "A hawk on Mojang's parrot, grey (heritage remake P7: the last Animagus off the old path); the falcon of the Chocolate Frog card (Falco Aesalon) is a later rig",
+    "rules": "Wizarding World 'Animagi'; CANON_ANIMAGUS.md: changed by will, into the one animal the person is, natural size"
+  }
+}

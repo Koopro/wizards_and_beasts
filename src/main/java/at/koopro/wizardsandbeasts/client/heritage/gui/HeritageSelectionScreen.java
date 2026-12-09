@@ -78,6 +78,8 @@ public class HeritageSelectionScreen extends Screen {
     @Nullable private HeritageVariant selectedVariant;
     /** The condition this character begins with, if the player chooses one. Empty for almost everybody. */
     private Optional<ConditionOrigin> selectedCondition = Optional.empty();
+    /** Which shape the preview shows: 0 the everyday body, then each of {@link #previewForms()} (owner 2026-12-04). */
+    private int previewForm;
     private boolean confirmOpen;
 
     private HeritageSelectionLayout layout;
@@ -114,7 +116,7 @@ public class HeritageSelectionScreen extends Screen {
         super.init();
         if (selectedHeritage == null) {
             selectedHeritage = Heritage.values()[0];
-            selectedVariant = selectedHeritage.getSubtypes().isEmpty() ? null : selectedHeritage.getSubtypes().get(0);
+            selectedVariant = firstOpen(selectedHeritage);
         }
         rebuild();
     }
@@ -177,6 +179,16 @@ public class HeritageSelectionScreen extends Screen {
                     Component.translatable("gui.wizards_and_beasts.heritage.condition_next"), () -> cycleCondition(1), () -> false));
         }
 
+        // The other shapes of this people (a full Veela's fury, a vampire's bat) and of the chosen condition: a chip in
+        // the preview's corner steps through them, the everyday body first.
+        Rect pv = layout.preview();
+        if (pv != null && hasAnyForms()) {
+            Component label = Component.translatable("gui.wizards_and_beasts.heritage.forms");
+            int w = ThemedChip.widthFor(font, label);
+            addRenderableWidget(new ThemedChip(pv.right() - w - 3, pv.y() + 3, w, 12, label,
+                    () -> previewForm = Math.floorMod(previewForm + 1, previewForms().size() + 1), () -> previewForm > 0));
+        }
+
         Rect r = layout.randomise();
         addRenderableWidget(ThemedButton.randomise(r.x(), r.y(), r.w(), r.h(), randomiseLabel(), this::randomise));
 
@@ -185,7 +197,7 @@ public class HeritageSelectionScreen extends Screen {
         Rect c = layout.confirm();
         confirmButton = new ThemedButton(c.x(), c.y(), c.w(), c.h(), confirmLabel(), this::openConfirm)
                 .tone(McStylePanel.ButtonTone.CONFIRM);
-        confirmButton.active = HeritageRules.selectable(selectedHeritage) && selectedVariant != null;
+        confirmButton.active = selectedVariant != null && HeritageRules.selectableVariant(selectedVariant);
         addRenderableWidget(confirmButton);
     }
 
@@ -202,12 +214,29 @@ public class HeritageSelectionScreen extends Screen {
 
     // ── Selection actions ────────────────────────────────────────────────
 
+    private java.util.List<net.minecraft.resources.Identifier> previewForms() {
+        return at.koopro.wizardsandbeasts.heritage.body.PeopleForms.of(selectedHeritage, selectedVariant,
+                selectedCondition.map(ConditionOrigin::condition).orElse(null));
+    }
+
+    /** Whether this people, or any condition the lineage could carry, has a shape to show. */
+    private boolean hasAnyForms() {
+        for (Optional<ConditionOrigin> option : availableConditions()) {
+            if (!at.koopro.wizardsandbeasts.heritage.body.PeopleForms.of(selectedHeritage, selectedVariant,
+                    option.map(ConditionOrigin::condition).orElse(null)).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void selectHeritage(Heritage heritage) {
         if (heritage == selectedHeritage) {
             return;
         }
+        previewForm = 0;
         selectedHeritage = heritage;
-        selectedVariant = heritage.getSubtypes().isEmpty() ? null : heritage.getSubtypes().get(0);
+        selectedVariant = firstOpen(heritage);
         // A condition belongs to the character they were building, not to whoever they just became.
         selectedCondition = Optional.empty();
         dossierScroll = 0;
@@ -217,6 +246,7 @@ public class HeritageSelectionScreen extends Screen {
 
     private void selectVariant(HeritageVariant variant) {
         selectedVariant = variant;
+        previewForm = 0;
         if (selectedCondition.isPresent()
                 && !selectedCondition.get().condition().canBeCarriedBy(selectedHeritage, variant)) {
             selectedCondition = Optional.empty();
@@ -229,6 +259,7 @@ public class HeritageSelectionScreen extends Screen {
         List<Optional<ConditionOrigin>> options = availableConditions();
         int idx = Math.max(0, options.indexOf(selectedCondition));
         selectedCondition = options.get(Math.floorMod(idx + dir, options.size()));
+        previewForm = 0;
     }
 
     /** "None", then every origin of every condition this heritage and lineage could carry. */
@@ -261,9 +292,10 @@ public class HeritageSelectionScreen extends Screen {
             return;
         }
         Heritage heritage = available.get(RANDOM.nextInt(available.size()));
-        List<HeritageVariant> variants = heritage.getSubtypes();
+        // A randomiser must never land on something the player cannot confirm (a gated lineage).
+        List<HeritageVariant> variants = heritage.getSubtypes().stream().filter(HeritageRules::selectableVariant).toList();
         selectedHeritage = heritage;
-        selectedVariant = variants.get(RANDOM.nextInt(variants.size()));
+        selectedVariant = variants.isEmpty() ? firstOpen(heritage) : variants.get(RANDOM.nextInt(variants.size()));
         // Never rolled. Lycanthropy and an Obscurus shape a whole character; being handed one by a dice button
         // you pressed for a starting lineage is not a choice anybody made.
         selectedCondition = Optional.empty();
@@ -280,6 +312,12 @@ public class HeritageSelectionScreen extends Screen {
     }
 
     /** Move the lineage selection by {@code dir} (±1), wrapping within the heritage's lineages. */
+    /** The first lineage a player may pick, or the first lineage at all when none is open (shown, not pickable). */
+    private static @org.jspecify.annotations.Nullable HeritageVariant firstOpen(Heritage heritage) {
+        List<HeritageVariant> all = heritage.getSubtypes();
+        return all.stream().filter(HeritageRules::selectableVariant).findFirst().orElse(all.isEmpty() ? null : all.get(0));
+    }
+
     private void cycleVariant(int dir) {
         if (selectedHeritage == null) {
             return;
@@ -293,7 +331,7 @@ public class HeritageSelectionScreen extends Screen {
     }
 
     private void openConfirm() {
-        if (selectedHeritage != null && HeritageRules.selectable(selectedHeritage) && selectedVariant != null) {
+        if (selectedHeritage != null && selectedVariant != null && HeritageRules.selectableVariant(selectedVariant)) {
             confirmOpen = true;
             rebuild();
         }
@@ -450,7 +488,7 @@ public class HeritageSelectionScreen extends Screen {
             return;
         }
         if (minecraft != null && minecraft.player instanceof LocalPlayer player) {
-            viewport.render(g, S, pv.x(), pv.y(), pv.w(), pv.h(), partialTick, player, mouseX, mouseY);
+            renderPreviewBody(g, pv, player, mouseX, mouseY, partialTick);
         } else {
             Ui.inset(g, S, pv.x(), pv.y(), pv.w(), pv.h());
         }
@@ -462,6 +500,50 @@ public class HeritageSelectionScreen extends Screen {
         g.disableScissor();
         traitsContentH = bottom - top;
         scrollTrack(g, tr, tr, traitsContentH, traitsScroll);
+    }
+
+    /**
+     * The preview figure: the lineage's everyday body (a rigged people on its rig, a half-giant at its height), or one
+     * of its forms. The player is shown as that body for this one draw only: the overrides are taken off before the
+     * method returns, so nothing else ever sees them.
+     */
+    private void renderPreviewBody(GuiGraphics g, Rect pv, LocalPlayer player, int mouseX, int mouseY,
+                                   float partialTick) {
+        var uuid = player.getUUID();
+        var forms = previewForms();
+        int index = Math.floorMod(previewForm, forms.size() + 1);
+        var body = at.koopro.wizardsandbeasts.heritage.body.PeopleBody.of(selectedHeritage, selectedVariant,
+                selectedCondition.map(ConditionOrigin::condition).orElse(null));
+        Component caption = body.human() ? null : Component.translatable("gui.wizards_and_beasts.heritage.height",
+                String.format(java.util.Locale.ROOT, "%.1f", body.height()));
+        var savedState = at.koopro.wizardsandbeasts.client.form.state.ClientFormStates.get(uuid);
+        try {
+            if (index > 0) {
+                var formId = forms.get(index - 1);
+                var def = at.koopro.wizardsandbeasts.form.def.FormDefinitions.clientGet(formId);
+                if (def != null) {
+                    at.koopro.wizardsandbeasts.client.form.state.ClientFormStates.put(uuid,
+                            at.koopro.wizardsandbeasts.form.state.FormState.inForm(formId,
+                                    def.rig().variants().getFirst(), 0L,
+                                    at.koopro.wizardsandbeasts.form.state.FormState.Cause.ADMIN));
+                    viewport.setBody(def.body().height() * def.body().scale(), true);
+                    caption = Component.translatable("gui.wizards_and_beasts.heritage.form." + formId.getPath());
+                }
+            } else if (body.rigged()) {
+                at.koopro.wizardsandbeasts.client.form.PeopleBodyRenderer.preview(uuid, body);
+                viewport.setBody(body.height(), true);
+            } else {
+                viewport.setBody(body.height(), false);
+            }
+            viewport.render(g, S, pv.x(), pv.y(), pv.w(), pv.h(), partialTick, player, mouseX, mouseY);
+        } finally {
+            at.koopro.wizardsandbeasts.client.form.state.ClientFormStates.put(uuid, savedState);
+            at.koopro.wizardsandbeasts.client.form.PeopleBodyRenderer.preview(uuid, null);
+        }
+        if (caption != null) {
+            g.drawString(font, caption, pv.x() + 4, pv.bottom() - font.lineHeight - 3, WizardsPalette.PAGE_INK_3,
+                    false);
+        }
     }
 
     /** A hairline track at the well's right edge when its contents are taller than it: there is more. */

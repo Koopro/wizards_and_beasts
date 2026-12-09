@@ -61,6 +61,18 @@ public class ModAttachments {
     public static final Supplier<AttachmentType<PlayerHeritageData>> HERITAGE_DATA =
             registerData("type_data", PlayerHeritageData::new);
 
+    /**
+     * The body a player is in and whether they are changing ({@code form.state.FormState}), save v3.
+     *
+     * <p>Not {@code copyOnDeath}: a player respawns in the human body, and the source that owns a form puts them
+     * back at its next trigger. A non-death clone (leaving the End) keeps it, as every serialised attachment does.
+     */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.form.state.FormState>> FORM_STATE =
+            ATTACHMENTS.register("form_state", () -> AttachmentType
+                    .builder(() -> at.koopro.wizardsandbeasts.form.state.FormState.HUMAN)
+                    .serialize(at.koopro.wizardsandbeasts.form.state.FormState.CODEC.fieldOf("state"))
+                    .build());
+
     public static final Supplier<AttachmentType<PlayerSkillData>> SKILL_DATA =
             registerData("skill_data", PlayerSkillData::new);
 
@@ -401,6 +413,25 @@ public class ModAttachments {
     public static final Supplier<AttachmentType<Boolean>> LOVE_PROTECTION =
             ATTACHMENTS.register("love_protection", () -> AttachmentType.builder(() -> Boolean.FALSE)
                     .serialize(Codec.BOOL.fieldOf("value"))
+                    .copyOnDeath()
+                    .build());
+
+    /**
+     * The Animagus ritual in progress (heritage remake P5). Kept on death: the phial on its shelf does not care;
+     * a leaf in the mouth does, and the ritual events spend it on death.
+     */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual>> ANIMAGUS_RITUAL =
+            ATTACHMENTS.register("animagus_ritual", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual.NONE)
+                    .serialize(at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual.CODEC.fieldOf("ritual"))
+                    .copyOnDeath()
+                    .build());
+
+    /** How practised an Animagus is, and whether they can will themselves back yet (heritage remake P5b). */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.animagus.ritual.AnimagusMastery>> ANIMAGUS_MASTERY =
+            ATTACHMENTS.register("animagus_mastery", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.animagus.ritual.AnimagusMastery.NONE)
+                    .serialize(at.koopro.wizardsandbeasts.animagus.ritual.AnimagusMastery.CODEC.fieldOf("mastery"))
                     .copyOnDeath()
                     .build());
 

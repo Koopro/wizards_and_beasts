@@ -2,10 +2,6 @@ package at.koopro.wizardsandbeasts.heritage.debug;
 
 import at.koopro.wizardsandbeasts.command.debug.feature.FeatureDebugSection;
 import at.koopro.wizardsandbeasts.command.debug.report.DebugReport;
-import at.koopro.wizardsandbeasts.form.FormRegistry;
-import at.koopro.wizardsandbeasts.form.PlayerForm;
-import at.koopro.wizardsandbeasts.form.SizeProfile;
-import at.koopro.wizardsandbeasts.form.SizeProfileRegistry;
 import at.koopro.wizardsandbeasts.heritage.HeritageAPI;
 import at.koopro.wizardsandbeasts.heritage.data.PlayerHeritageData;
 import at.koopro.wizardsandbeasts.module.Module;
@@ -99,27 +95,8 @@ public final class HeritageFeatureDebug implements FeatureDebugSection {
         if (formId == null) {
             return;
         }
-        PlayerForm form = FormRegistry.get(formId);
-        if (form == null) {
-            report.warn("  form id '" + formId + "' does not resolve — drawn as the player");
-            return;
-        }
-        report.state("  form model", String.valueOf(form.modelType()), ChatPalette.ACCENT);
-        report.row("  form texture", form.texturePath().toString());
-        report.row("  render flags", form.renderFlags().isEmpty()
-                ? "none" : form.renderFlags().toString());
-
-        // The size profile is named by id, not held, so a form can name one that no longer exists.
-        // That resolves to the human default at render time and is invisible unless it is said here.
-        SizeProfile size = SizeProfileRegistry.get(form.sizeProfileId());
-        if (size == null) {
-            report.warn("  size profile '" + form.sizeProfileId() + "' does not resolve");
-            return;
-        }
-        report.row("  hitbox", String.format("%.2fw x %.2fh",
-                size.hitboxWidth(), size.hitboxHeight()));
-        report.row("  model scale", String.format("%.2f", size.modelScale()));
-        report.row("  reach / step", String.format("+%.1f / +%.1f",
-                size.reachBonus(), size.stepHeight()));
+        // The old form registry and size profiles are gone (heritage remake P7): the id is the everyday body's or
+        // a FormController form's mirror, and the size is PeopleBody's (or the form definition's body).
+        report.row("  body id", formId);
     }
 }

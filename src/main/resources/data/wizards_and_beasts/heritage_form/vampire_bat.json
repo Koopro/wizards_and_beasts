@@ -1,0 +1,59 @@
+{
+  "kind": "condition",
+  "rig": {
+    "variants": [
+      "default"
+    ],
+    "clips": {},
+    "first_person": "none",
+    "vanilla": {
+      "entity": "minecraft:bat",
+      "variants": {
+        "default": {}
+      }
+    }
+  },
+  "body": {
+    "width": 0.5,
+    "height": 0.9,
+    "eye": 0.45,
+    "scale": 1.0
+  },
+  "constraints": [
+    "no_item_use",
+    "no_block_interact",
+    "no_block_break",
+    "no_entity_interact",
+    "no_inventory",
+    "no_item_drop",
+    "no_spellcasting"
+  ],
+  "senses": [
+    "night_eyes"
+  ],
+  "shift": {
+    "in": {
+      "human_clip": "animagus_drop",
+      "seconds": 1.0,
+      "freeze": true
+    },
+    "out": {
+      "human_clip": "animagus_rise",
+      "seconds": 1.0,
+      "freeze": true
+    }
+  },
+  "provenance": {
+    "look": "Mojang's bat, flapping (owner 2026-12-04)",
+    "rules": "Game tier: no canon vampire takes a bat's shape (HP); folklore and genre do. Daylight burns it as it burns the vampire."
+  },
+  "flight": {
+    "takeoff_impulse": 0.45,
+    "flap_impulse": 0.38,
+    "flap_cooldown_ticks": 5,
+    "max_speed": 0.36,
+    "stall_speed": 0.06,
+    "glide_drag": 0.93,
+    "flight_ceiling_offset": 48
+  }
+}

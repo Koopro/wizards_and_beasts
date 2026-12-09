@@ -76,9 +76,13 @@ public class PlayerHeritageData implements ModAttachments.NbtSerializable {
      * system that cares about a trait asks — a squib's lack of a wand and an Obscurial's inability to cast are answered
      * the same way.
      */
+    /** Flag prefix of a trait someone was born with outside their lineage (the Metamorphmagus): {@code birth:<id>}. */
+    public static final String BIRTH_TRAIT_PREFIX = "birth:";
+
     public boolean hasTrait(String trait) {
         return (selectedHeritageVariant != null && selectedHeritageVariant.hasTag(trait))
-                || (condition != null && condition.traits().contains(trait));
+                || (condition != null && condition.traits().contains(trait))
+                || getFlag(BIRTH_TRAIT_PREFIX + trait) != null;
     }
 
     /**

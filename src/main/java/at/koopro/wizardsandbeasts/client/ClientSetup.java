@@ -10,7 +10,6 @@ import at.koopro.wizardsandbeasts.client.entity.GoblinRenderer;
 import at.koopro.wizardsandbeasts.client.bestiary.niffler.NifflerPocketLayer;
 import at.koopro.wizardsandbeasts.client.entity.ProtegoShieldRenderer;
 import at.koopro.wizardsandbeasts.client.entity.WandmakerHatLayer;
-import at.koopro.wizardsandbeasts.client.form.FormMannequinRenderer;
 import at.koopro.wizardsandbeasts.client.spell.PatronusRenderer;
 import at.koopro.wizardsandbeasts.client.spell.SpellProjectileRenderer;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
@@ -43,7 +42,6 @@ public class ClientSetup {
         event.registerEntityRenderer(ModEntities.GOBLIN_TELLER.get(), GoblinRenderer.provider("goblin_teller"));
         event.registerEntityRenderer(ModEntities.NIFFLER.get(), at.koopro.wizardsandbeasts.client.entity.NifflerRenderer::new);
         event.registerEntityRenderer(ModEntities.BABY_NIFFLER.get(), at.koopro.wizardsandbeasts.client.entity.NifflerRenderer::baby);
-        event.registerEntityRenderer(ModEntities.FORM_MANNEQUIN.get(), FormMannequinRenderer::new);
         event.registerEntityRenderer(ModEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.FIENDFYRE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.OBLIVIATOR.get(),
@@ -156,6 +154,8 @@ public class ClientSetup {
                         new at.koopro.wizardsandbeasts.client.gillyweed.GillyweedTintLayer(renderer));
                 renderer.addLayer(
                         new at.koopro.wizardsandbeasts.client.floo.FlooFlameTintLayer(renderer));
+                renderer.addLayer(new at.koopro.wizardsandbeasts.client.heritage.MetamorphHairLayer(renderer));
+                renderer.addLayer(new at.koopro.wizardsandbeasts.client.heritage.AnimagusMishapLayer(renderer));
             }
         }
     }

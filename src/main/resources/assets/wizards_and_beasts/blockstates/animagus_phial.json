@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "contents=empty": {
+      "model": "wizards_and_beasts:block/animagus_phial_empty"
+    },
+    "contents=leaf": {
+      "model": "wizards_and_beasts:block/animagus_phial_leaf"
+    },
+    "contents=full": {
+      "model": "wizards_and_beasts:block/animagus_phial_full"
+    },
+    "contents=red": {
+      "model": "wizards_and_beasts:block/animagus_phial_red"
+    },
+    "contents=murky": {
+      "model": "wizards_and_beasts:block/animagus_phial_murky"
+    }
+  }
+}

@@ -45,7 +45,22 @@ public enum PlayerGesture {
     /** A stoop to pick something off the ground: a creature's sign. */
     STOOP("stoop", 14),
     /** Doubled over, arms clutched to the chest, shaking: the werewolf change coming on. */
-    HUNCH("hunch", 50);
+    HUNCH("hunch", 50),
+    /**
+     * The werewolf change on the human body (PoA 2004, the hill): rigid, head up to the moon, then shaking, then
+     * doubled over clutching the chest. Ends on the pose the wolf rig's {@code emerge} clip starts from.
+     */
+    WEREWOLF_THROES("werewolf_throes", 60),
+    /** A full Veela's fury rising (GoF ch. 8): hands to the face, head thrown back, the body shaking. */
+    VEELA_FURY("veela_fury", 30),
+    /** An Obscurial breaking (Fantastic Beasts 2016): rigid, arms flung down and back, head up, convulsing. */
+    OBSCURUS_BREAK("obscurus_break", 30),
+    /** The host left behind when the Obscurus pulls back in: on the knees, doubled over, then getting up. */
+    OBSCURUS_SPENT("obscurus_spent", 40),
+    /** An Animagus going down into the animal: a quick drop forward (McGonagall changes mid-leap). */
+    ANIMAGUS_DROP("animagus_drop", 12),
+    /** An Animagus coming back up out of the animal. */
+    ANIMAGUS_RISE("animagus_rise", 12);
 
     private final String id;
     private final int ticks;

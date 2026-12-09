@@ -90,7 +90,7 @@ public enum HeritageVariant {
             "One parent walked as legend and fire; the child walks corridors and classrooms with only a shimmer of that legacy. "
                     + "Fleur Delacour's grace in the Triwizard maze showed how quarter-blood can still outshine a crowd.",
             0, 0, 0, 0xFFFFB0DD,
-            Set.of("transformation", "allure")),
+            Set.of("allure")),
     VEELA_QUARTER("quarter", Heritage.VEELA, "Quarter-Veela",
             "A single Veela grandparent leaves little more than silvery hair and an unfair advantage at first impressions. "
                     + "They pass for ordinary witches or wizards until anger thins the mask — then the room remembers old stories.",
@@ -136,7 +136,7 @@ public enum HeritageVariant {
             "Once mortal, now bound to night-feeding and centuries of etiquette manuals no Ministry quite agrees on. "
                     + "Most vampires who sip politely at wizarding galas began with a bite they did not ask for.",
             0, 0, 0, 0xFF4A1A68,
-            Set.of("sunlight_weakness", "blood_hunger", "transformation")),
+            Set.of("sunlight_weakness", "blood_hunger")),
     VAMPIRE_BORN("born_vampire", Heritage.VAMPIRE, "Born Vampire",
             "Rare as phoenix eggs — a child of the night who never knew sunlight on human skin, only hunger as heritage. "
                     + "Their elders whisper that born vampires taste power differently: cleaner, colder, and far harder to unlearn.",
@@ -158,7 +158,7 @@ public enum HeritageVariant {
             "Scottish and Irish shores tell of seals who shrug off skin to dance on land until the tide calls them home again. "
                     + "Their songs taste of brine and bargains — and of hearts left folded in a creel beside the boat.",
             0, 0, 0, 0xFF1A76A0,
-            Set.of("water_dwelling", "transformation", "mermish")),
+            Set.of("water_dwelling", "mermish")),
     MERPEOPLE_SIREN("siren", Heritage.MERPEOPLE, "Siren",
             "Where Merrow negotiate, sirens hunt — weaving dissonance into hymn until the listener forgets which way is air. "
                     + "Ancient mariners blamed them for more wrecks than weather; modern Ministries still file them under 'highly dangerous'.",

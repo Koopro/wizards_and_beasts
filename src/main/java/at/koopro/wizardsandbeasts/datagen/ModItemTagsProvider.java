@@ -114,7 +114,7 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         // creative menu already files them under "Wand Cores".
         add(Module.WANDS,
                 WandItemRegistry.WAND.get(), WandItemRegistry.WAND_BLANK.get(),
-                WandItemRegistry.DEBUG_WAND.get(), WandItemRegistry.MORPH_WAND.get(),
+                WandItemRegistry.DEBUG_WAND.get(),
                 ModBlocks.WANDMAKERS_BENCH_ITEM.get(),
                 WandItemRegistry.PHOENIX_FEATHER.get(), WandItemRegistry.DRAGON_HEARTSTRING.get(),
                 WandItemRegistry.UNICORN_HAIR.get(), WandItemRegistry.THUNDERBIRD_TAIL_FEATHER.get(),

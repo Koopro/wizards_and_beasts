@@ -1,7 +1,5 @@
 package at.koopro.wizardsandbeasts.form;
 
-import at.koopro.wizardsandbeasts.ability.AnimagusForms;
-import at.koopro.wizardsandbeasts.client.form.state.ClientFormDataState;
 import at.koopro.wizardsandbeasts.client.pose.ClientPoseState;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
@@ -84,16 +82,8 @@ public final class PlayerBoxOverrides {
      */
     @Nullable
     private static EntityDimensions formBox(Player player) {
-        String formId = resolveFormId(player);
-        if (!AnimagusForms.isAnimagusForm(formId)) {
-            return null;
-        }
-        SizeProfile profile = SizeProfileRegistry.get(formId);
-        if (profile == null) {
-            return null;
-        }
-        return EntityDimensions.scalable(profile.hitboxWidth(), profile.hitboxHeight())
-                .withEyeHeight(profile.eyeHeight());
+        // Every form is on FormController since the heritage remake P7: its heritage_form body is the box.
+        return definedBox(player);
     }
 
     /**
@@ -111,6 +101,26 @@ public final class PlayerBoxOverrides {
      * <p>An Animagus in flight is a bird, not a prone human, so {@link #formBox} is
      * consulted first and this never sees them.
      */
+    /**
+     * The exact box of a form on {@code FormController}, from its {@code heritage_form} body. Mid-shift the box
+     * is the form's already: a change does not let a player slip through a gap the form would not fit.
+     */
+    @Nullable
+    private static EntityDimensions definedBox(Player player) {
+        var state = at.koopro.wizardsandbeasts.form.state.KnownFormStates.of(player);
+        if (state.form().isEmpty()) {
+            return null;
+        }
+        var def = player.level().isClientSide()
+                ? at.koopro.wizardsandbeasts.form.def.FormDefinitions.clientGet(state.form().get())
+                : at.koopro.wizardsandbeasts.form.def.FormDefinitions.get(state.form().get());
+        if (def == null) {
+            return null;
+        }
+        var body = def.body();
+        return EntityDimensions.scalable(body.width(), body.height()).withEyeHeight(body.eye());
+    }
+
     @Nullable
     private static EntityDimensions flightBox(Player player, EntityDimensions vanilla) {
         if (!ModuleManager.isEnabled(Module.PLAYER_ANIMATION)) {
@@ -118,14 +128,6 @@ public final class PlayerBoxOverrides {
         }
         EntityDimensions prone = FlightHitbox.forState(flightStateOf(player));
         return prone == null ? null : prone.withEyeHeight(vanilla.eyeHeight());
-    }
-
-    private static @Nullable String resolveFormId(Player player) {
-        if (player.level().isClientSide()) {
-            ClientFormDataState.FormData data = ClientFormDataState.get(player.getUUID());
-            return data != null ? data.formId() : null;
-        }
-        return player.getData(ModAttachments.HERITAGE_DATA.get()).getActiveFormId();
     }
 
     /** The player's flight attitude, from whichever side is asking. */

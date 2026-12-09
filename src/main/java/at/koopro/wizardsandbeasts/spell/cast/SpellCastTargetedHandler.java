@@ -245,6 +245,17 @@ final class SpellCastTargetedHandler {
             interruptCasting(lookedAt);
         }
         LivingEntity target = lookedAt != null ? lookedAt : caster;
+        // An Animagus in their animal is forced back (PoA ch. 19, heritage remake P5d). Canon never names the spell
+        // Lupin and Black cast; until it has its own, Finite carries it. Aimed only, never the Totalum sweep.
+        if (lookedAt instanceof ServerPlayer animagus
+                && at.koopro.wizardsandbeasts.form.control.FormController.state(animagus).transformed()) {
+            var before = at.koopro.wizardsandbeasts.form.control.FormController.state(animagus).phase();
+            new at.koopro.wizardsandbeasts.spell.effect.SpellEffectComponent.RevertAnimagus().apply(
+                    new SpellEffectContext(caster, animagus, level, animagus.position(), 1f, 1f, 1f));
+            if (at.koopro.wizardsandbeasts.form.control.FormController.state(animagus).phase() != before) {
+                return true;
+            }
+        }
         if (clearModEffects(target, spell) > 0) {
             return true;
         }

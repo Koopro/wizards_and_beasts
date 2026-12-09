@@ -1,0 +1,9 @@
+{
+  "_comment": "A Metamorphmagus changes their hair at will (Tonks). Cycles film colours, then back to their own hair. Emotion drains it to mousy brown when badly hurt (client-side).",
+  "type": "active",
+  "icon": "wizards_and_beasts:textures/ability/metamorph_hair.png",
+  "nameKey": "ability.wizards_and_beasts.metamorph_hair",
+  "descriptionKey": "ability.wizards_and_beasts.metamorph_hair.desc",
+  "cooldownTicks": 20,
+  "sortOrder": 26
+}

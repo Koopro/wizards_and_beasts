@@ -1,5 +1,5 @@
 {
-  "_comment": "The bat shape, entirely voluntary -- nothing forces it. Daylight burning is separate and applies whether or not the vampire is a bat; see VampireHeritageHandler.",
+  "_comment": "The vampire's bat (owner 2026-12-04, game tier). FormController owns the state; VampireBatSource decides who may.",
   "type": "toggle",
   "icon": "wizards_and_beasts:textures/ability/vampire_form.png",
   "nameKey": "ability.wizards_and_beasts.vampire_form",

@@ -17,6 +17,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
@@ -65,7 +66,6 @@ public final class VeelaHeritageHandler {
         }
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             PlayerHeritageData data = player.getData(ModAttachments.HERITAGE_DATA.get());
-            // formHeritage: a Veela who has been turned changes into the bat now, and fury must not reach for it.
             if (HeritageTransformService.formHeritage(data) != Heritage.VEELA
                     || !HeritageTransformService.canTransform(data)) {
                 continue;
@@ -90,7 +90,7 @@ public final class VeelaHeritageHandler {
 
         if (!transformed) {
             FURY_FORCED.remove(player.getUUID());
-            if (ratio <= FURY_HP_THRESHOLD && HeritageTransformService.enter(player, data)) {
+            if (ratio <= FURY_HP_THRESHOLD && HeritageTransformService.enterInFury(player)) {
                 FURY_FORCED.add(player.getUUID());
                 onFury(player, level);
             }
@@ -119,5 +119,41 @@ public final class VeelaHeritageHandler {
         PlayerFeedback.toast(player, NoticeKind.WARN,
                 Component.translatable("message.wizards_and_beasts.veela.fury.title"),
                 Component.translatable("message.wizards_and_beasts.veela.fury.body"));
+    }
+
+    // ── part-Veela anger ─────────────────────────────────────────────────────────────────────────────────────
+
+    private static final java.util.Map<java.util.UUID, Long> LAST_FLARE = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final long FLARE_COOLDOWN_TICKS = 60L;
+
+    /**
+     * A part-Veela struck by someone: the mask thins for a moment, a flicker of fire at the eyes, and nothing else.
+     * Canon gives no part-Veela the bird's shape (owner ruling 2026-12-02); the lineage text says "until anger thins
+     * the mask". Full Veela have the fury form instead.
+     */
+    @SubscribeEvent
+    public static void onHurt(LivingDamageEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getSource().getEntity() == null
+                || !(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        PlayerHeritageData data = player.getData(ModAttachments.HERITAGE_DATA.get());
+        var variant = data.getSelectedHeritageVariant();
+        if (data.getSelectedHeritage() != Heritage.VEELA || variant == null
+                || variant == at.koopro.wizardsandbeasts.heritage.HeritageVariant.VEELA_FULL) {
+            return;
+        }
+        long now = level.getGameTime();
+        Long last = LAST_FLARE.get(player.getUUID());
+        if (last != null && now - last < FLARE_COOLDOWN_TICKS) {
+            return;
+        }
+        LAST_FLARE.put(player.getUUID(), now);
+        var look = player.getLookAngle();
+        double x = player.getX() + look.x * 0.3;
+        double y = player.getEyeY();
+        double z = player.getZ() + look.z * 0.3;
+        level.sendParticles(ParticleTypes.SMALL_FLAME, x, y, z, 10, 0.18, 0.06, 0.18, 0.01);
+        level.playSound(null, player.blockPosition(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.35f, 1.6f);
     }
 }

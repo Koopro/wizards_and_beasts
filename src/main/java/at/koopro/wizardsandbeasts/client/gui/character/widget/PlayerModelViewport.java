@@ -27,6 +27,20 @@ public final class PlayerModelViewport {
     private static final float PLAYER_UNITS  = 1.8f;
 
     private int vx, vy, vw, vh;
+    /** The body's height in blocks; a standard player unless set. */
+    private float bodyHeight = PLAYER_UNITS;
+
+    /** Draws the model at its own size (a form or a people's rig already is its height), not stretched to it. */
+    private boolean trueSize;
+
+    public void setBodyHeight(float blocks) {
+        setBody(blocks, false);
+    }
+
+    public void setBody(float blocks, boolean drawnAtTrueSize) {
+        this.bodyHeight = blocks <= 0 ? PLAYER_UNITS : blocks;
+        this.trueSize = drawnAtTrueSize;
+    }
 
     /**
      * @param mouseX,mouseY cursor position in the same (design) coordinate space as {@code x,y,w,h}
@@ -46,7 +60,18 @@ public final class PlayerModelViewport {
         // used were a private approximation of the same thing.
         Ui.inset(g, surface, x, y, w, h);
 
-        int scale = Math.max(1, Math.round(h * FILL_FRACTION / PLAYER_UNITS));
+        // Drawn by the body's height, not the entity's: the gate previews a people's height on a player who may
+        // still be (or already be) another size (heritage remake P6). The taller of body and human fills the well,
+        // and when they differ a hairline marks an ordinary witch or wizard's height.
+        float entityHeight = Math.max(0.1f, player.getBbHeight());
+        float body = bodyHeight != PLAYER_UNITS ? bodyHeight : entityHeight;
+        float unit = h * FILL_FRACTION / Math.max(body, PLAYER_UNITS);
+        int scale = Math.max(1, Math.round(trueSize ? unit : unit * body / entityHeight));
+        if (Math.abs(body - PLAYER_UNITS) > 0.05f) {
+            int feet = y + h - Math.round(h * (1f - FILL_FRACTION) / 2f);
+            int humanTop = feet - Math.round(unit * PLAYER_UNITS);
+            g.fill(x + 3, humanTop, x + w - 3, humanTop + 1, 0x66000000);
+        }
         // Vanilla helper: entity head/body track the cursor relative to the viewport rect.
         InventoryScreen.renderEntityInInventoryFollowsMouse(
                 g,

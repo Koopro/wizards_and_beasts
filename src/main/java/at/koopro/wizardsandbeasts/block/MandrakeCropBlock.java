@@ -60,6 +60,12 @@ public class MandrakeCropBlock extends CropBlock {
                 // Full grown. The cry reaches everything within earshot, the puller included — see
                 // MandrakeScream, which owns the radius, the effects and who earmuffs spare.
                 MandrakeScream.adult(level, Vec3.atCenterOf(pos), player);
+                // The leaf the Animagus ritual holds in the mouth for a month (CANON_ANIMAGUS.md §1.2 step 1).
+                if (!player.getAbilities().instabuild) {
+                    popResource(level, pos, new net.minecraft.world.item.ItemStack(
+                            at.koopro.wizardsandbeasts.animagus.ritual.RitualItems.MANDRAKE_LEAF.get(),
+                            1 + level.random.nextInt(2)));
+                }
                 // Pulling a mature Mandrake is the harvest event that counts toward the Herbology OWL.
                 if (player instanceof ServerPlayer serverPlayer) {
                     PlayerSkillData skillData = serverPlayer.getData(ModAttachments.SKILL_DATA.get());

@@ -72,37 +72,34 @@ class VampirismConditionTest {
     }
 
     @Test
-    void aSiredWizardThirstsBurnsAndChanges() {
+    void aSiredWizardThirstsAndBurns() {
         PlayerHeritageData sired = character(Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD, ConditionOrigin.SIRED);
 
         assertEquals(NutritionPolicy.BLOOD, NutritionPolicyResolver.resolve(sired));
         assertTrue(VampireHeritageHandler.hasSunlightWeakness(sired));
-        assertTrue(HeritageTransformService.canTransform(sired));
-        assertEquals(Heritage.VAMPIRE, HeritageTransformService.formHeritage(sired));
+        assertFalse(HeritageTransformService.canTransform(sired), "no bat: vampirism lends no shape");
         assertTrue(VampireSiring.canSire(sired), "a sired vampire can sire in turn");
         assertTrue(sired.canCast(), "vampirism takes the daylight, not the magic");
     }
 
     @Test
-    void theTurnedKeepTheirOwnBodyByDay() {
-        assertEquals("human_default", HeritageFormBridge.getDefaultFormId(Heritage.WIZARDKIND,
-                HeritageVariant.HALF_BLOOD, ConditionOrigin.SIRED, TransformationState.NORMAL));
-        assertEquals("veela_human", HeritageFormBridge.getDefaultFormId(Heritage.VEELA,
-                HeritageVariant.VEELA_FULL, ConditionOrigin.SIRED, TransformationState.NORMAL));
-        assertEquals("vampire_bat", HeritageFormBridge.getDefaultFormId(Heritage.VEELA,
-                HeritageVariant.VEELA_FULL, ConditionOrigin.SIRED, TransformationState.TRANSFORMED));
-        assertEquals(List.of("veela_human", "vampire_bat"),
-                HeritageFormBridge.getAvailableFormIds(Heritage.VEELA, ConditionOrigin.SIRED));
-    }
-
-    @Test
-    void aTurnedVeelasToggleIsTheBat() {
+    void aTurnedVeelaKeepsHerOwnFury() {
         PlayerHeritageData veela = character(Heritage.VEELA, HeritageVariant.VEELA_FULL, ConditionOrigin.SIRED);
-        assertEquals(Heritage.VAMPIRE, HeritageTransformService.formHeritage(veela));
+        assertEquals(Heritage.VEELA, HeritageTransformService.formHeritage(veela));
+        assertTrue(HeritageTransformService.canTransform(veela), "a full Veela's fury survives the turning");
 
         PlayerHeritageData untouched = character(Heritage.VEELA, HeritageVariant.VEELA_FULL, null);
         assertEquals(Heritage.VEELA, HeritageTransformService.formHeritage(untouched));
         assertEquals(NutritionPolicy.VANILLA, NutritionPolicyResolver.resolve(untouched));
+    }
+
+    @Test
+    void onlyAFullVeelaChanges() {
+        assertTrue(HeritageTransformService.canTransform(character(Heritage.VEELA, HeritageVariant.VEELA_FULL, null)));
+        assertFalse(HeritageTransformService.canTransform(character(Heritage.VEELA, HeritageVariant.VEELA_HALF, null)),
+                "no part-Veela changes in canon");
+        assertFalse(HeritageTransformService.canTransform(
+                character(Heritage.VEELA, HeritageVariant.VEELA_QUARTER, null)));
     }
 
     @Test

@@ -38,7 +38,7 @@ import java.util.List;
  *
  * <p>Professions, O.W.L.s, form and size all used to hang off this node. They read heritage but are
  * their own systems, so they now sit beside it under {@code player} rather than inside it — see
- * {@link ProfessionCommands} and {@link AppearanceCommands}.
+ * {@link ProfessionCommands}.
  */
 public final class HeritageCommands {
 
@@ -97,7 +97,9 @@ public final class HeritageCommands {
                         .requires(WizardsAndBeastsCommandPermissions.ADMIN)
                         .then(Commands.literal("set")
                                 .then(Commands.argument("player", EntityArgument.player())
-                                        .then(Commands.argument("origin", StringArgumentType.word())
+                                        // Greedy, not word(): the suggestions are "condition/origin", and word()
+                                        // refuses the slash, so no suggested value could ever be run.
+                                        .then(Commands.argument("origin", StringArgumentType.greedyString())
                                                 .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
                                                         Arrays.stream(ConditionOrigin.values())
                                                                 .map(origin -> origin.condition().getId()
@@ -115,12 +117,17 @@ public final class HeritageCommands {
                 // The blood pool a blood_hunger lineage lives on. Its own file for the same reason the
                 // werewolf verbs below are not: they are one heritage's mechanics, not heritage itself.
                 .then(BloodCommands.register())
-                // Deliberately unguarded by ADMIN: this is a gameplay action a medicated werewolf
-                // performs on themselves, and it refuses on its own terms when they are not in a
-                // position to take it. See WerewolfTransformService.requestVoluntaryRevert.
+                // No "revert" verb: canon gives a werewolf no choice in either direction (owner ruling
+                // 2026-12-02). Only dawn gives the shape back.
+                // Born, not made; an operator can still grant or take it (heritage remake P4d).
+                .then(Commands.literal("metamorph")
+                        .requires(WizardsAndBeastsCommandPermissions.ADMIN)
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.literal("on").executes(ctx -> metamorph(ctx.getSource(),
+                                        EntityArgument.getPlayer(ctx, "player"), true)))
+                                .then(Commands.literal("off").executes(ctx -> metamorph(ctx.getSource(),
+                                        EntityArgument.getPlayer(ctx, "player"), false)))))
                 .then(Commands.literal("werewolf")
-                        .then(Commands.literal("revert")
-                                .executes(ctx -> revertWerewolf(ctx.getSource())))
                         .then(Commands.literal("status")
                                 .executes(ctx -> werewolfStatus(
                                         ctx.getSource(), ctx.getSource().getPlayerOrException()))
@@ -151,15 +158,6 @@ public final class HeritageCommands {
                                                         ctx.getSource(),
                                                         EntityArgument.getPlayer(ctx, "player"),
                                                         IntegerArgumentType.getInteger(ctx, "amplifier")))))));
-    }
-
-    /**
-     * A werewolf giving the shape back by choice. Only ever possible under Wolfsbane — an unmedicated
-     * wolf is refused, which is the loss-of-control contract's "cannot cancel the transform" clause.
-     */
-    private static int revertWerewolf(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
-        return WerewolfTransformService.requestVoluntaryRevert(player) ? 1 : 0;
     }
 
     /**
@@ -219,7 +217,7 @@ public final class HeritageCommands {
         if (!WerewolfTransformService.beginForcedTransform(target, level, data)) {
             source.sendFailure(Component.literal(
                             "The change was refused: already a wolf, one is already in flight, "
-                                    + "forced transforms are disabled, or Wolfsbane is suppressing it.")
+                                    + "or forced transforms are disabled.")
                     .withStyle(ChatFormatting.RED));
             return 0;
         }
@@ -258,7 +256,6 @@ public final class HeritageCommands {
                 .row("Form", data.getActiveFormId() == null ? "none" : data.getActiveFormId())
                 .flag("Wolfsbane", WerewolfRules.hasWolfsbane(target))
                 .flag("Loss of control", WerewolfState.isLossOfControl(data))
-                .flag("Staying by choice", WerewolfState.isVoluntary(data))
                 .send(source);
         return 1;
     }
@@ -438,6 +435,13 @@ public final class HeritageCommands {
             }
         }
         report.send(source);
+        return 1;
+    }
+
+    private static int metamorph(CommandSourceStack source, ServerPlayer target, boolean on) {
+        at.koopro.wizardsandbeasts.heritage.identity.Metamorphmagus.grant(target, on);
+        source.sendSuccess(() -> Component.literal(target.getName().getString()
+                + (on ? " is now a Metamorphmagus." : " is no longer a Metamorphmagus.")), true);
         return 1;
     }
 }

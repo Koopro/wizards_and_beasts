@@ -35,7 +35,8 @@ class AnimagusFormDefinitionCodecTest {
     void everyShippedFormJson_roundTrips() throws IOException {
         try (Stream<Path> files = Files.list(FORMS_DIR)) {
             List<Path> jsons = files.filter(p -> p.toString().endsWith(".json")).sorted().toList();
-            assertEquals(8, jsons.size(), "expected the six selectable forms plus rat and falcon on disk");
+            assertEquals(13, jsons.size(),
+                    "expected the twelve selectable forms (canon five, hare, hawk and the P3c Patronus-pool five) plus falcon");
 
             for (Path json : jsons) {
                 String name = json.getFileName().toString();

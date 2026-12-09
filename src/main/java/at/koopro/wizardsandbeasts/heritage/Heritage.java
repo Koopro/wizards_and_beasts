@@ -38,15 +38,17 @@ public enum Heritage {
     VEELA("veela", "Veela",
             "Golden-haired beings whose dance can bewitch the unwary and whose anger may yield blazing, birdlike fury. "
                     + "Diplomatic treaties count their allure among the hazards of international tournaments.",
-            true, MagicSource.HYBRID, 0, 0, 0, SizeCategory.NORMAL, 0xFFFFCCEE, false),
+            // Open since the heritage remake P4a (owner 2026-12-02): the part-Veela lineages, wand users like Fleur.
+            true, MagicSource.HYBRID, 0, 0, 0, SizeCategory.NORMAL, 0xFFFFCCEE, true),
 
     GIANT("giant", "Giant",
             "Colossal near-human folk once common across northern Europe, diminished by Muggle warfare and bloody feuds of their own. "
-                    + "Their thick hides blunt many spells that would drop a wizard outright.",
+                    + "One Stunner will not drop them; it takes several at once (Order of the Phoenix, ch. 31).",
             // Wand use is decided per lineage: a half-giant is raised and trained as a witch or wizard — Hagrid keeps
             // his broken wand in his umbrella, Madame Maxime heads Beauxbatons — while full giants and clan wardens
             // carry no_wand (documentation/CANON_AUDIT.md C-5).
-            true, MagicSource.HYBRID, 20, 0, 6, SizeCategory.LARGE, 0xFF667744, false),
+            // Open since the heritage remake P4a: the half-giant lineage only (Hagrid, Madame Maxime).
+            true, MagicSource.HYBRID, 20, 0, 6, SizeCategory.LARGE, 0xFF667744, true),
 
     CENTAUR("centaur", "Centaur",
             "Proud half-equine forest-dwellers who scorn being servants of humans yet read futures in the wheeling stars. "

@@ -209,6 +209,51 @@ public final class GesturePoseConstants {
             k(0.3f, r(-72f, -38f, 0f), 1f, r(-72f, 38f, 0f), 1f, 18f, 0.45f),
             k(1f, r(-78f, -40f, 0f), 1f, r(-78f, 40f, 0f), 1f, 24f, 0.55f)}, 0f, 0f, 3.5f);
 
+    /**
+     * The werewolf change on the human body. Rigid first, arms pinned to the sides and the head thrown back to the
+     * moon; then the shaking takes the arms in to the chest and the body folds forward until it is doubled over,
+     * where the wolf rig's {@code emerge} clip takes over (PoA 2004: "Lupin's head was lengthening ... his shoulders
+     * were hunching"). Strong tremor throughout: a body fighting the change.
+     */
+    static final Clip WEREWOLF_THROES = new Clip(new Key[]{
+            k(0f, r(6f, 0f, 6f), 1f, r(6f, 0f, -6f), 1f, -14f, -0.05f),
+            k(0.25f, r(10f, 0f, 10f), 1f, r(10f, 0f, -10f), 1f, -30f, -0.1f),
+            k(0.5f, r(-48f, -24f, 0f), 1f, r(-48f, 24f, 0f), 1f, 8f, 0.25f),
+            k(0.8f, r(-74f, -38f, 0f), 1f, r(-74f, 38f, 0f), 1f, 22f, 0.55f),
+            k(1f, r(-80f, -42f, 0f), 1f, r(-80f, 42f, 0f), 1f, 28f, 0.65f)}, 0f, 0f, 5f);
+
+    /** A Veela's fury rising: hands up to the face, then the head goes back and the arms open as the wings come. */
+    static final Clip VEELA_FURY = new Clip(new Key[]{
+            k(0f, r(-20f, -10f, 0f), 1f, r(-20f, 10f, 0f), 1f, 0f, 0f),
+            k(0.35f, r(-150f, -30f, 0f), 1f, r(-150f, 30f, 0f), 1f, 14f, 0.15f),
+            k(0.7f, r(-140f, -20f, 20f), 1f, r(-140f, 20f, -20f), 1f, -10f, 0.05f),
+            k(1f, r(-40f, 0f, 60f), 1f, r(-40f, 0f, -60f), 1f, -30f, -0.1f)}, 0f, 0f, 4f);
+
+    /** An Obscurial breaking: rigid, arms flung down and back, head up, convulsing hard. */
+    static final Clip OBSCURUS_BREAK = new Clip(new Key[]{
+            k(0f, r(0f, 0f, 0f), 1f, r(0f, 0f, 0f), 1f, 0f, 0f),
+            k(0.3f, r(30f, 0f, 30f), 1f, r(30f, 0f, -30f), 1f, -26f, -0.1f),
+            k(1f, r(40f, 0f, 50f), 1f, r(40f, 0f, -50f), 1f, -40f, -0.15f)}, 0f, 0f, 7f);
+
+    /**
+     * The host the Obscurus leaves: doubled over on the ground, then getting up. The first part plays while the smoke
+     * still shows, so the human body appears already down.
+     */
+    static final Clip OBSCURUS_SPENT = new Clip(new Key[]{
+            k(0f, r(-60f, -30f, 0f), 1f, r(-60f, 30f, 0f), 1f, 30f, 0.7f),
+            k(0.6f, r(-60f, -30f, 0f), 1f, r(-60f, 30f, 0f), 1f, 26f, 0.65f),
+            k(1f, r(-10f, 0f, 0f), 1f, r(-10f, 0f, 0f), 1f, 4f, 0.05f)}, 0f, 0f, 2f);
+
+    /** An Animagus going down into the animal: arms reach for the ground as the body drops forward. */
+    static final Clip ANIMAGUS_DROP = new Clip(new Key[]{
+            k(0f, r(0f, 0f, 0f), 1f, r(0f, 0f, 0f), 1f, 0f, 0f),
+            k(1f, r(-80f, -10f, 0f), 1f, r(-80f, 10f, 0f), 1f, 30f, 0.7f)}, 0f, 0f, 1.5f);
+
+    /** An Animagus coming back up: from the crouch to standing. */
+    static final Clip ANIMAGUS_RISE = new Clip(new Key[]{
+            k(0f, r(-80f, -10f, 0f), 1f, r(-80f, 10f, 0f), 1f, 30f, 0.7f),
+            k(1f, r(0f, 0f, 0f), 1f, r(0f, 0f, 0f), 1f, 0f, 0f)}, 0f, 0f, 0f);
+
     /** The clip a keyframed gesture plays; null for one with its own code (the inspect). */
     public static @org.jspecify.annotations.Nullable Clip clip(at.koopro.wizardsandbeasts.pose.PlayerGesture gesture) {
         return switch (gesture) {
@@ -227,6 +272,12 @@ public final class GesturePoseConstants {
             case STROKE -> STROKE;
             case STOOP -> STOOP;
             case HUNCH -> HUNCH;
+            case WEREWOLF_THROES -> WEREWOLF_THROES;
+            case VEELA_FURY -> VEELA_FURY;
+            case OBSCURUS_BREAK -> OBSCURUS_BREAK;
+            case OBSCURUS_SPENT -> OBSCURUS_SPENT;
+            case ANIMAGUS_DROP -> ANIMAGUS_DROP;
+            case ANIMAGUS_RISE -> ANIMAGUS_RISE;
         };
     }
 

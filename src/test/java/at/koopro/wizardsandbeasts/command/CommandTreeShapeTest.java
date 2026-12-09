@@ -67,8 +67,6 @@ class CommandTreeShapeTest {
         assertPath("player", "heritage", "info");
         assertPath("player", "profession", "points");   // was: heritage profession points
         assertPath("player", "owls", "set_profession"); // was: heritage owls setprofession
-        assertPath("player", "appearance", "form", "set");
-        assertPath("player", "appearance", "size", "profile");
         assertPath("player", "stats", "grant_growth");  // was: /wandb stats
         assertPath("player", "skill", "force_unlock");  // was: skill forceunlock
         assertPath("player", "vocation", "set", "primary"); // was: skill vocation …
@@ -140,7 +138,6 @@ class CommandTreeShapeTest {
         assertPath("admin", "broom", "info");
 
         assertPath("debug", "pose", "cast");            // was: /wandb pose cast
-        assertPath("debug", "morph");                   // was: debug morph debug
         assertPath("debug", "apparition");              // was: world apparitiontest
         assertPath("debug", "blank_test");              // was: wand blanktest
         assertPath("debug", "spell", "rejects", "summary");

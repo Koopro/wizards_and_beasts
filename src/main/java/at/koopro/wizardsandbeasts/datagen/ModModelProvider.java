@@ -126,6 +126,7 @@ public class ModModelProvider extends ModelProvider {
         blocks.add(ModBlocks.DIAGON_ARCHWAY_MOVING.get());
         blocks.add(ModBlocks.FLOO_GRATE.get());
         blocks.add(ModBlocks.FLOO_POWDER_POT.get());
+        blocks.add(at.koopro.wizardsandbeasts.animagus.ritual.RitualItems.RITUAL_PHIAL.get());
         // Bench, burner and its four flame heights are hand-built (tools/brew_burner_model.py).
         blocks.add(ModBlocks.POTION_BURNER.get());
         return blocks;
@@ -144,6 +145,8 @@ public class ModModelProvider extends ModelProvider {
         Set<Item> brewItems = new java.util.HashSet<>();
         at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry.ingredients().values().forEach(i -> brewItems.add(i.get()));
         at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry.tools().forEach(i -> brewItems.add(i.get()));
+        // Animagus ritual items: tools/animagus_ritual_sprites.py.
+        at.koopro.wizardsandbeasts.animagus.ritual.RitualItems.items().forEach(i -> brewItems.add(i.get()));
         return super.getKnownItems().filter(holder -> !(holder.value() instanceof net.minecraft.world.item.BlockItem item
                 && skip.contains(item.getBlock())) && !brewItems.contains(holder.value()));
     }
@@ -151,7 +154,6 @@ public class ModModelProvider extends ModelProvider {
     @Override
     protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
         itemModels.generateFlatItem(WandItemRegistry.DEBUG_WAND.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(WandItemRegistry.MORPH_WAND.get(), ModelTemplates.FLAT_ITEM);
         itemModels.declareCustomModelItem(WandItemRegistry.WAND.get());
         flatOrGeo(itemModels, BroomItemRegistry.BROOM_ITEM.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         flatOrGeo(itemModels, BroomItemRegistry.CLEANSWEEP_SEVEN.get(), ModelTemplates.FLAT_HANDHELD_ITEM);

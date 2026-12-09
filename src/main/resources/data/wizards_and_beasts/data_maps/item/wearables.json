@@ -550,6 +550,9 @@
       "hides": [
         "head"
       ]
+    },
+    "wizards_and_beasts:spectacles": {
+      "equipment_type": "face"
     }
   }
 }

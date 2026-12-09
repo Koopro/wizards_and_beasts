@@ -1,7 +1,6 @@
 package at.koopro.wizardsandbeasts.client.heritage.appearance;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.client.form.state.ClientFormDataState;
 import at.koopro.wizardsandbeasts.client.heritage.state.ClientHeritageIdentityState;
 import at.koopro.wizardsandbeasts.heritage.appearance.HeritageAppearance;
 import at.koopro.wizardsandbeasts.heritage.appearance.HeritageAppearanceRegistry;
@@ -122,11 +121,15 @@ public final class HeritageAppearanceRenderState {
         if (declared == null || declared.scale() == 1.0f) {
             return declared;
         }
-        ClientFormDataState.FormData formData = ClientFormDataState.get(playerUUID);
-        if (formData == null) {
+        var identity = at.koopro.wizardsandbeasts.client.heritage.state.ClientHeritageIdentityState.get(playerUUID);
+        if (identity == null) {
             return declared;
         }
-        float residual = residualScale(declared.scale(), formData.sizeProfile().modelScale());
+        // The SCALE attribute already draws the people's body at its height (PeopleBody); only the rest is the
+        // appearance's to apply.
+        float bodyScale = at.koopro.wizardsandbeasts.heritage.body.PeopleBody.of(identity.heritage(),
+                identity.variant()).height() / at.koopro.wizardsandbeasts.heritage.body.PeopleBody.PLAYER_HEIGHT;
+        float residual = residualScale(declared.scale(), bodyScale);
         return residual == declared.scale()
                 ? declared
                 : new Proportion(residual, declared.boneOffsets());

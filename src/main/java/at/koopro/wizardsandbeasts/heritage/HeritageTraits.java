@@ -33,6 +33,13 @@ import java.util.Set;
 @NullMarked
 public final class HeritageTraits {
 
+    /**
+     * Traits a character is born with outside their lineage, stored as {@code birth:<id>} flags
+     * ({@code PlayerHeritageData.BIRTH_TRAIT_PREFIX}): the Metamorphmagus.
+     */
+    public static final java.util.Set<String> BIRTH = java.util.Set.of("metamorphmagus");
+
+
     /** Which heading a trait is printed under. */
     public enum Kind {
         TRAIT("traits"),
@@ -114,6 +121,7 @@ public final class HeritageTraits {
 
         // ── Veela ──
         put("allure", Kind.CHARACTERISTIC, Polarity.ADVANTAGE);
+        put("metamorphmagus", Kind.CHARACTERISTIC, Polarity.ADVANTAGE);
 
         // ── Giants ──
         put("spell_resistant_hide", Kind.CHARACTERISTIC, Polarity.ADVANTAGE);

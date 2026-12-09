@@ -1,7 +1,6 @@
 package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.form.FormSystemAPI;
 import at.koopro.wizardsandbeasts.heritage.ConditionOrigin;
 import at.koopro.wizardsandbeasts.heritage.Heritage;
 import at.koopro.wizardsandbeasts.heritage.HeritageAPI;
@@ -101,7 +100,7 @@ public final class HeritageCommitTests {
 
             // The body. Null here is the failure the admin path shipped with: heritage set, stats rolled,
             // and activeFormId left pointing at whatever the player was before.
-            WizardTestSupport.check(helper, FormSystemAPI.getPlayerForm(player) != null,
+            WizardTestSupport.check(helper, bodyId(player) != null,
                     () -> "commit assigned no form, so the size profile and render data never applied");
 
             helper.succeed();
@@ -116,7 +115,7 @@ public final class HeritageCommitTests {
             WizardTestSupport.check(helper, SQUIB != null && FULL_GIANT != null,
                     () -> "the 'squib' or 'full_giant' lineage is gone");
             HeritageAPI.commit(player, Heritage.WIZARDKIND, SQUIB);
-            String squibForm = FormSystemAPI.getPlayerFormId(player);
+            String squibForm = bodyId(player);
 
             // Practice, so the re-roll has something it could destroy. Set rather than trained: this
             // scenario is about what survives a lineage change, not about the accumulator.
@@ -146,7 +145,7 @@ public final class HeritageCommitTests {
                     () -> "the growth allowance carried across a change of band");
 
             // The body has to follow the heritage, which is the half the admin path never did.
-            String giantForm = FormSystemAPI.getPlayerFormId(player);
+            String giantForm = bodyId(player);
             WizardTestSupport.check(helper, giantForm != null && !giantForm.equals(squibForm),
                     () -> "the form stayed '" + squibForm + "' after changing to Giant");
 
@@ -172,7 +171,7 @@ public final class HeritageCommitTests {
                     () -> "clear left the Giant health modifier on the player");
             WizardTestSupport.check(helper, !hasModifier(player, Attributes.ARMOR, TYPE_ARMOR_ID),
                     () -> "clear left the Giant armour modifier on the player");
-            WizardTestSupport.check(helper, FormSystemAPI.getPlayerFormId(player) == null,
+            WizardTestSupport.check(helper, "human_default".equals(bodyId(player)),
                     () -> "clear left the player in the Giant body");
 
             // The quiet one. initializeStatsForNewPlayer refuses a block that is not at defaults, so a
@@ -199,7 +198,7 @@ public final class HeritageCommitTests {
             HeritageAPI.commit(player, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
             int powerBefore = PlayerStatsAPI.getStat(player, PlayerStat.POWER);
             PlayerStatsAPI.setStat(player, PlayerStat.PRECISION, 58);
-            String humanForm = FormSystemAPI.getPlayerFormId(player);
+            String humanForm = bodyId(player);
 
             HeritageAPI.afflict(player, ConditionOrigin.BITTEN);
 
@@ -221,7 +220,7 @@ public final class HeritageCommitTests {
                     () -> "a bitten wizard lost their wand and their spellwork");
 
             // The body follows the condition, because that is the half of it that is physical.
-            String wolfForm = FormSystemAPI.getPlayerFormId(player);
+            String wolfForm = bodyId(player);
             WizardTestSupport.check(helper, WerewolfRules.HUMAN_FORM.equals(wolfForm),
                     () -> "the body after the bite is '" + wolfForm + "', not '"
                             + WerewolfRules.HUMAN_FORM + "' (was '" + humanForm + "')");
@@ -235,7 +234,7 @@ public final class HeritageCommitTests {
                             && PlayerStatsAPI.getStat(player, PlayerStat.PRECISION) == 58,
                     () -> "the cure touched the character's numbers");
             WizardTestSupport.check(helper,
-                    !WerewolfRules.HUMAN_FORM.equals(FormSystemAPI.getPlayerFormId(player)),
+                    !WerewolfRules.HUMAN_FORM.equals(bodyId(player)),
                     () -> "the cured wizard is still wearing the werewolf body");
 
             helper.succeed();
@@ -326,5 +325,10 @@ public final class HeritageCommitTests {
     private static boolean hasModifier(ServerPlayer player, Holder<Attribute> attribute, Identifier id) {
         AttributeInstance instance = player.getAttribute(attribute);
         return instance != null && instance.getModifier(id) != null;
+    }
+
+    /** The everyday body's id, as PeopleBodyService records it in the legacy ActiveForm mirror. */
+    private static @org.jspecify.annotations.Nullable String bodyId(net.minecraft.server.level.ServerPlayer player) {
+        return player.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.HERITAGE_DATA.get()).getActiveFormId();
     }
 }

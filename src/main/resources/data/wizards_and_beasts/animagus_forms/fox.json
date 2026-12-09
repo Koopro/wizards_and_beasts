@@ -1,0 +1,17 @@
+{
+  "canon_tier": "mod",
+  "hitbox": {
+    "width": 0.6,
+    "height": 0.7,
+    "eye_height": 0.4
+  },
+  "attributes": {
+    "minecraft:movement_speed": 0.1,
+    "minecraft:max_health": -6.0
+  },
+  "capabilities": [
+    "SCENT_TRACK",
+    "NIGHT_VISION",
+    "SAFE_LANDING"
+  ]
+}

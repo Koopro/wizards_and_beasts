@@ -7,7 +7,6 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.apparition.command.ApparitionCommands;
 import at.koopro.wizardsandbeasts.command.debug.DebugModuleRegistry;
 import at.koopro.wizardsandbeasts.command.debug.DebugTreeCommand;
-import at.koopro.wizardsandbeasts.command.debug.WizMorphCommands;
 import at.koopro.wizardsandbeasts.command.debug.inspect.DebugInspectors;
 import at.koopro.wizardsandbeasts.pose.command.PoseCommands;
 import at.koopro.wizardsandbeasts.wand.command.BlankShapingSelfTest;
@@ -152,7 +151,6 @@ public final class WandbCommands {
                 // No `debug stats` node: it printed sync corrections and reject counters, which is
                 // the strict subset of `debug spell` / `debug spell rejects` that also collided by
                 // name with the player attribute tree now at `player stats`.
-                .then(WizMorphCommands.register())
                 .then(PoseCommands.register())
                 .then(ApparitionCommands.registerTest())
                 .then(BlankShapingSelfTest.register());

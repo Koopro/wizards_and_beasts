@@ -282,8 +282,8 @@ public class ModSounds {
             register("apparition_splinch");
 
     // The change, and what comes out of it. Re-pitched vanilla samples like every other sound in this
-    // mod -- see sounds.json. The transform cue plays at the onset and covers the whole
-    // werewolfTransformDelayTicks window; the howl marks the change landing and every target acquired.
+    // mod -- see sounds.json. The transform cue plays at the onset and covers the shift-in of
+    // heritage_form/werewolf.json; the howl marks the change landing and every target acquired.
     public static final DeferredHolder<SoundEvent, SoundEvent> WEREWOLF_TRANSFORM =
             register("werewolf_transform");
     public static final DeferredHolder<SoundEvent, SoundEvent> WEREWOLF_HOWL =

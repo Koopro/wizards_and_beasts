@@ -5,9 +5,6 @@ import at.koopro.wizardsandbeasts.client.ability.state.ClientAbilityCache;
 import at.koopro.wizardsandbeasts.client.apparition.state.ClientApparitionWardState;
 import at.koopro.wizardsandbeasts.client.bestiary.ClientBestiaryCache;
 import at.koopro.wizardsandbeasts.client.currency.state.ClientVaultDataState;
-import at.koopro.wizardsandbeasts.client.form.SizeLerpTracker;
-import at.koopro.wizardsandbeasts.client.form.state.ClientFormDataState;
-import at.koopro.wizardsandbeasts.client.form.state.ClientTransitionTracker;
 import at.koopro.wizardsandbeasts.client.heritage.state.ClientBloodState;
 import at.koopro.wizardsandbeasts.client.heritage.state.ClientHeritageDataState;
 import at.koopro.wizardsandbeasts.client.legilimency.state.ClientLegilimencyVisionState;
@@ -23,8 +20,6 @@ import at.koopro.wizardsandbeasts.client.skill.state.ClientSkillDataState;
 import at.koopro.wizardsandbeasts.client.skill.state.ClientVocationCache;
 import at.koopro.wizardsandbeasts.client.stats.ClientStatsState;
 import at.koopro.wizardsandbeasts.entity.niffler.CarriedNifflerAttachment;
-import at.koopro.wizardsandbeasts.form.RenderFlag;
-import at.koopro.wizardsandbeasts.form.SizeProfile;
 import at.koopro.wizardsandbeasts.heritage.Heritage;
 import at.koopro.wizardsandbeasts.heritage.HeritageVariant;
 import at.koopro.wizardsandbeasts.heritage.TransformationState;
@@ -47,10 +42,6 @@ import at.koopro.wizardsandbeasts.network.currency.GringottsOpenS2CPayload;
 import at.koopro.wizardsandbeasts.network.currency.VaultSyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.floo.FlooArrivalEffectsS2CPayload;
 import at.koopro.wizardsandbeasts.network.floo.OpenFlooGuiS2CPayload;
-import at.koopro.wizardsandbeasts.network.form.DebugOverlayToggleS2CPayload;
-import at.koopro.wizardsandbeasts.network.form.FormSyncS2CPayload;
-import at.koopro.wizardsandbeasts.network.form.TransitionEndS2CPayload;
-import at.koopro.wizardsandbeasts.network.form.TransitionStartS2CPayload;
 import at.koopro.wizardsandbeasts.network.heritage.BloodDataSyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.heritage.HeritageDataSyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.legilimency.LegilimencyVisionS2CPayload;
@@ -173,6 +164,30 @@ public final class ClientPayloadHandlers {
             at.koopro.wizardsandbeasts.network.animagus.SyncAnimagusFormsPayload payload, IPayloadContext context) {
         context.enqueueWork(() ->
                 at.koopro.wizardsandbeasts.animagus.AnimagusFormRegistry.setClientForms(payload.forms()));
+    }
+
+    public static void handleFormState(
+            at.koopro.wizardsandbeasts.network.form.FormStateS2CPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            at.koopro.wizardsandbeasts.client.form.state.ClientFormStates.put(payload.player(), payload.state());
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            var player = level == null ? null : level.getPlayerByUUID(payload.player());
+            if (player != null) {
+                player.refreshDimensions();
+            }
+        });
+    }
+
+    public static void handleMetamorphHair(
+            at.koopro.wizardsandbeasts.network.heritage.MetamorphHairS2CPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> at.koopro.wizardsandbeasts.client.heritage.MetamorphHairLayer
+                .remember(payload.player(), payload.colour()));
+    }
+
+    public static void handleSyncFormDefinitions(
+            at.koopro.wizardsandbeasts.network.form.SyncFormDefinitionsPayload payload, IPayloadContext context) {
+        context.enqueueWork(() ->
+                at.koopro.wizardsandbeasts.form.def.FormDefinitions.replaceClient(payload.forms()));
     }
 
     public static void handleSyncSkillDefinitions(
@@ -322,37 +337,6 @@ public final class ClientPayloadHandlers {
 
     // --- form ---
 
-    public static void handleDebugOverlayToggle(DebugOverlayToggleS2CPayload pkt, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> {
-            ClientFormDataState.setDebugOverlay(pkt.enabled());
-        });
-    }
-
-    /**
-     * A player changed form: store the profile, then recompute their collision box.
-     *
-     * <p>The refresh is the same point {@link #handlePoseOverrideSync} makes below, and it was
-     * missing here. {@code PlayerBoxOverrides} gives an Animagus the beast's own box, but
-     * {@code getBoundingBox()} reads a cached field that only {@code refreshDimensions()} rewrites
-     * — and the server-side call lives in {@code SizeSystemAPI.applyProfile}, which takes a
-     * {@code ServerPlayer}. Without this the client kept colliding as a {@code 0.6 x 1.8} human
-     * while the server had a cat, which is the rubber-band described below with the shapes swapped.
-     */
-    public static void handleFormSync(FormSyncS2CPayload pkt, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> {
-            SizeProfile profile = new SizeProfile(
-                    pkt.formId(),
-                    pkt.hitboxWidth(), pkt.hitboxHeight(),
-                    pkt.modelScale(), pkt.modelAspectX(), pkt.modelAspectZ(),
-                    pkt.reachBonus(), pkt.knockbackResistance(), pkt.stepHeight(),
-                    pkt.eyeHeight());
-            ClientFormDataState.update(pkt.playerUUID(), pkt.formId(), profile,
-                    RenderFlag.fromBitmask(pkt.renderFlagMask()));
-            SizeLerpTracker.onScaleChanged(pkt.playerUUID(), pkt.modelScale());
-            refreshDimensions(pkt.playerUUID());
-        });
-    }
-
     /** A player gesture started or stopped; see {@code PlayerGestures}. */
     public static void handlePlayerGesture(
             at.koopro.wizardsandbeasts.network.pose.PlayerGestureS2CPayload pkt, IPayloadContext ctx) {
@@ -398,20 +382,6 @@ public final class ClientPayloadHandlers {
 
     public static void handlePetrifiedStateSync(PetrifiedStateSyncS2CPayload pkt, IPayloadContext ctx) {
         ctx.enqueueWork(() -> ClientPetrifyState.set(pkt.playerUUID(), pkt.isPetrified()));
-    }
-
-    public static void handleTransitionEnd(TransitionEndS2CPayload pkt, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> {
-            ClientTransitionTracker.endTransition(pkt.playerUUID());
-        });
-    }
-
-    public static void handleTransitionStart(TransitionStartS2CPayload pkt, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> {
-            ClientTransitionTracker.startTransition(
-                    pkt.playerUUID(), pkt.fromFormId(), pkt.toFormId(),
-                    pkt.durationTicks(), pkt.screenEffectOrdinal());
-        });
     }
 
     // --- heritage ---

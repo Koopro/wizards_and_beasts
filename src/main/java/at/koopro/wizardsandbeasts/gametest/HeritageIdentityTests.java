@@ -237,7 +237,7 @@ public final class HeritageIdentityTests {
         }
     }
 
-    /** The condition, not the person: silver is metal to a bitten wizard until the moon has them. */
+    /** Canon, strict: silver is metal to a werewolf in either shape (Pottermore; owner ruling 2026-12-02). */
     private static void silverBitesTheWolf(GameTestHelper helper) {
         ServerPlayer bitten = player(helper, "SilverBitten");
         try {
@@ -245,17 +245,18 @@ public final class HeritageIdentityTests {
             HeritageAPI.afflict(bitten, ConditionOrigin.BITTEN);
             WizardTestSupport.check(helper, !SilveredWeapons.isDarkCreature(bitten),
                     () -> "silver bit a werewolf in human shape");
-            var data = HeritageAPI.getData(bitten);
-            data.setActiveFormId(WerewolfRules.WOLF_FORM);
-            data.setTransformationState(TransformationState.TRANSFORMED);
-            WizardTestSupport.check(helper, SilveredWeapons.isDarkCreature(bitten),
-                    () -> "silver did not bite a werewolf in wolf shape");
+            at.koopro.wizardsandbeasts.form.control.FormController.force(bitten,
+                    at.koopro.wizardsandbeasts.heritage.werewolf.WerewolfFormSource.FORM,
+                    at.koopro.wizardsandbeasts.form.state.FormState.Cause.ADMIN);
+            WizardTestSupport.check(helper, !SilveredWeapons.isDarkCreature(bitten),
+                    () -> "silver bit a werewolf in wolf shape; canon gives it no silver weakness");
             ItemStack blade = new ItemStack(Items.IRON_SWORD);
             SilveredWeapons.silver(blade);
-            WizardTestSupport.check(helper, SilveredWeapons.bonusFor(blade, SilveredWeapons.isDarkCreature(bitten)) > 0,
-                    () -> "a silvered blade gave no bonus against the wolf");
-            data.setTransformationState(TransformationState.NORMAL);
-            data.setActiveFormId(null);
+            WizardTestSupport.check(helper,
+                    SilveredWeapons.bonusFor(blade, SilveredWeapons.isDarkCreature(bitten)) == 0,
+                    () -> "a silvered blade gave a bonus against the wolf");
+            at.koopro.wizardsandbeasts.form.control.FormController.force(bitten, null,
+                    at.koopro.wizardsandbeasts.form.state.FormState.Cause.ADMIN);
             helper.succeed();
         } finally {
             WizardTestSupport.retire(helper, bitten);

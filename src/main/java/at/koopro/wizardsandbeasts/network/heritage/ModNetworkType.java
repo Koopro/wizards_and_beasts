@@ -40,6 +40,15 @@ public final class ModNetworkType {
                 ClientPayloadHandlers::handleSyncHeritageAppearance);
 
         registrar.playToClient(
+                MetamorphHairS2CPayload.TYPE,
+                MetamorphHairS2CPayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleMetamorphHair);
+        registrar.playToClient(
+                at.koopro.wizardsandbeasts.network.animagus.AnimagusMishapS2CPayload.TYPE,
+                at.koopro.wizardsandbeasts.network.animagus.AnimagusMishapS2CPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> at.koopro.wizardsandbeasts.client.heritage
+                        .AnimagusMishapLayer.remember(payload.player(), payload.form(), payload.colour())));
+        registrar.playToClient(
                 HeritageIdentitySyncS2CPayload.TYPE,
                 HeritageIdentitySyncS2CPayload.STREAM_CODEC,
                 ClientPayloadHandlers::handleHeritageIdentitySync);

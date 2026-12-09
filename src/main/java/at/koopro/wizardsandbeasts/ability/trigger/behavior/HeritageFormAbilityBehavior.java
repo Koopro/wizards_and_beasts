@@ -26,8 +26,6 @@ public final class HeritageFormAbilityBehavior implements AbilityBehavior {
 
     public static final HeritageFormAbilityBehavior VEELA =
             new HeritageFormAbilityBehavior(Heritage.VEELA);
-    public static final HeritageFormAbilityBehavior VAMPIRE =
-            new HeritageFormAbilityBehavior(Heritage.VAMPIRE);
 
     private final Heritage heritage;
 
@@ -53,7 +51,6 @@ public final class HeritageFormAbilityBehavior implements AbilityBehavior {
      */
     @Override
     public void onToggle(ServerPlayer player, AbilityDefinition def, boolean nowOn) {
-        // formHeritage, not the selected heritage: a wizard turned by a sire presses the vampire's button.
         if (HeritageTransformService.formHeritage(HeritageTransformService.data(player)) == heritage) {
             HeritageTransformService.toggle(player);
         }

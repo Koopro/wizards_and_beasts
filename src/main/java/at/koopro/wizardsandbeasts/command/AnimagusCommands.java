@@ -34,6 +34,27 @@ public final class AnimagusCommands {
                         .executes(ctx -> transform(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("register")
                         .executes(ctx -> registerMinistry(ctx.getSource().getPlayerOrException())))
+                // A botched change has no in-game cure (P5e); an operator can lift it.
+                .then(Commands.literal("mishap")
+                        .requires(WizardsAndBeastsCommandPermissions.ADMIN)
+                        .then(Commands.literal("cure")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(ctx -> {
+                                            ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
+                                            at.koopro.wizardsandbeasts.animagus.mishap.AnimagusMishap.cure(target);
+                                            ctx.getSource().sendSuccess(() -> Component.translatable(
+                                                    "animagus.wizards_and_beasts.mishap.cured",
+                                                    target.getDisplayName()), true);
+                                            return 1;
+                                        }))))
+                // Where the wizard stands in the Animagus ritual (heritage remake P5a); operators can wipe it.
+                .then(Commands.literal("ritual")
+                        .executes(ctx -> ritualStatus(ctx.getSource().getPlayerOrException()))
+                        .then(Commands.literal("reset")
+                                .requires(WizardsAndBeastsCommandPermissions.ADMIN)
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(ctx -> ritualReset(ctx.getSource(),
+                                                EntityArgument.getPlayer(ctx, "player"))))))
                 // Operator tool: an Animagus does not choose their form (CANON_AUDIT C-4).
                 .then(Commands.literal("form")
                         .requires(WizardsAndBeastsCommandPermissions.ADMIN)
@@ -126,7 +147,14 @@ public final class AnimagusCommands {
             send(player, "You are already a registered Animagus.", ChatFormatting.GRAY);
             return 1;
         }
-        PlayerAbilityHelper.setAnimagusRegistered(player, true);
+        // Registering is done in person at a Ministry clerk (P5d). With the Ministry switched off there is no desk to
+        // go to, so the old word-of-honour registration stands in.
+        if (at.koopro.wizardsandbeasts.module.ModuleManager.isEnabled(at.koopro.wizardsandbeasts.module.Module.MINISTRY)) {
+            player.displayClientMessage(Component.translatable("animagus.wizards_and_beasts.registry.go_to_desk")
+                    .withStyle(ChatFormatting.GRAY), false);
+            return 0;
+        }
+        at.koopro.wizardsandbeasts.animagus.registry.AnimagusRegister.register(player);
         send(player, "You are now a registered Animagus with the Ministry of Magic.", ChatFormatting.GREEN);
         return 1;
     }
@@ -141,6 +169,15 @@ public final class AnimagusCommands {
     }
 
     private static int opReset(ServerPlayer player) {
+        // The body is FormController's since the heritage remake: out of the animal first, or the reset would leave
+        // the player wearing an animal they no longer have.
+        var state = at.koopro.wizardsandbeasts.form.control.FormController.state(player);
+        boolean inAnimal = state.form().map(at.koopro.wizardsandbeasts.form.def.FormDefinitions::get)
+                .map(def -> def.kind() == at.koopro.wizardsandbeasts.form.def.FormKind.ANIMAGUS).orElse(false);
+        if (inAnimal) {
+            at.koopro.wizardsandbeasts.form.control.FormController.force(player, null,
+                    at.koopro.wizardsandbeasts.form.state.FormState.Cause.ADMIN);
+        }
         AnimagusTransformService.forceRevert(player);
         PlayerAbilityHelper.setCurrentlyTransformed(player, false);
         PlayerAbilityHelper.setAnimagusUnlocked(player, false);
@@ -221,5 +258,20 @@ public final class AnimagusCommands {
 
     private static void send(ServerPlayer player, String msg, ChatFormatting color) {
         player.sendSystemMessage(Component.literal(msg).withStyle(color));
+    }
+
+    private static int ritualStatus(ServerPlayer player) {
+        var ritual = at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService.get(player);
+        player.displayClientMessage(Component.translatable("animagus.wizards_and_beasts.ritual.status",
+                ritual.stage().name().toLowerCase(java.util.Locale.ROOT), ritual.recitals(), ritual.restarts()), false);
+        return 1;
+    }
+
+    private static int ritualReset(CommandSourceStack source, ServerPlayer target) {
+        at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitualService.set(target,
+                at.koopro.wizardsandbeasts.animagus.ritual.AnimagusRitual.NONE);
+        source.sendSuccess(() -> Component.translatable("animagus.wizards_and_beasts.ritual.reset_done",
+                target.getDisplayName()), true);
+        return 1;
     }
 }

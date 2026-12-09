@@ -1,0 +1,48 @@
+{
+  "kind": "animagus",
+  "rig": {
+    "variants": [
+      "default"
+    ],
+    "clips": {},
+    "first_person": "none",
+    "vanilla": {
+      "entity": "minecraft:goat",
+      "variants": {
+        "default": {}
+      }
+    }
+  },
+  "body": {
+    "width": 0.9,
+    "height": 1.3,
+    "eye": 1.1,
+    "scale": 1.0
+  },
+  "constraints": [
+    "no_item_use",
+    "no_block_interact",
+    "no_block_break",
+    "no_entity_interact",
+    "no_inventory",
+    "no_item_drop",
+    "no_spellcasting"
+  ],
+  "senses": [],
+  "shift": {
+    "in": {
+      "human_clip": "animagus_drop",
+      "seconds": 1.0,
+      "freeze": true
+    },
+    "out": {
+      "human_clip": "animagus_rise",
+      "seconds": 1.0,
+      "freeze": true
+    }
+  },
+  "provenance": {
+    "look": "A goat (Aberforth Dumbledore's Patronus, DH ch. 28); Mojang's own model (owner 2026-12-03)",
+    "rules": "Wizarding World 'Animagi'; CANON_ANIMAGUS.md: changed by will, into the one animal the person is, natural size"
+  }
+}
