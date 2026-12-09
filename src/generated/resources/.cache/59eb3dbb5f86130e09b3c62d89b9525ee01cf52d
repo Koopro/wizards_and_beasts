@@ -1,4 +1,4 @@
-// 1.21.11	2026-12-02T12:54:26.2073215	Loot Tables
+// 1.21.11	2026-12-09T21:32:11.4442888	Loot Tables
 e3f3e87267e89d2a6c97616c4021e75d60dfb07f data/wizards_and_beasts/loot_table/blocks/academy_carpet.json
 b19b488a4aa2196c8b6703f1a1c5975a97146a39 data/wizards_and_beasts/loot_table/blocks/academy_chair.json
 d3ad3c2ebd968f26e59b6f02afec72dcde31b7c4 data/wizards_and_beasts/loot_table/blocks/academy_desk.json
@@ -25,6 +25,7 @@ e9fc94212fcfc0a252771ae4194748ed486d3cdf data/wizards_and_beasts/loot_table/bloc
 2daadb27e565f6f156361fb81b4f6d27acc82110 data/wizards_and_beasts/loot_table/blocks/ancient_runestone_wall.json
 e61cdd0047b6354d48c60eb5ff48a69bcfbdd9b3 data/wizards_and_beasts/loot_table/blocks/ancient_runic_floor.json
 7d12b64dae4f675a19a05319ab08b126f588ea11 data/wizards_and_beasts/loot_table/blocks/ancient_runic_floor_slab.json
+04196bb79e46f8f537ac4a725237cb72264d50dc data/wizards_and_beasts/loot_table/blocks/animagus_phial.json
 70ca1b88075bb03681ecdf1a4ca247e608bb5d6f data/wizards_and_beasts/loot_table/blocks/apothecary_cabinet.json
 2b55201b5f7c52b5ebdf9d14905391977524de1f data/wizards_and_beasts/loot_table/blocks/ash_button.json
 979e1f8dc7dc2777286f39df8bc03afc5a6aeeb2 data/wizards_and_beasts/loot_table/blocks/ash_door.json
