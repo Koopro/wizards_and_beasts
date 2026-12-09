@@ -235,6 +235,13 @@ public final class TravelTests {
         BroomEntity broom = helper.spawn(ModEntities.BROOM.get(), new BlockPos(1, 2, 1));
         broom.setBroomStack(BroomItemRegistry.NIMBUS_2000.get().getDefaultInstance());
         ServerPlayer flyer = WizardTestSupport.placeMockPlayer(helper, "Flyer", UUID.randomUUID(), GameType.SURVIVAL);
+        // On every exit: a step scheduled after succeed() never ran, and the flyer stayed logged in for the rest of
+        // the suite (2026-12-09, seen by ScenarioIsolation before three later scenarios).
+        WizardTestSupport.atEnd(helper, () -> {
+            TimeTrialService.clear(flyer);
+            retire(helper, flyer);
+            broom.discard();
+        });
         flyer.startRiding(broom);
         Vec3 o = Vec3.atLowerCornerOf(helper.absolutePos(new BlockPos(0, 4, 0)));
         List<Vec3> rings = List.of(o.add(2, 0, 2), o.add(2, 0, 9), o.add(9, 0, 9), o.add(9, 0, 2));
@@ -290,11 +297,6 @@ public final class TravelTests {
             check(helper, flyer.getData(ModAttachments.TRAVEL_RECORD.get()).trialsFinished() == 1,
                     () -> "a disqualified run was counted");
             helper.succeed();
-        });
-        helper.runAfterDelay(finishAt + 1, () -> {
-            TimeTrialService.clear(flyer);
-            retire(helper, flyer);
-            broom.discard();
         });
     }
 
