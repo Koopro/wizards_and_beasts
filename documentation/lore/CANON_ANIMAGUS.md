@@ -1,5 +1,7 @@
 # Canon reference: Animagi
 
+> **Status:** Reference · last changed 2026-12-02. Research record. Check the cited sources before treating a claim as canon.
+
 Research for the Animagus remake (Wizards & Beasts, NeoForge 1.21.11). Compiled 2026-12-02.
 
 **Rule of precedence (owner):** books and J.K. Rowling's Wizarding World/Pottermore writing decide the RULES; the films decide the LOOK. Games (Hogwarts Legacy, Hogwarts Mystery, Magic Awakened) and the fandom wiki are lower-tier support and are marked as such.

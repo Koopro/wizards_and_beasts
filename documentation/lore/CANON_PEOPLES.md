@@ -1,5 +1,7 @@
 # Canon Peoples: research base for the heritage remake
 
+> **Status:** Reference · last changed 2026-12-02. Research record. Check the cited sources before treating a claim as canon.
+
 Research date: 2026-12-02. This is the canon base for every heritage decision in the remake.
 
 ## Source tiers and how to use them

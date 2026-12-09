@@ -151,6 +151,7 @@ Why the game works the way it does. [`DESIGN_DECISIONS.md`](design/DESIGN_DECISI
 | [`design/character/COMPANIONS.md`](design/character/COMPANIONS.md) | Companions — bonding grown into a life with a creature |
 | [`design/character/DISGUISE_SYSTEM.md`](design/character/DISGUISE_SYSTEM.md) | Disguise system |
 | [`design/character/EDUCATION.md`](design/character/EDUCATION.md) | Education — O.W.L.s, N.E.W.T.s and the road to a profession |
+| [`design/character/HERITAGE_REMAKE_CORE_DESIGN.md`](design/character/HERITAGE_REMAKE_CORE_DESIGN.md) | Heritage remake — core design of forms and transformation; look sheets in [`heritage-look/`](design/character/heritage-look) |
 | [`design/character/PROFESSIONS.md`](design/character/PROFESSIONS.md) | Professions — career tracks, contracts and mastery |
 | [`design/character/PROGRESSION_MAP.md`](design/character/PROGRESSION_MAP.md) | Progression Map |
 | [`design/character/WEREWOLF_LOSS_OF_CONTROL.md`](design/character/WEREWOLF_LOSS_OF_CONTROL.md) | Forced Lycanthropy & Loss of Control |
@@ -229,8 +230,10 @@ Wizarding World research with sources, and where the mod departs from it.
 | File | Contents |
 |---|---|
 | [`lore/BREWING_CANON.md`](lore/BREWING_CANON.md) | Brewing Canon Reference (Harry Potter) — for the potion-brewing remake |
+| [`lore/CANON_ANIMAGUS.md`](lore/CANON_ANIMAGUS.md) | Canon reference: Animagi — for the heritage remake |
 | [`lore/CANON_AUDIT.md`](lore/CANON_AUDIT.md) | Canon Audit |
 | [`lore/CANON_GAPS_2026_11.md`](lore/CANON_GAPS_2026_11.md) | Canon gaps — 2026-11-19 |
+| [`lore/CANON_PEOPLES.md`](lore/CANON_PEOPLES.md) | Canon Peoples — research base for the heritage remake |
 | [`lore/HOGSMEADE_REFERENCE.md`](lore/HOGSMEADE_REFERENCE.md) | Hogsmeade — reference brief (film first) |
 | [`lore/LOOK_PREVIEW_REFERENCE.md`](lore/LOOK_PREVIEW_REFERENCE.md) | Look previews — reference brief (film first) |
 | [`lore/LORE_COMPARISON.md`](lore/LORE_COMPARISON.md) | Lore comparison |

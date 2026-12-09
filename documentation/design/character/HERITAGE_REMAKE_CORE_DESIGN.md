@@ -1,7 +1,9 @@
 # Heritage remake — P1 core design (forms + transformation)
 
-Status: draft 2026-12-02, written from the coupling map of `dev` ba7fcde8. Canon inputs: `CANON_PEOPLES.md`,
-`CANON_ANIMAGUS.md`.
+> **Status:** Reference · last changed 2026-12-02. Describes the system as designed; where it disagrees with the code, the code wins.
+
+Drafted 2026-12-02 from the coupling map of `dev` ba7fcde8. Canon inputs: [`CANON_PEOPLES.md`](../../lore/CANON_PEOPLES.md),
+[`CANON_ANIMAGUS.md`](../../lore/CANON_ANIMAGUS.md). Look sheets: [`heritage-look/`](heritage-look).
 
 ## 1. What is wrong today (from the code map)
 
