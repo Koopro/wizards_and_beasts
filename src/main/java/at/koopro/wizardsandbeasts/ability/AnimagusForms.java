@@ -47,7 +47,7 @@ public final class AnimagusForms {
      * gives has real physics), falling back to every selectable form if none do.
      *
      * <p>Every new Animagus used to become a cat, and could pick another by command
-     * (documentation/CANON_AUDIT.md C-4). Choosing is now an operator tool only.
+     * (documentation/lore/CANON_AUDIT.md C-4). Choosing is now an operator tool only.
      */
     public static String innateFormId(java.util.UUID characterId) {
         List<String> defined = IDS.stream()

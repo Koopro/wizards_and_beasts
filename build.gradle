@@ -226,7 +226,7 @@ dependencies {
     // Curios is a required dependency: every worn piece that is not vanilla armour (robes, cloaks,
     // hats, masks, rings, amulets) lives in a Curios slot. Compile against the API jar only, so no
     // Curios internals can leak into the mod; the full jar is on the runtime classpath for dev runs.
-    // Only `equipment/curios/` may import Curios types — see documentation/EQUIPMENT_ARCHITECTURE.md.
+    // Only `equipment/curios/` may import Curios types — see documentation/dev/EQUIPMENT_ARCHITECTURE.md.
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
     runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
 

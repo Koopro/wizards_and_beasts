@@ -42,7 +42,7 @@ import java.util.UUID;
  * builds geometry: the main pass picks the wood's grain sheet and multiplies in its tint; bone snapshots
  * show the selected handle/shaft/tip and lengthen, thin, bow and turn the shaft (the tip and the spell
  * attachment ride on it); two {@link WandOverlayLayer}s draw the untinted trim and the core's light.
- * See {@code documentation/WAND_MODEL.md}, "Looks".
+ * See {@code documentation/design/magic/WAND_MODEL.md}, "Looks".
  */
 public class WandRenderer extends GeoItemRenderer<WandItem> {
 

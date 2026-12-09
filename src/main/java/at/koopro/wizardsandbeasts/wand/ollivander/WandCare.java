@@ -21,7 +21,7 @@ import org.jspecify.annotations.NullMarked;
 
 /**
  * Ollivander tending a worn or damaged wand: a paid service, and the mod's answer to "what is money for" that is not
- * a spell (documentation/ECONOMY.md §5).
+ * a spell (documentation/design/world/ECONOMY.md §5).
  *
  * <p>Wands wear only from explosions ({@code WandAllegianceRules#integrityAfterExplosion}), a damaged wand casts
  * weaker, and a snapped one backfires on every cast and can be mended only by the Elder Wand. Ollivander restores

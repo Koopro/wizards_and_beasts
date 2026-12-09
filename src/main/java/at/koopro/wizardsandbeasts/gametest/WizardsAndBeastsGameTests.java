@@ -58,7 +58,7 @@ public final class WizardsAndBeastsGameTests {
                 Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "wizarding"),
                 new TestEnvironmentDefinition.AllOf());
 
-        // Performance measurement (documentation/PERFORMANCE_AUDIT.md) runs alone, so nothing else loads the server.
+        // Performance measurement (documentation/audits/2026-09_PERFORMANCE_AUDIT.md) runs alone, so nothing else loads the server.
         if (PerfScenario.enabled()) {
             PerfScenario.contribute(new WizardTestSupport.Registrar(event, environment,
                     PerfScenario.WARMUP_TICKS + PerfScenario.MEASURE_TICKS + 200));

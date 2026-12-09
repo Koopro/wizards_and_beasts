@@ -1,4 +1,6 @@
-# Wizards & Beasts — Architecture Reference
+# Architecture Reference
+
+> **Status:** Superseded by [`dev/DEVELOPER_REFERENCE.md`](../dev/DEVELOPER_REFERENCE.md). Kept for provenance.
 
 > **STATUS: Historical snapshot 2026-05-19.** Superseded by `DEVELOPER_REFERENCE.md` (snapshot 2026-07-13) wherever they disagree. Retained for original-depth package-tree detail; numbers (NeoForge 21.11.38-beta, 27-spell composition) may lag.
 >
@@ -232,7 +234,7 @@ The spell system is built around an **abstract `Spell` class hierarchy** with a 
 | Pathway | When to use | How |
 |---------|-------------|-----|
 | **Java subclass** | Custom logic that doesn't fit `SpellProperties` (e.g. Nox caster-only cleanup, Avada channel kill flow) | Create a `Spell` subclass under `src/main/java/at/koopro/wizardsandbeasts/spell/spells/<YourSpell>.java`. Override `buildProperties()` (and `buildRequirement()`); override `execute(...)` only if generic dispatch is insufficient. Register in [`Spells.java`](src/main/java/at/koopro/wizardsandbeasts/spell/Spells.java). |
-| **Datapack JSON** | Combat / utility / status-effect spells with no custom Java logic — covers most spell shapes | Drop a JSON file into `data/<namespace>/wizards_and_beasts/spells/<spell_id>.json` matching [`SpellDefinition.CODEC`](src/main/java/at/koopro/wizardsandbeasts/spell/def/SpellDefinition.java). It is auto-loaded by [`SpellReloadListener`](src/main/java/at/koopro/wizardsandbeasts/spell/def/SpellReloadListener.java) on every `/reload` and registered as a [`JsonSpell`](src/main/java/at/koopro/wizardsandbeasts/spell/JsonSpell.java) under the file's `ResourceLocation`. |
+| **Datapack JSON** | Combat / utility / status-effect spells with no custom Java logic — covers most spell shapes | Drop a JSON file into `data/<namespace>/wizards_and_beasts/spells/<spell_id>.json` matching [`SpellDefinition.CODEC`](../../src/main/java/at/koopro/wizardsandbeasts/spell/def/SpellDefinition.java). It is auto-loaded by [`SpellReloadListener`](../../src/main/java/at/koopro/wizardsandbeasts/spell/def/SpellReloadListener.java) on every `/reload` and registered as a [`JsonSpell`](src/main/java/at/koopro/wizardsandbeasts/spell/JsonSpell.java) under the file's `ResourceLocation`. |
 | **Third-party mod (addon)** | Another mod wants to contribute spells | Subscribe to [`RegisterSpellsEvent`](src/main/java/at/koopro/wizardsandbeasts/event/RegisterSpellsEvent.java) (fired on `NeoForge.EVENT_BUS` during `FMLCommonSetupEvent`) and call `Spells.register(yourSpell)` or `Spells.registerJson(yourJsonSpell)`. Java spells must use a fully-qualified id (`yourmod:spell_name`) to avoid collision. |
 
 (Optional regardless of pathway) Add a `SkillEffect.LearnSpell("your_id")` skill in [`SpellMasterySkills.java`](src/main/java/at/koopro/wizardsandbeasts/skill/SpellMasterySkills.java) so survival players can unlock it.
@@ -371,7 +373,7 @@ Entity attribute creation for `GoblinTellerEntity` and `NifflerEntity` is wired 
 
 ### 3.7 Network Layer
 
-[`ModNetwork.register()`](src/main/java/at/koopro/wizardsandbeasts/network/ModNetwork.java) (listener on `RegisterPayloadHandlersEvent`) opens `PayloadRegistrar` version `"1"` and delegates to one registrar per feature so packet ownership stays close to the subsystem that uses it.
+[`ModNetwork.register()`](../../src/main/java/at/koopro/wizardsandbeasts/network/ModNetwork.java) (listener on `RegisterPayloadHandlersEvent`) opens `PayloadRegistrar` version `"1"` and delegates to one registrar per feature so packet ownership stays close to the subsystem that uses it.
 
 **Sub-registrars (one per file under `at.koopro.wizardsandbeasts.network`):**
 
@@ -522,7 +524,7 @@ The current cauldron interaction is event-driven and atomic, not BlockEntity-bac
 
 **Adding a new brew:**
 
-1. Drop `data/<namespace>/wizards_and_beasts/brews/<your_brew>.json` matching [`BrewDefinition.CODEC`](src/main/java/at/koopro/wizardsandbeasts/brew/def/BrewDefinition.java) — required fields: `displayName`, `color`, `effects[]`. Each effect is `{ id (mob effect id), duration, amplifier? = 0, ambient? = false }`.
+1. Drop `data/<namespace>/wizards_and_beasts/brews/<your_brew>.json` matching [`BrewDefinition.CODEC`](../../src/main/java/at/koopro/wizardsandbeasts/brew/def/BrewDefinition.java) — required fields: `displayName`, `color`, `effects[]`. Each effect is `{ id (mob effect id), duration, amplifier? = 0, ambient? = false }`.
 2. Drop `data/<namespace>/wizards_and_beasts/brewing_recipes/<your_recipe>.json` matching [`BrewingRecipeDefinition.CODEC`](src/main/java/at/koopro/wizardsandbeasts/brew/def/BrewingRecipeDefinition.java) — required: `ingredients[]` and `outputBrewId`. Optional: `cauldronTier` (default `brass`), `heatTimeTicks` (default 200).
 3. `/reload` and brew it in-game (or restart the server).
 
@@ -546,9 +548,9 @@ A point-buy skill graph splits across five tree branches and modulates spell mat
 | `SkillSystemAPI` | Server-side query surface used by spell executor and packets: `getDamageMultiplier(player, spell)`, `getCooldownMultiplier(player, spell)`, `hasAbility(player, name)`, plus `applyImmediateEffects(...)` to honor `LearnSpell` on unlock |
 | `SkillEffectCache` | Per-player cached aggregation of unlocked `SkillEffect`s for fast repeated lookups during casting |
 
-**Per-player state:** `PlayerSkillData` (attachment registered in [`ModAttachments`](src/main/java/at/koopro/wizardsandbeasts/registry/ModAttachments.java)) stores unlocked skill ids + level counts and skill-point balance. Sync via `SkillDataSyncS2CPacket`; client cache lives in client state holders.
+**Per-player state:** `PlayerSkillData` (attachment registered in [`ModAttachments`](../../src/main/java/at/koopro/wizardsandbeasts/registry/ModAttachments.java)) stores unlocked skill ids + level counts and skill-point balance. Sync via `SkillDataSyncS2CPacket`; client cache lives in client state holders.
 
-**Adding a skill:** add a `static final Skill` field in the appropriate `*Skills.java` file using `Skill.builder(...)` and `SkillTrees.register(...)`, then expose it from [`SkillTrees.java`](src/main/java/at/koopro/wizardsandbeasts/skill/SkillTrees.java). Reference its `id` from any prerequisite. `SkillTrees.init()` will fail-fast at startup if the prerequisite graph is broken.
+**Adding a skill:** add a `static final Skill` field in the appropriate `*Skills.java` file using `Skill.builder(...)` and `SkillTrees.register(...)`, then expose it from [`SkillTrees.java`](../../src/main/java/at/koopro/wizardsandbeasts/skill/SkillTrees.java). Reference its `id` from any prerequisite. `SkillTrees.init()` will fail-fast at startup if the prerequisite graph is broken.
 
 ---
 

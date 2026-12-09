@@ -46,7 +46,7 @@ import java.util.Set;
  * registered once at construction and reading the profile live, so a datapack reload reaches creatures already in
  * the world — the same rule {@code FollowBondedOwnerGoal} follows.
  *
- * <p>Scheduling (documentation/CREATURE_AI_SCHEDULING.md): looking around is the MEDIUM tier — every
+ * <p>Scheduling (documentation/dev/CREATURE_AI_SCHEDULING.md): looking around is the MEDIUM tier — every
  * {@link EcologySensing#INTERVAL} ticks, staggered — and the EVENT tier: a stimulus, damage or a player's interaction
  * wakes the creature, and it looks around at the next goal evaluation (no sooner than {@link #EVENT_MIN_GAP} ticks
  * after the last look). Looking for water and food ({@link EcologyResources}) is the SLOW tier, and only while a need

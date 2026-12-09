@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The shared flight framework for large fliers (BR-1, {@code documentation/BEAST_RENAISSANCE.md} §4.6): dragons,
+ * The shared flight framework for large fliers (BR-1, {@code documentation/design/creatures/BEAST_RENAISSANCE.md} §4.6): dragons,
  * winged horses, the griffin and the rest stand on the ground under gravity, take off, and come down again; and they
  * hunt from the air what they cannot reach on foot. The rules without a world are in {@code FlightFrameworkTest}.
  */

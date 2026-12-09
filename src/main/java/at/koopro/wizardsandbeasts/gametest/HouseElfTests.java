@@ -35,7 +35,7 @@ import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.retire;
 
 /**
- * The house-elf, end to end — the reference heritage (documentation/HERITAGE_IDENTITY_STATUS.md §House-Elf): service
+ * The house-elf, end to end — the reference heritage (documentation/status/HERITAGE_IDENTITY_STATUS.md §House-Elf): service
  * pledged and accepted between two players, the summons, the hand that cannot strike its master, freedom by a
  * garment, wandless magic, the Code of Wand Use, and the profile the Character Sheet reads. Every scenario drives the
  * same server entry points the events and the ability wheel call.

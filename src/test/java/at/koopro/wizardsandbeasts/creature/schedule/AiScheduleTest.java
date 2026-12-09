@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The scheduling tiers' arithmetic (documentation/CREATURE_AI_SCHEDULING.md): each tier runs exactly as often as it
+ * The scheduling tiers' arithmetic (documentation/dev/CREATURE_AI_SCHEDULING.md): each tier runs exactly as often as it
  * says, a herd spreads its work over the period, tiers checked from goals land on goal-evaluation ticks, a failing
  * search backs off, a pursuit re-paths at vanilla's pace, and the scratch list is never handed out twice.
  */

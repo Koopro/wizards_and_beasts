@@ -22,7 +22,7 @@ import java.util.Set;
  * shields stand longer, a Stalker is noticed from less far away. These used to share one formula
  * whatever they said: a combat cooldown cut plus, for Wizardkind, utility damage and <b>+max health</b>
  * ("Seer: reads omens" gave +2 hearts). That made a heritage a stat multiplier, which is what
- * documentation/PROGRESSION_MAP.md §4 #4 ruled out. No node grants an attribute or a spell multiplier
+ * documentation/design/character/PROGRESSION_MAP.md §4 #4 ruled out. No node grants an attribute or a spell multiplier
  * now; {@code ProfessionNodeTest} holds that line.
  *
  * <p>Saves need no migration: unlocked ids are unchanged, and {@code SkillAttributeApplicator.removeAll}

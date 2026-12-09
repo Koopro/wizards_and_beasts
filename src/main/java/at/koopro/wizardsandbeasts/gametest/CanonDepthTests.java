@@ -16,7 +16,7 @@ import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.retire;
 
 /**
  * Canon depth (2026-11-19): objects that were registered and did nothing now do what the books and films
- * have them do. See docs/development/CANON_GAPS_2026_11.md.
+ * have them do. See documentation/lore/CANON_GAPS_2026_11.md.
  */
 public final class CanonDepthTests {
 

@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 
 /**
- * Iconic artefacts doing the one thing each is for (documentation/MAGICAL_ARTEFACT_STATUS.md): the Time-Turner takes
+ * Iconic artefacts doing the one thing each is for (documentation/status/MAGICAL_ARTEFACT_STATUS.md): the Time-Turner takes
  * its wearer back and leaves the world's clock alone, a Portkey carries everyone holding on and is spent, the
  * Resurrection Stone's shades keep Dementors from feeling you, and non-Dark artefacts are no longer Dark Arts.
  */

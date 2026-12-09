@@ -24,7 +24,7 @@ import java.util.Objects;
  * A Remembrall. It glows when its holder has forgotten something real ({@link Remembrall}), and looking into
  * it gives a vague hint of what, never more than Neville got. Checked every two seconds while carried.
  *
- * <p>It used to flash its glint on a timer, which meant nothing (documentation/CANON_AUDIT.md C-10); the glow
+ * <p>It used to flash its glint on a timer, which meant nothing (documentation/lore/CANON_AUDIT.md C-10); the glow
  * now only shows when there is something to remember.
  */
 @NullMarked

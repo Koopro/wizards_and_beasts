@@ -26,7 +26,7 @@ import java.util.Set;
  *
  * <p>This class closes the two halves that are reachable today: the attribute block, and the
  * {@link AnimagusCapability#CLIMB} capability. See the class javadoc on {@link AnimagusFormLoader} for
- * which forms those actually reach, and {@code documentation/TRANSFORMED_PLAYER_CONTRACT.md} §7 for what
+ * which forms those actually reach, and {@code documentation/dev/TRANSFORMED_PLAYER_CONTRACT.md} §7 for what
  * is still inert.
  *
  * <h2>Why scale and step height are skipped</h2>

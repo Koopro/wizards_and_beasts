@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The shipped journal data: the layout file is the code's default, every entry's art override exists, and the five
- * showcase entries carry the whole illustration set (documentation/BESTIARY_ILLUSTRATION_SPEC.md).
+ * showcase entries carry the whole illustration set (documentation/design/creatures/BESTIARY_ILLUSTRATION_SPEC.md).
  */
 class JournalDataTest {
 

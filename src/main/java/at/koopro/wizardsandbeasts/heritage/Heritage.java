@@ -46,7 +46,7 @@ public enum Heritage {
                     + "One Stunner will not drop them; it takes several at once (Order of the Phoenix, ch. 31).",
             // Wand use is decided per lineage: a half-giant is raised and trained as a witch or wizard — Hagrid keeps
             // his broken wand in his umbrella, Madame Maxime heads Beauxbatons — while full giants and clan wardens
-            // carry no_wand (documentation/CANON_AUDIT.md C-5).
+            // carry no_wand (documentation/lore/CANON_AUDIT.md C-5).
             // Open since the heritage remake P4a: the half-giant lineage only (Hagrid, Madame Maxime).
             true, MagicSource.HYBRID, 20, 0, 6, SizeCategory.LARGE, 0xFF667744, true),
 

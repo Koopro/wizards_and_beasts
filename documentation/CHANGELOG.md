@@ -1,5 +1,7 @@
 # Changelog
 
+> **Status:** Live, updated as work lands · last changed 2026-12-02.
+
 All notable changes to this project are documented in this file.
 
 ## [Unreleased]
@@ -105,7 +107,7 @@ All notable changes to this project are documented in this file.
   still have flooded when it was. Its waterlogged blocks are now dried as the chunk generates. Cellars already generated
   and saved are left as they are.
 - **Fixed:** "Your vault cannot hold that much more" was shown as a raw translation key.
-- **Added:** `documentation/HAMLET_PLAYTEST.md`, a checklist for a first playtest by players, with no developer tools.
+- **Added:** `documentation/release/HAMLET_PLAYTEST.md`, a checklist for a first playtest by players, with no developer tools.
 
 ### Hamlets played in a real client (2026-11-03)
 
@@ -457,7 +459,7 @@ All notable changes to this project are documented in this file.
 
 ### Ministry law you can play: evidence, Aurors, pleas, appeals, licences, reputation (2026-10-15)
 
-`documentation/MINISTRY_LAW.md`.
+`documentation/design/world/MINISTRY_LAW.md`.
 
 - **Evidence.** Every report now files evidence with its source; a name is put to an incident only when the
   evidence reaches the bar, and a hearing convicts only on evidence that meets the charge's standard. Players'
@@ -479,7 +481,7 @@ All notable changes to this project are documented in this file.
 
 ### The Character Sheet is the progression hub (2026-10-15)
 
-`documentation/CHARACTER_SHEET.md`.
+`documentation/design/character/CHARACTER_SHEET.md`.
 
 - **A page rail** replaces the two clipped tab rows: Identity, Attributes, Magic, Wand, Skills, Creatures, Education,
   Profession, Reputation, Travel — each with an icon, its full name and a hover line saying what it holds. `↑`/`↓`
@@ -496,7 +498,7 @@ All notable changes to this project are documented in this file.
 
 ### Travel you get better at: broom fittings, flying work, a Ministry-run Apparition test, Floo you discover (2026-10-14)
 
-`documentation/TRAVEL.md`.
+`documentation/design/world/TRAVEL.md`.
 
 - **Broom fittings.** Six canon fittings (Cushioning Charm, Braking Charm, Streamlined Tail Twigs, Balanced Tail,
   Reinforced Binding, Anti-Jinx Varnish), each a trade; room by broom tier. Fit by using one on a broom; the
@@ -516,7 +518,7 @@ All notable changes to this project are documented in this file.
 
 ### Education: O.W.L.s you sit, N.E.W.T.s, and the road to a profession (2026-10-14)
 
-`documentation/EDUCATION.md`.
+`documentation/design/character/EDUCATION.md`.
 
 - **The sitting.** The examination desk now runs a ten-minute sitting. Your coursework still sets every grade;
   doing a subject's practical under the clock (a charm cast, a brew handed in, a crop harvested, a beast fed, a
@@ -534,7 +536,7 @@ All notable changes to this project are documented in this file.
 
 ### Recognisable builds: seven roads, seven capstones, and a respec you can experiment with (2026-10-14)
 
-`documentation/SKILL_WEB.md` §7. No existing node was moved or removed.
+`documentation/design/magic/SKILL_WEB.md` §7. No existing node was moved or removed.
 
 - **Builds.** Duelist, Wandmaster, Beastmaster, Dark Arts Specialist, Scholar, Healer and Explorer each name an
   early / mid / advanced road through the existing web and end in a **capstone** that changes play: the
@@ -551,7 +553,7 @@ All notable changes to this project are documented in this file.
 ### Heritage you can feel: the house-elf, and a Heritage tab for everyone (2026-10-14)
 
 Heritage now changes what a character can do, how the world treats them, what it costs and how they grow
-(`documentation/HERITAGE_IDENTITY_STATUS.md` §0). No heritage was opened for selection.
+(`documentation/status/HERITAGE_IDENTITY_STATUS.md` §0). No heritage was opened for selection.
 
 - **The house-elf, complete** (still gated). Wandless elf magic on the ability wheel: a **snap** that throws back and
   disarms one target, and a **kitchen charm** that cooks carried raw food without fire. A bound elf can **pledge
@@ -569,7 +571,7 @@ Heritage now changes what a character can do, how the world treats them, what it
 
 ### Economy gaps closed: Dragots at the till, wands to order, a broom shop (2026-10-13)
 
-The open items from the 2026-10-08 economy pass (`documentation/ECONOMY.md`).
+The open items from the 2026-10-08 economy pass (`documentation/design/world/ECONOMY.md`).
 
 - **Dragots spend.** A keeper whose kind takes foreign coin (the travelling dealer, any `dragot/accepts` entity)
   now offers *Buy 1 for N Dragots* on the board, paid from the pocket and never the vault. A till values a Dragot at
@@ -591,7 +593,7 @@ The open items from the 2026-10-08 economy pass (`documentation/ECONOMY.md`).
 
 ### A working wizarding economy: traders, the black market, and where money goes (2026-10-08)
 
-Ways to earn and reasons to spend, built on the existing bank and places (`documentation/ECONOMY.md`).
+Ways to earn and reasons to spend, built on the existing bank and places (`documentation/design/world/ECONOMY.md`).
 
 - **Traders with supply and demand.** The apothecary and Ollivanders buy creature materials, ingredients, brews,
   wandwood, cores and finished unbonded wands, and sell ingredients, cores, blanks and supplies. Prices move with what
@@ -622,7 +624,7 @@ Ways to earn and reasons to spend, built on the existing bank and places (`docum
 
 Wizarding locations are now gameplay hubs with standing, a daily board, services and rewards, on one reusable
 framework (`J/location/`). Gringotts is the first complete loop; Ollivanders proves the framework with a data file.
-Design, audit and roadmap: `documentation/LOCATIONS.md`.
+Design, audit and roadmap: `documentation/design/world/LOCATIONS.md`.
 
 - **Gringotts standing.** Five tiers from Customer to Friend of the Goblins. Earned by returning treasure, breaking
   curses and finishing the bank's contracts. Sneak-use a goblin teller, or press **Bank business** on the vault
@@ -645,7 +647,7 @@ Design, audit and roadmap: `documentation/LOCATIONS.md`.
 
 Bonding used to end at "it follows you". A bonded creature is now a companion with a personality, a
 training record, orders it understands, abilities of its own, and a story. Design and data format:
-`documentation/COMPANIONS.md`.
+`documentation/design/character/COMPANIONS.md`.
 
 - **Six stages.** Wild → Curious → Trusting → Bonded → Trained → Mastered. Bond grows from feeding, care
   (sneak + empty hand pats it), exploring new ground together, fighting together, training, a daily
@@ -682,7 +684,7 @@ training record, orders it understands, abilities of its own, and a story. Desig
 ### Careers go on after the choice: ranks, contracts and mastery (2026-10-08)
 
 A career used to end the moment it was chosen: one act a day for a flat wage. Careers can now carry a
-data-driven track (`career_tracks/<profession>.json`, documented in `documentation/PROFESSIONS.md`), and the
+data-driven track (`career_tracks/<profession>.json`, documented in `documentation/design/character/PROFESSIONS.md`), and the
 Magizoologist ships with one.
 
 - **Five ranks**, from Trainee to Master Magizoologist. Each needs career experience *and* milestones: pages

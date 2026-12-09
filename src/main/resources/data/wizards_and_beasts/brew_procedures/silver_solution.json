@@ -1,5 +1,5 @@
 {
-  "_canon": "Not canon (docs/development/BREWING_CANON.md C21): ours, kept for silvered weapons (owner 2026-12-01). Moonstone for its silver look; needs a silver pot.",
+  "_canon": "Not canon (documentation/lore/BREWING_CANON.md C21): ours, kept for silvered weapons (owner 2026-12-01). Moonstone for its silver look; needs a silver pot.",
   "brew": "wizards_and_beasts:silver_solution",
   "grade": 6,
   "requires": "silver",

@@ -1,4 +1,6 @@
-# Wizards & Beasts — Audit Punchlist
+# Audit Punchlist
+
+> **Status:** Live, updated as work lands · last changed 2026-11-25.
 
 Original sweep: 2026-05-28 (95 findings against 0.1.0-alpha.1).
 **Last verified against source: 2026-07-19.**
@@ -52,7 +54,7 @@ historical log of individual work passes — those are records of what was done,
   "Update KNOWN_ISSUES.md with reproducible failure details before retagging" on failure while no such
   file existed anywhere in the repository. `documentation/KNOWN_ISSUES.md` now exists, derived from
   `ModuleDefaults` rather than from design intent, and the workflow names its real path. The companion
-  `documentation/ALPHA_SMOKE.md` holds the manual vertical-slice scenarios that the automated gate
+  `documentation/release/ALPHA_SMOKE.md` holds the manual vertical-slice scenarios that the automated gate
   cannot cover. Both are linked from `README.md`.
 
 - [MEDIUM] **680 root-relative source links across eight `documentation/*.md` files are broken.**
@@ -187,7 +189,7 @@ historical log of individual work passes — those are records of what was done,
 - [BLOCKER] **Cast pose values are placeholders (2026-08-12).** `client/pose/CastPoseConstants.java`
   carries three phase poses — `WINDUP`, `RELEASE`, `RECOVERY` — plus `FIRST_PERSON_SHARE` in
   `CastPosePass`, and none of it is authored art. There is no cast-pose document: the flight values
-  arrived as `documentation/FLIGHT_POSE_CONSTANTS.md` and casting has no equivalent. Each pose is a
+  arrived as `documentation/dev/FLIGHT_POSE_CONSTANTS.md` and casting has no equivalent. Each pose is a
   `castingArm` triple, a `chest` triple and a `headPitch` — 21 values — written in whole and half
   degrees so the table reads as provisional. Confined to that one class so an authored set replaces
   it without touching the pass. **Do not treat the current in-game look as the design.**
@@ -239,10 +241,10 @@ historical log of individual work passes — those are records of what was done,
 
 - [MEDIUM] **`tasks/` is still invisible to git.** `todo.md`, `lessons.md` and `ministry_plan.md` are
   covered by `.gitignore:154:/tasks/` and were deliberately NOT moved: those exact paths are prescribed
-  by the user's global `CLAUDE.md` workflow ("write plan to `tasks/todo.md`", "update
+  by the owner's global workflow file ("write plan to `tasks/todo.md`", "update
   `tasks/lessons.md`"), so relocating them would break a convention this migration had no mandate to
   change. They have the same silent-discard failure mode as the docs did. Needs a ruling: relocate and
-  update `CLAUDE.md`, or un-ignore `/tasks/`.
+  update that workflow file, or un-ignore `/tasks/`.
 
 - [LOW] **CI references a file that does not exist.** `.github/workflows/ci.yml:42` prints "Update
   KNOWN_ISSUES.md with reproducible failure details before retagging" on failure. There is no
@@ -251,7 +253,7 @@ historical log of individual work passes — those are records of what was done,
 
 - [x] **`FLIGHT_POSE_CONSTANTS.md` added — RESOLVED 2026-08-12.** `client/pose/FlightPoseConstants.java`
   cited it as the source of its authored values while it existed only in conversation. Now at
-  `documentation/FLIGHT_POSE_CONSTANTS.md` and the javadoc citation points at the real path. It carries
+  `documentation/dev/FLIGHT_POSE_CONSTANTS.md` and the javadoc citation points at the real path. It carries
   an appended implementation-notes section recording the two deviations already logged here (the `HEAD`
   sign, and §5's Y offset read as blocks) plus the unimplemented §6 continuous blend, so the authored
   source and what shipped no longer disagree silently.
@@ -264,10 +266,10 @@ historical log of individual work passes — those are records of what was done,
 
 - [MEDIUM] **`tasks/` is still invisible to git.** `todo.md`, `lessons.md` and `ministry_plan.md` are
   covered by `.gitignore:154:/tasks/` and were deliberately NOT moved: those exact paths are prescribed
-  by the user's global `CLAUDE.md` workflow ("write plan to `tasks/todo.md`", "update
+  by the owner's global workflow file ("write plan to `tasks/todo.md`", "update
   `tasks/lessons.md`"), so relocating them would break a convention this migration had no mandate to
   change. They have the same silent-discard failure mode as the docs did. Needs a ruling: relocate and
-  update `CLAUDE.md`, or un-ignore `/tasks/`.
+  update that workflow file, or un-ignore `/tasks/`.
 
 - [LOW] **CI references a file that does not exist.** `.github/workflows/ci.yml:42` prints "Update
   KNOWN_ISSUES.md with reproducible failure details before retagging" on failure. There is no
@@ -1395,8 +1397,8 @@ Found while fixing the blank's wood type and the bench's overlay layout. Full ev
 - [x] **BLOCKER — `NifflerPouchScreen` and `HermionesBagScreen` draw their backgrounds with a `blit`
   overload that no longer exists.** Both call
   `graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight, 256, 256)`
-  ([NifflerPouchScreen.java:34](src/main/java/at/koopro/wizardsandbeasts/client/bestiary/niffler/NifflerPouchScreen.java#L34),
-  [HermionesBagScreen.java:30](src/main/java/at/koopro/wizardsandbeasts/client/item/HermionesBagScreen.java#L30)).
+  ([NifflerPouchScreen.java:34](../src/main/java/at/koopro/wizardsandbeasts/client/bestiary/niffler/NifflerPouchScreen.java#L34),
+  [HermionesBagScreen.java:30](../src/main/java/at/koopro/wizardsandbeasts/client/item/HermionesBagScreen.java#L30)).
   The 1.21.1-era `blit(Identifier, x, y, u, v, w, h, texW, texH)` is gone; the only pipeline-less
   overload in 1.21.11 is `blit(Identifier, x0, y0, x1, y1, u0, u1, v0, v1)` with the last four
   parameters `float`. The call compiles because ints widen, and resolves to `x0=x, y0=y, x1=0, y1=0,
@@ -1406,10 +1408,10 @@ Found while fixing the blank's wood type and the bench's overlay layout. Full ev
   Out of scope for the bench-only brief; these two are the whole of the mod's port debt.
 - [x] **BLOCKER — five registered wand core materials cannot be placed in the bench or seen in JEI.**
   `WandCoreMaterialItem.isBenchCore` is a hardcoded three-item allowlist
-  ([:36-41](src/main/java/at/koopro/wizardsandbeasts/item/wand/WandCoreMaterialItem.java#L36-L41)),
+  ([:36-41](../src/main/java/at/koopro/wizardsandbeasts/item/wand/WandCoreMaterialItem.java#L36-L41)),
   and `thestral_tail_hair`, `veela_hair`, `troll_whisker`, `wampus_cat_hair` and
   `thunderbird_tail_feather` are registered as plain `Item` with no core key
-  ([WandItemRegistry.java:46-55](src/main/java/at/koopro/wizardsandbeasts/registry/WandItemRegistry.java#L46-L55)).
+  ([WandItemRegistry.java:46-55](../src/main/java/at/koopro/wizardsandbeasts/registry/WandItemRegistry.java#L46-L55)).
   They render fine and are tagged into `Module.WANDS`, so they read as finished content. Fixing it
   properly means moving wandlore identity into data (a `wand_cores/` registry in the
   `bench_enhancers` pattern) plus a canon core key and recipes for each — a design call, not a
@@ -1427,7 +1429,7 @@ Found while fixing the blank's wood type and the bench's overlay layout. Full ev
   `"neoforge:conditions": [{"type": "wizards_and_beasts:module_enabled", "module": "WANDS"}]`, which
   conditions registration on module state, contrary to the standing "gate access, not registration"
   rule. Harmless while `WANDS` ships `ENABLED`. The bench's own access gate
-  ([WandmakersBenchBlock.java:48](src/main/java/at/koopro/wizardsandbeasts/wand/bench/WandmakersBenchBlock.java#L48))
+  ([WandmakersBenchBlock.java:48](../src/main/java/at/koopro/wizardsandbeasts/wand/bench/WandmakersBenchBlock.java#L48))
   is correct and unaffected.
 - [x] **NICE-TO-HAVE — the bench never mentions its tier system until both inputs are seated.**
   `STATUS_BENCH_TOO_PLAIN` is the only surface, and it needs a blank *and* a core in place before it
@@ -1923,7 +1925,7 @@ fixed, except where noted.
 ## Wand System Audit (2026-08-19) — found-but-untouched
 
 Read-only scoping pass for the tooltip and core-migration candidates; see
-`documentation/WAND_SYSTEM_AUDIT.md` for the full findings. Nothing below was fixed.
+`documentation/audits/2026-08_WAND_SYSTEM_AUDIT.md` for the full findings. Nothing below was fixed.
 
 - [ ] **POLISH — `/wandb magic spell info` prints an "Effective damage" the cast pipeline never
   produces.** `SpellCommands.java:214` computes `spell.getBaseDamage() * skillDamageMult *
@@ -1965,7 +1967,7 @@ Read-only scoping pass for the tooltip and core-migration candidates; see
 ## Wand cast stats pass (2026-08-19) — found-but-untouched
 
 Implementation pass for the tooltip and the core datapack read. Scoping in
-`documentation/WAND_SYSTEM_AUDIT.md`; deviations in `documentation/MIGRATION_DELTAS.md`.
+`documentation/audits/2026-08_WAND_SYSTEM_AUDIT.md`; deviations in `documentation/dev/MIGRATION_DELTAS.md`.
 
 - [ ] **BLOCKER — `rougarou_hair` and `white_river_monster_spine` have no definition file, so the
   `WandCore` enum switch cannot be deleted.** Both are canon cores and explicitly not being retired,
@@ -2000,7 +2002,7 @@ plus its missing `.requires(ADMIN)`.
 
 ## Wandwood worldgen pass (2026-08-19) — found-but-untouched
 
-Placement correctness and silhouette rework. Deviations in `documentation/MIGRATION_DELTAS.md`.
+Placement correctness and silhouette rework. Deviations in `documentation/dev/MIGRATION_DELTAS.md`.
 
 - [ ] **BLOCKER — `vine` has no block, so it cannot be given a patch feature.** The brief's Phase 3
   called for a `RANDOM_PATCH` feature placing "the existing vine wandwood block". There is no such
@@ -2152,7 +2154,7 @@ canon section rather than a padded one.
 
 ## Skill web improvement pass — 2026-08-22
 
-Found during the pass, **not fixed**. See `documentation/SKILL_WEB.md` for the design sheet.
+Found during the pass, **not fixed**. See `documentation/design/magic/SKILL_WEB.md` for the design sheet.
 
 - [ ] **POLISH — `passive_attribute` is a monoculture.** 55 of 199 shipped effects are
   `max_health` (32), `armor` (20) and `movement_speed` (3). All three are wired and a test pins the

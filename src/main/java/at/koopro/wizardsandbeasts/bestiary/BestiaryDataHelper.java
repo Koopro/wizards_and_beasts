@@ -211,7 +211,7 @@ public final class BestiaryDataHelper {
     /**
      * Stores several entries' watching totals in one write — one copy of the record rather than one per entry.
      * The bestiary scan used to copy the whole record (tiers, harvest lockouts, watching time) once for every
-     * creature a player watched each second (documentation/PERFORMANCE_AUDIT.md). Server-side and unsynced, like
+     * creature a player watched each second (documentation/audits/2026-09_PERFORMANCE_AUDIT.md). Server-side and unsynced, like
      * {@link #addObservedTicks}.
      *
      * @param totals entry id → new total (already summed, see {@link #observedTotal})

@@ -38,7 +38,7 @@ import java.util.UUID;
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 
 /**
- * Server authority (documentation/MULTIPLAYER_AUDIT.md): each scenario is one path a client could use to get something
+ * Server authority (documentation/audits/2026-09_MULTIPLAYER_AUDIT.md): each scenario is one path a client could use to get something
  * the server never granted, and pins the fix.
  */
 public final class AuthorityTests {

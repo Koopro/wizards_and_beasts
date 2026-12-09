@@ -5,7 +5,7 @@ package at.koopro.wizardsandbeasts.spell.core;
  * picks from here, so the same colour always says the same thing: violet is ordinary magic,
  * soft green is healing, sickly green is poison, silver-blue is protection.
  *
- * <p>Opaque ARGB. See {@code documentation/VISUAL_STYLE_GUIDE.md}, section 3 — the table there
+ * <p>Opaque ARGB. See {@code documentation/design/visual/VISUAL_STYLE_GUIDE.md}, section 3 — the table there
  * and these constants are the same list; change them together.
  */
 public final class MagicColours {
