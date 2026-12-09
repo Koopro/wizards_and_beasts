@@ -86,7 +86,7 @@ class BroomSpeedGuardWindowTest {
             now += 50;
         }
         assertTrue(trippedAt > 0, "three times the top speed was never caught");
-        assertTrue(trippedAt <= 10 * (BroomSpeedGuard.STRIKE_LIMIT + 1), "caught only after " + trippedAt + " ticks");
+        assertTrue(trippedAt <= 31, "caught only after " + trippedAt + " ticks");
     }
 
     @Test
@@ -126,16 +126,62 @@ class BroomSpeedGuardWindowTest {
             now += 50;
         }
         assertFalse(tripped);
-        assertEquals(0, window.strikes(), "the strike decays after honest seconds");
+        assertEquals(0.0, window.debt(), "the debt is paid back by honest seconds");
     }
 
     @Test
     void resetForgetsTheStrikes() {
         BroomSpeedGuard.Window window = new BroomSpeedGuard.Window();
         fly(window, 11, 50, HONEST * 3);
-        assertEquals(1, window.strikes());
+        assertTrue(window.debt() > 0);
         window.reset();
-        assertEquals(0, window.strikes());
-        assertFalse(fly(window, 11, 50, HONEST * 3), "a fresh window needs its own strikes");
+        assertEquals(0.0, window.debt());
+        assertFalse(fly(window, 11, 50, HONEST * 3), "a fresh window starts owing nothing");
+    }
+
+    @Test
+    void alternatingOneFastWindowWithOneHonestOneIsCaught() {
+        // The hole the strike count left: +1 for a window just under the gross limit, -1 for the honest one after
+        // it, and a forged client flew at nearly twice the ceiling half the time, for ever.
+        BroomSpeedGuard.Window window = new BroomSpeedGuard.Window();
+        long now = 0;
+        int trippedAt = -1;
+        for (int i = 0; i < 20 * 30 && trippedAt < 0; i++) {
+            boolean fastWindow = (i / 10) % 2 == 0;
+            double travel = fastWindow ? CEILING * 1.9 : HONEST;
+            if (window.observe(travel, CEILING, now, MS_PER_TICK)) trippedAt = i;
+            now += 50;
+        }
+        assertTrue(trippedAt > 0, "alternating fast and honest half-seconds was never caught");
+        assertTrue(trippedAt <= 20 * 3, "caught only after " + trippedAt + " ticks");
+    }
+
+    @Test
+    void flyingRightAtTheCeilingOwesNothing() {
+        assertFalse(fly(new BroomSpeedGuard.Window(), 20 * 60, 50, CEILING));
+    }
+
+    @Test
+    void aShortKnockIsBorrowedAndPaidBack() {
+        // one tick carrying five blocks (a blast, a shove), otherwise honest flight
+        BroomSpeedGuard.Window window = new BroomSpeedGuard.Window();
+        long now = 0;
+        boolean tripped = false;
+        for (int i = 0; i < 20 * 10; i++) {
+            tripped |= window.observe(i == 30 ? 5.0 : HONEST, CEILING, now, MS_PER_TICK);
+            now += 50;
+        }
+        assertFalse(tripped);
+    }
+
+    @Test
+    void theBoostCountsForItsGraceAfterTheServerLastSawIt() {
+        BroomSpeedGuard.Window window = new BroomSpeedGuard.Window();
+        assertFalse(window.boostCounts(100), "a broom that never boosted");
+        window.boostSeen(100);
+        assertTrue(window.boostCounts(100 + BroomSpeedGuard.BOOST_GRACE_TICKS));
+        assertFalse(window.boostCounts(101 + BroomSpeedGuard.BOOST_GRACE_TICKS));
+        window.reset();
+        assertFalse(window.boostCounts(101), "a reset forgets the boost");
     }
 }

@@ -62,25 +62,17 @@ final class BroomMovement {
                 SnidgetFeather.wear(player, b.tickCount);
             }
         }
-        // Config scales the authored value, then the skill bonus is added on top: a flat bonus that
-        // was balanced against real block-per-tick speeds should not itself be halved by a server
-        // that dialled brooms down.
-        // The player's own multiplier may only slow a broom on someone else's server: the server's speed rule is
-        // already in def.maxSpeed (BroomRules), and a client file must not be able to raise it.
-        float maxForwardSpeed = def.maxSpeed() * BroomRules
-                .personalSpeedMultiplier(at.koopro.wizardsandbeasts.Config.broomSpeedMultiplier) + skillBonus;
-        // The feather multiplies the finished figure rather than the authored one, so it scales with
-        // whatever the server decided a broom is worth instead of around it.
-        if (snidget) {
-            maxForwardSpeed = SnidgetFeather.applySpeedBonus(maxForwardSpeed);
-        }
+        // How the top speed is built (config, skill, feather, boost, profile): cruiseTopSpeed / forwardTopSpeed.
+        float personal = BroomRules.personalSpeedMultiplier(at.koopro.wizardsandbeasts.Config.broomSpeedMultiplier);
         if (b.inputForward) {
-            targetSpeed = boostingNow ? maxForwardSpeed * def.boostMultiplier() : maxForwardSpeed;
-        } else if (b.inputBackward) {
-            targetSpeed = -maxForwardSpeed * 0.22f;
-            accelerationRate = def.acceleration() * 0.85f;
+            targetSpeed = forwardTopSpeed(b, def, personal, skillBonus, snidget, boostingNow);
+        } else {
+            if (b.inputBackward) {
+                targetSpeed = -cruiseTopSpeed(def, personal, skillBonus, snidget) * 0.22f;
+                accelerationRate = def.acceleration() * 0.85f;
+            }
+            targetSpeed = handling.modifyTargetSpeed(targetSpeed, b, def, boostingNow);
         }
-        targetSpeed = handling.modifyTargetSpeed(targetSpeed, b, def, boostingNow);
         accelerationRate = handling.modifyAcceleration(accelerationRate, b, def, boostingNow);
 
         if (targetSpeed != 0) {
@@ -132,6 +124,33 @@ final class BroomMovement {
             BroomImpacts.handleCollision(b, preMoveSpeed, preMoveDescent);
         }
 
+    }
+
+    /**
+     * Unboosted top speed with forward held. Config scales the authored value, then the skill bonus is added on top:
+     * a flat bonus that was balanced against real block-per-tick speeds should not itself be halved by a server that
+     * dialled brooms down. The player's own multiplier may only slow a broom on someone else's server: the server's
+     * speed rule is already in {@code def.maxSpeed()} (BroomRules), and a client file must not be able to raise it.
+     * The feather multiplies the finished figure rather than the authored one, so it scales with whatever the server
+     * decided a broom is worth instead of around it.
+     */
+    static float cruiseTopSpeed(BroomDefinition def, float personalMultiplier, float skillBonus, boolean snidget) {
+        float top = def.maxSpeed() * personalMultiplier + skillBonus;
+        return snidget ? SnidgetFeather.applySpeedBonus(top) : top;
+    }
+
+    /**
+     * The speed a broom closes on with forward held, boost and handling profile included. The one formula: the
+     * rider's client flies toward it and {@link BroomSpeedGuard} holds the broom to it, so a profile that caps or
+     * lifts a boost (school brooms cap it) moves both at once instead of leaving the guard a step behind.
+     */
+    static float forwardTopSpeed(BroomEntity b, BroomDefinition def, float personalMultiplier, float skillBonus,
+                                 boolean snidget, boolean boosting) {
+        float top = cruiseTopSpeed(def, personalMultiplier, skillBonus, snidget);
+        if (boosting) {
+            top *= def.boostMultiplier();
+        }
+        return HandlingProfileRegistry.of(def).modifyTargetSpeed(top, b, def, boosting);
     }
 
     /**

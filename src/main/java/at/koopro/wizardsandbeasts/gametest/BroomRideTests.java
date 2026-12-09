@@ -61,6 +61,9 @@ public final class BroomRideTests {
         tests.addAlone("broom_speed_guard_sets_down_a_forged_speed",
                 "broom: three times the server's ceiling, sustained, sets the rider down within seconds",
                 helper -> speedGuard(helper, "BroomForger", 0, true), 200);
+        tests.addAlone("broom_speed_guard_holds_an_unboosted_broom_to_its_cruise",
+                "broom: a rider who is not boosting, held at the boosted speed the old ceiling let through, is set "
+                        + "down", helper -> unboostedAtBoostSpeed(helper), 200);
     }
 
     // -- scenarios ---------------------------------------------------------------------------------
@@ -228,6 +231,54 @@ public final class BroomRideTests {
     }
 
     /**
+     * The boost counts only while the server knows it is firing. The old ceiling always allowed boost × 1.5, so a
+     * forged client that never boosted could fly at one and a half boosts for as long as it liked. Here a Nimbus 2000
+     * nobody boosts is moved at that old allowance, every tick, on a healthy server.
+     */
+    private static void unboostedAtBoostSpeed(GameTestHelper helper) {
+        clearTheSite(helper, 5);
+        BlockPos siteMin = new BlockPos(0, 0, 0);
+        BlockPos siteMax = new BlockPos(24, 5, 2);
+        WizardTestSupport.forceChunks(helper, siteMin, siteMax);
+        BroomEntity broom = helper.spawn(ModEntities.BROOM.get(), BROOM_AT);
+        broom.setBroomStack(BroomItemRegistry.NIMBUS_2000.get().getDefaultInstance());
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, "BroomCruiser");
+        player.startRiding(broom);
+        double homeX = broom.getX();
+        double step = BroomSpeedGuard.topSpeed(broom, player, true) * 1.5;
+        float ceiling = BroomSpeedGuard.ceiling(broom, player);
+        WizardTestSupport.check(helper, step > ceiling && step < ceiling * BroomSpeedGuard.GROSS,
+                () -> "the step " + step + " must sit between the cruise ceiling " + ceiling + " and the gross limit");
+        clearTheSite(helper, Math.min(siteMax.getX(), BROOM_AT.getX() + (int) Math.ceil(step) + 2), 5);
+        int flightTicks = 100;
+        int[] setDownAt = { -1 };
+        for (int tick = 1; tick <= flightTicks; tick++) {
+            boolean out = tick % 2 == 1;
+            int t = tick;
+            helper.runAfterDelay(tick, () -> {
+                if (setDownAt[0] >= 0) return;
+                if (player.getVehicle() != broom) {
+                    setDownAt[0] = t;
+                    return;
+                }
+                broom.absSnapTo(out ? homeX + step : homeX, broom.getY(), broom.getZ(), broom.getYRot(),
+                        broom.getXRot());
+            });
+        }
+        helper.runAfterDelay(flightTicks + 2, () -> {
+            try {
+                WizardTestSupport.check(helper, setDownAt[0] > 0,
+                        () -> "an unboosted broom held at " + step + " blocks a tick (cruise ceiling " + ceiling
+                                + ") for " + flightTicks + " ticks was never stopped");
+                helper.succeed();
+            } finally {
+                WizardTestSupport.retire(helper, player);
+                broom.discard();
+            }
+        });
+    }
+
+    /**
      * The speed guard against real server time (stability pass F8). A boosted Nimbus 2000 is snapped out or back
      * each tick, the way {@code ServerboundMoveVehiclePacket} moves a ridden broom. Honest: the server thread first
      * sleeps {@code stallMillis}, so each tick really comes that late, and the broom covers what its rider's client
@@ -246,8 +297,8 @@ public final class BroomRideTests {
         player.startRiding(broom);
         double homeX = broom.getX();
         float ceiling = BroomSpeedGuard.ceiling(broom, player);
-        // the guard's own ceiling is top x boost x 1.5 + 0.3 (BroomSpeedGuard.TOLERANCE, SLACK)
-        double honestTop = (ceiling - 0.3) / 1.5;
+        // nobody presses boost here, so the honest top is the cruise
+        double honestTop = BroomSpeedGuard.topSpeed(broom, player, false);
         double step = expectSetDown ? 3 * ceiling : honestTop * stallMillis / 50.0;
         // The broom is put down step blocks along x every other tick: its whole path is the site, not just the start.
         clearTheSite(helper, Math.min(siteMax.getX(), BROOM_AT.getX() + (int) Math.ceil(step) + 2), 5);
