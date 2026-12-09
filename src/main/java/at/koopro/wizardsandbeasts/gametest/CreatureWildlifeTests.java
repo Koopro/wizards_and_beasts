@@ -1644,8 +1644,18 @@ public final class CreatureWildlifeTests {
         return new BlockPos(7, y + 5, 8);
     }
 
+    /**
+     * The scenario's floor at its own height, forced and cleared; whatever lives on it when the scenario ends, pass or
+     * fail, goes with it. Several scenarios took back only their players, and their hippogriff, thestral and mooncalf
+     * stayed for the rest of the suite (2026-12-09, found by ScenarioIsolation before an alone scenario).
+     */
     static void stage(GameTestHelper helper, int y) {
         WizardTestSupport.forceChunks(helper, min(y), max(y));
+        net.minecraft.world.phys.AABB box = net.minecraft.world.phys.AABB.encapsulatingFullBlocks(
+                helper.absolutePos(min(y)), helper.absolutePos(max(y).above(2)));
+        WizardTestSupport.atEnd(helper, () -> helper.getLevel()
+                .getEntities((Entity) null, box, entity -> !(entity instanceof net.minecraft.world.entity.player.Player))
+                .forEach(Entity::discard));
         for (int x = -1; x <= 7; x++) {
             for (int z = -1; z <= 8; z++) {
                 helper.setBlock(new BlockPos(x, y - 1, z), Blocks.STONE);
