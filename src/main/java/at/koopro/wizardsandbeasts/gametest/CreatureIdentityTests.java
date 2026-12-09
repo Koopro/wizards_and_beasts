@@ -450,7 +450,7 @@ public final class CreatureIdentityTests {
                 }
             }
         }
-        Runnable drain = TestCleanup.guard(helper.getLevel(), 400, () -> {
+        Runnable drain = TestCleanup.guard(helper, () -> {
             for (int x = -1; x <= 3; x++) {
                 for (int z = -1; z <= 3; z++) {
                     for (int dy = 0; dy <= 2; dy++) {

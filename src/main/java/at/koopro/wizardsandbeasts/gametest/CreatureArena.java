@@ -33,7 +33,7 @@ import java.util.Set;
  * PathfinderMob unicorn = arena.creature("unicorn", 0, 0);
  * arena.creature("acromantula", 6, 0);
  * arena.expect(unicorn, EcologyIntent.FLEE_PREDATOR);
- * arena.clear();
+ * arena.clear(); // optional: the arena is cleared when the scenario ends anyway
  * }</pre>
  */
 public final class CreatureArena {
@@ -47,10 +47,16 @@ public final class CreatureArena {
         this.y = y;
     }
 
-    /** An arena on its own height, so its creatures cannot sense another scenario's. */
+    /**
+     * An arena on its own height, so its creatures cannot sense another scenario's. It is {@linkplain #clear cleared}
+     * when the scenario ends, pass or fail ({@link WizardTestSupport#atEnd}): a scenario's own {@code clear()} at the
+     * end of its last step is skipped by a failed check, and an arena creature left alive is perceived by the next.
+     */
     public static CreatureArena at(GameTestHelper helper, int y) {
         WizardTestSupport.forceChunks(helper, new BlockPos(-2, y, -2), new BlockPos(24, y, 4));
-        return new CreatureArena(helper, y);
+        CreatureArena arena = new CreatureArena(helper, y);
+        WizardTestSupport.atEnd(helper, arena::clear);
+        return arena;
     }
 
     /** A mod creature by id, frozen at ({@code x}, {@code z}) on the arena floor. */

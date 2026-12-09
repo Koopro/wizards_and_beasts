@@ -152,6 +152,8 @@ public final class EcologyTests {
 
     private static void nocturnalRestsByDay(GameTestHelper helper) {
         long original = helper.getLevel().getDayTime();
+        // Day time is the whole world's: put back on every exit, not only after the last step.
+        WizardTestSupport.atEnd(helper, () -> helper.getLevel().setDayTime(original));
         CreatureArena arena = CreatureArena.at(helper, Y);
         PathfinderMob[] spider = new PathfinderMob[1];
         helper.startSequence()
@@ -172,10 +174,6 @@ public final class EcologyTests {
                 .thenExecute(() -> {
                     arena.creature("unicorn", 9, 1);
                     arena.expect(spider[0], EcologyIntent.HUNT);
-                })
-                .thenExecute(() -> {
-                    helper.getLevel().setDayTime(original);
-                    arena.clear();
                 })
                 .thenSucceed();
     }

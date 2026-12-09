@@ -74,8 +74,6 @@ public final class CreatureLifeTests {
     private static final String SCAVENGER = "salamander";
     private static final String SAVED = "jobberknoll";
     private static final String HERD = "qilin";
-    /** Every undo runs by this deadline even if its scenario failed: a little past the scenario timeout. */
-    private static final int UNDO_BY = 820;
 
     private CreatureLifeTests() {}
 
@@ -140,11 +138,11 @@ public final class CreatureLifeTests {
                 EcologyProfile.HuntStyle.CHASE, Optional.empty(), Optional.empty());
     }
 
-    /** Gives {@code creature} this profile; the returned undo puts the shipped one back (and runs anyway, late). */
+    /** Gives {@code creature} this profile; the returned undo puts the shipped one back (and runs anyway when the scenario ends). */
     private static Runnable as(GameTestHelper helper, String creature, EcologyProfile profile) {
         AutoCloseable handle = EcologyProfileRegistry.override(
                 Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, creature), profile);
-        return TestCleanup.guard(helper.getLevel(), UNDO_BY, () -> {
+        return TestCleanup.guard(helper, () -> {
             try {
                 handle.close();
             } catch (Exception e) {
@@ -154,7 +152,7 @@ public final class CreatureLifeTests {
     }
 
     private static Runnable undo(GameTestHelper helper, Runnable undo) {
-        return TestCleanup.guard(helper.getLevel(), UNDO_BY, undo);
+        return TestCleanup.guard(helper, undo);
     }
 
     /** Runs undos, last first. */
