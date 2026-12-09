@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "wizards_and_beasts:block/self_stirring_cauldron"
+    "model": "wizards_and_beasts:block/self_stirring_cauldron_item"
   }
 }

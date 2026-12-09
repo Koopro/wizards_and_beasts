@@ -459,11 +459,32 @@ public class ModModelProvider extends ModelProvider {
         // point of a cauldron. These get a real footed vessel with an open rim, so the brew
         // surface is visible down inside it.
         ExtendedModelTemplate cauldron = cauldronModel();
-        for (Block pot : java.util.List.of(ModBlocks.BRASS_CAULDRON.get(),
-                ModBlocks.WIZARDING_COPPER_CAULDRON.get(), ModBlocks.PEWTER_CAULDRON.get(),
-                ModBlocks.SILVER_CAULDRON.get(), ModBlocks.GOLD_CAULDRON.get(), ModBlocks.IMPORTED_CAULDRON.get(),
-                ModBlocks.SELF_STIRRING_CAULDRON.get())) {
-            propBlock(blockModels, pot, cauldron, sideTop(pot, "_side"), false);
+        // Each pot's item is the placed P0 pot, carried empty, with the pot's own mark (p0PotItemModel; pewter approved
+        // first, the other six after it, 2026-12-09). Block state and block model (break particles; the placed pot is
+        // drawn by its rig) stay as they were. Own item textures: the old <pot>_side/_top stay as they are, because
+        // tools/brew_pot_assets.py recolours pewter's into five other pots' faces.
+        java.util.Map<Block, PotMark> marks = new java.util.LinkedHashMap<>();
+        marks.put(ModBlocks.PEWTER_CAULDRON.get(), PotMark.PLAIN);
+        marks.put(ModBlocks.BRASS_CAULDRON.get(), PotMark.BANDED_BASE);
+        marks.put(ModBlocks.WIZARDING_COPPER_CAULDRON.get(), PotMark.FLARED_LIP);
+        marks.put(ModBlocks.SILVER_CAULDRON.get(), PotMark.TALL_EARS);
+        marks.put(ModBlocks.GOLD_CAULDRON.get(), PotMark.DOUBLE_LIP);
+        marks.put(ModBlocks.IMPORTED_CAULDRON.get(), PotMark.THIN_PATCHED);
+        marks.put(ModBlocks.SELF_STIRRING_CAULDRON.get(), PotMark.LADLE);
+        for (var entry : marks.entrySet()) {
+            Block pot = entry.getKey();
+            PotMark mark = entry.getValue();
+            propBlockState(blockModels, pot, cauldron, sideTop(pot, "_side"), false);
+            TextureMapping textures = new TextureMapping()
+                    .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(pot, "_item_side"))
+                    .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(pot, "_item_side"))
+                    .put(TextureSlot.TOP, TextureMapping.getBlockTexture(pot, "_item_top"))
+                    .put(TextureSlot.INSIDE, TextureMapping.getBlockTexture(pot, "_item_inside"));
+            if (mark.hasDetail()) {
+                textures.put(DETAIL, TextureMapping.getBlockTexture(pot, "_item_detail"));
+            }
+            blockModels.registerSimpleItemModel(pot, p0PotItemModel(mark).createWithSuffix(pot, "_item", textures,
+                    blockModels.modelOutput));
         }
         // The collapsible pot is carried folded (it only folds empty, WizardingCauldronBlock#fold), so its item is
         // the folded pot, not a small open one; placed, it is the same open pot as the others.
@@ -839,6 +860,209 @@ public class ModModelProvider extends ModelProvider {
                 .textureAll(TextureSlot.SIDE)
                 .face(Direction.UP, f -> f.texture(TextureSlot.TOP)));
         return builder.build();
+    }
+
+    /**
+     * Each pot's own sign on its item, the P0 pot otherwise unchanged, so the eight read as one family (owner-approved
+     * list, cauldron visual consistency 2026-12-09). The same words name the marks in {@code tools/brew_cauldron_rig.py}
+     * {@code ITEM_POTS}, which paints each pot's sheets.
+     */
+    enum PotMark {
+        /** Pewter: the student pot, the reference the others vary. */
+        PLAIN,
+        /** Brass ("steady"): a wider base, and a studded band standing proud round the belly's foot. */
+        BANDED_BASE,
+        /** Copper ("fast"): the lip flared a pixel further out; verdigris creeping up from the foot (texture). */
+        FLARED_LIP,
+        /** Silver (pure brews): the ring handles rise above the rim; a polished lip and belly streak (texture). */
+        TALL_EARS,
+        /** Solid gold ("heat holds", the pot Hagrid would not buy): a second studded rim round the shoulder, a thick
+         * base on shorter feet. */
+        DOUBLE_LIP,
+        /** Imported (GF5, Percy: foreign bottoms are too thin and leak): a one-pixel lip, a dent pushed into the north
+         * wall, and a riveted pewter patch on the west one. */
+        THIN_PATCHED,
+        /** Self-stirring (Shingleton, PS16): the oak ladle leaning out of the pot, as on the placed pot, and its gold
+         * glints. */
+        LADLE;
+
+        /** Whether its item has a fourth sheet for what the mark adds. */
+        boolean hasDetail() {
+            return this == BANDED_BASE || this == DOUBLE_LIP || this == THIN_PATCHED || this == LADLE;
+        }
+    }
+
+    /** What a {@link PotMark} adds: a band, a collar, the patch, oak and glints. */
+    static final TextureSlot DETAIL = TextureSlot.create("detail");
+
+    /**
+     * A pot's item as the placed P0 pot (owner-approved sheet, docs/development/brewing_p0_look.png; the rig is
+     * {@code tools/brew_cauldron_rig.py} {@code build()}), carried empty: the same parts at the same pixels, so the pot
+     * in the hand is the pot on the floor. Three iron feet, a base, a square belly, a neck pinched in one pixel under a
+     * rolled two-pixel lip, and a ring handle out of each side. Open and dark inside: an item is an empty pot, and a
+     * brew colour would say it was full. Pewter is exactly that ({@link PotMark#PLAIN}, approved 2026-12-09); every
+     * other pot adds its own {@link PotMark}.
+     *
+     * <p>Faces sample their own position, so the SIDE sheet is read in bands by height and TOP as a plan; every face
+     * looking into the pot takes INSIDE, the floor takes TOP's dark middle, and the ears, which stand outside the block,
+     * take one pixel. What a mark adds samples DETAIL. Textures from {@code tools/brew_cauldron_rig.py}
+     * {@code paint_item}, in the placed pot's own ramp.
+     */
+    private static ExtendedModelTemplate p0PotItemModel(PotMark mark) {
+        ExtendedModelTemplateBuilder builder = mark.hasDetail()
+                ? prop(TextureSlot.PARTICLE, TextureSlot.SIDE, TextureSlot.TOP, TextureSlot.INSIDE, DETAIL)
+                : prop(TextureSlot.PARTICLE, TextureSlot.SIDE, TextureSlot.TOP, TextureSlot.INSIDE);
+        int footTop = mark == PotMark.DOUBLE_LIP ? 5 : 6;
+        int baseInset = mark == PotMark.BANDED_BASE || mark == PotMark.DOUBLE_LIP ? 1 : 2;
+        int[][] feet = { { 2, 6 }, { 12, 6 }, { 7, 12 } };
+        for (int[] foot : feet) {
+            builder.element(e -> e.from(foot[0], 0, foot[1]).to(foot[0] + 2, footTop, foot[1] + 2)
+                    .textureAll(TextureSlot.SIDE));
+        }
+        builder.element(e -> e.from(baseInset, footTop, baseInset).to(16 - baseInset, 8, 16 - baseInset)
+                .textureAll(TextureSlot.SIDE)
+                // The floor: TOP's dark middle only, so the lip's ring tones do not draw a light seam where it meets
+                // the wall.
+                .face(Direction.UP, f -> f.texture(TextureSlot.TOP).uvs(3, 3, 13, 13))
+                .face(Direction.DOWN, f -> f.texture(TextureSlot.SIDE).uvs(2, 14, 14, 15)));
+        // Belly walls, the pinched neck, the rolled lip: each a square ring, its inward faces dark.
+        if (mark == PotMark.THIN_PATCHED) {
+            dentedFrontWall(builder);
+            ring(builder, 1, 1, 8, 14, Direction.NORTH);
+        } else {
+            ring(builder, 1, 1, 8, 14);
+        }
+        ring(builder, 2, 1, 14, 15);
+        switch (mark) {
+            case FLARED_LIP -> ring(builder, 0, 3, 15, 16);
+            case THIN_PATCHED -> ring(builder, 1, 1, 15, 16);
+            default -> ring(builder, 1, 2, 15, 16);
+        }
+        // Ring handles: a post a pixel off the wall, tied to it at the top (and, rising above the rim, at the bottom).
+        float[][] ears = mark == PotMark.TALL_EARS
+                ? new float[][] { { -1, 11, 0, 18 }, { 0, 11, 1, 12 }, { 0, 17, 1, 18 },
+                        { 16, 11, 17, 18 }, { 15, 11, 16, 12 }, { 15, 17, 16, 18 } }
+                : new float[][] { { -1, 11, 0, 14 }, { 0, 13, 1, 14 }, { 16, 11, 17, 14 }, { 15, 13, 16, 14 } };
+        // A flared lip reaches the column the ears' pixel of TOP sits in; the ears take the lip's own side tone then.
+        TextureSlot earSheet = mark == PotMark.FLARED_LIP ? TextureSlot.SIDE : TextureSlot.TOP;
+        float[] earUv = mark == PotMark.FLARED_LIP ? new float[] { 4, 0, 5, 1 } : new float[] { 0, 4, 1, 5 };
+        for (float[] ear : ears) {
+            builder.element(e -> {
+                e.from(ear[0], ear[1], 7).to(ear[2], ear[3], 9).textureAll(earSheet);
+                for (Direction d : Direction.values()) {
+                    e.face(d, f -> f.texture(earSheet).uvs(earUv[0], earUv[1], earUv[2], earUv[3]));
+                }
+            });
+        }
+        switch (mark) {
+            case BANDED_BASE -> detailRing(builder, 0, 8, 9);
+            case DOUBLE_LIP -> detailRing(builder, 0, 12, 13);
+            case THIN_PATCHED -> builder.element(e -> {
+                // Percy's patch, a half pixel proud of the west wall beside the handle: the slot shows the west (lit)
+                // and south sides, a frame the north, where the dent is, so each place a player meets the item shows
+                // one of the two. On the south side, in the slot's shade, it did not read (client shot 2026-12-09).
+                e.from(0.5F, 9, 9).to(1, 13, 14).textureAll(DETAIL);
+                for (Direction d : Direction.values()) {
+                    e.face(d, f -> f.texture(DETAIL).uvs(0, 0, 5, 4));
+                }
+            });
+            case LADLE -> {
+                // The ladle as on the placed pot (rig bone `ladle`, leaning): its bowl on the floor, the handle out
+                // over the rim; and three glints over it.
+                builder.element(e -> e.from(8, 8, 6).to(11, 9, 9).textureAll(DETAIL)
+                        .face(Direction.UP, f -> f.texture(DETAIL).uvs(0, 0, 3, 3)));
+                builder.element(e -> e.from(9, 9, 7).to(10, 22, 8)
+                        .rotation(r -> r.singleAxis(Direction.Axis.Z, -22.5F).origin(9.5F, 9, 7.5F))
+                        .textureAll(DETAIL)
+                        .face(Direction.NORTH, f -> f.texture(DETAIL).uvs(2, 0, 3, 7))
+                        .face(Direction.SOUTH, f -> f.texture(DETAIL).uvs(4, 0, 5, 7))
+                        .face(Direction.EAST, f -> f.texture(DETAIL).uvs(6, 0, 7, 7))
+                        .face(Direction.WEST, f -> f.texture(DETAIL).uvs(8, 0, 9, 7))
+                        .face(Direction.UP, f -> f.texture(DETAIL).uvs(1, 1, 2, 2)));
+                float[][] glints = { { 4, 18, 4 }, { 13, 20, 10 }, { 6, 21, 12 } };
+                for (float[] g : glints) {
+                    builder.element(e -> {
+                        e.from(g[0], g[1], g[2]).to(g[0] + 1, g[1] + 1, g[2] + 1).textureAll(DETAIL);
+                        for (Direction d : Direction.values()) {
+                            e.face(d, f -> f.texture(DETAIL).uvs(0, 8, 1, 9));
+                        }
+                    });
+                }
+            }
+            default -> { }
+        }
+        // From client shots (2026-12-09). The slot turned half round from a block's 225: the two north feet stand in
+        // front, as on the P0 sheet; at 225 the lone south foot stood in the middle and read as a goblet's stem at
+        // 16 px. The first-person hand lowered and smaller: at a block's transform only the lip showed, a grey box.
+        // Ground, frame, shelf and third person keep the block's own transforms (the whole pot reads in all four).
+        return builder
+                .transform(net.minecraft.world.item.ItemDisplayContext.GUI,
+                        t -> t.rotation(30, 45, 0).translation(0, 0, 0).scale(0.625F))
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
+                        t -> t.rotation(0, 45, 0).translation(0, 4, 0).scale(0.32F))
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
+                        t -> t.rotation(0, 225, 0).translation(0, 4, 0).scale(0.32F))
+                .build();
+    }
+
+    /**
+     * A square ring {@code width} thick whose outer edge is {@code outer} in from the block's (north, south, west, east
+     * pieces, as the rig), from {@code y0} to {@code y1}; its top takes TOP, its inward faces INSIDE. {@code skip}
+     * leaves out pieces another method builds.
+     */
+    private static void ring(ExtendedModelTemplateBuilder builder, int outer, int width, int y0, int y1,
+                             Direction... skip) {
+        int o = outer, e2 = 16 - outer, w = width;
+        // {x0, z0, x1, z1, the side facing into the pot}
+        Object[][] pieces = {
+                { o, o, e2, o + w, Direction.SOUTH, Direction.NORTH },
+                { o, e2 - w, e2, e2, Direction.NORTH, Direction.SOUTH },
+                { o, o + w, o + w, e2 - w, Direction.EAST, Direction.WEST },
+                { e2 - w, o + w, e2, e2 - w, Direction.WEST, Direction.EAST },
+        };
+        java.util.List<Direction> skipped = java.util.List.of(skip);
+        for (Object[] p : pieces) {
+            if (skipped.contains((Direction) p[5])) {
+                continue;
+            }
+            builder.element(e -> e.from((int) p[0], y0, (int) p[1]).to((int) p[2], y1, (int) p[3])
+                    .textureAll(TextureSlot.SIDE)
+                    .face(Direction.UP, f -> f.texture(TextureSlot.TOP))
+                    .face((Direction) p[4], f -> f.texture(TextureSlot.INSIDE)));
+        }
+    }
+
+    /** A one-pixel band proud of the belly, all round, in DETAIL (brass's base band, gold's second rim). */
+    private static void detailRing(ExtendedModelTemplateBuilder builder, int outer, int y0, int y1) {
+        int o = outer, e2 = 16 - outer;
+        float[][] pieces = { { o, o, e2, o + 1 }, { o, e2 - 1, e2, e2 }, { o, o + 1, o + 1, e2 - 1 },
+                { e2 - 1, o + 1, e2, e2 - 1 } };
+        for (float[] p : pieces) {
+            builder.element(e -> {
+                e.from(p[0], y0, p[1]).to(p[2], y1, p[3]).textureAll(DETAIL);
+                for (Direction d : Direction.values()) {
+                    e.face(d, f -> f.texture(DETAIL).uvs(0, 0, 16, 1));
+                }
+            });
+        }
+    }
+
+    /**
+     * The imported pot's front wall with a dent: a two-by-two patch of the thin wall pushed a pixel into the pot right
+     * of the centre, the wall whole round it.
+     */
+    private static void dentedFrontWall(ExtendedModelTemplateBuilder builder) {
+        int[][] pieces = {
+                { 1, 8, 1, 10, 14, 2 }, { 12, 8, 1, 15, 14, 2 },     // either side of the dent
+                { 10, 8, 1, 12, 10, 2 }, { 10, 12, 1, 12, 14, 2 },   // under and over it
+                { 10, 10, 2, 12, 12, 3 },                            // the dent itself, a pixel in
+        };
+        for (int[] p : pieces) {
+            builder.element(e -> e.from(p[0], p[1], p[2]).to(p[3], p[4], p[5])
+                    .textureAll(TextureSlot.SIDE)
+                    .face(Direction.UP, f -> f.texture(TextureSlot.TOP))
+                    .face(Direction.SOUTH, f -> f.texture(TextureSlot.INSIDE)));
+        }
     }
 
     /**

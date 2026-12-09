@@ -60,13 +60,7 @@ class CollapsibleFoldedModelTest {
         assertTrue(top(read(modelFile(model))) >= 12, "the placed pot's model is the full open pot");
     }
 
-    @Test
-    void theOtherPotsStillCarryTheirOpenModel() throws IOException {
-        for (String pot : List.of("brass_cauldron", "wizarding_copper_cauldron", "pewter_cauldron", "silver_cauldron",
-                "gold_cauldron", "imported_cauldron", "self_stirring_cauldron")) {
-            assertEquals("wizards_and_beasts:block/" + pot, itemModel(pot), pot);
-        }
-    }
+    // Which model every other pot's item and block point at is CauldronItemModelTest's.
 
     @Test
     void theFoldedPotIsFlatAndStepped() throws IOException {

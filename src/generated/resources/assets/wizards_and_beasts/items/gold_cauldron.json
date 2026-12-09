@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "wizards_and_beasts:block/gold_cauldron"
+    "model": "wizards_and_beasts:block/gold_cauldron_item"
   }
 }
