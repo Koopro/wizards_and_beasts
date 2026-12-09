@@ -38,7 +38,7 @@ public final class FiendfyreTests {
                 FiendfyreTests::obeysTheBlockRule);
         tests.add("fiendfyre_turns_on_its_caster_when_control_fails",
                 "fiendfyre: a failed control roll turns the fire on the nearest living thing, caster included (Crabbe)",
-                FiendfyreTests::turnsOnItsCaster);
+                FiendfyreTests::turnsOnItsCaster, 1200);
     }
 
     private static void endsAHorcrux(GameTestHelper helper) {
@@ -121,28 +121,48 @@ public final class FiendfyreTests {
 
     private static void turnsOnItsCaster(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        // Both fires are looked at on their own clock (the control roll comes every twentieth tick they live), and
+        // in a batch with no real player the scenario's chunk can stay short of entity-ticking: the fires never
+        // ticked at all ("a fire with no control stayed with its caster" on tick 25, 2026-12-05; tickCount 0 at tick
+        // 402 when waited for, 2026-12-09). Until its first roll a fire is steered toward a point six blocks along the
+        // caster's look, which can be any way the mock player faces: with only the scenario's own ground forced it
+        // walked into a chunk that does not tick entities and froze there (13 ticks in 1200, full suite 2026-12-09).
+        // Force everything it can reach before the roll, wait until it ticks, then loose them.
+        BlockPos siteMin = new BlockPos(-12, 0, -12);
+        BlockPos siteMax = new BlockPos(14, 2, 12);
+        WizardTestSupport.forceChunks(helper, siteMin, siteMax);
         ServerPlayer caster = WizardTestSupport.placeMockPlayer(helper, "FiendfyreCaster", GameType.SURVIVAL);
         WizardTestSupport.parkAtOrigin(helper, caster);
         var cow = helper.spawn(EntityType.COW, new BlockPos(9, 1, 0));
         cow.setNoAi(true);
         cow.setNoGravity(true);
-        Vec3 at = caster.position().add(1.5, 0, 0);
-        FiendfyreEntity held = FiendfyreEntity.loose(level, at, caster, 1.0);
-        FiendfyreEntity lost = FiendfyreEntity.loose(level, at, caster, 0.0);
-        helper.runAfterDelay(25, () -> {
-            try {
-                check(helper, !held.isTurned(), () -> "a fire with certain control turned");
-                check(helper, lost.isTurned(), () -> "a fire with no control stayed with its caster");
-                check(helper, lost.hunted() == caster,
-                        () -> "the lost fire went for " + (lost.hunted() == null ? "nothing" : lost.hunted().getType())
-                                + ", not the caster beside it");
-                helper.succeed();
-            } finally {
-                held.discard();
-                lost.discard();
-                cow.discard();
-                WizardTestSupport.retire(helper, caster);
-            }
-        });
+        FiendfyreEntity[] fires = new FiendfyreEntity[2];
+        helper.startSequence()
+                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, siteMin, siteMax))
+                .thenExecute(() -> {
+                    Vec3 at = caster.position().add(1.5, 0, 0);
+                    fires[0] = FiendfyreEntity.loose(level, at, caster, 1.0);
+                    fires[1] = FiendfyreEntity.loose(level, at, caster, 0.0);
+                })
+                .thenWaitUntil(() -> check(helper, fires[1].tickCount > 21 && fires[0].tickCount > 21,
+                        () -> "the fires have not ticked past their first control roll (" + fires[1].tickCount + ")"))
+                .thenExecute(() -> {
+                    FiendfyreEntity held = fires[0];
+                    FiendfyreEntity lost = fires[1];
+                    try {
+                        check(helper, !held.isTurned(), () -> "a fire with certain control turned");
+                        check(helper, lost.isTurned(), () -> "a fire with no control stayed with its caster after "
+                                + lost.tickCount + " ticks");
+                        check(helper, lost.hunted() == caster,
+                                () -> "the lost fire went for " + (lost.hunted() == null ? "nothing"
+                                        : lost.hunted().getType()) + ", not the caster beside it");
+                    } finally {
+                        held.discard();
+                        lost.discard();
+                        cow.discard();
+                        WizardTestSupport.retire(helper, caster);
+                    }
+                })
+                .thenSucceed();
     }
 }

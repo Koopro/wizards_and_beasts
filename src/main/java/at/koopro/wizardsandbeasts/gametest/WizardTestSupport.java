@@ -104,6 +104,20 @@ public final class WizardTestSupport {
         }
 
         /**
+         * {@link #add(String, String, Consumer)} with its own timeout, for a scenario that first waits for forced
+         * chunks: on a cold server, generating them can take most of the default budget.
+         */
+        public void add(String name, String description, Consumer<GameTestHelper> scenario, int ticks) {
+            if (skipped(name)) {
+                return;
+            }
+            event.registerTest(
+                    Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, name),
+                    new ScenarioTest(description, scenario,
+                            new TestData<>(environment, EMPTY_STRUCTURE, ticks, 0, true)));
+        }
+
+        /**
          * Registers a scenario that rewrites server-wide configuration (applies a whole profile in replace mode,
          * restores a snapshot). Scenarios in one environment run together in one batch, and such a scenario would
          * reset values a neighbour in the same batch has just set; its own environment puts it in a batch of its own.

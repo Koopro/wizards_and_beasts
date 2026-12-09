@@ -31,7 +31,7 @@ public final class FlightFrameworkTests {
                 FlightFrameworkTests::largeFliersStandOnTheGround);
         tests.addAlone("flight_startled_flier_takes_off_and_lands",
                 "flight: a granian struck by something it cannot fight takes off, flies, and comes down again",
-                FlightFrameworkTests::startledFlierTakesOffAndLands, 2000);
+                FlightFrameworkTests::startledFlierTakesOffAndLands, 2600);
         tests.addAlone("flight_hunter_reaches_a_target_on_a_pillar",
                 "flight: a griffin takes to the air to strike a target standing out of reach on a pillar",
                 FlightFrameworkTests::hunterReachesATargetOnAPillar, 1200);
@@ -171,9 +171,13 @@ public final class FlightFrameworkTests {
                     }
                 }
                 if (struckAt[0] < 0) {
-                    if (tick[0] > 400) {
+                    // Long enough for an idle flight to end first: the granian's own random take-off can come before
+                    // tick 30, and one flight lasts up to WingedWalkerFlightGoal's 700 ticks plus its landing. A
+                    // 400-tick wait failed whenever that happened (2026-12-05, "onGround false").
+                    if (tick[0] > 1000) {
                         done[0] = true;
-                        scene.finish("the granian never stood still to be struck (onGround " + granian.onGround() + ")");
+                        scene.finish("the granian never stood still to be struck (onGround " + granian.onGround()
+                                + ", flying " + granian.isFlying() + ", at " + granian.position() + ")");
                     }
                     return;
                 }
@@ -194,7 +198,7 @@ public final class FlightFrameworkTests {
                 } else if (granian.isNoGravity()) {
                     failure = "it landed still weightless";
                 }
-            } else if (tick[0] > 1900) {
+            } else if (tick[0] > 2500) {
                 failure = "the granian never came down (flying " + granian.isFlying() + ", at " + granian.position() + ")";
             } else {
                 return;
