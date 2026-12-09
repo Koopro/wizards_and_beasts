@@ -193,6 +193,17 @@ public final class EcologyState implements EcologyCommitment.Cooldowns {
         waterUntil = until;
     }
 
+    /** Food it knows of: where to stand and what to eat, good until {@code until}. */
+    public void rememberForage(Vec3 stand, Vec3 look, long until) {
+        forageAt = stand;
+        forageLook = look;
+        forageUntil = until;
+    }
+
+    public @Nullable Vec3 forageLook() {
+        return forageLook;
+    }
+
     public @Nullable Vec3 waterAt() {
         return waterAt;
     }

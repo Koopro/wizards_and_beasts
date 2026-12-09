@@ -508,7 +508,10 @@ public final class EcologyGoal extends Goal {
                 waterSearch.fail(now);
             }
         }
-        if (profile.foragesBlocks() && state.needs.get(EcologyNeed.HUNGER) >= soon
+        // A meal under way looks for its next mouthful too: a bite that cuts a grass tuft forgets the spot, and below
+        // the start threshold nothing else would find another.
+        boolean eating = state.intent() == EcologyIntent.FORAGE;
+        if (profile.foragesBlocks() && (state.needs.get(EcologyNeed.HUNGER) >= soon || eating)
                 && (state.forageAt == null || now >= state.forageUntil) && forageSearch.ready(now)) {
             EcologyResources.Find found = EcologyResources.findFood(mob.blockPosition(), mob.getRandom(),
                     EcologyResources.probe(level, profile));
@@ -584,6 +587,9 @@ public final class EcologyGoal extends Goal {
         if (actingSince == 0) {
             actingSince = now;
         }
+        // Eating from it is the freshest sighting there is: renew the memory, or a meal that outlasts it (found
+        // 2400 ticks ago) reads as "no food" mid-mouthful and stops short of sated (2026-12-09).
+        state.forageUntil = Math.max(state.forageUntil, now + EcologyResources.MEMORY);
         mob.getLookControl().setLookAt(look.x, look.y, look.z);
         if ((now - actingSince) % BITE_INTERVAL == BITE_INTERVAL - 1) {
             bite(level, target, food);

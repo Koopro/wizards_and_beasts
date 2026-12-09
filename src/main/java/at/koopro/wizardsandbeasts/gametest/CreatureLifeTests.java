@@ -79,6 +79,9 @@ public final class CreatureLifeTests {
                 CreatureLifeTests::drinksAtWater);
         tests.addAlone("ecology_life_grazes", "ecology: a hungry grazer finds grass and eats until sated, and shows it",
                 CreatureLifeTests::grazes);
+        tests.addAlone("ecology_life_finishes_a_meal_its_memory_outlasted",
+                "ecology: a grazer half way through its meal when the food memory runs out keeps eating",
+                CreatureLifeTests::finishesAMealItsMemoryOutlasted);
         tests.addAlone("ecology_life_gives_up_on_unreachable_water",
                 "ecology: water it cannot reach is given up after the timeout and not tried again at once",
                 CreatureLifeTests::givesUpOnUnreachableWater);
@@ -252,6 +255,48 @@ public final class CreatureLifeTests {
                     check(helper, shown[0], () -> "it ate without ever showing EAT");
                     undoAll(undo);
                 })
+                .thenSucceed();
+    }
+
+    /**
+     * The 2026-12-09 full-suite failure of {@link #grazes}, made certain: mid-meal under hunger 0.44, the forage memory
+     * (2400 ticks from when the food was found) runs out. The meal used to stop there: an expired memory reads as no
+     * food, and the search that renews one only runs from hunger 0.44 up, so it stood until it was hungry again.
+     */
+    private static void finishesAMealItsMemoryOutlasted(GameTestHelper helper) {
+        Runnable[] undo = new Runnable[3];
+        CreatureArena arena = CreatureArena.at(helper, Y);
+        PathfinderMob[] mob = new PathfinderMob[1];
+        helper.startSequence()
+                .thenWaitUntil(() -> chunksTick(helper))
+                .thenExecute(() -> {
+                    undo[0] = as(helper, GRAZER, profile(EnumSet.of(EcologyCapability.GRAZER), EcologyNeed.HUNGER));
+                    undo[1] = pen(helper, 0, 10, 0, 3, Blocks.GRASS_BLOCK);
+                    undo[2] = undo(helper, arena::clear);
+                    mob[0] = alive(arena, GRAZER, 2, 1);
+                    EcologySensing.state(mob[0]).needs().set(EcologyNeed.HUNGER, 0.9f);
+                })
+                .thenWaitUntil(() -> {
+                    EcologyState state = EcologySensing.state(mob[0]);
+                    check(helper, state.intent() == EcologyIntent.FORAGE && state.forageAt() != null
+                                    && mob[0] instanceof HasActivity a && a.activity() == CreatureActivity.EAT,
+                            () -> "not eating yet (" + state.intent() + ")");
+                })
+                .thenExecute(() -> {
+                    EcologyState state = EcologySensing.state(mob[0]);
+                    // Two bites from done; the memory runs out between them, after the first has taken hunger under
+                    // the 0.44 the search needs.
+                    state.needs().set(EcologyNeed.HUNGER, 0.60f);
+                    state.rememberForage(state.forageAt(), state.forageLook(), helper.getLevel().getGameTime() + 25);
+                })
+                .thenWaitUntil(() -> {
+                    EcologyState state = EcologySensing.state(mob[0]);
+                    check(helper, state.needs().get(EcologyNeed.HUNGER) <= 0.15f,
+                            () -> "stopped eating at " + state.needs().get(EcologyNeed.HUNGER) + ", doing "
+                                    + state.intent() + ", forage known at " + state.forageAt() + ", at "
+                                    + mob[0].position());
+                })
+                .thenExecute(() -> undoAll(undo))
                 .thenSucceed();
     }
 
