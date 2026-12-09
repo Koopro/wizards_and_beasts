@@ -434,8 +434,12 @@ public final class CreatureLifeTests {
                     mob[0] = arena.creature(SHELTERER, 1, 1);
                     check(helper, level.getBiome(mob[0].blockPosition()).value().hasPrecipitation(),
                             () -> "setup: the test world's biome has no rain to shelter from");
-                    level.setWeatherParameters(0, 6000, true, false);
                 })
+                // Open sky is read from sky light, which the light engine recomputes on its own thread after the
+                // column is cleared: in a full suite (2026-12-09) the first look still saw "exposed=false".
+                .thenWaitUntil(WizardTestSupport.inRealTime(() -> check(helper, level.canSeeSky(mob[0].blockPosition().above()),
+                        () -> "setup: the cleared column never let the sky light through")))
+                .thenExecute(() -> level.setWeatherParameters(0, 6000, true, false))
                 // Rain fades in: isRaining() reads the rain level, which climbs a little each tick.
                 .thenWaitUntil(() -> check(helper, level.isRaining(), () -> "the rain never came"))
                 .thenExecute(() -> arena.expect(mob[0], EcologyIntent.SHELTER_FROM_WEATHER))
