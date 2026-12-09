@@ -440,13 +440,25 @@ public final class CreatureIdentityTests {
 
     private static void merfolkSongUnderWater(GameTestHelper helper) {
         stage(helper, MERFOLK_Y);
-        for (int x = 0; x <= 2; x++) {
-            for (int z = 0; z <= 2; z++) {
+        // A walled pool: open on its sides, the water ran off the stage and fell through every height below it, and
+        // stayed after the scenario. It is drained at the end, or by the deadline if the scenario fails first.
+        for (int x = -1; x <= 3; x++) {
+            for (int z = -1; z <= 3; z++) {
+                boolean rim = x == -1 || x == 3 || z == -1 || z == 3;
                 for (int dy = 0; dy <= 2; dy++) {
-                    helper.setBlock(new BlockPos(x, MERFOLK_Y + dy, z), Blocks.WATER);
+                    helper.setBlock(new BlockPos(x, MERFOLK_Y + dy, z), rim ? Blocks.STONE : Blocks.WATER);
                 }
             }
         }
+        Runnable drain = TestCleanup.guard(helper.getLevel(), 400, () -> {
+            for (int x = -1; x <= 3; x++) {
+                for (int z = -1; z <= 3; z++) {
+                    for (int dy = 0; dy <= 2; dy++) {
+                        helper.setBlock(new BlockPos(x, MERFOLK_Y + dy, z), Blocks.AIR);
+                    }
+                }
+            }
+        });
         ServerPlayer diver = WizardTestSupport.placeMockPlayer(helper, "wandb-identity-merfolk-diver", GameType.SURVIVAL);
         ServerPlayer bank = WizardTestSupport.placeMockPlayer(helper, "wandb-identity-merfolk-bank", GameType.SURVIVAL);
         place(helper, diver, MERFOLK_Y, 1, 1);
@@ -471,6 +483,7 @@ public final class CreatureIdentityTests {
                 .thenExecute(() -> {
                     retire(helper, diver);
                     retire(helper, bank);
+                    drain.run();
                 })
                 .thenSucceed();
     }

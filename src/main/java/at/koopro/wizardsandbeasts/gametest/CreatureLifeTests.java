@@ -198,6 +198,42 @@ public final class CreatureLifeTests {
         });
     }
 
+    /**
+     * A pond in a pen's floor, x0..x1 by z0..z1, one block deep, with a stone bed under it; returns its undo, which
+     * takes the water and then the bed. Without the bed the water ran out through the bottom of the floor,
+     * down the cell and across the ground under it, and outlived the scenario: the next scenario at these coordinates,
+     * a broom flown two blocks along, was set down for flying into water (full suite 2026-12-09, and five times in
+     * five when the two ran back to back).
+     */
+    private static Runnable pond(GameTestHelper helper, int x0, int x1, int z0, int z1) {
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                helper.setBlock(new BlockPos(x, Y - 2, z), Blocks.STONE);
+                helper.setBlock(new BlockPos(x, Y - 1, z), Blocks.WATER);
+            }
+        }
+        return undo(helper, () -> {
+            for (int x = x0; x <= x1; x++) {
+                for (int z = z0; z <= z1; z++) {
+                    helper.setBlock(new BlockPos(x, Y - 1, z), Blocks.AIR);
+                    helper.setBlock(new BlockPos(x, Y - 2, z), Blocks.AIR);
+                }
+            }
+        });
+    }
+
+    /**
+     * Fails if water stands in the column under a pond, where a leak falls first: what a pond leaks, the next scenario
+     * at these coordinates inherits.
+     */
+    private static void checkNoWaterBelow(GameTestHelper helper, int x0, int x1, int z0, int z1) {
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(x0, 0, z0), new BlockPos(x1, Y - 3, z1))) {
+            BlockPos at = pos.immutable();
+            check(helper, helper.getLevel().getFluidState(helper.absolutePos(at)).isEmpty(),
+                    () -> "water leaked out of the pond to " + at + ", under the arena floor");
+        }
+    }
+
     /** A creature on the arena floor, awake and under gravity. */
     private static PathfinderMob alive(CreatureArena arena, String id, int x, int z) {
         PathfinderMob mob = arena.creature(id, x, z);
@@ -213,7 +249,7 @@ public final class CreatureLifeTests {
     // ── needs, with real movement ───────────────────────────────────────────────────────────────
 
     private static void drinksAtWater(GameTestHelper helper) {
-        Runnable[] undo = new Runnable[3];
+        Runnable[] undo = new Runnable[4];
         CreatureArena arena = CreatureArena.at(helper, Y);
         PathfinderMob[] mob = new PathfinderMob[1];
         helper.startSequence()
@@ -222,11 +258,7 @@ public final class CreatureLifeTests {
                     // Not prey: an explosion in the neighbouring noise scenario must not send it running.
                     undo[0] = as(helper, DRINKER, profile(EnumSet.of(EcologyCapability.SOLITARY), EcologyNeed.THIRST));
                     undo[1] = pen(helper, 0, 15, 0, 3, Blocks.STONE);
-                    for (int x = 9; x <= 12; x++) {
-                        for (int z = 0; z <= 3; z++) {
-                            helper.setBlock(new BlockPos(x, Y - 1, z), Blocks.WATER);
-                        }
-                    }
+                    undo[3] = pond(helper, 9, 12, 0, 3);
                     undo[2] = undo(helper, arena::clear);
                     mob[0] = alive(arena, DRINKER, 2, 1);
                     EcologySensing.state(mob[0]).needs().set(EcologyNeed.THIRST, 0.9f);
@@ -238,7 +270,10 @@ public final class CreatureLifeTests {
                                     + ", water known at " + state.waterAt() + ", standing at " + mob[0].position()
                                     + ", history " + state.history() + ", perceived " + state.perception());
                 })
-                .thenExecute(() -> undoAll(undo))
+                .thenExecute(() -> {
+                    undoAll(undo);
+                    checkNoWaterBelow(helper, 9, 12, 0, 3);
+                })
                 .thenSucceed();
     }
 
@@ -572,7 +607,7 @@ public final class CreatureLifeTests {
     private static void fortyWithinBudget(GameTestHelper helper) {
         int count = 40;
         int ticks = 200; // the scenario has an 800-tick limit: room for the chunk wait on a loaded test server
-        Runnable[] undo = new Runnable[3];
+        Runnable[] undo = new Runnable[4];
         CreatureArena arena = CreatureArena.at(helper, Y);
         List<PathfinderMob> herd = new ArrayList<>();
         long[] before = new long[4];
@@ -585,11 +620,7 @@ public final class CreatureLifeTests {
                             EcologyNeed.HUNGER, EcologyNeed.THIRST, EcologyNeed.ENERGY, EcologyNeed.SOCIAL, EcologyNeed.SAFETY));
                     undo[1] = pen(helper, 0, 22, 0, 3, Blocks.GRASS_BLOCK);
                     undo[2] = undo(helper, arena::clear);
-                    for (int z = 0; z <= 3; z++) {
-                        for (int x = 18; x <= 21; x++) {
-                            helper.setBlock(new BlockPos(x, Y - 1, z), Blocks.WATER);
-                        }
-                    }
+                    undo[3] = pond(helper, 18, 21, 0, 3);
                     for (int i = 0; i < count; i++) {
                         PathfinderMob mob = alive(arena, HERD, 1 + (i % 16), i / 16);
                         EcologyState state = EcologySensing.state(mob);
@@ -625,6 +656,7 @@ public final class CreatureLifeTests {
                                     + " ms/tick wall (whole server), looks=" + looks + " searches=" + searches
                                     + " wakes=" + wakes + " paths=" + (AiMetrics.get(AiMetrics.Metric.PATH_REQUEST) - before[2])));
                     undoAll(undo);
+                    checkNoWaterBelow(helper, 18, 21, 0, 3);
                 })
                 .thenSucceed();
     }

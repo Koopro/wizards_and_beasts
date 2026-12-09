@@ -249,6 +249,8 @@ public final class BroomRideTests {
         // the guard's own ceiling is top x boost x 1.5 + 0.3 (BroomSpeedGuard.TOLERANCE, SLACK)
         double honestTop = (ceiling - 0.3) / 1.5;
         double step = expectSetDown ? 3 * ceiling : honestTop * stallMillis / 50.0;
+        // The broom is put down step blocks along x every other tick: its whole path is the site, not just the start.
+        clearTheSite(helper, Math.min(siteMax.getX(), BROOM_AT.getX() + (int) Math.ceil(step) + 2), 5);
         if (!expectSetDown) {
             WizardTestSupport.check(helper, step > ceiling, () -> "the lagged step " + step + " is under the per-tick "
                     + "ceiling " + ceiling + "; the scenario would not show the old fault");
@@ -303,7 +305,16 @@ public final class BroomRideTests {
      * barrier blocks, and a broom spawned inside them collides with every one.
      */
     private static void clearTheSite(GameTestHelper helper, int height) {
-        for (int x = 0; x <= 2; x++) {
+        clearTheSite(helper, 2, height);
+    }
+
+    /**
+     * {@link #clearTheSite(GameTestHelper, int)} out to {@code toX}, for a broom flown along x. Batches reuse
+     * coordinates, and whatever an earlier scenario left in the flight path is flown into: water a pond had leaked
+     * there once set an honest rider down at the second tick (full suite 2026-12-09).
+     */
+    private static void clearTheSite(GameTestHelper helper, int toX, int height) {
+        for (int x = 0; x <= toX; x++) {
             for (int z = 0; z <= 2; z++) {
                 helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
                 for (int y = 1; y <= height; y++) {
