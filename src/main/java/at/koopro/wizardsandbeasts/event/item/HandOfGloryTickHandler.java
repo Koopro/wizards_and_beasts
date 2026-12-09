@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * on them (Peruvian Instant Darkness Powder's blindness, a Warden's darkness) is lifted, which is how Draco leads the
  * Death Eaters through the powder in <i>Half-Blood Prince</i>. Nobody else is affected: the light is simply not
  * theirs to see. It used to blind every other player within sixteen blocks, which canon never says and which made a
- * thief's candle an area weapon (documentation/CANON_AUDIT.md C-7).
+ * thief's candle an area weapon (documentation/lore/CANON_AUDIT.md C-7).
  * <p>
  * Effects are short-lived and refreshed each {@link #REFRESH_INTERVAL} ticks so they end
  * promptly once the candle is snuffed, the item is stowed, or the holder dies.

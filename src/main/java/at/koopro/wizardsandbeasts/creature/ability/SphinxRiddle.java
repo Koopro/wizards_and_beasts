@@ -22,7 +22,7 @@ import java.util.List;
  * ch. 31; <i>Fantastic Beasts</i>).
  *
  * <p>It used to lay Blindness and Nausea on every nearby player instead — "the disorientation of a mind caught in
- * the puzzle" — which canon never gives a Sphinx (documentation/CANON_AUDIT.md C-11). {@code duration_ticks} is
+ * the puzzle" — which canon never gives a Sphinx (documentation/lore/CANON_AUDIT.md C-11). {@code duration_ticks} is
  * still read so existing datapacks load, and no longer does anything.
  */
 public record SphinxRiddle(double radius, int cooldownTicks, int durationTicks) implements CreatureAbility {

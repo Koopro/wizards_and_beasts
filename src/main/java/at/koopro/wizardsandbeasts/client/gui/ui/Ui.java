@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * ({@code ThemedButton}, {@code ThemedToggle}, {@code ThemedCheckbox}, {@code ThemedDropdown},
  * {@code ThemedSlider}, {@code ThemedTextField}, {@code CyclerWidget}, {@code ScrollList}) and in
  * {@link ConfirmDialog}. Every call here returns the y below what it drew, so a column is a chain of
- * calls and never a column of hand-added offsets. See {@code documentation/GUI_COMPONENTS.md}.
+ * calls and never a column of hand-added offsets. See {@code documentation/dev/GUI_COMPONENTS.md}.
  *
  * <p>Corners: paper panels carry their deckle and studs in the sprite; procedural pieces (bars, chips,
  * cards) cut their corner texel, which at GUI scale reads as the same soft corner. Nothing here is

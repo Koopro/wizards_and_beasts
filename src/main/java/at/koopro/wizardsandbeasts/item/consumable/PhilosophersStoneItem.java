@@ -24,7 +24,7 @@ import java.util.function.Consumer;
 /**
  * The Philosopher's Stone. Use it to drink the Elixir of Life — once per in-game day, and what it does is keep the
  * drinker alive ({@link ElixirOfLife}). It used to be a permanent Regeneration II / Absorption III / Resistance aura
- * that also wiped every effect, which is a buff stack, not the Elixir (documentation/CANON_AUDIT.md C-9).
+ * that also wiped every effect, which is a buff stack, not the Elixir (documentation/lore/CANON_AUDIT.md C-9).
  */
 public class PhilosophersStoneItem extends Item implements AnimatedItem {
 

@@ -7,7 +7,7 @@ package at.koopro.wizardsandbeasts.owl;
  * have no content behind them — no arithmancy, divination or Muggle-studies play exists — so they are
  * not sat at all: they never get a grade, never appear in a career's requirements, and the results
  * sheet says "not examined" rather than printing a Troll nobody could have avoided
- * (documentation/PROGRESSION_MAP.md, revision 2026-10-01). Astronomy is examined since 2026-10-14: the
+ * (documentation/design/character/PROGRESSION_MAP.md, revision 2026-10-01). Astronomy is examined since 2026-10-14: the
  * telescope charts moon phases and constellations ({@code education.Astronomy}). The constants stay, in
  * this order, because saves and the sync payload name subjects by name and ordinal.
  */

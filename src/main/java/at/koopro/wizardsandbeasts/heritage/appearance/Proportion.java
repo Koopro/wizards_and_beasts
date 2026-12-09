@@ -18,7 +18,7 @@ import java.util.Map;
  * <p><b>Visual only.</b> This arm writes no attribute and touches no hitbox. The shipped
  * {@code SizeSystemAPI} already applies {@code Attributes.SCALE}, reach, step height and knockback
  * resistance per form, and that behaviour is left exactly as it is — see the Phase 0 addendum §A3 in
- * {@code documentation/AGENT_PROMPT_HERITAGE_FORMS.md}. The prohibition binds new code.
+ * {@code documentation/history/agent-prompts/HERITAGE_FORMS.md}. The prohibition binds new code.
  *
  * <p><b>Bone names are strings, not an enum.</b> The obvious key type is
  * {@code client.pose.PlayerModelPart}, which imports {@code net.minecraft.client.model} and cannot

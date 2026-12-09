@@ -26,7 +26,7 @@
  * three server-side mechanisms — velocity overwrite with {@code hurtMarked}, absolute rotation packets,
  * and a drift guard that teleports back a player who has been moving against the drive. A client that
  * ignores every one of them still cannot leave. See
- * {@code documentation/WEREWOLF_LOSS_OF_CONTROL.md}.
+ * {@code documentation/design/character/WEREWOLF_LOSS_OF_CONTROL.md}.
  *
  * <h2>Composition, not inheritance</h2>
  * Nothing here subclasses anything. The layer is six small collaborators —

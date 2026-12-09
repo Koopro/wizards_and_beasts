@@ -110,7 +110,7 @@ public final class EcologyState implements EcologyCommitment.Cooldowns {
 
     /**
      * Asks for a look around at the next goal evaluation instead of the next scheduled one (the EVENT tier,
-     * documentation/CREATURE_AI_SCHEDULING.md). Costs a flag; the look itself is the usual one bounded query, and no
+     * documentation/dev/CREATURE_AI_SCHEDULING.md). Costs a flag; the look itself is the usual one bounded query, and no
      * sooner than {@code EcologyGoal.EVENT_MIN_GAP} ticks after the last.
      */
     public void wake() {

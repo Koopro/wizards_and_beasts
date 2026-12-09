@@ -128,7 +128,7 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
      * from. Vanilla asks {@code fireImmune()} many times per tick, and each answer was an entity-type registry
      * lookup, a definitions-map lookup and a walk of the ability list — about 1% of the server thread in the perf
      * scenario. A reload swaps the registry's map, so comparing identities is an exact staleness test: nothing
-     * here can outlive the definitions it came from (documentation/PERFORMANCE_AUDIT.md).
+     * here can outlive the definitions it came from (documentation/audits/2026-09_PERFORMANCE_AUDIT.md).
      */
     @Nullable
     private Map<Identifier, CreatureDefinition> definitionSource;

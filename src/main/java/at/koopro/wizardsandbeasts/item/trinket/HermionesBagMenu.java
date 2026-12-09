@@ -29,7 +29,7 @@ import java.util.List;
  * Contents persist inside the bag {@link ItemStack} via the
  * {@link ModDataComponents#HERMIONES_BAG_INVENTORY} component. The bag cannot be nested inside itself.
  *
- * <h2>Why the open bag is pinned (2026-09-29, documentation/MULTIPLAYER_AUDIT.md)</h2>
+ * <h2>Why the open bag is pinned (2026-09-29, documentation/audits/2026-09_MULTIPLAYER_AUDIT.md)</h2>
  * Contents used to be written back only when the menu closed, and only into whatever bag was in the hand at that
  * moment, while the open bag's own hotbar slot was an ordinary slot of this menu. So a player could take an item
  * out, pick the bag itself up onto the cursor (the menu then closed with nothing in the hand to write to) and keep

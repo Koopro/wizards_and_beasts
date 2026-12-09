@@ -1,5 +1,7 @@
 # Design Notes
 
+> **Status:** Superseded by [`design/`](../design). Kept for provenance.
+
 > **STATUS: Historical snapshot 2026-05-19.** Self-described as "Not the canonical source for current architecture/runtime flow." For current spell tuning, see `SPELLS.md` + `SPELL_EFFECT_COMPONENTS.md`. For current creature data, see `CREATURES.md`.
 
 ## Spell Baseline (Pre-Overhaul Snapshot)

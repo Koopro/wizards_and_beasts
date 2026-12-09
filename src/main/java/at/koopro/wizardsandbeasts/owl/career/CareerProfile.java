@@ -30,7 +30,7 @@ import java.util.Set;
  * </ul>
  *
  * <p>No career multiplies a spell. A career is a job, and a job pays and grants standing to do it —
- * the stat side of a build lives in the skill web (documentation/SYSTEM_INTERACTION_MAP.md §5).
+ * the stat side of a build lives in the skill web (documentation/dev/SYSTEM_INTERACTION_MAP.md §5).
  *
  * @param work        the work that earns the day's wage
  * @param dailyWage   Knuts paid for a working day (493 Knuts = 1 Galleon)

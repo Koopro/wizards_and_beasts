@@ -216,7 +216,7 @@ class MarketDataTest {
                 }
             }
         }
-        // Pinned (documentation/ECONOMY.md §6): raising it is a deliberate economy change, not a data accident.
+        // Pinned (documentation/design/world/ECONOMY.md §6): raising it is a deliberate economy change, not a data accident.
         assertTrue(total < 25_000, "the lawful markets can pay " + Math.round(total) + " Knuts a day");
         assertTrue(total > 2_000, "the lawful markets pay almost nothing: " + Math.round(total));
     }

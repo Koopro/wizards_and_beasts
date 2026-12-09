@@ -317,7 +317,7 @@ public interface BondableBeast {
      * A milestone crossed: a toast so the player finds out it happened.
      *
      * <p>This also posted a {@code MagizoologyXPEvent} that no system listened to — Magizoology XP was never a
-     * currency anything spent (2026-09-28, documentation/SYSTEM_INTERACTION_MAP.md). What a bond is worth to a
+     * currency anything spent (2026-09-28, documentation/dev/SYSTEM_INTERACTION_MAP.md). What a bond is worth to a
      * wizard's progression is its {@code masteryBond}: reaching it completes the species' bestiary page, and a page
      * reaching KNOWN pays a skill point ({@code BestiaryDataHelper.setTier}).
      */

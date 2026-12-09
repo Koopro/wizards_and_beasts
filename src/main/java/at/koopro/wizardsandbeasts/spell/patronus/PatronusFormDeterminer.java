@@ -18,7 +18,7 @@ import java.util.UUID;
  * <p>It used to be decided by heritage and blood status — pure-blood wolf, half-blood fox, Muggle-born rabbit — with
  * a "rare" form unlocked by happiness, and no Patronus at all for most heritages. Sorting a soul by its ancestry is
  * the pure-blood idea the books condemn, and nothing in canon ties a Patronus to lineage
- * (documentation/CANON_AUDIT.md C-1). A form already stored on a player is kept; this decides only first forms.
+ * (documentation/lore/CANON_AUDIT.md C-1). A form already stored on a player is kept; this decides only first forms.
  *
  * <p>The animals are vanilla stand-ins drawn by the existing Patronus renderer.
  */

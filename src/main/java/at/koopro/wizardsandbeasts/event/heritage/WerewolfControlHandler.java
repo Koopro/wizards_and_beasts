@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * breaking, no inventory, no dropping and no casting are all enforced by
  * {@link at.koopro.wizardsandbeasts.form.constraint.FormConstraintEvents}, shared with the Animagus
  * layer; this class only declares which set applies, through
- * {@code WerewolfRules.constraintsFor}. See {@code documentation/TRANSFORMED_PLAYER_CONTRACT.md}.
+ * {@code WerewolfRules.constraintsFor}. See {@code documentation/dev/TRANSFORMED_PLAYER_CONTRACT.md}.
  *
  * <p>What is left here is what is specific to a werewolf rather than to being transformed: driving the
  * body ({@link FeralController}), banking rage from damage, and putting the wolf's attributes back after

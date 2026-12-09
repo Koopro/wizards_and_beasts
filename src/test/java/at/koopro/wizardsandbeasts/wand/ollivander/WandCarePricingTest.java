@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The two new prices (documentation/ECONOMY.md §5): Ollivander's wand care, by wear, and the Ministry's endorsement
+ * The two new prices (documentation/design/world/ECONOMY.md §5): Ollivander's wand care, by wear, and the Ministry's endorsement
  * fee, by rank. Both pure.
  */
 class WandCarePricingTest {

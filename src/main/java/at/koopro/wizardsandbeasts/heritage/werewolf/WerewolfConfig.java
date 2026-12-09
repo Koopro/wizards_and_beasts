@@ -117,7 +117,7 @@ public final class WerewolfConfig {
                 .defineInRange("werewolfTransformDelayTicks", 50, 1, 600);
         ENABLE_LOSS_OF_CONTROL = builder
                 .comment("If true, an unmedicated wolf is driven by the mod, not by its player: movement,",
-                        "facing and targets are all taken over. See documentation/WEREWOLF_LOSS_OF_CONTROL.md.",
+                        "facing and targets are all taken over. See documentation/design/character/WEREWOLF_LOSS_OF_CONTROL.md.",
                         "Off leaves the player in a wolf's body with a wolf's stats and their own mind — the",
                         "Wolfsbane outcome, for everyone, permanently.")
                 .define("werewolfLossOfControl", true);

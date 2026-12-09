@@ -9,7 +9,7 @@ import java.util.Locale;
  * The three tools that prepare ingredients in the world (owner 2026-12-01: preparation happens in the world).
  *
  * <p>Each has a beat: hold use, and let go inside the window. Cutting is quick, grinding takes longer, and the
- * silver dagger sits between (docs/development/BREWING_CANON.md §B).
+ * silver dagger sits between (documentation/lore/BREWING_CANON.md §B).
  *
  * @param item     the tool's item id path
  * @param windowLo first tick of the good window

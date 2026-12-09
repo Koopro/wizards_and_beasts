@@ -1,5 +1,7 @@
 # Asset Status
 
+> **Status:** Superseded by [`status/`](../status) and the dated asset audits in [`audits/`](../audits). Kept for provenance.
+
 > **STATUS: Stale per `ALPHA_IMPROVEMENT_AUDIT.md` §14.1 ("Dated May 19, materially wrong about current coverage").** For current asset/textures coverage, see `ALPHA_IMPROVEMENT_AUDIT.md` §13.
 
 ## Sweets / Foods / Drinks

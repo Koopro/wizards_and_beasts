@@ -11,7 +11,7 @@ import org.jspecify.annotations.NullMarked;
  *
  * <p>The teller is the vault's only door: it checks the Ministry-access papers ({@code MinistryLicenceGate}) and then
  * opens the vault screen. Before this record the vault packet was accepted from anywhere, so a client could deposit
- * and withdraw across the world without a teller and without papers (2026-09-29, documentation/MULTIPLAYER_AUDIT.md).
+ * and withdraw across the world without a teller and without papers (2026-09-29, documentation/audits/2026-09_MULTIPLAYER_AUDIT.md).
  * Now a vault action is honoured only while the teller that admitted the player is alive and within
  * {@link #REACH} blocks.
  */

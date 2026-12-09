@@ -73,7 +73,7 @@ public class SkillEvents {
                 player.getName().getString());
     }
 
-    // Vanilla XP levels no longer award skill points (2026-09-28, documentation/PROGRESSION_MAP.md). They did, one
+    // Vanilla XP levels no longer award skill points (2026-09-28, documentation/design/character/PROGRESSION_MAP.md). They did, one
     // per level, and a level regained after spending it on an anvil counted again — so mining and mob farms bought
     // the whole wizard web without a spell ever being cast. Skill points now come from what the web is about: the
     // heritage ceremony, practice that reaches a tier (checkProficiencyMilestone) and a bestiary page completed

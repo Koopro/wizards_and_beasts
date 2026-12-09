@@ -50,7 +50,7 @@ import java.util.UUID;
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 
 /**
- * The rulings of documentation/CANON_AUDIT.md §11, one scenario per contradiction that has server behaviour worth
+ * The rulings of documentation/lore/CANON_AUDIT.md §11, one scenario per contradiction that has server behaviour worth
  * pinning (C-1's pure rule and C-3's arithmetic are unit-tested).
  */
 public final class CanonRulingTests {

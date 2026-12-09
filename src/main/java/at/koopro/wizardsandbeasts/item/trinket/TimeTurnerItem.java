@@ -31,7 +31,7 @@ import java.util.function.Consumer;
  * <p>All of what it may do is {@link TimeTurnerRules}; all of the doing is {@link TimeTurnerService}. The item only
  * counts turns and shows them. It used to push the whole world's clock <em>forward</em> for every player on the
  * server, the opposite of a Time-Turner and a side effect no one player should own (2026-09-29,
- * documentation/MAGICAL_ARTEFACT_STATUS.md).
+ * documentation/status/MAGICAL_ARTEFACT_STATUS.md).
  */
 public class TimeTurnerItem extends Item implements AnimatedItem {
 

@@ -127,7 +127,7 @@ public sealed interface CreatureAbility permits
         MOON_BOUND("moon_bound", MoonBound.CODEC),
         LYCANTHROPIC_BITE("lycanthropic_bite", LycanthropicBite.CODEC),
         SLAYER_CURSE("slayer_curse", SlayerCurse.CODEC),
-        // Creature identity pass (2026-09-28): one signature each, see documentation/CREATURE_IDENTITY_STATUS.md.
+        // Creature identity pass (2026-09-28): one signature each, see documentation/status/CREATURE_IDENTITY_STATUS.md.
         BLAST_PROPULSION("blast_propulsion", BlastPropulsion.CODEC),
         INFIGHTING("infighting", Infighting.CODEC),
         HOARD_GUARD("hoard_guard", HoardGuard.CODEC),

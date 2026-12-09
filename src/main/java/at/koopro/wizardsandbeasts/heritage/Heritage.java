@@ -45,7 +45,7 @@ public enum Heritage {
                     + "Their thick hides blunt many spells that would drop a wizard outright.",
             // Wand use is decided per lineage: a half-giant is raised and trained as a witch or wizard — Hagrid keeps
             // his broken wand in his umbrella, Madame Maxime heads Beauxbatons — while full giants and clan wardens
-            // carry no_wand (documentation/CANON_AUDIT.md C-5).
+            // carry no_wand (documentation/lore/CANON_AUDIT.md C-5).
             true, MagicSource.HYBRID, 20, 0, 6, SizeCategory.LARGE, 0xFF667744, false),
 
     CENTAUR("centaur", "Centaur",

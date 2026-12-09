@@ -21,7 +21,7 @@ import java.util.List;
  * screech and dread particles.
  *
  * <p>It used to lay Unluck and Weakness on them as a "jinx", which canon never gives a Jarvey
- * (documentation/CANON_AUDIT.md C-11). The ability keeps its registered name so datapacks keep loading;
+ * (documentation/lore/CANON_AUDIT.md C-11). The ability keeps its registered name so datapacks keep loading;
  * {@code duration_ticks} is still read and no longer does anything.
  */
 public record JarveyJinx(double radius, int cooldownTicks, int durationTicks) implements CreatureAbility {

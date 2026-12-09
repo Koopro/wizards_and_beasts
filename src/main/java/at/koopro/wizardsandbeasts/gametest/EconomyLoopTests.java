@@ -63,7 +63,7 @@ import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.retire;
 
 /**
- * The economy loops end to end (documentation/ECONOMY.md): traders that buy and sell at prices moved by shared
+ * The economy loops end to end (documentation/design/world/ECONOMY.md): traders that buy and sell at prices moved by shared
  * pressure, the law at the counter, a fence whose deals reach the Ministry, the finder's fee, certification, the
  * counter's circulation and the money journal — every one driven through the same server entry points the board's
  * packets call ({@link MarketTrade#sell}, {@link MarketTrade#buy}, {@link LocationProgression#useService}).

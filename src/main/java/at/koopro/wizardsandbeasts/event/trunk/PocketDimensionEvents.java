@@ -160,7 +160,7 @@ public class PocketDimensionEvents {
         // Every loaded ItemEntity in the level, read straight off the entity lookup. This was a spatial query over
         // a world-border-sized box, and a spatial query walks the section index once per chunk column in range
         // whether or not anything is there: about 3.75 million sorted-set iterations per level per second, which
-        // was 81% of the server thread in the perf scenario (documentation/PERFORMANCE_AUDIT.md). The border and
+        // was 81% of the server thread in the perf scenario (documentation/audits/2026-09_PERFORMANCE_AUDIT.md). The border and
         // height bounds the box expressed are kept as a predicate, so the same entities qualify.
         var border = level.getWorldBorder();
         List<? extends ItemEntity> unsecured = level.getEntities(

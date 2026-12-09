@@ -14,7 +14,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 
 /**
- * The creature AI scheduling tiers against the live server (documentation/CREATURE_AI_SCHEDULING.md): an event is
+ * The creature AI scheduling tiers against the live server (documentation/dev/CREATURE_AI_SCHEDULING.md): an event is
  * answered within a few ticks instead of at the next scheduled look, a chase re-paths at vanilla's pace and still
  * catches, a camouflaged creature stays continuously invisible on the cheaper refresh, and a death nobody can care
  * about costs no query.

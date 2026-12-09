@@ -12,7 +12,7 @@ import java.util.Locale;
 
 /**
  * How much of a creature the journal's plate shows. One stage per depth of knowledge, so the picture fills in the way
- * the notes do (documentation/BESTIARY_ILLUSTRATION_SPEC.md):
+ * the notes do (documentation/design/creatures/BESTIARY_ILLUSTRATION_SPEC.md):
  *
  * <ul>
  *   <li>{@link #SILHOUETTE} — met it: a shape in ink, nothing more;</li>

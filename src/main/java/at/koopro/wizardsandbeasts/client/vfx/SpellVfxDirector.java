@@ -195,7 +195,7 @@ public final class SpellVfxDirector {
 
     // ═════════════════════════════════════════════════════════════════════════════════════════════
     // The rollout (owner, 2026-11-15: "go with the rest and make it film accurate"). Film is the reference where a
-    // spell is on screen (docs/visual-renaissance/LORE_VISUAL_REFERENCE.md); where canon gives a spell no light,
+    // spell is on screen (documentation/lore/LORE_VISUAL_REFERENCE.md); where canon gives a spell no light,
     // its effect is the visual and the look stays quiet.
     // ═════════════════════════════════════════════════════════════════════════════════════════════
 
