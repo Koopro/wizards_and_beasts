@@ -68,7 +68,9 @@
     "sniff",
     "shake",
     "lie_down",
-    "wake"
+    "wake",
+    "flinch_side",
+    "defend"
   ],
   "fx": {
     "footfall": 0.25,

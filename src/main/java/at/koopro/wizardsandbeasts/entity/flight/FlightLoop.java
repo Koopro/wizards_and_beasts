@@ -11,11 +11,21 @@ import java.util.function.Predicate;
  * walking pace with its feet on the grass. On the ground this defers to the creature's {@link CreatureActivity}
  * (sleep, eat, run…) with {@code walk} as the moving loop; in the air it flies, and glides while it is losing height
  * on the move. A rig that lacks a clip gets the nearest one it has, never a name GeckoLib would throw on.
+ *
+ * <p>How hard the wings work follows what the flight asks of them: climbing or hovering in place beats fast,
+ * cruising level beats slowly, and sinking on the move holds the wings still in a glide.
  */
 public final class FlightLoop {
 
     /** Losing height faster than this per tick while travelling is a glide, not a flap. */
     static final double GLIDE_SINK = -0.05;
+
+    /** Gaining height faster than this per tick is a climb: the wings beat hard. */
+    static final double CLIMB_RISE = 0.04;
+
+    /** Clip speed while climbing or hovering, and while cruising level. */
+    static final double HARD_BEAT = 1.3;
+    static final double CRUISE_BEAT = 0.75;
 
     private FlightLoop() {}
 
@@ -40,6 +50,9 @@ public final class FlightLoop {
         if (climb < GLIDE_SINK && travelling) {
             return has.test("glide") ? new CreatureActivity.Loop("glide", 1.0) : new CreatureActivity.Loop("fly", 0.6);
         }
-        return new CreatureActivity.Loop("fly", 1.0);
+        if (climb > CLIMB_RISE || !travelling) {
+            return new CreatureActivity.Loop("fly", HARD_BEAT);
+        }
+        return new CreatureActivity.Loop("fly", CRUISE_BEAT);
     }
 }

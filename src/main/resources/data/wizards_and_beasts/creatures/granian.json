@@ -26,7 +26,12 @@
     "shake",
     "graze",
     "lie_down",
-    "wake"
+    "wake",
+    "strike_rear",
+    "strike_buck",
+    "flinch_side",
+    "defend",
+    "evade"
   ],
   "fx": {
     "footfall": 0.35,

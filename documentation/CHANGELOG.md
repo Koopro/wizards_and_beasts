@@ -6,6 +6,24 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Horses rebuilt, with jointed wings and real flight (2026-12-10)
+
+- **Changed:** the Unicorn, Abraxan, Aethonan, Granian and Qilin are rebuilt from broad boxes with painted coats,
+  sheet manes and tails and the eyes on the sides of the head, after *Fantastic Beasts*: a pure white Unicorn with a
+  spiral horn, a giant palomino Abraxan with feathered fetlocks, a chestnut Aethonan, a dapple-grey Granian and a
+  golden Qilin with faint iridescent scales and large brown eyes. The skeletons are unchanged, so every clip still fits.
+- **Changed:** the winged horses' wings are jointed: a bone bar with an arm and a hand along the leading edge, each
+  carrying a thin feather sheet with cut-out feather tips (light coverts in front, darker flight feathers behind).
+  Folded, the wing hangs from the withers down over the flank with the tips flared out; spread, the feathers trail
+  back from the arm. Flying, gliding, take-off and landing are reanimated around them.
+- **Changed:** fliers beat their wings hard when climbing or hovering, slowly when cruising level, and hold them still
+  while gliding down.
+- **Changed:** horses rest lying with the legs folded under and sleep flat on their side.
+- **Added:** winged horses rear and strike or buck and kick, shy with the wings half open and spring clear with one
+  wing beat; the Unicorn lowers its horn against a threat, the Qilin shrinks away; all can be knocked aside.
+- **Fixed:** the ears of the Kneazle, Matagot, Wampus cat, Crup, Knarl, Jarvey and Nogtail tipped inward in game
+  instead of outward.
+
 ### Cats and small beasts rebuilt, with varied fights (2026-12-10)
 
 - **Changed:** the Kneazle, Matagot, Wampus cat, Crup, Knarl, Jarvey, Nogtail, Puffskein and Pygmy Puff are rebuilt

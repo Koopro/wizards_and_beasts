@@ -39,7 +39,16 @@ class FlightFrameworkTest {
     void inTheAirItFliesWhateverTheActivitySays() {
         var loop = FlightLoop.pick(false, true, 0.2, true, CreatureActivity.SLEEP, FULL::contains);
         assertEquals("fly", loop.clip());
-        assertEquals(1.0, loop.speed());
+    }
+
+    @Test
+    void climbingBeatsHarderThanCruisingLevel() {
+        double climb = FlightLoop.pick(false, true, 0.2, true, CreatureActivity.IDLE, FULL::contains).speed();
+        double hover = FlightLoop.pick(false, true, 0.0, false, CreatureActivity.IDLE, FULL::contains).speed();
+        var cruise = FlightLoop.pick(false, true, 0.0, true, CreatureActivity.IDLE, FULL::contains);
+        assertEquals("fly", cruise.clip());
+        assertTrue(climb > cruise.speed(), "a climb must beat faster than level cruising");
+        assertTrue(hover > cruise.speed(), "hovering in place must beat faster than level cruising");
     }
 
     @Test
