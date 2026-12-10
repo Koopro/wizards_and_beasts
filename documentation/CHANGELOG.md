@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Thestral wings are leathery (2026-12-10)
+
+- **Changed:** the Thestral's wings are thin leathery membranes like a giant bat's, as in *Order of the Phoenix*:
+  veined, darker towards a scalloped trailing edge, stretched between the arm and the fingers, instead of solid slabs.
+
 ### Thunderbird gets its third pair of wings (2026-12-10)
 
 - **Fixed:** the Thunderbird has three pairs of wings, as in *Fantastic Beasts* (2016); the third pair folds under the
