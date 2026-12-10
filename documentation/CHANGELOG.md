@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Hippocampus repainted (2026-12-10)
+
+- **Changed:** the Hippocampus has a clean banded blue-green horse half, a scaled fish tail, finned mane, fins at the
+  fetlocks and a tail fan, and dark hooves. Small slits between its head, chest, belly and leg parts are closed.
+
 ### Thestral wings are leathery (2026-12-10)
 
 - **Changed:** the Thestral's wings are thin leathery membranes like a giant bat's, as in *Order of the Phoenix*:
