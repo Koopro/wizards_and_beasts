@@ -6,6 +6,19 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Big beasts rebuilt after the films (2026-12-10)
+
+- **Changed:** the Hippogriff, Kelpie, Re'em, Erumpent, Graphorn and Tebo are rebuilt from broad boxes with clean
+  painted hides instead of speckled noise. The skeletons are unchanged, so every clip still fits.
+- **Changed:** the Erumpent follows *Fantastic Beasts*: a blue-grey hide with skin shields over shoulder and hips, a
+  towering shoulder hump, a heavy head carried low with a swollen glowing forehead, and a long pale horn pointing
+  forward. The horn tilts with the head so it never sinks into the ground while grazing, lying down or sleeping.
+- **Changed:** the Graphorn has a shoulder hump, skin shields, a ridged back, four-thumbed paws and its golden horns;
+  the Hippogriff has large layered feathers and a bigger eagle head with a hooked beak; the Kelpie's true form is a wet
+  blue-green with a long kelp mane; the Re'em wears a shaggy golden mane over a short coat; the Tebo has a flat warty
+  head and a bristle crest from brow to back.
+- **Added:** the Kelpie can be knocked aside and rears to defend itself.
+
 ### Horses rebuilt, with jointed wings and real flight (2026-12-10)
 
 - **Changed:** the Unicorn, Abraxan, Aethonan, Granian and Qilin are rebuilt from broad boxes with painted coats,

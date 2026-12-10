@@ -52,7 +52,9 @@
     "drift",
     "roll",
     "lie_down",
-    "wake"
+    "wake",
+    "hit_side",
+    "defend"
   ],
   "behaviour": {
     "sounds": {
