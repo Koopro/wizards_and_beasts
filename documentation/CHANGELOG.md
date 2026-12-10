@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Thunderbird gets its third pair of wings (2026-12-10)
+
+- **Fixed:** the Thunderbird has three pairs of wings, as in *Fantastic Beasts* (2016); the third pair folds under the
+  second and beats with it. The front wings no longer part from the body when spread.
+
 ### Owls rebuilt (2026-12-10)
 
 - **Changed:** the post owls are rebuilt: a big round head with a facial disc, large forward-facing eyes and a small
