@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Owls rebuilt (2026-12-10)
+
+- **Changed:** the post owls are rebuilt: a big round head with a facial disc, large forward-facing eyes and a small
+  hooked beak, a pale breast, feathered legs with talons and wings that reach over the tail. Snowy owl with yellow
+  eyes, golden barn owl with a white face, mottled brown tawny owl, grey great grey owl.
+
 ### Big beasts rebuilt after the films (2026-12-10)
 
 - **Changed:** the Hippogriff, Kelpie, Re'em, Erumpent, Graphorn and Tebo are rebuilt from broad boxes with clean
