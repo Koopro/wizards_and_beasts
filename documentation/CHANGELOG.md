@@ -6,6 +6,19 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Dragons rebuilt after the films and concept art (2026-12-10)
+
+- **Changed:** all ten dragon breeds are rebuilt with chunky heads, breed-specific horns and spikes, smooth scales
+  and thin leathery wings with finger bones. The film breeds (Horntail, Fireball, Short-Snout, Ironbelly) are
+  wyverns: the wings are the front limbs and the dragon walks on its folded wrists. The book breeds (Welsh Green,
+  Hebridean Black, Ridgeback, Longhorn, Opaleye, Vipertooth) keep four legs, with the wings folded over the flanks.
+- **Changed:** colours follow the books and the films: Longhorn dark green with long golden horns, Opaleye pearly
+  with multicoloured eyes, Vipertooth copper with black ridges, Hebridean Black with purple eyes, Ironbelly
+  metallic grey with red eyes (the scars of the Gringotts dragon are not carried over: they came from captivity).
+  The near-black Welsh Green coat is repainted to fit the new model.
+- **Changed:** every dragon has its own 20 clips (idle, walk, fly, glide, takeoff, land, breath, bite, threaten,
+  alert, rest, sleep, groom, drink, stretch, shake, hit, death, lie down, wake), checked for gaps between parts.
+
 ### Hippocampus repainted (2026-12-10)
 
 - **Changed:** the Hippocampus has a clean banded blue-green horse half, a scaled fish tail, finned mane, fins at the
