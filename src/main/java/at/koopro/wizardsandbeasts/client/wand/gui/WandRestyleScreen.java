@@ -48,9 +48,9 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
     private static final float PREVIEW_SCALE = 6.0f;
     private static final int ROWS_X = 115;
     private static final int ROWS_Y = 24;
-    private static final int ROW_H = 15;
+    private static final int ROW_H = 13;
     private static final int LABEL_W = 56;
-    private static final int CYCLER_H = 14;
+    private static final int CYCLER_H = 12;
     private static final int COST_X = 115;
     private static final int COST_Y = 133;
 
@@ -139,12 +139,12 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
         int[] pick = menu.selection();
         for (Aspect aspect : Aspect.values()) {
             int rowY = ROWS_Y + aspect.ordinal() * ROW_H;
-            UiText.draw(g, font, S, Component.translatable(aspect.key()), ROWS_X, rowY + 3, S.ink2());
+            UiText.draw(g, font, S, Component.translatable(aspect.key()), ROWS_X, rowY + 2, S.ink2());
             int swatch = WandRestyle.swatch(aspect, pick[aspect.ordinal()]);
             if (swatch >= 0) {
                 int sx = ROWS_X + LABEL_W - 9;
-                g.fill(sx - 1, rowY + 3, sx + 7, rowY + 11, S.ink());
-                g.fill(sx, rowY + 4, sx + 6, rowY + 10, 0xFF000000 | swatch);
+                g.fill(sx - 1, rowY + 2, sx + 7, rowY + 10, S.ink());
+                g.fill(sx, rowY + 3, sx + 6, rowY + 9, 0xFF000000 | swatch);
             }
         }
     }

@@ -14,7 +14,10 @@ import at.koopro.wizardsandbeasts.wand.customization.WandModule;
 import at.koopro.wizardsandbeasts.wand.customization.WandModuleRegistry;
 import at.koopro.wizardsandbeasts.wand.customization.WandSlot;
 import at.koopro.wizardsandbeasts.wand.visual.WandBondLook;
+import at.koopro.wizardsandbeasts.wand.visual.WandCrystal;
 import at.koopro.wizardsandbeasts.wand.visual.WandLook;
+import at.koopro.wizardsandbeasts.wand.visual.WandMetal;
+import at.koopro.wizardsandbeasts.wand.visual.WandStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -32,6 +35,7 @@ import software.bernie.geckolib.renderer.base.BoneSnapshots;
 import software.bernie.geckolib.renderer.base.GeoRenderState;
 import software.bernie.geckolib.renderer.base.RenderPassInfo;
 
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -39,9 +43,10 @@ import java.util.UUID;
  * Elder Wand's own model.
  *
  * <p>A look is resolved once per make ({@link WandLookCache}) and applied in three places, none of which
- * builds geometry: the main pass picks the wood's grain sheet and multiplies in its tint; bone snapshots
- * show the selected handle/shaft/tip and lengthen, thin, bow and turn the shaft (the tip and the spell
- * attachment ride on it); two {@link WandOverlayLayer}s draw the untinted trim and the core's light.
+ * builds geometry: the main pass picks the wood's grain sheet and colours it through the wood's palette; bone
+ * snapshots show the selected handle/shaft/ornament and lengthen, thin, bow and turn the shaft (the tip and the
+ * spell attachment ride on it); {@link WandOverlayLayer}s draw the metal and the stones (each through its palette,
+ * armour-trim style), the parts with a colour of their own, and the core's light.
  * See {@code documentation/design/magic/WAND_MODEL.md}, "Looks".
  */
 public class WandRenderer extends GeoItemRenderer<WandItem> {
@@ -81,14 +86,20 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
     private static final DataTicket<Boolean> CENTRED = DataTicket.create("wand_centred", Boolean.class);
     private static final DataTicket<Identifier> TRIM_SHEET = DataTicket.create("wand_trim_sheet", Identifier.class);
     private static final DataTicket<Integer> TRIM_COLOUR = DataTicket.create("wand_trim_colour", Integer.class);
+    /** The metal and the stones, coloured through their palettes ({@link WandPaletteTextures}). */
+    private static final DataTicket<Identifier> METAL_SHEET = DataTicket.create("wand_metal_sheet", Identifier.class);
+    private static final DataTicket<Identifier> CRYSTAL_SHEET = DataTicket.create("wand_crystal_sheet", Identifier.class);
     private static final DataTicket<Identifier> GLINT_SHEET = DataTicket.create("wand_glint_sheet", Identifier.class);
     private static final DataTicket<Integer> GLINT_COLOUR = DataTicket.create("wand_glint_colour", Integer.class);
 
     private static final Identifier WAND_TEXTURE = texture("wand");
     private static final Identifier ELDER_TEXTURE = texture("elder_wand");
+    /** Parts that keep their own colour whatever the wand: bone, leather, pearl, horn, house enamel. */
     private static final Identifier TRIM_TEXTURE = texture("wand_trim");
-    private static final Identifier TRIM_SILVER_TEXTURE = texture("wand_trim_silver");
-    private static final Identifier TRIM_GOLD_TEXTURE = texture("wand_trim_gold");
+    /** Key-grey sheets, coloured through a palette (armour-trim style, {@link WandPaletteTextures}). */
+    private static final Identifier METAL_KEYS = texture("wand_metal");
+    private static final Identifier METAL_FIT_KEYS = texture("wand_metal_fit");
+    private static final Identifier CRYSTAL_KEYS = texture("wand_crystal");
     private static final Identifier GLINT_TEXTURE = texture("wand_glint");
     private static final Identifier GLINT_BONDED_TEXTURE = texture("wand_glint_bonded");
     private static final Identifier ELDER_GLINT_TEXTURE = texture("elder_wand_glint");
@@ -104,6 +115,8 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
     public WandRenderer() {
         super(new WandModel());
         withRenderLayer(new WandOverlayLayer(this, WandOverlayLayer.Kind.TRIM, TRIM_SHEET, TRIM_COLOUR));
+        withRenderLayer(new WandOverlayLayer(this, WandOverlayLayer.Kind.TRIM, METAL_SHEET, TRIM_COLOUR));
+        withRenderLayer(new WandOverlayLayer(this, WandOverlayLayer.Kind.TRIM, CRYSTAL_SHEET, TRIM_COLOUR));
         withRenderLayer(new WandOverlayLayer(this, WandOverlayLayer.Kind.GLINT, GLINT_SHEET, GLINT_COLOUR));
     }
 
@@ -172,12 +185,15 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
                                         @org.jspecify.annotations.Nullable LivingEntity holder,
                                         ItemDisplayContext perspective) {
         if (!look.elder()) {
-            renderState.addGeckolibData(TRIM_SHEET, switch (look.metal()) {
-                case PEWTER -> TRIM_TEXTURE;
-                case SILVER -> TRIM_SILVER_TEXTURE;
-                case GOLD -> TRIM_GOLD_TEXTURE;
-            });
+            renderState.addGeckolibData(TRIM_SHEET, TRIM_TEXTURE);
             renderState.addGeckolibData(TRIM_COLOUR, 0xFFFFFFFF);
+            // The client thread is also the render thread, so a sheet not built yet is built here, once.
+            WandMetal metal = look.metal();
+            renderState.addGeckolibData(METAL_SHEET, WandPaletteTextures.strip(
+                    metal.castsFittings() ? METAL_FIT_KEYS : METAL_KEYS, metal.palette()));
+            WandCrystal crystal = stack.getOrDefault(WandComponents.WAND_STYLE.get(), WandStyle.NONE)
+                    .crystal().orElse(WandCrystal.DEFAULT);
+            renderState.addGeckolibData(CRYSTAL_SHEET, WandPaletteTextures.strip(CRYSTAL_KEYS, crystal.palette()));
         }
         UUID holderId = holder == null ? null : holder.getUUID();
         WandBondLook bond = WandBondLook.of(WandComponents.getMaster(stack),
@@ -225,14 +241,8 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
     @Override
     public int getRenderColor(WandItem animatable, GeoItemRenderer.RenderData renderData,
                               float partialTick) {
+        // The wood's colour is in the texture now (its palette, WandModel#getTextureResource), not a multiply.
         int base = super.getRenderColor(animatable, renderData, partialTick);
-        // The Elder Wand's look carries no tint: it is one specific wand, not a sample of elder wood,
-        // and washing its own art with a wood colour would flatten the one wand that already looks
-        // like itself.
-        int tint = WandLookCache.look(registries(renderData), renderData.itemStack()).tint();
-        if (tint != WandAppearance.UNTINTED) {
-            base = net.minecraft.util.ARGB.multiply(base, tint);
-        }
         return applyProtegoCharge(base, renderData.renderPerspective());
     }
 
@@ -285,6 +295,12 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
     private static final float CAST_TILT_DEGREES = 90.0f;
 
     /**
+     * Grips that bend away from the axis. Every ornament is a sleeve or band on the straight grip, so on these it
+     * would float beside the wood; the ornament is not drawn (the wand keeps it, a straight grip shows it again).
+     */
+    private static final Set<String> BENT_HANDLES = Set.of("handle_bellatrix");
+
+    /**
      * Shows the one selected variant per slot and hides every other.
      *
      * <p>Variant bones are children of their slot's container bone (handle_briar under handle,
@@ -294,11 +310,18 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
      * every variant bone name. Slot containers and the spell attachment are never touched.
      */
     private static void applyBoneVisibility(BoneSnapshots bones, WandConfiguration config) {
+        boolean bentGrip = config.getModule(WandSlot.HANDLE)
+                .flatMap(WandModuleRegistry::get)
+                .map(m -> BENT_HANDLES.contains(m.boneName()))
+                .orElse(false);
         for (WandSlot slot : WandSlot.renderOrder()) {
             String selectedBoneName = config.getModule(slot)
                     .flatMap(WandModuleRegistry::get)
                     .map(WandModule::boneName)
                     .orElse(null); // null = hide all (optional slot with nothing set)
+            if (bentGrip && slot == WandSlot.ORNAMENT) {
+                selectedBoneName = null;
+            }
 
             for (WandModule module : WandModuleRegistry.getAllForSlot(slot)) {
                 String boneName = module.boneName();
@@ -401,7 +424,10 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
                     elder ? "item/elder_wand" : "item/wand");
         }
 
-        /** The Elder Wand's own art, else the wood's grain sheet, else the plain sheet. */
+        /**
+         * The Elder Wand's own art; else the wood's grain sheet (or the plain one) in key greys, coloured through the
+         * palette built from the wood's colour.
+         */
         @Override
         public Identifier getTextureResource(GeoRenderState renderState) {
             if (Boolean.TRUE.equals(renderState.getGeckolibData(IS_ELDER_WAND))) {
@@ -409,7 +435,9 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
             }
             WandLook look = renderState.getGeckolibData(WAND_LOOK);
             Identifier grain = look == null ? null : WandLookCache.grainSheet(look.grain());
-            return grain == null ? WAND_TEXTURE : grain;
+            Identifier sheet = grain == null ? WAND_TEXTURE : grain;
+            int tint = look == null || look.tint() == WandAppearance.UNTINTED ? WandAppearance.NO_WOOD_TINT : look.tint();
+            return WandPaletteTextures.wood(sheet, tint);
         }
 
         @Override

@@ -7,6 +7,7 @@ import at.koopro.wizardsandbeasts.wand.customization.WandConfiguration;
 import at.koopro.wizardsandbeasts.wand.customization.WandModule;
 import at.koopro.wizardsandbeasts.wand.customization.WandModuleRegistry;
 import at.koopro.wizardsandbeasts.wand.customization.WandSlot;
+import at.koopro.wizardsandbeasts.wand.visual.WandCrystal;
 import at.koopro.wizardsandbeasts.wand.visual.WandMetal;
 import at.koopro.wizardsandbeasts.wand.visual.WandStyle;
 import net.minecraft.core.HolderLookup;
@@ -34,7 +35,7 @@ import java.util.Optional;
  * look for a fee).
  *
  * <p>Only looks move. The restyled wand is a copy of the wand put in with its configuration (handle, shaft,
- * ornament) and its {@link WandStyle} (colour, grain, metal, core light) replaced; wood, core, length,
+ * ornament) and its {@link WandStyle} (colour, grain, metal, core light, crystal) replaced; wood, core, length,
  * flexibility, condition, bond and history are carried over untouched.
  *
  * <p>A selection is one index per {@link Aspect}. Index 0 keeps what the wand shows now and costs nothing; index 1
@@ -50,7 +51,7 @@ public final class WandRestyle {
     public static final int NATURAL = 1;
 
     public enum Aspect {
-        HANDLE, SHAFT, ORNAMENT, COLOUR, GRAIN, METAL, LIGHT;
+        HANDLE, SHAFT, ORNAMENT, COLOUR, GRAIN, METAL, LIGHT, CRYSTAL;
 
         public String key() {
             return "gui.wizards_and_beasts.wand_restyle.aspect." + name().toLowerCase(Locale.ROOT);
@@ -93,6 +94,7 @@ public final class WandRestyle {
             case GRAIN -> GRAINS.size();
             case METAL -> WandMetal.values().length;
             case LIGHT -> LIGHTS.size();
+            case CRYSTAL -> WandCrystal.values().length;
         };
     }
 
@@ -124,6 +126,9 @@ public final class WandRestyle {
             case METAL -> Component.translatable(key + "metal." + WandMetal.values()[i].getSerializedName());
             case LIGHT -> Component.translatableWithFallback(key + "light." + LIGHTS.get(i).name(),
                     pretty(LIGHTS.get(i).name()));
+            case CRYSTAL -> Component.translatableWithFallback(
+                    key + "crystal." + WandCrystal.values()[i].getSerializedName(),
+                    pretty(WandCrystal.values()[i].getSerializedName()));
         };
     }
 
@@ -139,7 +144,12 @@ public final class WandRestyle {
                 case PEWTER -> 0x8D877C;
                 case SILVER -> 0xC9D2DC;
                 case GOLD -> 0xE0B04A;
+                case COPPER -> 0xC8794A;
+                case BRONZE -> 0xB08A4E;
+                case BLACK_IRON -> 0x4A4A52;
+                case ROSE_GOLD -> 0xE0A08C;
             };
+            case CRYSTAL -> WandCrystal.values()[index - 2].swatch();
             default -> -1;
         };
     }
@@ -212,6 +222,11 @@ public final class WandRestyle {
             case NATURAL -> style.withGlint(Optional.empty());
             default -> style.withGlint(Optional.of(LIGHTS.get(at(selection, Aspect.LIGHT) - 2).rgb()));
         };
+        style = switch (at(selection, Aspect.CRYSTAL)) {
+            case KEEP -> style;
+            case NATURAL -> style.withCrystal(Optional.empty());
+            default -> style.withCrystal(Optional.of(WandCrystal.values()[at(selection, Aspect.CRYSTAL) - 2]));
+        };
         if (style.isEmpty()) {
             out.remove(WandComponents.WAND_STYLE.get());
         } else {
@@ -243,7 +258,8 @@ public final class WandRestyle {
 
     /**
      * The bench's price for this selection, one entry per changed aspect. Wood work (handle, shaft, ornament,
-     * grain) costs a log; a stain, a dye; a core light, glowstone dust; metal by what it is, gold dearest.
+     * grain) costs a log; a stain, a dye; a core light, glowstone dust; a crystal, amethyst shards; metal by what
+     * it is, gold dearest.
      */
     public static List<Cost> cost(int[] selection) {
         List<Cost> out = new ArrayList<>();
@@ -256,6 +272,7 @@ public final class WandRestyle {
                 case HANDLE, SHAFT, ORNAMENT, GRAIN -> new Cost(ItemTags.LOGS, null, 1, "log");
                 case COLOUR -> new Cost(DYES, null, 1, "dye");
                 case LIGHT -> new Cost(null, Items.GLOWSTONE_DUST, 1, "glowstone");
+                case CRYSTAL -> new Cost(null, Items.AMETHYST_SHARD, 2, "amethyst_shard");
                 case METAL -> metalCost(index == NATURAL ? null : WandMetal.values()[index - 2]);
             });
         }
@@ -263,11 +280,17 @@ public final class WandRestyle {
     }
 
     private static Cost metalCost(@Nullable WandMetal metal) {
-        if (metal == null || metal == WandMetal.PEWTER) {
+        if (metal == null) {
             return new Cost(null, Items.IRON_NUGGET, 3, "iron_nugget");
         }
-        return metal == WandMetal.SILVER ? new Cost(null, Items.IRON_INGOT, 2, "iron_ingot")
-                : new Cost(null, Items.GOLD_INGOT, 4, "gold_ingot");
+        return switch (metal) {
+            case PEWTER -> new Cost(null, Items.IRON_NUGGET, 3, "iron_nugget");
+            case SILVER, BLACK_IRON -> new Cost(null, Items.IRON_INGOT, 2, "iron_ingot");
+            case COPPER -> new Cost(null, Items.COPPER_INGOT, 2, "copper_ingot");
+            case BRONZE -> new Cost(null, Items.COPPER_INGOT, 3, "copper_ingot");
+            case ROSE_GOLD -> new Cost(null, Items.GOLD_INGOT, 2, "gold_ingot");
+            case GOLD -> new Cost(null, Items.GOLD_INGOT, 4, "gold_ingot");
+        };
     }
 
     /** Two changes paid with the same thing are one line with both counts. */

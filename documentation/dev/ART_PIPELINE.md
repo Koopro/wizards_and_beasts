@@ -179,7 +179,8 @@ that are not creatures, are:
 | `item_geo.py` | GeckoLib held items: `geckolib/{models,animations}/item`, `textures/item/model` (30) + Elder Wand sheet, `models/item/<id>_held.json`. **Protected owner.** |
 | `spawn_eggs.py` | 107 spawn eggs (skips the four hand-set ones, §7) |
 | `wizard_cards.py` | 24 card sheets `textures/item/card`, the blank card, card models, the card item definition |
-| `wand_model.py` | modular wand: `wand.geo.json` (handle/shaft/tip/core/ornament variants on the fixed 0-11-23-27.5 contract), `wand.png`, `wand.animation.json`, the grain sheets `wand/grain_*.png`, `wand_trim.png`, `wand_glint.png`, `wand_glint_bonded.png`; `--preview DIR` renders combination sheets, `--looks DIR` look sheets (woods, lengths, flexibility, cores, bond, rare), `--check` validates the geo. See `documentation/design/magic/WAND_MODEL.md` |
+| `wand_kit/` (`wandkit.py`, `export2.py`, `gapcheck_wand.py`) | since 2026-12-11 the wand rig and sheets: `wand.geo.json` (128 × 128 sheet, shared blunt point on `tip`), key-grey sheets `wand.png`, `wand/grain_*.png`, `wand_metal.png`, `wand_metal_fit.png`, `wand_crystal.png`, fixed-colour `wand_trim.png`, glint masks, metal and crystal palette strips `wand/palette/*`, and the Elder Wand (geo + art). `gapcheck_wand.py <geo>` checks joints and every handle × ornament / shaft × handle combination. See `documentation/design/magic/WAND_MODEL.md` |
+| `wand_model.py` | **superseded by `wand_kit/` (2026-12-11), no longer matches the rig.** Modular wand: `wand.geo.json` (handle/shaft/tip/core/ornament variants on the fixed 0-11-23-27.5 contract), `wand.png`, `wand.animation.json`, the grain sheets `wand/grain_*.png`, `wand_trim.png`, `wand_glint.png`, `wand_glint_bonded.png`; `--preview DIR` renders combination sheets, `--looks DIR` look sheets (woods, lengths, flexibility, cores, bond, rare), `--check` validates the geo. See `documentation/design/magic/WAND_MODEL.md` |
 | `block_textures.py` | 41 block textures (unlit lights derived from vanilla, props) |
 | `location_textures.py` | 53 location-set blocks (Hogwarts, Gringotts, Ministry, …) and the one architectural gilt |
 | `wandwood_textures.py` | 63 wandwood block textures; heartwood = wand tint |
@@ -338,7 +339,7 @@ From `VISUAL_STYLE_REPORT.md` §4, with how each is now enforced:
 | Dementor, Hippogriff (+coats), Basilisk, Phoenix, Kelpie (+disguise, +coats) | generators pinned to `Skin(grain="speckle")` | the pins; sync check |
 | Obscurus rig | never a bare full run | the chain in §3.2 (verified exact) or `--form-only` |
 | Bowtruckle, Cornish Pixie, Phoenix, Thestral spawn eggs | hand-set | `spawn_eggs.HAND_SET` (only `--force` repaints) |
-| Wand rig `wand.geo.json` | only `wand_model.py` (2026-09-29: rebuilt on the V5 modular contract) | `WandModelContractTest` |
+| Wand rig `wand.geo.json` | only `tools/wand_kit/` (2026-12-11 remake; before: `wand_model.py`) | `WandModelContractTest` |
 | Parchment kit, spell sigils, item icons, item geo | only their owner | `artgen_common.PROTECTED` |
 | Wizard cards | 128 px exception | — |
 | `src/main/resources` after `runData` | never `git add -A` | datagen writes only `src/generated` now; still stage by path |

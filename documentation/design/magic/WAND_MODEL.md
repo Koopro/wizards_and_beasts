@@ -1,6 +1,6 @@
 # The modular wand
 
-> **Status:** Reference · last changed 2026-11-04. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2026-12-11. Describes the system as designed; where it disagrees with the code, the code wins.
 
 One production wand model, `geckolib/models/item/wand.geo.json`, owned by `tools/wand_model.py`
 (which also writes `textures/item/wand.png` and `geckolib/animations/item/wand.animation.json`).
@@ -15,6 +15,33 @@ Built 2026-09-29 on the V5 "Blockbench-safe modular" foundation. The Elder Wand 
 > (pommel narrowed to 2 so its UV island stays clear of the shaft islands). The contract below still describes the
 > tip band; read it as the attachment band. Where `wand_model.py` (local tools repo) still emits tips or cores, it no
 > longer matches the shipped rig.
+
+> **2026-12-11: remake (rig, parts, palettes).** The rig and every sheet are now written by the wand kit
+> (`tools/wand_kit/wandkit.py`, export with `export2.py <assets dir>`, joints and every handle × ornament and
+> shaft × handle combination checked by `gapcheck_wand.py`); `tools/wand_model.py` no longer matches. What changed:
+>
+> - **One shared point.** Every shaft tapers (1.5 over y 11–17.5, 1.25 to 23) and the `tip` bone carries one blunt
+>   1.0 × 1.0 end from 22.5 to 27.5, so the drawn wand now ends where `wand_spell_attachment` is. Before, the visible
+>   wand stopped at 23 and spells started 4.5 units in the air. Owner choice: blunt, one end for every wand (no
+>   restyle aspect for it).
+> - **More parts.** Handles + antler, horn, root, spiked, pearl, crystal, crowned, faceted; shafts + corkscrew,
+>   ringed, thorned, runic, branch; ornaments + crystal_pommel, filigree, cord_wrap, moon_inlay and four house
+>   bands. The sheet grew to 128 × 128. The bent Bellatrix grip takes no ornament (`WandRenderer.BENT_HANDLES`).
+> - **Armour-trim palettes.** Wood, metal and crystal are painted in eight key greys (`WandPalettes.KEYS`) and
+>   coloured by an 8-entry palette, dark to light, like vanilla armour trims. Metals (`WandMetal`, now 7) and
+>   crystals (`WandCrystal`, 7, new `crystal` field on `WandStyle`, new bench aspect) ship 8 × 1 strips under
+>   `textures/item/wand/palette/`. A wood's palette is computed from its one tint (`WandPalettes.wood`: entry 5 is
+>   the tint, shadows redder, lights yellower), so datapack woods and stains need no art. The client builds each
+>   (sheet, palette) once (`WandPaletteTextures`, LRU 96, dropped on resource reload). `wand_trim.png` keeps only
+>   fixed-colour parts (leather, leaves, bone).
+> - **Elder Wand** rebuilt after the film prop: English oak, a bone inlay with runes, elderberry-like nodes.
+>
+> Lore basis (Harry Potter Wiki, film prop notes): canon = the books' woods and lengths, the Elder Wand's elder wood;
+> film props = Harry's "tree-trunk" grip (films 3–8), Hermione's vine carving, Voldemort's bone-white hooked wand
+> (hook requested by Ralph Fiennes), Bellatrix's talon-like bend, Lucius's snake-head cane, McGonagall's glass
+> piece, Sirius's squarish runic handle, Neville's twisted darker grip, the Elder Wand prop's oak, bone inlay and
+> nodules. Interpretation: Snape, Draco and Luna presets (no reliable prop description). Original design: crowned,
+> faceted and the house bands.
 
 ## Contract
 

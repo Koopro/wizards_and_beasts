@@ -121,6 +121,69 @@ class WandLookAssetTest {
     void overlaySheetsOnlyTouchTexelsTheWandUses() throws IOException {
         checkOverlays(TEXTURES.resolve("wand.png"), "wand_trim.png", "wand_glint.png", "wand_glint_bonded.png");
         checkOverlays(TEXTURES.resolve("elder_wand.png"), null, "elder_wand_glint.png", "elder_wand_glint_bonded.png");
+        checkOverlays(TEXTURES.resolve("wand.png"), "wand_metal.png", "wand_glint.png", "wand_glint_bonded.png");
+        checkOverlays(TEXTURES.resolve("wand.png"), "wand_metal_fit.png", "wand_glint.png", "wand_glint_bonded.png");
+        checkOverlays(TEXTURES.resolve("wand.png"), "wand_crystal.png", "wand_glint.png", "wand_glint_bonded.png");
+    }
+
+    // ── palettes (armour-trim style) ─────────────────────────────────────────
+
+    /**
+     * Every recolourable sheet is painted in the eight key greys and nothing else: a texel between two keys would
+     * pick up the nearer palette entry and band, and a coloured texel would be recoloured to grey's shade anyway.
+     */
+    @Test
+    void recolourableSheetsUseOnlyKeyGreys() throws IOException {
+        List<Path> sheets = new ArrayList<>(List.of(TEXTURES.resolve("wand.png"), TEXTURES.resolve("wand_metal.png"),
+                TEXTURES.resolve("wand_metal_fit.png"), TEXTURES.resolve("wand_crystal.png")));
+        for (String grain : List.of("straight", "fine", "wavy", "figured", "banded", "flecked", "knotty", "nodal",
+                "pored", "stringy")) {
+            sheets.add(TEXTURES.resolve("wand/grain_" + grain + ".png"));
+        }
+        Set<Integer> keys = new HashSet<>();
+        for (int k : WandPalettes.KEYS) {
+            keys.add(k << 16 | k << 8 | k);
+        }
+        for (Path path : sheets) {
+            BufferedImage sheet = image(path);
+            int painted = 0;
+            for (int y = 0; y < sheet.getHeight(); y++) {
+                for (int x = 0; x < sheet.getWidth(); x++) {
+                    if (opaque(sheet, x, y)) {
+                        painted++;
+                        int rgb = sheet.getRGB(x, y) & 0xFFFFFF;
+                        assertTrue(keys.contains(rgb), path.getFileName() + " texel " + x + "," + y + " is "
+                                + Integer.toHexString(rgb) + ", not a key grey");
+                    }
+                }
+            }
+            assertTrue(painted > 0, path.getFileName() + " is empty");
+        }
+    }
+
+    @Test
+    void everyMetalAndCrystalShipsAPaletteStripDarkToLight() throws IOException {
+        List<Identifier> strips = new ArrayList<>();
+        for (WandMetal metal : WandMetal.values()) {
+            strips.add(metal.palette());
+        }
+        for (WandCrystal crystal : WandCrystal.values()) {
+            strips.add(crystal.palette());
+        }
+        for (Identifier id : strips) {
+            BufferedImage strip = image(ASSETS.resolve(id.getPath()));
+            assertEquals(WandPalettes.KEYS.length, strip.getWidth(), id + " width");
+            assertEquals(1, strip.getHeight(), id + " height");
+            for (int x = 1; x < strip.getWidth(); x++) {
+                assertTrue(opaque(strip, x, 0), id + " entry " + x + " is transparent");
+                assertTrue(luma(strip.getRGB(x, 0)) > luma(strip.getRGB(x - 1, 0)),
+                        id + " is not dark to light at entry " + x);
+            }
+        }
+    }
+
+    private static float luma(int rgb) {
+        return 0.299f * ((rgb >> 16) & 0xFF) + 0.587f * ((rgb >> 8) & 0xFF) + 0.114f * (rgb & 0xFF);
     }
 
     private static void checkOverlays(Path basePath, String trim, String glint, String bonded) throws IOException {

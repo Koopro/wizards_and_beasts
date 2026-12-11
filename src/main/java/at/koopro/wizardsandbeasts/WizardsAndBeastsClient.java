@@ -204,6 +204,11 @@ public class WizardsAndBeastsClient {
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(
                         WizardsAndBeastsMod.MODID, "wand_grain_sheet_cache"),
                 new at.koopro.wizardsandbeasts.client.wand.WandLookCache.Reload());
+        // The palette-coloured wand sheets are built from pack textures, so a pack change drops them.
+        event.addListener(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                        WizardsAndBeastsMod.MODID, "wand_palette_cache"),
+                new at.koopro.wizardsandbeasts.client.wand.WandPaletteTextures.Reload());
         // And which data-named icons exist (UiIcons draws a monogram for one that does not).
         event.addListener(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(

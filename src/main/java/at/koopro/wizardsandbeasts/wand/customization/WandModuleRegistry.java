@@ -63,6 +63,16 @@ public final class WandModuleRegistry {
         // Module ids are global, so the three Bellatrix parts carry their slot in the id; the bone
         // is still handle_bellatrix / shaft_bellatrix / tip_bellatrix.
         register(WandSlot.HANDLE, "bellatrix_handle", "bellatrix");
+        // Added 2026-12-11. After film wands (Grindelwald, Newt, Lupin, Krum, Queenie, McGonagall's glass),
+        // then two of the mod's own.
+        register(WandSlot.HANDLE, "antler");
+        register(WandSlot.HANDLE, "horn");
+        register(WandSlot.HANDLE, "root");
+        register(WandSlot.HANDLE, "spiked");
+        register(WandSlot.HANDLE, "pearl");
+        register(WandSlot.HANDLE, "crystal");
+        register(WandSlot.HANDLE, "crowned");
+        register(WandSlot.HANDLE, "faceted");
 
         // SHAFT variants
         register(WandSlot.SHAFT, "straight");
@@ -77,6 +87,12 @@ public final class WandModuleRegistry {
         register(WandSlot.SHAFT, "barked");
         register(WandSlot.SHAFT, "sinuous");
         register(WandSlot.SHAFT, "bellatrix_shaft", "bellatrix");
+        // Added 2026-12-11.
+        register(WandSlot.SHAFT, "corkscrew");
+        register(WandSlot.SHAFT, "ringed");
+        register(WandSlot.SHAFT, "thorned");
+        register(WandSlot.SHAFT, "runic");
+        register(WandSlot.SHAFT, "branch");
 
         // No TIP or CORE variants (dropped 2026-11-04): the redone rig (fcfea8bd) ends at the shaft and has no core
         // bones. A wand's core shows as the light at its point, from the core component (WandLookResolver), not here.
@@ -91,6 +107,15 @@ public final class WandModuleRegistry {
         register(WandSlot.ORNAMENT, "spiral_inlay");
         register(WandSlot.ORNAMENT, "vine_wrap");
         register(WandSlot.ORNAMENT, "serpent_coil");
+        // Added 2026-12-11, the four house bands in the houses' own colours.
+        register(WandSlot.ORNAMENT, "crystal_pommel");
+        register(WandSlot.ORNAMENT, "filigree");
+        register(WandSlot.ORNAMENT, "cord_wrap");
+        register(WandSlot.ORNAMENT, "moon_inlay");
+        register(WandSlot.ORNAMENT, "gryffindor_band");
+        register(WandSlot.ORNAMENT, "slytherin_band");
+        register(WandSlot.ORNAMENT, "ravenclaw_band");
+        register(WandSlot.ORNAMENT, "hufflepuff_band");
     }
 
     private static void register(WandSlot slot, String variant) {

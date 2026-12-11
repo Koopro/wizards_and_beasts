@@ -35,30 +35,31 @@ public final class WandPresetRegistry {
     public static void bootstrap() {
         PRESETS.clear();
 
-        // Plain holly, an unshowy wand: the base shape with a shaped grip.
-        register("harry", "Harry's Wand", "smooth", "straight", null);
-        // Vine wood, carved with a climbing vine.
-        register("hermione", "Hermione's Wand", "vine", "straight", "vine_wrap");
-        // Thick and plain.
-        register("ron", "Ron's Wand", "bulbous", "straight", null);
-        // The Elder Wand: pale, with its run of nodes.
-        register("elder", "The Elder Wand", "classic", "nodular", null);
-        // Bone-white and thin, with the row of knuckles.
-        register("voldemort", "Yew Wand", "bone", "straight", null);
+        // Shapes after the film props (2026-12-11 remake); woods and cores stay the books'.
+        // Harry, films 3-8: a "tree-trunk" grip, darker than the shaft.
+        register("harry", "Harry's Wand", "gnarled", "straight", null);
+        // Hermione, films 3-8: a carved vine climbing the whole wand, no real handle.
+        register("hermione", "Hermione's Wand", "vine", "twining", null);
+        // Ron's second wand: a run of turned rings up the grip.
+        register("ron", "Ron's Wand", "ribbed", "straight", null);
+        // The Elder Wand prop: a knobbed grip, a bone inlay of runes, nodules down the length.
+        register("elder", "The Elder Wand", "bulbous", "nodular", "runes");
+        // Voldemort's: a bone grip with the hooked butt, a curved shaft.
+        register("voldemort", "Yew Wand", "bone", "bowed", null);
         // One dark talon: sculpted clawed grip, bowed tapering shaft.
         register("bellatrix", "Talon Wand", "bellatrix_handle", "bellatrix_shaft", null);
-        // A cane: flared grip and a serpent's coil.
+        // Lucius's cane: a flared grip and the silver serpent whose head is the pommel.
         register("lucius", "Serpent Cane", "flared", "straight", "serpent_coil");
-        // Slim and severe.
-        register("snape", "Ebony Wand", "smooth", "tapered", null);
-        // Ornate, banded and engraved.
-        register("sirius", "Ornate Wand", "flared", "reeded", "runes");
-        // Chunky and hand-carved.
-        register("luna", "Carved Wand", "bulbous", "barked", null);
+        // Slim and severe: a fluted column, a quick taper.
+        register("snape", "Ebony Wand", "fluted", "tapered", null);
+        // Sirius's: a squarish grip etched with symbols, a twist down the length.
+        register("sirius", "Ornate Wand", "carved", "spiral", null);
+        // Chunky and hand-carved, with a crescent inlay (the mod's own idea, not a film detail).
+        register("luna", "Carved Wand", "bulbous", "barked", "moon_inlay");
         // Neat, dark and unadorned.
         register("draco", "Hawthorn Wand", "carved", "straight", null);
-        // Precise, with a metal collar.
-        register("mcgonagall", "Fir Wand", "ribbed", "segmented", "metal_band");
+        // McGonagall's: the glass piece in an elaborate handle, a banded shaft.
+        register("mcgonagall", "Fir Wand", "crystal", "segmented", null);
     }
 
     private static void register(String presetId, String displayName,
