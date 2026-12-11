@@ -239,7 +239,7 @@ final class BroomMovement {
         float speedRatio = Mth.clamp(Math.abs(b.currentSpeed) / def.maxSpeed(), 0f, 1f);
         // Negative = nose-down tuck at speed; fades when pitching steeply so it doesn't fight entity pitch rotation
         float pitchCos = Math.abs(Mth.cos(b.getXRot() * Mth.DEG_TO_RAD));
-        float targetLean = -speedRatio * maxLeanAngle * pitchCos;
+        float targetLean = -speedRatio * BroomTuning.MAX_FORWARD_TUCK * pitchCos;
         b.forwardLean = Mth.lerp(stabilityLerp, b.forwardLean, targetLean);
 
         b.prevSpeed = b.currentSpeed;

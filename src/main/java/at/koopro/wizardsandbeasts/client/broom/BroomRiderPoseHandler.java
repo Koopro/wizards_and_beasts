@@ -47,12 +47,17 @@ public final class BroomRiderPoseHandler {
      * figure apart. Vanilla's crouch solves this with offsets for a 0.5 rad lean (head down 4.2, torso and arms down
      * 3.2, legs back 4); this uses the same offsets scaled to its own lean, and moves the torso forward over the hip
      * so it leans over the handle instead of pivoting behind it.
+     *
+     * Round 3 (same day, after the in-game shots): legs hanging straight down read as STANDING over the broom in a
+     * hover, and at speed the broom itself tipped ~30 degrees nose-down, so torso lean plus broom tilt folded the rider
+     * like a jack-knife. Now the broom stays near level (BroomTuning.MAX_FORWARD_TUCK), the legs reach slightly
+     * forward in a hover (seated) and trail back along the shaft at speed (jockey), and the torso does the tucking.
      */
     /** Torso lean over the handle, in radians, parked and at cruise; the broom's own tilt comes on top of it. */
-    private static final float HOVER_LEAN = 0.30F;
-    private static final float CRUISE_LEAN = 0.62F;
+    private static final float HOVER_LEAN = 0.12F;
+    private static final float CRUISE_LEAN = 0.70F;
     /** Extra fold while the boost fires: chest down onto the handle. */
-    private static final float BOOST_TUCK = 0.20F;
+    private static final float BOOST_TUCK = 0.25F;
     /** Vanilla's crouch offsets per radian of lean (its 0.5 rad crouch moves the head 4.2 down, and so on). */
     private static final float HEAD_DROP_PER_RAD = 4.2F / 0.5F;
     private static final float BODY_DROP_PER_RAD = 3.2F / 0.5F;
@@ -61,19 +66,20 @@ public final class BroomRiderPoseHandler {
     private static final float HEAD_FORWARD_PER_RAD = 4.0F;
     /** Legs barely move back as the torso folds, unlike vanilla's sneak: the rider is seated, not standing. */
     private static final float LEG_BACK_PER_RAD = 2.0F;
-    /** Leg angle from the vertical in the world: straight down in a hover, knees a touch forward at speed, feet tucked
-     * back onto the footrests in a boost. */
-    private static final float HOVER_LEG_X_ROT = 0.0F;
-    private static final float CRUISE_LEG_X_ROT = -0.12F;
-    private static final float BOOST_LEG_TUCK = 0.20F;
-    /** How much of the broom's tilt the legs undo, so they hang instead of swinging out with the body. */
-    private static final float LEG_TILT_COMPENSATION = 0.85F;
+    /** Leg angle from the vertical in the world. In a hover the legs reach a little forward, so the rider reads as
+     * sitting astride rather than standing over the shaft (round 2 hung them straight down and it read as standing);
+     * at speed they trail back along the shaft like a jockey's, more so in a boost. */
+    private static final float HOVER_LEG_X_ROT = -0.28F;
+    private static final float CRUISE_LEG_X_ROT = 0.30F;
+    private static final float BOOST_LEG_TUCK = 0.15F;
+    /** How much of the broom's tilt the legs undo, so their angle is set in the world, not by the broom's pitch. */
+    private static final float LEG_TILT_COMPENSATION = 1.0F;
     /** Splay, so the legs read as either side of the broom rather than fused together. */
-    private static final float HOVER_LEG_Z_ROT = 0.20F;
-    private static final float CRUISE_LEG_Z_ROT = 0.16F;
+    private static final float HOVER_LEG_Z_ROT = 0.22F;
+    private static final float CRUISE_LEG_Z_ROT = 0.14F;
     /** Arms reach forward and down to the handle: further as the torso folds. */
-    private static final float HOVER_ARM_X_ROT = -0.75F;
-    private static final float CRUISE_ARM_X_ROT = -1.0F;
+    private static final float HOVER_ARM_X_ROT = -0.70F;
+    private static final float CRUISE_ARM_X_ROT = -1.05F;
     private static final float BOOST_ARM_REACH = 0.15F;
     /** The left fist sits a little behind the right (wand) hand on the shaft. */
     private static final float LEFT_ARM_LAG = 0.08F;

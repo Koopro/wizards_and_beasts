@@ -100,6 +100,12 @@ public final class BroomTuning {
     public static final float MAX_PITCH_TILT = 35f;
     public static final float MAX_ROLL_TILT = 50f;
     public static final float TILT_SMOOTHING = 0.55f;
+    /**
+     * Nose-down lean at top speed, in degrees. It used to share the roll limit (30 x handling), which tipped
+     * a fast broom some 30 degrees down and folded the rider over it like a jack-knife; brooms in the films
+     * fly near level with the rider lying along the shaft, so the speed tuck is the rider's, not the broom's.
+     */
+    public static final float MAX_FORWARD_TUCK = 10f;
 
     // ── Impacts ─────────────────────────────────────────────────────────────────────────────────
 
