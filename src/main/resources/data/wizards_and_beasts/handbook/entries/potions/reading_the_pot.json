@@ -1,0 +1,20 @@
+{
+  "category": "wizards_and_beasts:potions",
+  "title": "handbook.wizards_and_beasts.potions.page6.heading",
+  "icon": "wizards_and_beasts:crystal_phial",
+  "sort_index": 50,
+  "map": [
+    6,
+    2
+  ],
+  "after": [
+    "wizards_and_beasts:potions/at_the_cauldron"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.potions.page6.body",
+      "margin": "handbook.wizards_and_beasts.potions.reading_the_pot.margin"
+    }
+  ]
+}

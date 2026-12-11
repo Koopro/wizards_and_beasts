@@ -220,6 +220,7 @@ furniture; each keeps its own colour and one identifying feature. Enforced parts
 | Armour | `armor_model.py` |
 | Particles | `particle_sprites.py` |
 | Mob-effect icons | `effect_sprites.py` (item-sprite engine, 18x18), `effect_icons.py` (vanilla-derived) |
-| Hand-made textures, one-off fixes | `texture_cleanup.py` (handbook book/emblem, Obscurial stress meter) |
+| Hand-made textures, one-off fixes | `texture_cleanup.py` (handbook emblem, Obscurial stress meter) |
+| Handbook (register book, chart, marks) | `handbook_textures.py` |
 | Items | `item_sprites.py`, `item_models_3d.py`, `item_geo.py` |
 | GUI | `gui_parchment.py`, `gui_chrome.py`, `spell_sigils.py` |

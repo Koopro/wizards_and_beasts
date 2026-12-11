@@ -1,0 +1,23 @@
+{
+  "category": "wizards_and_beasts:goods",
+  "title": "handbook.wizards_and_beasts.goods.counterfeit_note.title",
+  "icon": "wizards_and_beasts:counterfeit_galleon",
+  "sort_index": 20,
+  "map": [
+    2,
+    2
+  ],
+  "after": [
+    "wizards_and_beasts:goods/currency"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.goods.counterfeit_note.body"
+    },
+    {
+      "type": "link",
+      "entry": "wizards_and_beasts:spells/counterfeit"
+    }
+  ]
+}

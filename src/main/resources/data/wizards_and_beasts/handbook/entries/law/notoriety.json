@@ -1,0 +1,20 @@
+{
+  "category": "wizards_and_beasts:law",
+  "title": "handbook.wizards_and_beasts.ministry_law.page2.heading",
+  "icon": "wizards_and_beasts:daily_prophet",
+  "sort_index": 10,
+  "map": [
+    2,
+    1
+  ],
+  "after": [
+    "wizards_and_beasts:law/the_trace"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.ministry_law.page2.body",
+      "margin": "handbook.wizards_and_beasts.law.notoriety.margin"
+    }
+  ]
+}

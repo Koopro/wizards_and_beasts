@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:law",
+  "title": "handbook.wizards_and_beasts.notices.page3.heading",
+  "icon": "wizards_and_beasts:ministry_handbook",
+  "sort_index": 80,
+  "map": [
+    7,
+    4
+  ],
+  "after": [
+    "wizards_and_beasts:law/amendments"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.notices.page3.body"
+    }
+  ]
+}

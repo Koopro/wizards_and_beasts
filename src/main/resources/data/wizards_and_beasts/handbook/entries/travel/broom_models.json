@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:travel",
+  "title": "handbook.wizards_and_beasts.brooms.page2.heading",
+  "icon": "wizards_and_beasts:nimbus_2000",
+  "sort_index": 10,
+  "map": [
+    2,
+    0
+  ],
+  "after": [
+    "wizards_and_beasts:travel/broom_registration"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.brooms.page2.body"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:law",
+  "title": "handbook.wizards_and_beasts.notices.page1.heading",
+  "icon": "wizards_and_beasts:parchment",
+  "sort_index": 60,
+  "map": [
+    6,
+    3
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.notices.page1.body"
+    }
+  ]
+}

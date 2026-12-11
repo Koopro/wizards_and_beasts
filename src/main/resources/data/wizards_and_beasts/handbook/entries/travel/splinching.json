@@ -1,0 +1,21 @@
+{
+  "category": "wizards_and_beasts:travel",
+  "title": "handbook.wizards_and_beasts.apparition.page4.heading",
+  "icon": "wizards_and_beasts:essence_of_dittany",
+  "sort_index": 110,
+  "unlocked_by": "wizards_and_beasts:progression/splinch",
+  "hint": "handbook.wizards_and_beasts.travel.splinching.hint",
+  "map": [
+    8,
+    3
+  ],
+  "after": [
+    "wizards_and_beasts:travel/apparition_moment"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.apparition.page4.body"
+    }
+  ]
+}

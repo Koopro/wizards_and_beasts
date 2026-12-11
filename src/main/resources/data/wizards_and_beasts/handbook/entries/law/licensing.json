@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:law",
+  "title": "handbook.wizards_and_beasts.ministry_law.page6.heading",
+  "icon": "wizards_and_beasts:ministry_license_scroll",
+  "sort_index": 50,
+  "map": [
+    2,
+    3
+  ],
+  "after": [
+    "wizards_and_beasts:law/the_trace"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.ministry_law.page6.body"
+    }
+  ]
+}

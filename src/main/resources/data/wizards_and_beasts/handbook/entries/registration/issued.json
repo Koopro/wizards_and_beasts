@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:registration",
+  "title": "handbook.wizards_and_beasts.welcome.page1.heading",
+  "icon": "wizards_and_beasts:ministry_handbook",
+  "sort_index": 0,
+  "map": [
+    0,
+    1
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.welcome.page1.body"
+    }
+  ]
+}

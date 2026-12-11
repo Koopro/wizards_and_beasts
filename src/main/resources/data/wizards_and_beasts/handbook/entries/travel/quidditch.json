@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:travel",
+  "title": "handbook.wizards_and_beasts.brooms.page4.heading",
+  "icon": "wizards_and_beasts:quaffle",
+  "sort_index": 40,
+  "map": [
+    6,
+    0
+  ],
+  "after": [
+    "wizards_and_beasts:travel/flight_physics"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.brooms.page4.body"
+    }
+  ]
+}

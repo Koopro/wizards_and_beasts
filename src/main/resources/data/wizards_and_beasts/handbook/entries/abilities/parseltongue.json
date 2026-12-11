@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:abilities",
+  "title": "handbook.wizards_and_beasts.abilities.page4.heading",
+  "icon": "wizards_and_beasts:snake_fang",
+  "sort_index": 20,
+  "map": [
+    4,
+    0
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.abilities.page4.body"
+    }
+  ]
+}

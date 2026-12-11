@@ -1,0 +1,21 @@
+{
+  "category": "wizards_and_beasts:goods",
+  "title": "handbook.wizards_and_beasts.currency.page1.heading",
+  "icon": "wizards_and_beasts:galleon",
+  "sort_index": 0,
+  "map": [
+    0,
+    1
+  ],
+  "pages": [
+    {
+      "type": "spotlight",
+      "item": "wizards_and_beasts:galleon",
+      "body": "handbook.wizards_and_beasts.goods.currency.spotlight"
+    },
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.currency.page1.body"
+    }
+  ]
+}

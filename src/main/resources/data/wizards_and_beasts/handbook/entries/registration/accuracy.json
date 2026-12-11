@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:registration",
+  "title": "handbook.wizards_and_beasts.welcome.page2.heading",
+  "icon": "wizards_and_beasts:quill",
+  "sort_index": 10,
+  "map": [
+    2,
+    0
+  ],
+  "after": [
+    "wizards_and_beasts:registration/issued"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.welcome.page2.body"
+    }
+  ]
+}

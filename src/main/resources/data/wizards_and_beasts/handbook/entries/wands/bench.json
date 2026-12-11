@@ -1,0 +1,20 @@
+{
+  "category": "wizards_and_beasts:wands",
+  "title": "handbook.wizards_and_beasts.wands.page6.heading",
+  "icon": "wizards_and_beasts:wandmakers_bench",
+  "sort_index": 50,
+  "map": [
+    6,
+    3
+  ],
+  "after": [
+    "wizards_and_beasts:wands/private_manufacture"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.wands.page6.body",
+      "margin": "handbook.wizards_and_beasts.wands.bench.margin"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "category": "wizards_and_beasts:beasts",
+  "title": "handbook.wizards_and_beasts.bestiary_crossref.page3.heading",
+  "icon": "wizards_and_beasts:niffler_spawn_egg",
+  "sort_index": 20,
+  "unlocked_by": "wizards_and_beasts:progression/bestiary",
+  "hint": "handbook.wizards_and_beasts.beasts.interactions.hint",
+  "map": [
+    5,
+    1
+  ],
+  "after": [
+    "wizards_and_beasts:beasts/the_bestiary"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.bestiary_crossref.page3.body"
+    }
+  ]
+}

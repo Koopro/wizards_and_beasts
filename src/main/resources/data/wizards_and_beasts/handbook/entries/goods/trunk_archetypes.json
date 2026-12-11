@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:goods",
+  "title": "handbook.wizards_and_beasts.trunks.page2.heading",
+  "icon": "wizards_and_beasts:expanded_trunk",
+  "sort_index": 40,
+  "map": [
+    7,
+    0
+  ],
+  "after": [
+    "wizards_and_beasts:goods/extension_charm"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.trunks.page2.body"
+    }
+  ]
+}

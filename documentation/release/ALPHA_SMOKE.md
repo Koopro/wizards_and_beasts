@@ -178,7 +178,13 @@ Two groups, and the whole point of this step is that they behave differently —
 ## S10 — Handbook
 
 1. `/give @s wizards_and_beasts:ministry_handbook`, open it.
-2. **Expect:** twelve chapters, drawn procedurally, all navigable.
+2. **Expect:** a contents page with nine Part tabs on the right edge, a search line and "Begin with" entries.
+3. Open Part II (Wands). **Expect:** a list of entries with one redacted "RESTRICTED" row; hovering it shows a hint.
+   The book-and-chart switch at the top swaps to a chart of the same entries joined by ink lines.
+4. Open an entry, lay a ribbon (ribbon tab above the page), close and reopen. **Expect:** the ribbon on the contents
+   page, the entry ticked as read in its Part.
+5. Craft a wand (earns `progression/wand`). **Expect:** a violet Ministry memo slides in ("New entry: ...") and the
+   redacted row is now readable.
 
 ---
 

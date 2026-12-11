@@ -204,6 +204,14 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** The reader's own copy of the Ministry Handbook: earned entries, entries read, ribbons. Kept through death. */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.handbook.PlayerHandbookData>> HANDBOOK_DATA =
+            ATTACHMENTS.register("handbook_data", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.handbook.PlayerHandbookData.EMPTY)
+                    .serialize(at.koopro.wizardsandbeasts.handbook.PlayerHandbookData.CODEC.fieldOf("handbook"))
+                    .copyOnDeath()
+                    .build());
+
     public static final Supplier<AttachmentType<PlayerAbilityData>> PLAYER_ABILITY_DATA =
             ATTACHMENTS.register("player_ability_data", () -> AttachmentType.builder(() -> PlayerAbilityData.DEFAULT)
                     .serialize(PlayerAbilityData.CODEC.fieldOf("data"))

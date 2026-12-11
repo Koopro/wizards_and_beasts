@@ -1,0 +1,22 @@
+{
+  "category": "wizards_and_beasts:wands",
+  "title": "handbook.wizards_and_beasts.wands.page7.heading",
+  "icon": "wizards_and_beasts:phoenix_feather",
+  "sort_index": 60,
+  "unlocked_by": "wizards_and_beasts:progression/wand",
+  "hint": "handbook.wizards_and_beasts.wands.resonance.hint",
+  "map": [
+    7,
+    1
+  ],
+  "after": [
+    "wizards_and_beasts:wands/licensed_wandmakers",
+    "wizards_and_beasts:wands/bench"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.wands.page7.body"
+    }
+  ]
+}

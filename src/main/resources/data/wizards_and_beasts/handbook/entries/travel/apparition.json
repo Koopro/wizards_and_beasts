@@ -1,0 +1,17 @@
+{
+  "category": "wizards_and_beasts:travel",
+  "title": "handbook.wizards_and_beasts.apparition.page1.heading",
+  "icon": "wizards_and_beasts:portkey",
+  "sort_index": 80,
+  "map": [
+    5,
+    2
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.apparition.page1.body",
+      "margin": "handbook.wizards_and_beasts.travel.apparition.margin"
+    }
+  ]
+}

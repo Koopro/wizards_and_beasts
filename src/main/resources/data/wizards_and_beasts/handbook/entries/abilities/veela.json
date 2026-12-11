@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:abilities",
+  "title": "handbook.wizards_and_beasts.abilities.page9.heading",
+  "icon": "wizards_and_beasts:veela_hair",
+  "sort_index": 70,
+  "map": [
+    5,
+    3
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.abilities.page9.body"
+    }
+  ]
+}

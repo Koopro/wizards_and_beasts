@@ -1,0 +1,20 @@
+{
+  "category": "wizards_and_beasts:travel",
+  "title": "handbook.wizards_and_beasts.brooms.page5.heading",
+  "icon": "wizards_and_beasts:broom",
+  "sort_index": 30,
+  "map": [
+    2,
+    1
+  ],
+  "after": [
+    "wizards_and_beasts:travel/broom_registration"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.brooms.page5.body",
+      "margin": "handbook.wizards_and_beasts.travel.handling.margin"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:travel",
+  "title": "handbook.wizards_and_beasts.brooms.page3.heading",
+  "icon": "wizards_and_beasts:cleansweep_seven",
+  "sort_index": 20,
+  "map": [
+    4,
+    0
+  ],
+  "after": [
+    "wizards_and_beasts:travel/broom_models"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.brooms.page3.body"
+    }
+  ]
+}

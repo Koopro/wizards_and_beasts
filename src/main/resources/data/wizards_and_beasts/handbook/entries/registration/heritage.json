@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:registration",
+  "title": "handbook.wizards_and_beasts.heritage.page1.heading",
+  "icon": "wizards_and_beasts:sorting_hat",
+  "sort_index": 20,
+  "map": [
+    2,
+    2
+  ],
+  "after": [
+    "wizards_and_beasts:registration/issued"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.heritage.page1.body"
+    }
+  ]
+}

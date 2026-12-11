@@ -11,5 +11,13 @@ public final class ModNetworkHandbook {
                 SyncHandbookPayload.TYPE,
                 SyncHandbookPayload.STREAM_CODEC,
                 ClientPayloadHandlers::handleSyncHandbook);
+        registrar.playToClient(
+                HandbookProgressPayload.TYPE,
+                HandbookProgressPayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleHandbookProgress);
+        registrar.playToServer(
+                HandbookActionC2SPayload.TYPE,
+                HandbookActionC2SPayload.STREAM_CODEC,
+                HandbookActionC2SPayload::handle);
     }
 }

@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:abilities",
+  "title": "handbook.wizards_and_beasts.abilities.page8.heading",
+  "icon": "wizards_and_beasts:blood_replenishing_potion",
+  "sort_index": 60,
+  "map": [
+    3,
+    3
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.abilities.page8.body"
+    }
+  ]
+}

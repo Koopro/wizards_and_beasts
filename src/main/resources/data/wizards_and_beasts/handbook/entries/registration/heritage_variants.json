@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:registration",
+  "title": "handbook.wizards_and_beasts.heritage.page2.heading",
+  "icon": "wizards_and_beasts:famous_wizard_card",
+  "sort_index": 30,
+  "map": [
+    4,
+    2
+  ],
+  "after": [
+    "wizards_and_beasts:registration/heritage"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.heritage.page2.body"
+    }
+  ]
+}

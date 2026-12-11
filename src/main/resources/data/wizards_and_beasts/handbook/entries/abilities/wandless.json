@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:abilities",
+  "title": "handbook.wizards_and_beasts.abilities.page6.heading",
+  "icon": "wizards_and_beasts:wand",
+  "sort_index": 40,
+  "map": [
+    8,
+    0
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.abilities.page6.body"
+    }
+  ]
+}

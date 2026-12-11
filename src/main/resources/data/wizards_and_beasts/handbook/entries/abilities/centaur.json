@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:abilities",
+  "title": "handbook.wizards_and_beasts.abilities.page10.heading",
+  "icon": "wizards_and_beasts:crystal_ball",
+  "sort_index": 80,
+  "map": [
+    7,
+    3
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.abilities.page10.body"
+    }
+  ]
+}

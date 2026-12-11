@@ -1,0 +1,22 @@
+{
+  "category": "wizards_and_beasts:spells",
+  "title": "handbook.wizards_and_beasts.spells.page4.heading",
+  "icon": "wizards_and_beasts:torn_spell_page",
+  "sort_index": 50,
+  "unlocked_by": "wizards_and_beasts:progression/spell_teacher",
+  "hint": "handbook.wizards_and_beasts.spells.restricted.hint",
+  "map": [
+    6,
+    1
+  ],
+  "after": [
+    "wizards_and_beasts:spells/casting",
+    "wizards_and_beasts:spells/learning"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.spells.page4.body"
+    }
+  ]
+}

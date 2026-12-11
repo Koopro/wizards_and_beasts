@@ -197,7 +197,8 @@ that are not creatures, are:
 | `bestiary_portraits.py` | 107 bestiary icons + silhouettes, rendered from the real rigs and skins |
 | `chocolate_frog.py`, `duelling_dummy.py`, `villager_wandmaker.py`, `protego_shield_skin.py`, `animagus_skins.py`, `omnioculars_scope.py` | one-off entity skins, villager profession + hat, Protego ward, Animagus hawk/beetle, scope overlay |
 | `gen_npc_skins.py` | 16 settlement people, `settlement_npc/<role>_<n>.png` (one per name the role gives out). Classic player layout; outer garment on the overlay layers, hair/spectacles on the hat layer; `--out DIR` writes a sandbox copy |
-| `texture_cleanup.py` | the cleaned handbook book/emblem and Obscurial stress meter (idempotent) |
+| `texture_cleanup.py` | the cleaned handbook emblem and Obscurial stress meter (idempotent) |
+| `handbook_textures.py` | `gui/handbook/book.png` (register book, 360x224), `map.png` (folded chart, 340x204) and `marks.png` (paper plane, ribbon, arrows, seals, chart nodes); every texel set by hand rules, no noise. Run `python3 tools/handbook_textures.py <repo>` |
 | `player_geo.py` | `geckolib/models/entity/player.geo.json` (from vanilla's player mesh) |
 | `skill_web_layout.py` | node coordinates in `data/.../skill_nodes/` |
 

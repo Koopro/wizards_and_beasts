@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:abilities",
+  "title": "handbook.wizards_and_beasts.abilities.page3.heading",
+  "icon": "wizards_and_beasts:enchanted_mirror",
+  "sort_index": 10,
+  "map": [
+    2,
+    0
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.abilities.page3.body"
+    }
+  ]
+}

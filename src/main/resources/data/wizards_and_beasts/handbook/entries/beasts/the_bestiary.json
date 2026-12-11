@@ -1,0 +1,24 @@
+{
+  "category": "wizards_and_beasts:beasts",
+  "title": "handbook.wizards_and_beasts.beasts.the_bestiary.title",
+  "icon": "wizards_and_beasts:bestiary",
+  "sort_index": 10,
+  "map": [
+    3,
+    1
+  ],
+  "after": [
+    "wizards_and_beasts:beasts/classification"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.beasts.the_bestiary.body"
+    },
+    {
+      "type": "cross_ref",
+      "target_type": "bestiary",
+      "entry_id": "wizards_and_beasts:niffler"
+    }
+  ]
+}

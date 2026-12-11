@@ -239,7 +239,8 @@ The mod uses two patterns. **Custom dynamic registries** are registered in `Wand
 | Vocations | `wizards_and_beasts/vocations/*.json` | vocation codec → `VocationLoader` | `vocations/duelist.json` |
 | Pocket templates | `wizards_and_beasts/pocket_templates/*.json` | template codec → `PocketTemplateLoader` | inspect `pocket_templates/*` |
 | Broom definitions | expected reload path owned by `BroomDefinitionLoader` | loader is registered even though no bundled `brooms` JSON directory is present in this snapshot | addon/datapack extension point |
-| Handbook chapters | loader owned by `HandbookChapterManager` | reload listener | inspect matching resource path before authoring |
+| Handbook parts | `wizards_and_beasts/handbook/categories/*.json` | `HandbookCategory.FILE_CODEC` → `HandbookBook.CategoryLoader` | `handbook/categories/wands.json` |
+| Handbook entries | `wizards_and_beasts/handbook/entries/<part>/*.json` | `HandbookEntry.FILE_CODEC` → `HandbookBook.EntryLoader` (guarded by `HandbookContentTest`) | `handbook/entries/wands/resonance.json` |
 | Wand modules | loader owned by `WandModuleLoader` | reload listener + programmatic bootstrap | inspect matching resource path before authoring |
 | Map discovery rules | `wizards_and_beasts/map_discovery/*.json` | `MapDiscoveryRule.CODEC` (sealed + dispatch) → `MapDiscoveryRuleLoader` → `MapDiscoveryRules` | `map_discovery/hogwarts.json` |
 

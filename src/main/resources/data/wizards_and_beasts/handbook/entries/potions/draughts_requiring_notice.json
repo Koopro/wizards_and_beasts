@@ -1,0 +1,22 @@
+{
+  "category": "wizards_and_beasts:potions",
+  "title": "handbook.wizards_and_beasts.potions.page8.heading",
+  "icon": "wizards_and_beasts:moste_potente_potions",
+  "sort_index": 70,
+  "unlocked_by": "wizards_and_beasts:progression/brew",
+  "hint": "handbook.wizards_and_beasts.potions.draughts_requiring_notice.hint",
+  "map": [
+    8,
+    2
+  ],
+  "after": [
+    "wizards_and_beasts:potions/reading_the_pot",
+    "wizards_and_beasts:potions/experiments"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.potions.page8.body"
+    }
+  ]
+}

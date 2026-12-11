@@ -1,0 +1,20 @@
+{
+  "category": "wizards_and_beasts:spells",
+  "title": "handbook.wizards_and_beasts.spells.page5.heading",
+  "icon": "wizards_and_beasts:shield_hat",
+  "sort_index": 40,
+  "map": [
+    4,
+    2
+  ],
+  "after": [
+    "wizards_and_beasts:spells/casting"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.spells.page5.body",
+      "margin": "handbook.wizards_and_beasts.spells.protego.margin"
+    }
+  ]
+}

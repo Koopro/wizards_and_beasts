@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:spells",
+  "title": "handbook.wizards_and_beasts.spells.page2.heading",
+  "icon": "wizards_and_beasts:wand",
+  "sort_index": 30,
+  "map": [
+    2,
+    2
+  ],
+  "after": [
+    "wizards_and_beasts:spells/licensed_spells"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.spells.page2.body"
+    }
+  ]
+}

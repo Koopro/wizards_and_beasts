@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:spells",
+  "title": "handbook.wizards_and_beasts.skills.page3.heading",
+  "icon": "wizards_and_beasts:prefect_badge",
+  "sort_index": 80,
+  "map": [
+    4,
+    4
+  ],
+  "after": [
+    "wizards_and_beasts:spells/proficiency"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.skills.page3.body"
+    }
+  ]
+}

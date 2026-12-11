@@ -35,7 +35,8 @@ import at.koopro.wizardsandbeasts.network.bestiary.BestiaryDataSyncPayload;
 import at.koopro.wizardsandbeasts.network.bestiary.SyncBestiaryEntriesPayload;
 import at.koopro.wizardsandbeasts.network.bestiary.niffler.NifflerCarrySyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.handbook.SyncHandbookPayload;
-import at.koopro.wizardsandbeasts.handbook.HandbookChapterManager;
+import at.koopro.wizardsandbeasts.handbook.HandbookBook;
+import at.koopro.wizardsandbeasts.network.handbook.HandbookProgressPayload;
 import at.koopro.wizardsandbeasts.network.bloodpact.SBreakPactPayload;
 import at.koopro.wizardsandbeasts.network.bloodpact.SUpdateVialPayload;
 import at.koopro.wizardsandbeasts.network.currency.GringottsOpenS2CPayload;
@@ -196,7 +197,15 @@ public final class ClientPayloadHandlers {
     }
 
     public static void handleSyncHandbook(SyncHandbookPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> HandbookChapterManager.setClientChapters(payload.chapters()));
+        context.enqueueWork(() -> {
+            HandbookBook.setClient(payload.book());
+            at.koopro.wizardsandbeasts.client.handbook.HandbookClient.acceptRecipes(payload.recipes());
+        });
+    }
+
+    public static void handleHandbookProgress(HandbookProgressPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> at.koopro.wizardsandbeasts.client.handbook.HandbookClient.accept(
+                payload.data(), payload.announce()));
     }
 
     public static void handleNifflerCarrySync(NifflerCarrySyncS2CPayload payload, IPayloadContext context) {

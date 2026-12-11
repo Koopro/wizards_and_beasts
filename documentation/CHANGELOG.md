@@ -6,6 +6,24 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Ministry Handbook redesigned (2026-12-11)
+
+- **Changed:** the Handbook is now a register book in nine Parts (Registration, Wands, Spells, Abilities, Potions,
+  Travel, Beasts, Goods, Law) with coloured tabs on the right edge, 73 entries instead of 16 long chapters, a contents
+  page with a search line, "Begin with" and "New since last reading" lists, and a read tally per Part.
+- **Added:** every Part can be read as a list or as a folded chart of its entries joined by ink lines (read entries
+  sealed, open ones inked, restricted ones under wax).
+- **Added:** restricted entries. Five entries are redacted until their advancement is earned (first wand, a spell
+  teacher, a first brew, a splinching, the Bestiary); hovering the redaction gives a hint. When one opens, a violet
+  Ministry memo (OotP ch. 7) flies in as a toast.
+- **Added:** ribbons (up to six bookmarks), read marks and unlocks are kept per player and survive death.
+- **Added:** margin notes in a second hand, after the annotated textbook in HBP ch. 9 (original design), item
+  spotlights (Galleon, pewter cauldron, Floo Powder), inline crafting recipes sent by the server, links between entries.
+- **Changed:** new hand-set book, chart and marks textures (no noise). The Floo hearth build guide moved into
+  Part VI and works as before.
+- **Removed:** the old chapter format (`handbook/chapters/*.json`, `HandbookChapter`); datapacks must use
+  `handbook/categories` and `handbook/entries`.
+
 ### Broomsticks rebuilt (2026-12-11)
 
 - **Changed:** all eight brooms have new models and skins, in the world, in the hand and as inventory icons. Every

@@ -1,0 +1,24 @@
+{
+  "category": "wizards_and_beasts:potions",
+  "title": "handbook.wizards_and_beasts.potions.page7.heading",
+  "icon": "wizards_and_beasts:pewter_cauldron",
+  "sort_index": 60,
+  "map": [
+    4,
+    4
+  ],
+  "after": [
+    "wizards_and_beasts:potions/at_the_cauldron"
+  ],
+  "pages": [
+    {
+      "type": "spotlight",
+      "item": "wizards_and_beasts:pewter_cauldron",
+      "body": "handbook.wizards_and_beasts.potions.cauldrons.spotlight"
+    },
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.potions.page7.body"
+    }
+  ]
+}

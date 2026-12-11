@@ -1,0 +1,35 @@
+{
+  "category": "wizards_and_beasts:travel",
+  "title": "handbook.wizards_and_beasts.floo.build.heading",
+  "icon": "wizards_and_beasts:floo_grate",
+  "sort_index": 50,
+  "map": [
+    0,
+    2
+  ],
+  "pages": [
+    {
+      "type": "construction",
+      "structure": "wizards_and_beasts:cottage",
+      "body": "handbook.wizards_and_beasts.floo.build.body"
+    },
+    {
+      "type": "construction",
+      "structure": "wizards_and_beasts:castle",
+      "heading": "handbook.wizards_and_beasts.floo.build.castle.heading",
+      "body": "handbook.wizards_and_beasts.floo.build.castle.body"
+    },
+    {
+      "type": "construction",
+      "structure": "wizards_and_beasts:atrium",
+      "heading": "handbook.wizards_and_beasts.floo.build.atrium.heading",
+      "body": "handbook.wizards_and_beasts.floo.build.atrium.body"
+    },
+    {
+      "type": "construction",
+      "structure": "wizards_and_beasts:shop",
+      "heading": "handbook.wizards_and_beasts.floo.build.shop.heading",
+      "body": "handbook.wizards_and_beasts.floo.build.shop.body"
+    }
+  ]
+}

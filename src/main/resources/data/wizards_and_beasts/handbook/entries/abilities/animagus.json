@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:abilities",
+  "title": "handbook.wizards_and_beasts.abilities.page2.heading",
+  "icon": "wizards_and_beasts:mandrake_leaf",
+  "sort_index": 0,
+  "map": [
+    0,
+    0
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.abilities.page2.body"
+    }
+  ]
+}

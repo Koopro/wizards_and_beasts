@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:spells",
+  "title": "handbook.wizards_and_beasts.spells.learning.heading",
+  "icon": "wizards_and_beasts:standard_book_of_spells",
+  "sort_index": 10,
+  "map": [
+    2,
+    0
+  ],
+  "after": [
+    "wizards_and_beasts:spells/licensed_spells"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.spells.learning.body"
+    }
+  ]
+}

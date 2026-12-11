@@ -21,7 +21,7 @@ import at.koopro.wizardsandbeasts.wand.customization.WandModuleRegistry;
 import at.koopro.wizardsandbeasts.event.brew.RegisterBrewsEvent;
 import at.koopro.wizardsandbeasts.event.spell.RegisterSpellsEvent;
 import at.koopro.wizardsandbeasts.bestiary.BestiaryEntryLoader;
-import at.koopro.wizardsandbeasts.handbook.HandbookChapterManager;
+import at.koopro.wizardsandbeasts.handbook.HandbookBook;
 import at.koopro.wizardsandbeasts.creature.CreatureDefinitionLoader;
 import at.koopro.wizardsandbeasts.creature.bond.BondProfileLoader;
 import at.koopro.wizardsandbeasts.registry.ModCreatures;
@@ -243,9 +243,13 @@ public class WizardsAndBeastsMod {
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "bestiary_harvest_reload_listener"),
                     new at.koopro.wizardsandbeasts.bestiary.harvest.HarvestRuleLoader());
+            // The Ministry Handbook: its Parts and their entries, two folders read into one book.
             event.addListener(
-                    Identifier.fromNamespaceAndPath(MODID, "handbook_chapter_reload_listener"),
-                    new HandbookChapterManager());
+                    Identifier.fromNamespaceAndPath(MODID, "handbook_category_reload_listener"),
+                    new HandbookBook.CategoryLoader());
+            event.addListener(
+                    Identifier.fromNamespaceAndPath(MODID, "handbook_entry_reload_listener"),
+                    new HandbookBook.EntryLoader());
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "floo_hearth_reload_listener"),
                     new at.koopro.wizardsandbeasts.floo.hearth.HearthPatterns());

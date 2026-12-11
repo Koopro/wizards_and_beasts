@@ -1,0 +1,28 @@
+{
+  "category": "wizards_and_beasts:travel",
+  "title": "handbook.wizards_and_beasts.floo.page2.heading",
+  "icon": "wizards_and_beasts:floo_powder",
+  "sort_index": 70,
+  "map": [
+    4,
+    3
+  ],
+  "after": [
+    "wizards_and_beasts:travel/floo_connecting"
+  ],
+  "pages": [
+    {
+      "type": "spotlight",
+      "item": "wizards_and_beasts:floo_powder",
+      "body": "handbook.wizards_and_beasts.travel.floo_travel.spotlight"
+    },
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.floo.page2.body"
+    },
+    {
+      "type": "recipe",
+      "recipe_id": "wizards_and_beasts:floo_powder"
+    }
+  ]
+}

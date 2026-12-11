@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:spells",
+  "title": "handbook.wizards_and_beasts.spells.copying.heading",
+  "icon": "wizards_and_beasts:ink_bottle",
+  "sort_index": 20,
+  "map": [
+    4,
+    0
+  ],
+  "after": [
+    "wizards_and_beasts:spells/learning"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.spells.copying.body"
+    }
+  ]
+}

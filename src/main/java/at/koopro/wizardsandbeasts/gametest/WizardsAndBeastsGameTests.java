@@ -132,6 +132,7 @@ public final class WizardsAndBeastsGameTests {
         SpellLearningTests.contribute(registrar);
         SpellTraceTests.contribute(registrar);
         SpellAcquisitionTests.contribute(registrar);
+        HandbookTests.contribute(registrar);
         ApprenticePathTests.contribute(registrar);
         ChamberTests.contribute(registrar);
         SettlementTests.contribute(registrar);

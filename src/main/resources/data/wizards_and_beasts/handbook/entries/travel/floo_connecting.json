@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:travel",
+  "title": "handbook.wizards_and_beasts.floo.page1.heading",
+  "icon": "wizards_and_beasts:floo_grate",
+  "sort_index": 60,
+  "map": [
+    2,
+    3
+  ],
+  "after": [
+    "wizards_and_beasts:travel/floo_hearths"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.floo.page1.body"
+    }
+  ]
+}

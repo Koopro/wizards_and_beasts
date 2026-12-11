@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:travel",
+  "title": "handbook.wizards_and_beasts.apparition.page3.heading",
+  "icon": "wizards_and_beasts:ministry_license_scroll",
+  "sort_index": 100,
+  "map": [
+    7,
+    4
+  ],
+  "after": [
+    "wizards_and_beasts:travel/apparition"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.apparition.page3.body"
+    }
+  ]
+}

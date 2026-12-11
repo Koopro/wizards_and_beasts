@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:spells",
+  "title": "handbook.wizards_and_beasts.gamps_law.page1.heading",
+  "icon": "wizards_and_beasts:parchment",
+  "sort_index": 90,
+  "map": [
+    6,
+    3
+  ],
+  "after": [
+    "wizards_and_beasts:spells/casting"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.gamps_law.page1.body"
+    }
+  ]
+}

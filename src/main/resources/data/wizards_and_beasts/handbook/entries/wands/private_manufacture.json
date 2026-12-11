@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:wands",
+  "title": "handbook.wizards_and_beasts.wands.page5.heading",
+  "icon": "wizards_and_beasts:wand_blank",
+  "sort_index": 40,
+  "map": [
+    4,
+    3
+  ],
+  "after": [
+    "wizards_and_beasts:wands/ollivander"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.wands.page5.body"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:potions",
+  "title": "handbook.wizards_and_beasts.potions.page5.heading",
+  "icon": "wizards_and_beasts:brass_cauldron",
+  "sort_index": 40,
+  "map": [
+    4,
+    2
+  ],
+  "after": [
+    "wizards_and_beasts:potions/brewers_hand"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.potions.page5.body"
+    }
+  ]
+}

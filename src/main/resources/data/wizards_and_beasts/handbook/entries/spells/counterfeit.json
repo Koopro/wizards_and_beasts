@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:spells",
+  "title": "handbook.wizards_and_beasts.gamps_law.page3.heading",
+  "icon": "wizards_and_beasts:counterfeit_galleon",
+  "sort_index": 110,
+  "map": [
+    8,
+    3
+  ],
+  "after": [
+    "wizards_and_beasts:spells/gamps_law"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.gamps_law.page3.body"
+    }
+  ]
+}

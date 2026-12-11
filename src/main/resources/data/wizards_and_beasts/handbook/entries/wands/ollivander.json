@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:wands",
+  "title": "handbook.wizards_and_beasts.wands.page3.heading",
+  "icon": "wizards_and_beasts:wand",
+  "sort_index": 20,
+  "map": [
+    2,
+    2
+  ],
+  "after": [
+    "wizards_and_beasts:wands/registration"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.wands.page3.body"
+    }
+  ]
+}

@@ -142,7 +142,8 @@ final class DiagnosticReports {
         table(out, "standing_gates", at.koopro.wizardsandbeasts.standing.gate.StandingGates::count);
         table(out, "spell_law", at.koopro.wizardsandbeasts.ministry.trace.SpellLawRegistry::count);
         table(out, "npc_case_templates", () -> at.koopro.wizardsandbeasts.ministry.trace.NpcCaseTemplates.all().size());
-        table(out, "handbook_chapters", () -> at.koopro.wizardsandbeasts.handbook.HandbookChapterManager.serverChapters().size());
+        table(out, "handbook_categories", () -> at.koopro.wizardsandbeasts.handbook.HandbookBook.server().categories().size());
+        table(out, "handbook_entries", () -> at.koopro.wizardsandbeasts.handbook.HandbookBook.server().entries().size());
 
         out.section("checks");
         int misses = at.koopro.wizardsandbeasts.heritage.appearance.HeritageAppearanceRegistry.reportedMissCount();

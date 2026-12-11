@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:goods",
+  "title": "handbook.wizards_and_beasts.trunks.page1.heading",
+  "icon": "wizards_and_beasts:enchanted_trunk",
+  "sort_index": 30,
+  "map": [
+    5,
+    1
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.trunks.page1.body"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:spells",
+  "title": "handbook.wizards_and_beasts.skills.page1.heading",
+  "icon": "wizards_and_beasts:quill",
+  "sort_index": 60,
+  "map": [
+    0,
+    4
+  ],
+  "after": [
+    "wizards_and_beasts:spells/licensed_spells"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.skills.page1.body"
+    }
+  ]
+}

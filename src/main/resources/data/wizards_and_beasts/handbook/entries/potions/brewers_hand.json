@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:potions",
+  "title": "handbook.wizards_and_beasts.potions.page4.heading",
+  "icon": "wizards_and_beasts:potion_knife",
+  "sort_index": 30,
+  "map": [
+    2,
+    2
+  ],
+  "after": [
+    "wizards_and_beasts:potions/what_a_brewer_knows"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.potions.page4.body"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "handbook.wizards_and_beasts.part.spells.title",
+  "intro": "handbook.wizards_and_beasts.part.spells.intro",
+  "icon": "wizards_and_beasts:standard_book_of_spells",
+  "sort_index": 20,
+  "numeral": "III",
+  "tab_colour": "#3F5F7A"
+}

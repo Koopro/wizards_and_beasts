@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:spells",
+  "title": "handbook.wizards_and_beasts.spells.page1.heading",
+  "icon": "wizards_and_beasts:standard_book_of_spells",
+  "sort_index": 0,
+  "map": [
+    0,
+    1
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.spells.page1.body"
+    }
+  ]
+}

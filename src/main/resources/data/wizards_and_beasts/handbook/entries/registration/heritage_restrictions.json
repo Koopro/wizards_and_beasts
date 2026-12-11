@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:registration",
+  "title": "handbook.wizards_and_beasts.heritage.page3.heading",
+  "icon": "wizards_and_beasts:ministry_license_scroll",
+  "sort_index": 40,
+  "map": [
+    6,
+    2
+  ],
+  "after": [
+    "wizards_and_beasts:registration/heritage_variants"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.heritage.page3.body"
+    }
+  ]
+}

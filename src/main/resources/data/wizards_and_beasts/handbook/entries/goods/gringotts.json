@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:goods",
+  "title": "handbook.wizards_and_beasts.currency.page2.heading",
+  "icon": "wizards_and_beasts:gringotts_scales",
+  "sort_index": 10,
+  "map": [
+    2,
+    0
+  ],
+  "after": [
+    "wizards_and_beasts:goods/currency"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.currency.page2.body"
+    }
+  ]
+}

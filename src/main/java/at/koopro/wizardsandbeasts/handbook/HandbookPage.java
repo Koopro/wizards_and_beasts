@@ -9,15 +9,21 @@ import net.minecraft.util.StringRepresentable;
 import java.util.Optional;
 
 /**
- * A single page of a {@link HandbookChapter}. Sealed interface with a dispatch codec on the
+ * A single page of a {@link HandbookEntry}. Sealed interface with a dispatch codec on the
  * {@code "type"} field, mirroring {@code SkillNodeEffect} / {@code SpellEffectComponent}.
+ *
+ * <p>Every string a page carries is a lang key, never prose (guarded by {@code HandbookCodecTest}).
+ * A {@code margin} key, where a page takes one, is a note in a second hand: practical advice in the
+ * margin of the Ministry's prose, after the annotated textbook of <i>Half-Blood Prince</i> ch. 9.
  */
 public sealed interface HandbookPage permits
         HandbookPage.Text,
         HandbookPage.Recipe,
         HandbookPage.Image,
         HandbookPage.CrossRef,
-        HandbookPage.Construction {
+        HandbookPage.Construction,
+        HandbookPage.Spotlight,
+        HandbookPage.Link {
 
     Codec<HandbookPage> CODEC = HandbookPage.Type.CODEC.dispatch(HandbookPage::type, HandbookPage.Type::codec);
 
@@ -28,7 +34,9 @@ public sealed interface HandbookPage permits
         RECIPE("recipe", Recipe.CODEC),
         IMAGE("image", Image.CODEC),
         CROSS_REF("cross_ref", CrossRef.CODEC),
-        CONSTRUCTION("construction", Construction.CODEC);
+        CONSTRUCTION("construction", Construction.CODEC),
+        SPOTLIGHT("spotlight", Spotlight.CODEC),
+        LINK("link", Link.CODEC);
 
         public static final Codec<Type> CODEC = StringRepresentable.fromValues(Type::values);
 
@@ -50,12 +58,17 @@ public sealed interface HandbookPage permits
         }
     }
 
-    /** Plain narrative page. {@code heading} is optional; {@code body} is the wrapped text. */
-    record Text(Optional<String> heading, String body) implements HandbookPage {
+    /** Plain narrative page. {@code heading} and {@code margin} are optional; {@code body} is the wrapped text. */
+    record Text(Optional<String> heading, String body, Optional<String> margin) implements HandbookPage {
         public static final MapCodec<Text> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.STRING.optionalFieldOf("heading").forGetter(Text::heading),
-                Codec.STRING.fieldOf("body").forGetter(Text::body)
+                Codec.STRING.fieldOf("body").forGetter(Text::body),
+                Codec.STRING.optionalFieldOf("margin").forGetter(Text::margin)
         ).apply(instance, Text::new));
+
+        public Text(Optional<String> heading, String body) {
+            this(heading, body, Optional.empty());
+        }
 
         @Override
         public Type type() {
@@ -117,6 +130,41 @@ public sealed interface HandbookPage permits
         @Override
         public Type type() {
             return Type.CONSTRUCTION;
+        }
+    }
+
+    /**
+     * One thing shown large in a frame, after Patchouli's spotlight page: the item the entry is about, named under the
+     * frame, with the page's text below it.
+     */
+    record Spotlight(Identifier item, Optional<String> caption, Optional<String> body, Optional<String> margin)
+            implements HandbookPage {
+        public static final MapCodec<Spotlight> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Identifier.CODEC.fieldOf("item").forGetter(Spotlight::item),
+                Codec.STRING.optionalFieldOf("caption").forGetter(Spotlight::caption),
+                Codec.STRING.optionalFieldOf("body").forGetter(Spotlight::body),
+                Codec.STRING.optionalFieldOf("margin").forGetter(Spotlight::margin)
+        ).apply(instance, Spotlight::new));
+
+        @Override
+        public Type type() {
+            return Type.SPOTLIGHT;
+        }
+    }
+
+    /**
+     * "See also": a pressable reference to another entry of the handbook. {@code body} is optional words above it.
+     * A link to an entry the reader has not unlocked shows, but redacted, and does not open.
+     */
+    record Link(Identifier entry, Optional<String> body) implements HandbookPage {
+        public static final MapCodec<Link> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Identifier.CODEC.fieldOf("entry").forGetter(Link::entry),
+                Codec.STRING.optionalFieldOf("body").forGetter(Link::body)
+        ).apply(instance, Link::new));
+
+        @Override
+        public Type type() {
+            return Type.LINK;
         }
     }
 }

@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:potions",
+  "title": "handbook.wizards_and_beasts.potions.page2.heading",
+  "icon": "wizards_and_beasts:advanced_potion_making",
+  "sort_index": 10,
+  "map": [
+    2,
+    0
+  ],
+  "after": [
+    "wizards_and_beasts:potions/what_a_brewer_knows"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.potions.page2.body"
+    }
+  ]
+}

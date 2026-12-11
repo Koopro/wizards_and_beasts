@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:potions",
+  "title": "handbook.wizards_and_beasts.potions.page1.heading",
+  "icon": "wizards_and_beasts:magical_draughts_and_potions",
+  "sort_index": 0,
+  "map": [
+    0,
+    1
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.potions.page1.body"
+    }
+  ]
+}

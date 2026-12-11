@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:law",
+  "title": "handbook.wizards_and_beasts.ministry_law.page5.heading",
+  "icon": "wizards_and_beasts:head_badge",
+  "sort_index": 40,
+  "map": [
+    4,
+    2
+  ],
+  "after": [
+    "wizards_and_beasts:law/notoriety"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.ministry_law.page5.body"
+    }
+  ]
+}

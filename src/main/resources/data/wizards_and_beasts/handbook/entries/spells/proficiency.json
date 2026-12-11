@@ -1,0 +1,20 @@
+{
+  "category": "wizards_and_beasts:spells",
+  "title": "handbook.wizards_and_beasts.skills.page2.heading",
+  "icon": "wizards_and_beasts:head_badge",
+  "sort_index": 70,
+  "map": [
+    2,
+    4
+  ],
+  "after": [
+    "wizards_and_beasts:spells/skill_tree",
+    "wizards_and_beasts:spells/casting"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.skills.page2.body"
+    }
+  ]
+}

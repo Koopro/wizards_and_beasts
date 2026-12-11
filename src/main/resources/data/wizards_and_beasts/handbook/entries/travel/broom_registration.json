@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:travel",
+  "title": "handbook.wizards_and_beasts.brooms.page1.heading",
+  "icon": "wizards_and_beasts:broom",
+  "sort_index": 0,
+  "map": [
+    0,
+    0
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.brooms.page1.body"
+    }
+  ]
+}

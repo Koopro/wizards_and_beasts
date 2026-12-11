@@ -1,0 +1,19 @@
+{
+  "category": "wizards_and_beasts:law",
+  "title": "handbook.wizards_and_beasts.ministry_law.page3.heading",
+  "icon": "wizards_and_beasts:daily_prophet",
+  "sort_index": 20,
+  "map": [
+    4,
+    0
+  ],
+  "after": [
+    "wizards_and_beasts:law/notoriety"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.ministry_law.page3.body"
+    }
+  ]
+}

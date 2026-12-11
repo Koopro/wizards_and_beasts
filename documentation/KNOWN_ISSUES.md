@@ -1159,8 +1159,8 @@ Animagus stage. Potions (`potionBrewPoints`, awarded by `CauldronBlockEntity`) a
 reads a dead counter as its *only* input. Not fixed here because the mod has no arithmancy,
 divination, astronomy or muggle-studies content to hang an increment on — wiring them would mean
 inventing those systems, not connecting existing ones. History of Magic is the closest to
-reachable: the Handbook exists, but it is a client-only screen with no server-side "chapter read"
-signal, so `recordLoreEntry` has nothing to call it.
+reachable: since 2026-12-11 the Handbook records a server-side "entry read" (`HandbookProgress.markRead`), but
+the Handbook is Ministry procedure, not history, so it deliberately does not feed `markLoreEntryRead`.
 
 ### 8a.3 Four selectable Animagus forms have no datapack definition — resolved 2026-10-06
 

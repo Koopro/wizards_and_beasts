@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:wands",
+  "title": "handbook.wizards_and_beasts.wands.page1.heading",
+  "icon": "wizards_and_beasts:ministry_license_scroll",
+  "sort_index": 0,
+  "map": [
+    0,
+    2
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.wands.page1.body"
+    }
+  ]
+}
