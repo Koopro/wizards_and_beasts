@@ -45,9 +45,15 @@ final class JournalPageWriter {
 
     static List<Block> write(JournalLayout.Page page, BestiaryEntry entry, DiscoveryTier tier, PlayerBestiaryData data,
                              JournalFacts facts, JournalLayout layout) {
+        return write(page, entry, tier, data, facts, layout, java.util.Set.of());
+    }
+
+    /** The same, leaving out sections the page shows another way (the classification is a stamp on the plate). */
+    static List<Block> write(JournalLayout.Page page, BestiaryEntry entry, DiscoveryTier tier, PlayerBestiaryData data,
+                             JournalFacts facts, JournalLayout layout, java.util.Set<JournalSection> skip) {
         List<Block> out = new ArrayList<>();
         for (JournalReveal.SectionView view : JournalReveal.reveal(layout, tier)) {
-            if (view.page() != page) {
+            if (view.page() != page || skip.contains(view.section())) {
                 continue;
             }
             out.add(new Block(Component.translatable(view.section().headingKey()), Ink.HEADING));

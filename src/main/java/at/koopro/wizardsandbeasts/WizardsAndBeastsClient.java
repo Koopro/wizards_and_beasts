@@ -63,6 +63,8 @@ public class WizardsAndBeastsClient {
                     at.koopro.wizardsandbeasts.client.wand.gui.WandPreviewRenderer::new);
             event.register(at.koopro.wizardsandbeasts.client.handbook.StructurePreviewRenderState.class,
                     at.koopro.wizardsandbeasts.client.handbook.StructurePreviewRenderer::new);
+            event.register(at.koopro.wizardsandbeasts.client.bestiary.gui.FigureRenderState.class,
+                    at.koopro.wizardsandbeasts.client.bestiary.gui.FigureRenderer::new);
         });
         modEventBus.addListener(at.koopro.wizardsandbeasts.client.brew.BrewTintSource::register);
         modEventBus.addListener(BroomRiderRenderer::registerModifiers);

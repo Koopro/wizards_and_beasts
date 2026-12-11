@@ -1,6 +1,6 @@
 # The Bestiary as a Magical Naturalist's Field Journal
 
-> **Status:** Reference · last changed 2026-10-21. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2026-12-11. Describes the system as designed; where it disagrees with the code, the code wins.
 
 Written 2026-10-07 from the code. Companions: `BESTIARY_ILLUSTRATION_SPEC.md` (plates), `CREATURE_ECOLOGY.md` (field
 notes), `KNOWN_ISSUES.md` §4b (the tier rule, unchanged).
@@ -53,11 +53,25 @@ performed (feed, handle, harvest = took what it shed, bond = first trust milesto
 
 ## 4. The screen
 
-`client/bestiary/gui/BestiaryScreen` in the `field_notebook` material: an **index** (categories, depth pips that turn
-green on completed research, the journal's front matter on the facing page) and, per creature, a **two-page spread**.
-The left page carries the plate (the earned stage, a *Signature* switch once known, a *Live* model switch once
-studied) and the plate sections. The right page carries the notes, written by `JournalPageWriter`. Arrows leaf
-through the pages in index order. No creature has a hand-made layout.
+`client/bestiary/gui/BestiaryScreen` (redrawn 2026-12-11) is a green oilcloth field journal (`book.png`, 360 × 224,
+kraft pages) with eight coloured tabs (`BestiaryGroup`: Dragons, Wings and Feathers, Hoof and Claw, Small Creatures,
+Water Dwellers, Serpents and Spiders, Beings and Spirits, Other Creatures; each `BestiaryCategory` maps to one).
+
+- **Index:** the left page is front matter (title, a search line, the three latest records, the tally and how many
+  pages are studied to the end); the right page lists the open tab, or the search results, eight rows a page, each
+  with its M.O.M. grade in red X and four field marks (one per depth beyond Unknown).
+- **Entry:** the left page carries the plate. The creature is the **real model**, drawn live through a
+  picture-in-picture renderer (`FigureRenderer`, `FigureRenderState`, `BestiaryFigure`), not a painted silhouette:
+  solid black ink until the reader has **observed** it, in colour after. Drag turns it, the wheel zooms. Once
+  **studied** its animations can be stepped through (and its own movement is the default); once **known** its coats
+  (`CreatureVariants`) can be switched. A Ministry stamp gives the grade with the canon wording of the five
+  classifications (*Fantastic Beasts and Where to Find Them*) as tooltip. The plate sections follow, the notes are
+  on the right page (`JournalPageWriter`, the classification block is skipped since the stamp carries it), with the
+  field marks at the foot.
+- Arrows step to the next creature or page; right-click or Backspace goes back; typing on the index searches.
+- `BestiaryScreen.openAt(id)` opens a creature's page (the Handbook's cross-references use it),
+  `openGroup(group)` a tab.
+- Textures come from `tools/bestiary_textures.py` (hand-set, no noise).
 
 ## 5. Research and its reward
 
@@ -86,6 +100,8 @@ speed watching and its gentle-harvest line still raises harvest chance; ecology 
 | `ResearchAndFactsTest` | completion rule; descriptive ecology does not count; researched handling vs purity; temperament derivation |
 | `JournalSyncTest` | player record and the book (entries + layout + facts) survive their real stream codecs; old saves load |
 | `JournalDataTest` | shipped layout = default; broken layouts refused; art overrides and captions resolve; showcase plates complete, 96 × 96 RGBA |
+| `BestiaryGroupTest` | every category has a tab; every tab has creatures, a spine creature and a title |
+| `BestiaryFigureTest` | the figure is inked until Observed |
 | `JournalTests` (game) | history by depth with first meeting; study act recorded **and sent to the client**; research completes once and its handling, O.W.L. and harvest rewards land |
 
 Mutation-checked: removing the history write, the act write, the completion mark, the handling reward or the harvest
@@ -94,6 +110,5 @@ halving each fails its scenario.
 ## 7. Not done
 
 - Plates for the other ~98 creatures (the fallback chain covers them).
-- No in-client pass of the screen.
 - Pages scroll by wheel only; the old screen's unused textures (`textures/gui/bestiary/screen.png` etc.) are left in
   place for `gui_chrome.py`.

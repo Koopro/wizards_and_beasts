@@ -68,12 +68,17 @@ public final class PreviewEntity {
 
     /** Null when the id is not a living entity type on this client. */
     public static @Nullable PreviewEntity create(String creatureId) {
+        return create(Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, creatureId));
+    }
+
+    /** The same, by full entity type id (the Bestiary's plates name theirs). */
+    public static @Nullable PreviewEntity create(Identifier typeId) {
+        String creatureId = typeId.getPath();
         Level level = Minecraft.getInstance().level;
         if (level == null) {
             return null;
         }
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(
-                Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, creatureId)).orElse(null);
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(typeId).orElse(null);
         if (type == null) {
             return null;
         }

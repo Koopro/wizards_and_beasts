@@ -6,6 +6,22 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Bestiary redrawn as a field journal (2026-12-11)
+
+- **Changed:** the Bestiary is a green oilcloth field journal with eight tabs (Dragons, Wings and Feathers, Hoof and
+  Claw, Small Creatures, Water Dwellers, Serpents and Spiders, Beings and Spirits, Other Creatures), a front page with
+  search, the latest records and a tally, and a list with the M.O.M. grade and four field marks per creature.
+- **Changed:** a creature's plate shows its real model instead of a painted picture: solid black until observed, in
+  colour after. Drag to turn it, scroll to zoom. Once studied its animations can be played, once known its coats
+  can be compared.
+- **Added:** a Ministry stamp with the canon wording of the five M.O.M. classifications.
+- **Changed:** the Handbook's Bestiary links open the creature's own page.
+
+### Ministry Handbook follow-up (2026-12-11)
+
+- **Fixed:** text under a short spotlight now runs on onto the same page instead of leaving it half empty; a Part's
+  opening page shows what to read next and its ribboned entries; the Floo hearth build page names its layer once.
+
 ### Ministry Handbook redesigned (2026-12-11)
 
 - **Changed:** the Handbook is now a register book in nine Parts (Registration, Wands, Spells, Abilities, Potions,

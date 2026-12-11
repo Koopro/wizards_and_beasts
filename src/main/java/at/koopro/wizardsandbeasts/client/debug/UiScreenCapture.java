@@ -183,6 +183,12 @@ public final class UiScreenCapture {
                 Step.client("heritage_confirm", UiScreenCapture::openHeritageConfirm),
                 Step.client("ability_wheel", () -> open(new AbilityWheelScreen())),
                 Step.client("bestiary", () -> open(new BestiaryScreen())),
+                Step.client("bestiary_group", () -> open(BestiaryScreen.openGroup(
+                        at.koopro.wizardsandbeasts.bestiary.BestiaryGroup.SMALL))),
+                Step.client("bestiary_entry", () -> open(BestiaryScreen.openAt(
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath("wizards_and_beasts", "niffler")))),
+                Step.client("bestiary_entry_dragon", () -> open(BestiaryScreen.openAt(
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath("wizards_and_beasts", "hungarian_horntail")))),
                 Step.client("handbook", () -> open(new at.koopro.wizardsandbeasts.client.handbook.HandbookScreen())),
                 Step.client("handbook_part", () -> open(at.koopro.wizardsandbeasts.client.handbook.HandbookScreen.openPart(
                         net.minecraft.resources.Identifier.fromNamespaceAndPath("wizards_and_beasts", "wands"), false))),

@@ -3,7 +3,6 @@ package at.koopro.wizardsandbeasts.client.handbook;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiScaleHelper;
 import at.koopro.wizardsandbeasts.client.handbook.HandbookArt.ArrowState;
 import at.koopro.wizardsandbeasts.client.handbook.HandbookArt.NodeState;
-import at.koopro.wizardsandbeasts.client.network.ClientScreenHooks;
 import at.koopro.wizardsandbeasts.handbook.HandbookBook;
 import at.koopro.wizardsandbeasts.handbook.HandbookCategory;
 import at.koopro.wizardsandbeasts.handbook.HandbookEntry;
@@ -910,7 +909,8 @@ public final class HandbookScreen extends Screen {
                 g.fill(x0, y + 17, x0 + TEXT_W, y + 18, HandbookArt.PAPER_DARK);
                 g.renderItem(new ItemStack(item(Identifier.fromNamespaceAndPath("wizards_and_beasts", "bestiary"))), x0 + 2, y + 1);
                 HandbookArt.text(g, font, Component.translatable("gui.wizards_and_beasts.handbook.see_bestiary"), x0 + 21, y + 5, HandbookArt.TITLE);
-                hot(x0, y, x0 + TEXT_W, y + 18, ClientScreenHooks::openBestiaryScreen);
+                hot(x0, y, x0 + TEXT_W, y + 18, () -> minecraft.setScreen(
+                        at.koopro.wizardsandbeasts.client.bestiary.gui.BestiaryScreen.openAt(ref.creature())));
             }
             case HandbookLeaves.BuildSteps steps -> renderBuildSteps(g, guideFor(entry, steps.build(), steps.page()), steps.build(), x0, y0);
             case HandbookLeaves.BuildModel model -> renderBuildPreview(g, guideFor(entry, model.build(), model.page()),
