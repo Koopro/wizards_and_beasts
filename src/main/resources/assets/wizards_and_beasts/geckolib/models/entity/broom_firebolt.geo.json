@@ -1,434 +1,537 @@
 {
-  "format_version": "1.12.0",
-  "minecraft:geometry": [
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.broom_firebolt",
+    "texture_width": 64,
+    "texture_height": 512,
+    "visible_bounds_width": 4,
+    "visible_bounds_height": 2,
+    "visible_bounds_offset": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "bones": [
     {
-      "description": {
-        "identifier": "geometry.broom_firebolt",
-        "texture_width": 64,
-        "texture_height": 512,
-        "visible_bounds_width": 4,
-        "visible_bounds_height": 2,
-        "visible_bounds_offset": [
-          0,
-          0.5,
-          0
-        ]
+     "name": "root",
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "name": "broom_root",
+     "pivot": [
+      0,
+      4,
+      0
+     ],
+     "parent": "root"
+    },
+    {
+     "name": "broom_body",
+     "pivot": [
+      0,
+      4,
+      0
+     ],
+     "parent": "broom_root"
+    },
+    {
+     "name": "shaft",
+     "pivot": [
+      0,
+      4,
+      14
+     ],
+     "parent": "broom_body"
+    },
+    {
+     "name": "tail_cap",
+     "pivot": [
+      0,
+      4,
+      -22
+     ],
+     "parent": "shaft"
+    },
+    {
+     "name": "binding",
+     "pivot": [
+      0,
+      4,
+      14
+     ],
+     "parent": "broom_body"
+    },
+    {
+     "name": "bristles",
+     "pivot": [
+      0,
+      4,
+      14
+     ],
+     "parent": "broom_body"
+    },
+    {
+     "name": "footstrap",
+     "pivot": [
+      0,
+      4,
+      14
+     ],
+     "parent": "broom_body"
+    },
+    {
+     "name": "accent",
+     "pivot": [
+      0,
+      4,
+      -10
+     ],
+     "parent": "shaft"
+    },
+    {
+     "name": "shaft_racing",
+     "pivot": [
+      0,
+      4,
+      14
+     ],
+     "parent": "shaft",
+     "cubes": [
+      {
+       "origin": [
+        -1.0,
+        3.0,
+        2
+       ],
+       "size": [
+        2,
+        2,
+        12
+       ],
+       "uv": [
+        0,
+        115
+       ]
       },
-      "bones": [
-        {
-          "name": "root",
-          "pivot": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "name": "broom_root",
-          "pivot": [
-            0,
-            4,
-            0
-          ],
-          "parent": "root"
-        },
-        {
-          "name": "broom_body",
-          "pivot": [
-            0,
-            4,
-            0
-          ],
-          "parent": "broom_root"
-        },
-        {
-          "name": "shaft",
-          "pivot": [
-            0,
-            4,
-            14
-          ],
-          "parent": "broom_body"
-        },
-        {
-          "name": "tail_cap",
-          "pivot": [
-            0,
-            4,
-            -22
-          ],
-          "parent": "broom_body"
-        },
-        {
-          "name": "binding",
-          "pivot": [
-            0,
-            4,
-            14
-          ],
-          "parent": "broom_body"
-        },
-        {
-          "name": "bristles",
-          "pivot": [
-            0,
-            4,
-            14
-          ],
-          "parent": "broom_body"
-        },
-        {
-          "name": "footstrap",
-          "pivot": [
-            0,
-            4,
-            14
-          ],
-          "parent": "broom_body"
-        },
-        {
-          "name": "accent",
-          "pivot": [
-            0,
-            4,
-            -10
-          ],
-          "parent": "broom_body"
-        },
-        {
-          "name": "shaft_racing",
-          "pivot": [
-            0,
-            4,
-            14
-          ],
-          "parent": "shaft",
-          "cubes": [
-            {
-              "origin": [
-                -1.5,
-                2.5,
-                2.0
-              ],
-              "size": [
-                3,
-                3,
-                12
-              ],
-              "uv": [
-                30,
-                174
-              ]
-            }
-          ]
-        },
-        {
-          "name": "shaft_racing_mid",
-          "pivot": [
-            0,
-            4,
-            2
-          ],
-          "parent": "shaft_racing",
-          "rotation": [
-            -2,
-            0,
-            0
-          ],
-          "cubes": [
-            {
-              "origin": [
-                -1.0,
-                3.0,
-                -8.0
-              ],
-              "size": [
-                2,
-                2,
-                10
-              ],
-              "uv": [
-                0,
-                272
-              ]
-            }
-          ]
-        },
-        {
-          "name": "shaft_racing_grip",
-          "pivot": [
-            0,
-            4,
-            -8
-          ],
-          "parent": "shaft_racing_mid",
-          "rotation": [
-            -5,
-            0,
-            0
-          ],
-          "cubes": [
-            {
-              "origin": [
-                -0.5,
-                3.5,
-                -22.0
-              ],
-              "size": [
-                1,
-                1,
-                14
-              ],
-              "uv": [
-                0,
-                189
-              ]
-            }
-          ]
-        },
-        {
-          "name": "tail_cap_plain",
-          "pivot": [
-            0,
-            4,
-            -22
-          ],
-          "parent": "tail_cap",
-          "cubes": [
-            {
-              "origin": [
-                -1.0,
-                3.0,
-                -23.0
-              ],
-              "size": [
-                2,
-                2,
-                2
-              ],
-              "uv": [
-                34,
-                391
-              ]
-            }
-          ]
-        },
-        {
-          "name": "binding_cord",
-          "pivot": [
-            0,
-            4,
-            14
-          ],
-          "parent": "binding",
-          "cubes": [
-            {
-              "origin": [
-                -3.5,
-                0.5,
-                12.0
-              ],
-              "size": [
-                7,
-                7,
-                5
-              ],
-              "uv": [
-                24,
-                272
-              ]
-            }
-          ]
-        },
-        {
-          "name": "bristles_streamlined",
-          "pivot": [
-            0,
-            4,
-            14
-          ],
-          "parent": "bristles",
-          "cubes": [
-            {
-              "origin": [
-                -2.0,
-                2.0,
-                15.0
-              ],
-              "size": [
-                4,
-                4,
-                6
-              ],
-              "uv": [
-                0,
-                350
-              ]
-            },
-            {
-              "origin": [
-                -2.5,
-                1.5,
-                21.0
-              ],
-              "size": [
-                5,
-                5,
-                7
-              ],
-              "uv": [
-                0,
-                296
-              ]
-            },
-            {
-              "origin": [
-                -2.0,
-                2.0,
-                28.0
-              ],
-              "size": [
-                4,
-                4,
-                7
-              ],
-              "uv": [
-                0,
-                319
-              ]
-            },
-            {
-              "origin": [
-                -1.5,
-                2.5,
-                35.0
-              ],
-              "size": [
-                3,
-                3,
-                7
-              ],
-              "uv": [
-                20,
-                350
-              ]
-            },
-            {
-              "origin": [
-                -0.5,
-                3.5,
-                42.0
-              ],
-              "size": [
-                1,
-                1,
-                6
-              ],
-              "uv": [
-                30,
-                377
-              ]
-            }
-          ]
-        },
-        {
-          "name": "footstrap_leather",
-          "pivot": [
-            0,
-            4,
-            14
-          ],
-          "parent": "footstrap",
-          "cubes": [
-            {
-              "origin": [
-                -1.0,
-                0.0,
-                11.0
-              ],
-              "size": [
-                2,
-                3,
-                1
-              ],
-              "uv": [
-                42,
-                391
-              ]
-            },
-            {
-              "origin": [
-                -1.5,
-                -2.0,
-                10.0
-              ],
-              "size": [
-                3,
-                2,
-                3
-              ],
-              "uv": [
-                0,
-                391
-              ]
-            }
-          ]
-        },
-        {
-          "name": "accent_maker_mark",
-          "pivot": [
-            0,
-            4,
-            -10
-          ],
-          "parent": "accent",
-          "cubes": [
-            {
-              "origin": [
-                -2.0,
-                5.0,
-                -12.0
-              ],
-              "size": [
-                4,
-                2,
-                3
-              ],
-              "uv": [
-                20,
-                391
-              ]
-            }
-          ]
-        },
-        {
-          "name": "fx_tip",
-          "pivot": [
-            0,
-            4,
-            -22
-          ],
-          "parent": "broom_root"
-        },
-        {
-          "name": "fx_tail",
-          "pivot": [
-            0,
-            4,
-            40
-          ],
-          "parent": "broom_root"
-        },
-        {
-          "name": "fx_mount",
-          "pivot": [
-            0,
-            5,
-            0
-          ],
-          "parent": "broom_root"
-        }
-      ]
+      {
+       "origin": [
+        -1.0,
+        2.75,
+        6
+       ],
+       "size": [
+        2,
+        2.5,
+        8
+       ],
+       "uv": [
+        44,
+        241
+       ]
+      }
+     ]
+    },
+    {
+     "name": "shaft_racing_mid",
+     "pivot": [
+      0,
+      4,
+      2
+     ],
+     "parent": "shaft_racing",
+     "cubes": [
+      {
+       "origin": [
+        -1.0,
+        3.0,
+        -8
+       ],
+       "size": [
+        2,
+        2,
+        10
+       ],
+       "uv": [
+        24,
+        194
+       ]
+      }
+     ]
+    },
+    {
+     "name": "shaft_racing_grip",
+     "pivot": [
+      0,
+      4,
+      -8
+     ],
+     "parent": "shaft_racing_mid",
+     "cubes": [
+      {
+       "origin": [
+        -1.0,
+        3.0,
+        -16
+       ],
+       "size": [
+        2,
+        2,
+        8
+       ],
+       "uv": [
+        0,
+        252
+       ]
+      },
+      {
+       "origin": [
+        -1.0,
+        3.25,
+        -22
+       ],
+       "size": [
+        2,
+        1.5,
+        6
+       ],
+       "uv": [
+        18,
+        291
+       ]
+      }
+     ]
+    },
+    {
+     "name": "tail_cap_plain",
+     "pivot": [
+      0,
+      4,
+      -22
+     ],
+     "parent": "tail_cap",
+     "cubes": [
+      {
+       "origin": [
+        -1.0,
+        3.0,
+        -23
+       ],
+       "size": [
+        2,
+        2,
+        1
+       ],
+       "uv": [
+        0,
+        340
+       ]
+      }
+     ]
+    },
+    {
+     "name": "binding_brass_band",
+     "pivot": [
+      0,
+      4,
+      14
+     ],
+     "parent": "binding",
+     "cubes": [
+      {
+       "origin": [
+        -2.0,
+        2.0,
+        11
+       ],
+       "size": [
+        4,
+        4,
+        6
+       ],
+       "uv": [
+        20,
+        252
+       ]
+      },
+      {
+       "origin": [
+        -2.5,
+        1.5,
+        11
+       ],
+       "size": [
+        5,
+        5,
+        1
+       ],
+       "uv": [
+        28,
+        323
+       ]
+      },
+      {
+       "origin": [
+        -2.5,
+        1.5,
+        16
+       ],
+       "size": [
+        5,
+        5,
+        1
+       ],
+       "uv": [
+        40,
+        323
+       ]
+      }
+     ]
+    },
+    {
+     "name": "bristles_streamlined",
+     "pivot": [
+      0,
+      4,
+      14
+     ],
+     "parent": "bristles",
+     "cubes": [
+      {
+       "origin": [
+        -2.0,
+        2.0,
+        13
+       ],
+       "size": [
+        4,
+        4,
+        5
+       ],
+       "uv": [
+        36,
+        282
+       ]
+      },
+      {
+       "origin": [
+        -2.5,
+        1.5,
+        18
+       ],
+       "size": [
+        5,
+        5,
+        5
+       ],
+       "uv": [
+        40,
+        262
+       ]
+      },
+      {
+       "origin": [
+        -3.0,
+        1.0,
+        23
+       ],
+       "size": [
+        6,
+        6,
+        5
+       ],
+       "uv": [
+        22,
+        230
+       ]
+      },
+      {
+       "origin": [
+        -3.5,
+        0.5,
+        28
+       ],
+       "size": [
+        7,
+        7,
+        5
+       ],
+       "uv": [
+        24,
+        206
+       ]
+      },
+      {
+       "origin": [
+        -4.0,
+        0.0,
+        33
+       ],
+       "size": [
+        8,
+        8,
+        6
+       ],
+       "uv": [
+        28,
+        115
+       ]
+      },
+      {
+       "origin": [
+        -4.5,
+        0.0,
+        39
+       ],
+       "size": [
+        9,
+        8,
+        5
+       ],
+       "uv": [
+        0,
+        143
+       ]
+      }
+     ]
+    },
+    {
+     "name": "footstrap_iron_peg",
+     "pivot": [
+      0,
+      4,
+      14
+     ],
+     "parent": "footstrap",
+     "cubes": [
+      {
+       "origin": [
+        -0.5,
+        0,
+        10
+       ],
+       "size": [
+        1,
+        3.5,
+        1
+       ],
+       "uv": [
+        32,
+        330
+       ]
+      },
+      {
+       "origin": [
+        -3.5,
+        -1,
+        9.5
+       ],
+       "size": [
+        7,
+        1,
+        2
+       ],
+       "uv": [
+        26,
+        336
+       ]
+      },
+      {
+       "origin": [
+        -3.5,
+        0,
+        9.5
+       ],
+       "size": [
+        1,
+        1,
+        2
+       ],
+       "uv": [
+        12,
+        340
+       ]
+      },
+      {
+       "origin": [
+        2.5,
+        0,
+        9.5
+       ],
+       "size": [
+        1,
+        1,
+        2
+       ],
+       "uv": [
+        18,
+        340
+       ]
+      }
+     ]
+    },
+    {
+     "name": "accent_maker_mark",
+     "pivot": [
+      0,
+      4,
+      -10
+     ],
+     "parent": "accent",
+     "cubes": [
+      {
+       "origin": [
+        -1.0,
+        3.0,
+        -14
+       ],
+       "size": [
+        2,
+        2,
+        4
+       ],
+       "uv": [
+        0,
+        330
+       ],
+       "inflate": 0.05
+      }
+     ]
+    },
+    {
+     "name": "fx_tip",
+     "pivot": [
+      0,
+      4,
+      -22
+     ],
+     "parent": "broom_root"
+    },
+    {
+     "name": "fx_tail",
+     "pivot": [
+      0,
+      4,
+      40
+     ],
+     "parent": "broom_root"
+    },
+    {
+     "name": "fx_mount",
+     "pivot": [
+      0,
+      5,
+      0
+     ],
+     "parent": "broom_root"
     }
-  ]
+   ]
+  }
+ ]
 }

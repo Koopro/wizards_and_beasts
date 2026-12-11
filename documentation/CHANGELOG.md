@@ -1,10 +1,26 @@
 # Changelog
 
-> **Status:** Live, updated as work lands · last changed 2026-12-09.
+> **Status:** Live, updated as work lands · last changed 2026-12-11.
 
 All notable changes to this project are documented in this file.
 
 ## [Unreleased]
+
+### Broomsticks rebuilt (2026-12-11)
+
+- **Changed:** all eight brooms have new models and skins, in the world, in the hand and as inventory icons. Every
+  broom has its own tail shape (besom flare, teardrop, long and smooth, honed point, neat square cut, heavy brush) and
+  painted twigs that run with the broom. The handles are straight, so the cap no longer floats away from a bent
+  handle, and the cap and the inscription ride on the handle when it flexes in flight.
+- **Changed:** looks follow the books and films: the Nimbus 2000 is polished mahogany with a gold inscription and neat
+  straight twigs, the Nimbus 2001 black and silver with big stirrups and a long tail, the Firebolt polished ebony with
+  goblin ironwork, a gold registration number and birch twigs, the Oakshaft 79 a thick oak shaft. The Cleansweep
+  Seven, Comet 260 and Firebolt Supreme looks are original designs (canon does not describe them).
+- **Changed:** flight animation. The tail breathes in a hover, gathers and flutters in the wind when flying, pulls
+  tight and shivers in a boost and swings out of the bend in a turn. The rider sits up in a hover with the legs
+  hanging and swinging, folds into the jockey tuck with speed and flattens onto the handle in a boost.
+- **Fixed:** Firebolt lore named no maker (canon: Randolph Spudmore); the Cleansweep Seven was called a school broom
+  (canon: close to a Nimbus 2000).
 
 ### Dragons rebuilt after the films and concept art (2026-12-10)
 

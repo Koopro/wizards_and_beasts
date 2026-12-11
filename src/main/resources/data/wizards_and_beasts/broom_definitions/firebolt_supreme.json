@@ -24,9 +24,9 @@
   "model_slots": {
     "shaft": "wizards_and_beasts:racing",
     "tail_cap": "wizards_and_beasts:finial",
-    "binding": "wizards_and_beasts:cord",
+    "binding": "wizards_and_beasts:brass_band",
     "bristles": "wizards_and_beasts:streamlined",
-    "footstrap": "wizards_and_beasts:leather",
+    "footstrap": "wizards_and_beasts:iron_peg",
     "accent": "wizards_and_beasts:runic_band"
   },
   "model": "wizards_and_beasts:broom_firebolt_supreme",

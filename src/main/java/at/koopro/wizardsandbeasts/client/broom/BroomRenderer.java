@@ -59,6 +59,9 @@ public class BroomRenderer<R extends EntityRenderState & GeoRenderState>
     public static final DataTicket<Map<BroomSlot, Identifier>> MODEL_SLOTS =
             DataTicket.create("broom_model_slots", (Class<Map<BroomSlot, Identifier>>) (Class<?>) Map.class);
 
+    /** Degrees the tail swings sideways per degree of bank. */
+    private static final float TAIL_SWING_PER_ROLL = 0.3f;
+
     public BroomRenderer(EntityRendererProvider.Context context) {
         super(context, new BroomVariantGeoModel(BASE_ASSET));
         // The rigs are authored about 4.4 blocks long. See BroomGeometry for why half.
@@ -131,6 +134,11 @@ public class BroomRenderer<R extends EntityRenderState & GeoRenderState>
             snapshot.setRotX((pitchTilt + forwardLean) * Mth.DEG_TO_RAD);
             snapshot.setRotZ(rollTilt * Mth.DEG_TO_RAD);
         });
+
+        // The tail is the heaviest, loosest part of a broom: in a bank it swings out of the bend, a share of the
+        // roll the body already shows, laid on top of whatever the flight clip is doing to it.
+        bones.ifPresent("bristles", snapshot ->
+                snapshot.setRotY(snapshot.getRotY() + rollTilt * TAIL_SWING_PER_ROLL * Mth.DEG_TO_RAD));
 
         applyBoneVisibility(bones,
                 info.getOrDefaultGeckolibData(MODEL_SLOTS, BroomSlot.defaults()));

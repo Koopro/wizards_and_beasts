@@ -15,8 +15,7 @@ import net.minecraft.world.phys.Vec3;
  * meets the rider's hip.
  *
  * <p>Shafts are not all the same thickness, so it is per broom: {@code 0.15625} for the five-unit shafts
- * ({@code plain}, {@code swept}, {@code racing}), {@code 0.1875} for {@code oak}, {@code 0.21875} for
- * {@code heavy_oak}. {@code BroomSeatParityTest} holds every shipped value against the geometry, so widening
+ * ({@code plain}, {@code oak}, {@code swept}, {@code racing}) and {@code 0.171875} for {@code heavy_oak}. {@code BroomSeatParityTest} holds every shipped value against the geometry, so widening
  * a shaft without re-seating its broom fails the build.
  *
  * <h2>Why the number is authored this way</h2>

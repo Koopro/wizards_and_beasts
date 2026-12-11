@@ -36,43 +36,56 @@ import java.util.Map;
 public final class BroomRiderPoseHandler {
 
     /*
-     * The flying crouch (2026-11-12, owner: "I don't like the player's pose on the broom"). The old pose kept the torso
-     * upright and let the legs hang straight down past the shaft, so the rider read as standing behind a broom. A rider
-     * in flight is a jockey: the torso leaned well forward over the handle, both hands on the handle in front, and the
-     * legs swung back so the feet tuck toward the footrests.
+     * The seat (2026-12-11, owner: "looks goofy, get film references or concept art"). Measured against the films
+     * (Harry on the Firebolt in Half-Blood Prince, the Quidditch stills): a rider at speed folds well forward over the
+     * handle, both fists on the shaft in front of the chest, knees down either side of the shaft and the feet under
+     * the seat on the footrests. A Minecraft leg has no knee, so the closest honest reading is a leg that hangs from
+     * the hip to the footrest: nearly vertical in the WORLD. The pose before this swung the legs back from the hip and
+     * then the whole rider tipped forward with the broom, so at boost the legs trailed out flat behind like a diver's.
      *
      * Arms, head and legs are not children of the torso in a humanoid model, so leaning the torso alone would tear the
      * figure apart. Vanilla's crouch solves this with offsets for a 0.5 rad lean (head down 4.2, torso and arms down
-     * 3.2, legs back 4); this uses the same offsets scaled to its own lean.
+     * 3.2, legs back 4); this uses the same offsets scaled to its own lean, and moves the torso forward over the hip
+     * so it leans over the handle instead of pivoting behind it.
      */
-    /** The crouch's own forward lean of the torso, in radians, before the broom's tilt is added. */
-    private static final float BASE_LEAN = 0.62F;
+    /** Torso lean over the handle, in radians, parked and at cruise; the broom's own tilt comes on top of it. */
+    private static final float HOVER_LEAN = 0.30F;
+    private static final float CRUISE_LEAN = 0.62F;
+    /** Extra fold while the boost fires: chest down onto the handle. */
+    private static final float BOOST_TUCK = 0.20F;
     /** Vanilla's crouch offsets per radian of lean (its 0.5 rad crouch moves the head 4.2 down, and so on). */
     private static final float HEAD_DROP_PER_RAD = 4.2F / 0.5F;
     private static final float BODY_DROP_PER_RAD = 3.2F / 0.5F;
-    private static final float LEG_BACK_PER_RAD = 4.0F / 0.5F;
-    /** Legs swing back from the hip toward the footrests behind the seat. */
-    private static final float LEG_X_ROT = 0.95F;
+    /** The torso slides forward over the hip as it folds (model units per radian), the head a little further. */
+    private static final float BODY_FORWARD_PER_RAD = 3.0F;
+    private static final float HEAD_FORWARD_PER_RAD = 4.0F;
+    /** Legs barely move back as the torso folds, unlike vanilla's sneak: the rider is seated, not standing. */
+    private static final float LEG_BACK_PER_RAD = 2.0F;
+    /** Leg angle from the vertical in the world: straight down in a hover, knees a touch forward at speed, feet tucked
+     * back onto the footrests in a boost. */
+    private static final float HOVER_LEG_X_ROT = 0.0F;
+    private static final float CRUISE_LEG_X_ROT = -0.12F;
+    private static final float BOOST_LEG_TUCK = 0.20F;
+    /** How much of the broom's tilt the legs undo, so they hang instead of swinging out with the body. */
+    private static final float LEG_TILT_COMPENSATION = 0.85F;
     /** Splay, so the legs read as either side of the broom rather than fused together. */
-    private static final float LEG_Z_ROT = 0.12F;
-    /*
-     * The grip (2026-11-12, owner: "arms should grab the broom"). The first crouch reached the arms straight forward at
-     * shoulder width, so the hands hung beside and above the handle. The handle runs down the middle (x 0) at the seat:
-     * a player's vehicle attachment is 0.6 blocks, so the shaft's top is about y 14.4 in model space, and the crouch has
-     * already lowered the shoulders to about y 6. An arm reaches about 10 to the hand, so it swings down-forward
-     * (cos = 8.5 / 10) and turns inward until the two hands close on the shaft, the wand hand a little ahead of the
-     * other, as a broom is held.
-     */
-    /** Arms swing down and forward from the shoulder onto the handle; the right (wand) hand reaches further. */
-    private static final float RIGHT_ARM_X_ROT = -0.62F;
-    private static final float LEFT_ARM_X_ROT = -0.52F;
-    /** Arms turn inward so both hands close on the shaft at the midline instead of hanging at shoulder width. */
-    private static final float RIGHT_ARM_Y_ROT = -0.70F;
-    private static final float LEFT_ARM_Y_ROT = 0.62F;
-    /** How much of the broom's forward lean the torso takes on, on top of the crouch. */
-    private static final float TORSO_LEAN_SHARE = 0.45F;
-    /** Cap on the broom's contribution, in degrees, so a steep dive never folds the rider double. */
-    private static final float MAX_TORSO_LEAN_DEG = 20.0F;
+    private static final float HOVER_LEG_Z_ROT = 0.20F;
+    private static final float CRUISE_LEG_Z_ROT = 0.16F;
+    /** Arms reach forward and down to the handle: further as the torso folds. */
+    private static final float HOVER_ARM_X_ROT = -0.75F;
+    private static final float CRUISE_ARM_X_ROT = -1.0F;
+    private static final float BOOST_ARM_REACH = 0.15F;
+    /** The left fist sits a little behind the right (wand) hand on the shaft. */
+    private static final float LEFT_ARM_LAG = 0.08F;
+    /** Arms turn inward so both fists close on the shaft at the midline instead of hanging at shoulder width. */
+    private static final float RIGHT_ARM_Y_ROT = -0.50F;
+    private static final float LEFT_ARM_Y_ROT = 0.46F;
+    /** The hanging legs swing a little, out of step, and stop once the broom flies. */
+    private static final float DANGLE_AMPLITUDE = 0.12F;
+    private static final float DANGLE_RATE = 0.11F;
+    /** At speed the wind plucks at the legs. */
+    private static final float FLUTTER_AMPLITUDE = 0.03F;
+    private static final float FLUTTER_RATE = 0.85F;
 
     private BroomRiderPoseHandler() {}
 
@@ -89,6 +102,7 @@ public final class BroomRiderPoseHandler {
      */
     private static final KindFade<Seat> FADE = new KindFade<>(MOUNT_TICKS, DISMOUNT_TICKS);
     private static final Map<Integer, Float> LAST_LEAN = new HashMap<>();
+    private static final Map<Integer, Float> LAST_SPEED = new HashMap<>();
 
     public static void applyRidingPose(PlayerModel model, AvatarRenderState state) {
         if (!ModuleManager.isEnabled(Module.BROOM_FLIGHT)) {
@@ -101,34 +115,53 @@ public final class BroomRiderPoseHandler {
         float weight = shares.current() == Seat.RIDING ? shares.weight() : shares.fall();
         if (weight <= 0f) {
             LAST_LEAN.remove(state.id);
+            LAST_SPEED.remove(state.id);
             return;
         }
 
+        boolean boosting = ride != null && ride.boosting();
+        float speed;
         float lean;
+        float tilt;
         if (ride != null) {
-            // forwardLean is negative for a nose-down tuck; a humanoid torso leans forward for a positive xRot.
-            float broomLean = Mth.clamp(-ride.forwardLean() * TORSO_LEAN_SHARE, -MAX_TORSO_LEAN_DEG, MAX_TORSO_LEAN_DEG)
-                    * Mth.DEG_TO_RAD;
-            lean = Math.max(0.0F, BASE_LEAN + broomLean);
+            speed = Mth.clamp(ride.speed(), 0.0F, 1.0F);
+            lean = Mth.lerp(speed, HOVER_LEAN, CRUISE_LEAN) + (boosting ? BOOST_TUCK : 0.0F);
             LAST_LEAN.put(state.id, lean);
+            LAST_SPEED.put(state.id, speed);
+            // BroomRiderRenderHandler tips the whole rider by -(forwardLean + pitchTilt) degrees: positive is nose-down.
+            tilt = -(ride.forwardLean() + ride.pitchTilt()) * Mth.DEG_TO_RAD;
         } else {
-            lean = LAST_LEAN.getOrDefault(state.id, BASE_LEAN);
+            lean = LAST_LEAN.getOrDefault(state.id, HOVER_LEAN);
+            speed = LAST_SPEED.getOrDefault(state.id, 0.0F);
+            tilt = 0.0F;
         }
+        float calm = 1.0F - speed;
+        // Phased by entity id so two riders hovering side by side do not swing their legs in step.
+        float dangle = DANGLE_AMPLITUDE * calm * Mth.sin((float) (time * DANGLE_RATE) + state.id);
+        float flutter = FLUTTER_AMPLITUDE * speed * Mth.sin((float) (time * FLUTTER_RATE) + state.id * 0.7F);
+        float legX = Mth.lerp(speed, HOVER_LEG_X_ROT, CRUISE_LEG_X_ROT) + (boosting ? BOOST_LEG_TUCK : 0.0F)
+                - tilt * LEG_TILT_COMPENSATION;
+        float legZ = Mth.lerp(speed, HOVER_LEG_Z_ROT, CRUISE_LEG_Z_ROT);
+        float armX = Mth.lerp(speed, HOVER_ARM_X_ROT, CRUISE_ARM_X_ROT) - (boosting ? BOOST_ARM_REACH : 0.0F);
 
         HumanoidModel<?> humanoid = model;
-        float drop = lean * weight;
+        float fold = lean * weight;
         humanoid.body.xRot = Mth.lerp(weight, humanoid.body.xRot, lean);
-        humanoid.body.y += BODY_DROP_PER_RAD * drop;
-        humanoid.head.y += HEAD_DROP_PER_RAD * drop;
-        humanoid.rightArm.y += BODY_DROP_PER_RAD * drop;
-        humanoid.leftArm.y += BODY_DROP_PER_RAD * drop;
-        humanoid.rightLeg.z += LEG_BACK_PER_RAD * drop;
-        humanoid.leftLeg.z += LEG_BACK_PER_RAD * drop;
+        humanoid.body.y += BODY_DROP_PER_RAD * fold;
+        humanoid.body.z -= BODY_FORWARD_PER_RAD * fold;
+        humanoid.head.y += HEAD_DROP_PER_RAD * fold;
+        humanoid.head.z -= HEAD_FORWARD_PER_RAD * fold;
+        humanoid.rightArm.y += BODY_DROP_PER_RAD * fold;
+        humanoid.leftArm.y += BODY_DROP_PER_RAD * fold;
+        humanoid.rightArm.z -= BODY_FORWARD_PER_RAD * fold;
+        humanoid.leftArm.z -= BODY_FORWARD_PER_RAD * fold;
+        humanoid.rightLeg.z += LEG_BACK_PER_RAD * fold;
+        humanoid.leftLeg.z += LEG_BACK_PER_RAD * fold;
 
-        blend(humanoid.rightLeg, weight, LEG_X_ROT, 0.0F, LEG_Z_ROT);
-        blend(humanoid.leftLeg, weight, LEG_X_ROT, 0.0F, -LEG_Z_ROT);
-        blend(humanoid.rightArm, weight, RIGHT_ARM_X_ROT, RIGHT_ARM_Y_ROT, 0.0F);
-        blend(humanoid.leftArm, weight, LEFT_ARM_X_ROT, LEFT_ARM_Y_ROT, 0.0F);
+        blend(humanoid.rightLeg, weight, legX + dangle + flutter, 0.0F, legZ);
+        blend(humanoid.leftLeg, weight, legX - dangle - flutter, 0.0F, -legZ);
+        blend(humanoid.rightArm, weight, armX, RIGHT_ARM_Y_ROT, 0.0F);
+        blend(humanoid.leftArm, weight, armX + LEFT_ARM_LAG, LEFT_ARM_Y_ROT, 0.0F);
     }
 
     /** Called from the client tick: forgets riders nobody has rendered for a while. */
@@ -139,6 +172,7 @@ public final class BroomRiderPoseHandler {
     public static void clear() {
         FADE.clear();
         LAST_LEAN.clear();
+        LAST_SPEED.clear();
     }
 
     /** Moves a limb {@code weight} of the way from whatever vanilla left toward the riding rotation. */

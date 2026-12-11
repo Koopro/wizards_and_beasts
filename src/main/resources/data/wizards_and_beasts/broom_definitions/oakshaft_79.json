@@ -41,5 +41,5 @@
   "boostSound": "wizards_and_beasts:broom_boost_heavy",
   "idleLoopSound": "wizards_and_beasts:broom_wind_slow",
   "trailParticle": "wizards_and_beasts:broom_trail_dust",
-  "passengerOffset": [0.0, 0.21875, -0.04]
+  "passengerOffset": [0.0, 0.171875, -0.04]
 }

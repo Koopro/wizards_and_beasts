@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.client.broom;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.entity.broom.BroomEntity;
+import at.koopro.wizardsandbeasts.entity.broom.BroomFlightRules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -33,8 +34,12 @@ public final class BroomRiderRenderer {
      *                  value rides side-saddle. Purely a render rotation: the rider still steers and
      *                  looks wherever the player is aiming.
      * @param bob       {@link BroomVisuals#bob}, so the rider rises and falls with the broom under them
+     * @param speed     {@link BroomFlightRules#speedRatio}, 0 parked to 1 at cruise: how far the rider has
+     *                  gone from sitting up in a hover to the jockey tuck
+     * @param boosting  the boost is firing, so the rider flattens onto the handle
      */
-    public record BroomRideData(float roll, float forwardLean, float pitchTilt, float yawOffset, float bob) {}
+    public record BroomRideData(float roll, float forwardLean, float pitchTilt, float yawOffset, float bob,
+                                float speed, boolean boosting) {}
 
     /** Present on the render state of a player riding a broom; absent otherwise. */
     public static final ContextKey<BroomRideData> BROOM_RIDE =
@@ -61,7 +66,9 @@ public final class BroomRiderRenderer {
                                 Mth.lerp(pt, broom.getPrevForwardLean(), broom.getForwardLean()),
                                 Mth.lerp(pt, broom.getPrevPitchTilt(), broom.getPitchTilt()),
                                 broom.resolveDefinition().seat().passengerYawOffset(),
-                                BroomVisuals.bob(broom, pt)
+                                BroomVisuals.bob(broom, pt),
+                                BroomFlightRules.speedRatio(broom.getCurrentSpeed(), broom.getCruiseSpeed()),
+                                broom.isBoostFiring()
                         ));
                     }
                 });

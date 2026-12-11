@@ -76,7 +76,10 @@ class BroomModelParityTest {
             // prefix. A shaft variant is the root of a three-bone chain — shaft_swept_mid and
             // shaft_swept_grip carry the sweep and are hidden with their parent by
             // skipChildrenRender, so they are not separately selectable and must not be listed.
+            // Another slot's container may hang under this one so it follows its motion (the tail
+            // cap and accent ride on the shaft); it is a slot of its own, never a variant here.
             Set<String> inRig = childrenOf(slot.slotId());
+            for (BroomSlot other : BroomSlot.values()) inRig.remove(other.slotId());
 
             assertEquals(inRig, declared,
                     slot + ": BroomSlot.variants() and broom.geo.json disagree. Bones only in the "
