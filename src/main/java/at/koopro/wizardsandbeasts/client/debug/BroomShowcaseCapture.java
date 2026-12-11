@@ -66,12 +66,20 @@ public final class BroomShowcaseCapture {
     private static final int LOAD_TICKS = 80;
     private static final int STAGE_Y = 150;
     private static final int HALF = 64;
-    private static final double START_X = -30.5;
+    /**
+     * Where the flight starts. The flight runs east, turns back and lands well west of the start; from further west
+     * than this the landing ran off the floor's edge and the landed shots showed a rider falling past it.
+     */
+    private static final double START_X = 20.5;
     /** One of each speed class: the starter, a mid broom, a racer and the top of the line. */
     private static final List<String> LINE_UP = List.of("broom", "cleansweep_seven", "nimbus_2000", "firebolt");
 
-    /** CHASE behind and right of the broom, SIDE level and well off, THIRD and FIRST the rider's own views. */
-    private enum Cam { CHASE, SIDE, THIRD, FIRST }
+    /**
+     * CHASE behind and right of the broom, SIDE level and well off, SIDE_CLOSE level and near enough to read the
+     * rider's pose (placed every frame on the broom's interpolated position, so it never lags), THIRD and FIRST the
+     * rider's own views.
+     */
+    private enum Cam { CHASE, SIDE, SIDE_CLOSE, THIRD, FIRST }
 
     private record Step(String shot, int ticks, Cam cam, Consumer<LocalPlayer> client, Consumer<ServerPlayer> server) {
         boolean shoots() {
@@ -132,14 +140,17 @@ public final class BroomShowcaseCapture {
         SCRIPT.clear();
         SCRIPT.add(new Step("", 30, Cam.CHASE, keys(false, false, false, 0F, 0F), p -> mount(p, broomId)));
         SCRIPT.add(new Step("mounted", 2, Cam.CHASE, NONE, NOTHING));
+        SCRIPT.add(new Step("mounted_sideclose", 2, Cam.SIDE_CLOSE, NONE, NOTHING));
         // Up off the pad.
         SCRIPT.add(new Step("", 8, Cam.SIDE, keys(false, true, false, 0F, 0F), NOTHING));
         SCRIPT.add(new Step("takeoff_side", 6, Cam.SIDE, NONE, NOTHING));
+        SCRIPT.add(new Step("takeoff_sideclose", 1, Cam.SIDE_CLOSE, NONE, NOTHING));
         SCRIPT.add(new Step("takeoff_chase", 4, Cam.CHASE, NONE, NOTHING));
         // Away, level.
         SCRIPT.add(new Step("", 22, Cam.CHASE, keys(true, false, false, 0F, 0F), NOTHING));
         SCRIPT.add(new Step("cruise_chase", 1, Cam.CHASE, NONE, p -> report(p, "cruise")));
         SCRIPT.add(new Step("cruise_side", 1, Cam.SIDE, NONE, NOTHING));
+        SCRIPT.add(new Step("cruise_sideclose", 1, Cam.SIDE_CLOSE, NONE, NOTHING));
         SCRIPT.add(new Step("cruise_third", 1, Cam.THIRD, NONE, NOTHING));
         SCRIPT.add(new Step("cruise_first", 1, Cam.FIRST, NONE, NOTHING));
         // A half turn to the left, five degrees a tick.
@@ -151,13 +162,16 @@ public final class BroomShowcaseCapture {
         SCRIPT.add(new Step("", 16, Cam.CHASE, keys(true, false, true, 0F, 0F), NOTHING));
         SCRIPT.add(new Step("boost_chase", 1, Cam.CHASE, NONE, p -> report(p, "boost")));
         SCRIPT.add(new Step("boost_side", 1, Cam.SIDE, NONE, NOTHING));
+        SCRIPT.add(new Step("boost_sideclose", 1, Cam.SIDE_CLOSE, NONE, NOTHING));
         SCRIPT.add(new Step("boost_third", 1, Cam.THIRD, NONE, NOTHING));
         SCRIPT.add(new Step("boost_first", 1, Cam.FIRST, NONE, NOTHING));
         // Ease off and nose down onto the floor.
         SCRIPT.add(new Step("", 10, Cam.SIDE, keys(true, false, false, 30F, 0F), NOTHING));
-        SCRIPT.add(new Step("descent_side", 1, Cam.SIDE, NONE, NOTHING));
+        SCRIPT.add(new Step("descent_side", 1, Cam.SIDE, NONE, p -> report(p, "descent")));
+        SCRIPT.add(new Step("descent_sideclose", 1, Cam.SIDE_CLOSE, NONE, NOTHING));
         SCRIPT.add(new Step("", 40, Cam.SIDE, keys(false, false, false, 30F, 0F), NOTHING));
         SCRIPT.add(new Step("landed_side", 1, Cam.SIDE, NONE, p -> report(p, "landed")));
+        SCRIPT.add(new Step("landed_sideclose", 1, Cam.SIDE_CLOSE, NONE, NOTHING));
         SCRIPT.add(new Step("landed_chase", 1, Cam.CHASE, keys(false, false, false, 0F, 0F), NOTHING));
         SCRIPT.add(new Step("", 4, Cam.CHASE, NONE, BroomShowcaseCapture::unmount));
     }
@@ -311,6 +325,12 @@ public final class BroomShowcaseCapture {
         captureThisFrame = false;
         Minecraft mc = Minecraft.getInstance();
         String name = brooms.get(broomIndex) + "__" + SCRIPT.get(step).shot() + ".png";
+        // A shot of a rider is only a shot of a rider while they are on the broom: say which ones are not.
+        if (mc.player != null && mc.player.getVehicle() instanceof BroomEntity) {
+            LOGGER.info("Broom showcase: {} (mounted)", name);
+        } else {
+            LOGGER.warn("Broom showcase: {} taken DISMOUNTED", name);
+        }
         Path file = mc.gameDirectory.toPath().resolve(out()).resolve(name);
         Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> Util.ioPool().execute(() -> {
             try (image) {
@@ -378,14 +398,54 @@ public final class BroomShowcaseCapture {
             camera.setInvisible(true);
         }
         Entity subject = player.getVehicle() != null ? player.getVehicle() : player;
-        Vec3 at = subject.position().add(0, 1.0, 0);
+        place(cam, subject.position());
+        mc.options.setCameraType(CameraType.FIRST_PERSON);
+        if (mc.getCameraEntity() != camera || cam != lastCam) {
+            lastCam = cam;
+            mc.setCameraEntity(camera);
+            camera.xo = camera.getX();
+            camera.yo = camera.getY();
+            camera.zo = camera.getZ();
+            camera.yRotO = camera.getYRot();
+            camera.xRotO = camera.getXRot();
+        }
+    }
+
+    /**
+     * The close side camera, put on the broom's interpolated position every frame with no previous position to
+     * interpolate from. Placed once a tick like the others, it trailed a fast broom by up to a tick's travel and a
+     * boosting rider ran out of the frame.
+     */
+    @SubscribeEvent
+    public static void onRenderFramePre(RenderFrameEvent.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!ENABLED || stage != Stage.RUNNING || camera == null || mc.player == null
+                || lastCam != Cam.SIDE_CLOSE || mc.getCameraEntity() != camera) {
+            return;
+        }
+        Entity subject = mc.player.getVehicle() != null ? mc.player.getVehicle() : mc.player;
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+        place(Cam.SIDE_CLOSE, subject.getPosition(partial));
+        camera.xo = camera.getX();
+        camera.yo = camera.getY();
+        camera.zo = camera.getZ();
+        camera.yRotO = camera.getYRot();
+        camera.xRotO = camera.getXRot();
+        camera.yHeadRotO = camera.getYHeadRot();
+    }
+
+    /** Puts the camera stand where {@code cam} wants it, looking at a broom whose position is {@code broom}. */
+    private static void place(Cam cam, Vec3 broom) {
+        Vec3 at = broom.add(0, 1.0, 0);
         double rad = Math.toRadians(yaw);
         // Facing vector of the rider (Minecraft yaw: -sin, cos), and the rider's right hand.
         Vec3 ahead = new Vec3(-Math.sin(rad), 0, Math.cos(rad));
         Vec3 right = new Vec3(-ahead.z, 0, ahead.x);
-        Vec3 eye = cam == Cam.SIDE
-                ? at.add(right.scale(-9.0)).add(0, 0.8, 0)
-                : at.add(ahead.scale(-4.5)).add(right.scale(-2.0)).add(0, 1.6, 0);
+        Vec3 eye = switch (cam) {
+            case SIDE -> at.add(right.scale(-9.0)).add(0, 0.8, 0);
+            case SIDE_CLOSE -> at.add(right.scale(-4.0)).add(0, 0.3, 0);
+            default -> at.add(ahead.scale(-4.5)).add(right.scale(-2.0)).add(0, 1.6, 0);
+        };
         double dx = at.x - eye.x;
         double dy = at.y - eye.y;
         double dz = at.z - eye.z;
@@ -400,15 +460,5 @@ public final class BroomShowcaseCapture {
         camera.setYRot(camYaw);
         camera.setXRot(Mth.clamp(camPitch, -89.0F, 89.0F));
         camera.setYHeadRot(camYaw);
-        mc.options.setCameraType(CameraType.FIRST_PERSON);
-        if (mc.getCameraEntity() != camera || cam != lastCam) {
-            lastCam = cam;
-            mc.setCameraEntity(camera);
-            camera.xo = camera.getX();
-            camera.yo = camera.getY();
-            camera.zo = camera.getZ();
-            camera.yRotO = camYaw;
-            camera.xRotO = camera.getXRot();
-        }
     }
 }
