@@ -131,7 +131,13 @@ final class HandbookLeaves {
 
     /** Text runs over as many leaves as it needs; the margin note follows the last of it, or starts a leaf. */
     private void words(@Nullable Component heading, List<FormattedCharSequence> lines, List<FormattedCharSequence> margin) {
-        List<FormattedCharSequence> rest = trimBlankStart(lines);
+        List<FormattedCharSequence> rest = continueUnderSpotlight(heading, trimBlankStart(lines));
+        if (rest.isEmpty()) {
+            if (!margin.isEmpty()) {
+                leaves.add(new Words(null, List.of(), margin));
+            }
+            return;
+        }
         boolean first = true;
         do {
             int room = Math.max(1, capacity() / LINE_H - (first && heading != null ? 1 : 0));
@@ -160,6 +166,34 @@ final class HandbookLeaves {
         if (!rest.isEmpty() || (!margin.isEmpty() && !fitsNote)) {
             words(null, rest, fitsNote ? List.of() : margin);
         }
+    }
+
+    /**
+     * A page of plain text that follows a short spotlight goes on under it, after a blank line, rather than leaving the
+     * rest of that side empty. Returns the lines that did not fit there.
+     */
+    private List<FormattedCharSequence> continueUnderSpotlight(@Nullable Component heading, List<FormattedCharSequence> lines) {
+        if (heading != null || lines.isEmpty() || leaves.isEmpty()
+                || !(leaves.getLast() instanceof Spotlight spot) || !spot.margin().isEmpty()) {
+            return lines;
+        }
+        int at = leaves.size() - 1;
+        int height = at == 0 ? firstHeight : fullHeight;
+        int room = (height - SPOTLIGHT_H) / LINE_H - spot.lines().size() - (spot.lines().isEmpty() ? 0 : 1);
+        if (room < 3) {
+            return lines;
+        }
+        List<FormattedCharSequence> joined = new ArrayList<>(spot.lines());
+        if (!joined.isEmpty()) {
+            joined.add(FormattedCharSequence.EMPTY);
+        }
+        int take = Math.min(room, lines.size());
+        joined.addAll(lines.subList(0, take));
+        leaves.set(at, new Spotlight(spot.item(), spot.caption(), List.copyOf(joined), List.of()));
+        if (!pageStarts.isEmpty() && pageStarts.getLast() == leaves.size()) {
+            pageStarts.set(pageStarts.size() - 1, at);
+        }
+        return trimBlankStart(lines.subList(take, lines.size()));
     }
 
     /** The frame, its caption and the gap beneath them. */

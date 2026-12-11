@@ -482,6 +482,44 @@ public final class HandbookScreen extends Screen {
                 () -> partSpread--, () -> partSpread++);
     }
 
+    /** Where the Part's opening text ended this frame, so the shortcuts beneath it start below. */
+    private int partOpeningEnd;
+
+    /** The first unread entry of the Part, then its ribboned entries, as far as {@code bottom} allows. */
+    private void partShortcuts(GuiGraphics g, HandbookCategory part, List<HandbookEntry> entries, int x0, int y, int bottom,
+                               int mx, int my) {
+        PlayerHandbookData data = progress();
+        HandbookEntry next = null;
+        for (HandbookEntry entry : entries) {
+            if (data.canRead(entry) && !data.hasRead(entry.id())) {
+                next = entry;
+                break;
+            }
+        }
+        if (next != null && y + 26 <= bottom) {
+            y = listHeading(g, x0, y, "gui.wizards_and_beasts.handbook.next");
+            y = shortcut(g, x0, y, next, false, mx, my);
+        }
+        boolean headed = false;
+        for (Identifier id : data.bookmarks()) {
+            Optional<HandbookEntry> entry = book().entry(id).filter(e -> e.category().equals(part.id()));
+            if (entry.isEmpty()) {
+                continue;
+            }
+            if (!headed) {
+                if (y + 29 > bottom) {
+                    return;
+                }
+                y = listHeading(g, x0, y + 3, "gui.wizards_and_beasts.handbook.ribbons");
+                headed = true;
+            } else if (y + 16 > bottom) {
+                return;
+            }
+            HandbookArt.ribbonTab(g, x0 + 1, y);
+            y = shortcut(g, x0 + 8, y, entry.get(), false, mx, my);
+        }
+    }
+
     private void partOpening(GuiGraphics g, HandbookCategory part, List<HandbookEntry> entries, int x0, int mx, int my) {
         int cx = x0 + TEXT_W / 2;
         int y = by + 16;
@@ -516,10 +554,14 @@ public final class HandbookScreen extends Screen {
                     HandbookArt.text(g, font, line, x0, yy, HandbookArt.INK);
                     yy += LINE_H;
                 }
+                y = yy;
             }
         }
-        // the switch between list and map, and how much of the Part is read
+        partOpeningEnd = y;
+        // under the opening, where to read next in this Part, and any ribbon laid in it
         int fy = by + BOTTOM_Y - 22;
+        partShortcuts(g, part, entries, x0, partOpeningEnd + 6, fy - 6, mx, my);
+        // the switch between list and map, and how much of the Part is read
         viewSwitch(g, x0, fy, mx, my);
         int read = 0;
         PlayerHandbookData data = progress();
@@ -996,15 +1038,20 @@ public final class HandbookScreen extends Screen {
             }
             return;
         }
-        HandbookArt.text(g, font, Component.translatable("gui.wizards_and_beasts.handbook.build.layer", guide.step() + 1, guide.steps()),
-                x0, y, HandbookArt.TITLE);
-        y += LINE_H + 4;
+        // the layer is named once, between its arrows under the model on the facing side
+        y += 2;
         for (ConstructionGuide.Material m : guide.materials()) {
             if (y > bottom - 34) {
                 break;
             }
             if (!m.icon().isEmpty()) {
                 g.renderItem(m.icon(), x0, y - 4);
+            } else {
+                // a space left open: an empty square in thin ink, so the row lines up with the others
+                g.fill(x0 + 3, y - 1, x0 + 13, y, HandbookArt.INK_THIN);
+                g.fill(x0 + 3, y + 8, x0 + 13, y + 9, HandbookArt.INK_THIN);
+                g.fill(x0 + 3, y, x0 + 4, y + 8, HandbookArt.INK_THIN);
+                g.fill(x0 + 12, y, x0 + 13, y + 8, HandbookArt.INK_THIN);
             }
             List<FormattedCharSequence> lines = font.split(
                     Component.translatable("gui.wizards_and_beasts.handbook.build.count", m.count(), m.name()), TEXT_W - 20);
