@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "minecraft:container"
+              ],
+              "source": "block_entity"
+            },
+            {
+              "block": "wizards_and_beasts:wand_box",
+              "function": "minecraft:copy_state",
+              "properties": [
+                "velvet"
+              ]
+            }
+          ],
+          "name": "wizards_and_beasts:wand_box"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "wizards_and_beasts:blocks/wand_box"
+}

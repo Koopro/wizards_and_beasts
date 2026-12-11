@@ -1,4 +1,4 @@
-// 1.21.11	2026-12-09T21:32:11.4442888	Loot Tables
+// 1.21.11	2026-12-11T18:47:26.8173495	Loot Tables
 e3f3e87267e89d2a6c97616c4021e75d60dfb07f data/wizards_and_beasts/loot_table/blocks/academy_carpet.json
 b19b488a4aa2196c8b6703f1a1c5975a97146a39 data/wizards_and_beasts/loot_table/blocks/academy_chair.json
 d3ad3c2ebd968f26e59b6f02afec72dcde31b7c4 data/wizards_and_beasts/loot_table/blocks/academy_desk.json
@@ -524,8 +524,10 @@ ebe2b99ba930b270567a0d82f7c7eea6c3cdd7d4 data/wizards_and_beasts/loot_table/bloc
 0479e3ea556f4d4a11ab9e4ecd10049aab791b0d data/wizards_and_beasts/loot_table/blocks/walnut_wardrobe.json
 502603e7ca83c5e55eaaff6cfa5e2914a1683e8f data/wizards_and_beasts/loot_table/blocks/walnut_wood.json
 e24c8755b7098147767eebbdea04ce4996a14730 data/wizards_and_beasts/loot_table/blocks/wandmakers_bench.json
+8934c97c100bb73c353e956cb7829aaf9aaf2ecc data/wizards_and_beasts/loot_table/blocks/wand_box.json
 d4fced9413f4aaf7527b14bfa3854467587cf19b data/wizards_and_beasts/loot_table/blocks/wand_boxes.json
 51d6367f3c99f8f0f68a9bb92971075e1f24ddc5 data/wizards_and_beasts/loot_table/blocks/wand_boxes_pale.json
+bf56ed72621ca831beede870f7ca561996062122 data/wizards_and_beasts/loot_table/blocks/wand_stand.json
 edc54c28d0c66b2cb29eac1347cbc18178b28a1f data/wizards_and_beasts/loot_table/blocks/warding_stone.json
 cc7996ba1164f9eff300d993cc59c260be40ac65 data/wizards_and_beasts/loot_table/blocks/warm_lantern.json
 e6e69157f1c2fd63aac11ff59f92abb4701211c9 data/wizards_and_beasts/loot_table/blocks/willow_button.json

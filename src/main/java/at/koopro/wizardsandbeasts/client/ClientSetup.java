@@ -50,6 +50,8 @@ public class ClientSetup {
                 context -> new at.koopro.wizardsandbeasts.client.furniture.MovingPropRenderer());
         event.registerBlockEntityRenderer(at.koopro.wizardsandbeasts.registry.FurnitureBlocks.DISPLAY_CASE.get(),
                 context -> new at.koopro.wizardsandbeasts.client.furniture.DisplayCaseRenderer());
+        event.registerBlockEntityRenderer(at.koopro.wizardsandbeasts.registry.WandDisplayBlocks.WAND_DISPLAY.get(),
+                context -> new at.koopro.wizardsandbeasts.client.wand.WandDisplayRenderer());
         event.registerEntityRenderer(ModEntities.DUELLING_DUMMY.get(), DuellingDummyRenderer::new);
         event.registerEntityRenderer(ModEntities.SETTLEMENT_NPC.get(),
                 at.koopro.wizardsandbeasts.client.settlement.SettlementNpcRenderer::new);

@@ -219,7 +219,7 @@ public final class WandCommission implements LocationService {
         }
         player.setData(ModAttachments.WAND_COMMISSION.get(), WandCommissionOrder.NONE);
         WandResonanceSystem.applyResonance(player, best, bestScore, registries);
-        InventoryHandover.giveOrDrop(player, best);
+        InventoryHandover.giveOrDrop(player, at.koopro.wizardsandbeasts.wand.display.WandBoxes.fromOllivander(best));
         player.containerMenu.broadcastChanges();
         PlayerFeedback.toast(player, NoticeKind.SUCCESS, Component.translatable(KEY + "collected"),
                 Component.translatable(KEY + "wand", woodName(registries, order.wood()), coreName(registries, order.core())));

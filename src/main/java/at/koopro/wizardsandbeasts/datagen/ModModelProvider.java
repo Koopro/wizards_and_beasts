@@ -121,6 +121,8 @@ public class ModModelProvider extends ModelProvider {
         Set<Block> blocks = new java.util.HashSet<>();
         at.koopro.wizardsandbeasts.registry.DecoBlocks.ALL.forEach(block -> blocks.add(block.get()));
         at.koopro.wizardsandbeasts.registry.FurnitureBlocks.ALL.forEach(block -> blocks.add(block.get()));
+        // Wand box and stand: multipart velvet and open lid, built by tools/wand_kit/box/boxkit.py.
+        at.koopro.wizardsandbeasts.registry.WandDisplayBlocks.blocks().forEach(block -> blocks.add(block.get()));
         blocks.add(ModBlocks.LEAKY_CAULDRON_DOOR.get());
         blocks.add(ModBlocks.DIAGON_ARCHWAY.get());
         blocks.add(ModBlocks.DIAGON_ARCHWAY_MOVING.get());

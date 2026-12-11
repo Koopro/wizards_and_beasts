@@ -1,0 +1,80 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "box": "wizards_and_beasts:block/deco/wand_box",
+    "particle": "wizards_and_beasts:block/deco/wand_box"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        12
+      ],
+      "to": [
+        16,
+        8,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            2.5,
+            4.0,
+            4.5
+          ],
+          "texture": "#box"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            0.0,
+            2.0
+          ],
+          "texture": "#box",
+          "rotation": 0
+        },
+        "up": {
+          "uv": [
+            0.0,
+            2.0,
+            4.0,
+            2.5
+          ],
+          "texture": "#box"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            2.0,
+            4.0,
+            2.5
+          ],
+          "texture": "#box"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            2.0,
+            6.0,
+            2.5
+          ],
+          "texture": "#box",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            4.0,
+            2.0,
+            6.0,
+            2.5
+          ],
+          "texture": "#box",
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

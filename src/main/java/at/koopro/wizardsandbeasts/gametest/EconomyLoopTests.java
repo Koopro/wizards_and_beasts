@@ -546,7 +546,8 @@ final class EconomyLoopTests {
                     == LocationProgression.Result.DONE, () -> "a ready wand could not be collected");
             int wands = 0;
             for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-                ItemStack stack = player.getInventory().getItem(slot);
+                // Ollivander hands the wand over in its box.
+                ItemStack stack = at.koopro.wizardsandbeasts.wand.display.WandBoxes.wandOf(player.getInventory().getItem(slot));
                 if (stack.getItem() instanceof WandItem) {
                     wands += stack.getCount();
                     check(helper, id("holly").equals(WandComponents.getWood(stack))

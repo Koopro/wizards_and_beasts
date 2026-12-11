@@ -177,3 +177,21 @@ icon is cached in the GUI item atlas, so its core light shows one fixed moment o
   `src/test/resources/wand/wand_looks.golden` of every wood × core: delete it and rerun to accept an
   intended change).
 - In a client: `WB_ITEM_SHOWCASE=<list> ./gradlew runClient2` with `label=wizards_and_beasts:wand[...]` lines.
+
+## Showing a wand: box and stand
+
+Added 2026-12-11 (owner request: a stand to show a wand, and Ollivanders boxes that open with the wand on velvet).
+
+- **Wand box** (`wand_box`, `WandBoxBlock`): a long, narrow card box with a lift-off lid. Closed: use to open.
+  Open: use with a wand to lay it on the velvet, empty-handed to take it (sneak to close the lid over it), any dye
+  recolours the velvet (`velvet` blockstate, all 16 dyes, multipart models). Broken, it keeps wand and velvet
+  (loot `copy_components` `minecraft:container` + `copy_state velvet`); in hand, use in the air to open it.
+  **Ollivander hands every sold wand over boxed** (wand trial and commissions, owner choice 2026-12-11):
+  `WandBoxes.fromOllivander`; `WandBoxes.wandOf` reads a wand or a boxed wand.
+- **Wand stand** (`wand_stand`, `WandStandBlock`): walnut plinth, two brass forks; holds one wand, spills it when
+  broken.
+- Both use `WandDisplayBlockEntity`; `client/wand/WandDisplayRenderer` draws the real wand (context `NONE`, so
+  with its look), shrunk to fit long wands. Models, blockstates and textures: `tools/wand_kit/box/boxkit.py`.
+- Lore: "thousands of narrow boxes … piled right up to the ceiling" (PS ch. 5, CANON); boxes labelled with numbers
+  and runes (Fantastic Beasts set, WELL-SUPPORTED, Harry Potter Wiki "Ollivanders"). Sage card colour, the lining,
+  the lid standing behind the open box and the stand are ORIGINAL DESIGN / INTERPRETATION.

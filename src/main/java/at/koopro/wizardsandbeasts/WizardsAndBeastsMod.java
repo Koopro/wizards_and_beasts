@@ -79,6 +79,7 @@ public class WizardsAndBeastsMod {
         ModItems.ITEMS.register(modEventBus);
         at.koopro.wizardsandbeasts.registry.DecoBlocks.init();
         at.koopro.wizardsandbeasts.registry.FurnitureBlocks.init();
+        at.koopro.wizardsandbeasts.registry.WandDisplayBlocks.init();
         at.koopro.wizardsandbeasts.registry.ArchitectureBlocks.init();
         at.koopro.wizardsandbeasts.registry.WoodFittings.init();
         at.koopro.wizardsandbeasts.registry.WoodBoats.init();

@@ -479,6 +479,8 @@ public class ModCreativeTabs {
                         DecoBlocks.items().forEach(item -> output.accept(item.get()));
                         // Architecture, furniture and magical decoration, by collection
                         at.koopro.wizardsandbeasts.registry.FurnitureBlocks.ITEMS.forEach(item -> output.accept(item.get()));
+                        // Showing a wand: the Ollivanders box and the stand
+                        at.koopro.wizardsandbeasts.registry.WandDisplayBlocks.items().forEach(item -> output.accept(item.get()));
                         // The portraits: vanilla paintings of our variants, one stack each
                         parameters.holders().lookup(net.minecraft.core.registries.Registries.PAINTING_VARIANT).ifPresent(
                                 variants -> variants.listElements()

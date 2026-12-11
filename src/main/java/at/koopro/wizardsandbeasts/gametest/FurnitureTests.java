@@ -59,6 +59,10 @@ public final class FurnitureTests {
                 "furniture: storage holds and spills, a wardrobe opens from either half, a case shows and gives back, "
                         + "a curtain run draws together",
                 FurnitureTests::behaviours);
+        tests.add("furniture_wand_box_and_stand_hold_a_wand",
+                "furniture: a wand box opens, takes a wand, takes a dye, keeps both when broken and opens in hand; "
+                        + "a stand takes a wand and gives it back",
+                FurnitureTests::wandBoxAndStand);
         tests.add("furniture_chair_seats_a_player_and_lets_go",
                 "furniture: using a chair seats the player; breaking it stands them up and the seat goes",
                 FurnitureTests::chairSeats);
@@ -270,6 +274,80 @@ public final class FurnitureTests {
                 WizardTestSupport.check(helper, curtain.getValue(at.koopro.wizardsandbeasts.block.furniture.CurtainBlock.OPEN),
                         () -> "a curtain of the run stayed shut: " + curtain);
             }
+            helper.succeed();
+        } finally {
+            WizardTestSupport.retire(helper, player);
+        }
+    }
+
+    private static void wandBoxAndStand(GameTestHelper helper) {
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, "Wandkeeper");
+        try (Scene scene = new Scene(helper)) {
+            var level = helper.getLevel();
+            scene.set(scene.at(1, 0, 1), Blocks.STONE);
+            scene.place(player, (BlockItem) at.koopro.wizardsandbeasts.registry.WandDisplayBlocks.WAND_BOX_ITEM.get(),
+                    scene.at(1, 0, 1), Direction.UP, Direction.SOUTH);
+            BlockPos boxPos = helper.absolutePos(scene.at(1, 1, 1));
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(boxPos), Direction.UP, boxPos, false);
+            var box = (at.koopro.wizardsandbeasts.wand.display.WandDisplayBlockEntity) level.getBlockEntity(boxPos);
+            WizardTestSupport.check(helper, box != null, () -> "the wand box has no block entity");
+            ItemStack wand = new ItemStack(at.koopro.wizardsandbeasts.registry.WandItemRegistry.WAND.get());
+            player.setItemInHand(InteractionHand.MAIN_HAND, wand);
+
+            // Closed, it takes nothing; opened, it takes the wand.
+            level.getBlockState(boxPos).useItemOn(wand, level, player, InteractionHand.MAIN_HAND, hit);
+            WizardTestSupport.check(helper, box.wand().isEmpty(), () -> "a closed box took a wand");
+            level.getBlockState(boxPos).useWithoutItem(level, player, hit);
+            WizardTestSupport.check(helper, level.getBlockState(boxPos).getValue(
+                    at.koopro.wizardsandbeasts.wand.display.WandBoxBlock.OPEN), () -> "the box did not open");
+            level.getBlockState(boxPos).useItemOn(wand, level, player, InteractionHand.MAIN_HAND, hit);
+            WizardTestSupport.check(helper, box.wand().getItem() instanceof at.koopro.wizardsandbeasts.item.wand.WandItem,
+                    () -> "the open box did not take the wand");
+
+            // A dye recolours the velvet.
+            ItemStack dye = new ItemStack(Items.BLUE_DYE);
+            player.setItemInHand(InteractionHand.MAIN_HAND, dye);
+            level.getBlockState(boxPos).useItemOn(dye, level, player, InteractionHand.MAIN_HAND, hit);
+            BlockState dyed = level.getBlockState(boxPos);
+            WizardTestSupport.check(helper, dyed.getValue(at.koopro.wizardsandbeasts.wand.display.WandBoxBlock.VELVET)
+                    == net.minecraft.world.item.DyeColor.BLUE, () -> "the velvet is " + dyed);
+
+            // Broken, it drops one box holding the wand, lined blue.
+            List<ItemStack> drops = Block.getDrops(dyed, level, boxPos, box);
+            WizardTestSupport.check(helper, drops.size() == 1
+                    && !at.koopro.wizardsandbeasts.wand.display.WandBoxes.contents(drops.getFirst()).isEmpty(),
+                    () -> "the broken box dropped " + drops + " without its wand");
+            var props = drops.getFirst().get(net.minecraft.core.component.DataComponents.BLOCK_STATE);
+            WizardTestSupport.check(helper, props != null && props.get(
+                    at.koopro.wizardsandbeasts.wand.display.WandBoxBlock.VELVET) == net.minecraft.world.item.DyeColor.BLUE,
+                    () -> "the dropped box forgot its velvet: " + props);
+
+            // In hand, used in the air, the box opens: the wand to the player, the empty box stays.
+            ItemStack boxed = drops.getFirst();
+            player.setItemInHand(InteractionHand.MAIN_HAND, boxed);
+            int wandsBefore = player.getInventory().countItem(at.koopro.wizardsandbeasts.registry.WandItemRegistry.WAND.get());
+            boxed.use(level, player, InteractionHand.MAIN_HAND);
+            ItemStack left = player.getMainHandItem();
+            WizardTestSupport.check(helper, player.getInventory().countItem(
+                    at.koopro.wizardsandbeasts.registry.WandItemRegistry.WAND.get()) == wandsBefore + 1
+                    && left.is(at.koopro.wizardsandbeasts.registry.WandDisplayBlocks.WAND_BOX_ITEM.get())
+                    && at.koopro.wizardsandbeasts.wand.display.WandBoxes.contents(left).isEmpty(),
+                    () -> "opening the box in hand left " + left);
+            box.hold(ItemStack.EMPTY);
+            scene.close();
+
+            // A stand takes a wand and gives it back.
+            scene.set(scene.at(1, 0, 1), Blocks.STONE);
+            scene.place(player, (BlockItem) at.koopro.wizardsandbeasts.registry.WandDisplayBlocks.WAND_STAND_ITEM.get(),
+                    scene.at(1, 0, 1), Direction.UP, Direction.SOUTH);
+            ItemStack another = new ItemStack(at.koopro.wizardsandbeasts.registry.WandItemRegistry.WAND.get());
+            player.setItemInHand(InteractionHand.MAIN_HAND, another);
+            level.getBlockState(boxPos).useItemOn(another, level, player, InteractionHand.MAIN_HAND, hit);
+            var stand = (at.koopro.wizardsandbeasts.wand.display.WandDisplayBlockEntity) level.getBlockEntity(boxPos);
+            WizardTestSupport.check(helper, stand != null && !stand.wand().isEmpty(), () -> "the stand did not take the wand");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            level.getBlockState(boxPos).useWithoutItem(level, player, hit);
+            WizardTestSupport.check(helper, stand.wand().isEmpty(), () -> "the stand kept the wand");
             helper.succeed();
         } finally {
             WizardTestSupport.retire(helper, player);

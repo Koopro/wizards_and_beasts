@@ -1,0 +1,1429 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_base"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "open": "false"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lid"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lid_open"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "white"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_white"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "white",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_white"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "orange"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_orange"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "orange",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_orange"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "magenta"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_magenta"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "magenta",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_magenta"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "light_blue"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "light_blue",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_light_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "yellow"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_yellow"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "yellow",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_yellow"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "lime"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_lime"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "lime",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_lime"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "pink"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_pink"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "pink",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_pink"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "gray"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_gray"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "gray",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_gray"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "light_gray"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_light_gray"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "light_gray",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_light_gray"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "cyan"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_cyan"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "cyan",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_cyan"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "purple"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_purple"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "purple",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_purple"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "blue"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "blue",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_blue"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "brown"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_brown"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "brown",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_brown"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "green"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_green"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "green",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_green"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "red"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_red"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "red",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_red"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "black"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_black"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "velvet": "black",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_black"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_base",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "open": "false"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lid_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "white"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_white",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "white",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_white",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "orange"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_orange",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "orange",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_orange",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "magenta"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_magenta",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "magenta",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_magenta",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "light_blue"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "light_blue",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_light_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "yellow"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_yellow",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "yellow",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_yellow",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "lime"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_lime",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "lime",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_lime",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "pink"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_pink",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "pink",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_pink",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "gray"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_gray",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "gray",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_gray",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "light_gray"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_light_gray",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "light_gray",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_light_gray",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "cyan"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_cyan",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "cyan",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_cyan",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "purple"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_purple",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "purple",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_purple",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "blue"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "blue",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_blue",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "brown"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_brown",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "brown",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_brown",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "green"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_green",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "green",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_green",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "red"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_red",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "red",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_red",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "black"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_black",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "velvet": "black",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_black",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_base",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "open": "false"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lid_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "white"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_white",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "white",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_white",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "orange"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_orange",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "orange",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_orange",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "magenta"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_magenta",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "magenta",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_magenta",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "light_blue"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "light_blue",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_light_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "yellow"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_yellow",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "yellow",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_yellow",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "lime"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_lime",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "lime",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_lime",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "pink"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_pink",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "pink",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_pink",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "gray"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_gray",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "gray",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_gray",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "light_gray"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_light_gray",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "light_gray",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_light_gray",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "cyan"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_cyan",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "cyan",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_cyan",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "purple"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_purple",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "purple",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_purple",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "blue"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "blue",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_blue",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "brown"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_brown",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "brown",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_brown",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "green"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_green",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "green",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_green",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "red"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_red",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "red",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_red",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "black"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_black",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "velvet": "black",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_black",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_base",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "open": "false"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lid_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "white"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_white",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "white",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_white",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "orange"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_orange",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "orange",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_orange",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "magenta"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_magenta",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "magenta",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_magenta",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "light_blue"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "light_blue",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_light_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "yellow"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_yellow",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "yellow",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_yellow",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "lime"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_lime",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "lime",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_lime",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "pink"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_pink",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "pink",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_pink",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "gray"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_gray",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "gray",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_gray",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "light_gray"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_light_gray",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "light_gray",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_light_gray",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "cyan"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_cyan",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "cyan",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_cyan",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "purple"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_purple",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "purple",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_purple",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "blue"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "blue",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_blue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "brown"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_brown",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "brown",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_brown",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "green"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_green",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "green",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_green",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "red"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_red",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "red",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_red",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "black"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_cushion_black",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "velvet": "black",
+        "open": "true"
+      },
+      "apply": {
+        "model": "wizards_and_beasts:block/deco/wand_box_lining_black",
+        "y": 270
+      }
+    }
+  ]
+}

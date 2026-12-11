@@ -1,0 +1,68 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "velvet": "wizards_and_beasts:block/deco/wand_box_velvet",
+    "particle": "wizards_and_beasts:block/deco/wand_box_velvet"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        1,
+        6
+      ],
+      "to": [
+        14,
+        2,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            12.0,
+            8.0,
+            13.5,
+            8.5
+          ],
+          "texture": "#velvet"
+        },
+        "north": {
+          "uv": [
+            12.0,
+            8.5,
+            13.5,
+            8.625
+          ],
+          "texture": "#velvet"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            8.5,
+            13.5,
+            8.625
+          ],
+          "texture": "#velvet"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            8.5,
+            14.0,
+            8.625
+          ],
+          "texture": "#velvet"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            8.5,
+            14.0,
+            8.625
+          ],
+          "texture": "#velvet"
+        }
+      }
+    }
+  ]
+}

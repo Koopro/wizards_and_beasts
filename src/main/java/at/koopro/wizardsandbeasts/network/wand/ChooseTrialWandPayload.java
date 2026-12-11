@@ -53,8 +53,10 @@ public record ChooseTrialWandPayload(int containerId, int slotIndex) implements 
             ItemStack wand = menu.createTrialStack(pkt.slotIndex, true);
             float score = WandResonanceSystem.computeResonance(player, wand, player.registryAccess());
             WandResonanceSystem.applyResonance(player, wand, score, player.registryAccess());
-            if (!player.addItem(wand)) {
-                player.drop(wand, false);
+            // Handed over as Ollivander does it: in its box (open it in the air to take the wand out).
+            ItemStack boxed = at.koopro.wizardsandbeasts.wand.display.WandBoxes.fromOllivander(wand);
+            if (!player.addItem(boxed)) {
+                player.drop(boxed, false);
             }
             at.koopro.wizardsandbeasts.wand.ollivander.OllivanderPrice.recordSale(player);
             player.closeContainer();

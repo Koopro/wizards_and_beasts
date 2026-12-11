@@ -81,6 +81,18 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
                 net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier
                         .fromNamespaceAndPath(at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID, id))));
         at.koopro.wizardsandbeasts.registry.FurnitureBlocks.DROPS_SELF.forEach(block -> dropSelf(block.get()));
+        // A wand box keeps its wand and its velvet, as a shulker box keeps its contents; a stand spills its wand.
+        // No explosion condition: the box never spills, so a blast that dropped nothing would destroy the wand.
+        add(at.koopro.wizardsandbeasts.registry.WandDisplayBlocks.WAND_BOX.get(), box -> net.minecraft.world.level.storage.loot.LootTable.lootTable()
+                .withPool(net.minecraft.world.level.storage.loot.LootPool.lootPool()
+                        .setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1))
+                        .add(net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(box)
+                                .apply(net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction
+                                        .copyComponentsFromBlockEntity(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY)
+                                        .include(net.minecraft.core.component.DataComponents.CONTAINER))
+                                .apply(net.minecraft.world.level.storage.loot.functions.CopyBlockState.copyState(box)
+                                        .copy(at.koopro.wizardsandbeasts.wand.display.WandBoxBlock.VELVET)))));
+        dropSelf(at.koopro.wizardsandbeasts.registry.WandDisplayBlocks.WAND_STAND.get());
         at.koopro.wizardsandbeasts.registry.FurnitureBlocks.BEDS.forEach(block -> add(block.get(),
                 b -> createSinglePropConditionTable(b, net.minecraft.world.level.block.BedBlock.PART,
                         net.minecraft.world.level.block.state.properties.BedPart.HEAD)));
