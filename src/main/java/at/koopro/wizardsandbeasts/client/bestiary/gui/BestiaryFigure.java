@@ -161,8 +161,11 @@ final class BestiaryFigure {
             boxW = living.boundingBoxWidth;
             boxH = living.boundingBoxHeight;
         }
-        // fit the larger of height and width into the plate, so long beasts (dragons, serpents) fit as well as tall ones
-        float fit = Math.min((y1 - y0) * 0.72f / Math.max(0.3f, boxH), (x1 - x0) * 0.62f / Math.max(0.3f, Math.max(boxW, boxH)));
+        // fit the larger of height and width into the plate, so long beasts fit as well as tall ones; the margins are
+        // wide because wings, tails and necks reach well past the hit box (a dragon's wingspan is several boxes wide)
+        float reach = Math.max(boxW, boxH);
+        float fit = Math.min((y1 - y0) * 0.55f / Math.max(0.3f, boxH),
+                (x1 - x0) * (reach > 2.0f ? 0.3f : 0.45f) / Math.max(0.3f, reach));
         Quaternionf pitchQ = new Quaternionf().rotateX(pitch * Mth.DEG_TO_RAD);
         Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(pitchQ);
         Vector3f translation = new Vector3f(0.0f, boxH / 2.0f, 0.0f);

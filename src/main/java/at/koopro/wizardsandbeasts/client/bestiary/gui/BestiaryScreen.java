@@ -263,7 +263,12 @@ public final class BestiaryScreen extends Screen {
 
     /** A heading at twice the size, centred: the font is a bitmap, so a whole-number scale stays sharp. */
     private void large(GuiGraphics g, Component text, int cx, int y, int colour) {
-        String s = fit(text.getString(), TEXT_W / 2);
+        String s = text.getString();
+        if (font.width(s) > TEXT_W / 2) {
+            // too long to stand twice as large: written once, at the normal size, rather than cut short
+            centred(g, Component.literal(fit(s, TEXT_W)), cx, y + 4, colour);
+            return;
+        }
         g.pose().pushMatrix();
         g.pose().translate(cx - font.width(s), y);
         g.pose().scale(2f, 2f);
