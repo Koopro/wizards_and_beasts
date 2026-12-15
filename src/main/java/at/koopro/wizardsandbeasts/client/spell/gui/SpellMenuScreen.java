@@ -1,5 +1,7 @@
 package at.koopro.wizardsandbeasts.client.spell.gui;
 
+import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui.Rect;
@@ -28,6 +30,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -64,6 +67,21 @@ public class SpellMenuScreen extends Screen {
 
     private static final UiSurface S = UiSurface.PAGE;
 
+    private static final Identifier DESK = tex("desk.png");
+    private static final Identifier PAGE = tex("page.png");
+    private static final Identifier VELVET = tex("velvet.png");
+    private static final Identifier CARD = tex("card.png");
+    /** Writing on the dark desk: the title, and the hint line under the three pieces. */
+    private static final int DESK_INK = 0xFFE9DCC0;
+    private static final int DESK_INK_2 = 0xFFC8B89A;
+    private static final int DESK_RULE = 0xFF5A4030;
+    private static final int DESK_EDGE = 0xFF1C1410;
+    private static final int DESK_SHADOW = 0x66000000;
+
+    private static Identifier tex(String name) {
+        return Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "textures/gui/spell_menu/" + name);
+    }
+
     /** Slot order matches the HUD diamond in {@code SpellDiamondOverlay}: up, right, down, left. */
     static final String[] SLOT_KEYS = {"up", "right", "down", "left"};
 
@@ -86,6 +104,9 @@ public class SpellMenuScreen extends Screen {
     private SpellMenuLayout layout;
     @Nullable
     private ThemedTextField searchBox;
+
+    /** Whether the known-but-not-castable spells are unfolded under their line at the end of the list. */
+    private boolean showUnwritten = false;
 
     private int detailScroll = 0;
     /** Height the details took when last drawn, so the wheel knows how far it may scroll them. */
@@ -232,10 +253,18 @@ public class SpellMenuScreen extends Screen {
         rebuildSpellList();
     }
 
+    /**
+     * The list: each category's castable spells under its heading, then -- folded into one line until opened --
+     * the spells that are known but not castable yet. Those placeholders were a grey "Soon" row each, and with most
+     * of the catalogue still unwritten they buried the spells a player can actually use. A search shows every
+     * match unfolded, since it was asked for by name.
+     */
     private void rebuildSpellList() {
         spellEntries.clear();
         PlayerSpellData data = ClientSpellDataState.get();
         String q = searchText.toLowerCase(Locale.ROOT).trim();
+        boolean searching = !q.isEmpty();
+        List<SpellEntry> unwritten = new ArrayList<>();
         for (SpellCategory category : SpellCategory.values()) {
             if (filter != null && category != filter) {
                 continue;
@@ -245,21 +274,41 @@ public class SpellMenuScreen extends Screen {
                 if (spell.getCategory() != category || !listed(spell, data)) {
                     continue;
                 }
-                boolean matches = q.isEmpty()
+                boolean matches = !searching
                         || GuiText.resolve(spell.getDisplayName()).toLowerCase(Locale.ROOT).contains(q)
                         || spell.getId().toLowerCase(Locale.ROOT).contains(q);
                 if (!matches) {
                     continue;
                 }
+                if (!spell.isImplemented() && !searching) {
+                    unwritten.add(new SpellEntry(spell, category, 0));
+                    continue;
+                }
                 // Headings only when every category is shown: under a filter the chip already says it.
                 if (!headed && filter == null) {
-                    spellEntries.add(new SpellEntry(null, category));
+                    spellEntries.add(new SpellEntry(null, category, 0));
                 }
                 headed = true;
-                spellEntries.add(new SpellEntry(spell, category));
+                spellEntries.add(new SpellEntry(spell, category, 0));
+            }
+        }
+        if (!unwritten.isEmpty()) {
+            spellEntries.add(new SpellEntry(null, unwritten.get(0).category(), unwritten.size()));
+            if (showUnwritten) {
+                spellEntries.addAll(unwritten);
             }
         }
         scrollOffset = MathUtils.clampInt(scrollOffset, 0, maxScroll());
+    }
+
+    /** Index into {@link #spellEntries} of the folded-placeholders line under the cursor, or -1. */
+    private int foldAt(double mouseX, double mouseY) {
+        int row = layout.rowAt(mouseX, mouseY);
+        if (row < 0) {
+            return -1;
+        }
+        int idx = scrollOffset + row;
+        return idx < spellEntries.size() && spellEntries.get(idx).folded() > 0 ? idx : -1;
     }
 
     private void select(@Nullable String spellId) {
@@ -346,6 +395,13 @@ public class SpellMenuScreen extends Screen {
         }
 
         if (button == 0) {
+            int fold = foldAt(mouseX, mouseY);
+            if (fold >= 0) {
+                setFocused(null);
+                showUnwritten = !showUnwritten;
+                rebuildSpellList();
+                return true;
+            }
             int idx = entryAt(mouseX, mouseY);
             if (idx >= 0) {
                 setFocused(null);
@@ -499,18 +555,52 @@ public class SpellMenuScreen extends Screen {
         renderDragGhost(graphics, mouseX, mouseY);
     }
 
-    /** The sheet, the title over the gilt rule, and the three wells. */
+    /**
+     * The desk and the three things lying on it (GUI redesign A, 2026-12-15): the book page the known spells are
+     * written on, the open wand box with the sockets seated in its velvet, and the picked spell's index card. The
+     * layout is {@link SpellMenuLayout}'s, unchanged; only the material each region is drawn in is.
+     */
     private void renderFrame(GuiGraphics g) {
         Rect p = layout.panel();
-        Ui.panel(g, S, p.x(), p.y(), p.w(), p.h());
+        McStylePanel.drawTiled(g, DESK, p.x(), p.y(), p.w(), p.h(), 32);
+        g.fill(p.x(), p.y(), p.right(), p.y() + 1, DESK_EDGE);
+        g.fill(p.x(), p.bottom() - 1, p.right(), p.bottom(), DESK_EDGE);
+        g.fill(p.x(), p.y(), p.x() + 1, p.bottom(), DESK_EDGE);
+        g.fill(p.right() - 1, p.y(), p.right(), p.bottom(), DESK_EDGE);
         Rect t = layout.title();
-        UiText.drawFit(g, font, S, title, t.x(), t.y() + 3, t.w(), S.ink());
+        GuiText.drawFitted(g, font, title.getString().toUpperCase(Locale.ROOT), t.x(), t.y() + 3, t.w(), DESK_INK);
         Rect c = layout.content();
-        Ui.divider(g, S, c.x(), layout.ruleY(), c.w());
+        g.fill(c.x(), layout.ruleY(), c.right(), layout.ruleY() + 1, DESK_RULE);
+
         Rect lib = layout.library();
-        Ui.inset(g, S, lib.x(), lib.y(), lib.w(), lib.h());
+        g.fill(lib.x() + 2, lib.y() + 2, lib.right() + 2, lib.bottom() + 2, DESK_SHADOW);
+        McStylePanel.drawNineSlice(g, PAGE, lib.x(), lib.y(), lib.w(), lib.h(), 32, 5);
+
+        Rect box = velvetBox();
+        McStylePanel.drawNineSlice(g, VELVET, box.x(), box.y(), box.w(), box.h(), 32, 6);
+        if (!layout.bindings().isEmpty()) {
+            Rect first = layout.bindings().get(0);
+            Rect last = layout.bindings().get(layout.bindings().size() - 1);
+            McStylePanel.drawThemedSlip(g, first.x() - 2, first.y() - 3, first.w() + 4, last.bottom() - first.y() + 6);
+        }
+
         Rect d = layout.detail();
-        Ui.inset(g, S, d.x(), d.y(), d.w(), d.h());
+        g.fill(d.x() + 2, d.y() + 2, d.right() + 2, d.bottom() + 2, DESK_SHADOW);
+        McStylePanel.drawNineSlice(g, CARD, d.x(), d.y(), d.w(), d.h(), 32, 6);
+    }
+
+    /** The open wand box: the diamond and its pips, with a rim around them, inside the wand column. */
+    private Rect velvetBox() {
+        Rect w = layout.wand();
+        Rect up = layout.sockets().get(0);
+        Rect down = layout.sockets().get(2);
+        Rect right = layout.sockets().get(1);
+        int top = Math.max(w.y(), up.y() - 12);
+        // Down to just under the bottom socket's pips; the bound-spell slip starts there in the wide arrangement.
+        int bottom = Math.min(w.bottom(), down.bottom() + 11);
+        // Wide: the whole column. Stacked: only the diamond, since the bound-spell rows sit beside it.
+        int x1 = layout.mode() == SpellMenuLayout.Mode.WIDE ? w.right() : Math.min(w.right(), right.right() + 6);
+        return new Rect(w.x(), top, x1 - w.x(), bottom - top);
     }
 
     /** Returns whether the hovered row's name was shortened, for its tooltip. */
@@ -534,6 +624,11 @@ public class SpellMenuScreen extends Screen {
             int idx = scrollOffset + v;
             SpellEntry entry = spellEntries.get(idx);
             Rect r = layout.row(v);
+            if (entry.folded() > 0) {
+                SpellMenuRenderHelper.renderFold(g, font, r, entry.folded(), showUnwritten,
+                        layout.rowAt(mouseX, mouseY) == v && draggingSpellId == null);
+                continue;
+            }
             if (entry.spell() == null) {
                 SpellMenuRenderHelper.renderHeader(g, font, entry.category(), r);
                 continue;
@@ -672,7 +767,7 @@ public class SpellMenuScreen extends Screen {
         }
         Rect r = layout.hint();
         String text = UiText.fit(font, hint.getString(), r.w());
-        UiText.drawCentered(g, font, S, Component.literal(text), r.x() + r.w() / 2, r.y(), S.ink2());
+        g.drawString(font, text, r.x() + (r.w() - font.width(text)) / 2, r.y(), DESK_INK_2, false);
     }
 
     private void renderTooltips(GuiGraphics g, int mouseX, int mouseY, boolean nameTruncated) {
@@ -724,6 +819,10 @@ public class SpellMenuScreen extends Screen {
         return false;
     }
 
-    public record SpellEntry(@Nullable Spell spell, SpellCategory category) {
+    /**
+     * A list line: a spell, a category heading ({@code spell} null), or the fold over the spells not castable yet
+     * ({@code spell} null, {@code folded} their count).
+     */
+    public record SpellEntry(@Nullable Spell spell, SpellCategory category, int folded) {
     }
 }

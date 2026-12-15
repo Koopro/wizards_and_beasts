@@ -4,6 +4,7 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NullMarked;
 
@@ -44,6 +45,18 @@ public final class CharacterSheetTextures {
     public static final Identifier PANEL_SEL = Identifier.fromNamespaceAndPath(
             WizardsAndBeastsMod.MODID, "textures/gui/character_sheet/panel_sel.png");
 
+    /**
+     * The whole portrait portfolio, {@value SheetLayout#W}x{@value SheetLayout#H}: leather, the wall with the gilt
+     * frame and its plaque, and the page. Drawn by {@code tools/character_sheet_textures.py}.
+     */
+    public static final Identifier PORTFOLIO = Identifier.fromNamespaceAndPath(
+            WizardsAndBeastsMod.MODID, "textures/gui/character_sheet/portfolio.png");
+
+    /** The register tabs off the page's edge, side by side: idle, hover, open; {@value #TAB_CELL_W}x22 each. */
+    public static final Identifier TABS = Identifier.fromNamespaceAndPath(
+            WizardsAndBeastsMod.MODID, "textures/gui/character_sheet/tabs.png");
+    public static final int TAB_CELL_W = 24;
+
     public static final int PANEL_SIZE = 24;
     public static final int PANEL_BORDER = 3;
 
@@ -57,6 +70,8 @@ public final class CharacterSheetTextures {
     private static boolean bespokePanelsPresent = true;
     /** Same probe for the inventory tab icon, which lives on the vanilla inventory screen. */
     private static boolean iconTabPresent = true;
+    /** Same probe for the portfolio and its tabs, which are only ever drawn together. */
+    private static boolean portfolioPresent = true;
 
     private CharacterSheetTextures() {}
 
@@ -66,6 +81,8 @@ public final class CharacterSheetTextures {
         bespokePanelsPresent = mc.getResourceManager().getResource(PANEL).isPresent()
                 && mc.getResourceManager().getResource(PANEL_SEL).isPresent();
         iconTabPresent = mc.getResourceManager().getResource(ICON_TAB).isPresent();
+        portfolioPresent = mc.getResourceManager().getResource(PORTFOLIO).isPresent()
+                && mc.getResourceManager().getResource(TABS).isPresent();
         StatIcons.refresh();
     }
 
@@ -99,5 +116,34 @@ public final class CharacterSheetTextures {
         // ControlState.of maps inactive to DISABLED, which would grey out the selected tab.
         McStylePanel.drawThemedButton(g, x, y, w, h,
                 McStylePanel.ControlState.of(true, selected || hovered));
+    }
+
+    /**
+     * The portfolio at {@code (x, y)}, or -- when a pack has dropped it -- the shared parchment panel with the page
+     * and the wall drawn as themed insets, so the sheet keeps its layout and loses only its look.
+     */
+    public static void drawPortfolio(GuiGraphics g, int x, int y) {
+        if (portfolioPresent) {
+            McStylePanel.drawTexture(g, PORTFOLIO, x, y, SheetLayout.W, SheetLayout.H, SheetLayout.W, SheetLayout.H);
+            return;
+        }
+        McStylePanel.drawThemedPanel(g, x, y, SheetLayout.W, SheetLayout.H);
+        McStylePanel.drawThemedInset(g, x + SheetLayout.WALL_X, y + SheetLayout.WALL_Y,
+                SheetLayout.WALL_W, SheetLayout.WALL_H);
+    }
+
+    /** One register tab: 0 idle, 1 hovered, 2 the open page's. */
+    public static void drawTab(GuiGraphics g, int x, int y, int state) {
+        if (portfolioPresent) {
+            g.blit(RenderPipelines.GUI_TEXTURED, TABS, x, y, state * TAB_CELL_W, 0, TAB_CELL_W, SheetLayout.TAB_H,
+                    TAB_CELL_W * 3, SheetLayout.TAB_H);
+            return;
+        }
+        drawPanel(g, x, y, TAB_CELL_W - 1, SheetLayout.TAB_H, state == 2, state == 1);
+    }
+
+    /** Whether the portfolio art resolved; the wall's text is light on the art and dark on the fallback panel. */
+    public static boolean portfolioPresent() {
+        return portfolioPresent;
     }
 }

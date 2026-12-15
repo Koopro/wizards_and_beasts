@@ -44,6 +44,8 @@ public final class SpellMenuRenderHelper {
     private static final int PIP = 2;
     /** Width of the direction word on a bound-spell row ("Right" is the widest in English). */
     private static final int DIRECTION_W = 28;
+    /** The index card's red rule under its heading. */
+    private static final int CARD_RULE = 0xFFD07A7A;
 
     private SpellMenuRenderHelper() {}
 
@@ -129,6 +131,23 @@ public final class SpellMenuRenderHelper {
                 nameX, textY, right - 4 - nameX, colour);
     }
 
+    /**
+     * The line the not-yet-castable spells are folded under: a sign that says which way a click turns it, and how
+     * many there are. Drawn quieter than a spell row, since nothing under it can go on a wand.
+     */
+    static void renderFold(GuiGraphics g, Font font, Rect r, int count, boolean open, boolean hovered) {
+        if (hovered) {
+            g.fill(r.x(), r.y(), r.right(), r.bottom(), S.hoverWash());
+        }
+        g.fill(r.x(), r.y() + 1, r.right(), r.y() + 2, S.edge());
+        int textY = r.y() + (r.h() - font.lineHeight) / 2 + 1;
+        String sign = open ? "−" : "+";
+        g.drawString(font, sign, r.x() + 4, textY, S.ink2(), S.shadow());
+        UiText.drawFit(g, font, S, Component.translatable(open ? "gui.wizards_and_beasts.spell_menu.unwritten_open"
+                        : "gui.wizards_and_beasts.spell_menu.unwritten", count),
+                r.x() + 4 + ICON + 4, textY, r.w() - ICON - 12, S.ink2());
+    }
+
     /** Three pips in a row, the first {@code filled} lit gilt. */
     static void pips(GuiGraphics g, int x, int y, int filled) {
         for (int i = 0; i < 3; i++) {
@@ -186,11 +205,24 @@ public final class SpellMenuRenderHelper {
         int w = area.w();
         int y = top;
 
+        // The index card's heading: the icon and the name written large when it fits, then the card's red rule.
         g.blitSprite(RenderPipelines.GUI_TEXTURED, WandHudSprites.menuIcon(spell.getId()), x, y, ICON, ICON,
                 spell.isImplemented() ? 1.0f : ALPHA_COMING_SOON);
-        UiText.drawFit(g, font, S, Component.literal(GuiText.resolve(spell.getDisplayName())),
-                x + 20, y + 4, w - 20, hue(spell.getCategory()));
-        y += 20;
+        String name = GuiText.resolve(spell.getDisplayName());
+        int nameX = x + ICON + 4;
+        if (font.width(name) * 2 <= x + w - nameX) {
+            var pose = g.pose();
+            pose.pushMatrix();
+            pose.translate(nameX, y);
+            pose.scale(2f, 2f);
+            g.drawString(font, name, 0, 0, hue(spell.getCategory()), false);
+            pose.popMatrix();
+        } else {
+            UiText.drawFit(g, font, S, Component.literal(name), nameX, y + 4, x + w - nameX, hue(spell.getCategory()));
+        }
+        y += 19;
+        g.fill(area.x() - 3, y, area.right() + 3, y + 1, CARD_RULE);
+        y += 5;
 
         // Status chips: what the spell is, where it is, whether it can be cast now. Each says it in
         // words; the tone only repeats it.

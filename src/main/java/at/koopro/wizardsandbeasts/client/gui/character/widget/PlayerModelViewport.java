@@ -59,6 +59,16 @@ public final class PlayerModelViewport {
         // The surface's own well rather than a hand-mixed bevel: the three COLOR_ constants this
         // used were a private approximation of the same thing.
         Ui.inset(g, surface, x, y, w, h);
+        renderFigure(g, x, y, w, h, partialTick, player, mouseX, mouseY);
+    }
+
+    /**
+     * The figure alone, with no well behind it: for a viewport whose ground is already drawn, like the Character
+     * Sheet's portrait canvas.
+     */
+    public void renderFigure(@NonNull GuiGraphics g, int x, int y, int w, int h,
+                             float partialTick, @NonNull LocalPlayer player, float mouseX, float mouseY) {
+        this.vx = x; this.vy = y; this.vw = w; this.vh = h;
 
         // Drawn by the body's height, not the entity's: the gate previews a people's height on a player who may
         // still be (or already be) another size (heritage remake P6). The taller of body and human fills the well,
