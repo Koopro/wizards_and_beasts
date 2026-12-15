@@ -49,11 +49,28 @@ base {
     archivesName = mod_id
 }
 
+// Keep opt-in capture and world probes available to dev runs only. GameTest codecs stay in main.
+def developmentFiles = [
+        '**/client/debug/*Capture.java', '**/client/debug/*Playtest.java',
+        '**/client/debug/*Script.java', '**/client/debug/*Probe.java',
+        '**/settlement/*Probe.java', '**/chamber/ChamberWorldProbe.java', '**/spell/debug/DuelStage.java'
+]
 sourceSets {
+    main.java.exclude developmentFiles
+    development {
+        java.srcDir 'src/main/java'
+        java.include developmentFiles
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
     test {
         compileClasspath += sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.runtimeClasspath
     }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('developmentClasses')
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -150,6 +167,7 @@ neoForge {
         // but multi mod projects should define one per mod
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.development)
         }
     }
 
@@ -267,6 +285,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
                              minecraft_version_range: minecraft_version_range,
                              neo_version            : neo_version,
                              neo_version_range      : neo_version_range,
+                             geckolib_version       : geckolib_version,
                              loader_version_range   : loader_version_range,
                              mod_id                 : mod_id,
                              mod_name               : mod_name,
@@ -295,7 +314,7 @@ publishing {
     }
     repositories {
         maven {
-            url "file://${project.projectDir}/repo"
+            url = uri("${project.projectDir}/repo")
         }
     }
 }

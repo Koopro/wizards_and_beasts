@@ -72,6 +72,13 @@ versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH"
 
+[[dependencies."${mod_id}"]]
+modId = "geckolib"
+type = "required"
+versionRange = "[${geckolib_version},)"
+ordering = "NONE"
+side = "BOTH"
+
 # Curios provides every non-armour equipment slot (robes, cloaks, hats, masks, rings, amulets).
 [[dependencies."${mod_id}"]]
 modId = "curios"

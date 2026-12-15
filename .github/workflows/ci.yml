@@ -29,6 +29,15 @@ jobs:
       - name: Run data generation gate
         run: ./gradlew --no-daemon runData
 
+      - name: Check generated resources match the checkout
+        run: |
+          changes=$(git status --porcelain --untracked-files=all -- src/main/resources src/generated/resources)
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            echo "Regenerate and commit these resource changes."
+            exit 1
+          fi
+
       - name: Run game test server gate
         run: ./gradlew --no-daemon runGameTestServer
 
