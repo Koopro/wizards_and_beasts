@@ -93,50 +93,69 @@ final class WandBeamSpellHandlers {
                                        WandBeamSession s, float maxReach) {
         Vec3 start = player.getEyePosition();
         Vec3 look = player.getLookAngle();
-        // Pressure jet: shove living things caught in the stream, douse anything burning, and hurt
-        // fire-immune creatures (blazes, magma cubes) the way a blast of water should.
+        boolean focused = player.isShiftKeyDown();
+        Vec3 end = start.add(look.scale(maxReach));
+        // Ignore crops and placed water. Clip the pressure jet to the same wall as the visible beam.
+        BlockHitResult blockHit = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, player));
         if (s.beamTicks % 4 == 0) {
-            Vec3 jetEnd = start.add(look.scale(Math.min(maxReach, 8.0)));
-            AABB jetBox = new AABB(start, jetEnd).inflate(1.2);
+            double reach = Math.min(8.0, start.distanceTo(blockHit.getLocation()));
+            Vec3 jetEnd = start.add(look.scale(reach));
+            AABB jetBox = new AABB(start, jetEnd).inflate(.35);
+            int ticks = ElementalReactions.soakTicks(ProficiencyScaler.getProfileForPlayer(player,
+                    ProficiencyScaler.spellKey(spell.getId())).durationMult());
+            boolean fresh = false;
             for (LivingEntity le : level.getEntitiesOfClass(LivingEntity.class, jetBox,
-                    e -> e != player && e.isAlive())) {
-                Vec3 to = le.getBoundingBox().getCenter().subtract(start);
-                if (to.lengthSqr() < 1.0e-4 || to.normalize().dot(look) < 0.3) {
-                    continue;
-                }
-                at.koopro.wizardsandbeasts.spell.lib.SpellHelper.applyKnockback(le, look, 0.55f);
-                le.hurtMarked = true;
+                    e -> e != player && e.isAlive() && !e.isSpectator())) {
+                // A diagonal bounding box alone also caught bystanders nowhere near the stream.
+                var body = le.getBoundingBox().inflate(.3);
+                if (!body.contains(start) && body.clip(start, jetEnd).isEmpty()) continue;
+                if (!player.hasLineOfSight(le)) continue;
+                fresh |= ElementalReactions.soak(level, le, ticks);
                 le.clearFire();
-                if (le.fireImmune()) {
-                    // Attributed to the caster, like every other thing a wand does. Bare magic()
-                    // carries neither attacker nor position, so a Shield Charm could not see it
-                    // coming and the kill went to nobody (KNOWN_ISSUES 8b.1).
-                    le.hurt(level.damageSources().indirectMagic(player, player), 2.0f);
+                s.acted = true;
+                if (!focused) {
+                    SpellHelper.applyKnockback(le, look, .55f);
+                    le.hurtMarked = true;
+                    if (le.fireImmune()) le.hurt(level.damageSources().indirectMagic(player, player), 2.0f);
                 }
             }
-        }
-        // The ray the beam is drawn along (BeamRayResolver: colliders, no fluids), so water goes where the jet
-        // visibly ends. This was OUTLINE + any fluid, and both halves misfired: a crop has an outline but no
-        // collider, so the jet stopped on the crop and never reached the farmland under it; and a placed source
-        // is a fluid, so it became the next hit and walked each following placement one block back towards the
-        // caster, until one was in their face.
-        BlockHitResult blockHit = level.clip(new ClipContext(
-                start, start.add(look.scale(maxReach)),
-                ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE,
-                player));
-        if (blockHit.getType() == HitResult.Type.BLOCK) {
-            if (AguamentiHelper.aguamentiSoakSoilOrFillCauldron(level, player, blockHit.getBlockPos(), spell)) {
+            if (fresh) {
                 recordBeamProficiencyHit(player, spell.getId(), s, 20);
-                s.aguamentiWaterAim = null;
-                s.aguamentiWaterHold = 0;
+                ElementalReactions.announceSoak(player);
+            }
+        }
+        if (focused) {
+            // Candles have an outline but no collider. Do not let the outline of a crop block irrigation.
+            var outline = level.clip(new ClipContext(start, end, ClipContext.Block.OUTLINE,
+                    ClipContext.Fluid.NONE, player));
+            s.resetWaterAim();
+            if (outline.getType() == HitResult.Type.BLOCK
+                    && (FocusedCasting.douse(level, player, outline.getBlockPos())
+                    || FocusedCasting.douse(level, player, outline.getBlockPos().relative(outline.getDirection())))) {
+                recordBeamProficiencyHit(player, spell.getId(), s, 20);
                 return;
             }
         }
+        if (blockHit.getType() == HitResult.Type.BLOCK) {
+            var hit = blockHit.getBlockPos();
+            if (!player.mayBuild() || !level.mayInteract(player, hit)) {
+                s.resetWaterAim();
+                return;
+            }
+            var result = AguamentiHelper.water(level, player, hit, spell);
+            if (result != AguamentiHelper.Watering.MISSED) {
+                if (result == AguamentiHelper.Watering.WATERED) {
+                    recordBeamProficiencyHit(player, spell.getId(), s, 20);
+                }
+                s.resetWaterAim();
+                return;
+            }
+        }
+        if (focused) return;
         BlockPos waterAim = AguamentiHelper.aguamentiResolveSourceWaterAim(level, blockHit, player.getBoundingBox());
-        if (waterAim == null) {
-            s.aguamentiWaterAim = null;
-            s.aguamentiWaterHold = 0;
+        if (waterAim == null || !level.mayInteract(player, waterAim)) {
+            s.resetWaterAim();
             return;
         }
         if (s.aguamentiWaterAim == null || !s.aguamentiWaterAim.equals(waterAim)) {
@@ -145,8 +164,7 @@ final class WandBeamSpellHandlers {
         } else {
             s.aguamentiWaterHold++;
         }
-        AguamentiHelper.aguamentiTryPlaceSourceAfterHold(level, spell, waterAim, s.aguamentiWaterHold);
-        if (s.aguamentiWaterHold >= 20) {
+        if (AguamentiHelper.aguamentiTryPlaceSourceAfterHold(level, spell, waterAim, s.aguamentiWaterHold)) {
             recordBeamProficiencyHit(player, spell.getId(), s, 40);
         }
         if (s.beamTicks % 10 == 1) {

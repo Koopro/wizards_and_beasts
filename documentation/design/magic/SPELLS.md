@@ -239,3 +239,34 @@ everyone) and `SpellOutlines.highlightBlocks` (caster only). The services own th
 tick, a last-second fade on the client, overlap that never shortens an outline (newer colour, later expiry),
 and cleanup on logout and dimension change. Debug outlines live behind `DebugOutlines` and are a separate layer
 a spell cannot touch. An empty cast sends nothing and earns no proficiency.
+
+## Elemental casting · 15 December 2026
+
+Aguamenti wets living targets in the first eight blocks of its stream. The server checks the beam against
+solid blocks and the target's body every four ticks. The water trace belongs to the target, so another caster
+can use it. It expires on the game clock and is transient across saves. Refreshing the stream extends the trace
+without shortening an existing one. The window uses the Aguamenti duration multiplier on 120 ticks, ranging
+from 90 to 168 ticks with proficiency enabled.
+
+| Follow-up | Wet target | Other targets in the cone |
+|---|---|---|
+| Glacius | Extinguishes fire and multiplies the usual freeze duration by 1.5 | Regular freeze |
+| Incendio | Deals the initial damage and applies Slowness II for 40 ticks scaled by Incendio proficiency | Regular damage and ignition |
+
+The first successful reaction consumes the trace. Water and rain can supply another reaction immediately.
+A steam burst suppresses ground ignition for the whole cast. Magic resistance is checked before consuming
+a trace. Neither reaction pays additional spell practice.
+
+Crouching with Aguamenti disables push, source creation and damage to fire-immune creatures. The jet can
+fill a cauldron, water soil and put out a candle, campfire, potion burner or fire. An unchanged pot or soil
+still catches the stream and awards no practice. Crouching with Incendio limits it to lighting an unlit
+candle, campfire or burner. A miss cannot fall through to the offensive cone.
+
+### Reproducing the client check
+
+Set `WB_SPELL_SHOWCASE=elements` for `runClient`. The development script creates a fresh world and
+grants the caster a bonded wand, spell knowledge and the Flipendo prerequisite. It drives the use and
+crouch controls against a fresh duelling dummy for each pair and logs the resulting effects. Each run
+overwrites the matching PNGs under `run/screenshots/spell_showcase`. The
+[comparison gallery](../../../screenshots/spellcasting-2026-12-15/index.html) shows both sequences.
+Use `runGameTestServer -Pwb.gametest.only=aguamenti_` for the focused gameplay checks.

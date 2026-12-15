@@ -14,6 +14,16 @@
     {
       "type": "text",
       "body": "handbook.wizards_and_beasts.spells.page2.body"
+    },
+    {
+      "type": "text",
+      "heading": "handbook.wizards_and_beasts.spells.focus.heading",
+      "body": "handbook.wizards_and_beasts.spells.focus.body"
+    },
+    {
+      "type": "text",
+      "heading": "handbook.wizards_and_beasts.spells.reactions.heading",
+      "body": "handbook.wizards_and_beasts.spells.reactions.body"
     }
   ]
 }

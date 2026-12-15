@@ -3,7 +3,17 @@ package at.koopro.wizardsandbeasts.gametest;
 import at.koopro.wizardsandbeasts.block.brew.CauldronBlockEntity;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;
 import at.koopro.wizardsandbeasts.spell.lib.AguamentiHelper;
+import at.koopro.wizardsandbeasts.effect.ModEffects;
+import at.koopro.wizardsandbeasts.registry.ModAttachments;
+import at.koopro.wizardsandbeasts.spell.cast.SpellCastService;
+import at.koopro.wizardsandbeasts.spell.cast.SpellExecutor;
+import at.koopro.wizardsandbeasts.spell.core.Spells;
+import at.koopro.wizardsandbeasts.spell.lib.ElementalReactions;
+import at.koopro.wizardsandbeasts.spell.proficiency.SpellScalingProfile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -49,6 +59,17 @@ public final class AguamentiTests {
     private AguamentiTests() {}
 
     static void contribute(WizardTestSupport.Registrar tests) {
+        tests.addAlone("aguamenti_mixed_cone", "a single cast can steam a wet target and burn a dry one",
+                AguamentiTests::mixedCone);
+        tests.addAlone("aguamenti_immersion", "standing in water triggers steam without a prior jet",
+                AguamentiTests::immersion);
+        tests.addAlone("aguamenti_full_pot", "a full pot takes no further practice or source water",
+                AguamentiTests::fullPot);
+        tests.addAlone("aguamenti_focus_and_steam", "a controlled jet soaks without shoving or flooding, then steam replaces fire",
+                AguamentiTests::focusAndSteam);
+        tests.addAlone("aguamenti_blocked", "a wall stops the pressure jet", AguamentiTests::blocked);
+        tests.addAlone("aguamenti_frost", "only the first freeze consumes the water trace", AguamentiTests::frost);
+        tests.addAlone("aguamenti_candle", "focused fire and water toggle a candle safely", AguamentiTests::candle);
         tests.add("aguamenti_fills_a_brewing_cauldron", "aguamenti: fills an empty brewing pot",
                 AguamentiTests::fillsABrewingCauldron);
         tests.add("aguamenti_waters_farmland_under_a_crop", "aguamenti: waters the soil a crop stands in",
@@ -59,6 +80,166 @@ public final class AguamentiTests {
                 AguamentiTests::underALowCeilingSparesTheCaster);
         tests.add("aguamenti_at_a_wall_places_one_source", "aguamenti: a long hold at a wall places one source",
                 AguamentiTests::atAWallPlacesOneSource);
+    }
+
+    private static void cast(ServerPlayer caster, String name) {
+        var spell = Spells.byId("wizards_and_beasts:" + name);
+        var context = SpellCastService.contextFor(caster, spell, caster.level());
+        SpellExecutor.executeGeneric(context.withScalingProfile(SpellScalingProfile.DEFAULT), caster.level());
+    }
+
+    private static void mixedCone(GameTestHelper helper) {
+        clearTheLane(helper, 4);
+        var wet = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 1, 3));
+        var dry = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(2, 1, 3));
+        ServerPlayer caster = readyCaster(helper, "water-mixed", 10);
+        try {
+            ElementalReactions.soak(helper.getLevel(), wet, 100);
+            cast(caster, "incendio");
+            check(helper, wet.hasEffect(MobEffects.SLOWNESS) && !wet.isOnFire(), () -> "wet target burned");
+            check(helper, dry.isOnFire() && !dry.hasEffect(MobEffects.SLOWNESS), () -> "steam affected a dry neighbour");
+            helper.succeed();
+        } finally {
+            wet.discard();
+            dry.discard();
+            retire(helper, caster);
+        }
+    }
+
+    private static void immersion(GameTestHelper helper) {
+        clearTheLane(helper, 4);
+        var feet = new BlockPos(1, 1, 2);
+        var cow = helper.spawnWithNoFreeWill(EntityType.COW, feet);
+        ServerPlayer caster = readyCaster(helper, "water-natural", 10);
+        try {
+            // Fluid contact is cached by Entity.baseTick. Refresh it before the source can spread.
+            helper.setBlock(feet, Blocks.WATER);
+            cow.baseTick();
+            check(helper, cow.isInWater(), () -> "target at " + cow.position() + " in " + helper.getBlockState(feet));
+            cast(caster, "incendio");
+            check(helper, cow.hasEffect(MobEffects.SLOWNESS) && !cow.isOnFire(), () -> "no natural steam");
+            check(helper, ElementalReactions.consumeWater(cow), () -> "immersion should keep supplying water");
+            helper.succeed();
+        } finally {
+            cow.discard();
+            retire(helper, caster);
+        }
+    }
+
+    private static void fullPot(GameTestHelper helper) {
+        clearTheLane(helper, 4);
+        var pot = new BlockPos(1, 2, 3);
+        helper.setBlock(pot, Blocks.WATER_CAULDRON.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+        ServerPlayer caster = readyCaster(helper, "water-full", 0);
+        helper.startSequence().thenExecute(() -> beginCast(helper, caster))
+                .thenExecuteFor(60, caster::doTick)
+                .thenExecute(() -> {
+                    try {
+                        checkStillHolding(helper, caster);
+                        var id = spellData(caster).getActiveSpellId();
+                        check(helper, spellData(caster).getSuccessfulHits(id) == 0,
+                                () -> "the full cauldron granted practice");
+                        check(helper, fluidCells(helper, false).isEmpty(), () -> "full cauldron flooded");
+                        caster.releaseUsingItem();
+                    } finally {
+                        retire(helper, caster);
+                    }
+                }).thenSucceed();
+    }
+
+    private static void focusAndSteam(GameTestHelper helper) {
+        clearTheLane(helper, 4);
+        var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 1, 3));
+        helper.setBlock(new BlockPos(1, 2, 4), Blocks.STONE);
+        ServerPlayer caster = readyCaster(helper, "water-focus", 10);
+        caster.setShiftKeyDown(true);
+        var start = cow.position();
+        helper.startSequence()
+                .thenExecute(() -> beginCast(helper, caster))
+                .thenExecuteFor(50, caster::doTick)
+                .thenExecute(() -> {
+                    try {
+                        checkStillHolding(helper, caster);
+                        caster.releaseUsingItem();
+                        check(helper, cow.position().distanceTo(start) < .15, () -> "controlled jet pushed its target");
+                        check(helper, fluidCells(helper, false).isEmpty(), () -> "controlled jet flooded the lane");
+                        check(helper, cow.hasData(ModAttachments.SOAKED_UNTIL.get()), () -> "jet never soaked the cow");
+                        caster.setShiftKeyDown(false);
+                        cast(caster, "incendio");
+                        var slow = cow.getEffect(MobEffects.SLOWNESS);
+                        check(helper, slow != null && slow.getAmplifier() == 1 && !cow.isOnFire(),
+                                () -> "wet Incendio should produce steam and Slowness II");
+                        check(helper, !ElementalReactions.consumeWater(cow), () -> "the same splash paid for two bursts");
+                    } finally {
+                        cow.discard();
+                        retire(helper, caster);
+                    }
+                }).thenSucceed();
+    }
+
+    private static void blocked(GameTestHelper helper) {
+        clearTheLane(helper, 4);
+        var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 1, 3));
+        helper.setBlock(new BlockPos(1, 1, 2), Blocks.STONE);
+        helper.setBlock(new BlockPos(1, 2, 2), Blocks.STONE);
+        ServerPlayer caster = readyCaster(helper, "water-wall", 10);
+        helper.startSequence().thenExecute(() -> beginCast(helper, caster))
+                .thenExecuteFor(25, caster::doTick)
+                .thenExecute(() -> {
+                    try {
+                        checkStillHolding(helper, caster);
+                        caster.releaseUsingItem();
+                        check(helper, !cow.hasData(ModAttachments.SOAKED_UNTIL.get()), () -> "jet soaked through stone");
+                    } finally {
+                        cow.discard();
+                        retire(helper, caster);
+                    }
+                }).thenSucceed();
+    }
+
+    private static void frost(GameTestHelper helper) {
+        clearTheLane(helper, 4);
+        var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 1, 2));
+        ServerPlayer caster = readyCaster(helper, "water-frost", 10);
+        try {
+            ElementalReactions.soak(helper.getLevel(), cow, 100);
+            cast(caster, "glacius");
+            var ice = cow.getEffect(ModEffects.PETRIFICUS_TOTALUS);
+            check(helper, ice != null && ice.getDuration() == 60, () -> "wet freeze duration " + ice);
+            cow.removeEffect(ModEffects.PETRIFICUS_TOTALUS);
+            cast(caster, "glacius");
+            var dry = cow.getEffect(ModEffects.PETRIFICUS_TOTALUS);
+            check(helper, dry != null && dry.getDuration() == 40, () -> "dry freeze duration " + dry);
+            cow.setData(ModAttachments.SOAKED_UNTIL.get(), helper.getLevel().getGameTime());
+            check(helper, !ElementalReactions.consumeWater(cow), () -> "an expired trace triggered a reaction");
+            helper.succeed();
+        } finally {
+            cow.discard();
+            retire(helper, caster);
+        }
+    }
+
+    private static void candle(GameTestHelper helper) {
+        clearTheLane(helper, 4);
+        BlockPos candle = new BlockPos(1, 1, 3);
+        helper.setBlock(candle, Blocks.CANDLE);
+        ServerPlayer caster = readyCaster(helper, "water-candle", 23);
+        caster.setShiftKeyDown(true);
+        cast(caster, "incendio");
+        check(helper, helper.getBlockState(candle).getValue(CandleBlock.LIT), () -> "focused fire missed candle");
+        helper.startSequence().thenExecute(() -> beginCast(helper, caster))
+                .thenExecuteFor(45, caster::doTick)
+                .thenExecute(() -> {
+                    try {
+                        checkStillHolding(helper, caster);
+                        caster.releaseUsingItem();
+                        check(helper, !helper.getBlockState(candle).getValue(CandleBlock.LIT), () -> "candle stayed lit");
+                        check(helper, fluidCells(helper, false).isEmpty(), () -> "dousing placed water");
+                    } finally {
+                        retire(helper, caster);
+                    }
+                }).thenSucceed();
     }
 
     // ── the brewing pot ─────────────────────────────────────────────────────────────────────────
@@ -76,6 +257,9 @@ public final class AguamentiTests {
                 .thenExecuteFor(LONG_HOLD_TICKS, caster::doTick)
                 .thenExecute(() -> {
                     checkStillHolding(helper, caster);
+                    var day = at.koopro.wizardsandbeasts.spell.proficiency.SpellPractice.day(helper.getLevel().getGameTime());
+                    var id = spellData(caster).getActiveSpellId();
+                    check(helper, spellData(caster).getPracticeToday(id, day) == 1, () -> "expected one practice for one fill");
                     check(helper, pot.isFilled(),
                             () -> "a " + LONG_HOLD_TICKS + "-tick jet into an empty brewing pot left it dry: "
                                     + describe(caster));

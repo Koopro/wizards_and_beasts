@@ -29,42 +29,32 @@ public final class AguamentiHelper {
 
     private AguamentiHelper() {}
 
-    /**
-     * @return true if the hit was farmland or a cauldron — vanilla or brewing — and was handled (no source-water hold)
-     */
-    public static boolean aguamentiSoakSoilOrFillCauldron(ServerLevel level, ServerPlayer caster, BlockPos hit,
-                                                          Spell spell) {
-        BlockState st = level.getBlockState(hit);
-        if (st.is(Blocks.FARMLAND) && st.hasProperty(BlockStateProperties.MOISTURE)) {
-            level.setBlockAndUpdate(hit, st.setValue(BlockStateProperties.MOISTURE, 7));
-            splash(level, hit, spell);
-            return true;
-        }
-        // A brewing pot keeps its water on the block entity, not in its blockstate, so the vanilla checks below
-        // never matched it and the jet went on to stack a source block against the pot. Filled the way a water
-        // bucket fills it — an idle, empty pot only; anything else is splashed and left alone.
-        if (level.getBlockEntity(hit) instanceof CauldronBlockEntity pot) {
-            if (!pot.isFilled() && pot.fill()) {
+    /** Full pots and wet soil still catch the jet, but cannot be farmed for practice. */
+    public enum Watering { MISSED, UNCHANGED, WATERED }
+
+    public static Watering water(ServerLevel level, ServerPlayer caster, BlockPos hit, Spell spell) {
+        BlockState state = level.getBlockState(hit);
+        boolean changed;
+        if (state.is(Blocks.FARMLAND)) {
+            changed = state.getValue(BlockStateProperties.MOISTURE) < 7
+                    && level.setBlockAndUpdate(hit, state.setValue(BlockStateProperties.MOISTURE, 7));
+        } else if (level.getBlockEntity(hit) instanceof CauldronBlockEntity pot) {
+            changed = !pot.isFilled() && pot.fill();
+            if (changed) {
                 level.playSound(null, hit, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0f, 1.0f);
                 PlayerFeedback.actionBar(caster, Component.translatable("brew.wizards_and_beasts.cauldron.filled"));
             }
-            splash(level, hit, spell);
-            return true;
+        } else if (state.is(Blocks.CAULDRON)) {
+            changed = level.setBlockAndUpdate(hit, Blocks.WATER_CAULDRON.defaultBlockState());
+        } else if (state.is(Blocks.WATER_CAULDRON)) {
+            int amount = state.getValue(LayeredCauldronBlock.LEVEL);
+            changed = amount < 3 && level.setBlockAndUpdate(hit, state.setValue(LayeredCauldronBlock.LEVEL, amount + 1));
+        } else {
+            return Watering.MISSED;
         }
-        if (st.is(Blocks.CAULDRON)) {
-            level.setBlockAndUpdate(hit, Blocks.WATER_CAULDRON.defaultBlockState());
-            splash(level, hit, spell);
-            return true;
-        }
-        if (st.is(Blocks.WATER_CAULDRON) && st.hasProperty(LayeredCauldronBlock.LEVEL)) {
-            int lv = st.getValue(LayeredCauldronBlock.LEVEL);
-            if (lv < 3) {
-                level.setBlockAndUpdate(hit, st.setValue(LayeredCauldronBlock.LEVEL, lv + 1));
-            }
-            splash(level, hit, spell);
-            return true;
-        }
-        return false;
+        if (!changed) return Watering.UNCHANGED;
+        splash(level, hit, spell);
+        return Watering.WATERED;
     }
 
     /**
@@ -98,14 +88,15 @@ public final class AguamentiHelper {
     }
 
     /** Places a source at a target from {@link #aguamentiResolveSourceWaterAim} once it has been held long enough. */
-    public static void aguamentiTryPlaceSourceAfterHold(ServerLevel level, Spell spell,
+    public static boolean aguamentiTryPlaceSourceAfterHold(ServerLevel level, Spell spell,
                                                         @Nullable BlockPos waterTarget, int waterHoldTicks) {
-        if (waterTarget == null || waterHoldTicks < AGUAMENTI_MIN_HOLD_FOR_SOURCE) {
-            return;
+        if (waterTarget == null || waterHoldTicks < AGUAMENTI_MIN_HOLD_FOR_SOURCE
+                || !level.setBlockAndUpdate(waterTarget, Blocks.WATER.defaultBlockState())) {
+            return false;
         }
-        level.setBlockAndUpdate(waterTarget, Blocks.WATER.defaultBlockState());
         level.playSound(null, waterTarget, SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.25f, 1.0f);
         splash(level, waterTarget, spell);
+        return true;
     }
 
     private static void splash(ServerLevel level, BlockPos pos, Spell spell) {

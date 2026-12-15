@@ -39,6 +39,11 @@ final class WandBeamSession {
     @Nullable BlockPos aguamentiWaterAim;
     int aguamentiWaterHold;
 
+    void resetWaterAim() {
+        aguamentiWaterAim = null;
+        aguamentiWaterHold = 0;
+    }
+
     void syncSpell(String id) {
         if (!Objects.equals(spellId, id)) {
             spellId = id;
@@ -56,8 +61,7 @@ final class WandBeamSession {
             lastProficiencyHitTick = -9999;
             acted = false;
             cachedTarget = null;
-            aguamentiWaterAim = null;
-            aguamentiWaterHold = 0;
+            resetWaterAim();
         }
     }
 }

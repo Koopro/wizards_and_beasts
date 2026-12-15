@@ -59,7 +59,7 @@ import java.util.function.Consumer;
  * blasting curse or a flood cannot spoil the next one.
  *
  * <p>Development only, inert unless {@code WB_SPELL_SHOWCASE} is set: {@code 1} or {@code all} for every
- * implemented spell, or a comma list of ids. {@code WB_SPELL_SHOWCASE_WORLD} names a save that must already exist
+ * implemented spell, or a comma list of ids. Use {@code elements} for both water combinations in a fresh world. {@code WB_SPELL_SHOWCASE_WORLD} names a save that must already exist
  * (default {@code wb_entity_showcase}). Shots go to {@code screenshots/spell_showcase/<spell>__<shot>.png}; one
  * log line per spell says whether the server took the cast.
  */
@@ -70,15 +70,18 @@ public final class SpellShowcaseCapture {
     private static final String MODE = System.getenv("WB_SPELL_SHOWCASE");
     private static final boolean ENABLED = MODE != null && !FMLEnvironment.isProduction();
 
+    /** A short real-cast sequence in a disposable world. No player save or prepared lane required. */
+    private static final boolean ELEMENTS = "elements".equalsIgnoreCase(MODE);
+    private static boolean focus;
     private static final int LOAD_TICKS = 80;
     private static final int STAGE_Y = 200;
     /** The caster's feet, the dummy's and the wall's x; the lane runs east along z = 0.5. */
     private static final double CASTER_X = 0.5;
-    private static final double DUMMY_X = 10.5;
+    private static final double DUMMY_X = ELEMENTS ? 3.5 : 10.5;
     private static final int WALL_X = 16;
 
     /** WIDE sees the whole lane from the south; SHOULDER sits behind the caster; TARGET looks at the dummy. */
-    private enum Cam { WIDE, SHOULDER, TARGET, CLOSE, CASTER, WALL }
+    private enum Cam { HAND, WIDE, SHOULDER, TARGET, CLOSE, CASTER, WALL }
 
     private record Step(String shot, int ticks, Cam cam, Consumer<LocalPlayer> client, Consumer<ServerPlayer> server) {
         boolean shoots() {
@@ -109,6 +112,7 @@ public final class SpellShowcaseCapture {
     private static final List<String> FX_SCENES = List.of("fx:breach", "fx:flash", "fx:clash", "fx:ward", "fx:duel", "fx:surfaces", "fx:obscurus");
 
     private static List<String> chooseSpells() {
+        if (ELEMENTS) return List.of("wizards_and_beasts:glacius", "wizards_and_beasts:incendio");
         if ("fx".equalsIgnoreCase(MODE)) {
             return FX_SCENES;
         }
@@ -146,6 +150,10 @@ public final class SpellShowcaseCapture {
      */
     private static void buildScript(String spellId) {
         SCRIPT.clear();
+        if (ELEMENTS) {
+            elementalPair(spellId);
+            return;
+        }
         if (spellId.startsWith("fx:")) {
             buildFxScript(spellId);
             return;
@@ -362,6 +370,41 @@ public final class SpellShowcaseCapture {
         LOGGER.info("Spell showcase: duel bolts away");
     }
 
+    /** Hold a focused jet, release it, switch spells and cast at the same dummy before it dries. */
+    private static void elementalPair(String followUp) {
+        String water = "wizards_and_beasts:aguamenti";
+        SCRIPT.add(new Step("", 28, Cam.CLOSE, p -> {
+            focus = true;
+            setUse(false);
+        }, p -> {
+            prepare(p, water);
+            var data = p.getData(ModAttachments.SPELL_DATA.get());
+            data.setSuccessfulHits("wizards_and_beasts:flipendo", 100);
+            data.setCooldown(followUp, 0);
+        }));
+        SCRIPT.add(new Step("", 10, Cam.CLOSE, p -> setUse(true), NOTHING));
+        SCRIPT.add(new Step("water", 4, Cam.CLOSE, NONE, NOTHING));
+        SCRIPT.add(new Step("jet", 9, Cam.HAND, NONE, NOTHING));
+        SCRIPT.add(new Step("", 14, Cam.CLOSE, p -> setUse(false), NOTHING));
+        SCRIPT.add(new Step("", 10, Cam.CLOSE, p -> focus = false, p -> {
+            var data = p.getData(ModAttachments.SPELL_DATA.get());
+            data.setLoadoutSpell(0, followUp);
+            castsBefore = data.getCastCount(followUp);
+        }));
+        SCRIPT.add(new Step("", 10, Cam.CLOSE, p -> setUse(true), NOTHING));
+        SCRIPT.add(new Step("gather", 4, Cam.HAND, NONE, NOTHING));
+        SCRIPT.add(new Step("", 1, Cam.CLOSE, p -> setUse(false), NOTHING));
+        SCRIPT.add(new Step("strike", 3, Cam.CLOSE, NONE, NOTHING));
+        SCRIPT.add(new Step("reaction", 4, Cam.CLOSE, NONE, p -> report(p, followUp)));
+        SCRIPT.add(new Step("detail", 3, Cam.TARGET, NONE, p -> {
+            for (var target : p.level().getEntitiesOfClass(at.koopro.wizardsandbeasts.entity.dummy.DuellingDummyEntity.class,
+                    p.getBoundingBox().inflate(6))) {
+                LOGGER.info("Spell showcase: {} effects {} burning {}", followUp, target.getActiveEffects(), target.isOnFire());
+            }
+        }));
+        SCRIPT.add(new Step("", 36, Cam.TARGET, NONE, NOTHING));
+    }
+
     private static void setUse(boolean down) {
         holding = down;
         Minecraft.getInstance().options.keyUse.setDown(down);
@@ -485,6 +528,16 @@ public final class SpellShowcaseCapture {
         GLFW.glfwSetWindowSize(mc.getWindow().handle(), 1280, 720);
         stage = Stage.LOADING;
         wait = -1;
+        if (ELEMENTS) {
+            String name = "elements_" + Long.toHexString(System.currentTimeMillis());
+            var config = net.minecraft.world.level.WorldDataConfiguration.DEFAULT;
+            var rules = new net.minecraft.world.level.gamerules.GameRules(config.enabledFeatures());
+            mc.createWorldOpenFlows().createFreshLevel(name, new net.minecraft.world.level.LevelSettings(name,
+                            GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules, config),
+                    new net.minecraft.world.level.levelgen.WorldOptions(271828182, true, false),
+                    net.minecraft.world.level.levelgen.presets.WorldPresets::createNormalWorldDimensions, new TitleScreen());
+            return;
+        }
         String world = System.getenv().getOrDefault("WB_SPELL_SHOWCASE_WORLD", "wb_entity_showcase");
         mc.createWorldOpenFlows().openWorld(world, () -> stage = Stage.DONE);
     }
@@ -501,6 +554,7 @@ public final class SpellShowcaseCapture {
         player.setXRot(AIM_PITCH);
         // Vanilla lets go of a use whose key is not down; keep it down for the whole hold.
         Minecraft.getInstance().options.keyUse.setDown(holding);
+        if (ELEMENTS) Minecraft.getInstance().options.keyShift.setDown(focus);
     }
 
     @SubscribeEvent
@@ -513,7 +567,7 @@ public final class SpellShowcaseCapture {
         if (mc.player == null || server == null) {
             return;
         }
-        if (mc.screen instanceof PauseScreen) {
+        if (mc.screen instanceof PauseScreen || (ELEMENTS && mc.screen instanceof at.koopro.wizardsandbeasts.client.heritage.gui.HeritageSelectionScreen)) {
             mc.setScreen(null);
         }
         if (stage == Stage.LOADING && wait < 0) {
@@ -545,7 +599,7 @@ public final class SpellShowcaseCapture {
         if (SCRIPT.get(step).shoots()) {
             mc.gui.getChat().clearMessages(false);
             mc.getToastManager().clear();
-            mc.options.hideGui = true;
+            if (!ELEMENTS) mc.options.hideGui = true;
             captureThisFrame = true;
         } else {
             advance(mc, server);
@@ -598,6 +652,9 @@ public final class SpellShowcaseCapture {
 
     private static void begin(Minecraft mc, MinecraftServer server) {
         Step current = SCRIPT.get(step);
+        // Change the HUD before the camera settles. Otherwise its first frame has no drawn wand
+        // tip to anchor the beam and the screenshot catches the shoulder fallback.
+        if (ELEMENTS) mc.options.hideGui = current.cam() != Cam.HAND;
         wait = current.ticks();
         if (mc.player != null) {
             current.client().accept(mc.player);
@@ -614,6 +671,12 @@ public final class SpellShowcaseCapture {
     /** Puts the client's view on an invisible stand placed for the step's camera. */
     private static void follow(LocalPlayer player, Cam cam) {
         Minecraft mc = Minecraft.getInstance();
+        if (cam == Cam.HAND) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            if (mc.getCameraEntity() != player) mc.setCameraEntity(player);
+            lastCam = cam;
+            return;
+        }
         if (camera == null || camera.level() != mc.level) {
             camera = new ArmorStand(EntityType.ARMOR_STAND, mc.level);
             camera.setInvisible(true);

@@ -8,6 +8,22 @@ import static org.junit.jupiter.api.Assertions.*;
 /** The cast phase blend, the hold semantics, and the clear signal. */
 class CastPoseTest {
 
+    @Test
+    void elementalCastsHaveDistinctStrikesAndSettleBackToNeutral() {
+        var strikes = new java.util.HashSet<CastPoseConstants.FirstPersonPose>();
+        for (String id : java.util.List.of("aguamenti", "glacius", "incendio", "lumos")) {
+            var cast = new ClientCastAnimationState.ActiveCast("wizards_and_beasts:" + id, 20, .35f, .6f, 0,
+                    SpellCastAnimationS2CPayload.NO_HOLD);
+            assertEquals(CastPoseConstants.FP_NEUTRAL, CastPoseConstants.firstPersonAt(cast, 0));
+            assertTrue(strikes.add(CastPoseConstants.firstPersonAt(cast, .6f)), id);
+            var end = CastPoseConstants.firstPersonAt(cast, 1);
+            assertEquals(0, end.pitch(), .0001);
+            assertEquals(0, end.up(), .0001);
+            assertEquals(0, end.forward(), .0001);
+        }
+        assertTrue(strikes.contains(CastPoseConstants.FP_RELEASE));
+    }
+
     private static ClientCastAnimationState.ActiveCast running(int ticks) {
         return new ClientCastAnimationState.ActiveCast("test", ticks, 0.35f, 0.6f, 0L,
                 SpellCastAnimationS2CPayload.NO_HOLD);

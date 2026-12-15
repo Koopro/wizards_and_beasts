@@ -8,6 +8,8 @@ import at.koopro.wizardsandbeasts.spell.effect.SpellEffectContext;
 import at.koopro.wizardsandbeasts.spell.effect.SpellEffectRunner;
 import at.koopro.wizardsandbeasts.spell.proficiency.SpellScalingProfile;
 import at.koopro.wizardsandbeasts.wand.cast.WandStats;
+import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -36,6 +38,12 @@ final class SpellCastConeHandler {
         Vec3 look = caster.getLookAngle();
         boolean pullsItems = props.getPullStrength() != 0;
         float effectiveRange = props.getRange() * wand.rangeFor(spell);
+        boolean incendio = SpellCastSupport.isIncendio(spell) && props.ignites();
+        boolean glacius = SpellCastSupport.isGlacius(spell);
+        if (incendio && caster.isShiftKeyDown()) {
+            return FocusedCasting.kindle(level, caster, spell, effectiveRange);
+        }
+        boolean reacted = false;
         List<Entity> entities = SpellTargetHelper.findEntitiesInCone(level, caster, effectiveRange, pullsItems);
 
         Vec3 casterEye = caster.getEyePosition();
@@ -74,16 +82,25 @@ final class SpellCastConeHandler {
 
                 successful = true;
                 // A magic-resistant hide takes the force but refuses the enchantment until enough land at once.
+                boolean steam = false;
                 if (at.koopro.wizardsandbeasts.spell.resistance.MagicResistance.takesHold(spell, living, caster)) {
-                    spell.applyTargetEffects(living, scalingProfile.durationMult());
+                    boolean wet = (glacius || incendio) && ElementalReactions.consumeWater(living);
+                    steam = wet && incendio;
+                    if (wet) {
+                        reacted = true;
+                        if (steam) ElementalReactions.steam(level, living, scalingProfile.durationMult());
+                        else ElementalReactions.frost(level, living);
+                    }
+                    float duration = scalingProfile.durationMult() * (wet && glacius ? 1.5f : 1f);
+                    spell.applyTargetEffects(living, duration);
 
                     // Data-driven effect components (Step 3): per-target run of the authored effect list.
                     // No-op for spells without an effects list (all Java spells today).
                     SpellEffectRunner.run(spell, SpellEffectContext.ofTarget(caster, living, level)
-                            .withScaling(damageMultiplier, scalingProfile.durationMult(), scalingProfile.controlMult()));
+                            .withScaling(damageMultiplier, duration, scalingProfile.controlMult()));
                 }
 
-                if (props.ignites()) {
+                if (props.ignites() && !steam) {
                     SpellHelper.ignite(entity, props.getIgniteDurationSeconds());
                     successful = true;
                 }
@@ -98,12 +115,17 @@ final class SpellCastConeHandler {
             }
         }
 
-        if (props.ignites()) {
+        if (reacted) {
+            PlayerFeedback.actionBar(caster, Component.translatable(glacius
+                    ? "spell.wizards_and_beasts.reaction.frost" : "spell.wizards_and_beasts.reaction.steam"));
+        }
+        // A steam burst consumes the ground flames for this cast. Other dry targets still burn.
+        if (props.ignites() && !reacted) {
             // Counted as a hit: igniting the world is the whole point of a fire spell aimed at scenery, and
             // discarding this result meant such casts never scored a success or advanced proficiency.
             successful |= SpellHelper.tryIgniteBlockAlongLook(level, caster, effectiveRange, spell.getColor());
         }
-        if (props.ignites() && SpellCastSupport.isIncendio(spell)) {
+        if (incendio && !reacted) {
             // Lingering flames: lay down a patch of ground fire where the cone lands so it keeps burning
             // anything that crosses it, not just whatever was in the cone at cast time.
             Vec3 end = casterEye.add(look.scale(effectiveRange));
@@ -114,7 +136,7 @@ final class SpellCastConeHandler {
                 successful = true;
             }
         }
-        if (SpellCastSupport.isGlacius(spell)) {
+        if (glacius) {
             Vec3 end = casterEye.add(look.scale(effectiveRange));
             BlockHitResult hit = SpellHelper.raycastFromCaster(level, caster, casterEye, end,
                     ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY);

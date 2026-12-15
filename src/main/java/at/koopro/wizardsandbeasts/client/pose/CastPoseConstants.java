@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.client.pose;
 
 import at.koopro.wizardsandbeasts.client.pose.FlightPoseConstants.PartRotation;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
+import at.koopro.wizardsandbeasts.spell.core.SpellIds;
 import at.koopro.wizardsandbeasts.spell.core.SpellCategory;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
 import org.jspecify.annotations.NullMarked;
@@ -298,19 +299,39 @@ public final class CastPoseConstants {
                 : set.recovery().lerp(NEUTRAL, (recovery - 0.5f) * 2f);
     }
 
+    // A compact steady jet, a high snap down into frost and a low sweep up into flame.
+    private static final FirstPersonPose WATER_GATHER = new FirstPersonPose(.13f, -.02f, -10f);
+    private static final FirstPersonPose WATER_RELEASE = new FirstPersonPose(.04f, .20f, -2f);
+    private static final FirstPersonPose ICE_GATHER = new FirstPersonPose(.30f, -.04f, -27f);
+    private static final FirstPersonPose ICE_RELEASE = new FirstPersonPose(.01f, .22f, 5f);
+    private static final FirstPersonPose FIRE_GATHER = new FirstPersonPose(.09f, -.10f, -7f);
+    private static final FirstPersonPose FIRE_RELEASE = new FirstPersonPose(.18f, .25f, -15f);
+
     /** The first-person counterpart of {@link #at}, over the same phases. */
     public static FirstPersonPose firstPersonAt(ClientCastAnimationState.ActiveCast cast, float progress) {
+        FirstPersonPose gather = FP_WINDUP;
+        FirstPersonPose strike = FP_RELEASE;
+        if (SpellIds.matches(cast.spellId(), "aguamenti")) {
+            gather = WATER_GATHER;
+            strike = WATER_RELEASE;
+        } else if (SpellIds.matches(cast.spellId(), "glacius")) {
+            gather = ICE_GATHER;
+            strike = ICE_RELEASE;
+        } else if (SpellIds.matches(cast.spellId(), "incendio")) {
+            gather = FIRE_GATHER;
+            strike = FIRE_RELEASE;
+        }
         float windup = cast.windup(progress);
         if (windup < 1f) {
-            return FP_NEUTRAL.lerp(FP_WINDUP, windup);
+            return FP_NEUTRAL.lerp(gather, windup);
         }
         float release = cast.release(progress);
         if (release < 1f) {
-            return FP_WINDUP.lerp(FP_RELEASE, release);
+            return gather.lerp(strike, release);
         }
         float recovery = cast.recovery(progress);
         return recovery < 0.5f
-                ? FP_RELEASE.lerp(FP_RECOVERY, recovery * 2f)
+                ? strike.lerp(FP_RECOVERY, recovery * 2f)
                 : FP_RECOVERY.lerp(FP_NEUTRAL, (recovery - 0.5f) * 2f);
     }
 

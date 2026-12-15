@@ -79,6 +79,7 @@ public final class SpellCastService {
         }
         float mental = player.getData(ModAttachments.MENTAL_STABILITY.get());
         if (mental <= 10f && serverLevel.random.nextFloat() < 0.20f) {
+            fizzle(player);
             rejectWithHumanStress(player, SpellRejectCodes.withDetail(SpellRejectCodes.REQUIREMENTS_UNMET, "mental_misfire"));
             // REQUIREMENTS_UNMET is site-owned, so the client renders nothing for it and this is
             // the only line the player sees.
@@ -176,6 +177,7 @@ public final class SpellCastService {
                 if (backlash > 0f) {
                     player.hurt(serverLevel.damageSources().magic(), backlash);
                 }
+                fizzle(player);
                 debugReject(player, SpellRejectCodes.withDetail(SpellRejectCodes.COLLAPSE_INSTABILITY_FIZZLE, spellId));
                 return CastResult.REJECTED;
             }
@@ -183,6 +185,7 @@ public final class SpellCastService {
 
         float instabilityChance = ObscurialRules.getInstabilityFizzleChance(player, serverLevel);
         if (instabilityChance > 0f && serverLevel.random.nextFloat() < instabilityChance) {
+            fizzle(player);
             debugReject(player, SpellRejectCodes.withDetail(SpellRejectCodes.OBSCURIAL_INSTABILITY_FIZZLE, spellId));
             float backlash = ObscurialRules.getInstabilityBacklashDamage();
             if (backlash > 0f) {
@@ -324,6 +327,15 @@ public final class SpellCastService {
                 || !WandAllegianceService.answersToSomeone(wand)
                 || WandAllegianceService.wouldBackfire(player, wand, player.registryAccess())
                 || evaluateGate(player, data, activeSpellId, spell, currentTick) != null;
+    }
+
+    /** A harmless sputter for a spell that actually misfired. Ordinary gate refusals stay quiet. */
+    private static void fizzle(ServerPlayer player) {
+        var tip = player.getEyePosition().add(player.getLookAngle().scale(.9)).add(0, -.12, 0);
+        player.level().sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE,
+                tip.x, tip.y, tip.z, 7, .07, .06, .07, .016);
+        player.level().sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                tip.x, tip.y, tip.z, 5, .04, .03, .04, .045);
     }
 
     private static void debugReject(ServerPlayer player, String reason) {

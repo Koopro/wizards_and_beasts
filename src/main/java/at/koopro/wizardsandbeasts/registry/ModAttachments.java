@@ -51,6 +51,10 @@ public class ModAttachments {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, WizardsAndBeastsMod.MODID);
 
+    /** Short-lived server-side water trace. Never saved, synced or copied on respawn. */
+    public static final Supplier<AttachmentType<Long>> SOAKED_UNTIL =
+            ATTACHMENTS.register("soaked_until", () -> AttachmentType.builder(() -> 0L).build());
+
     public static final Supplier<AttachmentType<PlayerSpellData>> SPELL_DATA =
             registerData("spell_data", PlayerSpellData::new);
 
