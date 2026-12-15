@@ -105,6 +105,19 @@ final class HandbookLeaves {
         return leaves.isEmpty() ? firstHeight : fullHeight;
     }
 
+    record SpotlightLayout(List<FormattedCharSequence> lines, List<FormattedCharSequence> continuation,
+                           boolean marginFits) {}
+
+    static SpotlightLayout spotlightLayout(List<FormattedCharSequence> lines, List<FormattedCharSequence> margin,
+                                            int height) {
+        int room = (height - SPOTLIGHT_H) / LINE_H;
+        int count = Math.max(0, Math.min(room, lines.size()));
+        List<FormattedCharSequence> shown = List.copyOf(lines.subList(0, count));
+        List<FormattedCharSequence> rest = List.copyOf(lines.subList(count, lines.size()));
+        boolean marginFits = rest.isEmpty() && room - shown.size() - 1 >= margin.size();
+        return new SpotlightLayout(shown, rest, marginFits);
+    }
+
     private List<FormattedCharSequence> wrap(@Nullable String key, int w) {
         return key == null ? List.of() : font.split(Component.translatable(key), w);
     }
@@ -131,7 +144,8 @@ final class HandbookLeaves {
 
     /** Text runs over as many leaves as it needs; the margin note follows the last of it, or starts a leaf. */
     private void words(@Nullable Component heading, List<FormattedCharSequence> lines, List<FormattedCharSequence> margin) {
-        List<FormattedCharSequence> rest = continueUnderSpotlight(heading, trimBlankStart(lines));
+        List<FormattedCharSequence> rest = continueUnderSpotlight(leaves, pageStarts, fullHeight, firstHeight,
+                heading, trimBlankStart(lines));
         if (rest.isEmpty()) {
             if (!margin.isEmpty()) {
                 leaves.add(new Words(null, List.of(), margin));
@@ -158,13 +172,10 @@ final class HandbookLeaves {
         Component caption = spot.caption().map(Component::translatable).orElse(null);
         List<FormattedCharSequence> lines = wrap(spot.body().orElse(null), width);
         List<FormattedCharSequence> margin = wrap(spot.margin().orElse(null), width - 6);
-        int room = (capacity() - SPOTLIGHT_H) / LINE_H;
-        List<FormattedCharSequence> here = lines.subList(0, Math.max(0, Math.min(room, lines.size())));
-        List<FormattedCharSequence> rest = lines.subList(here.size(), lines.size());
-        boolean fitsNote = rest.isEmpty() && room - here.size() - 1 >= margin.size();
-        leaves.add(new Spotlight(spot.item(), caption, List.copyOf(here), fitsNote ? margin : List.of()));
-        if (!rest.isEmpty() || (!margin.isEmpty() && !fitsNote)) {
-            words(null, rest, fitsNote ? List.of() : margin);
+        SpotlightLayout layout = spotlightLayout(lines, margin, capacity());
+        leaves.add(new Spotlight(spot.item(), caption, layout.lines(), layout.marginFits() ? margin : List.of()));
+        if (!layout.continuation().isEmpty() || (!margin.isEmpty() && !layout.marginFits())) {
+            words(null, layout.continuation(), layout.marginFits() ? List.of() : margin);
         }
     }
 
@@ -172,7 +183,10 @@ final class HandbookLeaves {
      * A page of plain text that follows a short spotlight goes on under it, after a blank line, rather than leaving the
      * rest of that side empty. Returns the lines that did not fit there.
      */
-    private List<FormattedCharSequence> continueUnderSpotlight(@Nullable Component heading, List<FormattedCharSequence> lines) {
+    static List<FormattedCharSequence> continueUnderSpotlight(List<Leaf> leaves, List<Integer> pageStarts,
+                                                               int fullHeight, int firstHeight,
+                                                               @Nullable Component heading,
+                                                               List<FormattedCharSequence> lines) {
         if (heading != null || lines.isEmpty() || leaves.isEmpty()
                 || !(leaves.getLast() instanceof Spotlight spot) || !spot.margin().isEmpty()) {
             return lines;

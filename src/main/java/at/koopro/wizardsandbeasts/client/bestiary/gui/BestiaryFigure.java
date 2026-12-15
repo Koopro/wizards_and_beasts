@@ -76,7 +76,7 @@ final class BestiaryFigure {
     // ── what the reader may do ──
 
     static boolean silhouette(DiscoveryTier tier) {
-        return !tier.atLeast(DiscoveryTier.OBSERVED);
+        return tier == DiscoveryTier.ENCOUNTERED;
     }
 
     boolean clipsOpen(DiscoveryTier tier) {

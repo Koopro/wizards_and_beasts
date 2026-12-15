@@ -40,8 +40,8 @@ import java.util.Set;
  * sections ({@link BestiaryGroup}), and for each creature a spread — the plate with the animal itself on the left,
  * the notes on the right.
  *
- * <p>The plate is the creature's real model ({@link BestiaryFigure}), turned by dragging and zoomed by the wheel. Until
- * the reader has watched it, it is drawn as a solid black shape; then in colour by its own animation; once studied,
+ * <p>The plate is the creature's real model ({@link BestiaryFigure}), turned by dragging and zoomed by the wheel. From
+ * the first meeting until the reader has watched it, it is drawn as a solid black shape; then in colour by its own animation; once studied,
  * any clip of its file can be played; once known, its coats can be tried. The Ministry's classification
  * (X to XXXXX, after "Fantastic Beasts and Where to Find Them") is a red stamp on the plate.
  *
@@ -99,6 +99,8 @@ public final class BestiaryScreen extends Screen {
     private int plateScroll;
     private int notesMax;
     private int plateMax;
+    private int notesPageStep = 1;
+    private int platePageStep = 1;
 
     private String query = "";
     private boolean searching;
@@ -120,7 +122,7 @@ public final class BestiaryScreen extends Screen {
     public static BestiaryScreen openAt(Identifier entry) {
         BestiaryScreen screen = new BestiaryScreen();
         BestiaryEntry e = BestiaryEntryRegistry.clientGet(entry);
-        if (e != null) {
+        if (e != null && BestiaryNavigation.isVisible(tierOf(e.id()))) {
             screen.group = BestiaryGroup.of(e.category());
             screen.openEntry(e);
         }
@@ -175,6 +177,10 @@ public final class BestiaryScreen extends Screen {
     }
 
     private static List<BestiaryEntry> inGroup(BestiaryGroup group) {
+        return BestiaryNavigation.visible(orderedInGroup(group), e -> tierOf(e.id()));
+    }
+
+    private static List<BestiaryEntry> orderedInGroup(BestiaryGroup group) {
         return all().stream().filter(e -> BestiaryGroup.of(e.category()) == group).toList();
     }
 
@@ -186,7 +192,7 @@ public final class BestiaryScreen extends Screen {
         }
         List<BestiaryEntry> out = new ArrayList<>();
         for (BestiaryEntry e : all()) {
-            if (tierOf(e.id()) == DiscoveryTier.UNKNOWN) {
+            if (!BestiaryNavigation.isVisible(tierOf(e.id()))) {
                 continue;
             }
             String name = e.displayName().getString().toLowerCase(Locale.ROOT);
@@ -499,29 +505,19 @@ public final class BestiaryScreen extends Screen {
             }
             return;
         }
-        int pages = Math.max(1, (list.size() + ROWS - 1) / ROWS);
+        int pages = pageCount(list.size());
         indexPage = Math.max(0, Math.min(indexPage, pages - 1));
         for (int i = indexPage * ROWS; i < Math.min(list.size(), (indexPage + 1) * ROWS); i++) {
             BestiaryEntry e = list.get(i);
             DiscoveryTier tier = tierOf(e.id());
-            boolean known = tier != DiscoveryTier.UNKNOWN;
             boolean hover = over(x0 - 2, y - 4, x0 + TEXT_W + 2, y + 12, mx, my);
             if (hover) {
                 g.fill(x0 - 2, y - 4, x0 + TEXT_W + 2, y + 12, HOVER);
             }
-            icon(g, e, known, x0, y - 4);
-            if (known) {
-                text(g, Component.literal(fit(e.displayName().getString(), 70)), x0 + 19, y, INK);
-                String grade = grade(e);
-                text(g, Component.literal(grade), x0 + 108 - font.width(grade), y, RED);
-            } else {
-                // an unrecorded name: a pencil line where it will be written
-                g.fill(x0 + 19, y + 3, x0 + 19 + 44, y + 5, PENCIL);
-                text(g, Component.literal("?"), x0 + 104, y, PENCIL);
-                if (hover) {
-                    tooltip = List.of(Component.translatable("bestiary.wizards_and_beasts.entry.unknown"));
-                }
-            }
+            icon(g, e, true, x0, y - 4);
+            text(g, Component.literal(fit(e.displayName().getString(), 70)), x0 + 19, y, INK);
+            String grade = grade(e);
+            text(g, Component.literal(grade), x0 + 108 - font.width(grade), y, RED);
             marks(g, x0 + TEXT_W - 35, y + 1, tier, data().historyOf(e.id()).complete());
             hot(x0 - 2, y - 4, x0 + TEXT_W + 2, y + 12, () -> openEntry(e));
             y += ROW_H;
@@ -588,20 +584,25 @@ public final class BestiaryScreen extends Screen {
         JournalFacts facts = JournalBook.clientFacts(entry.id());
         List<JournalPageWriter.Block> plate = JournalPageWriter.write(JournalLayout.Page.PLATE, entry, tier, data, facts,
                 journal, Set.of(JournalSection.CLASSIFICATION));
-        plateMax = blocks(g, plate, x0, y, by + BOTTOM_Y + 4, plateScroll);
+        int plateBottom = by + BOTTOM_Y + 4;
+        platePageStep = BestiaryKeyboardScroll.visibleLines(plateBottom - y, LINE_H);
+        plateMax = blocks(g, plate, x0, y, plateBottom, plateScroll);
 
         List<JournalPageWriter.Block> notes = known
                 ? JournalPageWriter.write(JournalLayout.Page.NOTES, entry, tier, data, facts, journal)
                 : List.of(new JournalPageWriter.Block(Component.translatable("bestiary.wizards_and_beasts.journal.unrecorded"),
                 JournalPageWriter.Ink.QUIET));
-        notesMax = blocks(g, notes, bx + RIGHT_X, by + 16, by + BOTTOM_Y - 24, notesScroll);
+        int notesTop = by + 16;
+        int notesBottom = by + BOTTOM_Y - 24;
+        notesPageStep = BestiaryKeyboardScroll.visibleLines(notesBottom - notesTop, LINE_H);
+        notesMax = blocks(g, notes, bx + RIGHT_X, notesTop, notesBottom, notesScroll);
         fieldMarks(g, bx + RIGHT_X, by + BOTTOM_Y - 20, tier, data.historyOf(entry.id()).complete());
 
-        List<BestiaryEntry> order = inGroup(BestiaryGroup.of(entry.category()));
-        int at = order.indexOf(entry);
-        BestiaryEntry next = at >= 0 && at + 1 < order.size() ? order.get(at + 1) : null;
+        List<BestiaryEntry> order = orderedInGroup(BestiaryGroup.of(entry.category()));
+        BestiaryEntry next = BestiaryNavigation.adjacent(order, entry, 1, e -> tierOf(e.id())).orElse(null);
         footer(g, mx, my, BestiaryGroup.of(entry.category()).title(), this::back,
-                next == null ? null : nameOf(next), next == null ? null : () -> openEntry(next), null);
+                next == null ? null : nameOf(next), next == null ? null : () -> openEntry(next),
+                plateMax > 0 || notesMax > 0 ? Component.translatable("gui.wizards_and_beasts.bestiary.scroll_hint") : null);
     }
 
     private static Component nameOf(BestiaryEntry e) {
@@ -690,7 +691,7 @@ public final class BestiaryScreen extends Screen {
                 }, block.ink() == JournalPageWriter.Ink.HEADING, false));
             }
         }
-        int visible = Math.max(1, (bottom - top) / LINE_H);
+        int visible = BestiaryKeyboardScroll.visibleLines(bottom - top, LINE_H);
         int max = Math.max(0, lines.size() - visible);
         int y = top;
         for (int i = Math.min(skip, max); i < lines.size() && y + LINE_H <= bottom; i++) {
@@ -733,6 +734,9 @@ public final class BestiaryScreen extends Screen {
     }
 
     private void openEntry(BestiaryEntry entry) {
+        if (!BestiaryNavigation.isVisible(tierOf(entry.id()))) {
+            return;
+        }
         open = entry.id();
         group = BestiaryGroup.of(entry.category());
         view = View.ENTRY;
@@ -740,6 +744,15 @@ public final class BestiaryScreen extends Screen {
         notesScroll = 0;
         plateScroll = 0;
         figure = entry.entityType().map(BestiaryFigure::of).orElse(null);
+    }
+
+    private void stepIndexPage(int direction) {
+        int size = (query.isBlank() ? inGroup(group) : results()).size();
+        indexPage = BestiaryKeyboardScroll.page(indexPage, pageCount(size), direction);
+    }
+
+    private static int pageCount(int itemCount) {
+        return Math.max(1, (itemCount + ROWS - 1) / ROWS);
     }
 
     private void back() {
@@ -813,18 +826,28 @@ public final class BestiaryScreen extends Screen {
             if (overPlate(mx, my) && figure != null) {
                 figure.zoom(scrollY);
             } else if (mx < bx + RIGHT_X - 8) {
-                plateScroll = Math.max(0, Math.min(plateMax, plateScroll + delta * 2));
+                plateScroll = BestiaryKeyboardScroll.offset(plateScroll, plateMax, delta, 2);
             } else {
-                notesScroll = Math.max(0, Math.min(notesMax, notesScroll + delta * 2));
+                notesScroll = BestiaryKeyboardScroll.offset(notesScroll, notesMax, delta, 2);
             }
         } else {
-            indexPage = Math.max(0, indexPage + delta);
+            stepIndexPage(delta);
         }
         return true;
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_PAGE_UP || event.key() == GLFW.GLFW_KEY_PAGE_DOWN) {
+            int direction = event.key() == GLFW.GLFW_KEY_PAGE_UP ? -1 : 1;
+            if (view == View.ENTRY) {
+                plateScroll = BestiaryKeyboardScroll.offset(plateScroll, plateMax, direction, platePageStep);
+                notesScroll = BestiaryKeyboardScroll.offset(notesScroll, notesMax, direction, notesPageStep);
+            } else {
+                stepIndexPage(direction);
+            }
+            return true;
+        }
         if (searching) {
             if (event.isEscape()) {
                 searching = false;
@@ -855,14 +878,11 @@ public final class BestiaryScreen extends Screen {
             if (view == View.ENTRY && open != null) {
                 BestiaryEntry entry = BestiaryEntryRegistry.clientGet(open);
                 if (entry != null) {
-                    List<BestiaryEntry> order = inGroup(BestiaryGroup.of(entry.category()));
-                    int at = order.indexOf(entry) + delta;
-                    if (at >= 0 && at < order.size()) {
-                        openEntry(order.get(at));
-                    }
+                    List<BestiaryEntry> order = orderedInGroup(BestiaryGroup.of(entry.category()));
+                    BestiaryNavigation.adjacent(order, entry, delta, e -> tierOf(e.id())).ifPresent(this::openEntry);
                 }
             } else {
-                indexPage = Math.max(0, indexPage + delta);
+                stepIndexPage(delta);
             }
             return true;
         }

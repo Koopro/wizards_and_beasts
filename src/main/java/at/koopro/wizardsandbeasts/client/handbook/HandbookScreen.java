@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.client.handbook;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiScaleHelper;
 import at.koopro.wizardsandbeasts.client.handbook.HandbookArt.ArrowState;
 import at.koopro.wizardsandbeasts.client.handbook.HandbookArt.NodeState;
+import at.koopro.wizardsandbeasts.client.handbook.HandbookNavigation.View;
 import at.koopro.wizardsandbeasts.handbook.HandbookBook;
 import at.koopro.wizardsandbeasts.handbook.HandbookCategory;
 import at.koopro.wizardsandbeasts.handbook.HandbookEntry;
@@ -70,23 +71,12 @@ public final class HandbookScreen extends Screen {
     private static final int ROWS_PER_PAGE = 9;
     private static final int TAB_H = 20;
 
-    private enum View { CONTENTS, PART, MAP, ENTRY }
-
-    /** Whether the reader last looked at a Part as a map; the next Part opens the same way. */
-    private static boolean preferMap;
+    private final HandbookNavigation nav = new HandbookNavigation();
 
     private GuiScaleHelper.Layout layout = GuiScaleHelper.Layout.fit(1, 1, FRAME_W, FRAME_H);
     private int bx;
     private int by;
-    private View view = View.CONTENTS;
-    private @Nullable Identifier partId;
-    private int partSpread;
-    private @Nullable Identifier entryId;
     private HandbookLeaves.@Nullable Laid laid;
-    private int spread;
-
-    private String query = "";
-    private boolean searching;
     private List<HandbookEntry> results = List.of();
     private final Map<Identifier, String> pageText = new HashMap<>();
 
@@ -125,8 +115,8 @@ public final class HandbookScreen extends Screen {
     /** Opened at a Part, as its list or its map (screenshot captures). */
     public static HandbookScreen openPart(Identifier part, boolean map) {
         HandbookScreen screen = new HandbookScreen();
-        screen.partId = part;
-        screen.view = map ? View.MAP : View.PART;
+        screen.nav.partId = part;
+        screen.nav.view = map ? View.MAP : View.PART;
         return screen;
     }
 
@@ -147,7 +137,7 @@ public final class HandbookScreen extends Screen {
                 openEntry(entry);
                 HandbookLeaves.Laid l = laid();
                 if (l != null) {
-                    spread = l.spreadOfPage(pendingPage);
+                    nav.spread = l.spreadOfPage(pendingPage);
                     if (entry.pages().get(Math.min(pendingPage, entry.pages().size() - 1)) instanceof HandbookPage.Construction build) {
                         guideFor(entry, build, pendingPage).move(pendingLayer);
                     }
@@ -186,7 +176,7 @@ public final class HandbookScreen extends Screen {
         drawTabs(g, mx, my);
         HandbookArt.ribbon(g, bx + 194, by + BOOK_H - 10);
         HandbookArt.book(g, bx, by);
-        switch (view) {
+        switch (nav.view) {
             case CONTENTS -> renderContents(g, mx, my);
             case PART -> renderPart(g, mx, my);
             case MAP -> renderMap(g, mx, my);
@@ -217,10 +207,10 @@ public final class HandbookScreen extends Screen {
     private void drawTabs(GuiGraphics g, int mx, int my) {
         int x = bx + BOOK_W - 4;
         int y = by + 12;
-        Identifier active = view == View.CONTENTS ? null : currentPartId();
+        Identifier active = nav.view == View.CONTENTS ? null : currentPartId();
         // the contents tab, in the cover's own purple
         y = tab(g, x, y, 0x5C3E66, new ItemStack(item(Identifier.fromNamespaceAndPath("wizards_and_beasts", "ministry_handbook"))),
-                view == View.CONTENTS, Component.translatable("gui.wizards_and_beasts.handbook.contents"), mx, my, this::showContents);
+                nav.view == View.CONTENTS, Component.translatable("gui.wizards_and_beasts.handbook.contents"), mx, my, this::showContents);
         for (HandbookCategory part : book().categories()) {
             Component name = Component.translatable("gui.wizards_and_beasts.handbook.part", part.numeral()).copy()
                     .append(" · ").append(Component.translatable(part.title()));
@@ -243,10 +233,10 @@ public final class HandbookScreen extends Screen {
     }
 
     private @Nullable Identifier currentPartId() {
-        if (view == View.ENTRY && entryId != null) {
-            return book().entry(entryId).map(HandbookEntry::category).orElse(null);
+        if (nav.view == View.ENTRY && nav.entryId != null) {
+            return book().entry(nav.entryId).map(HandbookEntry::category).orElse(null);
         }
-        return partId;
+        return nav.partId;
     }
 
     // ── contents ──
@@ -269,6 +259,11 @@ public final class HandbookScreen extends Screen {
         y = searchField(g, x0, y, mx, my) + 8;
 
         PlayerHandbookData data = progress();
+        Optional<HandbookEntry> lastRead = HandbookClient.lastRead().flatMap(book()::entry).filter(data::canRead);
+        if (lastRead.isPresent()) {
+            y = listHeading(g, x0, y, "gui.wizards_and_beasts.handbook.last_read");
+            y = shortcut(g, x0, y, lastRead.get(), false, mx, my);
+        }
         List<HandbookEntry> fresh = new ArrayList<>();
         HandbookEntry firstUnread = null;
         for (HandbookEntry entry : book().entries()) {
@@ -313,7 +308,7 @@ public final class HandbookScreen extends Screen {
         Component tally = Component.translatable("gui.wizards_and_beasts.handbook.read_of", read, book().entries().size());
         HandbookArt.centred(g, font, tally, cx, by + FOOT_Y - 2, HandbookArt.INK_THIN);
 
-        if (searching && !query.isBlank()) {
+        if (nav.searching && !nav.query.isBlank()) {
             renderResults(g, mx, my);
         } else {
             renderPartList(g, mx, my);
@@ -348,22 +343,22 @@ public final class HandbookScreen extends Screen {
         int x1 = x0 + TEXT_W;
         boolean hover = over(x0, y, x1, y + 13, mx, my);
         g.fill(x0, y, x1, y + 13, HandbookArt.PAPER_DARK);
-        g.fill(x0 + 1, y + 1, x1 - 1, y + 12, searching || hover ? 0xFFFBF5E4 : 0xFFF7EFD8);
+        g.fill(x0 + 1, y + 1, x1 - 1, y + 12, nav.searching || hover ? 0xFFFBF5E4 : 0xFFF7EFD8);
         HandbookArt.magnifier(g, x0 + 3, y + 3);
-        if (query.isEmpty() && !searching) {
+        if (nav.query.isEmpty() && !nav.searching) {
             HandbookArt.text(g, font, Component.translatable("gui.wizards_and_beasts.handbook.search"), x0 + 14, y + 3, HandbookArt.INK_THIN);
         } else {
-            String shown = query;
+            String shown = nav.query;
             while (font.width(shown) > x1 - x0 - 22 && !shown.isEmpty()) {
                 shown = shown.substring(1);
             }
             HandbookArt.text(g, font, Component.literal(shown), x0 + 14, y + 3, HandbookArt.INK);
-            if (searching && (Util.getMillis() / 500) % 2 == 0) {
+            if (nav.searching && (Util.getMillis() / 500) % 2 == 0) {
                 int cx = x0 + 14 + font.width(shown) + 1;
                 g.fill(cx, y + 2, cx + 1, y + 11, HandbookArt.INK);
             }
         }
-        hot(x0, y, x1, y + 13, () -> searching = true);
+        hot(x0, y, x1, y + 13, () -> nav.searching = true);
         return y + 13;
     }
 
@@ -468,17 +463,17 @@ public final class HandbookScreen extends Screen {
         // first spread: the Part's opening on the left, the first rows on the right; then rows on both sides
         int perFirst = ROWS_PER_PAGE;
         int spreads = 1 + Math.max(0, (entries.size() - perFirst + ROWS_PER_PAGE * 2 - 1) / (ROWS_PER_PAGE * 2));
-        partSpread = Math.max(0, Math.min(partSpread, spreads - 1));
-        if (partSpread == 0) {
+        nav.partSpread = Math.max(0, Math.min(nav.partSpread, spreads - 1));
+        if (nav.partSpread == 0) {
             partOpening(g, part, entries, lx, mx, my);
             rows(g, entries, 0, perFirst, rx, mx, my);
         } else {
-            int start = perFirst + (partSpread - 1) * ROWS_PER_PAGE * 2;
+            int start = perFirst + (nav.partSpread - 1) * ROWS_PER_PAGE * 2;
             rows(g, entries, start, ROWS_PER_PAGE, lx, mx, my);
             rows(g, entries, start + ROWS_PER_PAGE, ROWS_PER_PAGE, rx, mx, my);
         }
-        footerArrows(g, mx, my, partSpread > 0, partSpread < spreads - 1,
-                () -> partSpread--, () -> partSpread++);
+        footerArrows(g, mx, my, nav.partSpread > 0, nav.partSpread < spreads - 1,
+                () -> nav.partSpread--, () -> nav.partSpread++);
     }
 
     /** Where the Part's opening text ended this frame, so the shortcuts beneath it start below. */
@@ -595,9 +590,9 @@ public final class HandbookScreen extends Screen {
     private void viewSwitch(GuiGraphics g, int x, int y, int mx, int my) {
         boolean listHot = over(x, y, x + 13, y + 10, mx, my);
         boolean mapHot = over(x + 15, y, x + 28, y + 10, mx, my);
-        HandbookArt.viewIcon(g, x + 1, y, false, view == View.PART || listHot);
-        HandbookArt.viewIcon(g, x + 16, y, true, view == View.MAP || mapHot);
-        if (view == View.PART) {
+        HandbookArt.viewIcon(g, x + 1, y, false, nav.view == View.PART || listHot);
+        HandbookArt.viewIcon(g, x + 16, y, true, nav.view == View.MAP || mapHot);
+        if (nav.view == View.PART) {
             g.fill(x + 1, y + 10, x + 12, y + 11, HandbookArt.TITLE);
         } else {
             g.fill(x + 16, y + 10, x + 27, y + 11, HandbookArt.TITLE);
@@ -756,17 +751,17 @@ public final class HandbookScreen extends Screen {
     // ── an entry ──
 
     private void renderEntry(GuiGraphics g, int mx, int my) {
-        HandbookEntry entry = entryId == null ? null : book().entry(entryId).orElse(null);
+        HandbookEntry entry = nav.entryId == null ? null : book().entry(nav.entryId).orElse(null);
         HandbookLeaves.Laid l = laid();
         if (entry == null || l == null || !progress().canRead(entry)) {
             showContents();
             return;
         }
-        spread = Math.max(0, Math.min(spread, l.spreads() - 1));
+        nav.spread = Math.max(0, Math.min(nav.spread, l.spreads() - 1));
         int lx = bx + LEFT_X;
         int rx = bx + RIGHT_X;
         int top = by + TOP_Y;
-        if (spread == 0) {
+        if (nav.spread == 0) {
             int y = by + 16;
             for (FormattedCharSequence line : font.split(Component.translatable(entry.title()), TEXT_W)) {
                 HandbookArt.text(g, font, line, lx + TEXT_W / 2 - font.width(line) / 2, y, HandbookArt.TITLE);
@@ -775,33 +770,33 @@ public final class HandbookScreen extends Screen {
             HandbookArt.rule(g, lx + 14, lx + TEXT_W - 14, y + 1);
             top = y + 8;
         }
-        leaf(g, entry, l.leaf(spread * 2), lx, top, mx, my, true);
-        leaf(g, entry, l.leaf(spread * 2 + 1), rx, by + TOP_Y, mx, my, false);
+        leaf(g, entry, l.leaf(nav.spread * 2), lx, top, mx, my, true);
+        leaf(g, entry, l.leaf(nav.spread * 2 + 1), rx, by + TOP_Y, mx, my, false);
         ribbonToggle(g, entry, mx, my);
 
         // page numbers, counted within the entry
-        HandbookArt.centred(g, font, Component.literal(String.valueOf(spread * 2 + 1)), lx + TEXT_W / 2, by + FOOT_Y, HandbookArt.INK_THIN);
-        if (spread * 2 + 1 < l.leaves().size()) {
-            HandbookArt.centred(g, font, Component.literal(String.valueOf(spread * 2 + 2)), rx + TEXT_W / 2, by + FOOT_Y, HandbookArt.INK_THIN);
+        HandbookArt.centred(g, font, Component.literal(String.valueOf(nav.spread * 2 + 1)), lx + TEXT_W / 2, by + FOOT_Y, HandbookArt.INK_THIN);
+        if (nav.spread * 2 + 1 < l.leaves().size()) {
+            HandbookArt.centred(g, font, Component.literal(String.valueOf(nav.spread * 2 + 2)), rx + TEXT_W / 2, by + FOOT_Y, HandbookArt.INK_THIN);
         }
         Optional<HandbookEntry> next = nextEntry(entry);
-        boolean last = spread >= l.spreads() - 1;
+        boolean last = nav.spread >= l.spreads() - 1;
         footerArrows(g, mx, my, true, !last || next.isPresent(),
                 () -> {
-                    if (spread > 0) {
-                        spread--;
+                    if (nav.spread > 0) {
+                        nav.spread--;
                     } else {
                         back();
                     }
                 },
                 () -> {
-                    if (spread < l.spreads() - 1) {
-                        spread++;
+                    if (nav.spread < l.spreads() - 1) {
+                        nav.spread++;
                     } else {
                         next.ifPresent(this::openEntry);
                     }
                 });
-        if (spread == 0 && over(bx + LEFT_X - 2, by + FOOT_Y - 2, bx + LEFT_X + 12, by + FOOT_Y + 9, mx, my)) {
+        if (nav.spread == 0 && over(bx + LEFT_X - 2, by + FOOT_Y - 2, bx + LEFT_X + 12, by + FOOT_Y + 9, mx, my)) {
             book().category(entry.category()).ifPresent(part ->
                     tooltip = List.of(Component.translatable("gui.wizards_and_beasts.handbook.back_to_part", part.numeral())));
         }
@@ -1070,20 +1065,7 @@ public final class HandbookScreen extends Screen {
      */
     private void renderBuildPreview(GuiGraphics g, ConstructionGuide guide, int x0, int y0, int x1, int y1, int mx, int my) {
         previewRect = new int[]{x0, y0, x1, y1};
-        float scale = layout.scale();
-        int px = layout.panelX();
-        int py = layout.panelY();
-        int sx0 = Math.round(px + (x0 - px) * scale);
-        int sy0 = Math.round(py + (y0 - py) * scale);
-        int sx1 = Math.round(px + (x1 - px) * scale);
-        int sy1 = Math.round(py + (y1 - py) * scale);
-        float perBlock = Math.min(x1 - x0, y1 - y0) / (float) Math.max(1, guide.extent()) * 1.2f * scale;
-        g.pose().pushMatrix();
-        g.pose().identity();
-        g.submitPictureInPictureRenderState(new StructurePreviewRenderState(guide.blocks(), guide.drop(), guide.yaw(), 22.0f,
-                perBlock, sx0, sy0, sx1, sy1, null));
-        g.pose().popMatrix();
-
+        HandbookPreview.draw(g, layout, guide, x0, y0, x1, y1);
         int ay = y1 + 4;
         boolean prevHot = guide.hasPrev() && over(x0, ay, x0 + 12, ay + 9, mx, my);
         boolean nextHot = guide.hasNext() && over(x1 - 12, ay, x1, ay + 9, mx, my);
@@ -1123,12 +1105,12 @@ public final class HandbookScreen extends Screen {
     }
 
     private @Nullable HandbookCategory part() {
-        return partId == null ? null : book().category(partId).orElse(null);
+        return nav.partId == null ? null : book().category(nav.partId).orElse(null);
     }
 
     private HandbookLeaves.@Nullable Laid laid() {
-        if (laid == null && entryId != null) {
-            laid = book().entry(entryId)
+        if (laid == null && nav.entryId != null) {
+            laid = book().entry(nav.entryId)
                     .map(entry -> HandbookLeaves.lay(font, entry, TEXT_W, BOTTOM_Y - TOP_Y))
                     .orElse(null);
         }
@@ -1138,58 +1120,35 @@ public final class HandbookScreen extends Screen {
     // ══ navigation ══════════════════════════════════════════════════════════
 
     private void showContents() {
-        view = View.CONTENTS;
-        entryId = null;
+        nav.contents();
         laid = null;
     }
 
     private void showPart(Identifier id) {
-        partId = id;
-        partSpread = 0;
-        entryId = null;
+        nav.part(id);
         laid = null;
-        searching = false;
-        view = preferMap ? View.MAP : View.PART;
     }
 
     private void setPartView(boolean map) {
-        preferMap = map;
-        view = map ? View.MAP : View.PART;
+        nav.partView(map);
     }
 
     private void openEntry(HandbookEntry entry) {
-        if (!progress().canRead(entry)) {
-            return;
-        }
-        entryId = entry.id();
-        partId = entry.category();
+        if (!progress().canRead(entry)) return;
+        nav.open(entry.id(), entry.category());
         laid = null;
-        spread = 0;
-        searching = false;
-        view = View.ENTRY;
         HandbookClient.read(entry);
     }
 
-    /** One step out: an entry to its Part, a Part to the contents. */
     private void back() {
-        switch (view) {
-            case ENTRY -> {
-                entryId = null;
-                laid = null;
-                view = preferMap ? View.MAP : View.PART;
-            }
-            case PART, MAP -> showContents();
-            case CONTENTS -> {
-                searching = false;
-                query = "";
-            }
-        }
+        nav.back();
+        laid = null;
     }
 
     private void runSearch() {
         HandbookBook book = book();
         PlayerHandbookData data = progress();
-        results = HandbookSearch.find(book.entries(), query,
+        results = HandbookSearch.find(book.entries(), nav.query,
                 entry -> Component.translatable(entry.title()).getString(),
                 entry -> pageText.computeIfAbsent(entry.id(), id -> textOf(entry)),
                 data::canRead);
@@ -1231,14 +1190,10 @@ public final class HandbookScreen extends Screen {
             return true;
         }
         if (event.button() == 0) {
-            boolean wasSearching = searching;
             for (int i = hots.size() - 1; i >= 0; i--) {
                 Hot hot = hots.get(i);
                 if (hot.contains(mx, my)) {
                     hot.click().run();
-                    if (wasSearching && searching && view == View.CONTENTS) {
-                        return true;
-                    }
                     return true;
                 }
             }
@@ -1247,7 +1202,7 @@ public final class HandbookScreen extends Screen {
                 draggingGuide = true;
                 return true;
             }
-            searching = false;
+            nav.searching = false;
         }
         return super.mouseClicked(event, doubleClick);
     }
@@ -1279,7 +1234,7 @@ public final class HandbookScreen extends Screen {
         int mx = (int) Math.round(layout.unmapX(mouseX));
         int my = (int) Math.round(layout.unmapY(mouseY));
         // over a build, the wheel steps through its layers rather than the pages
-        if (view == View.ENTRY && guide != null && previewRect != null
+        if (nav.view == View.ENTRY && guide != null && previewRect != null
                 && mx >= previewRect[0] && mx < previewRect[2] && my >= previewRect[1] && my < previewRect[3]) {
             guide.move(scrollY > 0 ? -1 : 1);
             return true;
@@ -1290,26 +1245,26 @@ public final class HandbookScreen extends Screen {
 
     /** Turns a spread back or on, in an entry or a Part's list. */
     private void turn(int delta) {
-        if (view == View.ENTRY) {
+        if (nav.view == View.ENTRY) {
             HandbookLeaves.Laid l = laid();
             if (l != null) {
-                spread = Math.max(0, Math.min(l.spreads() - 1, spread + delta));
+                nav.spread = Math.max(0, Math.min(l.spreads() - 1, nav.spread + delta));
             }
-        } else if (view == View.PART) {
-            partSpread = Math.max(0, partSpread + delta);
+        } else if (nav.view == View.PART) {
+            nav.partSpread = Math.max(0, nav.partSpread + delta);
         }
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (searching) {
+        if (nav.searching) {
             if (event.isEscape()) {
-                searching = false;
+                nav.searching = false;
                 return true;
             }
             if (event.key() == GLFW.GLFW_KEY_BACKSPACE) {
-                if (!query.isEmpty()) {
-                    query = event.hasControlDown() ? "" : query.substring(0, query.length() - 1);
+                if (!nav.query.isEmpty()) {
+                    nav.query = event.hasControlDown() ? "" : nav.query.substring(0, nav.query.offsetByCodePoints(nav.query.length(), -1));
                     runSearch();
                 }
                 return true;
@@ -1343,11 +1298,11 @@ public final class HandbookScreen extends Screen {
             return false;
         }
         // on the contents, typing goes straight into the search
-        if (view == View.CONTENTS && !searching && event.codepoint() != ' ') {
-            searching = true;
+        if (nav.view == View.CONTENTS && !nav.searching && event.codepoint() != ' ') {
+            nav.searching = true;
         }
-        if (searching && query.length() < 40) {
-            query += event.codepointAsString();
+        if (nav.searching && nav.query.length() < 40) {
+            nav.query += event.codepointAsString();
             runSearch();
             return true;
         }
