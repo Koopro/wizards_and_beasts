@@ -41,6 +41,11 @@ public final class ModuleLifecycleEvents {
     }
 
     @SubscribeEvent
+    public static void onStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        ModuleManager.reset();
+    }
+
+    @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             ModuleStateService.syncTo(player);

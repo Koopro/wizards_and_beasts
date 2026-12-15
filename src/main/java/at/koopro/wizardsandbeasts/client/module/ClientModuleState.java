@@ -1,14 +1,10 @@
 package at.koopro.wizardsandbeasts.client.module;
 
-import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
-import at.koopro.wizardsandbeasts.module.ModuleState;
-import at.koopro.wizardsandbeasts.module.settings.ModuleSettingsValues;
 import at.koopro.wizardsandbeasts.network.module.ModuleStateSyncPayload;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -31,15 +27,15 @@ public final class ClientModuleState {
      */
     private static final List<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
 
-    public static void whenApplied(Runnable listener) {
+    public static Runnable whenApplied(Runnable listener) {
         LISTENERS.add(listener);
+        return () -> LISTENERS.remove(listener);
     }
 
     public static void accept(ModuleStateSyncPayload payload) {
-        Map<Module, ModuleState> states = payload.resolvedStates();
-        Map<Module, ModuleSettingsValues> settings = payload.resolvedSettings();
-        ModuleManager.acceptAuthoritative(states);
-        ModuleManager.acceptAuthoritativeSettings(settings);
+        if (!ModuleConnection.integrated()) {
+            ModuleManager.acceptAuthoritative(payload.resolvedStates(), payload.resolvedSettings());
+        }
         LISTENERS.forEach(Runnable::run);
     }
 }

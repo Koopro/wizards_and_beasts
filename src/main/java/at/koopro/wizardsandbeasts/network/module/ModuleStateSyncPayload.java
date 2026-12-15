@@ -65,15 +65,19 @@ public record ModuleStateSyncPayload(Map<Identifier, ModuleState> states,
 
         @Override
         public void encode(ByteBuf buf, ModuleStateSyncPayload payload) {
-            buf.writeInt(Math.min(payload.states.size(), MAX_ENTRIES));
+            if (payload.states.size() > MAX_ENTRIES || payload.settings.size() > MAX_ENTRIES
+                    || payload.settings.values().stream().anyMatch(values -> values.size() > MAX_ENTRIES)) {
+                throw new io.netty.handler.codec.EncoderException("Module snapshot exceeds " + MAX_ENTRIES + " entries");
+            }
+            buf.writeInt(payload.states.size());
             payload.states.forEach((id, state) -> {
                 PacketCodecUtils.writeString(buf, id.toString());
                 PacketCodecUtils.writeString(buf, state.getSerializedName());
             });
-            buf.writeInt(Math.min(payload.settings.size(), MAX_ENTRIES));
+            buf.writeInt(payload.settings.size());
             payload.settings.forEach((moduleId, values) -> {
                 PacketCodecUtils.writeString(buf, moduleId.toString());
-                buf.writeInt(Math.min(values.size(), MAX_ENTRIES));
+                buf.writeInt(values.size());
                 values.forEach((key, json) -> {
                     PacketCodecUtils.writeString(buf, key.toString());
                     PacketCodecUtils.writeString(buf, json.toString());

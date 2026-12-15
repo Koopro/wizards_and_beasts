@@ -45,14 +45,9 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -120,9 +115,7 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
      */
     private static final List<String> CLIPS_AMBIENT = List.of("groan", "hiss", "howl", "call", "song");
 
-    /** Niffler-grade theft: stacks lifted from players, carried until the beast dies. */
-    private static final int MAX_CARRIED = 8;
-    private final List<ItemStack> carried = new ArrayList<>();
+    private final BeastLoot carried = new BeastLoot();
 
     @Nullable
     private Set<Trait> cachedTraits;
@@ -632,7 +625,7 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
     protected final void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         addMovementGoals();
-        wireBehaviourGoals();
+        BeastBehaviourGoals.register(this, goalSelector, targetSelector);
         // Below the wander and every combat goal, above only the look goals: idle punctuation must
         // lose to anything that matters. Self-gates on having a playable clip, so a creature whose
         // rig declares none never starts it.
@@ -656,59 +649,6 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
 
     /** Subclass hook: add the locomotion-specific wander goal (stroll / fly / swim). */
     protected abstract void addMovementGoals();
-
-    private void wireBehaviourGoals() {
-        Temperament temperament = temperament();
-        boolean canMelee = definition() != null && definition().attackDamage() > 0;
-        boolean charge = has(Trait.CHARGE);
-
-        if (temperament == Temperament.PASSIVE || has(Trait.FEARFUL)) {
-            goalSelector.addGoal(1, new PanicGoal(this, 1.4));
-        }
-        if (has(Trait.FEARFUL)) {
-            goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Player.class, 8.0f, 1.0, 1.3));
-        }
-        if (has(Trait.FIRE_BREATH)) {
-            goalSelector.addGoal(3, new at.koopro.wizardsandbeasts.entity.creature.ai.BreatheFireGoal(this));
-        }
-        if (has(Trait.DEATH_GAZE)) {
-            goalSelector.addGoal(3, new at.koopro.wizardsandbeasts.entity.creature.ai.DeathGazeGoal(this));
-        }
-        if (has(Trait.COCKCROW_WEAKNESS)) {
-            goalSelector.addGoal(3, new at.koopro.wizardsandbeasts.entity.creature.ai.RoosterCrowWeaknessGoal(this));
-        }
-        if (canMelee && temperament != Temperament.PASSIVE) {
-            // Approach speed comes from the combat profile, whose default is exactly the old figure,
-            // so a creature that declares no profile closes at precisely the speed it always did.
-            // CHARGE still wins, because it is a trait thirteen creatures already rely on.
-            CombatProfile combat = combatProfile();
-            if (combat.isDefault()) {
-                double approach = charge ? 1.45 : combat.approachSpeed();
-                MeleeAttackGoal melee = new MeleeAttackGoal(this, approach, true);
-                // The body only, like CreatureCombatGoal. Vanilla's melee also claims the gaze, and the ranged and
-                // breath goals above it hold the gaze whenever their target is in range, which locked melee out
-                // for as long as the creature could shoot: a merperson or snallygaster never closed.
-                melee.setFlags(java.util.EnumSet.of(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE));
-                goalSelector.addGoal(4, melee);
-            } else {
-                // A declared profile is fought as declared: windup, recovery, range and retreat (BR-4).
-                goalSelector.addGoal(4, new at.koopro.wizardsandbeasts.entity.creature.ai.CreatureCombatGoal(
-                        this, combat, charge ? 1.45 : 0.0));
-            }
-            HurtByTargetGoal retaliate = new HurtByTargetGoal(this);
-            if (has(Trait.PACK)) {
-                retaliate.setAlertOthers();
-            }
-            targetSelector.addGoal(1, retaliate);
-            if (temperament == Temperament.HOSTILE) {
-                // A hostile beast that has come to trust someone stops hunting them (it still answers a blow through
-                // the retaliation goal above). Without this a bond profile on a hostile species would leave it
-                // stalking the very person feeding it.
-                targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
-                        (target, level) -> !sparesAsBonded(target)));
-            }
-        }
-    }
 
     /**
      * Whether this creature's bond spares {@code target} from its unprovoked hunting: the bond owner, once the bond has
@@ -803,53 +743,22 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
             victim.knockback(strength, this.getX() - victim.getX(), this.getZ() - victim.getZ());
         }
         if (has(Trait.THIEF) && victim instanceof Player player) {
-            stealFrom(player);
+            if (carried.steal(this, player)) {
+                addEffect(new MobEffectInstance(MobEffects.SPEED, 100, 1));
+                setTarget(null);
+            }
         }
     }
 
-    private void stealFrom(Player player) {
-        List<Integer> filled = new ArrayList<>();
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            if (!player.getInventory().getItem(i).isEmpty()) {
-                filled.add(i);
-            }
-        }
-        if (filled.isEmpty()) {
-            return;
-        }
-        int slot = filled.get(this.getRandom().nextInt(filled.size()));
-        ItemStack stolen = player.getInventory().removeItem(slot, 1);
-        if (stolen.isEmpty()) {
-            return;
-        }
-        // Niffler-grade: pocket the loot and bolt; overflow falls to the ground.
-        if (carried.size() < MAX_CARRIED) {
-            carried.add(stolen);
-        } else {
-            player.drop(stolen, false, false);
-        }
-        addEffect(new MobEffectInstance(MobEffects.SPEED, 100, 1));
-        setTarget(null);
-    }
-
-    private void dropCarried() {
-        if (carried.isEmpty() || !(level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        for (ItemStack stack : carried) {
-            if (!stack.isEmpty()) {
-                spawnAtLocation(serverLevel, stack);
-            }
-        }
-        carried.clear();
+    @Override
+    public boolean requiresCustomPersistence() {
+        return !carried.isEmpty() || super.requiresCustomPersistence();
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
-        if (!carried.isEmpty()) {
-            output.store("CarriedLoot", ItemStack.CODEC.listOf(), List.copyOf(carried));
-        }
+        carried.save(output);
         if (fireDryTicks > 0) {
             output.putInt("FireDryTicks", fireDryTicks);
         }
@@ -868,8 +777,7 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        carried.clear();
-        carried.addAll(input.read("CarriedLoot", ItemStack.CODEC.listOf()).orElse(List.of()));
+        carried.load(input);
         fireDryTicks = input.getIntOr("FireDryTicks", 0);
         waterDryTicks = input.getIntOr("WaterDryTicks", 0);
         abilityCooldowns.clear();
@@ -953,7 +861,7 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
     @Override
     public void die(DamageSource cause) {
         if (!level().isClientSide()) {
-            dropCarried();
+            if (level() instanceof ServerLevel server) carried.drop(this, server);
             if (has(Trait.EXPLODE_ON_DEATH)) {
                 level().explode(this, getX(), getY(), getZ(), 2.0f, Level.ExplosionInteraction.MOB);
             }

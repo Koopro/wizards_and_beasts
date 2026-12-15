@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.gametest;
 
-import at.koopro.wizardsandbeasts.command.WizardsAndBeastsCommands;
+import at.koopro.wizardsandbeasts.sync.PlayerLifecycleEvents;
 import at.koopro.wizardsandbeasts.education.EducationService;
 import at.koopro.wizardsandbeasts.event.heritage.HeritageOnboarding;
 import at.koopro.wizardsandbeasts.heritage.Heritage;
@@ -279,12 +279,12 @@ public final class ApprenticePathTests {
             WizardTestSupport.parkAtOrigin(helper, player);
             HeritageAPI.clear(player, false);
             WizardTestSupport.drainClientboundPayloads(player);
-            WizardsAndBeastsCommands.onPlayerRespawn(new PlayerEvent.PlayerRespawnEvent(player, false));
+            PlayerLifecycleEvents.onPlayerRespawn(new PlayerEvent.PlayerRespawnEvent(player, false));
             check(helper, gateOpened(player), () -> "a respawn before the ceremony did not reopen the gate");
 
             HeritageAPI.commit(player, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
             WizardTestSupport.drainClientboundPayloads(player);
-            WizardsAndBeastsCommands.onPlayerRespawn(new PlayerEvent.PlayerRespawnEvent(player, false));
+            PlayerLifecycleEvents.onPlayerRespawn(new PlayerEvent.PlayerRespawnEvent(player, false));
             check(helper, !gateOpened(player), () -> "a respawn after the ceremony opened the gate again");
             check(helper, !HeritageOnboarding.promptIfNeeded(player), () -> "the gate prompts a player who has chosen");
             helper.succeed();

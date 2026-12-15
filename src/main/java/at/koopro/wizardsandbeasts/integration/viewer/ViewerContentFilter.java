@@ -44,14 +44,8 @@ public final class ViewerContentFilter {
      */
     public static List<Item> hiddenItems() {
         return BuiltInRegistries.ITEM.stream()
+                .filter(item -> item != net.minecraft.world.item.Items.AIR)
                 .filter(ViewerContentFilter::isHidden)
-                .toList();
-    }
-
-    /** The complement of {@link #hiddenItems()} — what a viewer should put back when a module returns. */
-    public static List<Item> visibleItems() {
-        return BuiltInRegistries.ITEM.stream()
-                .filter(item -> !isHidden(item))
                 .toList();
     }
 

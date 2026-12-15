@@ -65,6 +65,7 @@ public final class MovementPosePass extends ProceduralPosePass {
         super("movement", PRIORITY);
     }
 
+    @SuppressWarnings("unchecked")
     public static void registerModifiers(RegisterRenderStateModifiersEvent event) {
         event.registerEntityModifier((Class) LivingEntityRenderer.class, (entity, renderState) -> {
             if (entity instanceof Player player && renderState instanceof LivingEntityRenderState state) {

@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.brew.knowledge;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -29,6 +30,7 @@ import java.util.Map;
 @NullMarked
 public final class RecipeSources {
 
+    public static final int MAX_BOOKS = 64;
     public static final String DIRECTORY = "brew_recipe_sources";
     public static final Identifier BASIC = id("basic");
     public static final Identifier LESSONS = id("apothecary_lessons");
@@ -37,7 +39,7 @@ public final class RecipeSources {
 
     public record Source(List<String> recipes) {
         public static final Codec<Source> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.STRING.listOf().fieldOf("recipes").forGetter(Source::recipes)
+                Codec.STRING.listOf(0, BrewProcedure.MAX_RECIPES).fieldOf("recipes").forGetter(Source::recipes)
         ).apply(i, Source::new));
     }
 
@@ -71,6 +73,10 @@ public final class RecipeSources {
 
         @Override
         protected void apply(Map<Identifier, Source> entries, ResourceManager resourceManager, ProfilerFiller profiler) {
+            if (entries.size() > MAX_BOOKS) {
+                throw new IllegalStateException("Too many brew_recipe_sources (" + entries.size()
+                        + "), maximum " + MAX_BOOKS);
+            }
             replaceAll(entries);
             LOGGER.info("[Brewing] Loaded {} recipe source(s): {}", entries.size(), entries.keySet());
         }

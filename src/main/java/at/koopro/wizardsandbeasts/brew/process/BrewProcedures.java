@@ -60,6 +60,10 @@ public final class BrewProcedures {
 
         @Override
         protected void apply(Map<Identifier, BrewProcedure> map, ResourceManager manager, ProfilerFiller profiler) {
+            if (map.size() > BrewProcedure.MAX_RECIPES) {
+                throw new IllegalStateException("Too many brew_procedures (" + map.size()
+                        + "), maximum " + BrewProcedure.MAX_RECIPES);
+            }
             List<BrewProcedure> loaded = new ArrayList<>();
             map.forEach((id, p) -> loaded.add(p.withId(id.toString())));
             loaded.sort(java.util.Comparator.comparing(BrewProcedure::id));

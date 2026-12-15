@@ -1,6 +1,10 @@
 package at.koopro.wizardsandbeasts.brew.knowledge;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.network.PayloadBroadcast;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedures;
+import at.koopro.wizardsandbeasts.brew.process.BrewStep;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -37,7 +41,7 @@ public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<Strin
                 ByteBufCodecs.STRING_UTF8, Line::recipe,
                 ByteBufCodecs.STRING_UTF8, Line::output,
                 ByteBufCodecs.STRING_UTF8, Line::tier,
-                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(16)), Line::ingredients,
+                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(BrewProcedure.MAX_ADDITIONS)), Line::ingredients,
                 ByteBufCodecs.STRING_UTF8, Line::catalyst,
                 Line::new);
     }
@@ -45,12 +49,12 @@ public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<Strin
     public static final Type<BrewKnowledgeS2CPayload> TYPE = new Type<>(
             Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "brew_knowledge"));
 
-    private static final StreamCodec<ByteBuf, List<String>> IDS = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(512));
+    private static final StreamCodec<ByteBuf, List<String>> IDS = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(BrewProcedure.MAX_RECIPES));
 
     public static final StreamCodec<ByteBuf, BrewKnowledgeS2CPayload> STREAM_CODEC = StreamCodec.composite(
             IDS, BrewKnowledgeS2CPayload::known,
-            ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, IDS, 64), BrewKnowledgeS2CPayload::books,
-            Line.CODEC.apply(ByteBufCodecs.list(512)), BrewKnowledgeS2CPayload::lines,
+            ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, IDS, RecipeSources.MAX_BOOKS), BrewKnowledgeS2CPayload::books,
+            Line.CODEC.apply(ByteBufCodecs.list(BrewProcedure.MAX_RECIPES)), BrewKnowledgeS2CPayload::lines,
             BrewKnowledgeS2CPayload::new);
 
     @Override
@@ -59,26 +63,28 @@ public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<Strin
     }
 
     public static void sendTo(ServerPlayer player) {
-        List<String> known = new ArrayList<>(RecipeSources.recipes(RecipeSources.BASIC));
+        // Old saves may know retired recipes. Keep those IDs on disk, but only sync live recipes.
+        var known = new java.util.HashSet<>(RecipeSources.recipes(RecipeSources.BASIC));
         known.addAll(BrewKnowledge.book(player).known());
         Map<String, List<String>> books = new HashMap<>();
         RecipeSources.all().forEach((id, source) -> books.put(id.getPath(), source.recipes()));
         List<Line> lines = new ArrayList<>();
         // One line per brewing procedure: what goes in (its add steps) and the pot it needs ("any" unless it names
         // one). The brewing page (remake P5) replaces this summary with the steps themselves.
-        for (at.koopro.wizardsandbeasts.brew.process.BrewProcedure recipe : at.koopro.wizardsandbeasts.brew.process.BrewProcedures.all()) {
+        for (BrewProcedure recipe : BrewProcedures.all()) {
             List<String> ingredients = recipe.steps().stream()
-                    .filter(s -> s.kind() == at.koopro.wizardsandbeasts.brew.process.BrewStep.Kind.ADD)
+                    .filter(s -> s.kind() == BrewStep.Kind.ADD)
                     .map(s -> s.item().orElse("?") + "*" + s.count())
                     .toList();
             String pot = recipe.requires().map(m -> m.getSerializedName()).orElse("any");
             lines.add(new Line(recipe.id(), recipe.brew(), pot, ingredients, ""));
         }
-        PacketDistributor.sendToPlayer(player, new BrewKnowledgeS2CPayload(known, books, lines));
+        List<String> liveKnown = lines.stream().map(Line::recipe).filter(known::contains).toList();
+        PacketDistributor.sendToPlayer(player, new BrewKnowledgeS2CPayload(liveKnown, books, lines));
     }
 
     public static void broadcast(MinecraftServer server) {
-        server.getPlayerList().getPlayers().forEach(BrewKnowledgeS2CPayload::sendTo);
+        PayloadBroadcast.toAll(server, BrewKnowledgeS2CPayload::sendTo);
     }
 
     public static void handle(BrewKnowledgeS2CPayload payload, IPayloadContext ctx) {

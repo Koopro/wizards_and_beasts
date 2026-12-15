@@ -1,0 +1,28 @@
+package at.koopro.wizardsandbeasts.effect;
+
+import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+@EventBusSubscriber(modid = WizardsAndBeastsMod.MODID)
+public final class LumosEvents {
+    private LumosEvents() {}
+
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (player.hasEffect(ModEffects.LUMOS_FIELD)) {
+            LumosFieldEffect.placeOrUpdateLight(player);
+            // Once a second, everyone near is told the wand is lit; the client keeps a light at its tip.
+            if (player.tickCount % 20 == 0) {
+                at.koopro.wizardsandbeasts.network.spell.SpellCueS2CPayload.send(player.level(), "lumos",
+                        at.koopro.wizardsandbeasts.network.spell.SpellCueS2CPayload.Stage.CHANNEL,
+                        player.getEyePosition(), net.minecraft.world.phys.Vec3.ZERO, player.getId());
+            }
+        } else {
+            LumosFieldEffect.removeLight(player);
+        }
+    }
+}

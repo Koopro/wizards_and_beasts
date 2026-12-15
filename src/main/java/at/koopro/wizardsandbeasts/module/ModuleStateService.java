@@ -86,8 +86,7 @@ public final class ModuleStateService {
     static void loadBeforeGeneration(MinecraftServer server) {
         packsReadAgainst = ModuleManager.snapshot();
         ModuleStateData data = ModuleStateData.get(server.overworld());
-        ModuleManager.acceptAuthoritative(data.allStates());
-        ModuleManager.acceptAuthoritativeSettings(data.allSettings());
+        ModuleManager.acceptAuthoritative(data.allStates(), data.allSettings());
     }
 
     /** Pushes the authoritative world state into the read cache and out to every client. */
@@ -95,8 +94,7 @@ public final class ModuleStateService {
         ModuleStateData data = ModuleStateData.get(server.overworld());
         Map<Module, ModuleState> before = packsReadAgainst != null ? packsReadAgainst : ModuleManager.snapshot();
         packsReadAgainst = null;
-        ModuleManager.acceptAuthoritative(data.allStates());
-        ModuleManager.acceptAuthoritativeSettings(data.allSettings());
+        ModuleManager.acceptAuthoritative(data.allStates(), data.allSettings());
         ModuleStateSyncPayload.broadcast(server);
         if (!before.equals(ModuleManager.snapshot()) && !reloadSuppressed) {
             reloadDatapacks(server);

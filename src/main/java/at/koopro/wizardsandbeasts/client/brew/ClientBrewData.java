@@ -43,8 +43,9 @@ public final class ClientBrewData {
 
     private ClientBrewData() {}
 
-    public static void whenApplied(Runnable listener) {
+    public static Runnable whenApplied(Runnable listener) {
         LISTENERS.add(listener);
+        return () -> LISTENERS.remove(listener);
     }
 
     /** The server's brewing procedures (the recipes), with their ids. */

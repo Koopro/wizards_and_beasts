@@ -19,16 +19,20 @@ import java.util.Map;
 @NullMarked
 public final class ModuleManager {
 
-    private static final Map<Module, ModuleState> CACHE = new EnumMap<>(Module.class);
-    private static final Map<Module, ModuleSettingsValues> SETTINGS_CACHE = new EnumMap<>(Module.class);
-
-    static {
-        // Before a world loads (or a sync arrives) fall back to the build's own defaults, so main-menu code
-        // and unit tests see something sane rather than every feature switched off.
-        for (Module module : Module.values()) {
-            CACHE.put(module, ModuleDefaults.shipped(module));
+    private record Snapshot(Map<Module, ModuleState> states, Map<Module, ModuleSettingsValues> settings) {
+        Snapshot {
+            states = Map.copyOf(states);
+            settings = Map.copyOf(settings);
         }
     }
+
+    private static Snapshot defaults() {
+        var states = new EnumMap<Module, ModuleState>(Module.class);
+        for (Module module : Module.values()) states.put(module, ModuleDefaults.shipped(module));
+        return new Snapshot(states, Map.of());
+    }
+
+    private static volatile Snapshot current = defaults();
 
     private ModuleManager() {
     }
@@ -46,33 +50,33 @@ public final class ModuleManager {
     }
 
     public static ModuleState state(Module module) {
-        return CACHE.getOrDefault(module, ModuleState.DISABLED);
+        return current.states().getOrDefault(module, ModuleState.DISABLED);
     }
 
     public static Map<Module, ModuleState> snapshot() {
-        return new EnumMap<>(CACHE);
+        var result = new EnumMap<Module, ModuleState>(Module.class);
+        result.putAll(current.states());
+        return result;
     }
 
     public static ModuleSettingsValues settings(Module module) {
-        return SETTINGS_CACHE.getOrDefault(module, ModuleSettingsValues.EMPTY);
+        return current.settings().getOrDefault(module, ModuleSettingsValues.EMPTY);
     }
 
     // ── cache maintenance: not a public mutation API ──
 
-    /**
-     * Replaces the cached states wholesale. Called by {@code ModuleStateService} after the authoritative
-     * world data changes, and by the client sync handler. Not a way to change module state — a write here
-     * without a matching persist is silently reverted on the next refresh.
-     */
-    public static void acceptAuthoritative(Map<Module, ModuleState> states) {
-        for (Module module : Module.values()) {
-            CACHE.put(module, states.getOrDefault(module, ModuleState.DISABLED));
-        }
+    /** Publish one complete generation for worldgen and tick readers. */
+    public static void acceptAuthoritative(Map<Module, ModuleState> states, Map<Module, ModuleSettingsValues> settings) {
+        current = new Snapshot(states, settings);
     }
 
-    public static void acceptAuthoritativeSettings(Map<Module, ModuleSettingsValues> settings) {
-        SETTINGS_CACHE.clear();
-        SETTINGS_CACHE.putAll(settings);
+    public static void reset() {
+        current = defaults();
+    }
+
+    /** Test seam for swapping only the enabled states. */
+    public static void acceptAuthoritative(Map<Module, ModuleState> states) {
+        acceptAuthoritative(states, current.settings());
     }
 
     /**
@@ -81,6 +85,8 @@ public final class ModuleManager {
      * capture scenes, which share one server and must not trigger the datapack reload that path does.
      */
     public static void overrideCached(Module module, ModuleState state) {
-        CACHE.put(module, state);
+        var states = snapshot();
+        states.put(module, state);
+        acceptAuthoritative(states);
     }
 }

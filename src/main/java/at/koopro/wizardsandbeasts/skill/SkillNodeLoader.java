@@ -115,24 +115,26 @@ public final class SkillNodeLoader extends SimpleJsonResourceReloadListener<Skil
             }
         }
 
-        // Empty-web tripwire: a heritage a player can actually commit to must resolve to an audience that
-        // has content. Node-less audiences are expected and inert for coming-soon heritages (veela, giant,
-        // centaur, merpeople) — but a committable heritage pointing at an empty web is a shipping bug.
-        // Warn loudly; never crash (a datapack that strips the wizard web shouldn't kill the server).
+        SkillTrees.replaceAll(byId.values());
+        validateSelectableWebs();
+        LOGGER.info("Loaded {} skill nodes across {} webs ({} dropped edges, {} unreachable nodes)",
+                byId.size(), webSizes.size(), droppedEdges, unreachable);
+    }
+
+    /** Recheck after a pack reload and when a world publishes its selection overrides. */
+    public static void validateSelectableWebs() {
+        var available = java.util.EnumSet.noneOf(SkillTreeId.Audience.class);
+        SkillTrees.all().forEach(skill -> available.add(skill.getTree().getAudience()));
         for (HeritageVariant variant : HeritageVariant.values()) {
-            if (!variant.getParentHeritage().isAlphaAvailable()) {
+            if (!at.koopro.wizardsandbeasts.heritage.rules.HeritageRules.selectableVariant(variant)) {
                 continue;
             }
             SkillTreeId.Audience audience = SkillTreeId.audienceForVariant(variant);
-            if (webSizes.getOrDefault(audience, 0) == 0) {
+            if (!available.contains(audience)) {
                 LOGGER.warn("Committable heritage '{}/{}' resolves to audience {} which has ZERO skill nodes "
                                 + "— players of this heritage would open an empty chart",
                         variant.getParentHeritage().getId(), variant.getId(), audience);
             }
         }
-
-        SkillTrees.replaceAll(byId.values());
-        LOGGER.info("Loaded {} skill nodes across {} webs ({} dropped edges, {} unreachable nodes)",
-                byId.size(), webSizes.size(), droppedEdges, unreachable);
     }
 }

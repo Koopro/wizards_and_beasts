@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.brew.process;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.StringRepresentable;
 
@@ -64,12 +65,22 @@ public record BrewProcedure(String id, String brew, int grade, Family family, Li
         ).apply(i, Failure::new));
     }
 
+    public static final int MAX_ADDITIONS = 16;
+    public static final int MAX_RECIPES = 512;
+
+    private static DataResult<List<BrewStep>> validateSteps(List<BrewStep> steps) {
+        if (steps.isEmpty()) return DataResult.error(() -> "A procedure must include at least one step");
+        long additions = steps.stream().filter(step -> step.kind() == BrewStep.Kind.ADD).count();
+        return additions <= MAX_ADDITIONS ? DataResult.success(steps)
+                : DataResult.error(() -> "Too many additions (" + additions + "), maximum " + MAX_ADDITIONS);
+    }
+
     /** The JSON body; the id comes from the file path. */
     public static final Codec<BrewProcedure> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("brew").forGetter(BrewProcedure::brew),
             Codec.intRange(1, 7).fieldOf("grade").forGetter(BrewProcedure::grade),
             Family.CODEC.optionalFieldOf("family", Family.PLAIN).forGetter(BrewProcedure::family),
-            BrewStep.CODEC.listOf().fieldOf("steps").forGetter(BrewProcedure::steps),
+            BrewStep.CODEC.listOf().validate(BrewProcedure::validateSteps).fieldOf("steps").forGetter(BrewProcedure::steps),
             Failure.CODEC.optionalFieldOf("failure", Failure.DEFAULT).forGetter(BrewProcedure::failure),
             Codec.STRING.listOf().optionalFieldOf("forbidden", List.of()).forGetter(BrewProcedure::forbidden),
             CauldronMetal.CODEC.optionalFieldOf("requires").forGetter(BrewProcedure::requires),

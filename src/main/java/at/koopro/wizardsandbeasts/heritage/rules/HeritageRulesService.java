@@ -46,6 +46,7 @@ public final class HeritageRulesService {
 
     public static void publish(MinecraftServer server) {
         HeritageRules.publishLocal(HeritageRulesData.get(server).rules());
+        at.koopro.wizardsandbeasts.skill.SkillNodeLoader.validateSelectableWebs();
         PayloadBroadcast.toAll(server, new HeritageRulesSyncS2CPayload(HeritageRules.local()));
     }
 
@@ -75,6 +76,7 @@ public final class HeritageRulesService {
     @SubscribeEvent
     static void onServerStarted(ServerStartedEvent event) {
         HeritageRules.publishLocal(HeritageRulesData.get(event.getServer()).rules());
+        at.koopro.wizardsandbeasts.skill.SkillNodeLoader.validateSelectableWebs();
     }
 
     /** A world closing takes its rules with it; the next world loads its own. */

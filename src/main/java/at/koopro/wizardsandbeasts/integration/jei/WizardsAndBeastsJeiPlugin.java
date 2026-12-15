@@ -92,19 +92,29 @@ public class WizardsAndBeastsJeiPlugin implements IModPlugin {
         jei.getRecipesGui().showTypes(java.util.List.of(CauldronBrewingCategory.TYPE));
     }
 
+    private Runnable removeModuleListener = () -> {};
+    private Runnable removeBrewListener = () -> {};
+    private final java.util.Set<net.minecraft.world.item.Item> hiddenByUs = new java.util.HashSet<>();
+
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+        removeModuleListener.run();
+        removeBrewListener.run();
+        if (runtime != jeiRuntime) hiddenByUs.clear();
         this.runtime = jeiRuntime;
         current = jeiRuntime;
         // Both triggers matter. A module flip is the case this exists for; a brew sync changes which
         // recipes exist at all, and arrives on join and on every /reload.
-        ClientModuleState.whenApplied(this::applyHiding);
-        ClientBrewData.whenApplied(this::applyHiding);
+        removeModuleListener = ClientModuleState.whenApplied(this::applyHiding);
+        removeBrewListener = ClientBrewData.whenApplied(this::applyHiding);
         applyHiding();
     }
 
     @Override
     public void onRuntimeUnavailable() {
+        removeModuleListener.run();
+        removeBrewListener.run();
+        hiddenByUs.clear();
         this.runtime = null;
         current = null;
     }
@@ -117,9 +127,7 @@ public class WizardsAndBeastsJeiPlugin implements IModPlugin {
      * visible until hidden separately. Hiding only the ingredient would leave a player able to look up a
      * recipe for an item the game says does not exist.
      *
-     * <p>Both directions are handled every time rather than tracking what was hidden last: re-adding an
-     * already-visible ingredient is a no-op, and deriving the full answer from current state cannot drift
-     * the way an incremental record can.
+     * Restore only items that this runtime previously hid. Unrelated ingredients belong to their plugins.
      */
     private void applyHiding() {
         IJeiRuntime jei = this.runtime;
@@ -134,8 +142,11 @@ public class WizardsAndBeastsJeiPlugin implements IModPlugin {
         }
 
         var ingredients = jei.getIngredientManager();
-        List<ItemStack> hidden = ViewerContentFilter.hiddenItems().stream().map(ItemStack::new).toList();
-        List<ItemStack> visible = ViewerContentFilter.visibleItems().stream().map(ItemStack::new).toList();
+        var next = java.util.Set.copyOf(ViewerContentFilter.hiddenItems());
+        List<ItemStack> hidden = next.stream().filter(item -> !hiddenByUs.contains(item))
+                .map(ItemStack::new).filter(stack -> !stack.isEmpty()).toList();
+        List<ItemStack> visible = hiddenByUs.stream().filter(item -> !next.contains(item))
+                .map(ItemStack::new).filter(stack -> !stack.isEmpty()).toList();
         // Both JEI calls reject an empty list (ErrorUtil.checkNotEmpty). With every module on nothing is hidden, and
         // the throw skipped hideRecipes and escaped into the module-sync handler (ALPHA_RELEASE_GATE B-4).
         if (!visible.isEmpty()) {
@@ -145,6 +156,8 @@ public class WizardsAndBeastsJeiPlugin implements IModPlugin {
             ingredients.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, hidden);
         }
 
+        hiddenByUs.clear();
+        hiddenByUs.addAll(next);
         hideRecipes(jei);
         LOGGER.debug("JEI hiding applied: {} items hidden, {} visible", hidden.size(), visible.size());
     }
