@@ -364,7 +364,11 @@ public final class Ui {
         int textW = Math.min(area.w() - 2 * WizardsMetrics.SPACE_M, 220);
         var titleLines = font.split(title, textW);
         int titleCount = Math.min(2, titleLines.size());
-        int hintLines = hint == null ? 0 : Math.min(4, UiText.lineCount(font, hint, textW));
+        // Four hint lines at least; more where the area is tall enough, so a narrow card (the spell menu's at
+        // GUI 4) does not cut a short sentence while half of it stands empty.
+        int roomForHint = (area.h() - titleCount * WizardsMetrics.LINE_BODY - WizardsMetrics.SPACE_S) / WizardsMetrics.LINE_TIGHT;
+        int maxHint = Math.max(4, Math.min(8, roomForHint));
+        int hintLines = hint == null ? 0 : Math.min(maxHint, UiText.lineCount(font, hint, textW));
         int blockH = titleCount * WizardsMetrics.LINE_BODY
                 + (hintLines > 0 ? WizardsMetrics.SPACE_S + hintLines * WizardsMetrics.LINE_TIGHT : 0);
         int y = area.y() + (area.h() - blockH) / 2;

@@ -186,17 +186,41 @@ public class VocationSelectionScreen extends Screen {
                     GLYPH, isFocused || i == hovered ? tint : SkillTreeChartTextures.withAlpha(tint, 170));
 
             int ink = isFocused ? PLATE_INK_FOCUS : PLATE_INK;
-            List<FormattedCharSequence> name = font.split(v.displayName(), pw - 4);
-            int ty = y + 44 + (name.size() > 1 ? 0 : 5);
-            for (int l = 0; l < Math.min(2, name.size()); l++) {
-                g.drawString(font, name.get(l), x + (pw - font.width(name.get(l))) / 2, ty, ink, false);
-                ty += 10;
-            }
+            drawPlateName(g, v.displayName(), x, y + 44, pw, ink);
             String star = Component.translatable("skilltree.region." + v.tree().getId() + ".constellation").getString();
             GuiText.drawFittedCentered(g, font, star, x + 2, y + h - 13, pw - 4, tint);
             if (v.id().equals(active)) {
                 McStylePanel.drawSkinSeal(g, SKIN, x + pw - 12, y + h - 10);
             }
+        }
+    }
+
+    /**
+     * A plate's vocation name, centred, on up to two lines broken between words. A single word wider than the plate
+     * ("Beastmaster" on a seven-plate board) is never broken inside the word: the name is drawn on one line, shrunk
+     * just enough to fit.
+     */
+    private void drawPlateName(GuiGraphics g, Component name, int x, int top, int pw, int ink) {
+        int avail = pw - 2;
+        int widestWord = 0;
+        for (String word : name.getString().split(" ")) {
+            widestWord = Math.max(widestWord, font.width(word));
+        }
+        if (widestWord > avail) {
+            float s = avail / (float) font.width(name);
+            var pose = g.pose();
+            pose.pushMatrix();
+            pose.translate(x + pw / 2f, top + 5 + (1f - s) * font.lineHeight / 2f);
+            pose.scale(s, s);
+            g.drawString(font, name, -font.width(name) / 2, 0, ink, false);
+            pose.popMatrix();
+            return;
+        }
+        List<FormattedCharSequence> lines = font.split(name, avail);
+        int ty = top + (lines.size() > 1 ? 0 : 5);
+        for (int l = 0; l < Math.min(2, lines.size()); l++) {
+            g.drawString(font, lines.get(l), x + (pw - font.width(lines.get(l))) / 2, ty, ink, false);
+            ty += 10;
         }
     }
 
