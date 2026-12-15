@@ -5,6 +5,7 @@ import at.koopro.wizardsandbeasts.client.gui.McStylePanel.ControlState;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiScaleHelper;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiText;
+import at.koopro.wizardsandbeasts.client.gui.util.UiContrast;
 import at.koopro.wizardsandbeasts.client.owl.ClientOWLCache;
 import at.koopro.wizardsandbeasts.client.skill.state.ClientVocationCache;
 import at.koopro.wizardsandbeasts.network.skill.VocationCommitC2SPayload;
@@ -59,7 +60,8 @@ public class VocationSelectionScreen extends Screen {
     private static final int RUBRIC = 0xFF8E2320;
     private static final int GOOD = 0xFF2F6B2A;
     private static final int BAD = 0xFF8E2320;
-    private static final int GLYPH = 24;
+    /** Twice the 16px region glyph: a whole-pixel scale keeps the constellation crisp. */
+    private static final int GLYPH = 2 * SkillTreeChartTextures.REGION_GLYPH_SIZE;
 
     private final @Nullable Screen parent;
     private final List<VocationDefinition> vocations = new ArrayList<>();
@@ -177,18 +179,22 @@ public class VocationSelectionScreen extends Screen {
             int y = by + VocationBoardLayout.PLATES_Y - (isFocused ? VocationBoardLayout.PLATE_LIFT : 0);
             int h = VocationBoardLayout.PLATE_H;
             g.fill(x, y, x + pw, y + h, isFocused ? PLATE_EDGE_FOCUS : PLATE_EDGE);
-            g.fill(x + 1, y + 1, x + pw - 1, y + h - 1, isFocused ? PLATE_FOCUS : PLATE);
+            int plate = isFocused ? PLATE_FOCUS : PLATE;
+            g.fill(x + 1, y + 1, x + pw - 1, y + h - 1, plate);
             if (i == hovered && !isFocused) {
                 g.fill(x + 1, y + 1, x + pw - 1, y + 2, SkillTreeChartTextures.SILVER);
             }
             int tint = SkillTreeChartTextures.regionTint(v.tree());
+            // Region tints are chosen for parchment; on the night-blue plate they are lifted until they read.
+            int starInk = UiContrast.readableOn(tint, plate, UiContrast.AA_TEXT);
+            int glyphInk = UiContrast.readableOn(tint, plate, UiContrast.AA_LARGE);
             McStylePanel.drawTintedCentered(g, SkillTreeChartTextures.regionGlyph(v.tree()), x + pw / 2, y + 22,
-                    GLYPH, isFocused || i == hovered ? tint : SkillTreeChartTextures.withAlpha(tint, 170));
+                    GLYPH, isFocused || i == hovered ? glyphInk : SkillTreeChartTextures.withAlpha(glyphInk, 215));
 
             int ink = isFocused ? PLATE_INK_FOCUS : PLATE_INK;
             drawPlateName(g, v.displayName(), x, y + 44, pw, ink);
             String star = Component.translatable("skilltree.region." + v.tree().getId() + ".constellation").getString();
-            GuiText.drawFittedCentered(g, font, star, x + 2, y + h - 13, pw - 4, tint);
+            GuiText.drawFittedCentered(g, font, star, x + 2, y + h - 13, pw - 4, starInk);
             if (v.id().equals(active)) {
                 McStylePanel.drawSkinSeal(g, SKIN, x + pw - 12, y + h - 10);
             }
