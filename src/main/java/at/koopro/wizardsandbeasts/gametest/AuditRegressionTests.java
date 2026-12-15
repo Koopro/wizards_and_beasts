@@ -44,6 +44,9 @@ final class AuditRegressionTests {
         tests.add("audit_owl_partial_delivery_keeps_the_remainder",
                 "audit: a parcel that only partly fits is not destroyed; what did not fit keeps flying",
                 AuditRegressionTests::owlPartialDelivery);
+        tests.add("audit_owl_creative_keeps_the_remainder",
+                "a Creative recipient must not silently lose the uninserted part of a parcel",
+                helper -> owlPartialDelivery(helper, GameType.CREATIVE));
         tests.add("audit_dragot_caught_returns_sound_coins",
                 "audit: a goblin who catches a bad Dragot keeps the bad coin only",
                 AuditRegressionTests::dragotCaughtKeepsOnlyTheBadCoin);
@@ -79,8 +82,12 @@ final class AuditRegressionTests {
     // -- owl post ---------------------------------------------------------------------------------
 
     private static void owlPartialDelivery(GameTestHelper helper) {
+        owlPartialDelivery(helper, GameType.SURVIVAL);
+    }
+
+    private static void owlPartialDelivery(GameTestHelper helper, GameType mode) {
         Runnable release = WizardTestSupport.leaseModule(Module.OWLS);
-        ServerPlayer recipient = WizardTestSupport.placeMockPlayer(helper, "OwlRecipient", GameType.SURVIVAL);
+        ServerPlayer recipient = WizardTestSupport.placeMockPlayer(helper, "OwlRecipient", mode);
         ServerLevel overworld = helper.getLevel().getServer().overworld();
         OwlPostData data = OwlPostData.get(overworld);
         UUID parcelId = UUID.randomUUID();

@@ -70,6 +70,12 @@ public final class EducationWebTests {
             WizardTestSupport.check(helper, trained == 2,
                     () -> "a steady Lumos placed " + trained + " lights, expected two");
 
+            // The next player tick sees our own light blocks in the corridor.
+            LumosFieldEffect.placeOrUpdateLight(player);
+            int stationary = lightsAround(player);
+            WizardTestSupport.check(helper, stationary == trained,
+                    () -> "stationary Lumos changed from " + trained + " lights to " + stationary);
+
             SkillSystemAPI.forceUnlock(player, LIGHT_CORRIDOR);
             LumosFieldEffect.placeOrUpdateLight(player);
             int corridor = lightsAround(player);

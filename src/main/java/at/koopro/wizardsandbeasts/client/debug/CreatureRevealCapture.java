@@ -394,8 +394,7 @@ public final class CreatureRevealCapture {
         net.minecraft.core.Vec3i size = template.getSize();
         BlockPos base = new BlockPos(-size.getX() / 2, STAGE_Y - 1 - sink, -size.getZ() / 2);
         templateBase = base;
-        template.placeInWorld(level, base, base, new net.minecraft.world.level.levelgen.structure.templatesystem
-                .StructurePlaceSettings(), level.random, Block.UPDATE_CLIENTS);
+        template.placeInWorld(level, base, base, at.koopro.wizardsandbeasts.world.ShowcasePlacement.settings(), level.random, Block.UPDATE_CLIENTS);
         subject = null;
         subjectHeight = Math.max(size.getY(), Math.max(size.getX(), size.getZ()) * 0.8) * 0.6;   // fills the frame
         LOGGER.info("Reveal capture: template {} placed, {}", key, size);

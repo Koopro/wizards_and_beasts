@@ -11,21 +11,28 @@ import org.jspecify.annotations.NullMarked;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 /** The House Cup: each house's points this server, kept with the world. */
 @NullMarked
 public final class HousePoints extends SavedData {
 
-    public static final SavedDataType<HousePoints> TYPE = new SavedDataType<>(
-            WizardsAndBeastsMod.MODID + "_house_points",
-            HousePoints::new,
-            RecordCodecBuilder.create(i -> i.group(
+    static final Codec<HousePoints> CODEC = RecordCodecBuilder.create(i -> i.group(
                     Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("points", Map.of())
                             .forGetter(HousePoints::stored),
                     Codec.LONG.optionalFieldOf("settled_cycle", -1L).forGetter(h -> h.settledCycle),
                     Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("cups", Map.of())
-                            .forGetter(h -> byId(h.cups))
-            ).apply(i, HousePoints::new)));
+                            .forGetter(h -> byId(h.cups)),
+                    Codec.LONG.optionalFieldOf("award_day", -1L).forGetter(h -> h.awardDay),
+                    Codec.unboundedMap(Codec.STRING, Codec.intRange(0, HouseService.DAILY_CAP))
+                            .optionalFieldOf("daily_awards", Map.of()).forGetter(h -> h.dailyAwards)
+            ).apply(i, HousePoints::new));
+
+    public static final SavedDataType<HousePoints> TYPE = new SavedDataType<>(
+            WizardsAndBeastsMod.MODID + "_house_points", HousePoints::new, CODEC);
+
+    private long awardDay = -1L;
+    private final Map<String, Integer> dailyAwards = new HashMap<>();
 
     private final Map<House, Integer> points = new EnumMap<>(House.class);
     /** House Cups won, all time. */
@@ -35,7 +42,10 @@ public final class HousePoints extends SavedData {
 
     public HousePoints() {}
 
-    private HousePoints(Map<String, Integer> stored, long settledCycle, Map<String, Integer> cups) {
+    private HousePoints(Map<String, Integer> stored, long settledCycle, Map<String, Integer> cups,
+                        long awardDay, Map<String, Integer> dailyAwards) {
+        this.awardDay = awardDay;
+        this.dailyAwards.putAll(dailyAwards);
         read(stored, points);
         read(cups, this.cups);
         this.settledCycle = settledCycle;
@@ -90,6 +100,23 @@ public final class HousePoints extends SavedData {
 
     public int of(House house) {
         return points.getOrDefault(house, 0);
+    }
+
+    /** The allowance and the points it paid are written together in this world's save. */
+    int awardDaily(UUID player, House house, long day, int requested) {
+        if (requested <= 0) return 0;
+        if (day != awardDay) {
+            dailyAwards.clear();
+            awardDay = day;
+        }
+        String id = player.toString();
+        int prior = dailyAwards.getOrDefault(id, 0);
+        int given = Math.min(requested, HouseService.DAILY_CAP - prior);
+        if (given > 0) {
+            dailyAwards.put(id, prior + given);
+            add(house, given);
+        }
+        return given;
     }
 
     public void add(House house, int delta) {

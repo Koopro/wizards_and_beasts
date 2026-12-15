@@ -54,9 +54,11 @@ public final class LumosFieldEffect extends MobEffect {
      */
     public static void placeOrUpdateLight(ServerPlayer player) {
         ServerLevel level = player.level();
-        List<BlockPos> wanted = wantedPositions(player, level);
         LightEntry current = activeLights.get(player.getUUID());
-        if (current != null && current.level() == level && current.positions().equals(wanted)) {
+        List<BlockPos> owned = current != null && current.level() == level ? current.positions() : List.of();
+        List<BlockPos> wanted = wantedPositions(player, level, owned);
+        if (current != null && current.level() == level && owned.equals(wanted)
+                && owned.stream().allMatch(pos -> level.getBlockState(pos).is(Blocks.LIGHT))) {
             return;
         }
         clear(current);
@@ -75,7 +77,7 @@ public final class LumosFieldEffect extends MobEffect {
     }
 
     /** The eye block, then one block per trained step along the look vector. */
-    private static List<BlockPos> wantedPositions(ServerPlayer player, ServerLevel level) {
+    private static List<BlockPos> wantedPositions(ServerPlayer player, ServerLevel level, List<BlockPos> owned) {
         int reach = Math.min(MAX_REACH, Math.round(
                 SkillSystemAPI.getGameplayBonus(player, GameplayStat.LIGHT_REACH)));
         List<BlockPos> positions = new ArrayList<>();
@@ -87,7 +89,9 @@ public final class LumosFieldEffect extends MobEffect {
         Vec3 look = player.getLookAngle();
         for (int step = 1; step <= reach; step++) {
             BlockPos ahead = BlockPos.containing(eye.add(look.scale(step)));
-            if (!positions.contains(ahead) && level.getBlockState(ahead).isAir()) {
+            // Our own lights occupy last tick's air. Never take ownership of another light.
+            var state = level.getBlockState(ahead);
+            if (!positions.contains(ahead) && (state.isAir() || (owned.contains(ahead) && state.is(Blocks.LIGHT)))) {
                 positions.add(ahead);
             }
         }

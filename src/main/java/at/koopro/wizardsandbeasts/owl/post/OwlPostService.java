@@ -148,9 +148,7 @@ public final class OwlPostService {
         }
 
         ItemStack payload = parcel.payload().copy();
-        // Inventory.add returns true on a PARTIAL insert and leaves the rest in `payload`; only an empty
-        // payload means everything arrived. Whatever is left must stay with the parcel, never be discarded.
-        target.getInventory().add(payload);
+        insertWhatFits(target, payload);
 
         if (payload.isEmpty()) {
             data.remove(parcel.id());
@@ -178,6 +176,36 @@ public final class OwlPostService {
         data.remove(parcel.id());
         target.drop(payload, false);
         PlayerFeedback.actionBar(target, Component.translatable("owl.wizards_and_beasts.fail.full_sender"));
+    }
+
+    /** Creative insertion clears overflow. Offer only as much as the chosen slot can hold. */
+    private static void insertWhatFits(ServerPlayer target, ItemStack payload) {
+        var inventory = target.getInventory();
+        if (!target.hasInfiniteMaterials()) {
+            inventory.add(payload);
+            return;
+        }
+        while (!payload.isEmpty()) {
+            int slot = inventory.getSlotWithRemainingSpace(payload);
+            if (slot < 0) {
+                slot = inventory.getFreeSlot();
+            }
+            if (slot < 0) {
+                return;
+            }
+            int room = inventory.getMaxStackSize(payload) - inventory.getItem(slot).getCount();
+            int count = Math.min(room, payload.getCount());
+            if (count <= 0) {
+                return;
+            }
+            ItemStack offered = payload.copyWithCount(count);
+            inventory.add(slot, offered);
+            int inserted = count - offered.getCount();
+            if (inserted <= 0) {
+                return;
+            }
+            payload.shrink(inserted);
+        }
     }
 
     // -- reporting -------------------------------------------------------------------------------

@@ -85,25 +85,27 @@ public final class DiagonAlleyEvents {
         if (data.pubDoor() == null) {
             data.rememberPubDoor(door, facing);
         }
+        syncHearth(level, hearth);
+    }
+
+    public static void syncHearth(ServerLevel level, BlockPos hearth) {
         FlooNetworkManager network = FlooNetworkManager.get(level);
-        // The grate carries its own side of the registration (it is what offers the list to someone standing in the
-        // fire), so it is marked as well as the network: a hearth only on the network could be arrived at, not left.
-        if (level.getBlockEntity(hearth) instanceof at.koopro.wizardsandbeasts.block.floo.FlooGrateBlockEntity grate
-                && !grate.isRegistered()) {
-            grate.setNetworkAddress(ADDRESS);
-            grate.setRegistered(true);
-            grate.setEnabled(true);
+        var dimension = level.dimension().identifier();
+        var entry = network.findByPos(dimension, hearth);
+        if (entry == null) {
+            var result = network.register(ADDRESS, dimension, hearth, true, Optional.empty());
+            if (result != FlooNetworkManager.RegisterResult.REGISTERED) {
+                LOGGER.warn("Diagon Alley: could not register hearth at {} ({})", hearth, result);
+            }
+            entry = network.findByPos(dimension, hearth);
         }
-        if (network.findByPos(Level.OVERWORLD.identifier(), hearth) != null) {
-            return;                                        // already on the network: the chunk has loaded before
-        }
-        FlooNetworkManager.RegisterResult result = network.register(ADDRESS,
-                Level.OVERWORLD.identifier(), hearth, true, Optional.empty());
-        if (result != FlooNetworkManager.RegisterResult.REGISTERED) {
-            LOGGER.warn("Diagon Alley: the Leaky Cauldron's hearth at {} could not join the Floo Network: {}", hearth,
-                    result);
-        } else {
-            LOGGER.info("Diagon Alley: the Leaky Cauldron's hearth at {} is on the Floo Network", hearth);
+        // A conflicting address belongs to a different position. Never mirror that address here.
+        if (level.getBlockEntity(hearth) instanceof at.koopro.wizardsandbeasts.block.floo.FlooGrateBlockEntity grate) {
+            String address = entry == null ? "" : entry.networkAddress();
+            boolean enabled = entry != null && entry.isEnabled();
+            if (!address.equals(grate.getNetworkAddress())) grate.setNetworkAddress(address);
+            if (grate.isEnabled() != enabled) grate.setEnabled(enabled);
+            if (grate.isRegistered() != (entry != null)) grate.setRegistered(entry != null);
         }
     }
 

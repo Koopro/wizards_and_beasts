@@ -2,7 +2,11 @@ package at.koopro.wizardsandbeasts.diagon;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import com.mojang.logging.LogUtils;
+import at.koopro.wizardsandbeasts.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
@@ -32,7 +36,7 @@ import java.util.Set;
  *
  * <p>The pocket ({@code data/wizards_and_beasts/dimension/diagon_alley.json}) is a void with no spawns. The alley is
  * built into it once from its templates, at a fixed place, the first time the server starts with it missing or out of
- * date, and its chunks are kept loaded so stepping through the pub's back door is a short fade and not a wait. Nothing
+ * date. Normal player tickets load the street while it is in use. Nothing
  * of it exists in the overworld, so nobody can walk, fly or dig their way in, or see it from outside.
  *
  * <p>The way in is the pub's back door ({@link PassageDoorBlock}); the way out is the yard's door, back to the bar.
@@ -70,31 +74,50 @@ public final class DiagonAlley {
     }
 
     /** Builds the alley into its pocket if it was never built, or was built from an older layout. */
-    static void ensureBuilt(ServerLevel pocket) {
+    static boolean ensureBuilt(ServerLevel pocket) {
         DiagonAlleyData data = DiagonAlleyData.get(pocket.getServer());
         if (data.built() >= LAYOUT) {
-            return;
+            return true;
         }
-        Optional<StructureTemplate> found = pocket.getStructureManager().get(ALLEY);
-        if (found.isEmpty()) {
-            LOGGER.warn("Diagon Alley: template {} missing; the pocket stays empty", ALLEY);
-            return;
+        StructureTemplate street = pocket.getStructureManager().get(ALLEY).orElse(null);
+        StructureTemplate backdrop = pocket.getStructureManager().get(BACKDROP).orElse(null);
+        if (street == null || backdrop == null || !validTemplates(street, backdrop)) {
+            LOGGER.warn("Diagon Alley: missing or invalid templates, leaving layout {} untouched", data.built());
+            return false;
         }
-        StructureTemplate template = found.get();
-        Vec3i size = template.getSize();
-        keepLoaded(pocket, size);
-        if (data.built() > 0) {
-            clearOld(pocket, size);
+        Vec3i size = street.getSize();
+        if (data.built() > 0 && !clearOld(pocket, size)) {
+            return false;
         }
-        pocket.getStructureManager().get(BACKDROP).ifPresent(backdrop -> {
-            BlockPos corner = ORIGIN.offset(-BACKDROP_MARGIN, 0, -BACKDROP_MARGIN);
-            backdrop.placeInWorld(pocket, corner, corner, new StructurePlaceSettings(), pocket.getRandom(),
-                    Block.UPDATE_CLIENTS);
-        });
-        template.placeInWorld(pocket, ORIGIN, ORIGIN, new StructurePlaceSettings(), pocket.getRandom(),
-                Block.UPDATE_CLIENTS);
+        BlockPos corner = ORIGIN.offset(-BACKDROP_MARGIN, 0, -BACKDROP_MARGIN);
+        if (!backdrop.placeInWorld(pocket, corner, corner, new StructurePlaceSettings(), pocket.getRandom(), Block.UPDATE_CLIENTS)
+                || !street.placeInWorld(pocket, ORIGIN, ORIGIN, new StructurePlaceSettings(), pocket.getRandom(), Block.UPDATE_CLIENTS)
+                || !pocket.getBlockState(ORIGIN.offset(YARD_DOOR)).is(ModBlocks.LEAKY_CAULDRON_DOOR.get())
+                || !safeLanding(pocket, arrival())) {
+            LOGGER.error("Diagon Alley: layout {} failed placement or landing checks", LAYOUT);
+            return false;
+        }
         data.markBuilt(LAYOUT);
         LOGGER.info("Diagon Alley: built layout {} at {} ({})", LAYOUT, ORIGIN, size);
+        return true;
+    }
+
+    private static boolean validTemplates(StructureTemplate street, StructureTemplate backdrop) {
+        Vec3i size = backdrop.getSize();
+        return size.getX() > 0 && size.getY() > 0 && size.getZ() > 0
+                && street.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), ModBlocks.LEAKY_CAULDRON_DOOR.get())
+                        .stream().anyMatch(info -> info.pos().equals(YARD_DOOR));
+    }
+
+    private static BlockPos arrival() {
+        return ORIGIN.offset(YARD_DOOR).relative(YARD_FACING);
+    }
+
+    static boolean safeLanding(ServerLevel level, BlockPos feet) {
+        return level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP)
+                && level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
+                && level.getFluidState(feet).isEmpty() && level.getFluidState(feet.above()).isEmpty();
     }
 
     /** How far past the new backdrop an older layout's blocks are swept away: an older alley may have been larger. */
@@ -106,10 +129,25 @@ public final class DiagonAlley {
      * Empties the ground an older layout stood on, so a street that moved or shrank leaves nothing of its old self
      * behind. No drops and no block-entity side effects: the old shops' chests and shelves simply go.
      */
-    private static void clearOld(ServerLevel pocket, Vec3i size) {
+    private static boolean clearOld(ServerLevel pocket, Vec3i size) {
         int margin = BACKDROP_MARGIN + SWEEP;
         BlockPos from = ORIGIN.offset(-margin, 0, -margin);
         BlockPos to = ORIGIN.offset(size.getX() + margin, SWEEP_HEIGHT, size.getZ() + margin);
+        // Check before changing any blocks. Do not generate loot in unopened template chests.
+        for (int x = from.getX() >> 4; x <= to.getX() >> 4; x++) {
+            for (int z = from.getZ() >> 4; z <= to.getZ() >> 4; z++) {
+                for (BlockPos pos : pocket.getChunk(x, z).getBlockEntitiesPos()) {
+                    if (pos.getX() < from.getX() || pos.getX() > to.getX() || pos.getZ() < from.getZ()
+                            || pos.getZ() > to.getZ() || pos.getY() < from.getY() || pos.getY() > to.getY()) continue;
+                    var entity = pocket.getBlockEntity(pos);
+                    if (entity instanceof RandomizableContainerBlockEntity loot && loot.getLootTable() != null) continue;
+                    if (entity instanceof Container inventory && !inventory.isEmpty()) {
+                        LOGGER.warn("Diagon Alley: layout upgrade paused for occupied container at {}", pos);
+                        return false;
+                    }
+                }
+            }
+        }
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS
                 | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
         int cleared = 0;
@@ -132,19 +170,7 @@ public final class DiagonAlley {
         }
         LOGGER.info("Diagon Alley: cleared {} blocks of the old layout, forgot {} sites, sent {} staff away", cleared,
                 sites, staff);
-    }
-
-    /** Keeps the alley's chunks, and a ring round them, loaded: a traveller arrives to a street already there. */
-    private static void keepLoaded(ServerLevel pocket, Vec3i size) {
-        int x0 = (ORIGIN.getX() >> 4) - 1;
-        int z0 = (ORIGIN.getZ() >> 4) - 1;
-        int x1 = ((ORIGIN.getX() + size.getX()) >> 4) + 1;
-        int z1 = ((ORIGIN.getZ() + size.getZ()) >> 4) + 1;
-        for (int cx = x0; cx <= x1; cx++) {
-            for (int cz = z0; cz <= z1; cz++) {
-                pocket.setChunkForced(cx, cz, true);
-            }
-        }
+        return true;
     }
 
     /**
@@ -167,12 +193,14 @@ public final class DiagonAlley {
     static void enter(ServerPlayer player, BlockPos pubDoor, Direction pubFacing) {
         MinecraftServer server = player.level().getServer();
         ServerLevel pocket = server.getLevel(LEVEL);
-        if (pocket == null) {
+        BlockPos arrival = arrival();
+        if (pocket == null || !ensureBuilt(pocket) || !safeLanding(pocket, arrival)
+                || !pocket.getBlockState(ORIGIN.offset(YARD_DOOR)).is(ModBlocks.LEAKY_CAULDRON_DOOR.get())
+                || !pocket.noCollision(player, player.getBoundingBox().move(Vec3.atBottomCenterOf(arrival).subtract(player.position())))) {
+            player.displayClientMessage(Component.translatable("diagon.wizards_and_beasts.passage_closed"), true);
             return;
         }
-        ensureBuilt(pocket);
         DiagonAlleyData.get(server).rememberPubDoor(pubDoor, pubFacing);
-        BlockPos arrival = ORIGIN.offset(YARD_DOOR).relative(YARD_FACING);
         travel(player, pocket, arrival, YARD_FACING);
     }
 

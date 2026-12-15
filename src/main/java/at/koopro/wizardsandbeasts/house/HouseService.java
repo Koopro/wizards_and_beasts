@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.house;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.util.PlayerScopedState;
 import at.koopro.wizardsandbeasts.corruption.DarkCorruptionService;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.skill.Skill;
@@ -24,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
+
 
 /**
  * Houses in play: who is in which, the Sorting, and the points.
@@ -45,8 +46,7 @@ public final class HouseService {
     /** Ticks between Sorting offers to a wizard who keeps the Hat on and says nothing. */
     public static final long OFFER_COOLDOWN = 1200L;
 
-    private static final Map<UUID, Long> LAST_OFFER = new HashMap<>();
-    private static final Map<UUID, long[]> TODAY = new HashMap<>();
+    private static final PlayerScopedState<Long> LAST_OFFER = PlayerScopedState.create("sorting-offer");
 
     private HouseService() {}
 
@@ -79,12 +79,9 @@ public final class HouseService {
             return;
         }
         long now = player.level().getGameTime();
-        Long last = LAST_OFFER.get(player.getUUID());
-        if (last != null && now - last < OFFER_COOLDOWN) {
-            return;
+        if (PlayerScopedState.throttle(LAST_OFFER, player, now, OFFER_COOLDOWN)) {
+            offer(player);
         }
-        LAST_OFFER.put(player.getUUID(), now);
-        offer(player);
     }
 
     /** Opens the Sorting for this wizard: the Hat names where it leans and whether it is sure. */
@@ -127,19 +124,9 @@ public final class HouseService {
         if (house == null || points <= 0) {
             return 0;
         }
-        long day = player.level().getDayTime() / 24000L;
-        long[] today = TODAY.computeIfAbsent(player.getUUID(), id -> new long[] {day, 0});
-        if (today[0] != day) {
-            today[0] = day;
-            today[1] = 0;
-        }
-        int given = (int) Math.min(points, DAILY_CAP - today[1]);
-        if (given <= 0) {
-            return 0;
-        }
-        today[1] += given;
-        HousePoints.get(player.level().getServer()).add(house, given);
-        return given;
+        MinecraftServer server = player.level().getServer();
+        long day = Math.floorDiv(server.overworld().getDayTime(), 24000L);
+        return HousePoints.get(server).awardDaily(player.getUUID(), house, day, points);
     }
 
     /** Points given or taken outside the daily cap: exam results, Ministry trouble. */

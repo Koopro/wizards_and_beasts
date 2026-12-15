@@ -2,7 +2,11 @@ package at.koopro.wizardsandbeasts.client.debug;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.diagon.DiagonAlley;
+import at.koopro.wizardsandbeasts.effect.ModEffects;
+import at.koopro.wizardsandbeasts.skill.SkillSystemAPI;
 import com.mojang.logging.LogUtils;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -158,7 +162,55 @@ public final class DiagonWalkCapture {
             new Step("", 45, p -> {}),
             new Step("back_in_bar", 10, p -> {}));
 
-    private static final List<Step> SCRIPT = "find".equals(System.getenv("WB_DIAGON_WALK")) ? FIND : WALK;
+    /** A fresh world, natural pub and real round trip. Never teleport into the pocket to fake a failed crossing. */
+    private static final List<Step> VERIFY = List.of(
+            new Step("", 100, DiagonWalkCapture::findPub),
+            new Step("", 60, p -> lookPub(p, 4, 1, 21, 180f)),
+            new Step("pub_exterior", 10, p -> {}),
+            new Step("", 30, DiagonWalkCapture::checkHearth),
+            new Step("", 50, p -> lookPub(p, 4, 1, 11, 180f)),
+            new Step("pub_bar", 10, p -> {}),
+            new Step("", 25, p -> lookPub(p, 2, 1, 1, 180f)),
+            new Step("", 110, DiagonWalkCapture::useBackDoor),
+            new Step("yard", 10, p -> {}),
+            new Step("", 35, p -> lookPocket(p, 5.5, 7, 17.5, -90f, -5f)),
+            new Step("wall", 10, p -> {}),
+            new Step("", 48, DiagonWalkCapture::tapKey),
+            new Step("arch_open", 10, p -> {}),
+            new Step("", 45, p -> lookPocket(p, 22.5, 7, 17.5, -90f, -6f)),
+            new Step("street", 10, p -> {}),
+            new Step("", 45, p -> lookPocket(p, 41.5, 7, 10.5, 180f, 4f)),
+            new Step("", 5, DiagonWalkCapture::logKeepers),
+            new Step("shop", 10, p -> {}),
+            new Step("", 40, p -> {
+                lookPocket(p, 22.5, 7, 17.5, -90f, 16f);
+                p.level().setDayTime(18000);
+            }),
+            new Step("before_lumos", 10, p -> {}),
+            new Step("", 60, p -> {
+                SkillSystemAPI.forceUnlock(p, "lumos_steady");
+                SkillSystemAPI.forceUnlock(p, "lumos_corridor");
+                p.addEffect(new MobEffectInstance(ModEffects.LUMOS_FIELD, 400));
+            }),
+            new Step("lumos", 10, p -> {}),
+            new Step("", 10, p -> {
+                BlockPos eye = BlockPos.containing(p.getEyePosition());
+                long lights = BlockPos.betweenClosedStream(eye.offset(-4, -4, -4), eye.offset(4, 4, 4))
+                        .filter(pos -> p.level().getBlockState(pos).is(Blocks.LIGHT)).count();
+                LOGGER.info("Diagon walk: {} light blocks after holding Lumos still", lights);
+                p.removeEffect(ModEffects.LUMOS_FIELD);
+                p.level().setDayTime(6000);
+            }),
+            new Step("", 24, p -> lookPocket(p, 1.5, 7, 17.5, 90f, 0f)),
+            new Step("", 90, DiagonWalkCapture::useYardDoor),
+            new Step("returned", 20, p -> {}));
+
+    private static final List<Step> SCRIPT = switch (System.getenv().getOrDefault("WB_DIAGON_WALK", "")) {
+        case "find" -> FIND;
+        case "verify" -> VERIFY;
+        default -> WALK;
+    };
+    private static net.minecraft.world.level.block.Rotation rotation = net.minecraft.world.level.block.Rotation.NONE;
     private static BlockPos pub = BlockPos.ZERO;
     private static BlockPos hearth = BlockPos.ZERO;
     private static boolean opened;
@@ -213,6 +265,7 @@ public final class DiagonWalkCapture {
         for (var piece : start.getPieces()) {
             if (piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece element) {
                 pub = element.getPosition();
+                rotation = element.getRotation();
                 hearth = pub.offset(net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.transform(
                         new BlockPos(5, 1, 1), net.minecraft.world.level.block.Mirror.NONE, element.getRotation(),
                         BlockPos.ZERO));
@@ -224,7 +277,7 @@ public final class DiagonWalkCapture {
     }
 
     private static void lookPub(ServerPlayer p, int x, int y, int z, float yaw) {
-        look(p, pub.offset(x, y, z), yaw, 0f);
+        look(p, pub.offset(new BlockPos(x, y, z).rotate(rotation)), yaw + rotation.ordinal() * 90f, 0f);
     }
 
     private static void look(ServerPlayer p, BlockPos feet, float yaw, float pitch) {
@@ -234,8 +287,8 @@ public final class DiagonWalkCapture {
 
     private static void lookPocket(ServerPlayer p, double x, double y, double z, float yaw, float pitch) {
         ServerLevel pocket = p.level().getServer().getLevel(DiagonAlley.LEVEL);
-        if (pocket == null) {
-            LOGGER.warn("Diagon walk: no pocket level");
+        if (pocket == null || (SCRIPT == VERIFY && p.level() != pocket)) {
+            LOGGER.warn("Diagon walk: player did not arrive in the pocket");
             return;
         }
         p.teleportTo(pocket, DiagonAlley.ORIGIN.getX() + x, DiagonAlley.ORIGIN.getY() + y, DiagonAlley.ORIGIN.getZ() + z,
@@ -251,7 +304,7 @@ public final class DiagonWalkCapture {
     /** A wand in hand, used on the key brick the way a player's right-click uses it. */
     private static void tapKey(ServerPlayer p) {
         ServerLevel pocket = p.level().getServer().getLevel(DiagonAlley.LEVEL);
-        if (pocket == null) {
+        if (pocket == null || p.level() != pocket) {
             return;
         }
         net.minecraft.world.item.ItemStack wand = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream()
@@ -267,7 +320,7 @@ public final class DiagonWalkCapture {
     }
 
     private static void useBackDoor(ServerPlayer p) {
-        use(p, p.level().getServer().overworld(), pub.offset(PUB_DOOR));
+        use(p, p.level().getServer().overworld(), pub.offset(PUB_DOOR.rotate(rotation)));
     }
 
     private static void useYardDoor(ServerPlayer p) {
@@ -285,10 +338,11 @@ public final class DiagonWalkCapture {
         opened = true;
         Minecraft mc = Minecraft.getInstance();
         mc.options.pauseOnLostFocus = false;
+        if (SCRIPT == VERIFY) mc.options.hideGui = true;
         GLFW.glfwSetWindowSize(mc.getWindow().handle(), 1280, 720);
         stage = 1;
         wait = 80;
-        if (SCRIPT == FIND) {
+        if (SCRIPT != WALK) {
             // A fresh, normally generated world, so the pub generates the way it does for a player.
             String name = "diagon_find_" + Long.toHexString(System.currentTimeMillis());
             long seed = Long.parseLong(System.getenv().getOrDefault("WB_DIAGON_WALK_SEED", "271828182"));
@@ -320,7 +374,7 @@ public final class DiagonWalkCapture {
             mc.setScreen(null);
         }
         // A new character meets the heritage screen, and a world may ask before it opens: press on through either.
-        if (SCRIPT == FIND && mc.screen != null
+        if (SCRIPT != WALK && mc.screen != null
                 && !(mc.screen instanceof at.koopro.wizardsandbeasts.client.diagon.DiagonPassageScreen)) {
             for (var child : mc.screen.children()) {
                 if (child instanceof net.minecraft.client.gui.components.Button button

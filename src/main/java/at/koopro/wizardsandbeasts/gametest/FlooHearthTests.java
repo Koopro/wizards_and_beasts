@@ -4,13 +4,18 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.block.floo.FlooGrateBlock;
 import at.koopro.wizardsandbeasts.block.floo.FlooGrateBlockEntity;
 import at.koopro.wizardsandbeasts.block.floo.HearthFire;
+import at.koopro.wizardsandbeasts.diagon.DiagonAlleyEvents;
 import at.koopro.wizardsandbeasts.floo.FlooDeparture;
 import at.koopro.wizardsandbeasts.floo.FlooNetworkManager;
 import at.koopro.wizardsandbeasts.floo.FlooTravelHandler;
 import at.koopro.wizardsandbeasts.floo.hearth.HearthPattern;
 import at.koopro.wizardsandbeasts.floo.hearth.HearthPatterns;
 import at.koopro.wizardsandbeasts.floo.hearth.HearthStamp;
+import at.koopro.wizardsandbeasts.world.ShowcasePlacement;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.decoration.painting.Painting;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -52,6 +57,8 @@ final class FlooHearthTests {
         tests.addAlone("floo_hearth_cold_grate_refuses_a_pinch",
                 "floo: a pinch only takes in an ordinary fire; a cold grate and a green one refuse it",
                 FlooHearthTests::coldGrateRefusesAPinch);
+        tests.addAlone("floo_hearth_pub_registration", "A conflicting Floo address cannot register the pub grate",
+                FlooHearthTests::pubRegistration);
         tests.addAlone("floo_hearth_templates_hold_real_hearths",
                 "floo: the Leaky Cauldron and the showcase hall, placed from their generated templates, each hold a "
                         + "grate the game recognises as the style the generator built",
@@ -68,6 +75,9 @@ final class FlooHearthTests {
     /** A cottage hearth with its grate at {@code grate}, facing south, on the network as {@code name}, logs laid. */
     private static FlooGrateBlockEntity hearth(GameTestHelper helper, BlockPos grate, String name) {
         ServerLevel level = helper.getLevel();
+        // GameTests reuse the space outside the test structure. The landing is outside the pattern.
+        level.setBlock(grate.south(), Blocks.AIR.defaultBlockState(), 3);
+        level.setBlock(grate.south().above(), Blocks.AIR.defaultBlockState(), 3);
         check(helper, HearthStamp.stamp(level, grate, Direction.SOUTH, COTTAGE), () -> "the cottage style is not loaded");
         FlooGrateBlockEntity be = (FlooGrateBlockEntity) level.getBlockEntity(grate);
         check(helper, be != null && be.formed(), () -> "a stamped cottage hearth was not recognised at " + grate);
@@ -189,6 +199,35 @@ final class FlooHearthTests {
         }
     }
 
+    private static void pubRegistration(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var network = FlooNetworkManager.get(level);
+        var pos = site(helper, 0, 0);
+        var dimension = level.dimension().identifier();
+        String address = DiagonAlleyEvents.ADDRESS;
+        var other = pos.east(8);
+        check(helper, network.getEntry(address) == null, () -> "test needs an unused pub address");
+        try {
+            var grate = hearth(helper, pos, "Old Pub");
+            network.unregisterByPos(dimension, pos);
+            network.register(address, dimension, other, true);
+            DiagonAlleyEvents.syncHearth(level, pos);
+            check(helper, !grate.isRegistered() && !grate.isEnabled() && network.findByPos(dimension, pos) == null,
+                    () -> "the pub took an occupied address");
+            network.unregisterByPos(dimension, other);
+            DiagonAlleyEvents.syncHearth(level, pos);
+            check(helper, grate.isRegistered() && grate.isEnabled() && address.equals(grate.getNetworkAddress()),
+                    () -> "pub registration did not recover");
+            network.setEnabled(address, false);
+            DiagonAlleyEvents.syncHearth(level, pos);
+            check(helper, !grate.isEnabled() && grate.isRegistered(), () -> "chunk load reopened a sealed grate");
+        } finally {
+            network.unregisterByPos(dimension, pos);
+            network.unregisterByPos(dimension, other);
+        }
+        helper.succeed();
+    }
+
     /** Grate offsets in each generated template and the style each must read as (tools/floo_hearths.py placed them). */
     private static void templatesHoldRealHearths(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -198,19 +237,22 @@ final class FlooHearthTests {
                 new Expect("showcase/magic/a", new BlockPos(5, 1, 1), "castle"),
                 new Expect("showcase/magic/a", new BlockPos(13, 1, 1), "atrium"),
                 new Expect("showcase/magic/a", new BlockPos(20, 1, 1), "shop"));
-        BlockPos origin = site(helper, 0, 0);
+        BlockPos origin = site(helper, 0, 0).above(60);
+        // The pub wall would otherwise intersect the portraits in the larger hall.
+        BlockPos hallOrigin = origin.above(20);
         String placedTemplate = "";
         for (Expect e : expects) {
+            BlockPos base = e.template().startsWith("showcase/") ? hallOrigin : origin;
             if (!e.template().equals(placedTemplate)) {
                 var template = level.getStructureManager()
                         .get(Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, e.template()));
                 check(helper, template.isPresent(), () -> "no template " + e.template());
-                template.get().placeInWorld(level, origin, origin,
-                        new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(),
+                template.get().placeInWorld(level, base, base,
+                        ShowcasePlacement.settings(),
                         level.getRandom(), 2);
                 placedTemplate = e.template();
             }
-            BlockPos spot = origin.offset(e.grate());
+            BlockPos spot = base.offset(e.grate());
             check(helper, level.getBlockState(spot).is(at.koopro.wizardsandbeasts.registry.ModBlocks.FLOO_GRATE.get()),
                     () -> e.template() + ": no grate at " + e.grate() + " but " + level.getBlockState(spot));
             FlooGrateBlockEntity be = (FlooGrateBlockEntity) level.getBlockEntity(spot);
@@ -219,6 +261,20 @@ final class FlooHearthTests {
             String style = be.style().map(Identifier::getPath).orElse("none");
             check(helper, style.equals(e.style()),
                     () -> e.template() + ": the hearth at " + e.grate() + " reads as " + style + ", not " + e.style());
+        }
+        var hall = level.getStructureManager().get(Identifier.fromNamespaceAndPath(
+                WizardsAndBeastsMod.MODID, "showcase/magic/a")).orElseThrow();
+        var rotated = hallOrigin.above(24);
+        var settings = ShowcasePlacement.settings().setRotation(Rotation.CLOCKWISE_90);
+        hall.placeInWorld(level, rotated, rotated, settings, level.getRandom(), 2);
+        for (BlockPos corner : List.of(hallOrigin, rotated)) {
+            var paintings = level.getEntitiesOfClass(Painting.class,
+                    AABB.encapsulatingFullBlocks(corner.offset(-32, 0, -32), corner.offset(32, 16, 32)));
+            check(helper, paintings.size() == 8, () -> "expected eight portraits, found " + paintings.size());
+            for (Painting painting : paintings) {
+                check(helper, painting.survives(), () -> "unsupported portrait at " + painting.getPos());
+                painting.discard();
+            }
         }
         helper.succeed();
     }

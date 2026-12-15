@@ -12,7 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Util;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import at.koopro.wizardsandbeasts.world.ShowcasePlacement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -136,7 +136,7 @@ public final class PlacesLookCapture {
             }
         }
         base = base.above(hill);
-        template.placeInWorld(level, base, base, new StructurePlaceSettings(), level.getRandom(), 2);
+        template.placeInWorld(level, base, base, ShowcasePlacement.settings(), level.getRandom(), 2);
         level.setDayTime(1000);
         level.setWeatherParameters(6000, 0, false, false);
         p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);

@@ -7,7 +7,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jspecify.annotations.NullMarked;
 
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.UUID;
 
@@ -26,17 +27,18 @@ public final class OwlPostData extends SavedData {
             OwlPostData::new,
             RecordCodecBuilder.create(instance -> instance.group(
                     OwlParcel.CODEC.listOf().optionalFieldOf("parcels", List.of())
-                            .forGetter(data -> List.copyOf(data.parcels))
+                            .forGetter(OwlPostData::parcels)
             ).apply(instance, OwlPostData::new)));
 
-    private final List<OwlParcel> parcels;
+    // Retain the list save format and delivery order, but remove a delivered parcel in constant time.
+    private final Map<UUID, OwlParcel> parcels = new LinkedHashMap<>();
 
     public OwlPostData() {
         this(List.of());
     }
 
     private OwlPostData(List<OwlParcel> parcels) {
-        this.parcels = new ArrayList<>(parcels);
+        for (OwlParcel parcel : parcels) this.parcels.put(parcel.id(), parcel);
     }
 
     public static OwlPostData get(ServerLevel level) {
@@ -44,16 +46,16 @@ public final class OwlPostData extends SavedData {
     }
 
     public List<OwlParcel> parcels() {
-        return List.copyOf(parcels);
+        return List.copyOf(parcels.values());
     }
 
     public void add(OwlParcel parcel) {
-        parcels.add(parcel);
+        parcels.put(parcel.id(), parcel);
         setDirty();
     }
 
     public void remove(UUID parcelId) {
-        if (parcels.removeIf(parcel -> parcel.id().equals(parcelId))) {
+        if (parcels.remove(parcelId) != null) {
             setDirty();
         }
     }
@@ -65,12 +67,12 @@ public final class OwlPostData extends SavedData {
 
     /** Parcels addressed to {@code player} that are still in the air. */
     public List<OwlParcel> inboundFor(UUID player) {
-        return parcels.stream().filter(parcel -> parcel.currentTarget().equals(player)).toList();
+        return parcels.values().stream().filter(parcel -> parcel.currentTarget().equals(player)).toList();
     }
 
     /** Parcels {@code player} sent that have not been delivered or returned yet. */
     public List<OwlParcel> sentBy(UUID player) {
-        return parcels.stream()
+        return parcels.values().stream()
                 .filter(parcel -> parcel.sender().equals(player) && !parcel.returning())
                 .toList();
     }
