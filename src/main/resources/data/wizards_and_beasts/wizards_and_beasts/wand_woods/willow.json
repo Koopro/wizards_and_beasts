@@ -17,6 +17,7 @@
     "nurturing"
   ],
   "rarity": "common",
+  "carving_block_tag": "wizards_and_beasts:wand_wood/willow",
   "refuse_threshold": 0.28,
   "cast_modifiers": {
     "damage": 1.0,

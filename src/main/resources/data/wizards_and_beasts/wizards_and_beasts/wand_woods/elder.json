@@ -17,6 +17,7 @@
     "exceptional"
   ],
   "rarity": "legendary",
+  "carving_block_tag": "wizards_and_beasts:wand_wood/elder",
   "refuse_threshold": 0.1,
   "cast_modifiers": {
     "damage": 1.03,

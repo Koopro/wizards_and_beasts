@@ -1,10 +1,28 @@
 {
   "values": {
+    "wizards_and_beasts:ash_log": {
+      "stripped_block": "wizards_and_beasts:stripped_ash_log"
+    },
+    "wizards_and_beasts:ash_wood": {
+      "stripped_block": "wizards_and_beasts:stripped_ash_wood"
+    },
+    "wizards_and_beasts:blackthorn_log": {
+      "stripped_block": "wizards_and_beasts:stripped_blackthorn_log"
+    },
+    "wizards_and_beasts:blackthorn_wood": {
+      "stripped_block": "wizards_and_beasts:stripped_blackthorn_wood"
+    },
     "wizards_and_beasts:elder_log": {
       "stripped_block": "wizards_and_beasts:stripped_elder_log"
     },
     "wizards_and_beasts:elder_wood": {
       "stripped_block": "wizards_and_beasts:stripped_elder_wood"
+    },
+    "wizards_and_beasts:hawthorn_log": {
+      "stripped_block": "wizards_and_beasts:stripped_hawthorn_log"
+    },
+    "wizards_and_beasts:hawthorn_wood": {
+      "stripped_block": "wizards_and_beasts:stripped_hawthorn_wood"
     },
     "wizards_and_beasts:yew_log": {
       "stripped_block": "wizards_and_beasts:stripped_yew_log"
@@ -23,6 +41,18 @@
     },
     "wizards_and_beasts:rowan_wood": {
       "stripped_block": "wizards_and_beasts:stripped_rowan_wood"
+    },
+    "wizards_and_beasts:walnut_log": {
+      "stripped_block": "wizards_and_beasts:stripped_walnut_log"
+    },
+    "wizards_and_beasts:walnut_wood": {
+      "stripped_block": "wizards_and_beasts:stripped_walnut_wood"
+    },
+    "wizards_and_beasts:willow_log": {
+      "stripped_block": "wizards_and_beasts:stripped_willow_log"
+    },
+    "wizards_and_beasts:willow_wood": {
+      "stripped_block": "wizards_and_beasts:stripped_willow_wood"
     }
   }
 }

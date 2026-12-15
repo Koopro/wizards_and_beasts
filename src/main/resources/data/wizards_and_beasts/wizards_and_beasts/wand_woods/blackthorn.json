@@ -18,6 +18,7 @@
     "hardened"
   ],
   "rarity": "rare",
+  "carving_block_tag": "wizards_and_beasts:wand_wood/blackthorn",
   "refuse_threshold": 0.16,
   "cast_modifiers": {
     "damage": 1.04,

@@ -3,11 +3,14 @@ package at.koopro.wizardsandbeasts.item.wand;
 import org.jspecify.annotations.Nullable;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.registry.ModBlocks;
-import at.koopro.wizardsandbeasts.registry.WoodSet;
+import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.wand.WandComponents;
 import at.koopro.wizardsandbeasts.wand.WandLoreNames;
+import at.koopro.wizardsandbeasts.wand.registry.WandDatapackRegistries;
+import at.koopro.wizardsandbeasts.wand.registry.WandWoodDefinition;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -19,6 +22,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
@@ -50,9 +54,8 @@ import java.util.function.Consumer;
  * for free: state that has to be cleaned up on logout, on death, on dropping the blank mid-carve.
  *
  * <p>Re-picking instead is both simpler and a better mechanic. Looking away from the log cancels the
- * carve, because looking away genuinely stops the blank from being held against it, and the player
- * needs no explanation of that rule. It also means the carve cannot survive the log being broken,
- * replaced or turned into something else half way through.
+ * carve. Moving directly between two valid logs keeps progress and uses the wood under the
+ * crosshair at completion.
  */
 public class WandBlankItem extends Item {
 
@@ -91,7 +94,7 @@ public class WandBlankItem extends Item {
 
     private static @Nullable CarveTarget targetAt(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        Identifier wood = wandWoodFromLogBlock(state);
+        Identifier wood = wandWoodFromLogBlock(state, level.registryAccess());
         return wood == null ? null : new CarveTarget(pos, state, wood);
     }
 
@@ -103,6 +106,10 @@ public class WandBlankItem extends Item {
             return InteractionResult.PASS;
         }
         if (targetAt(context.getLevel(), context.getClickedPos()) == null) {
+            if (!context.getLevel().isClientSide()) {
+                PlayerFeedback.actionBar(player, Component.translatable(
+                        "item.wizards_and_beasts.wand_blank.carve.invalid_target"));
+            }
             return InteractionResult.PASS;
         }
         // Started on both sides: the client needs the use to begin for the pose and the held-item
@@ -140,6 +147,10 @@ public class WandBlankItem extends Item {
         if (target == null) {
             // Looked away, or the log is gone. Stopping the use rather than letting it run out means
             // finishUsingItem never fires, so there is no second place that has to re-check this.
+            if (!level.isClientSide()) {
+                PlayerFeedback.actionBar(player, Component.translatable(
+                        "item.wizards_and_beasts.wand_blank.carve.cancelled"));
+            }
             entity.stopUsingItem();
             return;
         }
@@ -174,20 +185,16 @@ public class WandBlankItem extends Item {
         return stack;
     }
 
+    /** The wand wood a log item would shape a blank into, or null for anything else (refinement uses it too). */
+    public static @Nullable Identifier wandWoodOf(ItemStack stack, RegistryAccess registries) {
+        return stack.getItem() instanceof BlockItem block
+                ? wandWoodFromLogBlock(block.getBlock().defaultBlockState(), registries) : null;
+    }
+
     /**
      * Maps a log block to a wand wood datapack id (see
-     * {@code data/wizards_and_beasts/wizards_and_beasts/wand_woods}).
-     *
-     * <p><b>The mod's own wandwood logs are checked first.</b> They have to be: this method knew only
-     * vanilla tags, so every one of the nine species the mod actually grows fell straight through to
-     * {@code null} and a blackthorn log could not be shaped into a blackthorn wand. The species that
-     * the whole wandwood worldgen pass exists to plant were the only ones a blank refused.
-     *
-     * <p>Driven off {@link ModBlocks#ALL_WOOD_SETS} rather than a hand-written table, so a species
-     * added there is shapeable the day it registers — a hardcoded list is precisely what failed here.
-     * All four pillar variants count, because vanilla's {@code *_LOGS} tags already cover log, wood,
-     * stripped log and stripped wood, and matching fewer would make the mod's own timber pickier than
-     * the vanilla it stands in for.
+     * {@code data/wizards_and_beasts/wizards_and_beasts/wand_woods}). Mod woods declare a block tag
+     * in their definition; its entries decide which blocks can be shaped into that wood.
      *
      * <p>The vanilla families below stay as they are: they are the fallback that lets a player shape a
      * blank before finding a wandwood tree. Note their donor choices no longer line up with what the
@@ -195,19 +202,17 @@ public class WandBlankItem extends Item {
      * that now <em>looks</em> like dark oak is blackthorn) — deliberately left alone here, since
      * retuning them changes what existing worlds produce.
      */
-    /** The wand wood a log item would shape a blank into, or null for anything else (refinement uses it too). */
-    public static @Nullable Identifier wandWoodOf(net.minecraft.world.item.ItemStack stack) {
-        return stack.getItem() instanceof net.minecraft.world.item.BlockItem block
-                ? wandWoodFromLogBlock(block.getBlock().defaultBlockState()) : null;
-    }
-
-    private static @Nullable Identifier wandWoodFromLogBlock(BlockState state) {
-        for (WoodSet set : ModBlocks.ALL_WOOD_SETS) {
-            if (state.is(set.log().get()) || state.is(set.strippedLog().get())
-                    || state.is(set.wood().get()) || state.is(set.strippedWood().get())) {
-                return Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, set.name());
+    public static @Nullable Identifier wandWoodFromLogBlock(BlockState state, RegistryAccess registries) {
+        Registry<WandWoodDefinition> woods = registries.lookupOrThrow(WandDatapackRegistries.WAND_WOOD_REGISTRY);
+        Identifier chosen = null;
+        for (var entry : woods.entrySet()) {
+            var tag = entry.getValue().carvingBlockTag();
+            if (tag.isPresent() && state.is(tag.get())) {
+                Identifier candidate = entry.getKey().identifier();
+                if (chosen == null || candidate.compareTo(chosen) < 0) chosen = candidate;
             }
         }
+        if (chosen != null) return chosen;
         if (state.is(BlockTags.OAK_LOGS)) {
             return Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "rowan");
         }

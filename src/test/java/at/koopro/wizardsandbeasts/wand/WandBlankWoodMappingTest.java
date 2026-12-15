@@ -1,5 +1,9 @@
 package at.koopro.wizardsandbeasts.wand;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import at.koopro.wizardsandbeasts.wand.registry.WandWoodDefinition;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -39,6 +43,15 @@ class WandBlankWoodMappingTest {
 
     private static final Path WAND_WOODS = Path.of("src", "main", "resources", "data",
             "wizards_and_beasts", "wizards_and_beasts", "wand_woods");
+
+    private static final Path BLOCK_TAGS = Path.of("src", "generated", "resources", "data",
+            "wizards_and_beasts", "tags", "block");
+
+    private static final Path STRIPPABLES = Path.of("src", "main", "resources", "data",
+            "wizards_and_beasts", "neoforge", "data_maps", "block", "strippables.json");
+
+    private static final Path LANG = Path.of("src", "main", "resources", "assets",
+            "wizards_and_beasts", "lang", "en_us.json");
 
     /**
      * Wand woods with no block family of their own, obtainable only through the vanilla donor table in
@@ -118,27 +131,91 @@ class WandBlankWoodMappingTest {
                 "a pillar variant the wand-wood mapping checks is not registered");
     }
 
+    @Test
+    void everyModWoodDefinitionPointsAtItsFourPillarTag() throws IOException {
+        List<String> problems = new ArrayList<>();
+        for (String species : registeredSpecies()) {
+            JsonObject definition = JsonParser.parseString(Files.readString(WAND_WOODS.resolve(species + ".json")))
+                    .getAsJsonObject();
+            String expectedTag = "wizards_and_beasts:wand_wood/" + species;
+            if (!definition.has("carving_block_tag")
+                    || !expectedTag.equals(definition.get("carving_block_tag").getAsString())) {
+                problems.add(species + " definition does not point at " + expectedTag);
+                continue;
+            }
+            Path tagFile = BLOCK_TAGS.resolve(Path.of("wand_wood", species + ".json"));
+            JsonObject tag = JsonParser.parseString(Files.readString(tagFile)).getAsJsonObject();
+            Set<String> values = new TreeSet<>();
+            for (var value : tag.getAsJsonArray("values")) {
+                values.add(value.getAsString());
+            }
+            Set<String> expectedBlocks = Set.of(
+                    "wizards_and_beasts:" + species + "_log",
+                    "wizards_and_beasts:stripped_" + species + "_log",
+                    "wizards_and_beasts:" + species + "_wood",
+                    "wizards_and_beasts:stripped_" + species + "_wood");
+            if (!expectedBlocks.equals(values)) {
+                problems.add(species + " carving tag contains " + values + " instead of " + expectedBlocks);
+            }
+        }
+        assertEquals(List.of(), problems,
+                "each mod wand wood's datapack definition and generated carving tag must agree");
+    }
+
+    @Test
+    void everyModWoodDefinitionDecodesItsCarvingTag() throws IOException {
+        for (String species : registeredSpecies()) {
+            WandWoodDefinition definition = WandWoodDefinition.CODEC.parse(JsonOps.INSTANCE,
+                    JsonParser.parseString(Files.readString(WAND_WOODS.resolve(species + ".json"))))
+                    .getOrThrow(message -> new AssertionError(species + ": " + message));
+            assertTrue(definition.carvingBlockTag().isPresent(), species);
+        }
+    }
+
+    @Test
+    void everyModLogAndWoodHasAnAxeStrippingMapping() throws IOException {
+        JsonObject values = JsonParser.parseString(Files.readString(STRIPPABLES))
+                .getAsJsonObject().getAsJsonObject("values");
+        List<String> missing = new ArrayList<>();
+        for (String species : registeredSpecies()) {
+            checkStrippingPair(values, species + "_log", "stripped_" + species + "_log", missing);
+            checkStrippingPair(values, species + "_wood", "stripped_" + species + "_wood", missing);
+        }
+        assertEquals(List.of(), missing,
+                "every mod log and wood block must map to its stripped counterpart for axe stripping");
+    }
+
+    private static void checkStrippingPair(JsonObject values, String source, String target, List<String> missing) {
+        JsonObject mapping = values.getAsJsonObject("wizards_and_beasts:" + source);
+        if (mapping == null || !mapping.has("stripped_block")
+                || !("wizards_and_beasts:" + target).equals(mapping.get("stripped_block").getAsString())) {
+            missing.add(source + " -> " + target);
+        }
+    }
+
+    @Test
+    void carvingFeedbackIsTranslated() throws IOException {
+        JsonObject language = JsonParser.parseString(Files.readString(LANG)).getAsJsonObject();
+        assertTrue(language.has("item.wizards_and_beasts.wand_blank.carve.invalid_target"));
+        assertTrue(language.has("item.wizards_and_beasts.wand_blank.carve.cancelled"));
+    }
+
     /**
-     * The one assertion that would actually have caught the original bug.
+     * Keeps the runtime lookup coupled to datapack wood definitions rather than a Java-side block roster.
      *
-     * <p>The tests above check that the two data sets agree; they passed throughout the period when
-     * clicking a blackthorn log did nothing, because the defect was never in the data. It was that the
-     * mapping enumerated vanilla tags by hand and no mod wood appeared in that list at all.
-     *
-     * <p>Driving the mapping off {@code ALL_WOOD_SETS} is what makes a newly added species work without
-     * anyone remembering to touch this file, so that — not any particular species — is what is pinned
-     * here. Reading the source is a blunt instrument, but the alternative needs a live block registry,
-     * and the failure being guarded against is a silent no-op that no data assertion can see.
+     * <p>The data-parity test above covers the tag members; this assertion prevents the runtime resolver from
+     * quietly regressing to a hand-maintained species list.
      */
     @Test
-    void theMappingIsDrivenOffTheWoodSetRoster_notAHandWrittenList() throws IOException {
+    void theMappingComesFromWoodDefinitions_notAJavaRoster() throws IOException {
         Path source = Path.of("src", "main", "java", "at", "koopro", "wizardsandbeasts",
                 "item", "wand", "WandBlankItem.java");
         assertTrue(Files.exists(source), "missing " + source);
-        assertTrue(Files.readString(source).contains("ALL_WOOD_SETS"),
-                "WandBlankItem no longer enumerates ModBlocks.ALL_WOOD_SETS. If the wandwood mapping has "
-                        + "gone back to a hand-written table, every species missing from it silently "
-                        + "refuses to shape a blank — which is exactly how blackthorn broke.");
+        String text = Files.readString(source);
+        assertTrue(text.contains("WAND_WOOD_REGISTRY") && text.contains("carvingBlockTag"),
+                "WandBlankItem must resolve the carveable block tag from each wand-wood definition");
+        assertTrue(!text.contains("ModBlocks.ALL_WOOD_SETS"),
+                "wand-wood carving must not depend on a Java-side wood roster");
     }
 
     /** Sanity floor: the nine species the wandwood pass shipped must all still be here. */

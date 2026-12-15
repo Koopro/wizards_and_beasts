@@ -831,6 +831,8 @@
   "item.wizards_and_beasts.wand_blank.tooltip.no_wood": "Wood: not attuned — use on a log or stem to set the wood type",
   "item.wizards_and_beasts.wand_blank.tooltip.wood": "Wood: %s",
   "gui.wizards_and_beasts.wandmakers_bench": "Wandmaker's Bench",
+  "item.wizards_and_beasts.wand_blank.carve.invalid_target": "Use an unshaped wand blank on a log or stem to choose its wood.",
+  "item.wizards_and_beasts.wand_blank.carve.cancelled": "Wand-wood shaping stopped. Keep looking at the log until it is finished.",
   "gui.wizards_and_beasts.wand_refine": "Mending a Wand",
   "gui.wizards_and_beasts.wand_restyle": "Restyling a Wand",
   "gui.wizards_and_beasts.wand_restyle.keep": "As it is",

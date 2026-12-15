@@ -20,6 +20,7 @@ import at.koopro.wizardsandbeasts.wand.refine.WandRefinement.Material;
 import at.koopro.wizardsandbeasts.wand.refine.WandRefinement.Status;
 import at.koopro.wizardsandbeasts.wand.stat.WandFlexibility;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -171,7 +172,8 @@ public class WandRefineMenu extends AbstractContainerMenu {
         boolean knowsGrain = player instanceof ServerPlayer sp
                 && SkillSystemAPI.getSkillData(sp).hasSkill(WandRefinement.GRAIN_NODE);
         WandRefinement.Hands hands = hands(wand, hasWand);
-        Status status = WandRefinement.check(action, rules, hasWand, knowsGrain, classify(material, wand),
+        Status status = WandRefinement.check(action, rules, hasWand, knowsGrain,
+                classify(material, wand, level.registryAccess()),
                 hasWand ? WandComponents.getIntegrity(wand) : 1.0f, hasWand ? WandComponents.getFlexibility(wand) : null,
                 hands);
         ItemStack out = ItemStack.EMPTY;
@@ -189,14 +191,14 @@ public class WandRefineMenu extends AbstractContainerMenu {
         broadcastChanges();
     }
 
-    static Material classify(ItemStack material, ItemStack wand) {
+    static Material classify(ItemStack material, ItemStack wand, RegistryAccess registries) {
         if (material.isEmpty()) {
             return Material.NONE;
         }
         if (material.is(Items.HONEYCOMB)) {
             return Material.HONEYCOMB;
         }
-        Identifier wood = WandBlankItem.wandWoodOf(material);
+        Identifier wood = WandBlankItem.wandWoodOf(material, registries);
         if (wood != null && wood.equals(WandStatsResolver.resolveWoodId(wand))) {
             return Material.OWN_WOOD_LOG;
         }

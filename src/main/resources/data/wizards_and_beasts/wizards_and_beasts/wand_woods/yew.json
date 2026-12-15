@@ -18,6 +18,7 @@
     "fated"
   ],
   "rarity": "rare",
+  "carving_block_tag": "wizards_and_beasts:wand_wood/yew",
   "refuse_threshold": 0.15,
   "cast_modifiers": {
     "damage": 1.05,

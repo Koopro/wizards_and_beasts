@@ -17,6 +17,7 @@
     "principled"
   ],
   "rarity": "uncommon",
+  "carving_block_tag": "wizards_and_beasts:wand_wood/ash",
   "refuse_threshold": 0.22,
   "cast_modifiers": {
     "damage": 1.0,

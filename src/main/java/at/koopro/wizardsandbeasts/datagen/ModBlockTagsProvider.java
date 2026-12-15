@@ -1,8 +1,11 @@
 package at.koopro.wizardsandbeasts.datagen;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import at.koopro.wizardsandbeasts.registry.FurnitureBlocks;
 import at.koopro.wizardsandbeasts.registry.ArchitectureBlocks;
 import net.minecraft.world.level.block.Block;
@@ -168,6 +171,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
 
         tag(BlockTags.LOGS).add(log, strippedLog, woodBlock, strippedWood);
         tag(BlockTags.LOGS_THAT_BURN).add(log, strippedLog, woodBlock, strippedWood);
+        tag(TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID,
+                "wand_wood/" + woodSet.name()))).add(log, strippedLog, woodBlock, strippedWood);
 
         tag(BlockTags.PLANKS).add(planks);
         tag(BlockTags.WOODEN_SLABS).add(slab);

@@ -17,6 +17,7 @@
     "intense"
   ],
   "rarity": "uncommon",
+  "carving_block_tag": "wizards_and_beasts:wand_wood/hawthorn",
   "refuse_threshold": 0.2,
   "cast_modifiers": {
     "damage": 1.0,

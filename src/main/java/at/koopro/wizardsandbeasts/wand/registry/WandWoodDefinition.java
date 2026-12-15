@@ -2,8 +2,11 @@ package at.koopro.wizardsandbeasts.wand.registry;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 
 import java.util.List;
 import java.util.Map;
@@ -23,6 +26,8 @@ import at.koopro.wizardsandbeasts.wand.making.WoodMaking;
  * @param making         how hard the wood is to work and the lengths it is turned to — see
  *                       {@link at.koopro.wizardsandbeasts.wand.making.WoodMaking}. Absent means the stand-in for its
  *                       rarity, so a datapack wood pairs with every core without authoring anything.
+ * @param carvingBlockTag block tag whose members can be used to shape a blank into this wood. Absent for
+ *                        woods that are obtained through another route.
  */
 public record WandWoodDefinition(
         Component displayName,
@@ -34,7 +39,8 @@ public record WandWoodDefinition(
         WandCastModifiers castModifiers,
         WandTemperament temperament,
         WandWoodAppearance appearance,
-        Optional<WoodMaking> making) {
+        Optional<WoodMaking> making,
+        Optional<TagKey<Block>> carvingBlockTag) {
     public static final Codec<WandWoodDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ComponentSerialization.CODEC.fieldOf("display_name").forGetter(WandWoodDefinition::displayName),
             Codec.STRING.listOf().fieldOf("affinity_tags").forGetter(WandWoodDefinition::affinityTags),
@@ -48,8 +54,18 @@ public record WandWoodDefinition(
                     .forGetter(WandWoodDefinition::temperament),
             WandWoodAppearance.CODEC.optionalFieldOf("appearance", WandWoodAppearance.NONE)
                     .forGetter(WandWoodDefinition::appearance),
-            WoodMaking.CODEC.optionalFieldOf("making").forGetter(WandWoodDefinition::making)
+            WoodMaking.CODEC.optionalFieldOf("making").forGetter(WandWoodDefinition::making),
+            TagKey.codec(Registries.BLOCK).optionalFieldOf("carving_block_tag")
+                    .forGetter(WandWoodDefinition::carvingBlockTag)
     ).apply(instance, WandWoodDefinition::new));
+
+    public WandWoodDefinition(Component displayName, List<String> affinityTags, Map<String, Float> spellModifiers,
+                              List<String> personalityAffinity, String rarity, float refuseThreshold,
+                              WandCastModifiers castModifiers, WandTemperament temperament,
+                              WandWoodAppearance appearance, Optional<WoodMaking> making) {
+        this(displayName, affinityTags, spellModifiers, personalityAffinity, rarity, refuseThreshold, castModifiers,
+                temperament, appearance, making, Optional.empty());
+    }
 
     /** A wood with no {@code making} block: it is made at the stand-in for its rarity. */
     public WandWoodDefinition(Component displayName, List<String> affinityTags, Map<String, Float> spellModifiers,
@@ -57,6 +73,6 @@ public record WandWoodDefinition(
                               WandCastModifiers castModifiers, WandTemperament temperament,
                               WandWoodAppearance appearance) {
         this(displayName, affinityTags, spellModifiers, personalityAffinity, rarity, refuseThreshold, castModifiers,
-                temperament, appearance, Optional.empty());
+                temperament, appearance, Optional.empty(), Optional.empty());
     }
 }

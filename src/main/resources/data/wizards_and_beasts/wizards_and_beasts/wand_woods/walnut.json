@@ -18,6 +18,7 @@
     "perceptive"
   ],
   "rarity": "rare",
+  "carving_block_tag": "wizards_and_beasts:wand_wood/walnut",
   "refuse_threshold": 0.24,
   "cast_modifiers": {
     "damage": 1.0,
