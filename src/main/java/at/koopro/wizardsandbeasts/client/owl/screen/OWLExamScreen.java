@@ -5,6 +5,7 @@ import at.koopro.wizardsandbeasts.client.education.ClientEducationState;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.character.tab.EducationTab;
+import at.koopro.wizardsandbeasts.client.gui.util.GuiText;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
 import at.koopro.wizardsandbeasts.client.owl.ClientOWLCache;
 import at.koopro.wizardsandbeasts.education.EducationView;
@@ -15,12 +16,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The examination desk.
+ * The examination desk, on the Wizarding Examinations Authority's paper.
  *
  * <p>Three faces, all drawn from the server's {@link EducationView}:
  * <ul>
@@ -34,8 +36,8 @@ import java.util.List;
  */
 public class OWLExamScreen extends ScaledParchmentScreen {
 
-    private static final int BG_WIDTH = 280;
-    private static final int BG_HEIGHT = 236;
+    private static final int BG_WIDTH = 320;
+    private static final int BG_HEIGHT = 232;
     /** One paper's two lines in the sitting view. */
     private static final int PAPER_H = 22;
 
@@ -74,7 +76,7 @@ public class OWLExamScreen extends ScaledParchmentScreen {
         boolean showsPapers = sitting != null && !(answering && !sitting.answered() && !sitting.questions().isEmpty());
         // Title, the papers, the three-line brief and the button row.
         bgHeight = showsPapers ? Math.max(BG_HEIGHT, 30 + sitting.papers().size() * PAPER_H + 44 + BUTTON_H + PAD)
-                : BG_HEIGHT;
+                : sitting == null ? BG_HEIGHT + lastResultsH() : BG_HEIGHT;
         layout(BG_WIDTH, bgHeight);
         if (sitting == null) {
             answering = false;
@@ -96,71 +98,163 @@ public class OWLExamScreen extends ScaledParchmentScreen {
     }
 
     // -- desk ----------------------------------------------------------------------------------------
+    //
+    // GUI redesign B (2026-12-15): the desk is a notice from the Wizarding Examinations Authority (CANON: the
+    // body whose examiners set the O.W.L.s, OotP ch.31). One card per level says when it may be sat and, when it
+    // may not, why; the sit button lives on its card and says the same thing instead of greying out mutely.
+
+    private static final int CARD_Y = 64;
+    private static final int CARD_W = 140;
+    private static final int CARD_H = 120;
+    private static final int DESK_BUTTON_H = 18;
+
+    private int owlCardX() {
+        return left() + PAD;
+    }
+
+    private int newtCardX() {
+        return left() + BG_WIDTH - PAD - CARD_W;
+    }
+
+    /** Height the last sitting's marks take under the cards, 0 before any sitting. */
+    private int lastResultsH() {
+        int n = view().lastResults().size();
+        return n == 0 ? 0 : 16 + (n + 1) / 2 * 11;
+    }
 
     private void initDesk() {
         EducationView view = view();
-        int cx = width / 2;
-        int row1 = top() + bgHeight - PAD - BUTTON_H * 2 - 4;
-        int row2 = row1 + BUTTON_H + 4;
-        ThemedButton owl = button(cx - 130, row1, 128, Component.translatable(KEY + "begin",
-                Component.translatable(Qualification.OWL.translationKey())), () -> send(Action.BEGIN_OWL));
+        long now = now();
+        int cardBottom = top() + CARD_Y + CARD_H;
+        ThemedButton owl = button(owlCardX() + 8, cardBottom - DESK_BUTTON_H - 6, CARD_W - 16, DESK_BUTTON_H,
+                view.maySitOwl() ? Component.translatable(KEY + "begin", Component.translatable(Qualification.OWL.translationKey()))
+                        : Component.translatable(KEY + "opens_in", dayCount(view.owlNext(), now)),
+                () -> send(Action.BEGIN_OWL));
         owl.tone(McStylePanel.ButtonTone.CONFIRM);
         owl.active = view.maySitOwl();
-        ThemedButton newt = button(cx + 2, row1, 128, Component.translatable(KEY + "begin",
-                Component.translatable(Qualification.NEWT.translationKey())), () -> send(Action.BEGIN_NEWT));
+        long seats = newtSeats(view);
+        Component newtLabel = view.maySitNewt()
+                ? Component.translatable(KEY + "begin", Component.translatable(Qualification.NEWT.translationKey()))
+                : seats == 0 ? Component.translatable(KEY + "no_seat")
+                : Component.translatable(KEY + "opens_in", dayCount(view.newtNext(), now));
+        ThemedButton newt = button(newtCardX() + 8, cardBottom - DESK_BUTTON_H - 6, CARD_W - 16, DESK_BUTTON_H, newtLabel,
+                () -> send(Action.BEGIN_NEWT));
         newt.tone(McStylePanel.ButtonTone.CONFIRM);
         newt.active = view.maySitNewt();
 
-        // Widths by what each says, not thirds: "Choose Your Path" read "Choose Your..." at 84.
-        ThemedButton results = button(cx - 130, row2, 76, Component.translatable("owls.button.view_results"), () -> {
+        int row = top() + bgHeight - PAD - DESK_BUTTON_H;
+        int x = left() + PAD;
+        int inner = BG_WIDTH - 2 * PAD;
+        ThemedButton results = button(x, row, 90, DESK_BUTTON_H, Component.translatable("owls.button.view_results"), () -> {
             assert minecraft != null;
             minecraft.setScreen(new OWLResultsReadOnlyScreen(ClientOWLCache.getGrades(), ClientOWLCache.getProfession()));
         });
         results.active = view.owlSittings() > 0;
-        ThemedButton career = button(cx - 52, row2, 116, Component.translatable("owls.button.choose_path"), () -> {
+        ThemedButton career = button(x + 96, row, 104, DESK_BUTTON_H, Component.translatable(KEY + "leaflets"), () -> {
             assert minecraft != null;
             minecraft.setScreen(new ProfessionSelectionScreen(ClientOWLCache.getGrades()));
         });
         career.active = view.careerOpen();
-        button(cx + 66, row2, 64, Component.translatable(KEY + "close"), this::onClose);
+        button(x + 206, row, inner - 206, DESK_BUTTON_H, Component.translatable(KEY + "close"), this::onClose);
     }
 
-    private void renderDesk(GuiGraphics g) {
+    private void renderDesk(GuiGraphics g, int mouseX, int mouseY) {
         EducationView view = view();
         int x = left() + PAD;
-        int w = BG_WIDTH - PAD * 2;
-        int y = top() + 12;
-        drawCentred(g, Component.translatable("owls.screen.title"), width / 2, y, WizardsPalette.PAGE_RUBRIC);
-        y += 16;
+        int right = left() + BG_WIDTH - PAD;
+        int top = top();
+        int cx = width / 2;
+        ExamInk.seal(g, cx - ExamInk.SEAL_SIZE / 2, top + 9);
+        drawCentred(g, Component.translatable(KEY + "authority"), cx, top + 32, WizardsPalette.PAGE_RUBRIC);
+        String name = minecraft == null || minecraft.player == null ? "" : minecraft.player.getName().getString();
+        drawCentred(g, Component.translatable(KEY + "candidate", name), cx, top + 43, WizardsPalette.PAGE_INK_2);
+        g.fill(x, top + 54, right, top + 55, WizardsPalette.PAGE_INK);
+        g.fill(x, top + 56, right, top + 57, WizardsPalette.PAGE_SHADE);
+
         long now = now();
-        y = line(g, x, y, w, Component.translatable(KEY + "owl_status", view.owlSittings(),
-                view.maySitOwl() ? Component.translatable(KEY + "now") : days(view.owlNext(), now)), WizardsPalette.PAGE_INK);
-        long seats = view.subjects().stream().filter(EducationView.SubjectLine::newtSeat).count();
-        y = line(g, x, y, w, seats == 0 ? Component.translatable(KEY + "newt_none")
-                : Component.translatable(KEY + "newt_status", seats,
-                view.maySitNewt() ? Component.translatable(KEY + "now") : days(view.newtNext(), now)), WizardsPalette.PAGE_INK);
-        y += 6;
-        if (view.lastResults().isEmpty()) {
-            paragraph(g, x, y, w, Component.translatable(KEY + "brief"), WizardsPalette.PAGE_INK_2);
-            return;
-        }
-        g.drawString(font, Component.translatable(KEY + "last", Component.translatable(
-                view.lastResults().getFirst().level().translationKey())), x, y, WizardsPalette.PAGE_RUBRIC, false);
-        y += 12;
-        int col = 0;
-        for (EducationView.ResultView r : view.lastResults()) {
-            String mark = r.lifted() ? r.coursework().name() + "→" + r.result().name() : r.result().name();
-            int cx = x + col * (w / 2);
-            int cw = w / 2 - 6;
-            g.drawString(font, UiText.fit(font, Component.translatable(r.subject().translationKey()).getString(),
-                    cw - font.width(mark) - 4), cx, y, WizardsPalette.PAGE_INK, false);
-            g.drawString(font, mark, cx + cw - font.width(mark), y,
-                    r.result().passing ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_INK_3, false);
-            if (++col == 2) {
-                col = 0;
-                y += 11;
+        long seats = newtSeats(view);
+        long owlPassed = ClientOWLCache.getGrades().values().stream().filter(gr -> gr.passing).count();
+        renderCard(g, owlCardX(), Qualification.OWL, KEY + "owl_full",
+                Component.translatable(KEY + "times", view.owlSittings()),
+                Component.translatable(KEY + "best"), view.owlSittings() == 0 ? Component.translatable(KEY + "none_yet")
+                        : Component.translatable(KEY + "passed", owlPassed),
+                view.maySitOwl() ? Component.translatable(KEY + "stamp_open") : stampDays(view.owlNext(), now),
+                view.maySitOwl(), Component.translatable(KEY + "owl_note"));
+        renderCard(g, newtCardX(), Qualification.NEWT, KEY + "newt_full",
+                Component.translatable(KEY + "times", view.newtSittings()),
+                Component.translatable(KEY + "seats"), Component.translatable(KEY + "seats_value", seats),
+                seats == 0 ? null : view.maySitNewt() ? Component.translatable(KEY + "stamp_open") : stampDays(view.newtNext(), now),
+                view.maySitNewt(), Component.translatable(KEY + "newt_note"));
+
+        int y = top + CARD_Y + CARD_H + 6;
+        if (!view.lastResults().isEmpty()) {
+            g.drawString(font, Component.translatable(KEY + "last", Component.translatable(
+                    view.lastResults().getFirst().level().translationKey())), x, y, WizardsPalette.PAGE_RUBRIC, false);
+            y += 12;
+            int w = right - x;
+            int col = 0;
+            for (EducationView.ResultView r : view.lastResults()) {
+                String mark = r.lifted() ? r.coursework().name() + "→" + r.result().name() : r.result().name();
+                int colX = x + col * (w / 2);
+                int cw = w / 2 - 6;
+                g.drawString(font, UiText.fit(font, Component.translatable(r.subject().translationKey()).getString(),
+                        cw - font.width(mark) - 4), colX, y, WizardsPalette.PAGE_INK, false);
+                g.drawString(font, mark, colX + cw - font.width(mark), y,
+                        r.result().passing ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_INK_3, false);
+                if (++col == 2) {
+                    col = 0;
+                    y += 11;
+                }
             }
         }
+        // How grades are made, one line on the sheet and the whole brief under the cursor.
+        Component hint = Component.translatable(KEY + "hint");
+        int hy = top + bgHeight - PAD - DESK_BUTTON_H - 12;
+        g.drawString(font, hint, x, hy, WizardsPalette.PAGE_INK_3, false);
+        if (designMouseOver(mouseX, mouseY, x, hy - 1, font.width(hint), 10)) {
+            g.setTooltipForNextFrame(font, font.split(Component.translatable(KEY + "brief"), 220), mouseX, mouseY);
+        }
+    }
+
+    private void renderCard(GuiGraphics g, int x, Qualification level, String fullKey, Component sat,
+                            Component secondLabel, Component secondValue, @Nullable Component stamp, boolean open,
+                            Component note) {
+        int y = top() + CARD_Y;
+        int right = x + CARD_W - 8;
+        ExamInk.card(g, x, y, CARD_W, CARD_H);
+        ExamInk.big(g, font, Component.translatable(level.translationKey()), x + 8, y + 7, 2, WizardsPalette.PAGE_INK);
+        if (stamp != null) {
+            ExamInk.stamp(g, font, stamp, right + 2, y + 8, open ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_RUBRIC);
+        }
+        GuiText.drawFitted(g, font, Component.translatable(fullKey).getString(), x + 8, y + 26, CARD_W - 16,
+                WizardsPalette.PAGE_INK_2);
+        ExamInk.ledger(g, font, Component.translatable(KEY + "sat"), sat, x + 8, right, y + 42);
+        ExamInk.ledger(g, font, secondLabel, secondValue, x + 8, right, y + 53);
+        int ny = y + 66;
+        for (FormattedCharSequence seq : font.split(note, CARD_W - 16)) {
+            if (ny > y + CARD_H - DESK_BUTTON_H - 16) break;
+            g.drawString(font, seq, x + 8, ny, WizardsPalette.PAGE_INK_3, false);
+            ny += 10;
+        }
+    }
+
+    private static long newtSeats(EducationView view) {
+        return view.subjects().stream().filter(EducationView.SubjectLine::newtSeat).count();
+    }
+
+    private static long dayCount(long next, long now) {
+        return Math.max(1L, (next - now + 23_999L) / 24_000L);
+    }
+
+    private static Component stampDays(long next, long now) {
+        return Component.translatable(KEY + "stamp_in", dayCount(next, now));
+    }
+
+    /** Whether the cursor (screen space) is over a design-space rectangle. */
+    private boolean designMouseOver(int mouseX, int mouseY, int x, int y, int w, int h) {
+        int sx0 = sx(x);
+        int sy0 = sy(y);
+        return mouseX >= sx0 && mouseX < sx0 + sw(w) && mouseY >= sy0 && mouseY < sy0 + sw(h);
     }
 
     // -- sitting -------------------------------------------------------------------------------------
@@ -256,7 +350,7 @@ public class OWLExamScreen extends ScaledParchmentScreen {
         drawParchment(graphics, BG_WIDTH, bgHeight);
         EducationView.SittingView sitting = view().sitting();
         if (sitting == null) {
-            renderDesk(graphics);
+            renderDesk(graphics, mouseX, mouseY);
         } else if (answering && !sitting.questions().isEmpty()) {
             renderPaper(graphics, sitting);
         } else {
@@ -267,7 +361,11 @@ public class OWLExamScreen extends ScaledParchmentScreen {
     }
 
     private ThemedButton button(int designX, int designY, int designW, Component label, Runnable action) {
-        return addRenderableWidget(new ThemedButton(sx(designX), sy(designY), sw(designW), sw(BUTTON_H), label, action));
+        return button(designX, designY, designW, BUTTON_H, label, action);
+    }
+
+    private ThemedButton button(int designX, int designY, int designW, int designH, Component label, Runnable action) {
+        return addRenderableWidget(new ThemedButton(sx(designX), sy(designY), sw(designW), sw(designH), label, action));
     }
 
     /**
@@ -298,10 +396,6 @@ public class OWLExamScreen extends ScaledParchmentScreen {
             y += 10;
         }
         return y;
-    }
-
-    private static Component days(long next, long now) {
-        return Component.translatable(KEY + "in_days", Math.max(1L, (next - now + 23_999L) / 24_000L));
     }
 
     private long now() {

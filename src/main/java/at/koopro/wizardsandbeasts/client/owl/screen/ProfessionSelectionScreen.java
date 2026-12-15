@@ -1,88 +1,148 @@
 package at.koopro.wizardsandbeasts.client.owl.screen;
 
-import at.koopro.wizardsandbeasts.client.owl.ClientOWLCache;
+import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
-import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
+import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.ui.ConfirmDialog;
-import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
-import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
+import at.koopro.wizardsandbeasts.client.gui.util.GuiText;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
+import at.koopro.wizardsandbeasts.client.owl.ClientOWLCache;
 import at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper;
 import at.koopro.wizardsandbeasts.network.owl.ChooseProfessionPacket;
 import at.koopro.wizardsandbeasts.owl.OWLGrade;
 import at.koopro.wizardsandbeasts.owl.OWLSubject;
 import at.koopro.wizardsandbeasts.owl.Profession;
 import at.koopro.wizardsandbeasts.owl.ProfessionEligibility;
+import at.koopro.wizardsandbeasts.owl.ProfessionEligibility.Requirement;
+import at.koopro.wizardsandbeasts.owl.Qualification;
 import at.koopro.wizardsandbeasts.owl.career.CareerProfile;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
- * Choosing a career after the O.W.L.s.
+ * Choosing a career after the O.W.L.s, as the careers-advice leaflets spread on a desk (GUI redesign B,
+ * 2026-12-15).
  *
- * <p>Each career is a two-line row: its name, then the work it pays for and the day's wage. Careers a
- * player's grades open get a Choose button in a column of its own; the rest carry a "Not qualified"
- * chip there. The work line used to share one line with the name and the button, so the button sat on
- * top of the wage ("1G 2…"); and the confirm step was vanilla's grey stone screen in the middle of a
- * parchment flow. Scrolls with the wheel; the scrollbar shows where you are.
+ * <p>Lore: before the O.W.L.s every fifth-year sees their Head of House for careers advice, and the common
+ * room fills with leaflets and pamphlets about wizarding careers (CANON, OotP ch.29). Every career here is one
+ * leaflet; those a player's grades open are crisp and ticked, the rest are faded and name the first grade still
+ * missing ("Potions A"), so the list answers "why not?" at a glance instead of saying "Not qualified". The picked
+ * leaflet opens on the right: its headline (ORIGINAL DESIGN, one per career), the work and the day's wage, and
+ * every grade it asks for next to the player's own. Choosing still goes through the confirm card.
+ *
+ * <p>Eligibility is {@link ProfessionEligibility}'s, the same rule the server applies on choosing.
  */
 public class ProfessionSelectionScreen extends ScaledParchmentScreen {
 
-    private static final int BG_WIDTH = 300;
-    private static final int BG_HEIGHT = 220;
-    private static final int PAD = 14;
-    private static final int ROW_HEIGHT = 24;
-    private static final int BUTTON_W = 52;
-    private static final int BUTTON_H = 14;
-    private static final int LIST_TOP = PAD + WizardsMetrics.LINE_TITLE + 4;
+    private static final int W = 452;
+    private static final int H = 270;
+    private static final int COLS = 4;
+    private static final int LEAF_W = 64;
+    private static final int LEAF_H = 54;
+    private static final int GAP = 5;
+    private static final int GRID_X = 12;
+    private static final int GRID_Y = 24;
+    private static final int DETAIL_X = 296;
+    private static final int DETAIL_Y = 22;
+    private static final int BUTTON_H = 16;
+
+    private static final Identifier DESK = Identifier.fromNamespaceAndPath(
+            WizardsAndBeastsMod.MODID, "textures/gui/spell_menu/desk.png");
+    private static final int DESK_INK = 0xFFE9DCC0;
+    private static final int DESK_INK_2 = 0xFFC8B89A;
+    private static final int DESK_EDGE = 0xFF1C1410;
+    private static final int SHADOW = 0x5A000000;
+    private static final int LEAF = 0xFFF1E6C8;
+    private static final int LEAF_FADED = 0xFFE2D4AE;
+    private static final int LEAF_EDGE = 0xFFB99B63;
+    private static final int LEAF_PICKED = 0xFFC9973A;
+    private static final int FADE = 0x99E2D4AE;
+    private static final int BAND = 0xFF5C2A1E;
+    private static final int BAND_INK = 0xFFE9DCC0;
+    private static final int BAND_INK_2 = 0xFFEBC874;
+
+    /** What lies on each leaflet's cover: an item of the trade, looked up by id so a missing one falls back to paper. */
+    private static final Map<Profession, String> ICONS = new EnumMap<>(Map.ofEntries(
+            Map.entry(Profession.AUROR, "auror_robe_chest"),
+            Map.entry(Profession.HEALER, "pepperup_potion"),
+            Map.entry(Profession.WANDMAKER, "wand_blank"),
+            Map.entry(Profession.MAGIZOOLOGIST, "monster_book_of_monsters"),
+            Map.entry(Profession.CURSE_BREAKER, "galleon"),
+            Map.entry(Profession.POTIONEER, "draught_of_peace"),
+            Map.entry(Profession.HIT_WIZARD, "dragon_hide_gloves"),
+            Map.entry(Profession.OBLIVIATOR, "memory_vial"),
+            Map.entry(Profession.UNSPEAKABLE, "time_turner"),
+            Map.entry(Profession.PROFESSOR, "quill"),
+            Map.entry(Profession.QUIDDITCH_PLAYER, "quaffle"),
+            Map.entry(Profession.JOURNALIST, "daily_prophet"),
+            Map.entry(Profession.ARITHMANCER, "potion_recipe_page"),
+            Map.entry(Profession.HERBOLOGIST, "mandrake")));
 
     private final Map<OWLSubject, OWLGrade> grades;
+    private final Map<Profession, ItemStack> icons = new EnumMap<>(Profession.class);
     private final ConfirmDialog confirm = new ConfirmDialog();
-    private int scrollOffset = 0;
+    private Profession picked;
 
     public ProfessionSelectionScreen(@NonNull Map<OWLSubject, OWLGrade> grades) {
         super(Component.translatable("owls.screen.profession_title"));
         this.grades = grades;
+        Profession first = Profession.values()[0];
+        for (Profession p : Profession.values()) {
+            if (isClientEligible(p)) {
+                first = p;
+                break;
+            }
+        }
+        this.picked = first;
+        for (Profession p : Profession.values()) {
+            Item item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, ICONS.get(p)));
+            icons.put(p, new ItemStack(item == Items.AIR ? Items.PAPER : item));
+        }
     }
 
     @Override
     protected void init() {
         super.init();
-        layout(BG_WIDTH, BG_HEIGHT);
+        layout(W, H);
         rebuildButtons();
     }
 
-    private int listTop() {
-        return height / 2 - BG_HEIGHT / 2 + LIST_TOP;
+    private int boardX() {
+        return width / 2 - W / 2;
     }
 
-    private int listBottom() {
-        return height / 2 + BG_HEIGHT / 2 - PAD;
-    }
-
-    private int maxScroll() {
-        return Math.max(0, Profession.values().length * ROW_HEIGHT - (listBottom() - listTop()));
+    private int boardY() {
+        return height / 2 - H / 2;
     }
 
     private void rebuildButtons() {
         clearWidgets();
-        int right = width / 2 + BG_WIDTH / 2 - PAD - WizardsMetrics.SCROLLBAR_W - WizardsMetrics.SPACE_S;
-        for (Profession prof : Profession.values()) {
-            int rowY = listTop() + prof.ordinal() * ROW_HEIGHT - scrollOffset;
-            if (rowY < listTop() || rowY + ROW_HEIGHT > listBottom() + 1 || !isClientEligible(prof)) {
-                continue;
-            }
-            addRenderableWidget(new ThemedButton(sx(right - BUTTON_W), sy(rowY + (ROW_HEIGHT - BUTTON_H) / 2 - 1),
-                    sw(BUTTON_W), sw(BUTTON_H), Component.translatable("owls.button.choose"), () -> confirmChoose(prof))
-                    .tone(McStylePanel.ButtonTone.CONFIRM));
-        }
+        int x0 = boardX() + DETAIL_X + 8;
+        int x1 = boardX() + W - 18;
+        int y = boardY() + H - 10 - BUTTON_H - 8;
+        ThemedButton take = addRenderableWidget(new ThemedButton(sx(x0), sy(y), sw(x1 - x0), sw(BUTTON_H),
+                Component.translatable("owls.leaflet.take"), () -> confirmChoose(picked)));
+        take.tone(McStylePanel.ButtonTone.CONFIRM);
+        take.active = isClientEligible(picked);
     }
 
     private boolean isClientEligible(Profession prof) {
@@ -91,15 +151,12 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
         return ProfessionEligibility.isEligible(prof, grades, ClientOWLCache.getNewtGrades(), ClientOWLCache.isGoblin());
     }
 
-    /** "Duelling · 1 Galleon a working day", or why the career cannot be chosen. */
-    private static Component workLine(Profession prof) {
-        if (!prof.offered()) {
-            return Component.translatable("owls.career.not_offered");
-        }
-        CareerProfile profile = CareerProfile.of(prof);
-        return Component.translatable("owls.career.work_line",
-                Component.translatable(profile.workKey()),
-                CurrencyHelper.formatFromKnuts(profile.dailyWage()));
+    private List<Requirement> requirements(Profession prof) {
+        return ProfessionEligibility.requirements(prof, ClientOWLCache.isGoblin());
+    }
+
+    private boolean met(Requirement r) {
+        return r.metBy(grades, ClientOWLCache.getNewtGrades());
     }
 
     private void confirmChoose(Profession profession) {
@@ -112,76 +169,218 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
                 });
     }
 
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // No renderBackground() here: the screen framework already ran it for this frame.
-        int cx = width / 2;
-        int cy = height / 2;
-        int left = cx - BG_WIDTH / 2 + PAD;
-        int innerW = BG_WIDTH - 2 * PAD;
-        UiSurface page = UiSurface.PAGE;
-        var pose = graphics.pose();
-        beginScaledPass(graphics);
-        drawParchment(graphics, BG_WIDTH, BG_HEIGHT);
-        Ui.title(graphics, font, page, Component.translatable("owls.screen.profession_title"),
-                left, cy - BG_HEIGHT / 2 + PAD, innerW, null);
+    private int leafX(int i) {
+        return boardX() + GRID_X + (i % COLS) * (LEAF_W + GAP);
+    }
 
-        int textW = innerW - BUTTON_W - WizardsMetrics.SCROLLBAR_W - 2 * WizardsMetrics.SPACE_M;
-        Component notQualified = Component.translatable("owls.career.not_qualified");
-        graphics.enableScissor(left, listTop(), left + innerW, listBottom());
-        for (Profession prof : Profession.values()) {
-            int rowY = listTop() + prof.ordinal() * ROW_HEIGHT - scrollOffset;
-            if (rowY + ROW_HEIGHT < listTop() || rowY > listBottom()) {
-                continue;
-            }
-            boolean eligible = isClientEligible(prof);
-            UiText.drawFit(graphics, font, page, Component.translatable(prof.translationKey()), left, rowY + 2, textW,
-                    eligible ? page.ink() : page.ink3());
-            UiText.drawFit(graphics, font, page, workLine(prof), left + 4, rowY + 2 + WizardsMetrics.LINE_TIGHT, textW - 4,
-                    page.ink3());
-            if (!eligible) {
-                int chipW = Ui.chipWidth(font, notQualified);
-                Ui.chip(graphics, font, page, left + innerW - WizardsMetrics.SCROLLBAR_W - WizardsMetrics.SPACE_S - chipW,
-                        rowY + (ROW_HEIGHT - Ui.CHIP_H) / 2 - 1, notQualified, Ui.Tone.MUTED);
-            }
-            Ui.hairline(graphics, page, left, rowY + ROW_HEIGHT - 1, innerW - WizardsMetrics.SCROLLBAR_W - WizardsMetrics.SPACE_S);
-        }
-        graphics.disableScissor();
-        int max = maxScroll();
-        if (max > 0) {
-            int trackH = listBottom() - listTop();
-            int thumbH = Math.max(12, trackH * trackH / (trackH + max));
-            McStylePanel.drawScrollbar(graphics, left + innerW - WizardsMetrics.SCROLLBAR_W, listTop(), trackH,
-                    listTop() + (trackH - thumbH) * scrollOffset / max, thumbH);
-        }
-
-        pose.popMatrix();
-
-        super.render(graphics, mouseX, mouseY, partialTick);
-        confirm.render(graphics, font, width, height, mouseX, mouseY);
+    private int leafY(int i) {
+        return boardY() + GRID_Y + (i / COLS) * (LEAF_H + GAP);
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (confirm.isOpen()) {
-            return true;
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        // No renderBackground() here: the screen framework already ran it for this frame.
+        int bx = boardX();
+        int by = boardY();
+        beginScaledPass(g);
+        g.fill(bx + 3, by + 3, bx + W + 3, by + H + 3, SHADOW);
+        McStylePanel.drawTiled(g, DESK, bx, by, W, H, 32);
+        ExamInk.outline(g, bx, by, W, H, DESK_EDGE);
+        g.drawString(font, title.getString().toUpperCase(Locale.ROOT), bx + 12, by + 8, DESK_INK, false);
+        long open = Arrays.stream(Profession.values()).filter(this::isClientEligible).count();
+        Component count = Component.translatable("owls.leaflet.count", open, Profession.values().length);
+        g.drawString(font, count, bx + W - 12 - font.width(count), by + 8, DESK_INK_2, false);
+
+        int hovered = leafAt(mouseX, mouseY);
+        for (Profession prof : Profession.values()) {
+            renderLeaflet(g, prof, prof.ordinal() == hovered);
         }
-        int next = Math.max(0, Math.min(maxScroll(), scrollOffset - (int) Math.signum(scrollY) * ROW_HEIGHT));
-        if (next != scrollOffset) {
-            scrollOffset = next;
+        renderPamphlet(g);
+        g.pose().popMatrix();
+
+        super.render(g, mouseX, mouseY, partialTick);
+        confirm.render(g, font, width, height, mouseX, mouseY);
+    }
+
+    private void renderLeaflet(GuiGraphics g, Profession prof, boolean hovered) {
+        int i = prof.ordinal();
+        boolean isPicked = prof == picked;
+        int x = leafX(i);
+        int y = leafY(i) - (isPicked ? 3 : 0);
+        boolean eligible = isClientEligible(prof);
+        g.fill(x + 2, y + 2, x + LEAF_W + 2, y + LEAF_H + 2, SHADOW);
+        g.fill(x, y, x + LEAF_W, y + LEAF_H, isPicked ? LEAF_PICKED : LEAF_EDGE);
+        g.fill(x + 1, y + 1, x + LEAF_W - 1, y + LEAF_H - 1, eligible ? LEAF : LEAF_FADED);
+        if (hovered && !isPicked) {
+            g.fill(x + 1, y + 1, x + LEAF_W - 1, y + 2, LEAF_PICKED);
+        }
+        g.renderItem(icons.get(prof), x + (LEAF_W - 16) / 2, y + 6);
+        if (!eligible) {
+            g.fill(x + (LEAF_W - 16) / 2, y + 6, x + (LEAF_W + 16) / 2, y + 22, FADE);
+        }
+        GuiText.drawFittedCentered(g, font, Component.translatable(prof.translationKey()).getString(), x + 2, y + 26,
+                LEAF_W - 4, eligible ? WizardsPalette.PAGE_INK : WizardsPalette.PAGE_INK_2);
+        int ly = y + LEAF_H - 15;
+        if (eligible) {
+            GuiText.drawFittedCentered(g, font, "✔", x, ly, LEAF_W, WizardsPalette.PAGE_GOOD);
+        } else if (!prof.offered()) {
+            GuiText.drawFittedCentered(g, font, Component.translatable("owls.leaflet.not_examined").getString(), x + 2, ly,
+                    LEAF_W - 4, WizardsPalette.PAGE_INK_3);
+        } else {
+            GuiText.drawFittedCentered(g, font, missingLine(prof), x + 2, ly, LEAF_W - 4, WizardsPalette.PAGE_RUBRIC);
+        }
+    }
+
+    /** The first grade still missing, as "Potions A"; a Professor needs any Outstanding. */
+    private String missingLine(Profession prof) {
+        if (prof == Profession.PROFESSOR) {
+            return Component.translatable("owls.leaflet.any_o").getString();
+        }
+        for (Requirement r : requirements(prof)) {
+            if (!met(r)) {
+                return Component.translatable(r.subject().translationKey() + ".short").getString() + " " + r.minGrade().name();
+            }
+        }
+        return "";
+    }
+
+    private void renderPamphlet(GuiGraphics g) {
+        int x0 = boardX() + DETAIL_X;
+        int y0 = boardY() + DETAIL_Y;
+        int x1 = boardX() + W - 10;
+        int y1 = boardY() + H - 10;
+        int x = x0 + 8;
+        int w = x1 - x0 - 16;
+        g.fill(x0 + 3, y0 + 3, x1 + 3, y1 + 3, SHADOW);
+        McStylePanel.drawThemedPanel(g, x0, y0, x1 - x0, y1 - y0);
+        g.fill(x0 + 6, y0 + 6, x1 - 6, y0 + 30, BAND);
+        String[] headline = Component.translatable("profession." + picked.name().toLowerCase(Locale.ROOT) + ".leaflet")
+                .getString().split("\\|", 2);
+        GuiText.drawFittedCentered(g, font, headline[0], x0 + 8, y0 + 9, x1 - x0 - 16, BAND_INK);
+        if (headline.length > 1) {
+            GuiText.drawFittedCentered(g, font, headline[1], x0 + 8, y0 + 19, x1 - x0 - 16, BAND_INK_2);
+        }
+
+        int y = y0 + 36;
+        g.renderItem(icons.get(picked), x, y);
+        CareerProfile profile = CareerProfile.of(picked);
+        GuiText.drawFitted(g, font, Component.translatable(picked.translationKey()).getString(), x + 20, y, w - 20,
+                WizardsPalette.PAGE_INK);
+        GuiText.drawFitted(g, font, Component.translatable(profile.workKey()).getString(), x + 20, y + 10, w - 20,
+                WizardsPalette.PAGE_INK_2);
+        y += 24;
+        List<FormattedCharSequence> desc = font.split(Component.translatable(picked.descriptionKey()), w);
+        for (int i = 0; i < Math.min(2, desc.size()); i++) {
+            g.drawString(font, desc.get(i), x, y, WizardsPalette.PAGE_INK_3, false);
+            y += 10;
+        }
+        y += 4;
+        if (picked.offered()) {
+            ExamInk.ledger(g, font, Component.translatable("owls.leaflet.wage"),
+                    Component.literal(CurrencyHelper.formatFromKnuts(profile.dailyWage())), x, x + w, y);
+            y += 14;
+        }
+        g.drawString(font, Component.translatable("owls.leaflet.asks"), x, y, WizardsPalette.PAGE_RUBRIC, false);
+        g.fill(x, y + 10, x + font.width(Component.translatable("owls.leaflet.asks")) + 4, y + 11, WizardsPalette.PAGE_RUBRIC);
+        y += 15;
+        if (!picked.offered()) {
+            for (FormattedCharSequence seq : font.split(Component.translatable("owls.career.not_offered"), w)) {
+                g.drawString(font, seq, x, y, WizardsPalette.PAGE_INK_3, false);
+                y += 10;
+            }
+            return;
+        }
+        if (picked == Profession.PROFESSOR) {
+            boolean ok = isClientEligible(picked);
+            requirementRow(g, x, y, w, Component.translatable("owls.leaflet.any_o_long").getString(), null, ok);
+            return;
+        }
+        List<Requirement> reqs = requirements(picked);
+        if (reqs.isEmpty()) {
+            for (FormattedCharSequence seq : font.split(Component.translatable("owls.leaflet.open_to_all"), w)) {
+                g.drawString(font, seq, x, y, WizardsPalette.PAGE_INK_3, false);
+                y += 10;
+            }
+            return;
+        }
+        for (Requirement r : reqs) {
+            String level = Component.translatable(r.level() == Qualification.OWL ? "education.level.owl"
+                    : "education.level.newt").getString();
+            Map<OWLSubject, OWLGrade> sheet = r.level() == Qualification.OWL ? grades : ClientOWLCache.getNewtGrades();
+            OWLGrade yours = sheet.get(r.subject());
+            requirementRow(g, x, y, w, level + " " + Component.translatable(r.subject().translationKey()).getString() + " "
+                    + r.minGrade().name(), yours, met(r));
+            y += 19;
+        }
+    }
+
+    /** "✔ O.W.L. Charms A" and under it "yours: O", green when met, red when not. */
+    private void requirementRow(GuiGraphics g, int x, int y, int w, String text, @Nullable OWLGrade yours, boolean ok) {
+        int colour = ok ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_RUBRIC;
+        g.drawString(font, ok ? "✔" : "✕", x, y, colour, false);
+        g.drawString(font, UiText.fit(font, text, w - 10), x + 10, y, WizardsPalette.PAGE_INK, false);
+        if (yours != null || !ok) {
+            Component line = yours == null ? Component.translatable("owls.leaflet.yours_none")
+                    : Component.translatable("owls.leaflet.yours", yours.name());
+            g.drawString(font, line, x + 10, y + 9, colour, false);
+        }
+    }
+
+    /** The leaflet under a screen-space point, or -1. */
+    private int leafAt(double mouseX, double mouseY) {
+        double dx = (mouseX - originX) / guiScale + designLeft;
+        double dy = (mouseY - originY) / guiScale + designTop;
+        for (Profession prof : Profession.values()) {
+            int i = prof.ordinal();
+            int x = leafX(i);
+            int y = leafY(i);
+            if (dx >= x && dx < x + LEAF_W && dy >= y - 3 && dy < y + LEAF_H) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private void pick(Profession prof) {
+        if (prof != picked) {
+            picked = prof;
             rebuildButtons();
         }
-        return true;
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        return confirm.mouseClicked(event.x(), event.y()) || super.mouseClicked(event, doubleClick);
+        if (confirm.mouseClicked(event.x(), event.y())) {
+            return true;
+        }
+        int i = leafAt(event.x(), event.y());
+        if (i >= 0) {
+            pick(Profession.values()[i]);
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        return confirm.keyPressed(event.key()) || super.keyPressed(event);
+        if (confirm.keyPressed(event.key())) {
+            return true;
+        }
+        int step = switch (event.key()) {
+            case GLFW.GLFW_KEY_LEFT -> -1;
+            case GLFW.GLFW_KEY_RIGHT -> 1;
+            case GLFW.GLFW_KEY_UP -> -COLS;
+            case GLFW.GLFW_KEY_DOWN -> COLS;
+            default -> 0;
+        };
+        if (step != 0) {
+            int next = picked.ordinal() + step;
+            if (next >= 0 && next < Profession.values().length) {
+                pick(Profession.values()[next]);
+            }
+            return true;
+        }
+        return super.keyPressed(event);
     }
 
     @Override
