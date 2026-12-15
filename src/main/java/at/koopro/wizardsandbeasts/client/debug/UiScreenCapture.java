@@ -220,6 +220,7 @@ public final class UiScreenCapture {
                 Step.client("owl_results", () -> open(new OWLResultsReadOnlyScreen(grades, null))),
                 Step.client("owl_profession", () -> open(new ProfessionSelectionScreen(grades))),
                 Step.client("ministry_licence", () -> open(new MinistryLicenceScreen(false))),
+                Step.client("ministry_licence_issued", UiScreenCapture::openIssuedLicence),
                 Step.server("wandmakers_bench", UiScreenCapture::openBench),
                 Step.server("wandmakers_bench_loaded", UiScreenCapture::openBenchLoaded),
                 Step.server("wand_refine", UiScreenCapture::openRefine),
@@ -665,6 +666,25 @@ public final class UiScreenCapture {
         vault.depositKnuts(28);
         at.koopro.wizardsandbeasts.network.currency.DragotQuoteS2CPayload.sendToPlayer(player);
         at.koopro.wizardsandbeasts.network.currency.GringottsOpenS2CPayload.sendToPlayer(player);
+    }
+
+    /**
+     * An Apparition licence at the second endorsement, put in the client's own hand for the photograph only
+     * (the screen reads the held stack; the server never learns of it, and the next inventory sync clears it).
+     */
+    private static void openIssuedLicence() {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        var scroll = new net.minecraft.world.item.ItemStack(
+                at.koopro.wizardsandbeasts.registry.TrinketItemRegistry.MINISTRY_LICENSE_SCROLL.get());
+        scroll.set(at.koopro.wizardsandbeasts.registry.ModDataComponents.LICENSE_DATA.get(),
+                new at.koopro.wizardsandbeasts.ministry.licence.LicenseData(
+                        at.koopro.wizardsandbeasts.ministry.licence.LicenseType.APPARITION, 2, player.getUUID(),
+                        at.koopro.wizardsandbeasts.ministry.licence.LicenseData.NEVER_EXPIRES, false, false));
+        player.getInventory().setItem(player.getInventory().getSelectedSlot(), scroll);
+        open(new MinistryLicenceScreen(false));
     }
 
     /** The bench's refining role, opened as a finished wand's right click opens it (no wand needed for a photograph). */

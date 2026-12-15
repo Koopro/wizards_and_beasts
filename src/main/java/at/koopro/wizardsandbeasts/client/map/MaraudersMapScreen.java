@@ -396,14 +396,19 @@ public class MaraudersMapScreen extends Screen {
                 0xB0000000 | (COMPASS_INK & 0x00FFFFFF));
     }
 
+    /**
+     * The map's own heading, as it writes itself when opened (CANON, PoA ch.10): the four makers' names
+     * "proudly present", then the map's title under them. The oath that opens it is its own screen.
+     */
     private void renderHeader(GuiGraphics gfx) {
         int cx = panelX + panelW / 2;
         // Written on the sheet, flat: a drop shadow is a screen convention, and under ink on paper
         // it reads as a second, offset copy of every glyph.
-        drawCentred(gfx, title, cx, panelY + layout.s(10), PARCHMENT_INK);
-        drawCentred(gfx, Component.translatable("screen.wizards_and_beasts.marauders_map.oath")
+        drawCentred(gfx, Component.translatable("screen.wizards_and_beasts.marauders_map.presenters")
                         .withStyle(ChatFormatting.ITALIC),
-                cx, panelY + layout.s(20), PARCHMENT_INK_DIM);
+                cx, panelY + layout.s(10), PARCHMENT_INK_DIM);
+        drawCentred(gfx, Component.literal(title.getString().toUpperCase(java.util.Locale.ROOT)),
+                cx, panelY + layout.s(20), PARCHMENT_INK);
         McStylePanel.drawSkinDivider(gfx, MaraudersMapTextures.SKIN,
                 panelX + layout.s(VIEW_INSET), panelY + layout.s(HEADER_H) - layout.s(7),
                 panelW - 2 * layout.s(VIEW_INSET));

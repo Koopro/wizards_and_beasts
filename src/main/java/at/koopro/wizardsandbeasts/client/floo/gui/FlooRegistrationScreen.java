@@ -18,7 +18,7 @@ import org.jspecify.annotations.NonNull;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * The Ministry registration form: a name, a visibility, and a price.
+ * The Floo Network Authority's registration form: a name, who may arrive, and a price.
  *
  * <p>Visibility is chosen <b>here</b> rather than afterwards by command, because the moment a player
  * names their house is the moment they have an opinion about who should be able to walk into it. A
@@ -31,8 +31,22 @@ import org.lwjgl.glfw.GLFW;
  */
 public class FlooRegistrationScreen extends Screen {
 
-    private static final int PANEL_W = 230;
-    private static final int PANEL_H = 150;
+    private static final int PANEL_W = 280;
+    private static final int PANEL_H = 190;
+    /** The Authority's letterhead band across the top: soot green with the green fire of the Floo along its foot. */
+    private static final int BAND_H = 34;
+    private static final int BAND = 0xFF1C4A24;
+    private static final int FIRE = 0xFF2F7A3A;
+    private static final int FIRE_LIGHT = 0xFF6FD37A;
+    private static final int BAND_INK = 0xFFE9F5E0;
+    private static final int BAND_INK_2 = 0xFFB8E0B0;
+    private static final int STAMP = 0xFF8E2320;
+    /** The two tick boxes, design-space rows relative to the panel: private first, as it is the default. */
+    private static final int CHOICE_X = 16;
+    private static final int PRIVATE_Y = 86;
+    private static final int PUBLIC_Y = 110;
+    private static final int CHOICE_W = 170;
+    private static final int CHOICE_H = 22;
 
     /**
      * Ministry memo stock: this is a form filed with the Floo Network Authority, not the grate
@@ -51,7 +65,6 @@ public class FlooRegistrationScreen extends Screen {
 
     private EditBox addressField;
     private ThemedButton submitButton;
-    private ThemedButton visibilityButton;
     private boolean isPublic = false;
     private GuiScaleHelper.Layout layout;
 
@@ -73,7 +86,7 @@ public class FlooRegistrationScreen extends Screen {
 
         // A well pressed into the form, in the memo's ink: vanilla's field is a black box with
         // white text, which cannot sit on a sheet of paper.
-        addressField = new ThemedTextField(font, px + layout.s(12), py + layout.s(44),
+        addressField = new ThemedTextField(font, px + layout.s(12), py + layout.s(50),
                 panelW - layout.s(24), Math.max(MIN_SKINNED, layout.s(18)),
                 Component.translatable("floo.wizards_and_beasts.gui.register.field"))
                 .inkHint(Component.translatable("floo.wizards_and_beasts.gui.register.field"))
@@ -86,14 +99,7 @@ public class FlooRegistrationScreen extends Screen {
         addressField.setFocused(true);
 
         int btnH = Math.max(MIN_SKINNED, layout.s(18));
-        visibilityButton = addRenderableWidget(ThemedButton.skinned(
-                px + layout.s(12), py + layout.s(70), panelW - layout.s(24), btnH,
-                visibilityLabel(), () -> {
-                    isPublic = !isPublic;
-                    visibilityButton.setMessage(visibilityLabel());
-                }, SKIN));
-
-        int btnW = layout.s(84);
+        int btnW = layout.s(124);
         int btnY = py + panelH - layout.s(12) - btnH;
         submitButton = addRenderableWidget(ThemedButton.skinned(
                 px + panelW / 2 - btnW - layout.s(4), btnY, btnW, btnH,
@@ -106,12 +112,6 @@ public class FlooRegistrationScreen extends Screen {
                 this::onClose, SKIN));
 
         refreshSubmit();
-    }
-
-    private Component visibilityLabel() {
-        return Component.translatable(isPublic
-                ? "floo.wizards_and_beasts.gui.register.public"
-                : "floo.wizards_and_beasts.gui.register.private");
     }
 
     /**
@@ -128,6 +128,11 @@ public class FlooRegistrationScreen extends Screen {
         }
     }
 
+    /**
+     * The form as the Floo Network Authority prints it (GUI redesign C, 2026-12-15). Lore: the Authority is
+     * the Ministry office that connects fireplaces to the Network (CANON, OotP ch.14 "Floo Network Authority").
+     * The letterhead and the green-fire border are ORIGINAL DESIGN.
+     */
     @Override
     public void render(@NonNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderMenuBackground(graphics);
@@ -136,23 +141,77 @@ public class FlooRegistrationScreen extends Screen {
         int panelW = layout.panelW();
 
         McStylePanel.drawSkinPanel(graphics, SKIN, px, py, panelW, layout.panelH());
-
-        // Written on the sheet, flat, with the sheet's own rule under it: never a strip painted
-        // over the frame, and never a drop shadow under ink.
-        drawCentred(graphics, this.title, px + panelW / 2, py + layout.s(10), SKIN.ink());
-        McStylePanel.drawSkinDivider(graphics, SKIN, px + layout.s(12), py + layout.s(18),
-                panelW - layout.s(24));
+        int bandBottom = py + layout.s(BAND_H);
+        graphics.fill(px + layout.s(6), py + layout.s(6), px + panelW - layout.s(6), bandBottom, BAND);
+        // Tongues of green fire along the band's foot, of a few fixed heights so they never read as a pattern.
+        int step = layout.s(7);
+        for (int i = 0, x = px + layout.s(8); x + layout.s(4) < px + panelW - layout.s(6); i++, x += step) {
+            int h = layout.s(3 + (i * 5) % 6);
+            graphics.fill(x, bandBottom - h, x + layout.s(4), bandBottom, FIRE);
+            graphics.fill(x + layout.s(1), bandBottom - h + layout.s(2), x + layout.s(3), bandBottom, FIRE_LIGHT);
+        }
+        graphics.drawString(font, Component.translatable("floo.wizards_and_beasts.gui.register.authority"),
+                px + layout.s(12), py + layout.s(10), BAND_INK, false);
+        graphics.drawString(font, this.title, px + layout.s(12), py + layout.s(20), BAND_INK_2, false);
 
         graphics.drawString(font, Component.translatable("floo.wizards_and_beasts.gui.register.prompt"),
-                px + layout.s(12), py + layout.s(32), SKIN.ink(), false);
+                px + layout.s(12), py + layout.s(40), SKIN.muted(), false);
+        graphics.drawString(font, Component.translatable("floo.wizards_and_beasts.gui.register.who"),
+                px + layout.s(12), py + layout.s(74), SKIN.muted(), false);
+        tickBox(graphics, px, py, PRIVATE_Y, !isPublic, "private", mouseX, mouseY);
+        tickBox(graphics, px, py, PUBLIC_Y, isPublic, "public", mouseX, mouseY);
 
+        // The fee as the Authority's stamp: boxed twice, in red, to the right of the choice.
         Component price = feeKnuts > 0
                 ? Component.translatable("floo.wizards_and_beasts.gui.register.fee",
                         at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper.formatFromKnuts(feeKnuts))
                 : Component.translatable("floo.wizards_and_beasts.gui.register.fee_free");
-        drawCentred(graphics, price, px + panelW / 2, py + layout.s(96), SKIN.muted());
+        Component stampTop = Component.translatable("floo.wizards_and_beasts.gui.register.stamp");
+        int sw = Math.max(font.width(price), font.width(stampTop)) + 10;
+        int sx = px + panelW - layout.s(14) - sw;
+        int sy = py + layout.s(92);
+        graphics.renderOutline(sx, sy, sw, 26, STAMP);
+        graphics.renderOutline(sx + 1, sy + 1, sw - 2, 24, STAMP);
+        drawCentred(graphics, stampTop, sx + sw / 2, sy + 4, STAMP);
+        drawCentred(graphics, price, sx + sw / 2, sy + 14, STAMP);
 
         super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    /** One tick box with its label and the line saying what it means. */
+    private void tickBox(GuiGraphics graphics, int px, int py, int rowY, boolean ticked, String which,
+                         int mouseX, int mouseY) {
+        int x = px + layout.s(CHOICE_X);
+        int y = py + layout.s(rowY);
+        int box = layout.s(9);
+        boolean hovered = inChoice(rowY, mouseX, mouseY);
+        graphics.renderOutline(x, y, box, box, hovered ? FIRE : SKIN.ink());
+        if (ticked) {
+            graphics.drawString(font, "✔", x + 1, y, FIRE, false);
+        }
+        graphics.drawString(font, Component.translatable("floo.wizards_and_beasts.gui.register." + which),
+                x + layout.s(14), y + 1, SKIN.ink(), false);
+        graphics.drawString(font, Component.translatable("floo.wizards_and_beasts.gui.register." + which + ".note"),
+                x + layout.s(14), y + layout.s(11), SKIN.muted(), false);
+    }
+
+    private boolean inChoice(int rowY, double mouseX, double mouseY) {
+        int x = layout.panelX() + layout.s(CHOICE_X);
+        int y = layout.panelY() + layout.s(rowY);
+        return mouseX >= x && mouseX < x + layout.s(CHOICE_W) && mouseY >= y && mouseY < y + layout.s(CHOICE_H);
+    }
+
+    @Override
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        if (inChoice(PRIVATE_Y, event.x(), event.y())) {
+            isPublic = false;
+            return true;
+        }
+        if (inChoice(PUBLIC_Y, event.x(), event.y())) {
+            isPublic = true;
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     private void drawCentred(GuiGraphics graphics, Component text, int cx, int y, int colour) {

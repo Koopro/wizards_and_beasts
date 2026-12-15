@@ -71,8 +71,14 @@ public class GringottsScreen extends Screen {
     private static final int INK = SKIN.ink();
     private static final int INK_2 = SKIN.muted();
     private static final int HEADING = UiContrast.readableOn(0x6A1E1A, PAPER, UiContrast.AA_TEXT);
-    /** Engraved title on the marble. */
-    private static final int MARBLE_INK = 0xFF3A2E24;
+    /** The bronze lintel the bank's name is set in, and its gilt lettering. */
+    private static final int BRONZE = 0xFF8C5A2B;
+    private static final int BRONZE_LIGHT = 0xFFC08A4A;
+    private static final int BRONZE_DARK = 0xFF5A3818;
+    private static final int GILT = 0xFFEBC874;
+    /** The account book's red margin rule, and the counter's slab of grey-veined marble over its page. */
+    private static final int MARGIN = 0xFFC86A6A;
+    private static final int SLAB = 0x38766E5E;
     /** The ledger's blue ruling, under each coin row. */
     private static final int RULING = 0x709FB2C4;
     private static final int BUTTON_INK = 0xFF2A1512;
@@ -365,20 +371,28 @@ public class GringottsScreen extends Screen {
         if (!tabbed || counterTab) {
             if (!tabbed) {
                 page(g, layout.counterPage());
+                Rect cp = layout.counterPage().inset(3);
+                g.fill(cp.x(), cp.y(), cp.right(), cp.bottom(), SLAB);
             }
             renderCounter(g);
         }
         super.render(g, mouseX, mouseY, partialTick);
     }
 
-    /** The bank's name engraved on the marble, a gold double rule under it, the goblins' seal at its end. */
+    /**
+     * The bank's name in gilt on a burnished bronze lintel (GUI redesign C, 2026-12-15), after the bank's
+     * "burnished bronze" doors (CANON, PS ch.5); the goblins' seal at its end.
+     */
     private void renderTitle(GuiGraphics g) {
         Rect c = layout.content();
-        UiText.drawCentered(g, font, S, title, c.x() + c.w() / 2, layout.titleY(), MARBLE_INK);
-        int y = layout.ruleY();
-        g.fill(c.x() + 18, y, c.right() - 18, y + 1, 0xFF8F6522);
-        g.fill(c.x() + 18, y + 2, c.right() - 18, y + 3, 0xFFC9973A);
-        McStylePanel.drawSkinSeal(g, SKIN, c.right() - McStylePanel.SEAL_SIZE, layout.titleY() - 5);
+        int top = layout.titleY() - 5;
+        int bottom = layout.ruleY() + 3;
+        g.fill(c.x(), top, c.right(), bottom, BRONZE);
+        g.fill(c.x(), top, c.right(), top + 1, BRONZE_LIGHT);
+        g.fill(c.x(), bottom - 1, c.right(), bottom, BRONZE_DARK);
+        UiText.drawCentered(g, font, S, Component.literal(title.getString().toUpperCase(Locale.ROOT)),
+                c.x() + c.w() / 2, layout.titleY() + 1, GILT);
+        McStylePanel.drawSkinSeal(g, SKIN, c.right() - McStylePanel.SEAL_SIZE - 2, layout.titleY() - 4);
     }
 
     private static void page(GuiGraphics g, Rect r) {
@@ -391,7 +405,12 @@ public class GringottsScreen extends Screen {
         PlayerVaultData vault = ClientVaultDataState.get();
         Rect first = v.rows().get(0);
 
-        g.drawString(font, Component.translatable(KEY + "page.vault"), first.x(), v.headingY(), HEADING, false);
+        g.drawString(font, Component.translatable(KEY + "vault_no", vaultNumber()), first.x(), v.headingY(), HEADING, false);
+        // The account book's double red margin, between the coins' icons and their names.
+        int marginX = v.nameX() - 4;
+        Rect lastRow = v.rows().get(v.rows().size() - 1);
+        g.fill(marginX, first.y() - 2, marginX + 1, lastRow.bottom(), MARGIN);
+        g.fill(marginX + 2, first.y() - 2, marginX + 3, lastRow.bottom(), MARGIN);
         UiText.drawRight(g, font, S, Component.translatable(KEY + "vault"), v.vaultRight(), v.columnHeadY(), INK_2);
         UiText.drawRight(g, font, S, Component.translatable(KEY + "wallet"), v.walletRight(), v.columnHeadY(), INK_2);
 
@@ -479,6 +498,16 @@ public class GringottsScreen extends Screen {
     }
 
     // ── data ──────────────────────────────────────────────────────────────
+
+    /**
+     * The vault's number, four digits fixed by the player's id: every account at Gringotts has one (Harry's is
+     * 687, CANON, PS ch.5). The game keeps no number of its own, so this one is derived, not stored.
+     */
+    private static String vaultNumber() {
+        var player = Minecraft.getInstance().player;
+        int n = player == null ? 0 : Math.floorMod(player.getUUID().hashCode(), 9000) + 100;
+        return String.valueOf(n);
+    }
 
     private static @Nullable Inventory inventory() {
         return Minecraft.getInstance().player == null ? null : Minecraft.getInstance().player.getInventory();
