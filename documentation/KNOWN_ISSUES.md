@@ -1,6 +1,6 @@
 # Known Issues — 0.1.0-alpha.1
 
-> **Status:** Live, updated as work lands · last changed 2026-11-05.
+> **Status:** Live, updated as work lands · last changed 2026-12-15.
 
 Player-facing limitations of the current build. Derived from
 [`ModuleDefaults`](../src/main/java/at/koopro/wizardsandbeasts/module/ModuleDefaults.java)
@@ -32,33 +32,31 @@ exist in the registry, which is why a `/give` can hand you something the module 
 | `PROFICIENCY` | Per-spell proficiency accrues and scales casts. The stacking formula is now single-owned, clamped and test-locked (§4c, and the spell-power section of `DEVELOPER_REFERENCE.md`); the **numbers** in it are still unbalanced, which is why this stays `PREVIEW`. |
 | `PLAYER_ABILITIES` | The ability framework (wheel, quick slots, Apparition/Legilimency/Animagus/Obscurial) works; the roster is small and several abilities have placeholder VFX. |
 | `CREATURES` | 106 creatures are registered; **22 are alpha-ready** (the unicorn joined on 2026-09-17) (§4). Natural spawning defaults to the alpha slice only (`creatureNaturalSpawns`), and the creative tab hides placeholder spawn eggs (`showPlaceholderSpawnEggs`). Registration is never gated. |
-| `BESTIARY` | **107 entries ship** with full lore, under `data/wizards_and_beasts/bestiary/entries/`. The screen works and entries unlock on sight (§4b). What is thin is the art: only the 32px procedural portraits exist, and the detail pane has no per-entry illustration. |
+| `BESTIARY` | **109 entries ship** under `data/wizards_and_beasts/bestiary/entries/`. `UNKNOWN` entries are absent from tab lists/search and cannot be opened by `openAt`; `ENCOUNTERED` reveals the page and its silhouette (§4b). A limited live-client check covered the index and entry states at GUI scales 3 and 4. Five showcase creatures have bespoke plates; the rest use live models or shared icons. |
 | `PLAYER_ANIMATION` | The pose layer runs, but wave 1 ships one proving clip plus a command-driven flight pass. Poses may read wrong in edge cases (swimming, riding, elytra). |
 | `OWLS` | The O.W.L. **examination** system — grades, subjects, professions, the examination desk. It works; the grade curve is unbalanced and the profession roster is thin. The **owl post** (§5d) is new and shares this module's gate. |
 | `PLAYER_STATS` | Stats are real and read by casts and training, but the derived values and the HUD are provisional. |
-| `SETTLEMENTS` | One hamlet layout. Played on natural sites in a real client, scripted, and with two real clients on a dedicated server (`LIVING_WORLD_AUDIT.md` sections 15 and 16). No person has played it by hand yet; `HAMLET_PLAYTEST.md` is the checklist for that. Return at dawn (sleep, `/time`, custom day length), Gringotts and board clicks under lag, and the other player's open board are fixed (section 16). The Keeper's door was not reproduced as a defect in 16 tries at two sites. Inhabitants cannot be pushed, so one standing in a one-block gap (the end of the Apothecary's counter, the way to the Undercroft's hatch) slows a player down, though it did not stop one in tests. Cellars generated and saved before the flood fix keep their water; nothing drains them automatically (section 16, P2, says how to clear one by hand). Interiors are bare, and four of the five buildings share one shell, the fronts differing only by a plank band (proposal in section 16). The shops carry Diagon Alley names (Ollivanders, Slug & Jiggers) in a hamlet. One side of a site can be closed to walkers by water or a drop: seen on two of three sites, always with three sides open. A floor over a ravine too deep to pier ends in a 2-block plate over the gap, by design. Strongholds are not checked for overlap. Breakable like a village: only the posts are protected. A post removed in creative leaves its person. Hamlets share one standing per shop, and one global price. |
-| `HERITAGE` | **1 of 8 heritages is alpha-available** — Wizardkind. Werewolf and Obscurial are no longer heritages at all: they are **conditions** a witch or wizard carries (§5m), and a character may begin with one. The other seven peoples (Goblin, House-Elf, Veela, Giant, Centaur, Vampire, Merpeople) are defined, described in words and browsable, but not selectable; three of them now have real mechanics behind their traits (§5m). |
+| `SETTLEMENTS` | The former hamlet was retired in current `dev` (`fe6a45bb`); its old checklist is historical. The Wayfarer's Chart now targets the Leaky Cauldron/Diagon Alley, while Hogsmeade is separate worldgen. A dev-only natural-find capture verified a valid pub start and public Floo entry in Creative/Peaceful, not the Survival chart journey. The current manual checklist is [`DIAGON_ALLEY_PLAYTEST.md`](release/DIAGON_ALLEY_PLAYTEST.md), which has not yet been run by a player. |
+| `HERITAGE` | Default choices are Wizardkind, Half-Veela, Quarter-Veela and Half-Giant. The dossier includes further peoples for reference. Servers can change the choices. Conditions are separate (§5m). |
+| `CHAMBER_OF_SECRETS` | The dungeon is playable in preview. An operator can disable generation. |
+| `APPARITION` | Apparition is available in preview. Its balance and travel restrictions are subject to change. |
+
+**Diagon Alley upgrades.** Back up the save before updating. A layout version increase rebuilds the pocket,
+including Creative edits inside the reset area. The current bounds are x −38 through 157, y 58 through 122
+and z −38 through 120, inclusive. A container holding items pauses the rebuild. An operator can move its
+contents using the coordinates in the server log and retry entry. Unopened loot tables are regenerated.
+New builds leave chunks free to unload. Existing forced chunks stay in place because their owners are unknown.
 
 ## 3. `DISABLED` modules — off by default
 
 | Module | Why |
 |---|---|
 | `AZKABAN` | The fortress jigsaw start pool points at `data/wizards_and_beasts/structure/azkaban.nbt`, a **225-byte placeholder** with no reachable content. No Dementor spawn table, no loot. Turning it on generates an empty crag. |
-| `CHAMBER_OF_SECRETS` | **Resolved 2026-10-29:** the placeholder box was replaced by a playable dungeon (`tools/gen_chamber_nbt.py`, `documentation/design/world/CHAMBER_OF_SECRETS.md`) and the module ships as PREVIEW. `ChamberOfSecretsStructure` still gates generation on the module. |
 | `MINISTRY` | Law enforcement — the Trace (by evidence, not by cast), cases, hearings, fines, licences, ranks. Aurors are procedural (no mob) and Azkaban sentences are not served in-game — see §5k. Never enabled in any shipped build; preserved off so existing worlds do not suddenly gain a police force. With it off, illegal magic is legal. |
 | `DARK_ARTS` | Dark-arts gating layer. Off, so the content it would gate falls back to whatever other module owns it. |
 
-Both structure modules are deliberately `DISABLED` rather than `COMING_SOON`: `COMING_SOON`
-would put them out of an operator's reach, which is a behaviour change nobody asked for.
-
-**All four are proven off, not assumed off.** `AzkabanStructureGateTest` and
-`ChamberOfSecretsStructureGateTest` each drive their structure's `findGenerationPoint` through a
-context made of nulls: a gated structure must return before it touches the world, so the empty result
-is the proof. `DisabledModuleContentGateTest` covers the other two routes into a disabled module —
-that no recipe produces an item owned by a module that ships off without carrying the
-`wizards_and_beasts:module_enabled` condition for it (four do, and all four are gated), and that
-Azkaban and the Chamber own no items at all, so no crafting loop can point at them however the
-recipes are written. Creative tabs are filtered in code by `ModuleContentIndex`.
+Azkaban, Ministry and Dark Arts ship off. Tests cover disabled structure generation, module-gated
+recipes and creative tab filtering. The Chamber gate is tested with the module explicitly disabled.
 
 No hand-authored advancement references disabled-module content, and that is now a test too.
 
@@ -183,9 +181,10 @@ roster is a separate decision; none of the rebuilt rigs has been checked in a ru
   for the argument that "an alpha slice of twenty is not a slice". They have loot, and the count
   argument does not survive contact with what they are: one family sharing one implementation, not
   eight unrelated creatures.
-- **Bonding reaches nine creatures, not 107.** `niffler`, `bowtruckle`, `mooncalf`, `hippogriff`, `thestral`,
-  `phoenix`, `unicorn`, `demiguise` and `griffin` ship `creature_bonds/*.json`; every other creature has no profile
-  and does not bond.
+- **Thirteen creatures ship bond profiles.** `niffler`, `bowtruckle`, `mooncalf`, `hippogriff`, `thestral`,
+  `phoenix`, `unicorn`, `demiguise`, `griffin`, `graphorn`, `kneazle`, `owl` and `occamy` have
+  `creature_bonds/*.json`; every other creature has no profile and does not bond. The earlier nine-profile count
+  in this document was a snapshot from before the last four profiles were added.
   Adding one is a datapack file and no Java (see 4d), so this is a content gap rather than a
   technical one.
 - **A bonded creature is not protected from anyone but its owner.** The betrayal penalty only reads
@@ -307,15 +306,16 @@ penalise the player who has not ground out the four systems it derives from.
 `CREATURE_ECOLOGY.md` §9 lists what the layer does not do yet: the Dementor declares an ecology but runs no goal;
 `burrowing`/`climbing` are descriptive; five stimuli are not raised; ecology state is not saved (home and hunger reset
 on reload). 78 of 103 creatures still have no natural habitat and 89 no own sounds (`CREATURE_QUALITY_MATRIX.md`).
-Field-note lines on the bestiary page have not had an in-client pass.
+Sample Niffler and Hungarian Horntail field-note lines were checked in-client on 2026-12-14 at GUI scales 3 and 4; the full creature roster has not had a content/layout pass.
 
 ## 4b. Bestiary
 
 **Redesigned 2026-10-07 as the Magical Naturalist's Field Journal** (`BESTIARY_FIELD_JOURNAL.md`). The tier rule below
-is unchanged; what changed is how a page shows it. Superseded limitations: per-entry illustration now exists (staged
-plates; five showcase creatures painted, the rest fall back to the live model and icons); undiscovered entries no
-longer show a silhouette and cannot be found by searching their name; Niffler and Hippogriff now have signatures.
-Still open: only five creatures have plates; pages scroll by mouse wheel only; no in-client pass of the new screen.
+is unchanged; what changed is how a page shows it. Five showcase creatures have bespoke plates; the rest fall back to
+their live model or shared icon. `UNKNOWN` entries are hidden from tab lists and search, and `openAt`/entry navigation
+cannot open them; the first silhouette appears at `ENCOUNTERED`. Niffler and Hippogriff now have signatures.
+Still open: bespoke plates for the rest of the roster, keyboard page scrolling, and a full-roster content/layout review.
+The 2026-12-14 live-client smoke check covered the index, unknown/encountered entry paths and sample pages at scales 3 and 4.
 
 **A page fills the way a naturalist's notebook does — never by killing.** Reworked 2026-09-17. The rule is
 [`bestiary/EncounterRule.java`](../src/main/java/at/koopro/wizardsandbeasts/bestiary/EncounterRule.java)
@@ -323,8 +323,8 @@ Still open: only five creatures have plates; pages scroll by mouse wheel only; n
 
 | Tier | Earned by | Page shows |
 |---|---|---|
-| `UNKNOWN` | — | silhouette and a hint |
-| `ENCOUNTERED` | seeing it within 12 blocks (it must be visible to you), being attacked by it, or killing it | grade, classification, short lore, habitat, size |
+| `UNKNOWN` | — | no entry, page or silhouette |
+| `ENCOUNTERED` | seeing it within 12 blocks (it must be visible to you), being attacked by it, or killing it | silhouette, grade, classification, short lore, habitat, size |
 | `OBSERVED` | 30 s of calm watching within 16 blocks, in sight, not having hurt it in the last minute | behaviour, diet, threats |
 | `STUDIED` | the profile's study act — feeding, handling, picking up what it shed, earning trust — or 5 min of watching for a creature that asks for nothing more | full lore, magic, weaknesses, how to approach it, materials and how each is had, its place among wizards |
 | `KNOWN` | witnessing its signature behaviour or winning its trust — or 20 min of watching for a creature with none | the signature line |
@@ -343,10 +343,8 @@ creature definition, bond profile or harvest rule that makes it true).
 
 Known limitations:
 
-- **No per-entry illustration.** The detail pane draws the live entity where one exists and a shared
-  placeholder otherwise; `textures/gui/bestiary/entries/<id>.png` is read if present but none ship.
-- **Undiscovered entries are listed, not hidden.** An unopened entry shows as `???` with its
-  silhouette, so the book reveals how many creatures exist before you have met any of them.
+- **Most entries use live-model or shared-icon plates rather than bespoke art.** Five showcase creatures
+  have hand-painted plates; the remaining roster still needs its own illustration work.
 - **Profiles for obscure creatures are thin.** Where canon says little (Rougarou, Hodag) the page says so
   (`basis: gameplay`) rather than inventing; several diets read "Unrecorded".
 - **A signature exists for five creatures** (Bowtruckle, Demiguise, Mooncalf, Phoenix, Unicorn). Every other
@@ -453,10 +451,14 @@ Known limitations:
 
 ## 4d. Creature bonding
 
-**Four creatures form a relationship with a player, and the layer they use is datapack-driven.**
-Until this pass the Niffler was the only creature in the mod with one, and every part of it —
-owner, bond level, feed table, milestone XP, follow goal — was hard-coded in `NifflerEntity`. It is
-now `creature/bond/`, and the Niffler is one of its four users rather than its only implementation.
+**Thirteen creatures form a relationship with a player, and the layer they use is datapack-driven.**
+The original extraction described in this section first shipped for four users; that count is historical.
+The current profiles are `niffler`, `bowtruckle`, `mooncalf`, `hippogriff`, `thestral`, `phoenix`,
+`unicorn`, `demiguise`, `griffin`, `graphorn`, `kneazle`, `owl` and `occamy`.
+
+Bond progress is visible for companions in the Menagerie and the character-sheet Beasts tab: both show a numeric
+level and a progress bar. The former claim that no screen displayed bond level was stale; the UI does not yet have
+a dedicated regression test.
 
 ### How a species opts in
 
@@ -514,8 +516,6 @@ Two things did change, both fixes:
 
 - **`MagizoologyXPEvent` still has no listener.** Bond milestones post it, as they always did, and
   nothing consumes it — the XP is a hook, not a system.
-- **Nothing shows the bond level.** It is synced to the client and no screen, tooltip or nameplate
-  draws it, so a player learns where they are only from the behaviour changing.
 - **A juvenile is a scaled adult in every other respect.** It has adult health and adult AI, and its
   only juvenile behaviours are being small and not producing gifts.
 - **Breeding has no pathing toward a partner.** Both parents must already be within

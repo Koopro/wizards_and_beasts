@@ -1,6 +1,6 @@
 # Alpha Smoke Checks — 0.1.0-alpha.1
 
-> **Status:** Live, updated as work lands · last changed 2026-12-02.
+> **Status:** Live, updated as work lands · last changed 2026-12-14.
 
 The vertical slice, by hand. Everything here is a scenario the automated gate
 (`test` → `runData` → `runGameTestServer` → `build`) does **not** cover, because it needs a
@@ -414,10 +414,11 @@ Manual. Use a new survival world. In a world created before this change, or with
 7. Wear the Sorting Hat in a fight at low health with the sword out in the world: nothing. Destroy the sword (throw
    it in lava), then fight again: it is returned to you, because you slew a basilisk.
 
-## Wizarding hamlets (2026-11-01, `feat/living-world`)
+## Superseded: wizarding hamlets (2026-11-01, `feat/living-world`)
 
-Manual, and **never yet run**: everything below was only checked headlessly. New survival world, and a second client
-for steps 9-10. If the module was off when the world was created: `/wandb admin module set settlements preview`.
+The hamlet was retired from current `dev` in `fe6a45bb`. The numbered steps below are historical and must not be run
+against current `dev`; the current player-facing route is in [`DIAGON_ALLEY_PLAYTEST.md`](DIAGON_ALLEY_PLAYTEST.md).
+They were not completed by a human player; previous scripted hamlet checks do not substitute for the current route.
 
 1. Finish the Apprentice's Path, or `/wandb player path off` and find a hidden cache: you get a Wayfarer's Chart.
 2. Follow it. The Spire should be visible over the trees from a distance. Does it read as a leaning tower?
@@ -432,6 +433,13 @@ for steps 9-10. If the module was off when the world was created: `/wandb admin 
 10. Two players at one board: each sees their own greeting and answers.
 11. In the apothecary cellar, Revelio the far wall, then Alohomora. Or use the button above the seal.
 12. Try a wand from the wandmaker's board. Sit an O.W.L. at the Reading Room desk.
+
+## Current Diagon Alley Survival playtest (2026-12-14)
+
+Manual, **not yet run by a player**. The Wayfarer's Chart now targets the Leaky Cauldron/Diagon Alley; use the
+[`DIAGON_ALLEY_PLAYTEST.md`](DIAGON_ALLEY_PLAYTEST.md) checklist for the full Survival journey. The dev-only natural-find
+capture verifies a generated pub start and its public Floo registration in Creative/Peaceful, but does not test chart
+delivery, passage use or player navigation.
 
 ## Brewing (2026-10-23, `feat/brewing`)
 

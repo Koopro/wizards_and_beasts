@@ -11,6 +11,7 @@ covers installing, playing and building; this page is the map of everything else
 | See what changed | [`CHANGELOG.md`](CHANGELOG.md) |
 | Understand where the mod stands as a whole | [`CURRENT_STATE.md`](CURRENT_STATE.md), then [`status/`](status) |
 | Find open findings to work on | [`AUDIT_PUNCHLIST.md`](AUDIT_PUNCHLIST.md) |
+| Get an overview of the repository | [`dev/PROJECT_MAP.md`](dev/PROJECT_MAP.md) |
 | Run a server or use the admin tools | [`admin/README.md`](admin/README.md) |
 | Write code | [`dev/DEVELOPER_REFERENCE.md`](dev/DEVELOPER_REFERENCE.md) and [`dev/SYSTEM_INTERACTION_MAP.md`](dev/SYSTEM_INTERACTION_MAP.md) |
 | Make art | [`design/visual/MOJANG_STYLE.md`](design/visual/MOJANG_STYLE.md), [`design/visual/VISUAL_STYLE_GUIDE.md`](design/visual/VISUAL_STYLE_GUIDE.md), [`dev/ART_PIPELINE.md`](dev/ART_PIPELINE.md) |
@@ -80,7 +81,8 @@ What has to be true before a build is tagged, and the by-hand checks for it.
 |---|---|
 | [`release/ALPHA_RELEASE_GATE.md`](release/ALPHA_RELEASE_GATE.md) | Alpha Release Gate — 0.1.0-alpha.2 |
 | [`release/ALPHA_SMOKE.md`](release/ALPHA_SMOKE.md) | Alpha Smoke Checks — 0.1.0-alpha.1 |
-| [`release/HAMLET_PLAYTEST.md`](release/HAMLET_PLAYTEST.md) | Hamlet playtest: a checklist for players |
+| [`release/DIAGON_ALLEY_PLAYTEST.md`](release/DIAGON_ALLEY_PLAYTEST.md) | Diagon Alley Survival playtest — not yet run by hand |
+| [`release/HAMLET_PLAYTEST.md`](release/HAMLET_PLAYTEST.md) | Historical playtest checklist for the retired hamlet |
 
 ### Administration — [`admin/`](admin)
 
@@ -118,6 +120,7 @@ How the code is built: architecture, schemas, pipelines and contracts between sy
 | [`dev/HAMLET_ARCHITECTURE.md`](dev/HAMLET_ARCHITECTURE.md) | Hamlet architecture |
 | [`dev/MIGRATION_DELTAS.md`](dev/MIGRATION_DELTAS.md) | Spell Migration Deltas (Step 4 — the 15 non-beam fully-data spells) |
 | [`dev/PLAYER_POSE_LAYER_SCHEMA.md`](dev/PLAYER_POSE_LAYER_SCHEMA.md) | Player pose layer schema |
+| [`dev/PROJECT_MAP.md`](dev/PROJECT_MAP.md) | Whole-project folder and architecture map |
 | [`dev/RENDERING_ARCHITECTURE.md`](dev/RENDERING_ARCHITECTURE.md) | Rendering architecture |
 | [`dev/SPELL_EFFECT_COMPONENTS.md`](dev/SPELL_EFFECT_COMPONENTS.md) | Spell Effect Components (Step 2 — vocabulary) |
 | [`dev/SYSTEM_INTERACTION_MAP.md`](dev/SYSTEM_INTERACTION_MAP.md) | System Interaction Map |
@@ -278,6 +281,7 @@ Dated snapshots. Each one records what was true when it was written, so it is ne
 | [`audits/2026-11_PROJECT_AUDIT.md`](audits/2026-11_PROJECT_AUDIT.md) | Project audit |
 | [`audits/2026-11_VISUAL_ASSET_AUDIT.md`](audits/2026-11_VISUAL_ASSET_AUDIT.md) | Asset audit |
 | [`audits/2026-12_POLYJUICE_INVESTIGATION.md`](audits/2026-12_POLYJUICE_INVESTIGATION.md) | Polyjuice appearance & colour inheritance — investigation (2026-12-05) |
+| [`audits/2026-12_RECENT_WORK_SUMMARY.md`](audits/2026-12_RECENT_WORK_SUMMARY.md) | Recent wand, broom, and code-quality work summary (2026-12-12) |
 
 ### History — [`history/`](history)
 

@@ -1,9 +1,10 @@
 # Hamlet playtest: a checklist for players
 
-> **Status:** Live, updated as work lands · last changed 2026-11-03.
+> **Status:** Superseded historical checklist · last changed 2026-12-14. The hamlet was retired in `fe6a45bb`; use
+> [`DIAGON_ALLEY_PLAYTEST.md`](DIAGON_ALLEY_PLAYTEST.md) for the current Survival playtest.
 
-You are the first person to play a wizarding hamlet. Play it the way you would play any Minecraft world. You don't need
-commands, cheats or debug screens. For each step, note what happened and how it felt; the questions under each step help.
+This checklist is retained as a record of the former hamlet feature. It was written for a first hand-play but was never
+completed by a human player. Do not use it as a checklist for current `dev`.
 
 Write down anything that confused you, annoyed you or felt good. "I didn't know where to go" counts as much as a crash.
 

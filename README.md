@@ -41,15 +41,24 @@ Apparition, brewing, creatures and a skill web.
 
 ### First steps
 
-- On first join you pick a **heritage**: Wizardkind, Goblin, House-Elf, Veela, Giant, Centaur, Vampire or
-  Merpeople. The dossier screen previews what each one changes (health, speed, armour, size, magic power,
-  whether it can hold a wand at all). Lycanthropy, an Obscurus and vampirism are **conditions** you can
-  catch or develop later, not starting choices.
+- On first join the default heritage choices are **Wizardkind**, **Half-Veela**, **Quarter-Veela**
+  and **Half-Giant**. The dossier also shows peoples outside the starting roster. Server rules can
+  change availability. Lycanthropy, an Obscurus and vampirism are separate conditions.
 - Get a wand from Ollivander. No wand bonds without a heritage.
 - Spells are **found, not bought**: spellbooks turn up in village houses, stronghold libraries and
   other loot. Hold right-click to read one. A wizard who knows a spell can write a copy at a Study
   Lectern.
 - Cast to build **proficiency**; spend skill points on the **skill web** (`K`).
+
+### Combining spells
+
+Hold **Aguamenti** on a target, then switch to **Glacius** for a 50% longer freeze or **Incendio**
+for a burst of steam that applies Slowness II. One splash powers one reaction. The window lasts
+4.5 to 8.4 seconds depending on Aguamenti proficiency. Rain or immersion also works.
+
+**Crouch** to use a gentle jet that waters crops and fills pots without creating a water source or
+pushing creatures. Aim directly at a flame to douse it. Crouch with Incendio to light candles, campfires
+or potion burners without starting a ground fire. Stand up before casting an offensive follow-up.
 
 Before reporting a bug, check [`KNOWN_ISSUES.md`](documentation/KNOWN_ISSUES.md) — it lists what is
 deliberately unfinished in this build. Bug reports use the
@@ -218,6 +227,8 @@ documentation/        design docs, references, lore research, audits, changelog 
 ```
 
 Features are rooted by package; don't introduce a generic `common/` package.
+
+For a map of the whole repository—including code entry points, resources, tests, and local runtime folders—see [Project Map](documentation/dev/PROJECT_MAP.md).
 
 ### Branching
 

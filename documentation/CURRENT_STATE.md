@@ -1,6 +1,6 @@
 # Current state — design audit (Rev 2 · 2026-08-10)
 
-> **Status:** Live, updated as work lands · last changed 2026-11-25.
+> **Status:** Live, updated as work lands · last changed 2026-12-14.
 
 Lead Game Designer / Minecraft + Wizarding World consultant review. Based on reading the actual repo (1,137 Java files, ~99.5k LOC, 682 hand-authored + 891 generated data files), not the docs — which I treated as stale where they disagreed with source. Re-verified from scratch; where this revision disagrees with Rev 1, the code moved.
 
@@ -8,18 +8,27 @@ What changed since Rev 1: two of the three criticals moved. The wand-wood system
 
 **Addendum, 2026-09-08 — Critical #1 is closed. Addendum, 2026-09-09 — Critical #2 is closed.** Each finding below is left as written, because it is the record of what was wrong and the reasoning still explains why it mattered. What has since landed is summarised under it. Critical #3 stands unchanged. The scores, the top-10 list and the roadmap below were written before either fix and are annotated where they are now out of date.
 
-**Addendum, 2026-11-25 — the numbers below are three months old.** Re-checked against source on dev (post-canon audit,
+**Addendum, 2026-11-25 — selected counts were rechecked; the broad scores remain historical.** Re-checked against source on dev (post-canon audit,
 `AUDIT_PUNCHLIST.md`): audio is 133 sound events with 83 on the mod's own .ogg (97 once the broom set lands), not
 "all-vanilla"; 11 creatures bond (owl and Kneazle added), not four; 16 of 129 creature rigs are box-per-bone, not 83,
 and new rigs follow the owner's Mojang-style rule rather than a density bar; vocations are 7, each with a capstone,
 an O.W.L. gate and its own mechanic; worldgen adds Hogsmeade, the Leaky Cauldron and treasure sites on vanilla ruins.
 Score notes (not a full re-grade): Atmosphere and Creature Design have each moved up since Rev 2 on these counts;
-Replayability still lacks small places to find in the world (D3). Nothing of November has had a live-client pass yet
-(`ALPHA_SMOKE.md`, November section).
+Replayability still lacks small places to find in the world (D3). A limited Bestiary/Handbook live-client pass ran on
+2026-12-14; other November changes remain unverified in-game (`ALPHA_SMOKE.md`, November section).
+
+**Addendum, 2026-12-14 — bonding and the current travel route.** Thirteen creature-bond profiles now ship; bond
+progress is visible as a level and bar in the Menagerie and character-sheet Beasts tab. The four- and eleven-profile
+counts below are historical snapshots. The hamlet was intentionally retired in `fe6a45bb`; `HamletCharts` now targets
+the Leaky Cauldron/Diagon Alley when its pub is found, retaining the hamlet search only as a legacy fallback. A
+dev-only natural-find capture in a fresh Creative/Peaceful world (seed `271828182`) found a valid pub start at
+`568, 63, -184` and a public Floo entry at `555, 71, -193`. This did not exercise the normal chart journey in Survival;
+the manual route remains unplayed (see [`DIAGON_ALLEY_PLAYTEST.md`](release/DIAGON_ALLEY_PLAYTEST.md)), and the staged
+follow-up stalled during client startup before its capture harness ran.
 
 1. What the mod actually is
 
-Core fantasy (as-built): "Be sorted into a magical heritage, earn a wand that chooses you, learn a spellbook of canon spells, and grow into a specialized wizard whose bloodline changes how magic leaves the wand." The lore layer is enormous and genuinely faithful — 96 canon creature definitions plus 107 bestiary entries, 10 wand woods / 8 cores drawn straight from Pottermore, the three Unforgivables gated correctly, Azkaban, the Chamber of Secrets, Gringotts, Ollivander, 10 heritages across 31 variants with paragraph-long canon descriptions.
+Core fantasy (as-built): "Be sorted into a magical heritage, earn a wand that chooses you, learn a spellbook of canon spells, and grow into a specialized wizard whose bloodline changes how magic leaves the wand." The lore layer is enormous and genuinely faithful — 96 canon creature definitions plus 109 bestiary entries, 10 wand woods / 8 cores drawn straight from Pottermore, the three Unforgivables gated correctly, Azkaban, the Chamber of Secrets, Gringotts, Ollivander, 10 heritages across 31 variants with paragraph-long canon descriptions.
 
 The actual play loops:
 
@@ -273,3 +282,9 @@ Rev 1 called the gap between those two paragraphs a depth-and-presentation gap. 
 —
 
 Verification notes: every number above was read out of the working tree on 2026-08-10, not from prior audit docs. Uncommitted at time of writing: GuiScaleHelper, HeritageDossierRenderer, HeritageSelectionScreen, plus an untracked HeritageNameContrastTest. The heritage restyle and the player-stats wiring have not had an in-game pass. Rig fidelity was measured as cubes-per-bone across all 111 entity geometries; "sculpted" means >1.4.
+
+### Addendum, 2026-12-14 — Bestiary and Handbook
+
+The live Bestiary now follows the field-journal rule: `UNKNOWN` creatures do not appear in tab lists or search, and `openAt`, cross-references, and previous/next navigation cannot open them. The silhouette begins at `ENCOUNTERED`; progressive section reveals remain unchanged. The Handbook contents page now offers a **Last read** shortcut to the last opened entry. It remembers the entry only (not the exact page) and resets when leaving the world.
+
+Validation: seven focused Bestiary/Handbook JUnit classes, `DocumentationLinksTest`, and the selected Journal/Handbook GameTest run passed. Two hidden-desktop client captures produced 26 screenshots across the Bestiary and Handbook states at GUI scales 3 and 4; every image was opened and visually checked. The Spotlight continuation, unknown/encountered states, and allowed direct-entry tab context appeared correct. This is a focused UI check, not a re-grade of the historical audit above; the captured legacy save also logged recoverable errors for two stale Floo block entities while loading.
