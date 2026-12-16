@@ -149,6 +149,21 @@ public final class UiScreenCapture {
     }
 
     /** Sixteen memorised places, the most a seasoned Apparator keeps: enough to make the list scroll. */
+    /** The diary mid-conversation: five lines of yours sinking on the left, Riddle's four tiers on the right. */
+    private static void openFilledDiary() {
+        open(new at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen());
+        for (String line : new String[] {"Hello? Is anyone there?", "Who are you?", "Where is the Chamber?",
+                "I found your diary in the library. Can you hear me?"}) {
+            at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.writeForPreview(line);
+        }
+        at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.appendReply("My name is Tom Riddle.", 0);
+        at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.appendReply("How did you come by my diary?", 0);
+        at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.appendReply("I can show you, if you like.", 1);
+        at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.appendReply(
+                "The Chamber was opened fifty years ago. I know who did it.", 2);
+        at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.appendReply("Let me take you back.", 3);
+    }
+
     private static void openApparition() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) {
@@ -257,7 +272,12 @@ public final class UiScreenCapture {
                 Step.client("pensieve", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.PensieveScreen(List.of(
                         new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.HAPPY, 0.9f, "first_broom_ride", 1200L),
                         new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.MUNDANE, 0.4f, "a_rainy_tuesday", 24000L),
-                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.HAPPY, 0.7f, "wand_chooses_wizard", 48000L))))),
+                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.HAPPY, 0.7f, "wand_chooses_wizard", 48000L),
+                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.PAINFUL, 0.85f, "the_dark_mark", 600L),
+                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.MUNDANE, 0.3f, "diagon_alley", 300L),
+                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.HAPPY, 0.6f, "the_sorting", 200L),
+                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.PAINFUL, 0.5f, "a_duel_lost", 100L),
+                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.MUNDANE, 0.25f, "hogsmeade", 50L))))),
                 Step.client("sorting_unsure", () -> open(new at.koopro.wizardsandbeasts.client.house.SortingScreen("slytherin", false))),
                 Step.client("sorting_sure", () -> open(new at.koopro.wizardsandbeasts.client.house.SortingScreen("gryffindor", true))),
                 Step.client("howler_write", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.HowlerWriteScreen())),
@@ -274,6 +294,7 @@ public final class UiScreenCapture {
                 Step.client("mirror_view", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.MirrorViewScreen(
                         Minecraft.getInstance().player.getUUID(), Minecraft.getInstance().player.getName().getString()))),
                 Step.client("diary_write", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen())),
+                Step.client("diary_write_filled", UiScreenCapture::openFilledDiary),
                 Step.client("diary_possession", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.DiaryPossessionScreen(
                         "Let me tell you about the Chamber."))),
                 Step.client("config", () -> open(new at.koopro.wizardsandbeasts.client.gui.config.WizardsConfigScreen(null))),

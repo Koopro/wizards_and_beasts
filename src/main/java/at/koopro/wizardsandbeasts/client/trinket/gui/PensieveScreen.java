@@ -2,19 +2,20 @@ package at.koopro.wizardsandbeasts.client.trinket.gui;
 
 import net.minecraft.resources.Identifier;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
-import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
-import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
+import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
+import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiScaleHelper;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiText;
-import at.koopro.wizardsandbeasts.client.gui.util.UiContrast;
-import at.koopro.wizardsandbeasts.client.gui.widget.ScrollList;
 import at.koopro.wizardsandbeasts.memory.MemoryEntry;
 import at.koopro.wizardsandbeasts.memory.MemoryType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
@@ -22,68 +23,63 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * The basin: every memory drawn out of a wizard's head, newest first.
+ * The Pensieve: a cabinet of memory phials beside the basin they are poured into.
  *
  * <p>Read-only. It browses the snapshot delivered by
  * {@link at.koopro.wizardsandbeasts.network.trinket.PensieveOpenS2CPayload} and decides nothing.
  *
- * <h2>What changed</h2>
- *
- * <p><strong>It had no English of its own; it had only English.</strong> Every string on this screen
- * was a Java literal with section codes baked in — {@code "§dPensieve §7— stored memories"},
- * {@code "§8The basin is still. No memories drawn."}, {@code "[Happy]"}, {@code "s ago"}, and a
- * plural built by concatenating {@code "memor" + (n == 1 ? "y" : "ies")}, which is a rule that holds
- * in English and almost nowhere else. All of it is lang keys now.
- *
- * <p><strong>The scrollbar was never drawn.</strong> {@code mouseScrolled} clamped an offset against
- * a {@code maxScroll()} that worked correctly, and nothing on screen said the list could move. It is
- * a {@link ScrollList} now, which draws the bar it scrolls.
- *
- * <p><strong>Selecting a row did nothing.</strong> A click toggled an index that changed only the
- * row's own tint. There is a detail band under the list now, so a selection has somewhere to go.
- *
- * <p><strong>The intensity bar was ten pipe characters.</strong> {@code "§d||||||...."} — a glyph
- * count standing in for a bar, at whatever width the font happened to give it.
- *
- * <p>Cut on the {@code pensieve} material: silvered vellum, aubergine ink and the silver-blue light
- * a memory gives off. It was dark wet stone until the screens became paper (2026-09-23); the
- * aubergine the old hand-rolled {@code #100A1A} field carried survives as the ink.
+ * <p>2026-12-16: Dumbledore kept his memories in a cabinet of small crystal phials and poured one into the basin
+ * to look at it (HBP); the screen is that now instead of a list on a stone sheet. Each memory is a corked phial on
+ * a shelf, newest first: the ribbon round its neck and the colour of what is inside say what kind of memory it is
+ * (gold happy, red painful, silver everyday), how full it is says how strongly it is felt. A click pours it: the
+ * basin on the card beside the cabinet shows it swirling, with its name, strength and age written underneath.
+ * More than three shelves of phials scroll a shelf at a time with the wheel.
  */
 public class PensieveScreen extends Screen {
 
-    /** Inks and the seal and scrollbar still come from the Pensieve skin; the material is the basin itself. */
-    private static final GuiSkin SKIN = GuiSkin.PENSIEVE;
-    private static final Identifier RIM = art("rim");
-    private static final Identifier MEMORY = art("memory");
-    private static final int MEMORY_TILE = 64;
-    /** The basin's carved edge round a pool of memory: shadow inside the lip, the lip catching light. */
-    private static final int STONE_GROOVE = 0xFF4A4640;
-    private static final int STONE_LIP = 0xFFD2CDC4;
-    /** A memory row floating on the pool: hovered or chosen, a brighter wisp of the stuff. */
-    private static final int WISP = 0x66FFFFFF;
-    private static final int WISP_EDGE = 0xA0F1F5FB;
+    private static final Identifier WOOD = Identifier.fromNamespaceAndPath(
+            at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID, "textures/gui/spell_menu/desk.png");
+    private static final Identifier MEMORY = Identifier.fromNamespaceAndPath(
+            at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID, "textures/gui/artefact/pensieve/memory.png");
+    private static final UiSurface S = UiSurface.PAGE;
 
-    private static Identifier art(String name) {
-        return Identifier.fromNamespaceAndPath(at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID,
-                "textures/gui/artefact/pensieve/" + name + ".png");
-    }
+    private static final int W = 380;
+    private static final int H = 220;
+    private static final int CAB_W = 196;
+    private static final int CARD_X = CAB_W + 6;
+    private static final int CARD_W = W - CARD_X;
 
-    private static final int PANEL_W = WizardsMetrics.PANEL_STANDARD_W;
-    private static final int PANEL_H = WizardsMetrics.PANEL_STANDARD_H;
-    private static final int FRAME = WizardsMetrics.PANEL_SPRITE_BORDER;
-    private static final int PAD = WizardsMetrics.SPACE_M;
-    /** Clearance from the sheet's edge: its double rule runs 4-6px in. */
-    private static final int EDGE = WizardsMetrics.SPACE_L;
-    /** Title row, clear of the frame's rules; its divider lands at 18 at the smallest header. */
-    private static final int TITLE_Y = 10;
+    private static final int PER_SHELF = 6;
+    private static final int SHELVES = 3;
+    private static final int SHELF_TOP = 28;
+    private static final int SHELF_H = 64;
+    private static final int SLOT_W = 30;
+    private static final int SLOT_X = 16;
+    /** A phial: cork, neck, body; the body's inside is where the memory sits. */
+    private static final int PHIAL_W = 12;
+    private static final int PHIAL_H = 30;
 
-    private static final int HEADER_H = 30;
-    /** Two lines and a bar, so a row can carry the source, the age and the strength together. */
-    private static final int ROW_H = 24;
-    private static final int DETAIL_H = 46;
-    /** The count line plus the sheet's 12px edge below it. */
-    private static final int FOOTER_H = 26;
-    private static final int BAR_H = 4;
+    private static final int CAB_EDGE = 0xFF2E1B10;
+    private static final int SHELF = 0xFF6E4630;
+    private static final int SHELF_SHADOW = 0xFF2E1B10;
+    private static final int PLATE = WizardsPalette.GILT;
+    private static final int PLATE_EDGE = WizardsPalette.GILT_DARK;
+    private static final int CORK = 0xFF7A5A3A;
+    private static final int GLASS = 0x90B8C6CC;
+    private static final int GLASS_EDGE = 0xFFDDE6EA;
+    private static final int GLINT = 0xB0FFFFFF;
+    private static final int SILVER = 0xFFDCE4EC;
+    private static final int HAPPY = 0xFFF2D58A;
+    private static final int PAINFUL = 0xFFC0504A;
+    private static final int EVERYDAY = 0xFFB4C2CE;
+    private static final int RIBBON_HAPPY = WizardsPalette.GILT;
+    private static final int RIBBON_PAINFUL = 0xFFA3262A;
+    private static final int RIBBON_EVERYDAY = 0xFF8A96A0;
+
+    private static final int STONE = 0xFF8C877E;
+    private static final int STONE_DARK = 0xFF5C5850;
+    private static final int STONE_LIGHT = 0xFFBDB7AC;
+    private static final int RUNE = 0xFFE7E2D6;
 
     /** Ticks in a second, and the units the age readout steps through. */
     private static final long TICKS_PER_SECOND = 20L;
@@ -92,93 +88,76 @@ public class PensieveScreen extends Screen {
     private static final long HOURS_PER_DAY = 24L;
 
     private final List<MemoryEntry> memories;
-    private ScrollList list;
-
-    /** Memory-type inks, lifted onto this material rather than borrowed from a chat palette. */
-    private final int happyInk;
-    private final int painfulInk;
-
     private GuiScaleHelper.Layout layout;
     private int panelX;
     private int panelY;
-    private int selected = -1;
+    private int selected;
+    private int firstShelf;
 
     public PensieveScreen(List<MemoryEntry> memories) {
         super(Component.translatable("gui.wizards_and_beasts.pensieve.title"));
         this.memories = new ArrayList<>(memories);
         this.memories.sort(Comparator.comparingLong(MemoryEntry::createdGameTime).reversed());
-        this.happyInk = UiContrast.readableOn(0xFFAA00, SKIN.base(), UiContrast.AA_TEXT);
-        this.painfulInk = UiContrast.readableOn(0xFF5555, SKIN.base(), UiContrast.AA_TEXT);
+        this.selected = this.memories.isEmpty() ? -1 : 0;
     }
 
-    /**
-     * Sized and placed in screen space, with no pose pushed.
-     *
-     * <p>The old screen applied a scale and unmapped every mouse coordinate back through it. The
-     * skinned screens in this mod pre-multiply their coordinates through {@link GuiScaleHelper} at
-     * layout time instead and work in screen space throughout, which is both simpler and the reason
-     * a tooltip issued from here needs no special handling.
-     */
     @Override
     protected void init() {
         super.init();
-        layout = GuiScaleHelper.Layout.panel(width, height, PANEL_W, PANEL_H);
+        layout = GuiScaleHelper.Layout.fit(width, height, W, H);
         panelX = layout.panelX();
         panelY = layout.panelY();
-        // Built here rather than at field init: a row's height depends on the scale, which does not
-        // exist until the screen has a size.
-        list = new ScrollList(rowStride());
-
-        int listX = panelX + FRAME + PAD;
-        int listY = panelY + headerH();
-        int listW = layout.panelW() - 2 * (FRAME + PAD);
-        int listH = listHeight();
-        list.setBounds(listX, listY, listW, listH);
-        list.setItemCount(memories.size());
     }
 
-    // Bands scale with the panel. `Layout.panel` clamps between 0.72x and 1.35x and floors the
-    // panel at 90px tall, so fixed bands would sum past the frame at the small end -- 30 + 46 + 26
-    // plus a gap is 110, and a list asked for -20 pixels draws its rows outside the panel.
-    //
-    // They grow but never shrink below their design size, though: what they hold is text and the
-    // sheet's own frame, and neither scales. Shrunk to 0.72 the header put its rule through the
-    // title and the detail band ran its third line out through its own bottom edge. The list
-    // absorbs the difference, and `listHeight` still floors it at one row.
-    private int band(int designPx) {
-        return Math.max(designPx, layout.s(designPx));
+    private int shelfCount() {
+        return Math.max(1, (memories.size() + PER_SHELF - 1) / PER_SHELF);
     }
 
-    private int headerH() {
-        return band(HEADER_H);
+    private int maxFirstShelf() {
+        return Math.max(0, shelfCount() - SHELVES);
     }
 
-    private int detailH() {
-        return band(DETAIL_H);
+    private int slotX(int column) {
+        return panelX + SLOT_X + column * SLOT_W;
     }
 
-    private int rowStride() {
-        return Math.max(font.lineHeight * 2 + WizardsMetrics.SPACE_S, layout.s(ROW_H));
+    private int slotY(int row) {
+        return panelY + SHELF_TOP + row * SHELF_H + 10;
     }
 
-    /** Whatever is left for the list, but never less than one row. */
-    private int listHeight() {
-        int remaining = layout.panelH() - headerH() - detailH()
-                - band(FOOTER_H) - WizardsMetrics.SPACE_M;
-        return Math.max(rowStride(), remaining);
+    /** The memory under a design-space point, or -1. */
+    private int phialAt(double x, double y) {
+        for (int row = 0; row < SHELVES; row++) {
+            for (int column = 0; column < PER_SHELF; column++) {
+                int index = (firstShelf + row) * PER_SHELF + column;
+                if (index >= memories.size()) {
+                    return -1;
+                }
+                int px = slotX(column) - 3;
+                int py = slotY(row) - 4;
+                if (x >= px && x < px + PHIAL_W + 12 && y >= py && y < py + PHIAL_H + 8) {
+                    return index;
+                }
+            }
+        }
+        return -1;
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        return list.mouseScrolled(scrollY) || super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        if (scrollY != 0 && maxFirstShelf() > 0) {
+            firstShelf = Mth.clamp(firstShelf - (int) Math.signum(scrollY), 0, maxFirstShelf());
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
     public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean isDoubleClick) {
         if (event.button() == 0) {
-            Integer row = list.indexAt(event.x(), event.y());
-            if (row != null) {
-                selected = selected == row ? -1 : row;
+            int index = phialAt(layout.unmapX(event.x()), layout.unmapY(event.y()));
+            if (index >= 0) {
+                selected = index;
                 return true;
             }
         }
@@ -188,179 +167,221 @@ public class PensieveScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderMenuBackground(graphics);
-
-        int panelW = layout.panelW();
-        int panelH = layout.panelH();
-        // The basin: carved stone with runes round its rim. It was the silvered-vellum sheet of the skin.
-        McStylePanel.drawNineSliceTiled(graphics, RIM, panelX, panelY, panelW, panelH,
-                WizardsMetrics.PANEL_SPRITE_SIZE, WizardsMetrics.PANEL_SPRITE_BORDER);
-        McStylePanel.drawSkinSeal(graphics, SKIN,
-                panelX + panelW - FRAME - McStylePanel.SEAL_SIZE, panelY + FRAME);
-        // A gap under the rule, because the list's inset starts SPACE_S above the band's foot and
-        // its edge would otherwise sit on the rule's lower line.
-        int ruleY = panelY + headerH() - WizardsMetrics.DIVIDER_H - WizardsMetrics.SPACE_S + 3;
-        graphics.fill(panelX + EDGE, ruleY, panelX + panelW - EDGE, ruleY + 1, STONE_GROOVE);
-        graphics.fill(panelX + EDGE, ruleY + 1, panelX + panelW - EDGE, ruleY + 2, STONE_LIP);
-
-        graphics.drawString(font, this.title, panelX + FRAME + PAD, panelY + TITLE_Y,
-                SKIN.ink(), false);
-
-        if (memories.isEmpty()) {
-            Component empty = Component.translatable("gui.wizards_and_beasts.pensieve.empty");
-            graphics.drawString(font, empty, panelX + (panelW - font.width(empty)) / 2,
-                    panelY + panelH / 2 - font.lineHeight, SKIN.muted(), false);
-            super.render(graphics, mouseX, mouseY, partialTick);
-            return;
-        }
-
-        renderList(graphics, mouseX, mouseY);
-        renderDetail(graphics);
-        renderFooter(graphics);
-
+        layout.applyScale(graphics);
+        int hovered = phialAt(layout.unmapX(mouseX), layout.unmapY(mouseY));
+        renderCabinet(graphics, hovered);
+        renderCard(graphics);
+        graphics.pose().popMatrix();
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
-    private void renderList(GuiGraphics graphics, int mouseX, int mouseY) {
-        int listX = list.rowLeft();
-        int listY = panelY + headerH();
-        pool(graphics, listX - WizardsMetrics.SPACE_S, listY - WizardsMetrics.SPACE_S,
-                layout.panelW() - 2 * (FRAME + PAD) + 2 * WizardsMetrics.SPACE_S,
-                listHeight() + 2 * WizardsMetrics.SPACE_S);
+    // ---------------------------------------------------------------- the cabinet
 
-        long now = Minecraft.getInstance().level != null
-                ? Minecraft.getInstance().level.getGameTime() : 0L;
-        Integer hovered = list.indexAt(mouseX, mouseY);
-        int rowW = list.rowWidth();
+    private void renderCabinet(GuiGraphics graphics, int hovered) {
+        int x = panelX;
+        int y = panelY;
+        graphics.fill(x, y, x + CAB_W, y + H, CAB_EDGE);
+        McStylePanel.drawTiled(graphics, WOOD, x + 2, y + 2, CAB_W - 4, H - 4, 64);
+        graphics.fill(x + 2, y + 2, x + CAB_W - 2, y + H - 2, 0x40000000);
+        // The brass plate with the cabinet's label.
+        Component label = Component.translatable("gui.wizards_and_beasts.pensieve.cabinet");
+        int pw = font.width(label) + 16;
+        int px = x + (CAB_W - pw) / 2;
+        graphics.fill(px, y + 6, px + pw, y + 19, PLATE_EDGE);
+        graphics.fill(px + 1, y + 7, px + pw - 1, y + 18, PLATE);
+        graphics.drawString(font, label, px + 8, y + 9, CAB_EDGE, false);
 
-        for (int index = list.firstVisible(); index < list.lastVisibleExclusive(); index++) {
-            int rowY = list.rowTop(index);
-            MemoryEntry memory = memories.get(index);
-            boolean isSelected = index == selected;
-
-            // Rows float on the memory-stuff; the one under the cursor or chosen lifts as a brighter wisp.
-            if (isSelected || (hovered != null && hovered == index)) {
-                int rowH = list.rowHeight() - 2;
-                graphics.fill(listX, rowY, listX + rowW, rowY + rowH, WISP);
-                graphics.fill(listX, rowY, listX + rowW, rowY + 1, WISP_EDGE);
-                if (isSelected) {
-                    graphics.fill(listX, rowY, listX + 2, rowY + rowH, SKIN.ink());
+        for (int row = 0; row < SHELVES; row++) {
+            int sy = panelY + SHELF_TOP + row * SHELF_H + 52;
+            graphics.fill(x + 6, sy, x + CAB_W - 6, sy + 4, SHELF);
+            graphics.fill(x + 6, sy + 4, x + CAB_W - 6, sy + 5, SHELF_SHADOW);
+            for (int column = 0; column < PER_SHELF; column++) {
+                int index = (firstShelf + row) * PER_SHELF + column;
+                if (index < memories.size()) {
+                    renderPhial(graphics, slotX(column), slotY(row), memories.get(index), index == selected,
+                            index == hovered);
                 }
             }
-
-            int tx = listX + WizardsMetrics.SPACE_S;
-            // Text stops short of the scrollbar's column: the age was right-aligned onto the bar ("0s agc").
-            int textRight = listX + rowW - WizardsMetrics.SPACE_S - WizardsMetrics.SCROLLBAR_W;
-            int tw = textRight - tx;
-            graphics.drawString(font, typeLabel(memory.type()), tx, rowY + 2,
-                    typeInk(memory.type()), false);
-
-            int nameX = tx + font.width(typeLabel(memory.type())) + WizardsMetrics.SPACE_S;
-            GuiText.drawFitted(graphics, font, prettySource(memory.source()), nameX, rowY + 2,
-                    tw - (nameX - tx), SKIN.ink());
-
-            renderIntensity(graphics, tx, rowY + 2 + WizardsMetrics.LINE_TIGHT + 1,
-                    tw / 2, memory.intensity());
-            String age = ageText(now, memory.createdGameTime()).getString();
-            graphics.drawString(font, age, textRight - font.width(age),
-                    rowY + 2 + WizardsMetrics.LINE_TIGHT, SKIN.muted(), false);
         }
-
-        list.renderScrollbar(graphics, SKIN);
+        if (maxFirstShelf() > 0) {
+            // Which shelves are showing, as a column of pips down the cabinet's right edge.
+            int count = shelfCount();
+            for (int i = 0; i < count; i++) {
+                boolean shown = i >= firstShelf && i < firstShelf + SHELVES;
+                int py = y + 30 + i * 6;
+                graphics.fill(x + CAB_W - 8, py, x + CAB_W - 5, py + 3, shown ? PLATE : SHELF);
+            }
+        }
     }
 
-    /**
-     * How strongly the memory is felt, as a drawn bar.
-     *
-     * <p>This was ten {@code |} characters in a magenta section code — a glyph count standing in for
-     * a bar, quantised to tenths for no reason but that ten pipes was a convenient number to type.
-     *
-     * <p>An outline in the thin ink rather than a solid track: filled in the frame ink it read as a
-     * black bar on the vellum, and the silver fill is too close to the vellum to stand on its own.
-     */
-    private void renderIntensity(GuiGraphics graphics, int x, int y, int w, float intensity) {
-        float clamped = Math.max(0.0f, Math.min(1.0f, intensity));
-        McStylePanel.drawBorder(graphics, x, y, w, BAR_H, SKIN.muted(), SKIN.muted());
-        graphics.fill(x + 1, y + 1, x + 1 + (int) ((w - 2) * clamped), y + BAR_H - 1, SKIN.accent());
+    private void renderPhial(GuiGraphics graphics, int x, int y, MemoryEntry memory, boolean isSelected,
+                             boolean isHovered) {
+        if (isSelected || isHovered) {
+            int frame = isSelected ? WizardsPalette.GILT_LIGHT : WizardsPalette.GILT_DARK;
+            graphics.renderOutline(x - 3, y - 4, PHIAL_W + 12, PHIAL_H + 8, frame);
+            if (isSelected) {
+                graphics.renderOutline(x - 2, y - 3, PHIAL_W + 10, PHIAL_H + 6, WizardsPalette.GILT);
+            }
+        }
+        int bx = x + 3;
+        // Cork and neck.
+        graphics.fill(bx + 3, y, bx + 9, y + 3, CORK);
+        graphics.fill(bx + 4, y + 3, bx + 8, y + 9, GLASS);
+        int ribbon = switch (memory.type()) {
+            case HAPPY -> RIBBON_HAPPY;
+            case PAINFUL -> RIBBON_PAINFUL;
+            case MUNDANE -> RIBBON_EVERYDAY;
+        };
+        graphics.fill(bx + 3, y + 5, bx + 9, y + 7, ribbon);
+        graphics.fill(bx + 9, y + 7, bx + 10, y + 9, ribbon);
+        // Body: glass, then the memory inside it up to how strongly it is felt, then the glass's edge and glint.
+        int top = y + 9;
+        int bottom = y + PHIAL_H;
+        graphics.fill(bx, top, bx + PHIAL_W, bottom, GLASS);
+        int inside = bottom - top - 2;
+        int level = Math.round(inside * Mth.clamp(memory.intensity(), 0.08f, 1.0f));
+        int colour = switch (memory.type()) {
+            case HAPPY -> HAPPY;
+            case PAINFUL -> PAINFUL;
+            case MUNDANE -> EVERYDAY;
+        };
+        for (int yy = bottom - 1 - level; yy < bottom - 1; yy++) {
+            // The stuff of memory is neither liquid nor gas: streaked with silver, never flat.
+            boolean streak = ((yy - top) & 3) == 0;
+            graphics.fill(bx + 1, yy, bx + PHIAL_W - 1, yy + 1, streak ? SILVER : colour);
+        }
+        graphics.renderOutline(bx, top, PHIAL_W, bottom - top, GLASS_EDGE);
+        graphics.fill(bx + 2, top + 2, bx + 3, bottom - 3, GLINT);
     }
 
-    /** The selected memory in full, in the band below the list. */
-    private void renderDetail(GuiGraphics graphics) {
-        int x = panelX + FRAME + PAD;
-        int w = layout.panelW() - 2 * (FRAME + PAD);
-        int y = panelY + headerH() + listHeight() + WizardsMetrics.SPACE_M;
+    // ---------------------------------------------------------------- the card
 
-        pool(graphics, x - WizardsMetrics.SPACE_S, y, w + 2 * WizardsMetrics.SPACE_S, detailH());
+    private void renderCard(GuiGraphics graphics) {
+        int x = panelX + CARD_X;
+        int y = panelY;
+        Ui.panel(graphics, S, x, y, CARD_W, H);
+        renderBasin(graphics, x + CARD_W / 2, y + 60);
 
-        int tx = x + WizardsMetrics.SPACE_S;
-        int ty = y + WizardsMetrics.SPACE_M;
+        int tx = x + 12;
+        int tw = CARD_W - 24;
+        int ty = y + 118;
         if (selected < 0 || selected >= memories.size()) {
-            graphics.drawString(font,
-                    Component.translatable("gui.wizards_and_beasts.pensieve.pick"),
-                    tx, ty, SKIN.muted(), false);
+            Component empty = Component.translatable("gui.wizards_and_beasts.pensieve.empty");
+            for (var line : font.split(empty, tw)) {
+                graphics.drawString(font, line, tx, ty, S.ink3(), false);
+                ty += 10;
+            }
             return;
         }
-
         MemoryEntry memory = memories.get(selected);
-        long now = Minecraft.getInstance().level != null
-                ? Minecraft.getInstance().level.getGameTime() : 0L;
+        long now = Minecraft.getInstance().level != null ? Minecraft.getInstance().level.getGameTime() : 0L;
+        Component type = typeLabel(memory.type());
+        graphics.drawString(font, type, tx, ty, typeInk(memory.type()), false);
+        GuiText.drawFitted(graphics, font, prettySource(memory.source()), tx + font.width(type) + 4, ty,
+                tw - font.width(type) - 4, S.ink());
+        graphics.fill(tx, ty + 11, tx + tw, ty + 12, S.edge());
+        leader(graphics, tx, tx + tw, ty + 18, Component.translatable("gui.wizards_and_beasts.pensieve.strength"),
+                Component.translatable("gui.wizards_and_beasts.pensieve.strength_value",
+                        Component.translatable(strengthKey(memory.intensity())),
+                        Math.round(memory.intensity() * 100.0f)));
+        leader(graphics, tx, tx + tw, ty + 30, Component.translatable("gui.wizards_and_beasts.pensieve.drawn_label"),
+                ageText(now, memory.createdGameTime()));
+        leader(graphics, tx, tx + tw, ty + 42, Component.translatable("gui.wizards_and_beasts.pensieve.in_cabinet"),
+                Component.translatable("gui.wizards_and_beasts.pensieve.phials", memories.size()));
+        GuiText.drawFitted(graphics, font, Component.translatable("gui.wizards_and_beasts.pensieve.pour").getString(),
+                tx, ty + 58, tw, S.ink3());
 
-        graphics.drawString(font, typeLabel(memory.type()), tx, ty, typeInk(memory.type()), false);
-        GuiText.drawFitted(graphics, font, prettySource(memory.source()),
-                tx + font.width(typeLabel(memory.type())) + WizardsMetrics.SPACE_S, ty,
-                w - font.width(typeLabel(memory.type())) - WizardsMetrics.SPACE_L, SKIN.ink());
-        ty += WizardsMetrics.LINE_BODY;
+        // The key to the ribbons.
+        int ly = y + H - 22;
+        int lx = tx;
+        lx = key(graphics, lx, ly, RIBBON_HAPPY, typeLabel(MemoryType.HAPPY));
+        lx = key(graphics, lx, ly, RIBBON_PAINFUL, typeLabel(MemoryType.PAINFUL));
+        key(graphics, lx, ly, RIBBON_EVERYDAY, typeLabel(MemoryType.MUNDANE));
+    }
 
-        graphics.drawString(font, Component.translatable(
-                        "gui.wizards_and_beasts.pensieve.intensity",
-                        Math.round(memory.intensity() * 100.0f)),
-                tx, ty, SKIN.muted(), false);
-        ty += WizardsMetrics.LINE_TIGHT;
-        graphics.drawString(font, Component.translatable(
-                        "gui.wizards_and_beasts.pensieve.drawn", ageText(now, memory.createdGameTime())),
-                tx, ty, SKIN.muted(), false);
+    private int key(GuiGraphics graphics, int x, int y, int colour, Component label) {
+        graphics.fill(x, y + 2, x + 6, y + 5, colour);
+        graphics.drawString(font, label, x + 9, y, S.ink2(), false);
+        return x + 9 + font.width(label) + 8;
+    }
+
+    private void leader(GuiGraphics graphics, int x, int right, int y, Component key, Component value) {
+        graphics.drawString(font, key, x, y, S.ink2(), false);
+        int vw = font.width(value);
+        graphics.drawString(font, value, right - vw, y, S.ink(), false);
+        for (int dx = x + font.width(key) + 3; dx < right - vw - 3; dx += 3) {
+            graphics.fill(dx, y + 6, dx + 1, y + 7, S.edge());
+        }
     }
 
     /**
-     * A pool of memory sunk into the stone: the silvery stuff (tiled, so it has no seam) inside a carved
-     * edge -- shadow along the top and left inside the lip, the lip lit along the bottom and right.
+     * The basin seen from a little above: a carved stone ring with runes round it, and the silvery stuff inside
+     * turning slowly. Drawn with row fills; the memory itself is the tiled memory texture, one row at a time.
      */
-    private void pool(GuiGraphics graphics, int x, int y, int w, int h) {
-        McStylePanel.drawTiled(graphics, MEMORY, x, y, w, h, MEMORY_TILE);
-        graphics.fill(x, y, x + w, y + 1, STONE_GROOVE);
-        graphics.fill(x, y, x + 1, y + h, STONE_GROOVE);
-        graphics.fill(x, y + h - 1, x + w, y + h, STONE_LIP);
-        graphics.fill(x + w - 1, y, x + w, y + h, STONE_LIP);
+    private void renderBasin(GuiGraphics graphics, int cx, int cy) {
+        ellipse(graphics, cx, cy + 4, 62, 26, STONE_DARK);
+        ellipse(graphics, cx, cy, 62, 26, STONE);
+        ellipse(graphics, cx, cy + 1, 52, 20, STONE_DARK);
+        int rx = 50;
+        int ry = 19;
+        for (int dy = -ry; dy <= ry; dy++) {
+            int half = (int) Math.round(rx * Math.sqrt(1.0 - (double) (dy * dy) / (ry * ry)));
+            if (half > 0) {
+                graphics.blit(RenderPipelines.GUI_TEXTURED, MEMORY, cx - half, cy + 1 + dy, (float) (rx - half),
+                        (float) (dy + ry), 2 * half, 1, 2 * half, 1, 64, 64);
+            }
+        }
+        // Runes round the lip.
+        for (int k = 0; k < 18; k++) {
+            double a = Math.PI * 2 * k / 18;
+            int x = cx + (int) Math.round(57 * Math.cos(a));
+            int y = cy + (int) Math.round(23 * Math.sin(a));
+            graphics.fill(x, y, x + 2, y + 1, k % 3 == 0 ? RUNE : STONE_LIGHT);
+        }
+        // The chosen memory turning in the basin: a spiral of its colour and silver.
+        if (selected >= 0 && selected < memories.size()) {
+            int colour = typeInk(memories.get(selected).type());
+            long t = Minecraft.getInstance().level != null ? Minecraft.getInstance().level.getGameTime() : 0L;
+            double turn = t * 0.05;
+            for (int i = 0; i < 90; i++) {
+                double a = turn + i * 0.21;
+                double r = 4 + i * 0.48;
+                int x = cx + (int) Math.round(r * Math.cos(a));
+                int y = cy + 1 + (int) Math.round(r * 0.38 * Math.sin(a));
+                graphics.fill(x, y, x + 1, y + 1, (i & 1) == 0 ? colour : SILVER);
+            }
+        }
     }
 
-    /** How many memories there are, and whether the list moves. */
-    private void renderFooter(GuiGraphics graphics) {
-        Component count = Component.translatable("gui.wizards_and_beasts.pensieve.count",
-                memories.size());
-        Component note = list.scrollable()
-                ? Component.translatable("gui.wizards_and_beasts.pensieve.count_scroll", count)
-                : count;
-        graphics.drawString(font, note, panelX + FRAME + PAD,
-                panelY + layout.panelH() - EDGE - font.lineHeight, SKIN.muted(), false);
+    private static void ellipse(GuiGraphics graphics, int cx, int cy, int rx, int ry, int colour) {
+        for (int dy = -ry; dy <= ry; dy++) {
+            int half = (int) Math.round(rx * Math.sqrt(1.0 - (double) (dy * dy) / (ry * ry)));
+            graphics.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, colour);
+        }
+    }
+
+    private static String strengthKey(float intensity) {
+        if (intensity >= 0.75f) {
+            return "gui.wizards_and_beasts.pensieve.strength.vivid";
+        }
+        if (intensity >= 0.45f) {
+            return "gui.wizards_and_beasts.pensieve.strength.clear";
+        }
+        return "gui.wizards_and_beasts.pensieve.strength.faint";
+    }
+
+    /** The type's ink on the card: gold-brown, rubric, or the page's second voice. */
+    private int typeInk(MemoryType type) {
+        return switch (type) {
+            case HAPPY -> WizardsPalette.GILT_DARK;
+            case PAINFUL -> WizardsPalette.PAGE_RUBRIC;
+            case MUNDANE -> S.ink2();
+        };
     }
 
     private Component typeLabel(MemoryType type) {
         return Component.translatable(
                 "gui.wizards_and_beasts.pensieve.type." + type.name().toLowerCase(java.util.Locale.ROOT));
-    }
-
-    /**
-     * The type's colour on this material.
-     *
-     * <p>Happy and painful were {@code §6} and {@code §4} — chat colours, chosen for a black chat
-     * window. Mundane is the material's own second voice, which is what "unremarkable" should look
-     * like here rather than a grey borrowed from somewhere else.
-     */
-    private int typeInk(MemoryType type) {
-        return switch (type) {
-            case HAPPY -> happyInk;
-            case PAINFUL -> painfulInk;
-            case MUNDANE -> SKIN.muted();
-        };
     }
 
     /**
