@@ -144,7 +144,7 @@ public class MinistryLicenceScreen extends Screen {
                 EMBLEM_SIZE, EMBLEM_SIZE, EMBLEM_SIZE, EMBLEM_SIZE);
         int tx = panelX + PAD + EMBLEM_SIZE + 8;
         graphics.drawString(font, Component.translatable("gui.wizards_and_beasts.licence.ministry"), tx, panelY + 15, ink, false);
-        Component dept = data == null ? Component.translatable("gui.wizards_and_beasts.licence.header")
+        Component dept = data == null ? Component.translatable("gui.wizards_and_beasts.licence.blank_form")
                 : Component.translatable("gui.wizards_and_beasts.licence.department." + data.type().getSerializedName());
         GuiText.drawFitted(graphics, font, dept.getString(), tx, panelY + 26, PANEL_W - PAD - (tx - panelX), SKIN.muted());
         graphics.fill(panelX + PAD + 2, panelY + 42, panelX + PANEL_W - PAD - 2, panelY + 43, ink);
@@ -266,7 +266,8 @@ public class MinistryLicenceScreen extends Screen {
                 : Component.translatable("gui.wizards_and_beasts.licence.next_rank",
                         Component.translatable(required.translationKey()),
                         Component.translatable(data.type().examinedSubject().translationKey()));
-        for (FormattedCharSequence seq : font.split(next, sx - 8 - x)) {
+        // Kept to the fields' column: the signature's "for the Minister" overhangs the seal column to its left.
+        for (FormattedCharSequence seq : font.split(next, Math.min(sx - 8 - x, FIELD_X + FIELD_W))) {
             graphics.drawString(font, seq, x, y, SKIN.muted(), false);
             y += 10;
         }

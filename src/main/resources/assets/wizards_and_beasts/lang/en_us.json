@@ -10657,6 +10657,7 @@
   "floo.wizards_and_beasts.gui.register.private.note": "only those who have been here",
   "floo.wizards_and_beasts.gui.register.stamp": "FEE PAID ON",
   "gui.wizards_and_beasts.licence.ministry": "MINISTRY OF MAGIC",
+  "gui.wizards_and_beasts.licence.blank_form": "A blank form, not yet issued",
   "gui.wizards_and_beasts.licence.title_of": "%s Licence",
   "gui.wizards_and_beasts.licence.certify": "This is to certify that the holder has satisfied the Ministry's examiners.",
   "gui.wizards_and_beasts.licence.rank_of": "%s of %s",

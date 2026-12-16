@@ -37,7 +37,7 @@ import java.util.List;
 public class OWLExamScreen extends ScaledParchmentScreen {
 
     private static final int BG_WIDTH = 320;
-    private static final int BG_HEIGHT = 238;
+    private static final int BG_HEIGHT = 248;
     /** One paper's two lines in the sitting view. */
     private static final int PAPER_H = 22;
 
@@ -105,7 +105,7 @@ public class OWLExamScreen extends ScaledParchmentScreen {
 
     private static final int CARD_Y = 64;
     private static final int CARD_W = 142;
-    private static final int CARD_H = 126;
+    private static final int CARD_H = 136;
     private static final int DESK_BUTTON_H = 18;
 
     private int owlCardX() {

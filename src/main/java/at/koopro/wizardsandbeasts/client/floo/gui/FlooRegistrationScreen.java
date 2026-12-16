@@ -32,7 +32,7 @@ import org.lwjgl.glfw.GLFW;
 public class FlooRegistrationScreen extends Screen {
 
     private static final int PANEL_W = 280;
-    private static final int PANEL_H = 190;
+    private static final int PANEL_H = 172;
     /** The Authority's letterhead band across the top: soot green with the green fire of the Floo along its foot. */
     private static final int BAND_H = 34;
     private static final int BAND = 0xFF1C4A24;

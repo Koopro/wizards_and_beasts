@@ -53,7 +53,7 @@ import java.util.Map;
  */
 public class ProfessionSelectionScreen extends ScaledParchmentScreen {
 
-    private static final int W = 468;
+    private static final int W = 478;
     private static final int H = 290;
     private static final int COLS = 4;
     private static final int LEAF_W = 70;
@@ -61,7 +61,7 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
     private static final int GAP = 5;
     private static final int GRID_X = 12;
     private static final int GRID_Y = 24;
-    private static final int DETAIL_X = 306;
+    private static final int DETAIL_X = 316;
     private static final int DETAIL_Y = 22;
     private static final int BUTTON_H = 16;
 
