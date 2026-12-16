@@ -49,6 +49,17 @@ class SpellVfxCodecTest {
     }
 
     @Test
+    void anImpactVoiceRoundTripsAndIsOptional() {
+        SpellVfx voiced = parse("{\"impactSound\":\"wizards_and_beasts:spell_impact_jet\"}");
+        assertEquals("wizards_and_beasts:spell_impact_jet", voiced.impactSound().orElseThrow().toString());
+        JsonElement encoded = SpellVfx.CODEC.encodeStart(JsonOps.INSTANCE, voiced)
+                .getOrThrow(message -> new AssertionError("encode failed: " + message));
+        assertEquals(voiced, SpellVfx.CODEC.parse(JsonOps.INSTANCE, encoded)
+                .getOrThrow(message -> new AssertionError("parse failed: " + message)));
+        assertTrue(parse("{}").impactSound().isEmpty());
+    }
+
+    @Test
     void everyFieldIsOptional() {
         SpellVfx empty = parse("{}");
         assertEquals(SpellVfx.Style.ARCANE_MOTE, empty.trail());

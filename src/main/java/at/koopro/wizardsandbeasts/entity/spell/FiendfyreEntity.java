@@ -87,7 +87,7 @@ public class FiendfyreEntity extends Entity {
         fire.controlChance = controlChance;
         fire.turned = caster == null;
         level.addFreshEntity(fire);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1.4f, 0.5f);
+        level.playSound(null, at.x, at.y, at.z, at.koopro.wizardsandbeasts.registry.ModSounds.SPELL_IMPACT_BLAST.get(), SoundSource.HOSTILE, 1.4f, 0.6f);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 0.5f, 1.6f);
         return fire;
     }

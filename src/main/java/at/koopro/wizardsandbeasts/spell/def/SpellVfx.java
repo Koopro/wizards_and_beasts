@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.spell.def;
 import at.koopro.wizardsandbeasts.spell.core.SpellFamily;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -34,7 +35,8 @@ import java.util.Optional;
  * problem, and a datapack that asks for ten thousand embers should get the cap, not the frame drop.
  */
 @NullMarked
-public record SpellVfx(Style trail, Style impact, int trailDensity, int impactCount) {
+public record SpellVfx(Style trail, Style impact, int trailDensity, int impactCount,
+                       Optional<Identifier> impactSound) {
 
     /** Hard ceiling per burst. Ten to twenty reads as an effect; a hundred reads as a stutter. */
     public static final int MAX_IMPACT_COUNT = 48;
@@ -88,7 +90,13 @@ public record SpellVfx(Style trail, Style impact, int trailDensity, int impactCo
         }
     }
 
+    /** The look alone, with no impact voice of its own: what every spell had before {@code impactSound}. */
+    public SpellVfx(Style trail, Style impact, int trailDensity, int impactCount) {
+        this(trail, impact, trailDensity, impactCount, Optional.empty());
+    }
+
     public SpellVfx {
+        impactSound = impactSound == null ? Optional.empty() : impactSound;
         trailDensity = Math.max(0, Math.min(MAX_TRAIL_DENSITY, trailDensity));
         impactCount = Math.max(0, Math.min(MAX_IMPACT_COUNT, impactCount));
     }
@@ -97,7 +105,10 @@ public record SpellVfx(Style trail, Style impact, int trailDensity, int impactCo
             Style.CODEC.optionalFieldOf("trail", Style.ARCANE_MOTE).forGetter(SpellVfx::trail),
             Style.CODEC.optionalFieldOf("impact", Style.ARCANE_MOTE).forGetter(SpellVfx::impact),
             Codec.INT.optionalFieldOf("trailDensity", 1).forGetter(SpellVfx::trailDensity),
-            Codec.INT.optionalFieldOf("impactCount", 12).forGetter(SpellVfx::impactCount)
+            Codec.INT.optionalFieldOf("impactCount", 12).forGetter(SpellVfx::impactCount),
+            // The sound a hit makes, by the kind of spell (spell_impact_jet / _blast / _cut). Absent: the hit is
+            // heard only through whatever its effects play, which is how every bolt but three sounded until now.
+            Identifier.CODEC.optionalFieldOf("impactSound").forGetter(SpellVfx::impactSound)
     ).apply(instance, SpellVfx::new));
 
     /**

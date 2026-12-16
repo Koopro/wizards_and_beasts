@@ -4,14 +4,14 @@
   "category": "dark_arts",
   "cooldownTicks": 100,
   "baseDamage": 4.0,
-  "color": -13755833,
+  "color": -3551528,
   "projectileSpeed": 2.2,
   "projectileSpread": 0.02,
   "castType": "projectile",
   "sound": {
-    "id": "minecraft:entity.player.attack.sweep",
+    "id": "wizards_and_beasts:spell_cast_cut",
     "volume": 0.9,
-    "pitch": 1.4
+    "pitch": 0.8
   },
   "requirement": {
     "type": "proficiency",
@@ -32,7 +32,8 @@
     "trail": "dark_wisp",
     "impact": "dark_wisp",
     "trailDensity": 1,
-    "impactCount": 14
+    "impactCount": 14,
+    "impactSound": "wizards_and_beasts:spell_impact_cut"
   },
   "relation": "base"
 }

@@ -4,7 +4,6 @@ import at.koopro.wizardsandbeasts.spell.core.*;
 import at.koopro.wizardsandbeasts.spell.cast.*;
 import at.koopro.wizardsandbeasts.spell.lib.*;
 import at.koopro.wizardsandbeasts.spell.beam.*;
-import net.minecraft.sounds.SoundEvents;
 
 public class Imperio extends Spell {
 
@@ -16,7 +15,7 @@ public class Imperio extends Spell {
     protected SpellProperties buildProperties() {
         return SpellProperties.targeted(7.0f)
                 .controlsMob(150)
-                .sound(SoundEvents.ENDER_PEARL_THROW, 0.8f, 0.5f)
+                .sound(at.koopro.wizardsandbeasts.registry.ModSounds.SPELL_CAST_DARK.get(), 0.6f, 1.2f)
                 .build();
     }
 

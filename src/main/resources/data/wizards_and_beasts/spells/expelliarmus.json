@@ -5,9 +5,9 @@
   "cooldownTicks": 50,
   "color": -1563090,
   "sound": {
-    "id": "minecraft:item.trident.return",
+    "id": "wizards_and_beasts:spell_cast_disarm",
     "volume": 0.7,
-    "pitch": 1.55
+    "pitch": 1.0
   },
   "castType": "projectile",
   "projectileSpeed": 1.6,

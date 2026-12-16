@@ -6,9 +6,9 @@
   "color": -13210,
   "castType": "self",
   "sound": {
-    "id": "wizards_and_beasts:spell_cast_charm",
+    "id": "wizards_and_beasts:spell_whip_crack",
     "volume": 0.65,
-    "pitch": 1.25
+    "pitch": 1.0
   },
   "requirement": {
     "type": "none"

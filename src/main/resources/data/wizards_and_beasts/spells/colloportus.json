@@ -8,9 +8,9 @@
   "range": 5.0,
   "opensBlocks": true,
   "sound": {
-    "id": "minecraft:block.iron_door.close",
+    "id": "wizards_and_beasts:spell_cast_chime",
     "volume": 0.75,
-    "pitch": 1.15
+    "pitch": 0.8
   },
   "requirement": {
     "type": "knows",

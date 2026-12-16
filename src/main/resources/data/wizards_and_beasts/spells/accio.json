@@ -8,9 +8,9 @@
   "range": 16.0,
   "pullStrength": 2.0,
   "sound": {
-    "id": "minecraft:entity.ender_pearl.throw",
+    "id": "wizards_and_beasts:spell_cast_chime",
     "volume": 0.7,
-    "pitch": 1.2
+    "pitch": 1.1
   },
   "requirement": {
     "type": "knows",

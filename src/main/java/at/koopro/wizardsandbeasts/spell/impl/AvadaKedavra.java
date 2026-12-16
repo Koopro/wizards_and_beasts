@@ -4,7 +4,6 @@ import at.koopro.wizardsandbeasts.spell.core.*;
 import at.koopro.wizardsandbeasts.spell.cast.*;
 import at.koopro.wizardsandbeasts.spell.lib.*;
 import at.koopro.wizardsandbeasts.spell.beam.*;
-import net.minecraft.sounds.SoundEvents;
 
 public class AvadaKedavra extends Spell {
 
@@ -16,7 +15,7 @@ public class AvadaKedavra extends Spell {
     protected SpellProperties buildProperties() {
         // "A jet of green light" — a cold magical incantation, not a fiery blaze shot.
         return SpellProperties.beamLethal(50.0f)
-                .sound(SoundEvents.EVOKER_CAST_SPELL, 1.0f, 0.5f)
+                .sound(at.koopro.wizardsandbeasts.registry.ModSounds.SPELL_CAST_DARK.get(), 1.0f, 0.7f)
                 .build();
     }
 

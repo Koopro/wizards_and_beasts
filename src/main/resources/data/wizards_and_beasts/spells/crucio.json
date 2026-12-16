@@ -8,9 +8,9 @@
   "castType": "beam_channel",
   "range": 50.0,
   "sound": {
-    "id": "minecraft:entity.blaze.shoot",
+    "id": "wizards_and_beasts:spell_cast_dark",
     "volume": 1.0,
-    "pitch": 0.8
+    "pitch": 0.9
   },
   "requirement": {
     "type": "proficiency",

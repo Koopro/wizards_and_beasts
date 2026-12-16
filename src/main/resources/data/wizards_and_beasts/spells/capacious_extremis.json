@@ -7,9 +7,9 @@
   "castType": "self",
   "selfEffects": [],
   "sound": {
-    "id": "minecraft:block.end_portal_frame.fill",
-    "volume": 0.5,
-    "pitch": 1.1
+    "id": "wizards_and_beasts:spell_cast_chime",
+    "volume": 0.6,
+    "pitch": 0.9
   },
   "vfx": {
     "trail": "arcane_mote",

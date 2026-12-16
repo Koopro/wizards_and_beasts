@@ -85,3 +85,31 @@ bench (client); outcomes play for everyone near it (server).
 | bench_core_lost | bench/core_lost | the core does not take | a hiss, the magic going out |
 | bench_sparks | bench/sparks | a clean wand's first sparks | PS ch.5: "a stream of red and gold sparks ... like a firework" |
 | bench_fizzle | bench/fizzle | a flawed wand's first sparks | a thin sputter and a puff of smoke |
+
+## Spell voices (2026-12-16)
+
+Fourteen events from `tools/spell_sfx.py` (local tool, own building blocks, same rules: numbers only, 48 kHz mono,
+three variants, peak about -6 dBFS). They replace the vanilla events 46 spell JSONs named (Stupefy played the
+Wither's shot, ten spells the Blaze's). Rule taken from the film sound editors of the first films: nothing electronic
+or futuristic, an element spell sounds like its element. A spell names its cast voice in `sound.id` and its hit voice
+in `vfx.impactSound`; `SpellVoiceDataTest` checks every id against this file and keeps castable spells off vanilla
+(Aguamenti's bucket splash is the one allowed exception until a water voice exists).
+
+| Event id | File (`sounds/spell/…_1..3.ogg`) | Spells | Reference |
+|---|---|---|---|
+| spell_cast_jet | cast_jet | Stupefy, Impedimenta, Petrificus, Everte Statum, Flipendo, Depulso, Obscuro, Confundo, Langlock | duelling jets: a tear of air, a snap, sparks |
+| spell_cast_disarm | cast_disarm | Expelliarmus | CoS 11, the duelling club: a whip-crack ahead of the jet |
+| spell_cast_blast | cast_blast | Confringo, Expulso, Bombarda, Incendio, Fiendfyre | a fiery whump leaving the wand |
+| spell_cast_cut | cast_cut | Diffindo, Sectumsempra | a thin blade through air, a cold ring |
+| spell_cast_jinx | cast_jinx | Tarantallegra, Rictusempra, Furnunculus, Levicorpus, Liberacorpus, Engorgio, Reducio | a light whoosh, a wobbling note |
+| spell_cast_chime | cast_chime | Alohomora, Colloportus, Reparo, Finite, Accio, Revelio, Episkey, Rennervate … | a wand tap and a small glass bell |
+| spell_cast_frost | cast_frost | Glacius, Frigora | frost cracking, glassy tinkle |
+| spell_cast_lumos | cast_lumos | Lumos, Lumos Maxima, Nox (low) | a soft bloom, no bang |
+| spell_whip_crack | whip_crack | Riddikulus | PoA 7: "a noise like a whip-crack" |
+| spell_impact_jet / _blast / _cut | impact_* | hits, by the spell's `vfx.impactSound` (bodies and blocks; blocks at 0.7) | a thump and sparks / boom and debris / a slice |
+| spell_hit_confirm | hit_confirm | sent to the caster alone when their bolt, cone or targeted spell strikes a living thing (`SpellHitAudio`) | a soft tock and a small chime, like a bow's ding |
+| spell_flyby | flyby | client only: a bolt whose path this tick passes within 2.5 blocks of you (not yours) (`SpellFlybySound`) | a passing whizz |
+
+Java spells moved off vanilla in the same pass: Avada Kedavra and Imperio cast with `spell_cast_dark`, Protego with
+`spell_cast_defense`, Fiendfyre with `spell_cast_blast` (its loosing uses `spell_impact_blast`). Still vanilla: the
+Obscurus pair and the Fiendfyre roar and burn loop.

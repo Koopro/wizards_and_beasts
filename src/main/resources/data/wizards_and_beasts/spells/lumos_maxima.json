@@ -3,13 +3,13 @@
   "canonTier": "film",
   "category": "utility",
   "cooldownTicks": 300,
-  "color": -11096679,
+  "color": -2344,
   "baseEffectDurationTicks": 200,
   "castType": "self",
   "sound": {
-    "id": "minecraft:block.beacon.activate",
+    "id": "wizards_and_beasts:spell_cast_lumos",
     "volume": 0.7,
-    "pitch": 1.8
+    "pitch": 0.85
   },
   "requirement": {
     "type": "proficiency",

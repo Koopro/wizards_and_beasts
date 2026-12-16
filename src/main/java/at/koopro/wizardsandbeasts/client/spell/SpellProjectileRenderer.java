@@ -1,7 +1,8 @@
 package at.koopro.wizardsandbeasts.client.spell;
 
 import at.koopro.wizardsandbeasts.client.beam.BeamStyle;
-import at.koopro.wizardsandbeasts.client.beam.Laser;
+import at.koopro.wizardsandbeasts.client.beam.BeamGeometry;
+import at.koopro.wizardsandbeasts.client.beam.BeamRenderTypes;
 import at.koopro.wizardsandbeasts.entity.spell.SpellProjectileEntity;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.SpellIds;
@@ -18,7 +19,7 @@ import java.util.Map;
 
 /**
  * Draws a spell bolt as a jet of light: a short rod in the spell's colour, built from the beams' own whole-pixel
- * geometry ({@link Laser} → {@code BeamGeometry}), two stepped shells and a few sparks, alpha-blended so the colour
+ * geometry ({@code BeamGeometry.comet}), two stepped shells and a few sparks, alpha-blended so the colour
  * stays the spell's colour against a bright sky.
  *
  * <p>Until 2026-11-13 bolts were a 0.05-block additive comet; from ten blocks in daylight every one of them was a
@@ -38,9 +39,6 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
     /** How far a jet's core is lifted toward white. */
     static final float CORE_WHITE = 0.82f;
 
-    /** Stateless shape, shared rather than built per bolt per frame. */
-    private static final Laser LASER = new Laser();
-
     static final Map<String, Jet> JETS = Map.ofEntries(
             Map.entry("diffindo", new Jet(1.0f, 2.2)),
             Map.entry("confringo", new Jet(3.0f, 1.1)),
@@ -48,7 +46,9 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
             Map.entry("engorgio", new Jet(3.0f, 1.3)),
             Map.entry("reducio", new Jet(1.0f, 1.2)),
             Map.entry("langlock", new Jet(1.0f, 1.4)),
-            Map.entry("obscuro", new Jet(2.0f, 1.2)));
+            Map.entry("obscuro", new Jet(2.0f, 1.2)),
+            // Canon: an invisible sword (HBP 24); film: a small white flash. A thin pale stroke like Diffindo's.
+            Map.entry("sectumsempra", new Jet(1.0f, 2.0)));
 
     /** The jet a spell flies as: its own build if it has one, else the plain two-pixel jet. */
     static Jet jetFor(String spellId) {
@@ -95,13 +95,16 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
         double length = Math.min(state.jet.length(), Math.max(0.2, state.flown * speed));
         int rgb = state.spellColor & 0xFFFFFF;
         // Film look (owner, 2026-11-17: "white core for the beams"): a white-hot core, a breath of the spell's colour
-        // left in it, and the colour carried by the shells around it. The core is a pixel thinner than the jet's
-        // build so the coloured shells still frame it at every width.
+        // left in it, and the colour carried by the shells around it. The head carries the jet's full build and the
+        // comet thins a pixel at a time behind it; the shells frame the head at every width.
         int core = mixRgb(rgb, 0xFFFFFF, CORE_WHITE);
-        float width = Math.max(1.0f, state.jet.widthPx() - 1.0f);
+        float width = Math.max(1.0f, state.jet.widthPx());
         BeamStyle style = new BeamStyle(width, width, core, rgb, 1.0f, 0.85f, 2, 0.0f, false, 0.5f);
-        LASER.render(style, dir.scale(-length), Vec3.ZERO, 1.0f, 0,
-                poseStack, collector, (int) state.flown, state.flown - (int) state.flown);
+        // Drawn as a comet, thick at the head and thinning to the tail (2026-12-16): the same rod as a uniform box read
+        // as a lit tube carried through the air.
+        Vec3 tail = dir.scale(-length);
+        collector.submitCustomGeometry(poseStack, BeamRenderTypes.forStyle(style), (pose, consumer) ->
+                BeamGeometry.comet(style, tail, Vec3.ZERO, pose.pose(), consumer));
     }
 
     private static int mixRgb(int a, int b, float t) {

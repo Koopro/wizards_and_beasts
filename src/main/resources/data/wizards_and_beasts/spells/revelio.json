@@ -7,9 +7,9 @@
   "range": 14.0,
   "baseEffectDurationTicks": 140,
   "sound": {
-    "id": "minecraft:block.amethyst_block.chime",
+    "id": "wizards_and_beasts:spell_cast_chime",
     "volume": 0.7,
-    "pitch": 1.3
+    "pitch": 1.0
   },
   "canonTier": "expanded",
   "implementationState": "implemented",

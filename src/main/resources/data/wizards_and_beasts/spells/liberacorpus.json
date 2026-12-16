@@ -7,9 +7,9 @@
   "castType": "targeted",
   "range": 8.0,
   "sound": {
-    "id": "minecraft:entity.experience_orb.pickup",
-    "volume": 0.55,
-    "pitch": 1.35
+    "id": "wizards_and_beasts:spell_cast_jinx",
+    "volume": 0.6,
+    "pitch": 1.05
   },
   "requirement": {
     "type": "knows",

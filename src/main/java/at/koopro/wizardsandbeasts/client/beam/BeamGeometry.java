@@ -126,6 +126,72 @@ public final class BeamGeometry {
     }
 
     /**
+     * A spell bolt in flight: the beam's rod and shells, but drawn as a comet that is thick at the head and thins in
+     * whole-pixel steps toward the tail. A bolt drawn as {@link #segment} was a uniform rod in a uniform box, which
+     * read as a lit tube carried through the air rather than as a jet of light (spell showcase, 2026-12-16).
+     *
+     * <p>Head third: the full core with its spine; middle: a pixel thinner; last sixth: one pixel at reduced opacity.
+     * The shells only wrap the front of the bolt, the outer one less of it than the inner, so the colour gathers at
+     * the head. No sparks: the bolt's own trail particles do that job behind it.
+     *
+     * @param tail where the jet's tail is drawn, in the base pose's space
+     * @param head the bolt itself
+     */
+    public static void comet(BeamStyle style, Vec3 tail, Vec3 head, Matrix4f basePose, VertexConsumer consumer) {
+        float length = (float) tail.distanceTo(head);
+        if (length < 1e-4f) {
+            return;
+        }
+        double dx = head.x - tail.x;
+        double dy = head.y - tail.y;
+        double dz = head.z - tail.z;
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        float yaw = (float) Math.toDegrees(Math.atan2(dz, dx)) - 90f;
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, horizontal));
+        Matrix4f m = SCRATCH.set(basePose);
+        m.translate((float) tail.x, (float) tail.y, (float) tail.z);
+        m.rotateY((float) Math.toRadians(-yaw));
+        m.rotateX((float) Math.toRadians(pitch));
+        m.rotateX((float) (Math.PI / 2.0));
+
+        int wPx = Math.max(1, Math.round(style.width()));
+        int hPx = Math.max(1, Math.round(style.height()));
+        int shells = Math.min(style.bloomLayers(), SHELL_STEPS.length);
+        for (int i = shells; i >= 1; i--) {
+            float t = shells == 1 ? 1f : (i - 1) / (float) (shells - 1);
+            int tone = mix(mix(style.coreColor(), style.glowColor(), 0.5f), style.glowColor(), t);
+            float d = i * PX;
+            float from = length * (1f - COMET_SHELL_REACH[i - 1]);
+            emitBox(m, consumer, -wPx * PX * 0.5f - d, from, -hPx * PX * 0.5f - d,
+                    wPx * PX * 0.5f + d, length + d, hPx * PX * 0.5f + d,
+                    tone, style.glowOpacity() * SHELL_STEPS[i - 1]);
+        }
+        if (style.coreOpacity() <= 0f) {
+            return;
+        }
+        float headFrom = length * COMET_HEAD_FROM;
+        float midFrom = length * COMET_MID_FROM;
+        emitBox(m, consumer, -wPx * PX * 0.5f, headFrom, -hPx * PX * 0.5f, wPx * PX * 0.5f, length, hPx * PX * 0.5f,
+                style.coreColor(), style.coreOpacity());
+        if (wPx >= 2 && hPx >= 2) {
+            emitBox(m, consumer, -PX * 0.5f, headFrom, -PX * 0.5f, PX * 0.5f, length, PX * 0.5f,
+                    mix(style.coreColor(), 0xFFFFFF, 0.6f), style.coreOpacity());
+        }
+        int midW = Math.max(1, wPx - 1);
+        int midH = Math.max(1, hPx - 1);
+        emitBox(m, consumer, -midW * PX * 0.5f, midFrom, -midH * PX * 0.5f, midW * PX * 0.5f, headFrom,
+                midH * PX * 0.5f, style.coreColor(), style.coreOpacity());
+        emitBox(m, consumer, -PX * 0.5f, 0, -PX * 0.5f, PX * 0.5f, midFrom, PX * 0.5f,
+                mix(style.coreColor(), style.glowColor(), 0.5f), style.coreOpacity() * 0.6f);
+    }
+
+    /** How much of a comet's length each shell wraps, from the head back: inner shell first. */
+    static final float[] COMET_SHELL_REACH = {0.7f, 0.4f};
+    /** Fractions of a comet's length (from the tail) where the full-width head and the thinner middle begin. */
+    static final float COMET_HEAD_FROM = 0.55f;
+    static final float COMET_MID_FROM = 0.18f;
+
+    /**
      * Inner-glow opacity per shell, stepped: a bright band, then a faint edge. Two, not three: on
      * whole pixels a third shell grew a laser to half a block thick.
      */

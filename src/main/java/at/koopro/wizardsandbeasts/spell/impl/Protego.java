@@ -40,7 +40,7 @@ public class Protego extends Spell {
     @Override
     protected SpellProperties buildProperties() {
         return SpellProperties.self()
-                .sound(net.minecraft.sounds.SoundEvents.SHIELD_BLOCK.value(), 1.0f, 1.2f)
+                .sound(at.koopro.wizardsandbeasts.registry.ModSounds.SPELL_CAST_DEFENSE.get(), 1.0f, 1.0f)
                 .build();
     }
 

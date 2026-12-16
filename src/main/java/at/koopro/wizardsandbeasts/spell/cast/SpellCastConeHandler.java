@@ -49,6 +49,8 @@ final class SpellCastConeHandler {
         Vec3 casterEye = caster.getEyePosition();
         boolean successful = false;
         boolean expectoPatronum = SpellCastSupport.isExpectoPatronum(spell);
+        // One hit voice per cast, at the first body the cone caught: a cone through a crowd is one spell.
+        LivingEntity firstStruck = null;
         for (Entity entity : entities) {
             if (props.getPullStrength() != 0) {
                 Vec3 diff = caster.position().subtract(entity.position()).normalize()
@@ -62,6 +64,9 @@ final class SpellCastConeHandler {
                 // Patronus should only affect dark-aligned targets.
                 if (expectoPatronum && !SpellCastSupport.isPatronusDarkAligned(living)) {
                     continue;
+                }
+                if (firstStruck == null) {
+                    firstStruck = living;
                 }
                 float damage = spell.getBaseDamage() * damageMultiplier;
                 if (expectoPatronum && !living.isInvertedHealAndHarm()) {
@@ -162,6 +167,10 @@ final class SpellCastConeHandler {
             }
         }
 
+        if (firstStruck != null) {
+            SpellHitAudio.impact(level, spell, firstStruck.getBoundingBox().getCenter(), 1.0f);
+            SpellHitAudio.confirm(caster, firstStruck);
+        }
         Vec3 beamEnd = casterEye.add(look.scale(effectiveRange * 0.65));
         SpellHelper.spawnBeam(level, spell, casterEye, beamEnd);
         return successful;

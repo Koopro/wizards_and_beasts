@@ -2,7 +2,7 @@
   "displayName": "spell.wizards_and_beasts.appare_vestigium.name",
   "category": "utility",
   "cooldownTicks": 200,
-  "color": -12669533,
+  "color": -1523110,
   "castType": "self",
   "canonTier": "film",
   "relation": "rank_of",
@@ -13,9 +13,9 @@
     "minProficiency": "proficient"
   },
   "sound": {
-    "id": "minecraft:block.beacon.ambient",
+    "id": "wizards_and_beasts:spell_cast_chime",
     "volume": 0.7,
-    "pitch": 1.4
+    "pitch": 0.95
   },
   "vfx": {
     "trail": "arcane_mote",

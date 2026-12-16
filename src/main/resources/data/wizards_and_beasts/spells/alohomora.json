@@ -8,9 +8,9 @@
   "range": 5.0,
   "opensBlocks": true,
   "sound": {
-    "id": "minecraft:entity.experience_orb.pickup",
+    "id": "wizards_and_beasts:spell_cast_chime",
     "volume": 0.8,
-    "pitch": 1.5
+    "pitch": 1.0
   },
   "requirement": {
     "type": "none"

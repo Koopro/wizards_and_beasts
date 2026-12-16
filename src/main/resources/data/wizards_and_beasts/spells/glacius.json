@@ -15,9 +15,9 @@
     }
   ],
   "sound": {
-    "id": "minecraft:entity.ender_pearl.throw",
+    "id": "wizards_and_beasts:spell_cast_frost",
     "volume": 1.0,
-    "pitch": 1.8
+    "pitch": 1.0
   },
   "requirement": {
     "type": "proficiency",

@@ -1,10 +1,25 @@
 # Changelog
 
-> **Status:** Live, updated as work lands · last changed 2026-12-11.
+> **Status:** Live, updated as work lands · last changed 2026-12-16.
 
 All notable changes to this project are documented in this file.
 
 ## [Unreleased]
+
+### Spells sound like spells (2026-12-16)
+
+- **Changed:** spells cast with the mod's own voices instead of borrowed mob sounds (Stupefy no longer plays the
+  Wither's shot): duelling jets, a whip-crack for Expelliarmus and Riddikulus, a fiery whump for the blasting curses,
+  a thin blade for Diffindo and Sectumsempra, a wobbling note for jinxes, a chime for everyday charms, frost for
+  Glacius and Frigora, a soft bloom for Lumos.
+- **Added:** hits are heard by kind (a thump and sparks, a blast, a slice), on bodies and on blocks; the caster hears
+  a soft confirmation when their spell strikes something alive; a curse passing close by whizzes.
+- **Changed:** bolts fly as comets, thick at the head and thinning to the tail, instead of a rod in a box.
+- **Changed:** canon colours for the last stand-in spells: Rictusempra silver (CoS 11), Rennervate red, Lumos Maxima
+  white, Everte Statum orange, Appare Vestigium and Prior Incantato gold; Sectumsempra flies as a thin pale stroke.
+- **Changed:** Petrificus Totalus, Finite Incantatem, Rennervate, Rictusempra, Everte Statum, Sectumsempra, Vulnera
+  Sanentur, Lumos Maxima, Prior Incantato, Appare Vestigium and Homenum Revelio show a visible effect where they land
+  or at the wand.
 
 ### Bestiary redrawn as a field journal (2026-12-11)
 

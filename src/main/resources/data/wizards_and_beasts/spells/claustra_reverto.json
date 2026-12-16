@@ -7,9 +7,9 @@
   "castType": "self",
   "selfEffects": [],
   "sound": {
-    "id": "minecraft:block.ender_chest.open",
-    "volume": 0.45,
-    "pitch": 1.25
+    "id": "wizards_and_beasts:spell_cast_chime",
+    "volume": 0.6,
+    "pitch": 0.85
   },
   "requirement": {
     "type": "knows",

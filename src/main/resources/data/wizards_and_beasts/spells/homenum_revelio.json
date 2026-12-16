@@ -3,13 +3,13 @@
   "canonTier": "books",
   "category": "utility",
   "cooldownTicks": 200,
-  "color": -10900158,
+  "color": -1512206,
   "castType": "self",
   "range": 24.0,
   "sound": {
-    "id": "minecraft:block.beacon.ambient",
+    "id": "wizards_and_beasts:spell_cast_chime",
     "volume": 0.7,
-    "pitch": 1.6
+    "pitch": 0.9
   },
   "requirement": {
     "type": "proficiency",

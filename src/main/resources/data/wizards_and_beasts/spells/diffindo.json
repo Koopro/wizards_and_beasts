@@ -16,9 +16,9 @@
     }
   ],
   "sound": {
-    "id": "minecraft:entity.blaze.shoot",
+    "id": "wizards_and_beasts:spell_cast_cut",
     "volume": 0.8,
-    "pitch": 1.5
+    "pitch": 1.0
   },
   "requirement": {
     "type": "knows",
@@ -28,6 +28,7 @@
     "trail": "arcane_mote",
     "impact": "arcane_mote",
     "trailDensity": 2,
-    "impactCount": 12
+    "impactCount": 12,
+    "impactSound": "wizards_and_beasts:spell_impact_cut"
   }
 }

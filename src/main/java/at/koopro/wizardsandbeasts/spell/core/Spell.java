@@ -227,12 +227,23 @@ public abstract class Spell {
                 (properties.getSoundPitch() + level.random.nextFloat() * 0.3f) * proficiencyPitch);
     }
 
+    /** One of the mod's own sounds, other than the generic cast that stands for "nothing authored". */
+    private static boolean isOwnVoice(SoundEvent sound) {
+        if (sound == ModSounds.SPELL_CAST_GENERIC.get()) {
+            return false;
+        }
+        var key = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getKey(sound);
+        return key != null && at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID.equals(key.getNamespace());
+    }
+
     private SoundEvent resolveCastSoundForPlayback() {
         if (properties == null) {
             return ModSounds.SPELL_CAST_GENERIC.get();
         }
         SoundEvent configured = properties.getCastSound();
-        if (configured == ModSounds.PATRONUS_SUMMON.get()) {
+        if (configured == ModSounds.PATRONUS_SUMMON.get() || isOwnVoice(configured)) {
+            // A spell that names one of the mod's own voices keeps it whatever its family: Crucio's curse and
+            // Lumos's bloom were authored for that spell and are not to be swapped for the family's stand-in.
             return configured;
         }
         SpellFamily family = SpellFamilies.of(this);

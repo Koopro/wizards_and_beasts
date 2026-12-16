@@ -24,9 +24,9 @@
     }
   ],
   "sound": {
-    "id": "minecraft:block.powder_snow.place",
-    "volume": 0.4,
-    "pitch": 1.05
+    "id": "wizards_and_beasts:spell_cast_frost",
+    "volume": 0.6,
+    "pitch": 1.1
   },
   "requirement": {
     "type": "knows",

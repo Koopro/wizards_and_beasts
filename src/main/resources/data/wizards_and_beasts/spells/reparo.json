@@ -6,9 +6,9 @@
   "color": -7798836,
   "castType": "self",
   "sound": {
-    "id": "minecraft:entity.experience_orb.pickup",
-    "volume": 0.5,
-    "pitch": 1.0
+    "id": "wizards_and_beasts:spell_cast_chime",
+    "volume": 0.6,
+    "pitch": 1.05
   },
   "requirement": {
     "type": "knows",

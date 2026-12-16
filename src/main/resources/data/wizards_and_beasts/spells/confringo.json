@@ -12,9 +12,9 @@
     "breaksBlocks": false
   },
   "sound": {
-    "id": "minecraft:item.firecharge.use",
+    "id": "wizards_and_beasts:spell_cast_blast",
     "volume": 1.0,
-    "pitch": 0.8
+    "pitch": 1.0
   },
   "requirement": {
     "type": "proficiency",
@@ -25,6 +25,7 @@
     "trail": "fire_ember",
     "impact": "fire_ember",
     "trailDensity": 2,
-    "impactCount": 24
+    "impactCount": 24,
+    "impactSound": "wizards_and_beasts:spell_impact_blast"
   }
 }

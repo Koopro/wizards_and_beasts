@@ -9,9 +9,9 @@
   "selfEffects": [],
   "targetEffects": [],
   "sound": {
-    "id": "minecraft:entity.evoker.cast_spell",
-    "volume": 0.35,
-    "pitch": 1.45
+    "id": "wizards_and_beasts:spell_cast_chime",
+    "volume": 0.6,
+    "pitch": 0.95
   },
   "family": "light",
   "requirement": {

@@ -24,9 +24,9 @@
     }
   ],
   "sound": {
-    "id": "minecraft:entity.allay.hurt",
-    "volume": 0.4,
-    "pitch": 1.3
+    "id": "wizards_and_beasts:spell_cast_chime",
+    "volume": 0.6,
+    "pitch": 1.1
   },
   "requirement": {
     "type": "knows",

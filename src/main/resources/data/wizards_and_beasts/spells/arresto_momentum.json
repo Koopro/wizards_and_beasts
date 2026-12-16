@@ -6,9 +6,9 @@
   "color": -7820545,
   "castType": "self",
   "sound": {
-    "id": "minecraft:entity.ender_pearl.throw",
+    "id": "wizards_and_beasts:spell_cast_chime",
     "volume": 0.7,
-    "pitch": 0.5
+    "pitch": 0.8
   },
   "requirement": {
     "type": "knows",

@@ -3,13 +3,13 @@
   "canonTier": "books",
   "category": "defense",
   "cooldownTicks": 160,
-  "color": -12538493,
+  "color": -7347296,
   "castType": "targeted",
   "range": 6.0,
   "sound": {
-    "id": "minecraft:block.amethyst_block.chime",
+    "id": "wizards_and_beasts:spell_cast_chime",
     "volume": 0.8,
-    "pitch": 0.8
+    "pitch": 0.9
   },
   "requirement": {
     "type": "proficiency",

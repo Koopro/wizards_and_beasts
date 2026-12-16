@@ -2,7 +2,7 @@
   "displayName": "spell.wizards_and_beasts.everte_statum.name",
   "category": "combat",
   "cooldownTicks": 60,
-  "color": -5404580,
+  "color": -30166,
   "castType": "projectile",
   "canonTier": "film",
   "relation": "base",
@@ -10,9 +10,9 @@
   "projectileSpeed": 1.9,
   "projectileSpread": 0.04,
   "sound": {
-    "id": "minecraft:entity.player.attack.knockback",
+    "id": "wizards_and_beasts:spell_cast_jet",
     "volume": 0.8,
-    "pitch": 1.2
+    "pitch": 1.05
   },
   "requirement": {
     "type": "proficiency",
@@ -42,6 +42,7 @@
     "trail": "arcane_mote",
     "impact": "arcane_mote",
     "trailDensity": 2,
-    "impactCount": 16
+    "impactCount": 16,
+    "impactSound": "wizards_and_beasts:spell_impact_jet"
   }
 }

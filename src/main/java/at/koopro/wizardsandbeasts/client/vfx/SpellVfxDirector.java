@@ -208,6 +208,8 @@ public final class SpellVfxDirector {
     static final int GOLD_GLINT = 0xFFFFE08A;
     static final int OBSCURUS_BLACK = 0xFF101014;
     static final int EMBER = 0xFFFF5A1E;
+    static final int BLOOD = 0xFF7A0E14;
+    static final int ECHO_GOLD = 0xFFF0C850;
     static final int[] CONFETTI = {0xFFFF5FC8, 0xFFFFE08A, 0xFF7FD8FF, 0xFF9CFF8A, 0xFFFFA030};
 
     /** Up a little from a body's centre to its head. */
@@ -276,9 +278,11 @@ public final class SpellVfxDirector {
                 VfxKit.sink(pos.add(0, -0.6, 0), c, 0.5, 30);
             }
             // Film (Philosopher's Stone): Neville goes rigid. Bands close round the body at three heights.
+            // Film: a faint white flash round the body first (2026-12: the bands alone were lost against a bright sky).
             case "petrificus_totalus" -> {
+                jetHit(pos, n, c, SpellFamily.LIGHT, 1.4f, 6);
                 for (int k = -1; k <= 1; k++) {
-                    VfxKit.closing(pos.add(0, k * 0.6, 0), VfxKit.UP, c, 1.8f, 0.7f, 10, 1, 0);
+                    VfxKit.closing(pos.add(0, k * 0.6, 0), VfxKit.UP, c, 1.8f, 0.7f, 14, 1, 0);
                 }
                 VfxKit.converge(pos, c, 0.9, 6, 2);
             }
@@ -294,6 +298,27 @@ public final class SpellVfxDirector {
                 Vec3 h = head(pos);
                 VfxKit.mist(h, c, 3, 0.12, 0.0);
                 VfxKit.closing(h, n, c, 0.8f, 0.15f, 6, 1, 0);
+            }
+            // Film (Chamber of Secrets, the duelling club): Harry is flipped over backwards. An orange burst, motes
+            // thrown up and back with the body.
+            case "everte_statum" -> {
+                jetHit(pos, n, c, SpellFamily.FIRE, 1.8f, 8);
+                VfxKit.gust(pos, n.reverse().add(0, 0.8, 0), c, 10, 0.3, 0.1);
+            }
+            // Canon (CoS 11): a jet of silver light, and Malfoy doubles up wheezing. Silver burst, motes jittering up.
+            case "rictusempra" -> {
+                jetHit(pos, n, c, SpellFamily.LIGHT, 1.6f, 8);
+                VfxKit.rise(pos, c, 0.45, 14, 0.06);
+            }
+            // Canon (HBP 24): no light; the target bleeds "as though slashed by an invisible sword". A cold stroke and
+            // dark drops falling.
+            case "sectumsempra" -> {
+                VfxQuads.spawn(VfxQuads.SLASH, VfxQuads.Look.GLOW, pos, n, 0.8f, 2.2f, STEEL, 7, 0, 4, 0f,
+                        VfxQuads.Growth.BURST, 0);
+                VfxKit.sink(pos, BLOOD, 0.3, 16);
+                if (block) {
+                    VfxKit.mark(VfxQuads.SLASH, pos, n, CUT_MARK, 0.9f, 200, 60);
+                }
             }
             // Canon: the Confundus Charm. Lilac motes circling the head.
             case "confundo" -> VfxKit.orbit(head(pos).add(0, 0.2, 0), c, 0.45, 40, 3);
@@ -384,7 +409,19 @@ public final class SpellVfxDirector {
             // Film (Chamber of Secrets, the duelling club): a pulse goes out and the jinxes drop.
             case "finite_incantatem" -> {
                 VfxKit.line(from, to, SpellFamily.LIGHT, c, 5);
+                jetHit(to, dir.reverse(), c, SpellFamily.LIGHT, 1.4f, 6);
                 VfxKit.pulses(to, VfxKit.UP, c, 0.3f, 2.6f, 9, 2, 3);
+            }
+            // Canon (HBP 26): a flash of red light, and the one struck comes round. A red burst, motes lifting off.
+            case "rennervate" -> {
+                VfxKit.line(from, to, SpellFamily.LIGHT, c, 5);
+                jetHit(to, dir.reverse(), c, SpellFamily.LIGHT, 1.6f, 8);
+                VfxKit.rise(to, c, 0.4, 16, 0.05);
+            }
+            // Canon (HBP 24): Snape sings the wounds closed, no light. Healing motes rising over the body, a soft ring.
+            case "vulnera_sanentur" -> {
+                VfxKit.thinRing(to, VfxKit.UP, c, 0.3f, 1.6f, 10, 0);
+                VfxKit.rise(to.add(0, -0.6, 0), c, 0.45, 24, 0.04);
             }
             // Film (Prisoner of Azkaban): a blast. Vanilla's explosion stays; a bigger shockwave and scorch with it.
             case "bombarda" -> {
@@ -513,6 +550,30 @@ public final class SpellVfxDirector {
                 VfxKit.shockwave(point.add(0, 0.6, 0), VfxKit.UP, SILVER, 1.0f, 12.0f, 16, 2);
                 VfxKit.thinRing(point.add(0, 0.6, 0), VfxKit.UP, SILVER, 0.8f, 9.0f, 14, 5);
                 VfxKit.atTip(cid, 2, (who, tip) -> VfxKit.mist(tip.add(look.scale(0.5)), SILVER, 5, 0.3, 0.01));
+            }
+            // Film: a brighter Lumos thrown ahead, white.
+            case "lumos_maxima" -> VfxKit.atTip(cid, 2, (who, tip) -> {
+                VfxKit.scatter(tip, SpellFamily.LIGHT, c, 16, 0.14, 0.0);
+                VfxKit.thinRing(tip, look, c, 0.2f, 1.6f, 6, 0);
+                VfxKit.gust(tip, look, c, 8, 0.35, 0.05);
+            });
+            // Interp. (GoF 34, the echoes from the wand): the last spells rise out of the tip as golden wisps.
+            case "prior_incantato" -> VfxKit.atTip(cid, 2, (who, tip) -> {
+                VfxKit.rise(tip, ECHO_GOLD, 0.25, 26, 0.04);
+                VfxKit.thinRing(tip, VfxKit.UP, ECHO_GOLD, 0.1f, 0.9f, 8, 0);
+            });
+            // Film (Crimes of Grindelwald): a swirl of gold spreads out and shows where people were.
+            case "appare_vestigium" -> {
+                Vec3 ground = VfxKit.groundBelow(caster.position().add(0, 0.2, 0), 2);
+                Vec3 point = ground != null ? ground : caster.position();
+                VfxKit.slowRing(point, VfxKit.UP, c, 0.6f, 9.0f, 30, 0);
+                VfxKit.orbit(caster.position().add(0, 1.0, 0), c, 1.1, 30, 4);
+            }
+            // Canon (DH 9): no light. A faint pale wave over the ground, smaller than Revelio's.
+            case "homenum_revelio" -> {
+                Vec3 ground = VfxKit.groundBelow(caster.position().add(0, 0.2, 0), 2);
+                Vec3 point = ground != null ? ground : caster.position();
+                VfxKit.slowRing(point, VfxKit.UP, c, 1.0f, 16.0f, 20, 0);
             }
             // Film: the Imperius Curse shows almost nothing. A faint pale wisp off the wand, nothing more.
             case "imperio" -> VfxKit.atTip(cid, 2, (who, tip) -> VfxEmitters.start((level, rnd, age) -> {

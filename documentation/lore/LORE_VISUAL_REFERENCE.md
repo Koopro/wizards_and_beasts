@@ -1,6 +1,6 @@
 # Lore visual reference
 
-> **Status:** Reference · last changed 2026-11-12. Research record. Check the cited sources before treating a claim as canon.
+> **Status:** Reference · last changed 2026-12-16. Research record. Check the cited sources before treating a claim as canon.
 
 Revision 2026-11-12. Creatures are researched in `documentation/lore/LORE_RESEARCH.md` (large fliers, how 40+
 creatures fight) and `documentation/lore/LORE_COMPARISON.md`; the film is the reference for anything on screen
@@ -94,6 +94,25 @@ interpretation either way; recorded here as the main colour finding, not changed
 
 Stupefy stays pure red `#FF0000` (canon red, and the jet example). Seen in a test copy only
 (`C:/tmp/wb-cv/vr2_colours_ba.png`). Applied to the spell JSON; the spell icons still carry the old tints (owner: "not yet" to regenerating them).
+
+### Second round (2026-12-16)
+
+Checked against the Harry Potter Wiki spell infoboxes (field "light", with their citations) and the books.
+
+| Spell | Was | Now | Source |
+|---|---|---|---|
+| Rictusempra | `#AD5048` stand-in | `#DCE3EA` silver | **Canon** CoS 11: "A jet of silver light hit Malfoy in the stomach" |
+| Rennervate | `#55A9AD` stand-in | `#E0322F` red | Wiki, citing HBP 26 (red light when Harry revives Dumbledore) |
+| Lumos Maxima | `#56AD99` stand-in | `#FFF6D8` warm white | Wiki / film: white |
+| Everte Statum | `#AD885C` stand-in | `#FF8A2A` orange | Film CoS, duelling club |
+| Appare Vestigium | `#3EADA3` stand-in | `#E8C25A` gold | Film, Crimes of Grindelwald: a swirl of gold |
+| Prior Incantato | `#4FA7AD` stand-in | `#F0C850` gold | Interp.: the golden echoes of GoF 34 |
+| Vulnera Sanentur | `#40AD83` stand-in | `#8FE3A0` healing green | Canon: no light (HBP 24); the mod's healing colour |
+| Homenum Revelio | `#59AD42` stand-in | `#E8ECF2` pale silver | Canon: no light (DH 9); Interp. |
+| Sectumsempra | `#2E1A47` dark jet | `#C9CED8` thin pale stroke | Canon: "as though slashed by an invisible sword" (HBP 24); film: a small white flash |
+
+Left alone: Furnunculus (owner's yellow-green; the wiki's "gold" is cited to GoF 18 but the text there names no
+colour that I could confirm), Engorgio and Reducio (the wiki's colours come from the Wonderbook game only).
 
 ## 3. How this translates into Minecraft (rules taken into SPELLCASTING_OVERHAUL)
 

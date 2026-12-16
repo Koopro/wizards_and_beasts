@@ -628,8 +628,9 @@ Heritage answers "who is this character", not "which race did you pick". The rew
   drunk, barred from wands, or on the global cooldown: the channel ends instead of running on. The
   random refusals — mental misfire, Obscurial fizzles — are still rolled once, at release.
 - Beam styles are still family-generic — only trail and impact are per-spell.
-- Every spell sound is a vanilla event. `stupefy` and `expelliarmus` shipped with no `sound` block at
-  all and fell back to the generic family cast sound; both now have their own.
+- Spell sounds are the mod's own (2026-12-16, `documentation/dev/AUDIO_KIT.md` "Spell voices"): every castable
+  spell but Aguamenti casts with a self-made voice, hits sound by kind, the caster hears a hit confirmation and a
+  bolt passing close whizzes. Still vanilla: Aguamenti's splash and the Obscurus pair.
 
 ## 5b. Broom flight
 

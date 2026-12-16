@@ -10,9 +10,9 @@
   "range": 6.0,
   "igniteSeconds": 5,
   "sound": {
-    "id": "minecraft:item.firecharge.use",
+    "id": "wizards_and_beasts:spell_cast_blast",
     "volume": 1.0,
-    "pitch": 1.0
+    "pitch": 1.15
   },
   "requirement": {
     "type": "knows",

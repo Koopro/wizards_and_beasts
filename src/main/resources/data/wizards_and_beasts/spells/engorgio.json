@@ -6,9 +6,9 @@
   "baseDamage": 0.0,
   "color": -11891027,
   "sound": {
-    "id": "minecraft:block.amethyst_block.chime",
+    "id": "wizards_and_beasts:spell_cast_jinx",
     "volume": 0.9,
-    "pitch": 0.7
+    "pitch": 0.85
   },
   "projectileSpeed": 1.8,
   "projectileSpread": 0.04,
@@ -29,7 +29,8 @@
     "trail": "arcane_mote",
     "impact": "arcane_mote",
     "trailDensity": 2,
-    "impactCount": 16
+    "impactCount": 16,
+    "impactSound": "wizards_and_beasts:spell_impact_jet"
   },
   "relation": "base"
 }

@@ -2,7 +2,7 @@
   "displayName": "spell.wizards_and_beasts.rictusempra.name",
   "category": "combat",
   "cooldownTicks": 50,
-  "color": -5418936,
+  "color": -2300950,
   "castType": "projectile",
   "canonTier": "books",
   "relation": "base",
@@ -10,9 +10,9 @@
   "projectileSpeed": 1.8,
   "projectileSpread": 0.04,
   "sound": {
-    "id": "minecraft:entity.witch.celebrate",
+    "id": "wizards_and_beasts:spell_cast_jinx",
     "volume": 0.7,
-    "pitch": 1.6
+    "pitch": 1.2
   },
   "requirement": {
     "type": "proficiency",
@@ -48,6 +48,7 @@
     "trail": "arcane_mote",
     "impact": "arcane_mote",
     "trailDensity": 2,
-    "impactCount": 14
+    "impactCount": 14,
+    "impactSound": "wizards_and_beasts:spell_impact_jet"
   }
 }

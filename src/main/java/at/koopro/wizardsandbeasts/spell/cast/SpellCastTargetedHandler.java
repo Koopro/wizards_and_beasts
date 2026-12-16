@@ -145,6 +145,8 @@ final class SpellCastTargetedHandler {
                 successful = true;
             }
 
+            SpellHitAudio.impact(level, spell, target.getBoundingBox().getCenter(), 1.0f);
+            SpellHitAudio.confirm(caster, target);
             SpellHelper.spawnBeam(level, spell, start, target.getBoundingBox().getCenter());
         }
 

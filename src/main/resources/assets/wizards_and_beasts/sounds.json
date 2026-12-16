@@ -2339,5 +2339,243 @@
         "volume": 0.9
       }
     ]
+  },
+  "spell_cast_jet": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_cast_jet",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/cast_jet_1",
+        "volume": 0.9
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_jet_2",
+        "volume": 0.9
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_jet_3",
+        "volume": 0.9
+      }
+    ]
+  },
+  "spell_cast_disarm": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_cast_disarm",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/cast_disarm_1",
+        "volume": 0.9
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_disarm_2",
+        "volume": 0.9
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_disarm_3",
+        "volume": 0.9
+      }
+    ]
+  },
+  "spell_cast_blast": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_cast_blast",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/cast_blast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_blast_2",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_blast_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell_cast_cut": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_cast_cut",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/cast_cut_1",
+        "volume": 0.85
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_cut_2",
+        "volume": 0.85
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_cut_3",
+        "volume": 0.85
+      }
+    ]
+  },
+  "spell_cast_jinx": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_cast_jinx",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/cast_jinx_1",
+        "volume": 0.85
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_jinx_2",
+        "volume": 0.85
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_jinx_3",
+        "volume": 0.85
+      }
+    ]
+  },
+  "spell_cast_chime": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_cast_chime",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/cast_chime_1",
+        "volume": 0.8
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_chime_2",
+        "volume": 0.8
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_chime_3",
+        "volume": 0.8
+      }
+    ]
+  },
+  "spell_cast_frost": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_cast_frost",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/cast_frost_1",
+        "volume": 0.9
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_frost_2",
+        "volume": 0.9
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_frost_3",
+        "volume": 0.9
+      }
+    ]
+  },
+  "spell_cast_lumos": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_cast_lumos",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/cast_lumos_1",
+        "volume": 0.6
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_lumos_2",
+        "volume": 0.6
+      },
+      {
+        "name": "wizards_and_beasts:spell/cast_lumos_3",
+        "volume": 0.6
+      }
+    ]
+  },
+  "spell_whip_crack": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_whip_crack",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/whip_crack_1",
+        "volume": 0.9
+      },
+      {
+        "name": "wizards_and_beasts:spell/whip_crack_2",
+        "volume": 0.9
+      },
+      {
+        "name": "wizards_and_beasts:spell/whip_crack_3",
+        "volume": 0.9
+      }
+    ]
+  },
+  "spell_impact_jet": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_impact_jet",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/impact_jet_1",
+        "volume": 0.85
+      },
+      {
+        "name": "wizards_and_beasts:spell/impact_jet_2",
+        "volume": 0.85
+      },
+      {
+        "name": "wizards_and_beasts:spell/impact_jet_3",
+        "volume": 0.85
+      }
+    ]
+  },
+  "spell_impact_blast": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_impact_blast",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/impact_blast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:spell/impact_blast_2",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:spell/impact_blast_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell_impact_cut": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_impact_cut",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/impact_cut_1",
+        "volume": 0.85
+      },
+      {
+        "name": "wizards_and_beasts:spell/impact_cut_2",
+        "volume": 0.85
+      },
+      {
+        "name": "wizards_and_beasts:spell/impact_cut_3",
+        "volume": 0.85
+      }
+    ]
+  },
+  "spell_hit_confirm": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_hit_confirm",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/hit_confirm_1",
+        "volume": 0.55
+      },
+      {
+        "name": "wizards_and_beasts:spell/hit_confirm_2",
+        "volume": 0.55
+      },
+      {
+        "name": "wizards_and_beasts:spell/hit_confirm_3",
+        "volume": 0.55
+      }
+    ]
+  },
+  "spell_flyby": {
+    "subtitle": "subtitles.wizards_and_beasts.spell_flyby",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:spell/flyby_1",
+        "volume": 0.8
+      },
+      {
+        "name": "wizards_and_beasts:spell/flyby_2",
+        "volume": 0.8
+      },
+      {
+        "name": "wizards_and_beasts:spell/flyby_3",
+        "volume": 0.8
+      }
+    ]
   }
 }

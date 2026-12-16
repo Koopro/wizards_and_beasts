@@ -7,9 +7,9 @@
   "baseEffectDurationTicks": 600,
   "castType": "self",
   "sound": {
-    "id": "minecraft:entity.experience_orb.pickup",
-    "volume": 0.5,
-    "pitch": 1.5
+    "id": "wizards_and_beasts:spell_cast_lumos",
+    "volume": 0.6,
+    "pitch": 1.0
   },
   "requirement": {
     "type": "none"

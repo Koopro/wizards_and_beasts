@@ -6,9 +6,9 @@
   "color": -14540220,
   "castType": "self",
   "sound": {
-    "id": "minecraft:block.fire.extinguish",
-    "volume": 0.5,
-    "pitch": 1.5
+    "id": "wizards_and_beasts:spell_cast_lumos",
+    "volume": 0.6,
+    "pitch": 0.6
   },
   "requirement": {
     "type": "knows",

@@ -10,7 +10,6 @@ import at.koopro.wizardsandbeasts.spell.core.SpellProperties;
 import at.koopro.wizardsandbeasts.spell.core.SpellRequirement;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -31,7 +30,7 @@ public class Fiendfyre extends Spell {
     @Override
     protected SpellProperties buildProperties() {
         return SpellProperties.self()
-                .sound(SoundEvents.BLAZE_SHOOT, 1.0f, 0.5f)
+                .sound(at.koopro.wizardsandbeasts.registry.ModSounds.SPELL_CAST_BLAST.get(), 1.0f, 0.6f)
                 .build();
     }
 

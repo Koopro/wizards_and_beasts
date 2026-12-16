@@ -6,9 +6,9 @@
   "baseDamage": 0.0,
   "color": -4864978,
   "sound": {
-    "id": "minecraft:entity.witch.throw",
+    "id": "wizards_and_beasts:spell_cast_jinx",
     "volume": 0.8,
-    "pitch": 1.2
+    "pitch": 0.9
   },
   "projectileSpeed": 1.8,
   "projectileSpread": 0.04,
@@ -29,7 +29,8 @@
     "trail": "arcane_mote",
     "impact": "arcane_mote",
     "trailDensity": 2,
-    "impactCount": 16
+    "impactCount": 16,
+    "impactSound": "wizards_and_beasts:spell_impact_jet"
   },
   "relation": "base"
 }

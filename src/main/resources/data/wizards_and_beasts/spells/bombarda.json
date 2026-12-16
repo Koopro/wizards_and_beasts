@@ -12,9 +12,9 @@
     "breaksBlocks": false
   },
   "sound": {
-    "id": "minecraft:entity.blaze.shoot",
+    "id": "wizards_and_beasts:spell_cast_blast",
     "volume": 1.0,
-    "pitch": 0.7
+    "pitch": 0.9
   },
   "requirement": {
     "type": "proficiency",
@@ -25,6 +25,7 @@
     "trail": "arcane_mote",
     "impact": "fire_ember",
     "trailDensity": 1,
-    "impactCount": 28
+    "impactCount": 28,
+    "impactSound": "wizards_and_beasts:spell_impact_blast"
   }
 }

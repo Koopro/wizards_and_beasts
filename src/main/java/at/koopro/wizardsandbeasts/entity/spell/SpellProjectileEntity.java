@@ -193,6 +193,9 @@ public class SpellProjectileEntity extends ThrowableProjectile {
             at.koopro.wizardsandbeasts.network.spell.SpellCueS2CPayload.send((ServerLevel) level(), cachedSpell.getId(),
                     at.koopro.wizardsandbeasts.network.spell.SpellCueS2CPayload.Stage.HIT_ENTITY, hit.getBoundingBox().getCenter(), back,
                     getOwner() != null ? getOwner().getId() : -1);
+            at.koopro.wizardsandbeasts.spell.lib.SpellHitAudio.impact((ServerLevel) level(), cachedSpell,
+                    hit.getBoundingBox().getCenter(), 1.0f);
+            at.koopro.wizardsandbeasts.spell.lib.SpellHitAudio.confirm(owner, hit);
         }
 
         if (owner instanceof ServerPlayer player) {
@@ -273,6 +276,10 @@ public class SpellProjectileEntity extends ThrowableProjectile {
                             getOwner() != null ? getOwner().getId() : -1);
                 }
                 SpellHelper.surfaceImpact(serverLevel, result);
+            }
+            if (cachedSpell != null && level() instanceof ServerLevel soundLevel) {
+                at.koopro.wizardsandbeasts.spell.lib.SpellHitAudio.impact(soundLevel, cachedSpell, result.getLocation(),
+                        at.koopro.wizardsandbeasts.spell.lib.SpellHitAudio.BLOCK_VOLUME);
             }
             Entity owner = getOwner();
             if (successfulHit && cachedSpell != null && owner instanceof ServerPlayer player) {

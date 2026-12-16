@@ -300,6 +300,38 @@ public class ModSounds {
             register("spell_cast_combat");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_CAST_DEFENSE =
             register("spell_cast_defense");
+
+    // Per-kind spell voices (tools/spell_sfx.py, self-made like the audio kit): a spell names one in its JSON `sound`
+    // block, its hits name an impact voice in `vfx.impactSound`. hit_confirm reaches the caster alone; flyby is
+    // played by the client for a bolt that passes close by.
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_CAST_JET =
+            register("spell_cast_jet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_CAST_DISARM =
+            register("spell_cast_disarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_CAST_BLAST =
+            register("spell_cast_blast");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_CAST_CUT =
+            register("spell_cast_cut");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_CAST_JINX =
+            register("spell_cast_jinx");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_CAST_CHIME =
+            register("spell_cast_chime");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_CAST_FROST =
+            register("spell_cast_frost");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_CAST_LUMOS =
+            register("spell_cast_lumos");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_WHIP_CRACK =
+            register("spell_whip_crack");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_IMPACT_JET =
+            register("spell_impact_jet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_IMPACT_BLAST =
+            register("spell_impact_blast");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_IMPACT_CUT =
+            register("spell_impact_cut");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_HIT_CONFIRM =
+            register("spell_hit_confirm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_FLYBY =
+            register("spell_flyby");
     public static final DeferredHolder<SoundEvent, SoundEvent> BREW_BUBBLE =
             register("brew_bubble");
     public static final DeferredHolder<SoundEvent, SoundEvent> BREW_BOTTLE =

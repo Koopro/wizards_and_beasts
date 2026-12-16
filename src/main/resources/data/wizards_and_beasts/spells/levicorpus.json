@@ -8,9 +8,9 @@
   "range": 20.0,
   "targetEffects": [],
   "sound": {
-    "id": "minecraft:entity.ender_pearl.throw",
+    "id": "wizards_and_beasts:spell_cast_jinx",
     "volume": 0.6,
-    "pitch": 1.35
+    "pitch": 0.95
   },
   "requirement": {
     "type": "knows",
