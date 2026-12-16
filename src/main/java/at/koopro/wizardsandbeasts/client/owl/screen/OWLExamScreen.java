@@ -37,7 +37,7 @@ import java.util.List;
 public class OWLExamScreen extends ScaledParchmentScreen {
 
     private static final int BG_WIDTH = 320;
-    private static final int BG_HEIGHT = 232;
+    private static final int BG_HEIGHT = 238;
     /** One paper's two lines in the sitting view. */
     private static final int PAPER_H = 22;
 
@@ -104,8 +104,8 @@ public class OWLExamScreen extends ScaledParchmentScreen {
     // may not, why; the sit button lives on its card and says the same thing instead of greying out mutely.
 
     private static final int CARD_Y = 64;
-    private static final int CARD_W = 140;
-    private static final int CARD_H = 120;
+    private static final int CARD_W = 142;
+    private static final int CARD_H = 126;
     private static final int DESK_BUTTON_H = 18;
 
     private int owlCardX() {
@@ -226,11 +226,16 @@ public class OWLExamScreen extends ScaledParchmentScreen {
         if (stamp != null) {
             ExamInk.stamp(g, font, stamp, right + 2, y + 8, open ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_RUBRIC);
         }
-        GuiText.drawFitted(g, font, Component.translatable(fullKey).getString(), x + 8, y + 26, CARD_W - 16,
-                WizardsPalette.PAGE_INK_2);
-        ExamInk.ledger(g, font, Component.translatable(KEY + "sat"), sat, x + 8, right, y + 42);
-        ExamInk.ledger(g, font, secondLabel, secondValue, x + 8, right, y + 53);
-        int ny = y + 66;
+        // The level's full name on up to two lines, never cut: "Nastily Exhausting Wizarding Test" is the joke.
+        int fy = y + 26;
+        for (FormattedCharSequence seq : font.split(Component.translatable(fullKey), CARD_W - 16)) {
+            if (fy > y + 36) break;
+            g.drawString(font, seq, x + 8, fy, WizardsPalette.PAGE_INK_2, false);
+            fy += 10;
+        }
+        ExamInk.ledger(g, font, Component.translatable(KEY + "sat"), sat, x + 8, right, y + 50);
+        ExamInk.ledger(g, font, secondLabel, secondValue, x + 8, right, y + 61);
+        int ny = y + 74;
         for (FormattedCharSequence seq : font.split(note, CARD_W - 16)) {
             if (ny > y + CARD_H - DESK_BUTTON_H - 16) break;
             g.drawString(font, seq, x + 8, ny, WizardsPalette.PAGE_INK_3, false);

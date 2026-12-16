@@ -34,7 +34,8 @@ public class OWLResultsReadOnlyScreen extends ScaledParchmentScreen {
 
     private static final int W = 256;
     private static final int PAD = 14;
-    private static final int ROW_H = 15;
+    /** A row a subject: the 16px grade letter and two pixels of paper, so the letters never touch. */
+    private static final int ROW_H = 18;
     private static final int BUTTON_H = 16;
     /** Heading, rule, the grade key and the "has achieved" line: where the first subject row starts. */
     private static final int ROWS_TOP = 92;
@@ -105,7 +106,7 @@ public class OWLResultsReadOnlyScreen extends ScaledParchmentScreen {
 
         // The key, as printed on every results letter.
         int ky = top + 30;
-        int failX = x + (right - x) * 3 / 5;
+        int failX = x + (right - x) * 5 / 8;
         g.drawString(font, Component.translatable(KEY + "pass_grades"), x, ky, WizardsPalette.PAGE_GOOD, false);
         g.drawString(font, Component.translatable(KEY + "fail_grades"), failX, ky, WizardsPalette.PAGE_RUBRIC, false);
         OWLGrade[] all = OWLGrade.values();

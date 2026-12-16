@@ -53,15 +53,15 @@ import java.util.Map;
  */
 public class ProfessionSelectionScreen extends ScaledParchmentScreen {
 
-    private static final int W = 452;
-    private static final int H = 270;
+    private static final int W = 468;
+    private static final int H = 290;
     private static final int COLS = 4;
-    private static final int LEAF_W = 64;
-    private static final int LEAF_H = 54;
+    private static final int LEAF_W = 70;
+    private static final int LEAF_H = 60;
     private static final int GAP = 5;
     private static final int GRID_X = 12;
     private static final int GRID_Y = 24;
-    private static final int DETAIL_X = 296;
+    private static final int DETAIL_X = 306;
     private static final int DETAIL_Y = 22;
     private static final int BUTTON_H = 16;
 
@@ -83,11 +83,11 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
     /** What lies on each leaflet's cover: an item of the trade, looked up by id so a missing one falls back to paper. */
     private static final Map<Profession, String> ICONS = new EnumMap<>(Map.ofEntries(
             Map.entry(Profession.AUROR, "auror_robe_chest"),
-            Map.entry(Profession.HEALER, "pepperup_potion"),
+            Map.entry(Profession.HEALER, "dittany"),
             Map.entry(Profession.WANDMAKER, "wand_blank"),
             Map.entry(Profession.MAGIZOOLOGIST, "monster_book_of_monsters"),
             Map.entry(Profession.CURSE_BREAKER, "galleon"),
-            Map.entry(Profession.POTIONEER, "draught_of_peace"),
+            Map.entry(Profession.POTIONEER, "bezoar"),
             Map.entry(Profession.HIT_WIZARD, "dragon_hide_gloves"),
             Map.entry(Profession.OBLIVIATOR, "memory_vial"),
             Map.entry(Profession.UNSPEAKABLE, "time_turner"),
@@ -218,9 +218,19 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
         if (!eligible) {
             g.fill(x + (LEAF_W - 16) / 2, y + 6, x + (LEAF_W + 16) / 2, y + 22, FADE);
         }
-        GuiText.drawFittedCentered(g, font, Component.translatable(prof.translationKey()).getString(), x + 2, y + 26,
-                LEAF_W - 4, eligible ? WizardsPalette.PAGE_INK : WizardsPalette.PAGE_INK_2);
-        int ly = y + LEAF_H - 15;
+        // The name on one line where it fits, else broken at its hyphen or space onto two: shortening
+        // "Magizoologist" to "Magizoolo…" on a leaflet whose whole point is the name read badly.
+        int nameInk = eligible ? WizardsPalette.PAGE_INK : WizardsPalette.PAGE_INK_2;
+        String name = Component.translatable(prof.translationKey()).getString();
+        int room = LEAF_W - 4;
+        int split = Math.max(name.indexOf('-') + 1, name.indexOf(' ') + 1);
+        if (font.width(name) > room && split > 0) {
+            GuiText.drawFittedCentered(g, font, name.substring(0, split).trim(), x + 2, y + 25, room, nameInk);
+            GuiText.drawFittedCentered(g, font, name.substring(split).trim(), x + 2, y + 34, room, nameInk);
+        } else {
+            GuiText.drawFittedCentered(g, font, name, x + 2, y + 29, room, nameInk);
+        }
+        int ly = y + LEAF_H - 13;
         if (eligible) {
             GuiText.drawFittedCentered(g, font, "✔", x, ly, LEAF_W, WizardsPalette.PAGE_GOOD);
         } else if (!prof.offered()) {
@@ -270,14 +280,14 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
                 WizardsPalette.PAGE_INK_2);
         y += 24;
         List<FormattedCharSequence> desc = font.split(Component.translatable(picked.descriptionKey()), w);
-        for (int i = 0; i < Math.min(2, desc.size()); i++) {
+        for (int i = 0; i < Math.min(3, desc.size()); i++) {
             g.drawString(font, desc.get(i), x, y, WizardsPalette.PAGE_INK_3, false);
             y += 10;
         }
         y += 4;
         if (picked.offered()) {
             ExamInk.ledger(g, font, Component.translatable("owls.leaflet.wage"),
-                    Component.literal(CurrencyHelper.formatFromKnuts(profile.dailyWage())), x, x + w, y);
+                    Component.literal(CurrencyHelper.formatFromKnuts(profile.dailyWage())), x, x + w - 4, y);
             y += 14;
         }
         g.drawString(font, Component.translatable("owls.leaflet.asks"), x, y, WizardsPalette.PAGE_RUBRIC, false);
