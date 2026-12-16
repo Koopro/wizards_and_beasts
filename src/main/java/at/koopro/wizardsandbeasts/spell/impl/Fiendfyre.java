@@ -41,6 +41,16 @@ public class Fiendfyre extends Spell {
                 SpellRequirement.proficiency("confringo", Proficiency.PROFICIENT));
     }
 
+    /**
+     * A wand cast arrives here (SpellCastService -> SpellExecutor -> executeCast), not at {@link #execute}. Until
+     * 2026-12-16 only {@code execute} was overridden, so a real cast went through the generic dispatch: the sound
+     * played and the cooldown was charged, and no fire was ever loosed (spell showcase).
+     */
+    @Override
+    public void executeCast(at.koopro.wizardsandbeasts.spell.cast.CastContext ctx, ServerLevel level) {
+        execute(level, ctx.caster(), ctx.wandStack());
+    }
+
     @Override
     public void execute(ServerLevel level, ServerPlayer caster, ItemStack wandStack) {
         if (!ModuleManager.isEnabled(Module.DARK_ARTS)) {

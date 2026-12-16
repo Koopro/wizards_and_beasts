@@ -245,6 +245,10 @@ final class SpellCastTargetedHandler {
         LivingEntity lookedAt = SpellTargetHelper.findTargetedEntity(level, caster, effectiveRange);
         if (lookedAt != null) {
             interruptCasting(lookedAt);
+            // The cast is seen reaching the one it lifts (the director's Finite look rides this line); it sent
+            // nothing at all before 2026-12-16, so an aimed Finite showed only a puff at the caster's own eyes.
+            SpellHelper.spawnBeam(level, spell, caster.getEyePosition(), lookedAt.getBoundingBox().getCenter());
+            SpellHitAudio.confirm(caster, lookedAt);
         }
         LivingEntity target = lookedAt != null ? lookedAt : caster;
         // An Animagus in their animal is forced back (PoA ch. 19, heritage remake P5d). Canon never names the spell

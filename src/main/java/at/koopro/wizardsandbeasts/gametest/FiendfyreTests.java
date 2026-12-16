@@ -39,6 +39,36 @@ public final class FiendfyreTests {
         tests.add("fiendfyre_turns_on_its_caster_when_control_fails",
                 "fiendfyre: a failed control roll turns the fire on the nearest living thing, caster included (Crabbe)",
                 FiendfyreTests::turnsOnItsCaster, 1200);
+        tests.add("fiendfyre_a_wand_cast_looses_the_fire",
+                "fiendfyre: a cast through the wand pipeline (executeCast) looses the fire, not only its sound",
+                FiendfyreTests::aWandCastLoosesTheFire);
+    }
+
+    /**
+     * The wand pipeline calls {@code executeCast}; Fiendfyre once overrode only {@code execute}, so a real cast played
+     * its sound, took its cooldown and loosed nothing (spell showcase, 2026-12-16).
+     */
+    private static void aWandCastLoosesTheFire(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Spell fiendfyre = Spells.byId("fiendfyre");
+        check(helper, fiendfyre != null, () -> "fiendfyre is not registered");
+        Runnable darkArts = WizardTestSupport.leaseModule(at.koopro.wizardsandbeasts.module.Module.DARK_ARTS);
+        ServerPlayer caster = WizardTestSupport.placeMockPlayer(helper, "FiendfyreWandCaster", GameType.SURVIVAL);
+        net.minecraft.world.phys.AABB around = caster.getBoundingBox().inflate(8.0);
+        java.util.List<FiendfyreEntity> loosed = java.util.List.of();
+        try {
+            fiendfyre.executeCast(at.koopro.wizardsandbeasts.spell.cast.CastContext.create(caster, ItemStack.EMPTY,
+                    fiendfyre, null, at.koopro.wizardsandbeasts.wand.cast.WandStats.NEUTRAL,
+                    at.koopro.wizardsandbeasts.spell.core.Proficiency.MASTERED), level);
+            loosed = level.getEntitiesOfClass(FiendfyreEntity.class, around);
+            int count = loosed.size();
+            check(helper, count == 1, () -> "a wand cast loosed " + count + " fires, expected one");
+            helper.succeed();
+        } finally {
+            loosed.forEach(FiendfyreEntity::discard);
+            caster.discard();
+            darkArts.run();
+        }
     }
 
     private static void endsAHorcrux(GameTestHelper helper) {
