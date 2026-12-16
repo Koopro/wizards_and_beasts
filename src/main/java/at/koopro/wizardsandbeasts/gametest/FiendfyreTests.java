@@ -39,7 +39,7 @@ public final class FiendfyreTests {
         tests.add("fiendfyre_turns_on_its_caster_when_control_fails",
                 "fiendfyre: a failed control roll turns the fire on the nearest living thing, caster included (Crabbe)",
                 FiendfyreTests::turnsOnItsCaster, 1200);
-        tests.add("fiendfyre_a_wand_cast_looses_the_fire",
+        tests.addAlone("fiendfyre_a_wand_cast_looses_the_fire",
                 "fiendfyre: a cast through the wand pipeline (executeCast) looses the fire, not only its sound",
                 FiendfyreTests::aWandCastLoosesTheFire);
     }
@@ -52,23 +52,33 @@ public final class FiendfyreTests {
         ServerLevel level = helper.getLevel();
         Spell fiendfyre = Spells.byId("fiendfyre");
         check(helper, fiendfyre != null, () -> "fiendfyre is not registered");
-        Runnable darkArts = WizardTestSupport.leaseModule(at.koopro.wizardsandbeasts.module.Module.DARK_ARTS);
+        // Where the fire is loosed has to be loaded and found: a placed mock player stands at the world spawn, which
+        // no longer keeps its chunks, and the fire went into an unloaded one (0 fires, full suite 2026-12-16). Park it
+        // on the scenario's own forced ground and cast once that ticks; alone, so no neighbour resets the module.
+        BlockPos siteMin = new BlockPos(-8, 0, -8);
+        BlockPos siteMax = new BlockPos(8, 2, 8);
+        WizardTestSupport.forceChunks(helper, siteMin, siteMax);
         ServerPlayer caster = WizardTestSupport.placeMockPlayer(helper, "FiendfyreWandCaster", GameType.SURVIVAL);
-        net.minecraft.world.phys.AABB around = caster.getBoundingBox().inflate(8.0);
-        java.util.List<FiendfyreEntity> loosed = java.util.List.of();
-        try {
-            fiendfyre.executeCast(at.koopro.wizardsandbeasts.spell.cast.CastContext.create(caster, ItemStack.EMPTY,
-                    fiendfyre, null, at.koopro.wizardsandbeasts.wand.cast.WandStats.NEUTRAL,
-                    at.koopro.wizardsandbeasts.spell.core.Proficiency.MASTERED), level);
-            loosed = level.getEntitiesOfClass(FiendfyreEntity.class, around);
-            int count = loosed.size();
-            check(helper, count == 1, () -> "a wand cast loosed " + count + " fires, expected one");
-            helper.succeed();
-        } finally {
-            loosed.forEach(FiendfyreEntity::discard);
-            caster.discard();
-            darkArts.run();
-        }
+        WizardTestSupport.parkAtOrigin(helper, caster);
+        helper.startSequence()
+                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, siteMin, siteMax))
+                .thenExecute(() -> {
+                    Runnable darkArts = WizardTestSupport.leaseModule(at.koopro.wizardsandbeasts.module.Module.DARK_ARTS);
+                    java.util.List<FiendfyreEntity> loosed = java.util.List.of();
+                    try {
+                        fiendfyre.executeCast(at.koopro.wizardsandbeasts.spell.cast.CastContext.create(caster,
+                                ItemStack.EMPTY, fiendfyre, null, at.koopro.wizardsandbeasts.wand.cast.WandStats.NEUTRAL,
+                                at.koopro.wizardsandbeasts.spell.core.Proficiency.MASTERED), level);
+                        loosed = level.getEntitiesOfClass(FiendfyreEntity.class, caster.getBoundingBox().inflate(8.0));
+                        int count = loosed.size();
+                        check(helper, count == 1, () -> "a wand cast loosed " + count + " fires, expected one");
+                    } finally {
+                        loosed.forEach(FiendfyreEntity::discard);
+                        WizardTestSupport.retire(helper, caster);
+                        darkArts.run();
+                    }
+                })
+                .thenSucceed();
     }
 
     private static void endsAHorcrux(GameTestHelper helper) {
