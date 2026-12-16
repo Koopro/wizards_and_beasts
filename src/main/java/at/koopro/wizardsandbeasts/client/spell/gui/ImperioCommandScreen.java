@@ -47,7 +47,7 @@ public class ImperioCommandScreen extends Screen {
     /** The thread runs down this far in from the sheet's left edge; cards start past it. */
     private static final int THREAD_X = 28;
     private static final int CARD_X = 40;
-    private static final int KNOT_R = 5;
+    private static final int KNOT_R = 6;
     private static final int BUTTON_W = 80;
     private static final int BUTTON_H = 18;
 

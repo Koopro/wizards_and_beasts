@@ -183,8 +183,11 @@ public class DiaryWriteScreen extends Screen {
         int rightPage = panelX + PANEL_W / 2 + SPINE / 2;
         int pageTop = panelY + COVER;
         int pageH = PANEL_H - 2 * COVER;
-        McStylePanel.drawTiled(graphics, PAGE_TEX, leftPage, pageTop, PAGE_W, pageH, 64);
-        McStylePanel.drawTiled(graphics, PAGE_TEX, rightPage, pageTop, PAGE_W, pageH, 64);
+        // The page art is a nine-slice sheet with its own edge: sliced per page, not tiled, or the edge repeats.
+        McStylePanel.drawNineSliceTiled(graphics, PAGE_TEX, leftPage, pageTop, PAGE_W, pageH,
+                WizardsMetrics.PANEL_SPRITE_SIZE, WizardsMetrics.PANEL_SPRITE_BORDER);
+        McStylePanel.drawNineSliceTiled(graphics, PAGE_TEX, rightPage, pageTop, PAGE_W, pageH,
+                WizardsMetrics.PANEL_SPRITE_SIZE, WizardsMetrics.PANEL_SPRITE_BORDER);
         // The pages curve down into the spine: a few bands of shadow either side of it.
         int spineX = panelX + PANEL_W / 2 - SPINE / 2;
         for (int i = 0; i < GUTTER_SHADE; i++) {

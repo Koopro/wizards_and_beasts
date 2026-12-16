@@ -149,7 +149,7 @@ public final class UiScreenCapture {
     }
 
     /** Sixteen memorised places, the most a seasoned Apparator keeps: enough to make the list scroll. */
-    /** The diary mid-conversation: five lines of yours sinking on the left, Riddle's four tiers on the right. */
+    /** The diary mid-conversation: four lines of yours sinking on the left, Riddle's four tiers on the right. */
     private static void openFilledDiary() {
         open(new at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen());
         for (String line : new String[] {"Hello? Is anyone there?", "Who are you?", "Where is the Chamber?",

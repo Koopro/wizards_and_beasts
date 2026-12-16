@@ -181,7 +181,7 @@ public class PensieveScreen extends Screen {
         int x = panelX;
         int y = panelY;
         graphics.fill(x, y, x + CAB_W, y + H, CAB_EDGE);
-        McStylePanel.drawTiled(graphics, WOOD, x + 2, y + 2, CAB_W - 4, H - 4, 64);
+        McStylePanel.drawTiled(graphics, WOOD, x + 2, y + 2, CAB_W - 4, H - 4, 32);
         graphics.fill(x + 2, y + 2, x + CAB_W - 2, y + H - 2, 0x40000000);
         // The brass plate with the cabinet's label.
         Component label = Component.translatable("gui.wizards_and_beasts.pensieve.cabinet");
