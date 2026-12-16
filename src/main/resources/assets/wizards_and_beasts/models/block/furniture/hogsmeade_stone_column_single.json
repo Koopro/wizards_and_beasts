@@ -284,5 +284,41 @@
         }
       }
     }
-  ]
+  ],
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        30,
+        0
+      ],
+      "translation": [
+        -1,
+        2.4,
+        0
+      ],
+      "scale": [
+        0.37,
+        0.37,
+        0.37
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        210,
+        0
+      ],
+      "translation": [
+        -1,
+        2.4,
+        0
+      ],
+      "scale": [
+        0.37,
+        0.37,
+        0.37
+      ]
+    }
+  }
 }
