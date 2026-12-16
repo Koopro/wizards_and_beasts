@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.entity.spell;
 
 import at.koopro.wizardsandbeasts.item.darkartefact.HorcruxDestruction;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
+import at.koopro.wizardsandbeasts.registry.ModSounds;
 import at.koopro.wizardsandbeasts.spell.core.Proficiency;
 import at.koopro.wizardsandbeasts.spell.lib.SpellHelper;
 import net.minecraft.core.particles.ParticleTypes;
@@ -87,7 +88,7 @@ public class FiendfyreEntity extends Entity {
         fire.controlChance = controlChance;
         fire.turned = caster == null;
         level.addFreshEntity(fire);
-        level.playSound(null, at.x, at.y, at.z, at.koopro.wizardsandbeasts.registry.ModSounds.SPELL_IMPACT_BLAST.get(), SoundSource.HOSTILE, 1.4f, 0.6f);
+        level.playSound(null, at.x, at.y, at.z, ModSounds.SPELL_IMPACT_BLAST.get(), SoundSource.HOSTILE, 1.4f, 0.6f);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 0.5f, 1.6f);
         return fire;
     }
