@@ -267,7 +267,8 @@ public class MinistryLicenceScreen extends Screen {
                         Component.translatable(required.translationKey()),
                         Component.translatable(data.type().examinedSubject().translationKey()));
         // Kept to the fields' column: the signature's "for the Minister" overhangs the seal column to its left.
-        for (FormattedCharSequence seq : font.split(next, Math.min(sx - 8 - x, FIELD_X + FIELD_W))) {
+        int signatureLeft = sx + 32 - font.width(Component.translatable("gui.wizards_and_beasts.licence.for_minister")) / 2;
+        for (FormattedCharSequence seq : font.split(next, Math.min(sx, signatureLeft) - 8 - x)) {
             graphics.drawString(font, seq, x, y, SKIN.muted(), false);
             y += 10;
         }
