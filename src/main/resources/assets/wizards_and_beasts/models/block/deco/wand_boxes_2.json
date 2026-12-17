@@ -2,7 +2,9 @@
   "parent": "minecraft:block/block",
   "textures": {
     "all": "wizards_and_beasts:block/deco/wand_boxes",
-    "particle": "wizards_and_beasts:block/deco/wand_boxes"
+    "particle": "wizards_and_beasts:block/deco/wand_boxes",
+    "ebony": "wizards_and_beasts:block/furniture/ebony",
+    "brass": "wizards_and_beasts:block/furniture/brass"
   },
   "elements": [
     {
@@ -138,6 +140,278 @@
             0.0
           ],
           "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        4.1,
+        0.2,
+        2.82
+      ],
+      "to": [
+        4.9,
+        1.8,
+        3.15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ebony",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#ebony",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#ebony",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#ebony",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#ebony",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#ebony",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3.9,
+        0.96,
+        2.65
+      ],
+      "to": [
+        5.1,
+        1.8,
+        3.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8.1,
+        0.2,
+        1.82
+      ],
+      "to": [
+        8.9,
+        1.8,
+        2.15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ebony",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#ebony",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#ebony",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#ebony",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#ebony",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#ebony",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.9,
+        0.96,
+        1.65
+      ],
+      "to": [
+        9.1,
+        1.8,
+        2.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
         }
       }
     }

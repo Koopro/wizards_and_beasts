@@ -2,7 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "all": "wizards_and_beasts:block/deco/scroll_pile_sealed",
-    "particle": "wizards_and_beasts:block/deco/scroll_pile_sealed"
+    "particle": "wizards_and_beasts:block/deco/scroll_pile_sealed",
+    "crystal_ruby": "wizards_and_beasts:block/furniture/crystal_ruby"
   },
   "elements": [
     {
@@ -274,6 +275,278 @@
             4.0
           ],
           "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        6.4,
+        0.02,
+        3.86
+      ],
+      "to": [
+        7.6,
+        2.12,
+        6.14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.9,
+        0.02,
+        7.86
+      ],
+      "to": [
+        9.1,
+        2.12,
+        10.14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.9,
+        2.02,
+        4.86
+      ],
+      "to": [
+        9.1,
+        4.12,
+        7.14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.9,
+        0.02,
+        10.86
+      ],
+      "to": [
+        6.1,
+        2.12,
+        13.14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#crystal_ruby",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
         }
       }
     }
