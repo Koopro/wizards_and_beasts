@@ -427,7 +427,7 @@ public class ModModelProvider extends ModelProvider {
                 BlockModelGenerators.PlantType.NOT_TINTED, cobwebCross);
 
         cutout(blockModels).createCropBlock(ModBlocks.MANDRAKE_CROP.get(), BlockStateProperties.AGE_7,
-                new int[] { 0, 1, 1, 2, 2, 3, 3, 3 });
+                new int[] { 0, 1, 1, 2, 2, 2, 2, 3 });
 
         cutout(blockModels).createCrossBlockWithDefaultItem(ModBlocks.MALLOWSWEET.get(), BlockModelGenerators.PlantType.NOT_TINTED);
 
