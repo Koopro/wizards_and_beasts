@@ -145,6 +145,8 @@ All notable changes to this project are documented in this file.
   and the Quintaped (five club feet, red-brown coat) are rebuilt the same way; all animations are kept.
 - **Changed:** the Manticore, the Sphinx, the Nundu (both coats, with its swelling throat) and the Chimaera are rebuilt
   the same way. They now blink, and close their eyes when they sleep.
+- **Changed:** the Giant, the Rougarou, the Dugbog (a drifting log with teeth) and the Acromantula are rebuilt the
+  same way; all animations are kept.
 - **Changed:** Gringotts white marble shows single veins that no longer repeat block after block, Diagon Alley street
   stone is laid as worn setts, and Knockturn slate splits in flat ledges.
 - **Changed:** the Bestiary's small portraits show the rebuilt creatures and dragons instead of their old models.
