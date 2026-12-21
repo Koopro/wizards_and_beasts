@@ -159,6 +159,9 @@ All notable changes to this project are documented in this file.
 - **Changed:** the Clabbert (a frog with a monkey's tail and a razor grin), the Moke (silver-green with a throat frill), the
   Salamander (flames along its back, all three heat colours) and the Porlock (shaggy, big-nosed, cloven feet) are rebuilt
   the same way; all animations are kept.
+- **Changed:** the Doxy (spiky hair, two rows of teeth, violet wings), the Fairy (petal dress, shimmering wings), the
+  Billywig (sapphire, spinning wings on its head) and the Glumbumble (a sad grey bumblebee) are rebuilt the same way; all
+  animations are kept.
 - **Changed:** Gringotts white marble shows single veins that no longer repeat block after block, Diagon Alley street
   stone is laid as worn setts, and Knockturn slate splits in flat ledges.
 - **Changed:** the Bestiary's small portraits show the rebuilt creatures and dragons instead of their old models.
