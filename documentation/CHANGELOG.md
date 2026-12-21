@@ -141,6 +141,8 @@ All notable changes to this project are documented in this file.
 
 - **Changed:** the Yeti is rebuilt from 22 large boxes with painted white fur and a bare face, instead of 160 small
   rotated ones; it keeps all of its animations.
+- **Changed:** the Demiguise (silver silk and big dark eyes), the mountain Troll (granite hide, moss, two horny toes)
+  and the Quintaped (five club feet, red-brown coat) are rebuilt the same way; all animations are kept.
 - **Changed:** Gringotts white marble shows single veins that no longer repeat block after block, Diagon Alley street
   stone is laid as worn setts, and Knockturn slate splits in flat ledges.
 - **Changed:** the Bestiary's small portraits show the rebuilt creatures and dragons instead of their old models.
