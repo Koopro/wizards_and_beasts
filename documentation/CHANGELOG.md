@@ -137,6 +137,15 @@ All notable changes to this project are documented in this file.
 - **Added:** a setting that differs from how the mod came can be put back, alone or with its whole page. On somebody
   else's server the sheet says that the server's own settings count.
 
+### One style for models and textures (2026-12-21)
+
+- **Changed:** the Yeti is rebuilt from 22 large boxes with painted white fur and a bare face, instead of 160 small
+  rotated ones; it keeps all of its animations.
+- **Changed:** Gringotts white marble shows single veins that no longer repeat block after block, Diagon Alley street
+  stone is laid as worn setts, and Knockturn slate splits in flat ledges.
+- **Changed:** the Bestiary's small portraits show the rebuilt creatures and dragons instead of their old models.
+- **Changed:** the visual style documents agree again: few large boxes, painted fur, a real reference for every asset.
+
 ### Spells sound like spells (2026-12-16)
 
 - **Changed:** spells cast with the mod's own voices instead of borrowed mob sounds (Stupefy no longer plays the

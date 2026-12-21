@@ -1,6 +1,6 @@
 # Art direction
 
-> **Status:** Reference · last changed 2026-11-12. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2026-12-21. Describes the system as designed; where it disagrees with the code, the code wins.
 
 Revision 2026-11-12. This is the one-page summary of the art direction the mod already has, reconciled with the
 "Complete Visual Renaissance" brief. The binding rules stay where they are enforced:
@@ -17,8 +17,8 @@ Revision 2026-11-12. This is the one-page summary of the art direction the mod a
 
 Minecraft's sibling, not a realistic mod: box geometry at 1/16-block texel density, hard-edged pixel art, the world
 lights the model. Iconic creatures follow **the films** (owner, 2026-11-11: "I want them to look like in the
-movies"), built as layered box geometry — feathers, locks, plates and scales as separate cubes of uneven length,
-colour ramped root to tip, no large bare flat surface. Interfaces are **objects of the wizarding world on
+movies"), built from few large whole-pixel boxes: the outline carries the film likeness, and feathers, locks and
+scales are painted, not modelled (owner, 2026-12-21; this replaces the layered-box look of November). Interfaces are **objects of the wizarding world on
 parchment and ink**, each artefact screen taking its own object's material. Magic carries meaning through colour:
 one colour always means one thing.
 
@@ -29,7 +29,7 @@ one colour always means one thing.
 | UI in dark navy, parchment and gold | Parchment + ink + gilt (`GILT #C9973A`); dark night cards only over the world (wheels, Apparition) | **Parchment stays.** A dark theme was built and rejected on sight on 2026-10-21. Any shift needs one screen shown side by side first. |
 | Radial spell wheel, spell HUD redesign | Diamond HUD + wheel exist | **Frozen by the owner** (10-21, 11-03). New spell icons go to a separate path. |
 | Hogwarts Legacy as reference | The films are the reference for anything on screen in them; books for the rest | Films first (owner choice). Legacy informs VFX energy and readability only; nothing is copied. |
-| Cube budgets "appropriate for Minecraft" | Style guide caps large beasts at 45 cubes; approved film rebuilds use 60–160 | The approved film look supersedes the caps for creatures. Style guide table to be updated. |
+| Cube budgets "appropriate for Minecraft" | Style guide caps large beasts at 45 cubes; approved film rebuilds use 60–160 | **The caps win** (owner, 2026-12-21): 12–45 cubes, dragons 70–95. The 60–160 cube film rebuilds are converted family by family. |
 | General magic blue/cyan/gold; Dark Arts crimson/black/purple; healing green/white/gold | `MagicColours`: MAGIC `#9A6BFF` violet, DARK_MAGIC `#5A1E6E`, DEATH `#3CFF6A`, HEALING `#8FE3A0`, PROTECTION `#9CCBFF`, STUN `#E8262E`, LIGHT `#FFE89A` | **`MagicColours` stays.** It follows the films (red Stupefy, green Avada Kedavra, silver-blue Protego/Patronus). The brief's palette is a starting point by its own words. |
 
 ## 3. Colour language (from `MagicColours`)
@@ -76,4 +76,5 @@ Few keys, clear poses: anticipation 0.1–0.25 s, attacks 0.4–0.9 s with one b
 
 One example, built and seen in game next to the old look, approved by the owner, then rollout. This holds even
 under an autonomous brief (`DESIGN_DECISIONS.md` 2026-11-10). Creature looks in the approved film style are the
-one standing exception (owner, 2026-11-11).
+one standing exception (owner, 2026-11-11). The painted-fur look was approved on the Yeti (owner, 2026-12-21); each
+following creature group is still shown before it goes in.
