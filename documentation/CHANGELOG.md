@@ -153,6 +153,9 @@ All notable changes to this project are documented in this file.
 - **Changed:** the Grindylow (big head, green teeth, brittle fingers, tentacles), the Blast-Ended Skrewt (grey armour over
   pale flesh, glowing rear), the Fire Crab (jewels all over its shell, both coats) and the Murtlap (a sea anemone on its
   back) are rebuilt the same way; all animations are kept.
+- **Changed:** the Red Cap (hooked nose, blood-red cap, a bone for a club), the Erkling (wood, leaves and yellow eyes), the
+  Pogrebin (a hairy body under a boulder of a head) and the Leprechaun (bearded, in leaves, with a red vest and a lamp)
+  are rebuilt the same way; all animations are kept.
 - **Changed:** Gringotts white marble shows single veins that no longer repeat block after block, Diagon Alley street
   stone is laid as worn setts, and Knockturn slate splits in flat ledges.
 - **Changed:** the Bestiary's small portraits show the rebuilt creatures and dragons instead of their old models.
