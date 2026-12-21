@@ -98,7 +98,7 @@ public final class StandingService {
      * profession's name, so a save keeps meaning the same thing if professions are reordered.
      */
     public static String professionKey(Player player) {
-        at.koopro.wizardsandbeasts.owl.Profession profession =
+        at.koopro.wizardsandbeasts.career.Profession profession =
                 player.getData(ModAttachments.PROFESSION_DATA.get()).profession();
         return profession == null ? "" : profession.name().toLowerCase(java.util.Locale.ROOT);
     }

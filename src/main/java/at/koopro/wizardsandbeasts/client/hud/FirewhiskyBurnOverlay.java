@@ -2,7 +2,7 @@ package at.koopro.wizardsandbeasts.client.hud;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
-import at.koopro.wizardsandbeasts.firewhisky.Firewhisky;
+import at.koopro.wizardsandbeasts.consumable.Firewhisky;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;

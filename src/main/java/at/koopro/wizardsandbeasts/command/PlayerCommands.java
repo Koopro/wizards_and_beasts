@@ -2,7 +2,7 @@ package at.koopro.wizardsandbeasts.command;
 
 import at.koopro.wizardsandbeasts.heritage.command.HeritageCommands;
 import at.koopro.wizardsandbeasts.heritage.command.ProfessionCommands;
-import at.koopro.wizardsandbeasts.owl.command.OWLCommands;
+import at.koopro.wizardsandbeasts.education.exam.command.OWLCommands;
 import at.koopro.wizardsandbeasts.skill.command.SkillCommands;
 import at.koopro.wizardsandbeasts.standing.command.StandingCommands;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -30,7 +30,7 @@ public final class PlayerCommands {
                 .then(HeritageCommands.register())
                 .then(ProfessionCommands.register())
                 .then(OWLCommands.register())
-                .then(at.koopro.wizardsandbeasts.owl.post.OwlPostCommands.register())
+                .then(at.koopro.wizardsandbeasts.owlpost.OwlPostCommands.register())
                 .then(at.koopro.wizardsandbeasts.disguise.command.DisguiseCommands.register())
                 .then(StatsCommands.register())
                 .then(SkillCommands.register())

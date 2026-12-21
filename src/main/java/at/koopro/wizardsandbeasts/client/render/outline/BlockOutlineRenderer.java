@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.client.render.outline;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.render.outline.OutlineEntry;
+import at.koopro.wizardsandbeasts.visual.outline.OutlineEntry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;

@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.network.outline;
 
-import at.koopro.wizardsandbeasts.render.outline.OutlineEntry;
+import at.koopro.wizardsandbeasts.visual.outline.OutlineEntry;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;

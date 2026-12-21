@@ -2,8 +2,8 @@ package at.koopro.wizardsandbeasts.client.trinket;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.item.trinket.SneakoscopeItem;
-import at.koopro.wizardsandbeasts.sneakoscope.SneakoscopeTier;
-import at.koopro.wizardsandbeasts.sneakoscope.SneakoscopeTuning;
+import at.koopro.wizardsandbeasts.artefact.sneakoscope.SneakoscopeTier;
+import at.koopro.wizardsandbeasts.artefact.sneakoscope.SneakoscopeTuning;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;

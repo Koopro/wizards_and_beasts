@@ -1,5 +1,7 @@
 # Wizards & Beasts engineering review
 
+> **Status:** Snapshot · 2026-12-15.
+
 15 December 2026 · dev at `840434a9` plus local edits · Minecraft 1.21.11 · NeoForge 21.11.42 · Java 21
 
 ## Follow-up on 15 December
@@ -50,7 +52,7 @@ This was a broad scan and a focused review of selected gameplay paths across 2,9
 
 ## 1. Two failures with a proposed fix
 
-[Historical patch, already applied](2026-12_LUMOS_OWL.patch) · [Owl post](../../src/main/java/at/koopro/wizardsandbeasts/owl/post/OwlPostService.java) · [Lumos](../../src/main/java/at/koopro/wizardsandbeasts/effect/LumosFieldEffect.java)
+[Historical patch, already applied](2026-12_LUMOS_OWL.patch) · [Owl post](../../src/main/java/at/koopro/wizardsandbeasts/owlpost/OwlPostService.java) · [Lumos](../../src/main/java/at/koopro/wizardsandbeasts/effect/LumosFieldEffect.java)
 
 **Owl post silently deletes overflow for Creative recipients.** In `OwlPostService.attemptDelivery` around lines 150–156, an empty stack after insertion means the parcel is removed. Minecraft's Creative inventory also empties the stack when it cannot fit the rest. With 60 diamonds in one slot and every other slot full, sending ten left the recipient with 64 and removed the parcel. The other six were gone. This matters even if only the recipient is in Creative.
 

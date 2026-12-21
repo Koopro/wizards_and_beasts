@@ -177,8 +177,8 @@ public class BroomEntity extends Entity implements GeoEntity {
                 // Time in the air is a Quidditch player's training day; checked every five seconds.
                 if (tickCount % 100 == 0 && !onGround()
                         && rider instanceof net.minecraft.server.level.ServerPlayer flyer) {
-                    at.koopro.wizardsandbeasts.owl.career.CareerWork.record(flyer,
-                            at.koopro.wizardsandbeasts.owl.career.CareerWork.Kind.FLYING);
+                    at.koopro.wizardsandbeasts.career.CareerWork.record(flyer,
+                            at.koopro.wizardsandbeasts.career.CareerWork.Kind.FLYING);
                 }
             }
             // Vanilla's contract for a ridden vehicle, the one AbstractBoat#tick follows: simulate only

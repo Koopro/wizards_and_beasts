@@ -30,7 +30,7 @@ public final class WorldCommands {
                 .then(FlooCommands.register())
                 .then(ApparitionCommands.registerWard())
                 .then(PocketDebugCommands.register())
-                .then(at.koopro.wizardsandbeasts.polyjuice.command.PolyjuiceCommands.register())
+                .then(at.koopro.wizardsandbeasts.brew.polyjuice.command.PolyjuiceCommands.register())
                 .then(at.koopro.wizardsandbeasts.brew.command.CauldronDebugCommands.register());
     }
 }

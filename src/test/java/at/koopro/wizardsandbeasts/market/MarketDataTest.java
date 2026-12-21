@@ -2,8 +2,8 @@ package at.koopro.wizardsandbeasts.market;
 
 import at.koopro.wizardsandbeasts.location.LocationDefinition;
 import at.koopro.wizardsandbeasts.module.Module;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerTrack;
-import at.koopro.wizardsandbeasts.owl.career.track.ContractDefinition;
+import at.koopro.wizardsandbeasts.career.track.CareerTrack;
+import at.koopro.wizardsandbeasts.career.track.ContractDefinition;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;

@@ -4,8 +4,8 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.command.debug.DebugModeService;
 import at.koopro.wizardsandbeasts.effect.LumosFieldEffect;
 import at.koopro.wizardsandbeasts.item.wand.DebugWandState;
-import at.koopro.wizardsandbeasts.owl.OWLExaminationHandler;
-import at.koopro.wizardsandbeasts.render.outline.EntityOutlineService;
+import at.koopro.wizardsandbeasts.education.exam.OWLExaminationHandler;
+import at.koopro.wizardsandbeasts.visual.outline.EntityOutlineService;
 import at.koopro.wizardsandbeasts.spell.beam.WandBeamChannelLogic;
 import at.koopro.wizardsandbeasts.spell.cast.WandCastSessions;
 import at.koopro.wizardsandbeasts.event.heritage.HeritageOnboarding;
@@ -29,7 +29,7 @@ public final class PlayerLifecycleEvents {
             // as well sent a second gate and ignored a server that had switched heritage off.
             PlayerStateSyncService.syncFullLoginState(player, false);
             OWLExaminationHandler.syncToPlayer(player);
-            at.koopro.wizardsandbeasts.owl.career.track.CareerProgression.sync(player);
+            at.koopro.wizardsandbeasts.career.track.CareerProgression.sync(player);
             // The sitting clock on the HUD survives a relog only if the client hears about the sitting at once.
             at.koopro.wizardsandbeasts.education.EducationService.sync(player);
             PlayerStatsSyncPayload.syncToPlayer(player);

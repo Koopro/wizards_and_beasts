@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.effect;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.gillyweed.Gillyweed;
+import at.koopro.wizardsandbeasts.consumable.Gillyweed;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;

@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.event.felix;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.felix.FelixFortune;
+import at.koopro.wizardsandbeasts.brew.felix.FelixFortune;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;

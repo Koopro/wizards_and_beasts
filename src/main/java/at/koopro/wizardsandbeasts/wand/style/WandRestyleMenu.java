@@ -100,8 +100,8 @@ public class WandRestyleMenu extends AbstractContainerMenu {
                 input.removeItem(0, 1);
                 super.onTake(taker, stack);
                 if (taker instanceof ServerPlayer sp) {
-                    at.koopro.wizardsandbeasts.owl.career.CareerWork.record(sp,
-                            at.koopro.wizardsandbeasts.owl.career.CareerWork.Kind.WANDCRAFT);
+                    at.koopro.wizardsandbeasts.career.CareerWork.record(sp,
+                            at.koopro.wizardsandbeasts.career.CareerWork.Kind.WANDCRAFT);
                 }
                 for (Aspect aspect : Aspect.values()) {
                     data[aspect.ordinal()] = WandRestyle.KEEP;

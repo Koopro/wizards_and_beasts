@@ -234,11 +234,11 @@ ENDGAME   resit for O grades → O-gated careers (Hit Wizard, Obliviator, Unspea
 
 | Change | Files |
 |---|---|
-| O.W.L. grades from live evidence; 4 unfed subjects not sat; thresholds fitted to the 84-node web | `owl/OWLGradeRules` (new, pure), `OWLGradeCalculator`, `OWLSubject` |
+| O.W.L. grades from live evidence; 4 unfed subjects not sat; thresholds fitted to the 84-node web | `education/exam/OWLGradeRules` (new, pure), `OWLGradeCalculator`, `OWLSubject` |
 | Career requirements name examined subjects only; one rule for server and client; Arithmancer not offered | `ProfessionEligibility`, `Profession`, `client/owl/screen/ProfessionSelectionScreen` |
-| Resits: 7 in-game days apart, best paper per subject kept, career choice reopens after each sitting | `OWLExaminationHandler`, `owl/data/PlayerOWLData`, `RequestOWLExamPacket`, `OWLDataSyncPayload`, client O.W.L. screens and cache |
+| Resits: 7 in-game days apart, best paper per subject kept, career choice reopens after each sitting | `OWLExaminationHandler`, `education/exam/data/PlayerOWLData`, `RequestOWLExamPacket`, `OWLDataSyncPayload`, client O.W.L. screens and cache |
 | Examination desk craftable (OWLS module) | `recipe/examination_desk.json` |
-| Careers pay one wage per in-game day for the career's own work; licences issued with passes and careers | `owl/career/CareerProfile`, `CareerWork`, `CareerPapers` (new); hooks in `SpellProficiencyTracker`, `CauldronBlockEntity`, `HerbologyAbilityHandler`, `BondableBeast`, `BestiaryDataHelper`, `WandmakersBenchMenu`, `SpellScriptoriumBlock`, `BroomEntity`, `OwlPostService`; `heritage/data/PlayerProfessionData` |
+| Careers pay one wage per in-game day for the career's own work; licences issued with passes and careers | `career/CareerProfile`, `CareerWork`, `CareerPapers` (new); hooks in `SpellProficiencyTracker`, `CauldronBlockEntity`, `HerbologyAbilityHandler`, `BondableBeast`, `BestiaryDataHelper`, `WandmakersBenchMenu`, `SpellScriptoriumBlock`, `BroomEntity`, `OwlPostService`; `heritage/data/PlayerProfessionData` |
 | Licence scroll recipe yields 1 (the item never stacks) | `recipe/ministry_license_scroll.json` |
 | Lore tomes and the hidden cache placed in loot | `loot_modifiers/lore_tomes_in_libraries.json`, `hidden_cache_in_ruins.json`, `loot_table/chests/scholars_shelf.json`, `global_loot_modifiers.json` |
 | WILLPOWER solo path | `stats/StatTraining`, `spell/effect/SpellEffectComponent` (Riddikulus) |

@@ -3,7 +3,7 @@ package at.koopro.wizardsandbeasts.item.trinket;
 import at.koopro.wizardsandbeasts.item.AnimatedItem;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
-import at.koopro.wizardsandbeasts.portkey.PortkeyService;
+import at.koopro.wizardsandbeasts.travel.portkey.PortkeyService;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

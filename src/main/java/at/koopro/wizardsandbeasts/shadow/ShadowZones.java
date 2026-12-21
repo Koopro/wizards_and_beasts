@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.shadow;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.demiguise.CamouflageHandler;
+import at.koopro.wizardsandbeasts.creature.demiguise.CamouflageHandler;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.entity.beast.HidebehindEntity;
 import net.minecraft.core.particles.ParticleTypes;

@@ -1,6 +1,5 @@
 package at.koopro.wizardsandbeasts.movement;
 
-import at.koopro.wizardsandbeasts.client.petrify.state.ClientPetrifyState;
 import at.koopro.wizardsandbeasts.event.spell.SpellCombatControlHandler;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import net.minecraft.world.entity.player.Player;

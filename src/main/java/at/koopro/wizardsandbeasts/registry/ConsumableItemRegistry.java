@@ -120,7 +120,7 @@ public final class ConsumableItemRegistry {
             ModItems.ITEMS.registerItem("demiguise_hair", props -> new DemiguiseHairItem(
                     props.component(net.minecraft.core.component.DataComponents.PROVIDES_TRIM_MATERIAL,
                             new net.minecraft.world.item.component.ProvidesTrimMaterial(
-                                    at.koopro.wizardsandbeasts.demiguise.Demiguise.WEAVE_MATERIAL))));
+                                    at.koopro.wizardsandbeasts.creature.demiguise.Demiguise.WEAVE_MATERIAL))));
     public static final DeferredItem<MooncalfDungItem> MOONCALF_DUNG =
             ModItems.ITEMS.registerItem("mooncalf_dung", MooncalfDungItem::new);
     public static final DeferredItem<WizardingProjectileItem> ERUMPENT_HORN =

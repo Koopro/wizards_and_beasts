@@ -2,10 +2,10 @@ package at.koopro.wizardsandbeasts.education;
 
 import at.koopro.wizardsandbeasts.education.data.ExamSitting;
 import at.koopro.wizardsandbeasts.education.data.PlayerEducationData;
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
-import at.koopro.wizardsandbeasts.owl.OWLSubject;
-import at.koopro.wizardsandbeasts.owl.Qualification;
-import at.koopro.wizardsandbeasts.owl.data.PlayerOWLData;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
+import at.koopro.wizardsandbeasts.education.exam.OWLSubject;
+import at.koopro.wizardsandbeasts.education.exam.Qualification;
+import at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;

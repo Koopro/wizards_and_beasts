@@ -214,7 +214,7 @@ mixin silently never loads.
 ```
 src/main/java/at/koopro/wizardsandbeasts/
   <feature>/          one package per feature (wand, spell, broom, floo, brew, creature, heritage, …)
-  client/             client-only rendering, screens and input — nothing outside it imports client classes
+  client/             client-only rendering, screens and input — outside it only network/ handlers, JEI and the beam entity type refer to it
   registry/           DeferredRegister holders
   network/            payloads (pure data) and server handlers
   module/             module states and gating

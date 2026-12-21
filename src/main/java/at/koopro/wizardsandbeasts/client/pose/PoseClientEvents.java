@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.client.pose;
 
+import at.koopro.wizardsandbeasts.pose.ClientPoseState;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;

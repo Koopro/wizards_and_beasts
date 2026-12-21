@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.entity.frog;
 
-import at.koopro.wizardsandbeasts.chocolate.ChocolateFrog;
+import at.koopro.wizardsandbeasts.consumable.ChocolateFrog;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;

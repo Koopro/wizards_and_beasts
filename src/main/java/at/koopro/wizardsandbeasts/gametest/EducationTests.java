@@ -15,14 +15,14 @@ import at.koopro.wizardsandbeasts.item.brew.BrewItem;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.module.ModuleState;
-import at.koopro.wizardsandbeasts.owl.OWLExaminationHandler;
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
-import at.koopro.wizardsandbeasts.owl.OWLGradeCalculator;
-import at.koopro.wizardsandbeasts.owl.OWLSubject;
-import at.koopro.wizardsandbeasts.owl.Profession;
-import at.koopro.wizardsandbeasts.owl.Qualification;
-import at.koopro.wizardsandbeasts.owl.career.CareerWork;
-import at.koopro.wizardsandbeasts.owl.data.PlayerOWLData;
+import at.koopro.wizardsandbeasts.education.exam.OWLExaminationHandler;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
+import at.koopro.wizardsandbeasts.education.exam.OWLGradeCalculator;
+import at.koopro.wizardsandbeasts.education.exam.OWLSubject;
+import at.koopro.wizardsandbeasts.career.Profession;
+import at.koopro.wizardsandbeasts.education.exam.Qualification;
+import at.koopro.wizardsandbeasts.career.CareerWork;
+import at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;
 import at.koopro.wizardsandbeasts.skill.SkillSystemAPI;
@@ -168,14 +168,14 @@ final class EducationTests {
                             == at.koopro.wizardsandbeasts.skill.vocation.VocationManager.CommitResult.OWL_GRADE_SHORT,
                     () -> "a wizard with no O.W.L.s committed to Wandlore");
             player.setData(ModAttachments.OWL_DATA.get(), new PlayerOWLData(
-                    java.util.Map.of(at.koopro.wizardsandbeasts.owl.OWLSubject.CHARMS,
-                            at.koopro.wizardsandbeasts.owl.OWLGrade.P), true, 1, 0L));
+                    java.util.Map.of(at.koopro.wizardsandbeasts.education.exam.OWLSubject.CHARMS,
+                            at.koopro.wizardsandbeasts.education.exam.OWLGrade.P), true, 1, 0L));
             check(helper, at.koopro.wizardsandbeasts.skill.vocation.VocationManager.commit(player, wandlore)
                             == at.koopro.wizardsandbeasts.skill.vocation.VocationManager.CommitResult.OWL_GRADE_SHORT,
                     () -> "a Poor in Charms was enough for Wandlore");
             player.setData(ModAttachments.OWL_DATA.get(), new PlayerOWLData(
-                    java.util.Map.of(at.koopro.wizardsandbeasts.owl.OWLSubject.CHARMS,
-                            at.koopro.wizardsandbeasts.owl.OWLGrade.A), true, 1, 0L));
+                    java.util.Map.of(at.koopro.wizardsandbeasts.education.exam.OWLSubject.CHARMS,
+                            at.koopro.wizardsandbeasts.education.exam.OWLGrade.A), true, 1, 0L));
             check(helper, at.koopro.wizardsandbeasts.skill.vocation.VocationManager.commit(player, wandlore)
                             == at.koopro.wizardsandbeasts.skill.vocation.VocationManager.CommitResult.OK,
                     () -> "an Acceptable in Charms did not open Wandlore");

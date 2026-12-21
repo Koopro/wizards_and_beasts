@@ -6,7 +6,7 @@ import at.koopro.wizardsandbeasts.client.journey.ClientApprenticePathState;
 import at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper;
 import at.koopro.wizardsandbeasts.journey.PathStep;
 import at.koopro.wizardsandbeasts.journey.PathText;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerView;
+import at.koopro.wizardsandbeasts.career.track.CareerView;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;

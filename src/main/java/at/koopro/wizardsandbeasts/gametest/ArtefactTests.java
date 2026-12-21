@@ -4,13 +4,13 @@ import at.koopro.wizardsandbeasts.entity.azkaban.DementorAura;
 import at.koopro.wizardsandbeasts.item.hallow.ShadesOfTheDead;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleTags;
-import at.koopro.wizardsandbeasts.portkey.PortkeyService;
+import at.koopro.wizardsandbeasts.travel.portkey.PortkeyService;
 import at.koopro.wizardsandbeasts.registry.DarkArtefactItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.TrinketItemRegistry;
-import at.koopro.wizardsandbeasts.timeturner.TimeTurnerRules;
-import at.koopro.wizardsandbeasts.timeturner.TimeTurnerService;
-import at.koopro.wizardsandbeasts.timeturner.TimeTurnerTrail;
+import at.koopro.wizardsandbeasts.artefact.timeturner.TimeTurnerRules;
+import at.koopro.wizardsandbeasts.artefact.timeturner.TimeTurnerService;
+import at.koopro.wizardsandbeasts.artefact.timeturner.TimeTurnerTrail;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -130,12 +130,12 @@ public final class ArtefactTests {
                     net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             for (var part : java.util.List.of(display, touch)) {
                 part.snapTo(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5, 0f, 0f);
-                part.addTag(at.koopro.wizardsandbeasts.portkey.PortkeyBoot.TAG);
+                part.addTag(at.koopro.wizardsandbeasts.travel.portkey.PortkeyBoot.TAG);
                 level.addFreshEntity(part);
             }
             walker.teleportTo(origin.getX() + 1.5, origin.getY(), origin.getZ() + 0.5);
             Vec3 before = walker.position();
-            BlockPos expected = PortkeyService.resolveLandmark(level, at.koopro.wizardsandbeasts.portkey.PortkeyBoot.LANDMARK);
+            BlockPos expected = PortkeyService.resolveLandmark(level, at.koopro.wizardsandbeasts.travel.portkey.PortkeyBoot.LANDMARK);
 
             walker.interactOn(touch, InteractionHand.MAIN_HAND);
             if (expected != null) {

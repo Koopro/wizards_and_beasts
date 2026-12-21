@@ -59,7 +59,7 @@ corporeal Patronus. Every Fantastic Beasts book entry already has a creature.
 
 | # | Feature | Today | Proposal | Type |
 |---|---|---|---|---|
-| M1 | Owls | post works, no bird (`owl/post/OwlPostService`) | Visual owl lands, drops parcel, flies off; pet owl later; Eeylops sells them | both |
+| M1 | Owls | post works, no bird (`owlpost/OwlPostService`) | Visual owl lands, drops parcel, flies off; pet owl later; Eeylops sells them | both |
 | M2 | Stupefy + Rennervate | 4 dmg + Slowness 255, target upright | Knockback + lying-down/downed state; Rennervate counter | both |
 | M3 | Petrificus Totalus | speed −100% only | Reuse basilisk `PetrifyRenderHandler`: rigid, topples flat | visual |
 | M4 | Staff Diagon fronts + Weasleys' Wizard Wheezes | Menagerie, Eeylops, Potage's, Fortescue's, Gambol & Japes, QQS are scenery; WWW absent | Location JSONs: pets, owls, cauldrons, ice cream buffs, joke items — gives the inert items a market | function |

@@ -10,7 +10,7 @@ import at.koopro.wizardsandbeasts.bestiary.harvest.HarvestRule;
 import at.koopro.wizardsandbeasts.bestiary.harvest.HarvestTable;
 import at.koopro.wizardsandbeasts.event.bestiary.BestiaryDiscoveryHandler;
 import at.koopro.wizardsandbeasts.network.bestiary.BestiaryDataSyncPayload;
-import at.koopro.wizardsandbeasts.owl.OWLGradeCalculator;
+import at.koopro.wizardsandbeasts.education.exam.OWLGradeCalculator;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;

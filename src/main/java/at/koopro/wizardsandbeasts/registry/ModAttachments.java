@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.registry;
 
-import at.koopro.wizardsandbeasts.felix.FelixState;
-import at.koopro.wizardsandbeasts.veritaserum.VeritaserumState;
+import at.koopro.wizardsandbeasts.brew.felix.FelixState;
+import at.koopro.wizardsandbeasts.brew.veritaserum.VeritaserumState;
 import at.koopro.wizardsandbeasts.disguise.DisguiseState;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.azkaban.attachment.AzkabanTrespasserData;
@@ -17,7 +17,7 @@ import at.koopro.wizardsandbeasts.ability.select.AbilitySelectionState;
 import at.koopro.wizardsandbeasts.apparition.PlayerApparitionPoints;
 import at.koopro.wizardsandbeasts.ministry.data.PlayerMinistryRecord;
 import at.koopro.wizardsandbeasts.bestiary.data.PlayerBestiaryData;
-import at.koopro.wizardsandbeasts.owl.data.PlayerOWLData;
+import at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData;
 import at.koopro.wizardsandbeasts.heritage.data.PlayerProfessionData;
 import at.koopro.wizardsandbeasts.memory.PlayerMemoryData;
 import at.koopro.wizardsandbeasts.standing.MagicalStanding;
@@ -123,9 +123,9 @@ public class ModAttachments {
      * Where a Time-Turner remembers its wearer standing — see {@code TimeTurnerRules}. Not serialized and not
      * {@code copyOnDeath}: it may only reach back through hours it has actually spent with this wearer.
      */
-    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.timeturner.TimeTurnerTrail>>
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.artefact.timeturner.TimeTurnerTrail>>
             TIME_TURNER_TRAIL = ATTACHMENTS.register("time_turner_trail", () -> AttachmentType
-                    .builder(at.koopro.wizardsandbeasts.timeturner.TimeTurnerTrail::new)
+                    .builder(at.koopro.wizardsandbeasts.artefact.timeturner.TimeTurnerTrail::new)
                     .build());
 
     /**
@@ -292,10 +292,10 @@ public class ModAttachments {
                     .build());
 
     /** Ranks, career experience and contracts in every career track worked (owl.career.track). */
-    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.owl.career.track.PlayerCareerProgress>> CAREER_PROGRESS =
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.career.track.PlayerCareerProgress>> CAREER_PROGRESS =
             ATTACHMENTS.register("career_progress", () -> AttachmentType.builder(
-                            () -> at.koopro.wizardsandbeasts.owl.career.track.PlayerCareerProgress.EMPTY)
-                    .serialize(at.koopro.wizardsandbeasts.owl.career.track.PlayerCareerProgress.CODEC.fieldOf("data"))
+                            () -> at.koopro.wizardsandbeasts.career.track.PlayerCareerProgress.EMPTY)
+                    .serialize(at.koopro.wizardsandbeasts.career.track.PlayerCareerProgress.CODEC.fieldOf("data"))
                     .copyOnDeath()
                     .build());
 

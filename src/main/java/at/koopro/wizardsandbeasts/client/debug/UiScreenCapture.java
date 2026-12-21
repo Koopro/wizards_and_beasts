@@ -6,13 +6,13 @@ import at.koopro.wizardsandbeasts.client.admin.AdminClientRequests;
 import at.koopro.wizardsandbeasts.client.bestiary.gui.BestiaryScreen;
 import at.koopro.wizardsandbeasts.client.gui.character.CharacterSheetScreen;
 import at.koopro.wizardsandbeasts.client.ministry.gui.MinistryLicenceScreen;
-import at.koopro.wizardsandbeasts.client.owl.screen.OWLExamScreen;
-import at.koopro.wizardsandbeasts.client.owl.screen.OWLResultsReadOnlyScreen;
-import at.koopro.wizardsandbeasts.client.owl.screen.ProfessionSelectionScreen;
+import at.koopro.wizardsandbeasts.client.education.gui.OWLExamScreen;
+import at.koopro.wizardsandbeasts.client.education.gui.OWLResultsReadOnlyScreen;
+import at.koopro.wizardsandbeasts.client.career.gui.ProfessionSelectionScreen;
 import at.koopro.wizardsandbeasts.client.skill.gui.SkillTreeScreen;
 import at.koopro.wizardsandbeasts.client.spell.gui.SpellMenuScreen;
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
-import at.koopro.wizardsandbeasts.owl.OWLSubject;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
+import at.koopro.wizardsandbeasts.education.exam.OWLSubject;
 import at.koopro.wizardsandbeasts.wand.ollivander.OllivanderInteractHandler;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
@@ -586,12 +586,12 @@ public final class UiScreenCapture {
                     // resit wait is simply lapsed.
                     var owl = player.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.OWL_DATA.get());
                     player.setData(at.koopro.wizardsandbeasts.registry.ModAttachments.OWL_DATA.get(),
-                            new at.koopro.wizardsandbeasts.owl.data.PlayerOWLData(owl.grades(), owl.examTaken(),
+                            new at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData(owl.grades(), owl.examTaken(),
                                     owl.sittings(), 0L, owl.newtGrades(), owl.newtSittings(), owl.newtLastSatTick()));
                     at.koopro.wizardsandbeasts.education.ExamSittings.begin(player,
-                            at.koopro.wizardsandbeasts.owl.Qualification.OWL, false);
+                            at.koopro.wizardsandbeasts.education.exam.Qualification.OWL, false);
                     at.koopro.wizardsandbeasts.education.ExamSittings.onWork(player,
-                            at.koopro.wizardsandbeasts.owl.career.CareerWork.Kind.CHARMWORK);
+                            at.koopro.wizardsandbeasts.career.CareerWork.Kind.CHARMWORK);
                 }
             });
         }

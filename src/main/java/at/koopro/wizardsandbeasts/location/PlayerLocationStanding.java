@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.location;
 
-import at.koopro.wizardsandbeasts.owl.career.track.PlayerCareerProgress.TrackRecord;
+import at.koopro.wizardsandbeasts.career.track.PlayerCareerProgress.TrackRecord;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.jspecify.annotations.NullMarked;

@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.entity.creature.ai;
 
-import at.koopro.wizardsandbeasts.basilisk.BasiliskDamageTypes;
-import at.koopro.wizardsandbeasts.basilisk.BasiliskGaze;
+import at.koopro.wizardsandbeasts.creature.basilisk.BasiliskDamageTypes;
+import at.koopro.wizardsandbeasts.creature.basilisk.BasiliskGaze;
 import at.koopro.wizardsandbeasts.creature.Trait;
 import at.koopro.wizardsandbeasts.effect.BasiliskGazeLockEffect;
 import at.koopro.wizardsandbeasts.effect.ModEffects;

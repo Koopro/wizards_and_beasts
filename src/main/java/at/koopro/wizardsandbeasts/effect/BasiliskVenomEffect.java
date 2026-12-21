@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.effect;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.basilisk.BasiliskDamageTypes;
+import at.koopro.wizardsandbeasts.creature.basilisk.BasiliskDamageTypes;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;

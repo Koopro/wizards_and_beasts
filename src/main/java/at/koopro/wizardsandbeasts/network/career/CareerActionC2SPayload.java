@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.network.career;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerProgression;
+import at.koopro.wizardsandbeasts.career.track.CareerProgression;
 import at.koopro.wizardsandbeasts.util.PlayerScopedState;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;

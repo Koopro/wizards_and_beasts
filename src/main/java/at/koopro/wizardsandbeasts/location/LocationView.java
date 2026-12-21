@@ -1,8 +1,8 @@
 package at.koopro.wizardsandbeasts.location;
 
 import at.koopro.wizardsandbeasts.market.MarketLine;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerView.ContractLine;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerView.GoalLine;
+import at.koopro.wizardsandbeasts.career.track.CareerView.ContractLine;
+import at.koopro.wizardsandbeasts.career.track.CareerView.GoalLine;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;

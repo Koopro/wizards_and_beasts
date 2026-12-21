@@ -392,9 +392,9 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
         }
         int points = 1 + p.grade() / 2;
         brewer.getData(ModAttachments.SKILL_DATA.get()).addPotionBrewPoints(
-                at.koopro.wizardsandbeasts.pumpkinjuice.HogwartsComfort.scaleStudy(brewer, points));
-        at.koopro.wizardsandbeasts.owl.career.CareerWork.record(brewer,
-                at.koopro.wizardsandbeasts.owl.career.CareerWork.Kind.BREWING);
+                at.koopro.wizardsandbeasts.consumable.HogwartsComfort.scaleStudy(brewer, points));
+        at.koopro.wizardsandbeasts.career.CareerWork.record(brewer,
+                at.koopro.wizardsandbeasts.career.CareerWork.Kind.BREWING);
     }
 
     private @Nullable ServerPlayer brewer() {

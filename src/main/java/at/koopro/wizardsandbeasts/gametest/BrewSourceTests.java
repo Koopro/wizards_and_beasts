@@ -3,7 +3,7 @@ package at.koopro.wizardsandbeasts.gametest;
 import at.koopro.wizardsandbeasts.block.MandrakeCropBlock;
 import at.koopro.wizardsandbeasts.brew.Brews;
 import at.koopro.wizardsandbeasts.item.brew.BrewItem;
-import at.koopro.wizardsandbeasts.polyjuice.PolyjuiceSample;
+import at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceSample;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;
 import at.koopro.wizardsandbeasts.spell.petrify.PetrifyServerLogic;
 import net.minecraft.core.BlockPos;
@@ -95,13 +95,13 @@ public final class BrewSourceTests {
                     () -> "no bottle carries the target's hair");
             // The hair turns the bottle the donor's colour (CS12); the bottle without one is still mud.
             int mud = Brews.byId(BrewItem.POLYJUICE).color() & 0xFFFFFF;
-            int turned = at.koopro.wizardsandbeasts.polyjuice.PolyjuiceEssence
+            int turned = at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceEssence
                     .liquidColour(withHair, BrewItem.POLYJUICE, mud);
             check(helper, turned != mud
-                            && turned == at.koopro.wizardsandbeasts.polyjuice.PolyjuiceEssence
+                            && turned == at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceEssence
                                     .colourOf(target.getUUID(), target.getName().getString()),
                     () -> "the bottle with a hair did not take its donor's colour: " + Integer.toHexString(turned));
-            check(helper, at.koopro.wizardsandbeasts.polyjuice.PolyjuiceEssence
+            check(helper, at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceEssence
                             .liquidColour(bottles, BrewItem.POLYJUICE, mud) == mud,
                     () -> "the bottle without a hair changed colour");
 

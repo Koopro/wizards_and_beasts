@@ -2,7 +2,7 @@ package at.koopro.wizardsandbeasts.network.outline;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.network.PacketCodecUtils;
-import at.koopro.wizardsandbeasts.render.outline.OutlineEntry;
+import at.koopro.wizardsandbeasts.visual.outline.OutlineEntry;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;

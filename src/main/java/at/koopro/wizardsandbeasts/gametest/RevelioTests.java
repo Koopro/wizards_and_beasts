@@ -1,9 +1,9 @@
 package at.koopro.wizardsandbeasts.gametest;
 
-import at.koopro.wizardsandbeasts.render.outline.BlockOutlineService;
-import at.koopro.wizardsandbeasts.render.outline.EntityOutlineService;
-import at.koopro.wizardsandbeasts.render.outline.OutlineEntry;
-import at.koopro.wizardsandbeasts.render.outline.OutlineStyle;
+import at.koopro.wizardsandbeasts.visual.outline.BlockOutlineService;
+import at.koopro.wizardsandbeasts.visual.outline.EntityOutlineService;
+import at.koopro.wizardsandbeasts.visual.outline.OutlineEntry;
+import at.koopro.wizardsandbeasts.visual.outline.OutlineStyle;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
 import at.koopro.wizardsandbeasts.spell.revelio.Revelio;

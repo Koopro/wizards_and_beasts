@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.client.render.outline;
 
-import at.koopro.wizardsandbeasts.render.outline.OutlineEntry;
+import at.koopro.wizardsandbeasts.visual.outline.OutlineEntry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;

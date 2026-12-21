@@ -21,7 +21,7 @@ import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.module.ModuleState;
 import at.koopro.wizardsandbeasts.network.currency.VaultActionC2SPayload;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerProgression;
+import at.koopro.wizardsandbeasts.career.track.CareerProgression;
 import at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;

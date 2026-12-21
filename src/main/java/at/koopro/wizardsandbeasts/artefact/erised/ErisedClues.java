@@ -15,7 +15,7 @@ import at.koopro.wizardsandbeasts.location.Locations;
 import at.koopro.wizardsandbeasts.loot.SpellSites;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
-import at.koopro.wizardsandbeasts.owl.career.track.PlayerCareerProgress;
+import at.koopro.wizardsandbeasts.career.track.PlayerCareerProgress;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModDimensions;
 import at.koopro.wizardsandbeasts.spell.core.Spell;

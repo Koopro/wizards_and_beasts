@@ -52,11 +52,11 @@ public final class BestiaryDataHelper {
             at.koopro.wizardsandbeasts.standing.deed.DeedService.onBestiaryTier(sp, entryId, requestedTier);
             // Field study past a first sighting is a Magizoologist's work; a glimpse is not.
             if (requestedTier.tierIndex() >= DiscoveryTier.OBSERVED.tierIndex()) {
-                at.koopro.wizardsandbeasts.owl.career.CareerWork.record(sp, at.koopro.wizardsandbeasts.owl.career.CareerWork.Kind.CREATURE_CARE);
+                at.koopro.wizardsandbeasts.career.CareerWork.record(sp, at.koopro.wizardsandbeasts.career.CareerWork.Kind.CREATURE_CARE);
             }
             // A page gone deeper is the unit of field work a career track counts (surveys, rank milestones).
             if (requestedTier.ordinal() > old.ordinal()) {
-                at.koopro.wizardsandbeasts.owl.career.track.CareerProgression.recordBestiary(sp, entryId, requestedTier);
+                at.koopro.wizardsandbeasts.career.track.CareerProgression.recordBestiary(sp, entryId, requestedTier);
             }
             // The Ministry's finder's fee for a first field record: once per species, ever.
             ExplorationFees.onTierEarned(sp, entryId, old, requestedTier, before);

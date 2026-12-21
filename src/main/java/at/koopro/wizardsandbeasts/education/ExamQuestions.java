@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.education;
 
 import at.koopro.wizardsandbeasts.education.data.ExamSitting.PaperQuestion;
-import at.koopro.wizardsandbeasts.owl.OWLSubject;
+import at.koopro.wizardsandbeasts.education.exam.OWLSubject;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.ArrayList;

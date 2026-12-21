@@ -2,7 +2,7 @@ package at.koopro.wizardsandbeasts.client.brew;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.brew.Brew;
-import at.koopro.wizardsandbeasts.polyjuice.PolyjuiceEssence;
+import at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceEssence;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 
 import com.mojang.serialization.MapCodec;

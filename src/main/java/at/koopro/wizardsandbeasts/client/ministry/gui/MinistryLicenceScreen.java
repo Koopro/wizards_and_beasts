@@ -10,7 +10,7 @@ import at.koopro.wizardsandbeasts.ministry.licence.LicenceUpgrade;
 import at.koopro.wizardsandbeasts.ministry.licence.LicenseData;
 import at.koopro.wizardsandbeasts.ministry.licence.LicenseType;
 import at.koopro.wizardsandbeasts.ministry.licence.MinistryLicences;
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;

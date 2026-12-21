@@ -1,9 +1,9 @@
 package at.koopro.wizardsandbeasts.brew.effect;
 
-import at.koopro.wizardsandbeasts.felix.FelixFortune;
-import at.koopro.wizardsandbeasts.polyjuice.PolyjuiceSample;
-import at.koopro.wizardsandbeasts.polyjuice.PolyjuiceService;
-import at.koopro.wizardsandbeasts.veritaserum.VeritaserumService;
+import at.koopro.wizardsandbeasts.brew.felix.FelixFortune;
+import at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceSample;
+import at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceService;
+import at.koopro.wizardsandbeasts.brew.veritaserum.VeritaserumService;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -272,7 +272,7 @@ public sealed interface BrewEffect permits
     }
 
     /**
-     * Liquid luck. Hands off to {@link at.koopro.wizardsandbeasts.felix.FelixFortune}.
+     * Liquid luck. Hands off to {@link at.koopro.wizardsandbeasts.brew.felix.FelixFortune}.
      *
      * <p>Deliberately thin. Everything interesting — the weighted rolls, the internal cooldowns, the
      * overdose — is a system with its own state, and a component that reimplemented any of it would be
@@ -316,7 +316,7 @@ public sealed interface BrewEffect permits
     /**
      * Somebody else's face, for a while.
      *
-     * <p>Hands off to {@link at.koopro.wizardsandbeasts.polyjuice.PolyjuiceService}, which owns the
+     * <p>Hands off to {@link at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceService}, which owns the
      * state, the sync and the revert. As with {@link FelixFelicis}, the component is thin on purpose:
      * a disguise has security consequences, and a second place that could start one would be a second
      * place to get them wrong.
@@ -349,7 +349,7 @@ public sealed interface BrewEffect permits
     }
 
     /**
-     * Veritaserum. Hands off to {@link at.koopro.wizardsandbeasts.veritaserum.VeritaserumService}.
+     * Veritaserum. Hands off to {@link at.koopro.wizardsandbeasts.brew.veritaserum.VeritaserumService}.
      *
      * <p>Thin for the same reason {@link FelixFelicis} and {@link PolyjuiceDisguise} are: the
      * compulsion is enforced from inside two refusals that live elsewhere — a Polyjuice dose and the
@@ -411,7 +411,7 @@ public sealed interface BrewEffect permits
             // The bottle's colour, not only the brew's: a Polyjuice with a hair in it bursts in its donor's colour,
             // the same colour the drinker saw in the bottle.
             int rgb = useBrewColor.orElse(true)
-                    ? at.koopro.wizardsandbeasts.polyjuice.PolyjuiceEssence.liquidColour(
+                    ? at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceEssence.liquidColour(
                             ctx.source(), ctx.brew().id(), ctx.brew().color())
                     : 0x00FFFFFF;
             ctx.level().sendParticles(

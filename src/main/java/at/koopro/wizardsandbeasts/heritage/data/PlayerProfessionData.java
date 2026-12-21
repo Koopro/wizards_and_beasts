@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.heritage.data;
 
-import at.koopro.wizardsandbeasts.owl.Profession;
+import at.koopro.wizardsandbeasts.career.Profession;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.jspecify.annotations.Nullable;

@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.item.consumable;
 
 import at.koopro.wizardsandbeasts.effect.ModEffects;
-import at.koopro.wizardsandbeasts.gillyweed.Gillyweed;
+import at.koopro.wizardsandbeasts.consumable.Gillyweed;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;

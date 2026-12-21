@@ -3,7 +3,7 @@ package at.koopro.wizardsandbeasts.gametest;
 import at.koopro.wizardsandbeasts.disguise.DisguiseState;
 import at.koopro.wizardsandbeasts.disguise.DisguiseSystemAPI;
 import at.koopro.wizardsandbeasts.disguise.DisguiseTargetResolver;
-import at.koopro.wizardsandbeasts.polyjuice.PolyjuiceService;
+import at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceService;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;

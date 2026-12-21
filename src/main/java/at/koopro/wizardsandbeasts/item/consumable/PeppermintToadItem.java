@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.item.consumable;
 
 import at.koopro.wizardsandbeasts.effect.ModEffects;
-import at.koopro.wizardsandbeasts.toad.PeppermintToad;
+import at.koopro.wizardsandbeasts.consumable.PeppermintToad;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;

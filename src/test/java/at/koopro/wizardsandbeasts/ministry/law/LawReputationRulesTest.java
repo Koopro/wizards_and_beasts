@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.ministry.law;
 
 import at.koopro.wizardsandbeasts.ministry.trace.Verdict;
-import at.koopro.wizardsandbeasts.owl.Profession;
+import at.koopro.wizardsandbeasts.career.Profession;
 import at.koopro.wizardsandbeasts.standing.StandingBand;
 import org.junit.jupiter.api.Test;
 

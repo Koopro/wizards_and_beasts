@@ -1,6 +1,6 @@
 # Project Map
 
-> **Status:** Reference · checked 2026-12-13.
+> **Status:** Reference · checked 2026-12-21.
 
 A starting point for navigating Wizards & Beasts. This is a guide to the repository, not an exhaustive class or asset catalog; the implementation is the source of truth.
 
@@ -42,10 +42,12 @@ The root `run/` and `runs/` paths are part of the development workflow: Gradle l
 
 | Area | Representative packages | Purpose |
 |---|---|---|
-| Gameplay features | `ability`, `apparition`, `bestiary`, `brew`, `broom`, `creature`, `floo`, `heritage`, `skill`, `spell`, `wand`, `world` | Feature rules, state, services, and content-specific behavior. Many features have subpackages for data, commands, entities, or client support. |
+| Gameplay features | `ability`, `apparition`, `artefact`, `bestiary`, `brew`, `broom`, `career`, `consumable`, `creature`, `education`, `floo`, `heritage`, `owlpost`, `skill`, `spell`, `travel`, `wand`, `world` | Feature rules, state, services, and content-specific behavior. Many features have subpackages for data, commands, entities, or client support. |
 | Shared game systems | `block`, `effect`, `entity`, `item`, `loot`, `particle`, `registry` | Minecraft content types, registrations, and reusable game objects. |
 | Cross-cutting behavior | `event`, `network`, `sync`, `module`, `command`, `datagen`, `gametest`, `util`, `integration` | Event hooks, client/server messages, feature gating, development support, and integrations such as JEI. |
-| Client presentation | `client`, `render`, `visual`, `pose` | Screens, rendering, input, animation/presentation state, and other client-specific code. Keep client-only code under `client/`; common/server code must not depend on it. |
+| Client presentation | `client`, `visual`, `pose` | Screens, rendering, input, animation/presentation state, and other client-specific code. Keep client-only code under `client/`; common/server code must not depend on it, except payload registration in `network/`, the JEI plugin, and `registry/ModEntities` for the client-only `BeamEntity` type. |
+
+Small features go inside the family they belong to instead of getting their own root: food, drink and remedies in `consumable`, a single potion's rules in `brew/<potion>`, a magical device in `artefact/<device>`, one creature's rules in `creature/<creature>`, exams in `education/exam`.
 
 These are examples, not a complete list of package roots. Follow the existing feature-rooted layout; the project README specifically advises against adding a generic `common/` package.
 

@@ -303,7 +303,7 @@ public final class SpellCastService {
                 spell == null || !Config.enforceSpellRequirements || spell.getRequirement().isMet(player, data),
                 spell != null && ObscurialRules.isDarkFormOnlySpell(spell) && !obscurialDark,
                 spell != null && obscurialDark && !ObscurialRules.isSpellAllowedInDarkForm(spell),
-                at.koopro.wizardsandbeasts.firewhisky.Firewhisky.isDrunk(player),
+                at.koopro.wizardsandbeasts.consumable.Firewhisky.isDrunk(player),
                 data.isOnCooldown(spellId, currentTick),
                 data.isGlobalCooldownActive(currentTick)));
     }

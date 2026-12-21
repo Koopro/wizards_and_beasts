@@ -425,19 +425,19 @@ public final class WizardTestSupport {
      * exercised in {@code EducationTests}.
      */
     public static void grantNewts(ServerPlayer player) {
-        java.util.Map<at.koopro.wizardsandbeasts.owl.OWLSubject, at.koopro.wizardsandbeasts.owl.OWLGrade> owl =
-                new java.util.EnumMap<>(at.koopro.wizardsandbeasts.owl.OWLSubject.class);
-        java.util.Map<at.koopro.wizardsandbeasts.owl.OWLSubject, at.koopro.wizardsandbeasts.owl.OWLGrade> newt =
-                new java.util.EnumMap<>(at.koopro.wizardsandbeasts.owl.OWLSubject.class);
-        for (at.koopro.wizardsandbeasts.owl.OWLSubject subject : at.koopro.wizardsandbeasts.owl.OWLSubject.values()) {
-            if (at.koopro.wizardsandbeasts.owl.OWLGradeRules.ladder(subject) != null) {
-                owl.put(subject, at.koopro.wizardsandbeasts.owl.OWLGrade.O);
+        java.util.Map<at.koopro.wizardsandbeasts.education.exam.OWLSubject, at.koopro.wizardsandbeasts.education.exam.OWLGrade> owl =
+                new java.util.EnumMap<>(at.koopro.wizardsandbeasts.education.exam.OWLSubject.class);
+        java.util.Map<at.koopro.wizardsandbeasts.education.exam.OWLSubject, at.koopro.wizardsandbeasts.education.exam.OWLGrade> newt =
+                new java.util.EnumMap<>(at.koopro.wizardsandbeasts.education.exam.OWLSubject.class);
+        for (at.koopro.wizardsandbeasts.education.exam.OWLSubject subject : at.koopro.wizardsandbeasts.education.exam.OWLSubject.values()) {
+            if (at.koopro.wizardsandbeasts.education.exam.OWLGradeRules.ladder(subject) != null) {
+                owl.put(subject, at.koopro.wizardsandbeasts.education.exam.OWLGrade.O);
             }
-            if (at.koopro.wizardsandbeasts.owl.OWLGradeRules.newtLadder(subject) != null) {
-                newt.put(subject, at.koopro.wizardsandbeasts.owl.OWLGrade.O);
+            if (at.koopro.wizardsandbeasts.education.exam.OWLGradeRules.newtLadder(subject) != null) {
+                newt.put(subject, at.koopro.wizardsandbeasts.education.exam.OWLGrade.O);
             }
         }
-        player.setData(ModAttachments.OWL_DATA.get(), new at.koopro.wizardsandbeasts.owl.data.PlayerOWLData(
+        player.setData(ModAttachments.OWL_DATA.get(), new at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData(
                 owl, true, 1, 1L, newt, 1, 1L));
     }
 

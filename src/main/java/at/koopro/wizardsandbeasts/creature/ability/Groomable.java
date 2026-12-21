@@ -82,7 +82,7 @@ public record Groomable(Identifier item, int count, int cooldownTicks, boolean r
         BestiaryDiscoveryHandler.studied(serverPlayer, entity.getType(),
                 at.koopro.wizardsandbeasts.bestiary.CreatureProfile.StudyAct.HANDLE);
         BestiaryDiscoveryHandler.witnessedSignature(serverPlayer, entity);
-        at.koopro.wizardsandbeasts.owl.career.track.CareerProgression.record(serverPlayer, at.koopro.wizardsandbeasts.owl.career.track.ActivityType.CREATURE_GROOMED,
+        at.koopro.wizardsandbeasts.career.track.CareerProgression.record(serverPlayer, at.koopro.wizardsandbeasts.career.track.ActivityType.CREATURE_GROOMED,
                 BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
         return InteractionResult.SUCCESS;
     }

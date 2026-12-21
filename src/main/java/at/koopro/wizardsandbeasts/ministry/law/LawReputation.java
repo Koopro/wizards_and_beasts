@@ -5,7 +5,7 @@ import at.koopro.wizardsandbeasts.ministry.trace.ClosedCase;
 import at.koopro.wizardsandbeasts.ministry.trace.Plea;
 import at.koopro.wizardsandbeasts.ministry.trace.Verdict;
 import at.koopro.wizardsandbeasts.ministry.trace.Wizengamot;
-import at.koopro.wizardsandbeasts.owl.Profession;
+import at.koopro.wizardsandbeasts.career.Profession;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.standing.StandingAxis;
 import at.koopro.wizardsandbeasts.standing.StandingService;

@@ -239,18 +239,18 @@ public class CloakEffectsHandler {
      * has already run out.
      *
      * <p>The Deathly Hallow always answers yes and is never written to — see
-     * {@link at.koopro.wizardsandbeasts.demiguise.CloakCharges#isChargeable}.
+     * {@link at.koopro.wizardsandbeasts.creature.demiguise.CloakCharges#isChargeable}.
      */
     private static boolean chargedEnough(ServerPlayer player, boolean spendTick) {
         ItemStack cloak = wornCloak(player);
-        if (!at.koopro.wizardsandbeasts.demiguise.CloakCharges.isChargeable(cloak)) {
+        if (!at.koopro.wizardsandbeasts.creature.demiguise.CloakCharges.isChargeable(cloak)) {
             return true;
         }
-        if (!at.koopro.wizardsandbeasts.demiguise.CloakCharges.hasCharge(cloak)) {
+        if (!at.koopro.wizardsandbeasts.creature.demiguise.CloakCharges.hasCharge(cloak)) {
             return false;
         }
         if (spendTick) {
-            at.koopro.wizardsandbeasts.demiguise.CloakCharges.spendSecond(cloak);
+            at.koopro.wizardsandbeasts.creature.demiguise.CloakCharges.spendSecond(cloak);
         }
         return true;
     }

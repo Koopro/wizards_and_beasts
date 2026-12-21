@@ -207,7 +207,7 @@ public class WizardsAndBeastsMod {
             // Career tracks: ranks, contracts and career experience per profession (owl.career.track).
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "career_track_reload_listener"),
-                    new at.koopro.wizardsandbeasts.owl.career.track.CareerTracks.Loader());
+                    new at.koopro.wizardsandbeasts.career.track.CareerTracks.Loader());
             // Locations as hubs: presence, standing, board and services per place (location/).
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "location_reload_listener"),

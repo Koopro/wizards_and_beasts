@@ -84,8 +84,8 @@ public class BrewItem extends ConsumedItem {
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }
         if (at.koopro.wizardsandbeasts.brew.amortentia.Amortentia.is(brewId)) {
-            at.koopro.wizardsandbeasts.polyjuice.PolyjuiceSample sample =
-                    at.koopro.wizardsandbeasts.polyjuice.PolyjuiceSample.read(stack);
+            at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceSample sample =
+                    at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceSample.read(stack);
             tooltipAdder.accept((sample.isPresent()
                     ? Component.translatable("brew.wizards_and_beasts.amortentia.aimed", sample.name())
                     : Component.translatable("brew.wizards_and_beasts.amortentia.unaimed"))
@@ -166,12 +166,12 @@ public class BrewItem extends ConsumedItem {
     }
 
     private static void takeHair(ItemStack stack, ServerPlayer user, ServerPlayer target, String tookKey) {
-        if (at.koopro.wizardsandbeasts.polyjuice.PolyjuiceSample.read(stack).isPresent()) {
+        if (at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceSample.read(stack).isPresent()) {
             user.displayClientMessage(Component.translatable("brew.wizards_and_beasts.polyjuice.has_hair"), true);
             return;
         }
         ItemStack bottle = stack.getCount() > 1 ? stack.split(1) : stack;
-        at.koopro.wizardsandbeasts.polyjuice.PolyjuiceSample.write(bottle, target.getUUID(), target.getName().getString());
+        at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceSample.write(bottle, target.getUUID(), target.getName().getString());
         if (bottle != stack) {
             at.koopro.wizardsandbeasts.util.InventoryHandover.giveOrDrop(user, bottle);
         }
@@ -195,7 +195,7 @@ public class BrewItem extends ConsumedItem {
         if (!(user.level() instanceof net.minecraft.server.level.ServerLevel level)) {
             return;
         }
-        int rgb = at.koopro.wizardsandbeasts.polyjuice.PolyjuiceEssence.liquidColour(bottle, POLYJUICE, 0);
+        int rgb = at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceEssence.liquidColour(bottle, POLYJUICE, 0);
         net.minecraft.world.phys.Vec3 at = user.getEyePosition()
                 .add(user.getLookAngle().scale(0.5)).subtract(0, 0.35, 0);
         level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xFF000000 | rgb, 0.8f),

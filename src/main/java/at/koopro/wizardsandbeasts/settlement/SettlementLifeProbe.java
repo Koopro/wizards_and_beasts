@@ -19,7 +19,7 @@ import at.koopro.wizardsandbeasts.location.Locations;
 import at.koopro.wizardsandbeasts.market.MarketLine;
 import at.koopro.wizardsandbeasts.market.MarketTrade;
 import at.koopro.wizardsandbeasts.network.currency.VaultActionC2SPayload;
-import at.koopro.wizardsandbeasts.network.owl.RequestOWLExamPacket;
+import at.koopro.wizardsandbeasts.network.education.RequestOWLExamPacket;
 import at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;

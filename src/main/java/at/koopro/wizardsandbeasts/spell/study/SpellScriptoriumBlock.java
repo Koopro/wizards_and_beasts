@@ -153,7 +153,7 @@ public class SpellScriptoriumBlock extends HorizontalDirectionalBlock {
         consumeInk(serverPlayer);
         giveOrDrop(serverPlayer, written);
         // Writing out a spell for someone else to learn is a Professor's day of work.
-        at.koopro.wizardsandbeasts.owl.career.CareerWork.record(serverPlayer, at.koopro.wizardsandbeasts.owl.career.CareerWork.Kind.TEACHING);
+        at.koopro.wizardsandbeasts.career.CareerWork.record(serverPlayer, at.koopro.wizardsandbeasts.career.CareerWork.Kind.TEACHING);
 
         level.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.8f, 1.0f);
         PlayerFeedback.unlocked(serverPlayer,

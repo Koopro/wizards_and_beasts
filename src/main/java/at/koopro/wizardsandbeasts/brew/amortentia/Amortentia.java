@@ -4,7 +4,7 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.house.House;
 import at.koopro.wizardsandbeasts.house.HouseService;
-import at.koopro.wizardsandbeasts.polyjuice.PolyjuiceSample;
+import at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceSample;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;

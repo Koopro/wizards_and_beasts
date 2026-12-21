@@ -46,7 +46,7 @@ public final class HerbologyAbilityHandler {
         if (!state.is(BlockTags.CROPS)) return;
         // A grown crop brought in is a Herbologist's day of work; a seedling pulled is not.
         if (state.getBlock() instanceof net.minecraft.world.level.block.CropBlock crop && crop.isMaxAge(state)) {
-            at.koopro.wizardsandbeasts.owl.career.CareerWork.record(player, at.koopro.wizardsandbeasts.owl.career.CareerWork.Kind.HARVEST);
+            at.koopro.wizardsandbeasts.career.CareerWork.record(player, at.koopro.wizardsandbeasts.career.CareerWork.Kind.HARVEST);
         }
 
         float chance = SkillSystemAPI.getGameplayBonus(player, GameplayStat.HARVEST_BONUS_CHANCE);

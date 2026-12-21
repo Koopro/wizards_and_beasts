@@ -8,7 +8,7 @@ import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.location.ClientPlaceStandingState;
 import at.koopro.wizardsandbeasts.location.PlaceStanding;
 import at.koopro.wizardsandbeasts.network.location.PlaceStandingsC2SPayload;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerView;
+import at.koopro.wizardsandbeasts.career.track.CareerView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;

@@ -1,8 +1,8 @@
 package at.koopro.wizardsandbeasts.education.data;
 
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
-import at.koopro.wizardsandbeasts.owl.OWLSubject;
-import at.koopro.wizardsandbeasts.owl.Qualification;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
+import at.koopro.wizardsandbeasts.education.exam.OWLSubject;
+import at.koopro.wizardsandbeasts.education.exam.Qualification;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import org.jspecify.annotations.NullMarked;

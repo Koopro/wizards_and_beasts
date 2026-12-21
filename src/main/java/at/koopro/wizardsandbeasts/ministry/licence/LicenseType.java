@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.ministry.licence;
 
-import at.koopro.wizardsandbeasts.owl.OWLSubject;
+import at.koopro.wizardsandbeasts.education.exam.OWLSubject;
 import com.mojang.serialization.Codec;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;

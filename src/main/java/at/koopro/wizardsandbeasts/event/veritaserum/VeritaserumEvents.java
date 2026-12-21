@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.event.veritaserum;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.veritaserum.VeritaserumService;
+import at.koopro.wizardsandbeasts.brew.veritaserum.VeritaserumService;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;

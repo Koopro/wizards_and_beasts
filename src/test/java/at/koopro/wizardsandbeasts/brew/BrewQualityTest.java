@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.brew;
 
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

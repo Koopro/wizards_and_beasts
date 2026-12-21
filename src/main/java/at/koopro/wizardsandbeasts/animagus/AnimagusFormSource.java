@@ -123,7 +123,7 @@ public final class AnimagusFormSource implements FormSource {
         var masteryType = at.koopro.wizardsandbeasts.registry.ModAttachments.ANIMAGUS_MASTERY.get();
         player.setData(masteryType, player.getData(masteryType).changed(player.level().getGameTime()));
         at.koopro.wizardsandbeasts.education.ExamSittings.practical(player,
-                at.koopro.wizardsandbeasts.owl.OWLSubject.TRANSFIGURATION);
+                at.koopro.wizardsandbeasts.education.exam.OWLSubject.TRANSFIGURATION);
         if (!PlayerAbilityHelper.isAnimagusRegistered(player)) {
             at.koopro.wizardsandbeasts.ministry.law.TraceService.report(
                     player, at.koopro.wizardsandbeasts.ministry.law.MagicalOffence.UNREGISTERED_ANIMAGUS);

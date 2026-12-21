@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.form;
 
-import at.koopro.wizardsandbeasts.client.pose.ClientPoseState;
+import at.koopro.wizardsandbeasts.pose.ClientPoseState;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.pose.FlightHitbox;

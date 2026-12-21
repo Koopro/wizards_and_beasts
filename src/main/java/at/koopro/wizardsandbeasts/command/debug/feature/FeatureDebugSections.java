@@ -44,7 +44,7 @@ public final class FeatureDebugSections {
         register(new at.koopro.wizardsandbeasts.ministry.debug.MinistryFeatureDebug());
         register(new at.koopro.wizardsandbeasts.standing.debug.StandingFeatureDebug());
         register(new at.koopro.wizardsandbeasts.currency.debug.GringottsFeatureDebug());
-        register(new at.koopro.wizardsandbeasts.owl.debug.OwlFeatureDebug());
+        register(new at.koopro.wizardsandbeasts.education.exam.debug.OwlFeatureDebug());
         // Where they can go.
         register(new at.koopro.wizardsandbeasts.floo.debug.FlooFeatureDebug());
         register(new at.koopro.wizardsandbeasts.trunk.debug.PocketFeatureDebug());

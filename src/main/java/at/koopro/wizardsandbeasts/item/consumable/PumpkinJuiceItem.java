@@ -1,8 +1,8 @@
 package at.koopro.wizardsandbeasts.item.consumable;
 
 import at.koopro.wizardsandbeasts.effect.ModEffects;
-import at.koopro.wizardsandbeasts.pumpkinjuice.HogwartsComfort;
-import at.koopro.wizardsandbeasts.pumpkinjuice.PumpkinJuice;
+import at.koopro.wizardsandbeasts.consumable.HogwartsComfort;
+import at.koopro.wizardsandbeasts.consumable.PumpkinJuice;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -24,7 +24,7 @@ import java.util.function.Consumer;
 /**
  * Pumpkin juice: what is on the table at breakfast, and in every bag on the Hogwarts Express.
  *
- * <p>Written against {@link at.koopro.wizardsandbeasts.butterbeer.ButterbeerItem} rather than
+ * <p>Written against {@link ButterbeerItem} rather than
  * alongside it. Butterbeer is the pub: warmth, calm, a softened view, and a mug you keep. This is
  * school: it clears your head of one small thing and makes the next minute of lessons and duelling
  * count for a little more. Same shelf, opposite moods, and a player should never be indifferent

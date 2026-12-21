@@ -30,7 +30,7 @@ A track adds the progression that follows the choice.
 | Piece | Where | Role |
 |---|---|---|
 | Track data | `data/<ns>/career_tracks/<profession>.json` | Ranks, experience rules, contracts. The file name is the profession. |
-| Model | `owl/career/track/CareerTrack`, `ContractDefinition`, `CareerGoal`, `ActivityFilter`, `ActivityType` | Codecs; `CareerTrack.validate()` refuses a bad track at load. |
+| Model | `career/track/CareerTrack`, `ContractDefinition`, `CareerGoal`, `ActivityFilter`, `ActivityType` | Codecs; `CareerTrack.validate()` refuses a bad track at load. |
 | Loader | `CareerTracks.Loader` (server reload listener) | One track per offered profession. |
 | Rules (pure) | `CareerRules` | Experience and daily caps, contract progress, the daily board, promotion. Unit-tested. |
 | Server | `CareerProgression` | The only writer of player career state. Hooks, buttons, rewards, the view. |

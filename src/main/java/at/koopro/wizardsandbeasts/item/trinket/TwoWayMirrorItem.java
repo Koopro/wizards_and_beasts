@@ -51,7 +51,7 @@ public class TwoWayMirrorItem extends Item {
         // Sneak-use attunes/links the pair (server-authoritative).
         if (player.isShiftKeyDown()) {
             if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                at.koopro.wizardsandbeasts.mirror.MirrorPairing.attune(serverPlayer, stack, level.getGameTime());
+                at.koopro.wizardsandbeasts.artefact.mirror.MirrorPairing.attune(serverPlayer, stack, level.getGameTime());
             }
             return InteractionResult.SUCCESS;
         }

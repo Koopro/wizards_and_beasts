@@ -60,22 +60,22 @@ public record VocationDefinition(
      * at or above {@code grade}. Canon: Aurors need DADA among their O.W.L.s and N.E.W.T.s (OotP ch.29, McGonagall's
      * careers advice); the rest follow the subject each trade is built on.
      */
-    public record OwlGate(at.koopro.wizardsandbeasts.owl.OWLSubject subject, at.koopro.wizardsandbeasts.owl.OWLGrade grade) {
-        private static final Codec<at.koopro.wizardsandbeasts.owl.OWLGrade> GRADE = Codec.STRING.comapFlatMap(s -> {
+    public record OwlGate(at.koopro.wizardsandbeasts.education.exam.OWLSubject subject, at.koopro.wizardsandbeasts.education.exam.OWLGrade grade) {
+        private static final Codec<at.koopro.wizardsandbeasts.education.exam.OWLGrade> GRADE = Codec.STRING.comapFlatMap(s -> {
             try {
-                return DataResult.success(at.koopro.wizardsandbeasts.owl.OWLGrade.valueOf(s.toUpperCase(java.util.Locale.ROOT)));
+                return DataResult.success(at.koopro.wizardsandbeasts.education.exam.OWLGrade.valueOf(s.toUpperCase(java.util.Locale.ROOT)));
             } catch (IllegalArgumentException e) {
                 return DataResult.error(() -> "Unknown O.W.L. grade: " + s);
             }
         }, g -> g.name());
         public static final Codec<OwlGate> CODEC = RecordCodecBuilder.create(i -> i.group(
-                at.koopro.wizardsandbeasts.owl.OWLSubject.CODEC.fieldOf("subject").forGetter(OwlGate::subject),
-                GRADE.optionalFieldOf("grade", at.koopro.wizardsandbeasts.owl.OWLGrade.A).forGetter(OwlGate::grade)
+                at.koopro.wizardsandbeasts.education.exam.OWLSubject.CODEC.fieldOf("subject").forGetter(OwlGate::subject),
+                GRADE.optionalFieldOf("grade", at.koopro.wizardsandbeasts.education.exam.OWLGrade.A).forGetter(OwlGate::grade)
         ).apply(i, OwlGate::new));
 
         /** Whether {@code grades} (a wizard's best O.W.L.s) meet this gate. */
-        public boolean metBy(java.util.Map<at.koopro.wizardsandbeasts.owl.OWLSubject, at.koopro.wizardsandbeasts.owl.OWLGrade> grades) {
-            at.koopro.wizardsandbeasts.owl.OWLGrade held = grades.get(subject);
+        public boolean metBy(java.util.Map<at.koopro.wizardsandbeasts.education.exam.OWLSubject, at.koopro.wizardsandbeasts.education.exam.OWLGrade> grades) {
+            at.koopro.wizardsandbeasts.education.exam.OWLGrade held = grades.get(subject);
             return held != null && held.value >= grade.value;
         }
     }

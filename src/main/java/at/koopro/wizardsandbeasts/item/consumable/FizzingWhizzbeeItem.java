@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.item.consumable;
 
 import at.koopro.wizardsandbeasts.effect.ModEffects;
-import at.koopro.wizardsandbeasts.whizzbee.Whizzbee;
+import at.koopro.wizardsandbeasts.consumable.Whizzbee;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;

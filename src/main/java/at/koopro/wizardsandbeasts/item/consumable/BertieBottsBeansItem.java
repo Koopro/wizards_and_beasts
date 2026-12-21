@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.item.consumable;
 
-import at.koopro.wizardsandbeasts.bertiebotts.BeanFlavour;
-import at.koopro.wizardsandbeasts.bertiebotts.BertieBotts;
+import at.koopro.wizardsandbeasts.consumable.BeanFlavour;
+import at.koopro.wizardsandbeasts.consumable.BertieBotts;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;

@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.brew;
 
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
-import at.koopro.wizardsandbeasts.owl.OWLSubject;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
+import at.koopro.wizardsandbeasts.education.exam.OWLSubject;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import at.koopro.wizardsandbeasts.skill.SkillSystemAPI;

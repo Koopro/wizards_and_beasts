@@ -192,8 +192,8 @@ public final class BenchLookCapture {
         p.onUpdateAbilities();
         p.getInventory().clearContent();
         p.setData(at.koopro.wizardsandbeasts.registry.ModAttachments.OWL_DATA.get(),
-                new at.koopro.wizardsandbeasts.owl.data.PlayerOWLData(java.util.Map.of(
-                        at.koopro.wizardsandbeasts.owl.OWLSubject.CHARMS, at.koopro.wizardsandbeasts.owl.OWLGrade.E), true, 1, 0L));
+                new at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData(java.util.Map.of(
+                        at.koopro.wizardsandbeasts.education.exam.OWLSubject.CHARMS, at.koopro.wizardsandbeasts.education.exam.OWLGrade.E), true, 1, 0L));
         LOGGER.info("Bench look: wandlore commit {}", at.koopro.wizardsandbeasts.skill.vocation.VocationManager.commit(p,
                 Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "wandlore")));
         level.getServer().execute(() -> {

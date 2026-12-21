@@ -3,8 +3,8 @@ package at.koopro.wizardsandbeasts.artefact.erised;
 import at.koopro.wizardsandbeasts.heritage.Heritage;
 import at.koopro.wizardsandbeasts.heritage.HeritageVariant;
 import at.koopro.wizardsandbeasts.heritage.MagicalCondition;
-import at.koopro.wizardsandbeasts.owl.Profession;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerContext;
+import at.koopro.wizardsandbeasts.career.Profession;
+import at.koopro.wizardsandbeasts.career.track.CareerContext;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 

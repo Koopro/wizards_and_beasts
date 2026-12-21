@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.item.deluminator;
 
-import at.koopro.wizardsandbeasts.deluminator.DeluminatorBlockActions;
+import at.koopro.wizardsandbeasts.artefact.deluminator.DeluminatorBlockActions;
 import at.koopro.wizardsandbeasts.item.AnimatedItem;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
@@ -74,7 +74,7 @@ public class DeluminatorItem extends Item implements AnimatedItem {
                                 Consumer<Component> tooltipAdder, TooltipFlag flag) {
         super.appendHoverText(stack, context, display, tooltipAdder, flag);
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        String boundName = tag.getString(at.koopro.wizardsandbeasts.deluminator.DeluminatorReturnService.TAG_GUIDED_PLAYER_NAME).orElse("");
+        String boundName = tag.getString(at.koopro.wizardsandbeasts.artefact.deluminator.DeluminatorReturnService.TAG_GUIDED_PLAYER_NAME).orElse("");
         if (!boundName.isBlank()) {
             tooltipAdder.accept(Component.translatable("item.wizards_and_beasts.deluminator.bound_tooltip", boundName)
                     .withStyle(ChatFormatting.DARK_AQUA));
@@ -112,7 +112,7 @@ public class DeluminatorItem extends Item implements AnimatedItem {
         if (target == player) {
             return InteractionResult.PASS;
         }
-        at.koopro.wizardsandbeasts.deluminator.DeluminatorReturnService.bindGuidedPlayer(stack, target);
+        at.koopro.wizardsandbeasts.artefact.deluminator.DeluminatorReturnService.bindGuidedPlayer(stack, target);
         player.displayClientMessage(Component.translatable("item.wizards_and_beasts.deluminator.bound", target.getName())
                 .withStyle(ChatFormatting.GOLD), true);
         return InteractionResult.SUCCESS;
@@ -126,7 +126,7 @@ public class DeluminatorItem extends Item implements AnimatedItem {
 
         if (player.isShiftKeyDown()) {
             if (!level.isClientSide() && isOpen(stack) && getStoredLights(stack) > 0 && player instanceof ServerPlayer) {
-                if (at.koopro.wizardsandbeasts.deluminator.DeluminatorReturnService.tryBeginReturn((ServerPlayer) player, stack)) {
+                if (at.koopro.wizardsandbeasts.artefact.deluminator.DeluminatorReturnService.tryBeginReturn((ServerPlayer) player, stack)) {
                     return InteractionResult.SUCCESS;
                 }
             }

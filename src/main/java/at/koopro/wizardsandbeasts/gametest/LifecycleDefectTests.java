@@ -3,7 +3,7 @@ package at.koopro.wizardsandbeasts.gametest;
 import at.koopro.wizardsandbeasts.apparition.ApparitionServerLogic;
 import at.koopro.wizardsandbeasts.apparition.sidealong.SideAlongService;
 import at.koopro.wizardsandbeasts.event.felix.FelixEvents;
-import at.koopro.wizardsandbeasts.felix.FelixFortune;
+import at.koopro.wizardsandbeasts.brew.felix.FelixFortune;
 import at.koopro.wizardsandbeasts.item.consumable.ElixirOfLife;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;

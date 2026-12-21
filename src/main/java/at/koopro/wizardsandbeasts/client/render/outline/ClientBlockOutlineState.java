@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.client.render.outline;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.render.outline.OutlineEntry;
+import at.koopro.wizardsandbeasts.visual.outline.OutlineEntry;
 import net.minecraft.core.BlockPos;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;

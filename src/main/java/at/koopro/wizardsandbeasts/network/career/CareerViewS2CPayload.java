@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.network.career;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerView;
+import at.koopro.wizardsandbeasts.career.track.CareerView;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;

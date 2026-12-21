@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.effect;
 
-import at.koopro.wizardsandbeasts.comfort.HomeComfort;
+import at.koopro.wizardsandbeasts.consumable.HomeComfort;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;

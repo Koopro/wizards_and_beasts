@@ -2,7 +2,7 @@ package at.koopro.wizardsandbeasts.client.pumpkinjuice;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
-import at.koopro.wizardsandbeasts.pumpkinjuice.PumpkinJuice;
+import at.koopro.wizardsandbeasts.consumable.PumpkinJuice;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.DustParticleOptions;

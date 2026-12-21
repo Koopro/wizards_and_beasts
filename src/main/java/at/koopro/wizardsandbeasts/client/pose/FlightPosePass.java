@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.client.pose;
 
+import at.koopro.wizardsandbeasts.pose.ClientPoseState;
 import at.koopro.wizardsandbeasts.pose.FlightPoseState;
 import at.koopro.wizardsandbeasts.pose.PoseOverride;
 import net.minecraft.client.Minecraft;

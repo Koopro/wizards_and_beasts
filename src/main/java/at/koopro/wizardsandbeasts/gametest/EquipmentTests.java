@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.gametest;
 
-import at.koopro.wizardsandbeasts.demiguise.CloakCharges;
+import at.koopro.wizardsandbeasts.creature.demiguise.CloakCharges;
 import at.koopro.wizardsandbeasts.equipment.EquipmentAPI;
 import at.koopro.wizardsandbeasts.equipment.EquipmentMigration;
 import at.koopro.wizardsandbeasts.equipment.EquipmentType;

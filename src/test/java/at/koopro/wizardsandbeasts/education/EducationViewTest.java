@@ -1,11 +1,11 @@
 package at.koopro.wizardsandbeasts.education;
 
 import at.koopro.wizardsandbeasts.education.data.ExamSitting;
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
-import at.koopro.wizardsandbeasts.owl.OWLSubject;
-import at.koopro.wizardsandbeasts.owl.Profession;
-import at.koopro.wizardsandbeasts.owl.Qualification;
-import at.koopro.wizardsandbeasts.owl.data.PlayerOWLData;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
+import at.koopro.wizardsandbeasts.education.exam.OWLSubject;
+import at.koopro.wizardsandbeasts.career.Profession;
+import at.koopro.wizardsandbeasts.education.exam.Qualification;
+import at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import net.minecraft.SharedConstants;

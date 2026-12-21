@@ -119,6 +119,7 @@ How the code is built: architecture, schemas, pipelines and contracts between sy
 | [`dev/GUI_COMPONENTS.md`](dev/GUI_COMPONENTS.md) | GUI components — usage guide |
 | [`dev/HAMLET_ARCHITECTURE.md`](dev/HAMLET_ARCHITECTURE.md) | Hamlet architecture |
 | [`dev/MIGRATION_DELTAS.md`](dev/MIGRATION_DELTAS.md) | Spell Migration Deltas (Step 4 — the 15 non-beam fully-data spells) |
+| [`dev/MOB_EFFECT_ICONS.md`](dev/MOB_EFFECT_ICONS.md) | Mob effect icons |
 | [`dev/PLAYER_POSE_LAYER_SCHEMA.md`](dev/PLAYER_POSE_LAYER_SCHEMA.md) | Player pose layer schema |
 | [`dev/PROJECT_MAP.md`](dev/PROJECT_MAP.md) | Whole-project folder and architecture map |
 | [`dev/RENDERING_ARCHITECTURE.md`](dev/RENDERING_ARCHITECTURE.md) | Rendering architecture |
@@ -280,6 +281,7 @@ Dated snapshots. Each one records what was true when it was written, so it is ne
 | [`audits/2026-11_ICON_FAMILIES_RESULT.md`](audits/2026-11_ICON_FAMILIES_RESULT.md) | Icon Families Result — 2026-11-03 |
 | [`audits/2026-11_PROJECT_AUDIT.md`](audits/2026-11_PROJECT_AUDIT.md) | Project audit |
 | [`audits/2026-11_VISUAL_ASSET_AUDIT.md`](audits/2026-11_VISUAL_ASSET_AUDIT.md) | Asset audit |
+| [`audits/2026-12_MOD_REVIEW.md`](audits/2026-12_MOD_REVIEW.md) | Engineering review of the whole mod (2026-12-15) |
 | [`audits/2026-12_POLYJUICE_INVESTIGATION.md`](audits/2026-12_POLYJUICE_INVESTIGATION.md) | Polyjuice appearance & colour inheritance — investigation (2026-12-05) |
 | [`audits/2026-12_RECENT_WORK_SUMMARY.md`](audits/2026-12_RECENT_WORK_SUMMARY.md) | Recent wand, broom, and code-quality work summary (2026-12-12) |
 

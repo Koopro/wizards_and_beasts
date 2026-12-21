@@ -3,7 +3,7 @@ package at.koopro.wizardsandbeasts.client.hud;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.trinket.HeldSneakoscope;
 import at.koopro.wizardsandbeasts.item.trinket.SneakoscopeItem;
-import at.koopro.wizardsandbeasts.sneakoscope.SneakoscopeTuning;
+import at.koopro.wizardsandbeasts.artefact.sneakoscope.SneakoscopeTuning;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;

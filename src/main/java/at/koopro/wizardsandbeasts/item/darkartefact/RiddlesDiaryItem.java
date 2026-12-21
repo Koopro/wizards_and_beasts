@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.item.darkartefact;
 
-import at.koopro.wizardsandbeasts.diary.DiaryService;
+import at.koopro.wizardsandbeasts.artefact.diary.DiaryService;
 import at.koopro.wizardsandbeasts.network.ClientScreenHooksInvoker;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import net.minecraft.ChatFormatting;

@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.network.trinket;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.mirror.MirrorSessionManager;
+import at.koopro.wizardsandbeasts.artefact.mirror.MirrorSessionManager;
 import at.koopro.wizardsandbeasts.network.PacketCodecUtils;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;

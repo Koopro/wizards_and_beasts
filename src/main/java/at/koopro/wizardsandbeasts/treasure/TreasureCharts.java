@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.treasure;
 
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
-import at.koopro.wizardsandbeasts.owl.career.track.ContractDefinition;
+import at.koopro.wizardsandbeasts.career.track.ContractDefinition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;

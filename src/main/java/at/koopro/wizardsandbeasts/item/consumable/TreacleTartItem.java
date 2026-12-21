@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.item.consumable;
 
-import at.koopro.wizardsandbeasts.comfort.HomeComfort;
+import at.koopro.wizardsandbeasts.consumable.HomeComfort;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

@@ -2,9 +2,9 @@ package at.koopro.wizardsandbeasts.house;
 
 import at.koopro.wizardsandbeasts.ministry.trace.Incident;
 import at.koopro.wizardsandbeasts.ministry.trace.LegalClass;
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
-import at.koopro.wizardsandbeasts.owl.OWLSubject;
-import at.koopro.wizardsandbeasts.owl.career.track.ActivityType;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
+import at.koopro.wizardsandbeasts.education.exam.OWLSubject;
+import at.koopro.wizardsandbeasts.career.track.ActivityType;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.NullMarked;

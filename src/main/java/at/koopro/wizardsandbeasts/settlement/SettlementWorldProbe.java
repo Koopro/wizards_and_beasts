@@ -147,8 +147,8 @@ public final class SettlementWorldProbe {
      */
     private static void places(ServerLevel level) {
         say("seed " + level.getSeed());
-        BlockPos leaky = at.koopro.wizardsandbeasts.portkey.PortkeyService.resolveLandmark(level,
-                at.koopro.wizardsandbeasts.portkey.PortkeyBoot.LANDMARK);
+        BlockPos leaky = at.koopro.wizardsandbeasts.travel.portkey.PortkeyService.resolveLandmark(level,
+                at.koopro.wizardsandbeasts.travel.portkey.PortkeyBoot.LANDMARK);
         say("the hill's boot goes to " + (leaky == null ? "nowhere" : leaky.toShortString() + ", standing on "
                 + level.getBlockState(leaky).getBlock().getName().getString() + ", air above: "
                 + (level.getBlockState(leaky.above()).isAir() && level.getBlockState(leaky.above(2)).isAir())));

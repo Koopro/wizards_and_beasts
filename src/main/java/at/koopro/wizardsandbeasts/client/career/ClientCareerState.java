@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.client.career;
 
-import at.koopro.wizardsandbeasts.owl.career.track.CareerView;
+import at.koopro.wizardsandbeasts.career.track.CareerView;
 import org.jspecify.annotations.NullMarked;
 
 /**

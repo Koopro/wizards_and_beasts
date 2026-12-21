@@ -4,7 +4,7 @@ import at.koopro.wizardsandbeasts.brew.Brews;
 import at.koopro.wizardsandbeasts.brew.amortentia.Amortentia;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.item.brew.BrewItem;
-import at.koopro.wizardsandbeasts.polyjuice.PolyjuiceSample;
+import at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceSample;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;

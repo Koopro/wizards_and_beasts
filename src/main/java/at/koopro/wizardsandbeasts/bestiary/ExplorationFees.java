@@ -9,7 +9,7 @@ import at.koopro.wizardsandbeasts.feedback.NoticeKind;
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerProgression;
+import at.koopro.wizardsandbeasts.career.track.CareerProgression;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -70,7 +70,7 @@ public final class ExplorationFees {
         PlayerFeedback.toast(player, NoticeKind.DISCOVERY,
                 Component.translatable("bestiary.wizards_and_beasts.finders_fee"),
                 Component.translatable("bestiary.wizards_and_beasts.finders_fee.body",
-                        at.koopro.wizardsandbeasts.owl.career.track.CareerText.creature(species),
+                        at.koopro.wizardsandbeasts.career.track.CareerText.creature(species),
                         CurrencyHelper.formatFromKnuts(fee)));
     }
 }

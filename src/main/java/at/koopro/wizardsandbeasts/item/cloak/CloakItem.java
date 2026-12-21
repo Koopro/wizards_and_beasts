@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.item.cloak;
 
-import at.koopro.wizardsandbeasts.demiguise.CloakCharges;
+import at.koopro.wizardsandbeasts.creature.demiguise.CloakCharges;
 import at.koopro.wizardsandbeasts.equipment.EquipmentAPI;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

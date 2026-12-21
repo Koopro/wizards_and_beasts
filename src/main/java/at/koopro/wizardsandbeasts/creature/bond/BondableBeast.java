@@ -218,8 +218,8 @@ public interface BondableBeast {
             at.koopro.wizardsandbeasts.event.bestiary.BestiaryDiscoveryHandler.studied(serverPlayer, bondMob().getType(),
                     at.koopro.wizardsandbeasts.bestiary.CreatureProfile.StudyAct.FEED);
             // Keeping creatures fed is a Magizoologist's working day.
-            at.koopro.wizardsandbeasts.owl.career.CareerWork.record(serverPlayer, at.koopro.wizardsandbeasts.owl.career.CareerWork.Kind.CREATURE_CARE);
-            at.koopro.wizardsandbeasts.owl.career.track.CareerProgression.record(serverPlayer, at.koopro.wizardsandbeasts.owl.career.track.ActivityType.CREATURE_FED, bondSpecies());
+            at.koopro.wizardsandbeasts.career.CareerWork.record(serverPlayer, at.koopro.wizardsandbeasts.career.CareerWork.Kind.CREATURE_CARE);
+            at.koopro.wizardsandbeasts.career.track.CareerProgression.record(serverPlayer, at.koopro.wizardsandbeasts.career.track.ActivityType.CREATURE_FED, bondSpecies());
         }
         playBondSound(profile.feedSound(), 1.0f, 1.0f);
         tryEnterLove(profile, offered);
@@ -280,7 +280,7 @@ public interface BondableBeast {
                 if (before < milestone && after >= milestone) {
                     announceMilestone(player, profile, milestone);
                     if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                        at.koopro.wizardsandbeasts.owl.career.track.CareerProgression.record(serverPlayer, at.koopro.wizardsandbeasts.owl.career.track.ActivityType.BOND_MILESTONE, bondSpecies());
+                        at.koopro.wizardsandbeasts.career.track.CareerProgression.record(serverPlayer, at.koopro.wizardsandbeasts.career.track.ActivityType.BOND_MILESTONE, bondSpecies());
                     }
                     // The first milestone is trust won: a study act in the journal's research.
                     if (milestone == profile.milestones().get(0)
@@ -297,7 +297,7 @@ public interface BondableBeast {
             if (before < mastery && after >= mastery) {
                 BestiaryDataHelper.setTier(credited, bondSpecies(), DiscoveryTier.KNOWN);
                 if (credited instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                    at.koopro.wizardsandbeasts.owl.career.track.CareerProgression.record(serverPlayer, at.koopro.wizardsandbeasts.owl.career.track.ActivityType.BOND_MASTERED, bondSpecies());
+                    at.koopro.wizardsandbeasts.career.track.CareerProgression.record(serverPlayer, at.koopro.wizardsandbeasts.career.track.ActivityType.BOND_MASTERED, bondSpecies());
                 }
             }
         });
@@ -524,7 +524,7 @@ public interface BondableBeast {
         net.minecraft.server.level.ServerPlayer owner = keeper == null ? null
                 : level.getServer().getPlayerList().getPlayer(keeper);
         if (owner != null) {
-            at.koopro.wizardsandbeasts.owl.career.track.CareerProgression.record(owner, at.koopro.wizardsandbeasts.owl.career.track.ActivityType.CREATURE_BRED, bondSpecies());
+            at.koopro.wizardsandbeasts.career.track.CareerProgression.record(owner, at.koopro.wizardsandbeasts.career.track.ActivityType.CREATURE_BRED, bondSpecies());
         }
         level.sendParticles(at.koopro.wizardsandbeasts.particle.MagicMotes.healing(), mob.getX(),
                 mob.getY() + mob.getBbHeight() * 0.5, mob.getZ(), 8, 0.4, 0.4, 0.4, 0.0);

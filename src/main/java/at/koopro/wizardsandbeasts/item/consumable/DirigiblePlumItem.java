@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.item.consumable;
 
 import at.koopro.wizardsandbeasts.effect.ModEffects;
-import at.koopro.wizardsandbeasts.wrackspurt.Wrackspurt;
+import at.koopro.wizardsandbeasts.creature.wrackspurt.Wrackspurt;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;

@@ -1,12 +1,12 @@
 package at.koopro.wizardsandbeasts.education;
 
 import at.koopro.wizardsandbeasts.education.data.ExamSitting;
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
-import at.koopro.wizardsandbeasts.owl.OWLGradeRules;
-import at.koopro.wizardsandbeasts.owl.OWLSubject;
-import at.koopro.wizardsandbeasts.owl.Qualification;
-import at.koopro.wizardsandbeasts.owl.career.CareerWork;
-import at.koopro.wizardsandbeasts.owl.data.PlayerOWLData;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
+import at.koopro.wizardsandbeasts.education.exam.OWLGradeRules;
+import at.koopro.wizardsandbeasts.education.exam.OWLSubject;
+import at.koopro.wizardsandbeasts.education.exam.Qualification;
+import at.koopro.wizardsandbeasts.career.CareerWork;
+import at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumMap;

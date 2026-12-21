@@ -9,16 +9,16 @@ import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.item.brew.BrewItem;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
-import at.koopro.wizardsandbeasts.network.owl.RequestOWLExamPacket;
-import at.koopro.wizardsandbeasts.owl.OWLExaminationHandler;
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
-import at.koopro.wizardsandbeasts.owl.OWLGradeCalculator;
-import at.koopro.wizardsandbeasts.owl.OWLGradeRules;
-import at.koopro.wizardsandbeasts.owl.OWLSubject;
-import at.koopro.wizardsandbeasts.owl.Qualification;
-import at.koopro.wizardsandbeasts.owl.career.CareerPapers;
-import at.koopro.wizardsandbeasts.owl.career.CareerWork;
-import at.koopro.wizardsandbeasts.owl.data.PlayerOWLData;
+import at.koopro.wizardsandbeasts.network.education.RequestOWLExamPacket;
+import at.koopro.wizardsandbeasts.education.exam.OWLExaminationHandler;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
+import at.koopro.wizardsandbeasts.education.exam.OWLGradeCalculator;
+import at.koopro.wizardsandbeasts.education.exam.OWLGradeRules;
+import at.koopro.wizardsandbeasts.education.exam.OWLSubject;
+import at.koopro.wizardsandbeasts.education.exam.Qualification;
+import at.koopro.wizardsandbeasts.career.CareerPapers;
+import at.koopro.wizardsandbeasts.career.CareerWork;
+import at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -195,7 +195,7 @@ public final class ExamSittings {
                 Component.translatable("education.sitting.marked.title", Component.translatable(level.translationKey())),
                 Component.translatable("education.sitting.marked.body", passed, results.size(), raised));
         EducationService.sync(player);
-        at.koopro.wizardsandbeasts.owl.career.track.CareerProgression.sync(player);
+        at.koopro.wizardsandbeasts.career.track.CareerProgression.sync(player);
         return results;
     }
 

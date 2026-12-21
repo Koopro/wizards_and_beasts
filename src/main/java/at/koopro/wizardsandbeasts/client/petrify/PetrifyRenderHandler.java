@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.client.petrify;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.client.petrify.state.ClientPetrifyState;
+import at.koopro.wizardsandbeasts.movement.ClientPetrifyState;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import net.minecraft.client.model.HumanoidModel;

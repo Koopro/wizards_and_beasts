@@ -10,7 +10,7 @@ import at.koopro.wizardsandbeasts.market.MarketLine;
 import at.koopro.wizardsandbeasts.market.MarketTrade;
 import at.koopro.wizardsandbeasts.network.location.LocationActionC2SPayload;
 import at.koopro.wizardsandbeasts.network.location.LocationActionC2SPayload.Action;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerView;
+import at.koopro.wizardsandbeasts.career.track.CareerView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;

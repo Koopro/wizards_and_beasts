@@ -1,8 +1,8 @@
 package at.koopro.wizardsandbeasts.spell.revelio;
 
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
-import at.koopro.wizardsandbeasts.render.outline.OutlineStyle;
-import at.koopro.wizardsandbeasts.render.outline.SpellOutlines;
+import at.koopro.wizardsandbeasts.visual.outline.OutlineStyle;
+import at.koopro.wizardsandbeasts.visual.outline.SpellOutlines;
 import at.koopro.wizardsandbeasts.spell.core.JsonSpell;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
 import net.minecraft.network.chat.Component;
@@ -95,7 +95,7 @@ public final class Revelio {
             if (to.dot(look) < 0.5 || !caster.hasLineOfSight(other)) {
                 continue;
             }
-            at.koopro.wizardsandbeasts.polyjuice.PolyjuiceService.revert(other, false);
+            at.koopro.wizardsandbeasts.brew.polyjuice.PolyjuiceService.revert(other, false);
             PlayerFeedback.actionBar(other,
                     Component.translatable("spell.wizards_and_beasts.revelio.you_are_unmasked", caster.getDisplayName()));
             count++;

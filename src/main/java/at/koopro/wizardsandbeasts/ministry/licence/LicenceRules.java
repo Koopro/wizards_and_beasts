@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.ministry.licence;
 
 import at.koopro.wizardsandbeasts.broom.BroomTier;
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
 import org.jspecify.annotations.NullMarked;
 
 /**

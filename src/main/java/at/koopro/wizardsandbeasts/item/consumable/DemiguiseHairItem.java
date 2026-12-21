@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.item.consumable;
 
-import at.koopro.wizardsandbeasts.demiguise.CloakCharges;
-import at.koopro.wizardsandbeasts.demiguise.Demiguise;
+import at.koopro.wizardsandbeasts.creature.demiguise.CloakCharges;
+import at.koopro.wizardsandbeasts.creature.demiguise.Demiguise;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;

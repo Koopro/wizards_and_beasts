@@ -1,11 +1,11 @@
 package at.koopro.wizardsandbeasts.education;
 
 import at.koopro.wizardsandbeasts.education.data.PlayerEducationData;
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
-import at.koopro.wizardsandbeasts.owl.OWLGradeRules;
-import at.koopro.wizardsandbeasts.owl.OWLSubject;
-import at.koopro.wizardsandbeasts.owl.ProfessionEligibility.Requirement;
-import at.koopro.wizardsandbeasts.owl.Qualification;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
+import at.koopro.wizardsandbeasts.education.exam.OWLGradeRules;
+import at.koopro.wizardsandbeasts.education.exam.OWLSubject;
+import at.koopro.wizardsandbeasts.career.ProfessionEligibility.Requirement;
+import at.koopro.wizardsandbeasts.education.exam.Qualification;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

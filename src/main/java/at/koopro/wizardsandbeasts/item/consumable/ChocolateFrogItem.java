@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.item.consumable;
 
-import at.koopro.wizardsandbeasts.chocolate.ChocolateFrog;
+import at.koopro.wizardsandbeasts.consumable.ChocolateFrog;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.entity.frog.ChocolateFrogEntity;
 import at.koopro.wizardsandbeasts.item.trinket.FamousWizardCardItem;

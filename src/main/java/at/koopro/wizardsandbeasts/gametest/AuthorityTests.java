@@ -13,7 +13,7 @@ import at.koopro.wizardsandbeasts.heritage.HeritageVariant;
 import at.koopro.wizardsandbeasts.item.trinket.HermionesBagMenu;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.network.currency.VaultActionC2SPayload;
-import at.koopro.wizardsandbeasts.network.owl.RequestOWLExamPacket;
+import at.koopro.wizardsandbeasts.network.education.RequestOWLExamPacket;
 import at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;

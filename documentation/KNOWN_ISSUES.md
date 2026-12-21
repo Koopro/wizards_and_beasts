@@ -831,7 +831,7 @@ goblin teller.
   back as Knuts" — the vault kept its value but a short customer's Galleons and Sickles became Knuts. Negative
   withdrawals could mint coins; deposits had no ceiling; charges and wages did not resync the client's balance.
 - **Earned income exists since 2026-10-06.** An O.W.L. career pays a daily wage into the vault the first time
-  in an in-game day its holder does the career's work (`owl/career/CareerWork`, `PROGRESSION_MAP.md` §9).
+  in an in-game day its holder does the career's work (`career/CareerWork`, `PROGRESSION_MAP.md` §9).
 - **Built 2026-10-08** (`ECONOMY.md`): traders that buy materials, ingredients, brews and crafted wands at prices
   moved by supply and demand; restricted-ingredient sales and purchases under licence; Ministry contracts and the
   Portkey Office; creature treatment; broom servicing; finder's fees; certification fees; a fence (Ministry module)
@@ -1139,7 +1139,7 @@ covered by any automated test**, and neither is anything else that depends on a 
 
 ### 8a.2 Five of the twelve O.W.L. subjects can only ever grade Troll — resolved 2026-10-06
 
-**Resolved** (`PROGRESSION_MAP.md` §9). Grades now come from live evidence through `owl/OWLGradeRules`: History
+**Resolved** (`PROGRESSION_MAP.md` §9). Grades now come from live evidence through `education/exam/OWLGradeRules`: History
 of Magic reads lore tomes (which now drop in library, temple and cartographer chests), and Arithmancy,
 Divination, Astronomy and Muggle Studies are **not examined** — never graded, never required by a career —
 until play exists that could feed them. The text below is the original finding.

@@ -1,10 +1,10 @@
 package at.koopro.wizardsandbeasts.location;
 
-import at.koopro.wizardsandbeasts.owl.career.track.ActivityFilter;
-import at.koopro.wizardsandbeasts.owl.career.track.ActivityType;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerGoal;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerTrack;
-import at.koopro.wizardsandbeasts.owl.career.track.ContractDefinition;
+import at.koopro.wizardsandbeasts.career.track.ActivityFilter;
+import at.koopro.wizardsandbeasts.career.track.ActivityType;
+import at.koopro.wizardsandbeasts.career.track.CareerGoal;
+import at.koopro.wizardsandbeasts.career.track.CareerTrack;
+import at.koopro.wizardsandbeasts.career.track.ContractDefinition;
 import at.koopro.wizardsandbeasts.treasure.CurseKind;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;

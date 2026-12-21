@@ -35,7 +35,7 @@ import at.koopro.wizardsandbeasts.network.career.CareerActionC2SPayload;
 import at.koopro.wizardsandbeasts.network.companion.CompanionActionC2SPayload;
 import at.koopro.wizardsandbeasts.network.education.EducationActionC2SPayload;
 import at.koopro.wizardsandbeasts.network.location.PlaceStandingsC2SPayload;
-import at.koopro.wizardsandbeasts.owl.career.track.CareerView;
+import at.koopro.wizardsandbeasts.career.track.CareerView;
 import at.koopro.wizardsandbeasts.skill.build.BuildProfile;
 import at.koopro.wizardsandbeasts.skill.build.BuildTier;
 import at.koopro.wizardsandbeasts.spell.core.Proficiency;

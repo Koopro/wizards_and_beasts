@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.effect;
 
-import at.koopro.wizardsandbeasts.toad.PeppermintToad;
+import at.koopro.wizardsandbeasts.consumable.PeppermintToad;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;

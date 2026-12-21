@@ -3,7 +3,7 @@ package at.koopro.wizardsandbeasts.registry;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.item.wand.WandItem;
 import at.koopro.wizardsandbeasts.ministry.licence.LicenseData;
-import at.koopro.wizardsandbeasts.sneakoscope.SneakoscopeFocus;
+import at.koopro.wizardsandbeasts.artefact.sneakoscope.SneakoscopeFocus;
 import at.koopro.wizardsandbeasts.wand.stat.WandCore;
 import at.koopro.wizardsandbeasts.wand.WandComponents;
 import net.minecraft.core.BlockPos;
@@ -592,7 +592,7 @@ public class ModDataComponents {
      *
      * <p>Absent means a full starting charge rather than empty, so cloaks that predate the mechanic
      * and a bare {@code /give} both produce a working cloak. Never set on the Deathly Hallow — see
-     * {@link at.koopro.wizardsandbeasts.demiguise.CloakCharges}.
+     * {@link at.koopro.wizardsandbeasts.creature.demiguise.CloakCharges}.
      */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CLOAK_CHARGES =
             DATA_COMPONENTS.register("cloak_charges", () ->

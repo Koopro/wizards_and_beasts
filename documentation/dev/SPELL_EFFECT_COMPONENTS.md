@@ -1,5 +1,7 @@
 # Spell Effect Components (Step 2 — vocabulary)
 
+> **Status:** Reference.
+
 Composable, data-driven spell effect primitives. A spell's `effects` field is an ordered list of
 components; each is one self-contained action (apply an effect, deal damage, ignite, …). The list is
 applied in order through `SpellEffectComponent.apply(SpellEffectContext)`.

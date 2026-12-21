@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.loot;
 
 import at.koopro.wizardsandbeasts.feedback.NoticeKind;
-import at.koopro.wizardsandbeasts.felix.FelixFortune;
+import at.koopro.wizardsandbeasts.brew.felix.FelixFortune;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;

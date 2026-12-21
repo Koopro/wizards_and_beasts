@@ -57,7 +57,7 @@ be had in creative mode or through commands.
 **Before.** Releasing the Time-Turner called `setDayTime(now + 15..180 s)` on the overworld. That moved the clock for
 every player on the server, pushed it *forward*, and touched nothing about the wearer.
 
-**Now** (`timeturner/TimeTurnerRules` pure, `TimeTurnerService`, `TimeTurnerItem`):
+**Now** (`artefact/timeturner/TimeTurnerRules` pure, `TimeTurnerService`, `TimeTurnerItem`):
 - Hold it to wind: one turn a second, up to 3, with a chime and the count on the action bar. Let go to go back.
 - Each turn is one in-game hour (1000 ticks) back to where you stood then.
 - The world keeps everything that happened since. The world clock is untouched.
@@ -77,7 +77,7 @@ every player on the server, pushed it *forward*, and touched nothing about the w
 
 **Before.** Sneak-using on a block stored a position. Nothing ever read it.
 
-**Now** (`portkey/PortkeyService`, `PortkeyItem`):
+**Now** (`travel/portkey/PortkeyService`, `PortkeyItem`):
 - Sneak-use on a block to set it. The dimension is recorded too (a new `PORTKEY_DIMENSION` component).
 - Hold it for 3 seconds, the tug. You and every player within 1.5 blocks go to the top of that block together.
 - The Portkey is then spent (consumed): one Portkey, one journey.

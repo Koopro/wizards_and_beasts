@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.entity.creature;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.basilisk.BasiliskGrowth;
+import at.koopro.wizardsandbeasts.creature.basilisk.BasiliskGrowth;
 import at.koopro.wizardsandbeasts.chamber.ChamberBasilisk;
 import at.koopro.wizardsandbeasts.effect.BasiliskVenomEffect;
 import at.koopro.wizardsandbeasts.module.Module;

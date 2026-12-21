@@ -7,7 +7,7 @@ import at.koopro.wizardsandbeasts.heritage.HeritageAPI;
 import at.koopro.wizardsandbeasts.heritage.HeritageVariant;
 import at.koopro.wizardsandbeasts.location.LocationProgression;
 import at.koopro.wizardsandbeasts.location.PlayerLocationStanding;
-import at.koopro.wizardsandbeasts.owl.career.track.PlayerCareerProgress.ActiveContract;
+import at.koopro.wizardsandbeasts.career.track.PlayerCareerProgress.ActiveContract;
 import at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModEntities;

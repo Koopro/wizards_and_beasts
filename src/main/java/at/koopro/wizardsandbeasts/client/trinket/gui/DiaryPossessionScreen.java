@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.client.trinket.gui;
 
-import at.koopro.wizardsandbeasts.diary.DiaryService;
+import at.koopro.wizardsandbeasts.artefact.diary.DiaryService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;

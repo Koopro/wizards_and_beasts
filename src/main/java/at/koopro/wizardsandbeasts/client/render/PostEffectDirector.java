@@ -2,7 +2,7 @@ package at.koopro.wizardsandbeasts.client.render;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.legilimency.state.ClientLegilimencyVisionState;
-import at.koopro.wizardsandbeasts.client.petrify.state.ClientPetrifyState;
+import at.koopro.wizardsandbeasts.movement.ClientPetrifyState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;

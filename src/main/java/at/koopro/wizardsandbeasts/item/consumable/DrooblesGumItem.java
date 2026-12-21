@@ -1,6 +1,6 @@
 package at.koopro.wizardsandbeasts.item.consumable;
 
-import at.koopro.wizardsandbeasts.bubble.BubbleFloat;
+import at.koopro.wizardsandbeasts.consumable.BubbleFloat;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;

@@ -1,9 +1,9 @@
 package at.koopro.wizardsandbeasts.ministry.licence;
 
 import at.koopro.wizardsandbeasts.ministry.law.MagicalOffence;
-import at.koopro.wizardsandbeasts.owl.OWLGrade;
-import at.koopro.wizardsandbeasts.owl.career.CareerProfile;
-import at.koopro.wizardsandbeasts.owl.Profession;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
+import at.koopro.wizardsandbeasts.career.CareerProfile;
+import at.koopro.wizardsandbeasts.career.Profession;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;

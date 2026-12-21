@@ -36,7 +36,7 @@ apothecary's Potions E rank and a fee with Gringotts closed).
 | Astronomy (**new**) | telescope: each moon phase + each constellation once, one observation a night (max 20) | written section: the constellations charted | 9/14/20 | — |
 | Arithmancy, Divination, Muggle Studies | — | — | — | not examined (no honest content) |
 
-O.W.L. ladders are unchanged except Astronomy (2/5/9). Ladders live in `owl/OWLGradeRules`; `OWLGradeRulesTest`
+O.W.L. ladders are unchanged except Astronomy (2/5/9). Ladders live in `education/exam/OWLGradeRules`; `OWLGradeRulesTest`
 joins them with shipped content (every subject reaches O at both levels; Transfiguration's N.E.W.T. O needs the
 practical).
 

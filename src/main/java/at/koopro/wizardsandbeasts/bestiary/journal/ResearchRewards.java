@@ -58,9 +58,9 @@ public final class ResearchRewards {
         PlayerFeedback.toast(player, NoticeKind.DISCOVERY,
                 Component.translatable("bestiary.wizards_and_beasts.journal.research.complete.title", entry.displayName()),
                 Component.translatable("bestiary.wizards_and_beasts.journal.research.complete.body"));
-        at.koopro.wizardsandbeasts.owl.career.CareerWork.record(player,
-                at.koopro.wizardsandbeasts.owl.career.CareerWork.Kind.CREATURE_CARE);
-        at.koopro.wizardsandbeasts.owl.career.track.CareerProgression.record(player, at.koopro.wizardsandbeasts.owl.career.track.ActivityType.RESEARCH_COMPLETED, entryId);
+        at.koopro.wizardsandbeasts.career.CareerWork.record(player,
+                at.koopro.wizardsandbeasts.career.CareerWork.Kind.CREATURE_CARE);
+        at.koopro.wizardsandbeasts.career.track.CareerProgression.record(player, at.koopro.wizardsandbeasts.career.track.ActivityType.RESEARCH_COMPLETED, entryId);
         return true;
     }
 

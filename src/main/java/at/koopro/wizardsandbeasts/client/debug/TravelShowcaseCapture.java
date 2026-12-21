@@ -127,8 +127,8 @@ public final class TravelShowcaseCapture {
         SCRIPT.add(new Step("", 1, Cam.WIDE, p -> {
             var boot = new net.minecraft.world.item.ItemStack(
                     at.koopro.wizardsandbeasts.registry.TrinketItemRegistry.PORTKEY.get());
-            at.koopro.wizardsandbeasts.portkey.PortkeyService.set(boot, p.level(), new BlockPos(10, STAGE_Y - 1, 4));
-            LOGGER.info("Travel showcase: portkey {}", at.koopro.wizardsandbeasts.portkey.PortkeyService.travel(p, boot));
+            at.koopro.wizardsandbeasts.travel.portkey.PortkeyService.set(boot, p.level(), new BlockPos(10, STAGE_Y - 1, 4));
+            LOGGER.info("Travel showcase: portkey {}", at.koopro.wizardsandbeasts.travel.portkey.PortkeyService.travel(p, boot));
         }));
         SCRIPT.add(new Step("portkey_1", 2, Cam.WIDE, NOTHING));
         SCRIPT.add(new Step("portkey_2", 4, Cam.WIDE, NOTHING));

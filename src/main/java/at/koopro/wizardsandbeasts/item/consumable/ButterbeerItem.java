@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.item.consumable;
 
 import at.koopro.wizardsandbeasts.Config;
-import at.koopro.wizardsandbeasts.butterbeer.Butterbeer;
+import at.koopro.wizardsandbeasts.consumable.Butterbeer;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.registry.ConsumableItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModSounds;

@@ -1,7 +1,7 @@
 package at.koopro.wizardsandbeasts.client.wrackspurt;
 
 import at.koopro.wizardsandbeasts.client.render.outline.EntityOutlines;
-import at.koopro.wizardsandbeasts.wrackspurt.Wrackspurt;
+import at.koopro.wizardsandbeasts.creature.wrackspurt.Wrackspurt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.ARGB;
