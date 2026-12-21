@@ -19,24 +19,22 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 
 /**
- * The licence, as the holder reads it: a Ministry document with its seal turning on it.
+ * The licence, as the holder reads it: a Ministry document with the examiner's stamp on it.
  *
  * <p>Every value on the page comes off the stack's own {@link LicenseData} component, re-read each
  * frame. Nothing was sent to open this screen but a hand — so the card cannot drift out of step with
  * the tooltip, and a licence revoked while the screen is open turns black under the player's hands
  * rather than lying to them until they close it.
  *
- * <p>The seal is drawn, not textured: two counter-rotating rings of ticks around a sunburst, in
- * Ministry violet. That is what makes the revocation read instantly — a seal whose <em>colour</em>
- * carries the meaning can go black without needing a second piece of art, and a black seal that is
- * still turning is a more unpleasant image than a stamp that simply changed.
+ * <p>The stamp is one white texture inked at draw time: Ministry violet on a licence in force, black on a
+ * revoked one. It lies still and a little crooked, as a hand stamp does, and a form that was never issued
+ * carries none.
  */
 public class MinistryLicenceScreen extends Screen {
 
@@ -47,7 +45,9 @@ public class MinistryLicenceScreen extends Screen {
     private static final int SEAL_CX = PANEL_W - 54;
     private static final int SEAL_CY = 112;
     private static final int SEAL_OUTER = 22;
-    private static final int SEAL_INNER = 13;
+    private static final int STAMP_SIZE = 48;
+    private static final Identifier STAMP = Identifier.fromNamespaceAndPath(
+            WizardsAndBeastsMod.MODID, "textures/gui/ministry/stamp.png");
     private static final Identifier EMBLEM = Identifier.fromNamespaceAndPath(
             WizardsAndBeastsMod.MODID, "textures/gui/handbook/emblem.png");
     private static final int EMBLEM_SIZE = 24;
@@ -55,13 +55,7 @@ public class MinistryLicenceScreen extends Screen {
     private static final int HAND = 0xFF23406E;
     private static final int FIELD_X = 78;
     private static final int FIELD_W = 112;
-    /** Ticks around each ring. Twelve reads as a clock face without turning into a solid disc. */
-    private static final int SEAL_TICKS = 12;
-    /** Seconds per revolution of the outer ring. The inner one runs the other way, slightly faster. */
-    private static final float SEAL_PERIOD_SECONDS = 8.0f;
-
     private static final int REVOKED_SEAL = 0xFF12090F;
-    private static final int REVOKED_SEAL_DIM = 0xFF2A1620;
 
     /** Cream memo stock and the Ministry's purple-black ink: the licence is a Ministry document. */
     private static final GuiSkin SKIN = GuiSkin.MINISTRY_MEMO;
@@ -105,11 +99,9 @@ public class MinistryLicenceScreen extends Screen {
         boolean revoked = data != null && data.revoked();
 
         drawCard(graphics, data, revoked);
-        drawSeal(graphics, revoked);
 
         if (data == null) {
-            // In the space beside the seal, not across the middle of the card: centred on the card,
-            // the sentence ran straight through the seal's well.
+            // Beside the place kept for the stamp, not across the middle of the card.
             int left = panelX + PAD;
             int right = panelX + SEAL_CX - SEAL_OUTER - 2 - PAD;
             at.koopro.wizardsandbeasts.client.gui.ui.Ui.emptyState(graphics, font,
@@ -122,6 +114,7 @@ public class MinistryLicenceScreen extends Screen {
             return;
         }
 
+        drawStamp(graphics, revoked);
         drawFields(graphics, data, revoked);
 
         graphics.pose().popMatrix();
@@ -169,47 +162,11 @@ public class MinistryLicenceScreen extends Screen {
         }
     }
 
-    /**
-     * Two counter-rotating rings of ticks around a sunburst.
-     *
-     * <p>Wall clock rather than game time: this is a render-rate animation and quantising it to 20 Hz
-     * would make a slow turn visibly step. It also keeps turning while the game is paused, which is
-     * the right behaviour for a hologram and the wrong one for anything that models the world.
-     */
-    private void drawSeal(GuiGraphics graphics, boolean revoked) {
-        int cx = panelX + SEAL_CX;
-        int cy = panelY + SEAL_CY;
-        float seconds = (System.currentTimeMillis() % 600_000L) / 1000.0f;
-        float phase = (seconds / SEAL_PERIOD_SECONDS) * Mth.TWO_PI;
-
-        int bright = revoked ? REVOKED_SEAL : WizardsPalette.MINISTRY_LIGHT;
-        int dim = revoked ? REVOKED_SEAL_DIM : WizardsPalette.MINISTRY;
-
-        drawRing(graphics, cx, cy, SEAL_OUTER, phase, bright);
-        drawRing(graphics, cx, cy, SEAL_INNER, -phase * 1.4f, dim);
-
-        // Sunburst: four spokes on the diagonal, so the two rings never line up with it at once.
-        for (int spoke = 0; spoke < 4; spoke++) {
-            double angle = phase * 0.5 + spoke * (Math.PI / 2.0) + Math.PI / 4.0;
-            for (int step = 3; step <= 7; step++) {
-                int px = cx + (int) Math.round(Math.cos(angle) * step);
-                int py = cy + (int) Math.round(Math.sin(angle) * step);
-                graphics.fill(px, py, px + 1, py + 1, bright);
-            }
-        }
-        graphics.fill(cx - 2, cy - 2, cx + 2, cy + 2, bright);
-    }
-
-    private static void drawRing(GuiGraphics graphics, int cx, int cy, int radius, float phase, int colour) {
-        for (int i = 0; i < SEAL_TICKS; i++) {
-            double angle = phase + (Mth.TWO_PI * i) / SEAL_TICKS;
-            int px = cx + (int) Math.round(Math.cos(angle) * radius);
-            int py = cy + (int) Math.round(Math.sin(angle) * radius);
-            // Every third tick is a longer mark, which is what stops a ring of identical dots from
-            // looking motionless when it is turning slowly.
-            int size = (i % 3 == 0) ? 3 : 2;
-            graphics.fill(px - size / 2, py - size / 2, px - size / 2 + size, py - size / 2 + size, colour);
-        }
+    private void drawStamp(GuiGraphics graphics, boolean revoked) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, STAMP,
+                panelX + SEAL_CX - STAMP_SIZE / 2, panelY + SEAL_CY - STAMP_SIZE / 2, 0, 0,
+                STAMP_SIZE, STAMP_SIZE, STAMP_SIZE, STAMP_SIZE,
+                revoked ? REVOKED_SEAL : WizardsPalette.MINISTRY_LIGHT);
     }
 
     private void drawFields(GuiGraphics graphics, LicenseData data, boolean revoked) {

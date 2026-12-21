@@ -12,7 +12,7 @@ import org.jspecify.annotations.NullMarked;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Keys for the book-and-board screens: the field journal ({@code J}), the brewing log ({@code O}) and the companions
+ * Keys for the book-and-board screens: the homework planner ({@code J}), the brewing log ({@code O}) and the companions
  * board ({@code U}). All free in vanilla and in this mod's other binds.
  */
 @NullMarked

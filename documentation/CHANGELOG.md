@@ -1,10 +1,19 @@
 # Changelog
 
-> **Status:** Live, updated as work lands · last changed 2026-12-16.
+> **Status:** Live, updated as work lands · last changed 2026-12-22.
 
 All notable changes to this project are documented in this file.
 
 ## [Unreleased]
+
+### Screens, second pass (2026-12-22)
+
+- **Changed:** the paper behind the screens is one calm colour; the flecks and streaks that ran under the writing are
+  gone from every paper panel, the map, the settings and the Marauder's Map.
+- **Changed:** the Ministry licence carries a still ink stamp instead of a turning ring of dots. A form that was never
+  issued carries none, a revoked licence's stamp is black.
+- **Changed:** the quest journal on `J` is called the Homework Planner (OotP ch. 23), so it no longer shares the name
+  Field Journal with the Bestiary.
 
 ### Spells sound like spells (2026-12-16)
 

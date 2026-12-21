@@ -17,7 +17,7 @@ import org.jspecify.annotations.NullMarked;
 import java.util.List;
 
 /**
- * The quest journal (UI renaissance P6, 2026-11-19): an open brown leather field journal. The left page lists a
+ * The homework planner (UI renaissance P6, 2026-11-19): an open brown leather planner. The left page lists a
  * section's entries with ink tick-boxes (a quill nib on the one to do now); the right page reads the chosen entry —
  * what to do, how far along, what it pays. Sections are chips at the top of the left page.
  *
@@ -152,7 +152,7 @@ public final class QuestJournalScreen extends Screen {
                     : e.state() == QuestJournal.State.CURRENT ? S.ink() : S.ink2();
             UiText.drawFit(g, font, S, e.title(), x + 12, ry + 1, w - 12, colour);
             if (e.state() == QuestJournal.State.DONE) {
-                // struck through, as a finished line in a field journal
+                // struck through, as a finished line in a planner
                 int tw = Math.min(w - 12, font.width(e.title()));
                 g.fill(x + 12, ry + 5, x + 12 + tw, ry + 6, (0x90 << 24) | (S.ink3() & 0xFFFFFF));
             }
