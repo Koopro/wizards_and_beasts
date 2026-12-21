@@ -5,8 +5,6 @@
       {
         "model": {
           "type": "minecraft:select",
-          "property": "minecraft:component",
-          "component": "wizards_and_beasts:spell_book",
           "cases": [
             {
               "model": {
@@ -100,10 +98,12 @@
               "when": "wizards_and_beasts:magick_moste_evile"
             }
           ],
+          "component": "wizards_and_beasts:spell_book",
           "fallback": {
             "type": "minecraft:model",
             "model": "wizards_and_beasts:item/standard_book_of_spells"
-          }
+          },
+          "property": "minecraft:component"
         },
         "when": [
           "gui",
