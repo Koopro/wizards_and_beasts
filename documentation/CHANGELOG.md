@@ -147,6 +147,9 @@ All notable changes to this project are documented in this file.
   the same way. They now blink, and close their eyes when they sleep.
 - **Changed:** the Giant, the Rougarou, the Dugbog (a drifting log with teeth) and the Acromantula are rebuilt the
   same way; all animations are kept.
+- **Changed:** the Basilisk follows its film look (narrow horned head, clean rows of teeth, a ridge down the back), the
+  Occamy has a smooth teal-to-violet body, raised violet wings it folds to rest and a thorned tail (its gilded coat
+  matches), and the Ashwinder and the Horned Serpent are rebuilt to match.
 - **Changed:** Gringotts white marble shows single veins that no longer repeat block after block, Diagon Alley street
   stone is laid as worn setts, and Knockturn slate splits in flat ledges.
 - **Changed:** the Bestiary's small portraits show the rebuilt creatures and dragons instead of their old models.
