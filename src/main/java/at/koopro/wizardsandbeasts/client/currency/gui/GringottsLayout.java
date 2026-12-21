@@ -13,9 +13,9 @@ import java.util.List;
  * its text stayed native, and at 720p its labels no longer fitted their buttons. Painting, widget bounds
  * and hit-tests all read this.
  *
- * <p>Two ledger pages on the bank's marble -- the <b>vault page</b> (coin rows: icon, name, vault count,
- * the deposit/withdraw arrows between the two counts, purse count; the amount picker; the bulk buttons;
- * the totals) and the <b>counter page</b> (coin exchanges, the Dragot board and its trades, the door to the
+ * <p>Two ledger pages on the bank's marble -- the <b>vault page</b> (coin rows: icon, name, vault count, purse
+ * count; then the amount field, the coin it counts, deposit and withdraw, and what the vault holds afterwards)
+ * and the <b>counter page</b> (changing coins, the Dragot board with its own amount field, the door to the
  * bank's business). Side by side from {@link #TWO_PAGE_MIN_CONTENT_W}; below it the pages share one rect
  * and two tabs choose between them.
  *
@@ -32,20 +32,22 @@ public record GringottsLayout(Mode mode, Rect panel, Rect content, int titleY, i
      *
      * @param rows       one per coin, galleon / sickle / knut, full page width
      * @param vaultRight right edge of the vault count column
-     * @param deposit    the "into the vault" arrow of each row
-     * @param withdraw   the "out to the purse" arrow of each row
+     * @param coins      which coin the amount counts, in the rows' order
+     * @param all        fills the amount with everything of that coin
+     * @param afterY     the line saying what the vault holds afterwards
      */
-    public record Vault(int headingY, List<Rect> amounts, int columnHeadY, List<Rect> rows,
-                        int iconX, int nameX, int nameRight, int vaultRight,
-                        List<Rect> deposit, List<Rect> withdraw, int walletRight,
-                        Rect depositAll, Rect withdrawAll, int footRuleY, int totalsY) {}
+    public record Vault(int headingY, int columnHeadY, List<Rect> rows,
+                        int iconX, int nameX, int nameRight, int vaultRight, int walletRight,
+                        int amountHeadY, Rect amount, List<Rect> coins, Rect all,
+                        Rect deposit, Rect withdraw, int afterY) {}
 
-    /** The counter page: two exchange rows of two, the Dragot board, two Dragot rows of two, the business door. */
-    public record Counter(int exchangeHeadY, List<Rect> exchange, int dragotHeadY, int boardY,
-                          List<Rect> dragot, Rect business) {}
+    /** The counter page: the coin changes, the Dragot board, its amount and two trades, the business door. */
+    public record Counter(int exchangeHeadY, Rect largest, Rect breakGalleon, Rect breakSickle, int ruleY,
+                          int dragotHeadY, int boardY, Rect amount, int valueX,
+                          Rect sell, Rect buy, Rect business) {}
 
     /** What the screen measured with its font. */
-    public record Measure(int[] amountChipW, int vaultColW, int walletColW, int tabW) {}
+    public record Measure(int vaultColW, int walletColW, int tabW, int allW) {}
 
     static final int MARGIN = 8;
     static final int MAX_W = 460;
@@ -62,9 +64,10 @@ public record GringottsLayout(Mode mode, Rect panel, Rect content, int titleY, i
     static final int TWO_PAGE_MIN_CONTENT_W = 360;
     public static final int BUTTON_H = 16;
     public static final int CHIP_H = 13;
-    public static final int ROW_H = 21;
-    /** Wide enough for the arrow glyph inside the button's own padding (at 17 it ellipsised to nothing). */
-    public static final int ARROW_W = 20;
+    public static final int ROW_H = 17;
+    /** A coin's item icon inside a chip's frame. */
+    public static final int COIN_W = 20;
+    static final int DRAGOT_FIELD_W = 48;
     static final int ICON = 16;
 
     public static GringottsLayout of(int screenW, int screenH, Measure m) {
@@ -99,69 +102,50 @@ public record GringottsLayout(Mode mode, Rect panel, Rect content, int titleY, i
 
     private static Vault vault(Rect in, Measure m) {
         int headingY = in.y();
-        // Amount chips right-aligned on the heading line.
-        List<Rect> amounts = new ArrayList<>(4);
-        int ax = in.right();
-        int[] w = m.amountChipW();
-        int[] xs = new int[w.length];
-        for (int i = w.length - 1; i >= 0; i--) {
-            ax -= w[i];
-            xs[i] = ax;
-            ax -= 2;
-        }
-        for (int i = 0; i < w.length; i++) {
-            amounts.add(new Rect(xs[i], headingY - 2, w[i], CHIP_H));
-        }
-        int columnHeadY = headingY + CHIP_H + 4;
+        int columnHeadY = headingY + 11;
         int walletRight = in.right();
-        int arrowsRight = walletRight - m.walletColW() - 5;
-        int arrowsLeft = arrowsRight - 2 * ARROW_W - 2;
-        int vaultRight = arrowsLeft - 5;
+        int vaultRight = walletRight - m.walletColW() - 10;
         int iconX = in.x();
         int nameX = iconX + ICON + 4;
         int nameRight = vaultRight - m.vaultColW() - 4;
 
         List<Rect> rows = new ArrayList<>(3);
-        List<Rect> deposit = new ArrayList<>(3);
-        List<Rect> withdraw = new ArrayList<>(3);
         int rowTop = columnHeadY + 11;
         for (int i = 0; i < 3; i++) {
-            Rect row = new Rect(in.x(), rowTop + i * ROW_H, in.w(), ROW_H);
-            rows.add(row);
-            int by = row.y() + (ROW_H - BUTTON_H) / 2;
-            deposit.add(new Rect(arrowsLeft, by, ARROW_W, BUTTON_H));
-            withdraw.add(new Rect(arrowsLeft + ARROW_W + 2, by, ARROW_W, BUTTON_H));
+            rows.add(new Rect(in.x(), rowTop + i * ROW_H, in.w(), ROW_H));
         }
-        int bulkY = rowTop + 3 * ROW_H + 5;
+        int amountHeadY = rowTop + 3 * ROW_H + 6;
+        int amountY = amountHeadY + 11;
+        Rect all = new Rect(in.right() - m.allW(), amountY, m.allW(), BUTTON_H);
+        List<Rect> coins = new ArrayList<>(3);
+        int coinsLeft = all.x() - 4 - 3 * COIN_W - 2 * 2;
+        for (int i = 0; i < 3; i++) {
+            coins.add(new Rect(coinsLeft + i * (COIN_W + 2), amountY, COIN_W, BUTTON_H));
+        }
+        Rect amount = new Rect(in.x(), amountY, coinsLeft - 4 - in.x(), BUTTON_H);
+        int goY = amountY + BUTTON_H + 5;
         int half = (in.w() - 4) / 2;
-        Rect depositAll = new Rect(in.x(), bulkY, half, BUTTON_H);
-        Rect withdrawAll = new Rect(in.right() - half, bulkY, half, BUTTON_H);
-        int footRuleY = bulkY + BUTTON_H + 6;
-        int totalsY = footRuleY + 5;
-        return new Vault(headingY, List.copyOf(amounts), columnHeadY, List.copyOf(rows), iconX, nameX, nameRight,
-                vaultRight, List.copyOf(deposit), List.copyOf(withdraw), walletRight, depositAll, withdrawAll,
-                footRuleY, totalsY);
+        return new Vault(headingY, columnHeadY, List.copyOf(rows), iconX, nameX, nameRight, vaultRight, walletRight,
+                amountHeadY, amount, List.copyOf(coins), all,
+                new Rect(in.x(), goY, half, BUTTON_H), new Rect(in.right() - half, goY, half, BUTTON_H),
+                goY + BUTTON_H + 5);
     }
 
     private static Counter counter(Rect in) {
         int half = (in.w() - 4) / 2;
         int exchangeHeadY = in.y();
-        List<Rect> exchange = new ArrayList<>(4);
-        int ey = exchangeHeadY + 12;
-        for (int r = 0; r < 2; r++) {
-            exchange.add(new Rect(in.x(), ey + r * (BUTTON_H + 3), half, BUTTON_H));
-            exchange.add(new Rect(in.right() - half, ey + r * (BUTTON_H + 3), half, BUTTON_H));
-        }
-        int dragotHeadY = ey + 2 * (BUTTON_H + 3) + 7;
-        int boardY = dragotHeadY + 12;
-        List<Rect> dragot = new ArrayList<>(4);
-        int dy = boardY + 22;
-        for (int r = 0; r < 2; r++) {
-            dragot.add(new Rect(in.x(), dy + r * (BUTTON_H + 3), half, BUTTON_H));
-            dragot.add(new Rect(in.right() - half, dy + r * (BUTTON_H + 3), half, BUTTON_H));
-        }
-        Rect business = new Rect(in.x(), in.bottom() - BUTTON_H, in.w(), BUTTON_H);
-        return new Counter(exchangeHeadY, List.copyOf(exchange), dragotHeadY, boardY, List.copyOf(dragot), business);
+        Rect largest = new Rect(in.x(), exchangeHeadY + 11, in.w(), BUTTON_H);
+        int breakY = largest.bottom() + 3;
+        int ruleY = breakY + BUTTON_H + 4;
+        int dragotHeadY = ruleY + 7;
+        int boardY = dragotHeadY + 13;
+        Rect amount = new Rect(in.x(), boardY + 11, DRAGOT_FIELD_W, BUTTON_H);
+        int tradeY = amount.bottom() + 3;
+        return new Counter(exchangeHeadY, largest,
+                new Rect(in.x(), breakY, half, BUTTON_H), new Rect(in.right() - half, breakY, half, BUTTON_H),
+                ruleY, dragotHeadY, boardY, amount, amount.right() + 5,
+                new Rect(in.x(), tradeY, half, BUTTON_H), new Rect(in.right() - half, tradeY, half, BUTTON_H),
+                new Rect(in.x(), in.bottom() - BUTTON_H, in.w(), BUTTON_H));
     }
 
     private static int clamp(int v, int lo, int hi) {

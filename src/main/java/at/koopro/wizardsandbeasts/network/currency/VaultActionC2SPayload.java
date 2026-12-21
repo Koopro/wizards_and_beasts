@@ -20,11 +20,13 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry;
 
 public record VaultActionC2SPayload(int actionOrdinal, int amount) implements CustomPacketPayload {
-    private static final int MAX_TRANSACTION_AMOUNT = 4096;
+    /** The most coins one action moves; the counter's amount field stops there too. */
+    public static final int MAX_TRANSACTION_AMOUNT = 4096;
 
     private static final String REJECT_NO_COINS = "gringotts.wizards_and_beasts.reject.no_coins";
     private static final String REJECT_INSUFFICIENT = "gringotts.wizards_and_beasts.reject.insufficient";
     private static final String REJECT_EXCHANGE = "gringotts.wizards_and_beasts.reject.exchange";
+    private static final String REJECT_LARGEST = "gringotts.wizards_and_beasts.reject.largest";
     private static final String REJECT_FULL = "gringotts.wizards_and_beasts.reject.full";
 
     public static final Type<VaultActionC2SPayload> TYPE = new Type<>(
@@ -217,6 +219,7 @@ public record VaultActionC2SPayload(int actionOrdinal, int amount) implements Cu
                 case EXCHANGE_SICKLE_TO_KNUTS -> { if (!vault.exchangeSickleToKnuts()) failKey = REJECT_EXCHANGE; }
                 case EXCHANGE_SICKLES_TO_GALLEON -> { if (!vault.exchangeSicklesToGalleon()) failKey = REJECT_EXCHANGE; }
                 case EXCHANGE_GALLEON_TO_SICKLES -> { if (!vault.exchangeGalleonToSickles()) failKey = REJECT_EXCHANGE; }
+                case EXCHANGE_TO_LARGEST -> { if (!vault.exchangeToLargest()) failKey = REJECT_LARGEST; }
                 case SELL_DRAGOTS -> {
                     // Result carries its own sentence — a Dragot exchange can fail six different ways
                     // and "the exchange failed" would tell the player nothing about which.
@@ -283,6 +286,8 @@ public record VaultActionC2SPayload(int actionOrdinal, int amount) implements Cu
         /** Sell Dragots from the purse into the vault at the standing quote. */
         SELL_DRAGOTS,
         /** Buy Dragots into the purse out of the vault at the standing quote. */
-        BUY_DRAGOTS
+        BUY_DRAGOTS,
+        /** Change the whole vault into the largest coins it comes to. */
+        EXCHANGE_TO_LARGEST
     }
 }

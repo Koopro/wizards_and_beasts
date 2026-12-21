@@ -181,6 +181,21 @@ public class PlayerVaultData implements ModAttachments.NbtSerializable {
         return (a + b - 1) / b;
     }
 
+    /**
+     * Changes everything in the vault into the largest coins it comes to: 60 Knuts become two Sickles and two
+     * Knuts. The value never moves.
+     *
+     * @return whether any coin changed; false when the vault already held the largest coins
+     */
+    public boolean exchangeToLargest() {
+        long[] coins = CurrencyHelper.fromKnuts(getTotalInKnuts());
+        if (coins[0] == galleons && coins[1] == sickles && coins[2] == knuts) return false;
+        galleons = coins[0];
+        sickles = coins[1];
+        knuts = coins[2];
+        return true;
+    }
+
     public boolean exchangeKnutsToSickle() {
         if (knuts < CurrencyHelper.KNUTS_PER_SICKLE) return false;
         knuts -= CurrencyHelper.KNUTS_PER_SICKLE;

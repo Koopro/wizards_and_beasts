@@ -14,6 +14,9 @@ All notable changes to this project are documented in this file.
   issued carries none, a revoked licence's stamp is black.
 - **Changed:** the quest journal on `J` is called the Homework Planner (OotP ch. 23), so it no longer shares the name
   Field Journal with the Bestiary.
+- **Changed:** at the Gringotts counter you write how many coins, pick which, and press Deposit or Withdraw; a line says
+  what the vault holds afterwards. Dragots are traded by a written amount too, with what they fetch after commission.
+- **Added:** "Into the biggest coins" changes everything in the vault into Galleons, Sickles and Knuts at once.
 
 ### Spells sound like spells (2026-12-16)
 

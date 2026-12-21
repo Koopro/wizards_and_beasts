@@ -144,6 +144,18 @@ class VaultPaymentTest {
     }
 
     @Test
+    void theBiggestCoinsKeepTheValue() {
+        PlayerVaultData vault = vault(1, 20, 60);
+        long total = vault.getTotalInKnuts();
+        assertTrue(vault.exchangeToLargest());
+        assertEquals(total, vault.getTotalInKnuts());
+        assertEquals(2, vault.getGalleons());
+        assertEquals(5, vault.getSickles());
+        assertEquals(2, vault.getKnuts());
+        assertFalse(vault.exchangeToLargest(), "nothing left to change");
+    }
+
+    @Test
     void saveAndLoadKeepEveryCoin() {
         PlayerVaultData vault = vault(12, 16, 28);
         PlayerVaultData copy = new PlayerVaultData();
