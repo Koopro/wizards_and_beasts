@@ -175,6 +175,9 @@ All notable changes to this project are documented in this file.
 - **Changed:** the Flobberworm (wet brown rings, both ends alike), the Horklump (fleshy pink cap with black bristles), the
   Bundimun (layers of greenish fungus with eyes) and the Chizpurfle (brown shell, green pincers) are rebuilt the same way;
   all animations are kept.
+- **Changed:** the Toad (warty and broad like Trevor), the Hodag (black hide, frog mouth, glowing red eyes, pale spines), the
+  Centaur (chestnut as in the films, pointed ears, quiver) and the Lethifold (a paper-thin black cloak with a violet sheen)
+  are rebuilt the same way; all animations are kept.
 - **Changed:** Gringotts white marble shows single veins that no longer repeat block after block, Diagon Alley street
   stone is laid as worn setts, and Knockturn slate splits in flat ledges.
 - **Changed:** the Bestiary's small portraits show the rebuilt creatures and dragons instead of their old models.
