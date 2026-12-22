@@ -2,9 +2,11 @@ package at.koopro.wizardsandbeasts.client.equipment.gui;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
+import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.ui.FamilyIcons;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.equipment.WardrobeLayout;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,6 +16,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The wardrobe's look (UI renaissance P6, 2026-11-18): an open walnut armoire with the player in a gilt mirror, slot
@@ -38,8 +41,18 @@ public final class WardrobeLook {
     private static final int BRASS = 0xFFD4A84A;
     private static final int BRASS_DARK = 0xFF7A5418;
     private static final int BRASS_INK = 0xFF3A2808;
-    private static final int GLASS_TOP = 0xFFB8C4C8;
-    private static final int GLASS_BOTTOM = 0xFF6E7C84;
+    /** The room in the mirror: a plain wall and floor. */
+    private static final int MIRROR_WALL = 0xFF4A3C30;
+    private static final int MIRROR_FLOOR = 0xFF5A4B3B;
+    private static final int MIRROR_FLOOR_H = 24;
+    /** How far the reflection turns after the pointer: it glances, but always faces out of the mirror. */
+    private static final float GLANCE = 0.2f;
+
+    private static final int RAIL_WOOD = 0xFF3A2118;
+    private static final int CHIP_H = 12;
+    private static final int CHIP_W = 37;
+    private static final int CHIP_GAP = 2;
+    private static final int CHIPS_X = 48;
 
     private static final int MIRROR_X = 60;
     private static final int MIRROR_Y = 18;
@@ -65,9 +78,10 @@ public final class WardrobeLook {
      * @param sealed     per place: no Curios slot behind it (drawn dimmed, no eye)
      */
     public static void drawBackground(GuiGraphics g, Font font, int x, int y, Component title,
-                                      boolean[] wornFilled, boolean @org.jspecify.annotations.Nullable [] shown,
+                                      boolean[] wornFilled, boolean @Nullable [] shown,
                                       boolean[] sealed) {
-        Ui.panel(g, UiSurface.PAGE, x, y + WardrobeLayout.STRIP_TOP, W, H - WardrobeLayout.STRIP_TOP);
+        Ui.panel(g, UiSurface.PAGE, x, y + WardrobeLayout.STRIP_TOP, W,
+                WardrobeLayout.RAIL_Y - WardrobeLayout.STRIP_TOP);
         McStylePanel.drawNineSliceTiled(g, FRAME, x, y, W, WardrobeLayout.ARMOIRE_H, 32, FRAME_BORDER);
         McStylePanel.drawNineSliceTiled(g, BACK, x + FRAME_BORDER, y + FRAME_BORDER,
                 W - 2 * FRAME_BORDER, WardrobeLayout.ARMOIRE_H - 2 * FRAME_BORDER, 32, 0);
@@ -125,29 +139,77 @@ public final class WardrobeLook {
         }
     }
 
-    /** A gilt frame with rounded shoulders around silvered glass that darkens downwards. */
+    /** A gilt frame with rounded shoulders around the glass. */
     private static void drawMirrorFrame(GuiGraphics g, int x, int y, int w, int h) {
         g.fill(x - 3, y + 2, x + w + 3, y + h + 3, BRASS_DARK);
         g.fill(x - 2, y, x + w + 2, y + h + 2, BRASS_DARK);
         g.fill(x - 2, y + 1, x + w + 2, y + h + 1, BRASS);
         g.fill(x + 2, y - 2, x + w - 2, y, BRASS_DARK);
         g.fill(x + 2, y - 1, x + w - 2, y + 1, BRASS);
-        for (int i = 0; i < h; i++) {
-            float t = i / (float) Math.max(1, h - 1);
-            g.fill(x + 1, y + 1 + i, x + w - 1, y + 2 + i, lerp(GLASS_TOP, GLASS_BOTTOM, t));
-        }
-        for (int i = 0; i < 10; i++) {
-            g.fill(x + 6 + i, y + 16 - i, x + 7 + i, y + 17 - i, 0x60FFFFFF);
-        }
+        g.fill(x + 1, y + 1, x + w - 1, y + h + 1, MIRROR_WALL);
+        g.fill(x + 1, y + h + 1 - MIRROR_FLOOR_H, x + w - 1, y + h + 1, MIRROR_FLOOR);
     }
 
-    /** The player standing in the mirror, following the pointer. */
+    /** The player standing in the mirror, looking out of it. */
     public static void drawReflection(GuiGraphics g, int x, int y, LocalPlayer player, float mouseX, float mouseY) {
         int mx = x + MIRROR_X;
         int my = y + MIRROR_Y;
         int scale = Math.round((MIRROR_H - 8) * 0.9f / 1.8f);
+        float cx = mx + MIRROR_W / 2.0f;
+        float cy = my + MIRROR_H * 0.3f;
         InventoryScreen.renderEntityInInventoryFollowsMouse(g, mx, my + 2, mx + MIRROR_W, my + MIRROR_H - 2,
-                scale, 0.0625f, mouseX, mouseY, player);
+                scale, 0.0625f, cx + (mouseX - cx) * GLANCE, cy + (mouseY - cy) * GLANCE, player);
+    }
+
+    // -- the outfit rail -------------------------------------------------------------------------------------
+
+    /** Where outfit chip {@code i} sits on screen. */
+    public static Ui.Rect chip(int x, int y, int i) {
+        return new Ui.Rect(x + CHIPS_X + i * (CHIP_W + CHIP_GAP), y + WardrobeLayout.RAIL_Y + 2, CHIP_W, CHIP_H);
+    }
+
+    /** The word at the rail's right end: Keep, or Save while a name is being written. */
+    public static Ui.Rect keep(Font font, Component label, int x, int y) {
+        int w = font.width(label) + 4;
+        return new Ui.Rect(x + W - 4 - w, y + WardrobeLayout.RAIL_Y + 2, w, CHIP_H);
+    }
+
+    /** The name field lies over the chips. */
+    public static Ui.Rect nameField(int x, int y) {
+        Ui.Rect first = chip(x, y, 0);
+        return new Ui.Rect(first.x(), first.y() - 1, 3 * CHIP_W + 2 * CHIP_GAP, CHIP_H + 2);
+    }
+
+    /** The wooden rail with its heading and the word at its end. */
+    public static void drawRail(GuiGraphics g, Font font, int x, int y, Component keepLabel, boolean keepHovered) {
+        int top = y + WardrobeLayout.RAIL_Y;
+        g.fill(x, top, x + W, top + WardrobeLayout.RAIL_H, WELL_LIP);
+        g.fill(x + 1, top + 1, x + W - 1, top + WardrobeLayout.RAIL_H - 1, RAIL_WOOD);
+        g.drawString(font, Component.translatable("gui.wizards_and_beasts.wardrobe.outfits"), x + 6, top + 4,
+                WizardsPalette.PAGE_SHADE, false);
+        Ui.Rect keep = keep(font, keepLabel, x, y);
+        g.drawString(font, keepLabel, keep.x() + 2, keep.y() + 2, keepHovered ? WizardsPalette.PAGE_LIGHT : BRASS, false);
+    }
+
+    /**
+     * One outfit on the rail.
+     *
+     * @param name    its name, or null for a free place
+     * @param worn    it is what hangs in the wardrobe now
+     * @param chosen  Keep would write here
+     * @param lacking pieces of it are missing
+     */
+    public static void drawChip(GuiGraphics g, Font font, Ui.Rect r, @Nullable String name, boolean worn, boolean chosen,
+                                boolean lacking, boolean hovered) {
+        g.fill(r.x(), r.y(), r.right(), r.bottom(), worn ? WizardsPalette.PAGE_SELECT : WizardsPalette.PAGE_LIGHT);
+        if (hovered) {
+            g.fill(r.x(), r.y(), r.right(), r.bottom(), UiSurface.PAGE.hoverWash());
+        }
+        g.renderOutline(r.x(), r.y(), r.w(), r.h(), chosen ? WizardsPalette.PAGE_INK : WizardsPalette.PAGE_DEEP);
+        String text = UiText.fit(font, name != null ? name
+                : Component.translatable("gui.wizards_and_beasts.wardrobe.outfit.empty").getString(), r.w() - 4);
+        g.drawString(font, text, r.x() + (r.w() - font.width(text)) / 2, r.y() + 2,
+                name == null || lacking ? WizardsPalette.PAGE_INK_3 : WizardsPalette.PAGE_INK, false);
     }
 
     /** Index of the place whose eye is under the pointer, or -1. */
@@ -167,12 +229,5 @@ public final class WardrobeLook {
     public static Component slotName(WardrobeLayout.Place place, boolean look) {
         return Component.translatable("gui.wizards_and_beasts.wardrobe.slot." + (look ? "look" : "worn"),
                 Component.translatable("gui.wizards_and_beasts.wardrobe.part." + place.key()));
-    }
-
-    private static int lerp(int a, int b, float t) {
-        int ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
-        int br = (b >> 16) & 0xFF, bg = (b >> 8) & 0xFF, bb = b & 0xFF;
-        return 0xFF000000 | (Math.round(ar + (br - ar) * t) << 16) | (Math.round(ag + (bg - ag) * t) << 8)
-                | Math.round(ab + (bb - ab) * t);
     }
 }

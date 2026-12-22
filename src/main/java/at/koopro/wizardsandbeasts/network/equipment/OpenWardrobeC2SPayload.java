@@ -48,5 +48,8 @@ public record OpenWardrobeC2SPayload() implements CustomPacketPayload {
     public static void open(ServerPlayer player) {
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new WardrobeMenu(id, inventory),
                 Component.translatable("gui.wizards_and_beasts.wardrobe.title")));
+        if (player.containerMenu instanceof WardrobeMenu menu) {
+            WardrobeOutfitPayloads.send(player, menu);
+        }
     }
 }

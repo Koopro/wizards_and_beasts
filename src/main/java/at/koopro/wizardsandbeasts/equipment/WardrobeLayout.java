@@ -17,10 +17,13 @@ public final class WardrobeLayout {
     public static final int W = 196;
     public static final int ARMOIRE_H = 134;
     public static final int STRIP_TOP = ARMOIRE_H - 4;
-    public static final int H = STRIP_TOP + 96;
+    /** The outfit rail under the parchment. The whole wardrobe stays within 240, the least height Minecraft gives a screen. */
+    public static final int RAIL_Y = STRIP_TOP + 94;
+    public static final int RAIL_H = 16;
+    public static final int H = RAIL_Y + RAIL_H;
     /** Player inventory's first slot (item origin): 9x3, then the hotbar 4 px lower, as in vanilla. */
     public static final int INV_X = (W - 9 * 18) / 2 + 1;
-    public static final int INV_Y = STRIP_TOP + 18;
+    public static final int INV_Y = STRIP_TOP + 16;
     public static final int HOTBAR_Y = INV_Y + 58;
 
     public static final int ROW_Y0 = 22;

@@ -96,10 +96,9 @@ public final class CompanionRules {
     /** Longest name a companion can carry. */
     public static final int MAX_NAME_LENGTH = 24;
 
-    /** A typed name made safe to keep: one line, no formatting codes, single spaces, at most {@link #MAX_NAME_LENGTH}. */
+    /** A typed name made safe to keep. */
     public static String cleanName(String raw) {
-        String cleaned = raw.replaceAll("\u00a7.?", "").replaceAll("\\p{Cntrl}", " ").trim().replaceAll("\\s+", " ");
-        return cleaned.length() > MAX_NAME_LENGTH ? cleaned.substring(0, MAX_NAME_LENGTH).trim() : cleaned;
+        return at.koopro.wizardsandbeasts.util.TypedName.clean(raw, MAX_NAME_LENGTH);
     }
 
     // -- commands -------------------------------------------------------------------------------------------

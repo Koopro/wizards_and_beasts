@@ -35,6 +35,7 @@ public class ModNetwork {
         ModNetworkBroom.register(registrar);
         at.koopro.wizardsandbeasts.network.equipment.OpenWardrobeC2SPayload.register(registrar);
         at.koopro.wizardsandbeasts.network.equipment.WardrobeRenderPayloads.register(registrar);
+        at.koopro.wizardsandbeasts.network.equipment.WardrobeOutfitPayloads.register(registrar);
         ModNetworkMap.register(registrar);
         ModNetworkSpells.register(registrar);
         ModNetworkVault.register(registrar);

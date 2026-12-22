@@ -291,6 +291,14 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** The outfits put by on the wardrobe's rail (equipment.wardrobe). A note of the pieces, not the pieces. */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.equipment.wardrobe.SavedOutfits>> SAVED_OUTFITS =
+            ATTACHMENTS.register("saved_outfits", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.equipment.wardrobe.SavedOutfits.EMPTY)
+                    .serialize(at.koopro.wizardsandbeasts.equipment.wardrobe.SavedOutfits.CODEC.fieldOf("data"))
+                    .copyOnDeath()
+                    .build());
+
     /** Ranks, career experience and contracts in every career track worked (owl.career.track). */
     public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.career.track.PlayerCareerProgress>> CAREER_PROGRESS =
             ATTACHMENTS.register("career_progress", () -> AttachmentType.builder(

@@ -54,6 +54,84 @@ final class WardrobeTests {
                 WardrobeTests::creativeLiftsCurse);
         tests.add("wardrobe_eye_toggles_own_flag", "wardrobe: the eye flips the player's own render flag and nothing else",
                 WardrobeTests::eyeTogglesOwnFlag);
+        tests.add("wardrobe_outfit_moves_real_pieces",
+                "wardrobe: a kept outfit comes back from the inventory, and nothing is made or lost",
+                WardrobeTests::outfitMovesRealPieces);
+        tests.add("wardrobe_outfit_respects_curse_and_loss",
+                "wardrobe: an outfit neither takes a cursed piece off nor conjures one that is gone",
+                WardrobeTests::outfitRespectsCurseAndLoss);
+    }
+
+    private static int count(ServerPlayer player, WardrobeMenu menu, net.minecraft.world.item.Item item) {
+        return menu.slots.stream().map(Slot::getItem).filter(s -> s.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+
+    private static void outfitMovesRealPieces(GameTestHelper helper) {
+        ServerPlayer player = wearer(helper, "WardrobeOutfit");
+        try {
+            net.minecraft.world.item.Item hat = ArmorItemRegistry.WIZARD_HAT.get();
+            net.minecraft.world.item.Item mask = ArmorItemRegistry.DEATH_EATER_MASK.get();
+            WardrobeMenu menu = new WardrobeMenu(0, player.getInventory());
+            Slot head = menu.slots.get(worn(place("head")));
+            Slot face = menu.slots.get(worn(place("face")));
+            head.set(new ItemStack(hat));
+            menu.keep(0, "  School  ");
+            check(helper, menu.outfits().outfits().getFirst().name().equals("School") && menu.wearing(0),
+                    () -> "the outfit was kept as " + menu.outfits().outfits().getFirst());
+            menu.quickMoveStack(player, worn(place("head")));
+            face.set(new ItemStack(mask));
+            menu.keep(1, "Duel");
+
+            menu.wear(0);
+            check(helper, head.getItem().is(hat) && !face.hasItem(), () -> "School left " + head.getItem() + " on the head and "
+                    + face.getItem() + " on the face");
+            menu.wear(1);
+            check(helper, face.getItem().is(mask) && !head.hasItem(), () -> "Duel left " + head.getItem() + " on the head and "
+                    + face.getItem() + " on the face");
+            check(helper, count(player, menu, hat) == 1 && count(player, menu, mask) == 1,
+                    () -> "changing twice left " + count(player, menu, hat) + " hats and " + count(player, menu, mask) + " masks");
+            check(helper, new WardrobeMenu(0, player.getInventory()).outfits().outfits().get(1).name().equals("Duel"),
+                    () -> "the outfits were not kept with the player");
+
+            // No room for the mask: it stays on rather than falling on the floor.
+            for (int i = 0; i < 36; i++) {
+                if (player.getInventory().getItem(i).isEmpty()) {
+                    player.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
+                }
+            }
+            menu.wear(0);
+            check(helper, head.getItem().is(hat) && count(player, menu, mask) == 1 && count(player, menu, hat) == 1,
+                    () -> "a full inventory lost a piece");
+            menu.wear(9);
+            menu.keep(-1, "x");
+            helper.succeed();
+        } finally {
+            retire(helper, player);
+        }
+    }
+
+    private static void outfitRespectsCurseAndLoss(GameTestHelper helper) {
+        ServerPlayer player = wearer(helper, "WardrobeOutfitCurse");
+        try {
+            net.minecraft.world.item.Item mask = ArmorItemRegistry.DEATH_EATER_MASK.get();
+            WardrobeMenu menu = new WardrobeMenu(0, player.getInventory());
+            Slot head = menu.slots.get(worn(place("head")));
+            Slot face = menu.slots.get(worn(place("face")));
+            face.set(new ItemStack(mask));
+            menu.keep(0, "Duel");
+            face.set(ItemStack.EMPTY); // gone for good
+            ItemStack cursed = new ItemStack(ArmorItemRegistry.WIZARD_HAT.get());
+            cursed.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                    .getOrThrow(Enchantments.BINDING_CURSE), 1);
+            head.set(cursed);
+            check(helper, menu.missing(0).size() == 1, () -> "missing: " + menu.missing(0));
+            menu.wear(0);
+            check(helper, head.hasItem(), () -> "the outfit took a cursed hat off");
+            check(helper, count(player, menu, mask) == 0, () -> "the outfit conjured a mask");
+            helper.succeed();
+        } finally {
+            retire(helper, player);
+        }
     }
 
     private static ServerPlayer wearer(GameTestHelper helper, String name) {

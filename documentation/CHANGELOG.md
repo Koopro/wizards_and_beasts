@@ -71,6 +71,9 @@ All notable changes to this project are documented in this file.
 - **Added:** one task can be pinned to the screen as a small paper note, remembered for each world.
 - **Changed:** the companions board shows what a creature likes, where it is, and what comes next between you; it
   offers only the orders the creature takes today and lists the others as "Later". Companions can be named there.
+- **Added:** three outfits can be put by on the wardrobe's rail and put on with a click. The real pieces move between
+  wardrobe and inventory; a missing piece is named, a cursed one stays on.
+- **Changed:** the figure in the wardrobe's mirror looks at you instead of turning after the pointer.
 - **Fixed:** a companion that trusts you but is not bonded yet took the order to follow and then stayed where it was.
   It follows now once it is told to; bonded ones follow unasked, as before.
 - **Fixed:** "in a any cauldron" in recipe tooltips and the Brewing Log.
