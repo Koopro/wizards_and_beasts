@@ -329,7 +329,11 @@ public final class WizardTestSupport {
             try {
                 check.run();
             } catch (RuntimeException e) {
-                java.util.concurrent.locks.LockSupport.parkNanos(REAL_TICK_NANOS);
+                // In a loop: work handed to the server thread unparks it, and a park with such a permit returns at once.
+                long until = System.nanoTime() + REAL_TICK_NANOS;
+                for (long left = REAL_TICK_NANOS; left > 0; left = until - System.nanoTime()) {
+                    java.util.concurrent.locks.LockSupport.parkNanos(left);
+                }
                 throw e;
             }
         };
