@@ -196,6 +196,7 @@ public final class UiScreenCapture {
                 Step.client("spell_menu", () -> open(new SpellMenuScreen())),
                 Step.server("spell_menu_loadout", UiScreenCapture::openSpellLoadout),
                 Step.client("heritage_gate", () -> open(new at.koopro.wizardsandbeasts.client.heritage.gui.HeritageSelectionScreen())),
+                Step.client("heritage_gate_unfolded", UiScreenCapture::openHeritageUnfolded),
                 Step.client("heritage_confirm", UiScreenCapture::openHeritageConfirm),
                 Step.client("ability_wheel", () -> open(new AbilityWheelScreen())),
                 Step.client("bestiary", () -> open(new BestiaryScreen())),
@@ -313,6 +314,12 @@ public final class UiScreenCapture {
                 : at.koopro.wizardsandbeasts.client.gui.character.SheetTab.values()) {
             all.add(Step.client("sheet_" + tab.name().toLowerCase(java.util.Locale.ROOT),
                     () -> open(CharacterSheetScreen.onTab(tab))));
+        }
+        // The leaflets with the most on them: five grades, five ranks.
+        for (at.koopro.wizardsandbeasts.career.Profession career : List.of(at.koopro.wizardsandbeasts.career.Profession.AUROR,
+                at.koopro.wizardsandbeasts.career.Profession.HEALER, at.koopro.wizardsandbeasts.career.Profession.MAGIZOOLOGIST)) {
+            all.add(Step.client("owl_profession_" + career.name().toLowerCase(java.util.Locale.ROOT),
+                    () -> openLeaflet(new ProfessionSelectionScreen(grades), career)));
         }
         // Kit states (2026-11-18): one control under the pointer, another with keyboard focus, the rest at rest.
         all.add(Step.client("kit_states_profession", () -> showStates(new ProfessionSelectionScreen(grades))));
@@ -562,6 +569,31 @@ public final class UiScreenCapture {
             }
         }
         LOGGER.warn("UI capture: Curios' key mapping not found");
+    }
+
+    /** The career leaflets with one picked. */
+    private static void openLeaflet(ProfessionSelectionScreen screen, at.koopro.wizardsandbeasts.career.Profession career) {
+        try {
+            var picked = ProfessionSelectionScreen.class.getDeclaredField("picked");
+            picked.setAccessible(true);
+            picked.set(screen, career);
+        } catch (ReflectiveOperationException e) {
+            LOGGER.error("UI capture: cannot pick the leaflet {}", career, e);
+        }
+        open(screen);
+    }
+
+    /** The heritage gate with the peoples to come unfolded. */
+    private static void openHeritageUnfolded() {
+        var screen = new at.koopro.wizardsandbeasts.client.heritage.gui.HeritageSelectionScreen();
+        open(screen);
+        try {
+            var m = screen.getClass().getDeclaredMethod("toggleFold");
+            m.setAccessible(true);
+            m.invoke(screen);
+        } catch (ReflectiveOperationException e) {
+            LOGGER.error("UI capture: cannot unfold the heritage list", e);
+        }
     }
 
     private static void openHeritageConfirm() {
