@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.client.form.geo;
 
+import at.koopro.wizardsandbeasts.client.entity.life.CreatureLifePass;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -7,10 +8,12 @@ import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import software.bernie.geckolib.constant.dataticket.DataTicket;
 import software.bernie.geckolib.renderer.GeoObjectRenderer;
+import software.bernie.geckolib.renderer.base.BoneSnapshots;
 import software.bernie.geckolib.renderer.base.GeoRenderState;
 import software.bernie.geckolib.renderer.base.RenderPassInfo;
 
@@ -41,6 +44,12 @@ public final class PlayerFormGeoRenderer extends GeoObjectRenderer<PlayerFormAni
      */
     public static final DataTicket<Float> TICKET_BODY_YAW =
             DataTicket.create("player_form_body_yaw", Float.class);
+
+    /** Sets one player's blinks apart from the next one's. */
+    private static final DataTicket<Long> TICKET_BLINK_SEED =
+            DataTicket.create("player_form_blink_seed", Long.class);
+
+    private static final float MILLIS_PER_TICK = 50.0f;
 
     private static @Nullable PlayerFormGeoRenderer instance;
 
@@ -181,6 +190,16 @@ public final class PlayerFormGeoRenderer extends GeoObjectRenderer<PlayerFormAni
         renderState.addGeckolibData(PlayerFormGeoModel.TICKET_RIG, animatable.rig());
         Float yaw = BODY_YAW.get();
         renderState.addGeckolibData(TICKET_BODY_YAW, yaw != null ? yaw : 0.0f);
+        // One animatable per player, so its identity is a stable seed for as long as the form is worn.
+        renderState.addGeckolibData(TICKET_BLINK_SEED, (long) System.identityHashCode(animatable));
+    }
+
+    /** Opens the eyes: the creature rigs carry lids modelled shut, which only the blink pass hides. */
+    @Override
+    public void adjustModelBonesForRender(RenderPassInfo<GeoRenderState> info, BoneSnapshots snapshots) {
+        long seed = info.getOrDefaultGeckolibData(TICKET_BLINK_SEED, 0L);
+        float age = (Util.getMillis() % 86_400_000L) / MILLIS_PER_TICK;
+        CreatureLifePass.blink(snapshots, age, seed);
     }
 
     /**

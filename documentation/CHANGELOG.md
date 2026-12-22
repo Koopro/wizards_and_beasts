@@ -186,6 +186,7 @@ All notable changes to this project are documented in this file.
   rebuilt the same way; their wing tips now hinge along the feathers, so a beating wing never splits.
 - **Changed:** the Zouwu (golden, striped, red mane and a long ruffled rose tail, as in the films) and the Werewolf (gaunt,
   long-limbed, short snout, in all four coats and for transformed players) are rebuilt the same way; all animations are kept.
+- **Added:** players in werewolf, centaur or merperson shape blink like the creatures do.
 - **Changed:** Gringotts white marble shows single veins that no longer repeat block after block, Diagon Alley street
   stone is laid as worn setts, and Knockturn slate splits in flat ledges.
 - **Changed:** the Bestiary's small portraits show the rebuilt creatures and dragons instead of their old models.

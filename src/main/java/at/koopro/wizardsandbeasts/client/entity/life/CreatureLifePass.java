@@ -168,6 +168,16 @@ public final class CreatureLifePass {
         }
     }
 
+    /**
+     * Only the blink, for a rig worn by something that is not one of our mobs: a transformed player. The lids are
+     * modelled shut, so a rig drawn without this would look at the world with closed eyes. No-op without lid bones.
+     */
+    public static void blink(BoneSnapshots bones, float ageTicks, long seed) {
+        float closure = LifeMotion.blinkClosure(ageTicks, seed);
+        lid(bones, "eyelid_left", closure);
+        lid(bones, "eyelid_right", closure);
+    }
+
     private static void lid(BoneSnapshots bones, String name, float closure) {
         bones.ifPresent(name, s -> {
             if (closure < 0.02f) {
