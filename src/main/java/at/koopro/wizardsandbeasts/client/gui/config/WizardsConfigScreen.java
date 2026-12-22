@@ -1,384 +1,506 @@
 package at.koopro.wizardsandbeasts.client.gui.config;
 
 import at.koopro.wizardsandbeasts.Config;
-import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.client.education.gui.ScaledParchmentScreen;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
+import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
+import at.koopro.wizardsandbeasts.client.gui.ui.ConfirmDialog;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
-import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
+import at.koopro.wizardsandbeasts.client.gui.util.GuiText;
+import at.koopro.wizardsandbeasts.client.gui.widget.ScrollList;
+import at.koopro.wizardsandbeasts.client.gui.widget.ThemedTextField;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * Main mod configuration screen — Ministry memo board aesthetic: the parchment kit's page
- * tiled edge to edge, letter-spaced header, CLASSIFIED stamp in wax red, and a card grid of
- * config categories revealed with a staggered ink animation. Textures come from
- * {@code tools/config_textures.py}.
+ * The mod's settings: one Ministry sheet with the chapters down the left and the chosen chapter's settings on the
+ * right, each with a plain name, a line that says what it does, and its control. What differs from how the mod came
+ * can be put back one by one or by the page, and a search runs through every chapter at once.
+ *
+ * <p>Laid out in design pixels and drawn in one scaled pass, controls included ({@link ConfigWidgets}); only the text
+ * fields draw themselves. Settings off the page keep their widgets, parked outside the window, so Tab walks all of them
+ * and the page follows.
  */
-public class WizardsConfigScreen extends Screen {
+public class WizardsConfigScreen extends ScaledParchmentScreen {
+
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final UiSurface S = UiSurface.PAGE;
+    private static final String KEY = ConfigWidgets.KEY;
 
-    static final Identifier PARCHMENT_TEX = Identifier.fromNamespaceAndPath(
-            WizardsAndBeastsMod.MODID, "textures/gui/config/parchment.png");
-    static final Identifier CARD_TEX = Identifier.fromNamespaceAndPath(
-            WizardsAndBeastsMod.MODID, "textures/gui/config/card.png");
-    static final Identifier CARD_DARK_TEX = Identifier.fromNamespaceAndPath(
-            WizardsAndBeastsMod.MODID, "textures/gui/config/card_dark.png");
-    /** The kit's grain repeats every 48px, so the page tile is exactly one period. */
-    static final int PARCHMENT_TILE = 48;
-    private static final int CARD_WIDTH = 84;
-    private static final int CARD_HEIGHT = 64;
-    private static final int CARD_GAP = 12;
-    private static final int CARDS_PER_ROW = 4;
-    private static final int CARD_STAGGER_MS = 80;
-    /** Hover wash inside a card's rule: the page's selection tint, translucent so the grain shows. */
-    private static final int CARD_HOVER = 0x66000000 | (WizardsPalette.PAGE_SELECT & 0xFFFFFF);
-    /** The Dark Arts card is soot stock; its words are in the quill's red rather than plain ink. */
-    private static final int DARK_ARTS_INK = WizardsPalette.PAGE_RUBRIC;
+    private static final int W = 520;
+    private static final int H = 300;
+    private static final int EDGE = 16;
+    private static final int LEFT_W = 134;
+    private static final int CHAPTER_Y = 54;
+    private static final int CHAPTER_STEP = 17;
+    private static final int CHAPTER_H = 16;
+    private static final int PAGE_X = 166;
+    private static final int PAGE_Y = 52;
+    private static final int ROW_H = 38;
+    private static final int ROWS = 6;
+    /** Name and line on the left of a row, control on the right of this column. */
+    private static final int CONTROL_W = 116;
+    private static final int DIAL_W = 64;
+    private static final int TAB_W = 5;
+    private static final int TOGGLE_W = 40;
+    private static final int CHOICE_W = 90;
+    private static final int FIELD_W = 58;
+    private static final int CONTROL_H = 16;
+    private static final int CONTROL_DY = 4;
+    private static final int ASIDE_DY = 23;
+    /** Where the widgets of settings that are scrolled off the page wait. */
+    private static final int PARKED = -10_000;
 
-    /** One config key with its live value holder and spec metadata. */
-    public record ConfigEntry(String key, ModConfigSpec.ConfigValue<?> value, ModConfigSpec.ValueSpec valueSpec) {}
-
-    /**
-     * A themed category of config entries. {@code name} is the bucket's id (English, matched in code);
-     * what the player reads is {@link #displayName()}.
-     */
-    public record Category(String name, String glyph, String abbrev, List<ConfigEntry> entries) {
-        public Component displayName() {
-            return Component.translatable(ConfigWidgets.KEY + "category."
-                    + name.toLowerCase(java.util.Locale.ROOT).replace(' ', '_'));
-        }
-    }
-
-    // Logical subsystem grouping: the spec has no push/pop sections, so keys map here.
-    // Unknown future keys fall back to Gameplay.
-    private static final Map<String, String> CATEGORY_BY_KEY = Map.ofEntries(
-            Map.entry("enforceSpellRequirements", "Gameplay"),
-            Map.entry("enableWandAllegiance", "Gameplay"),
-            Map.entry("enableCloakSelfViewRestrictions", "Gameplay"),
-            Map.entry("cloakSelfViewRestrictionsDeathlyOnly", "Gameplay"),
-            Map.entry("showSpellHudOverlay", "Gameplay"),
-            Map.entry("reduceScreenEffects", "Gameplay"),
-            Map.entry("perfProfile", "Performance"),
-            Map.entry("beamTargetScanIntervalTicks", "Performance"),
-            Map.entry("beamChannelEffectIntervalTicks", "Performance"),
-            Map.entry("enableDebugTools", "Debug"),
-            Map.entry("debugLogSpellGateReasons", "Debug"),
-            Map.entry("debugLogCloakVisibility", "Debug"),
-            // Forced lycanthropy. Its own card rather than a corner of Gameplay: twenty-odd keys that
-            // are all one mechanic would swamp everything else in that bucket.
-            Map.entry("werewolfEnableForcedTransform", "Heritage"),
-            Map.entry("werewolfExposureThreshold", "Heritage"),
-            Map.entry("werewolfExposureGain", "Heritage"),
-            Map.entry("werewolfExposureDecay", "Heritage"),
-            Map.entry("werewolfLossOfControl", "Heritage"),
-            Map.entry("werewolfAggroRadius", "Heritage"),
-            Map.entry("werewolfChargeSpeed", "Heritage"),
-            Map.entry("werewolfBiteCooldownTicks", "Heritage"),
-            Map.entry("werewolfDriftCorrectionBlocks", "Heritage"),
-            Map.entry("werewolfPackBetrayal", "Heritage"),
-            Map.entry("werewolfDropUnsafeEquipment", "Heritage"),
-            Map.entry("werewolfEquipmentWhitelist", "Heritage"),
-            Map.entry("werewolfWolfsbaneDurationTicks", "Heritage"),
-            Map.entry("werewolfWolfsbaneAmplifierExtendsDuration", "Heritage"),
-            Map.entry("werewolfWolfsbaneCourseDays", "Heritage"),
-            Map.entry("werewolfPostTransformDebuffTicks", "Heritage"),
-            Map.entry("werewolfHealthBonus", "Heritage"),
-            Map.entry("werewolfSpeedBonus", "Heritage"),
-            Map.entry("werewolfArmorBonus", "Heritage"),
-            Map.entry("werewolfAttackDamageBonus", "Heritage"),
-            Map.entry("werewolfKnockbackResistanceBonus", "Heritage"),
-            // Duelling dummy. Its own card because every key is about reading a number off a
-            // practice target, which is a different question from how the spell itself behaves.
-            Map.entry("dummyDamageNumbers", "Training"),
-            Map.entry("dummyShowHearts", "Training"),
-            Map.entry("dummyDpsMode", "Training"),
-            Map.entry("dummyBoutTimeoutTicks", "Training"),
-            Map.entry("dummyHealth", "Training"),
-            Map.entry("dummyBossHealth", "Training"),
-            Map.entry("dummyArmor", "Training"),
-            Map.entry("dummyProtectEquipment", "Training"),
-            Map.entry("dummyXpPerDamage", "Training"),
-            Map.entry("dummyScarecrow", "Training"),
-            Map.entry("dummyScareRadius", "Training"),
-            Map.entry("dummyDecoy", "Training"));
-    /**
-     * Keys this screen must never show, even under the "Gameplay" fallback bucket. Both are administrative
-     * rather than gameplay concerns: {@code adminUuids} is a security allow-list, and the module state fed
-     * by {@link at.koopro.wizardsandbeasts.module.ModuleConfig} only seeds a brand-new world — turning a
-     * module's dial here would silently do nothing on every world that already exists. Both have a real
-     * home ({@code /wandb admin module}), just not this one.
-     */
-    private static final java.util.Set<String> EXCLUDED_KEYS = java.util.Set.of("adminUuids");
-    private static final String EXCLUDED_KEY_PREFIX = "moduleDefaults";
-
-    private static final List<String> CATEGORY_ORDER =
-            List.of("Gameplay", "Training", "Heritage", "Performance", "Debug", "Dark Arts");
-    private static final Map<String, String> GLYPH_BY_CATEGORY = Map.of(
-            "Gameplay", "⚗",
-            "Training", "⚔",
-            "Heritage", "☽",
-            "Performance", "⚙",
-            "Debug", "✒",
-            "Dark Arts", "☠");
-    private static final Map<String, String> ABBREV_BY_CATEGORY = Map.of(
-            "Gameplay", "GP",
-            "Training", "TR",
-            "Heritage", "HR",
-            "Performance", "PF",
-            "Debug", "DB",
-            "Dark Arts", "DA");
+    /** One setting on the page. {@code widget} is null for a list, which is only shown. */
+    private record Row(SettingsChapter chapter, SettingsChapter.Entry entry, ModConfigSpec.ConfigValue<?> value,
+                       @Nullable AbstractWidget widget, ConfigWidgets.Spot reset) {}
 
     private final Screen parent;
-    private final List<Category> categories;
-    private final InkRevealRenderer inkReveal = new InkRevealRenderer();
+    private final Map<SettingsChapter, ConfigWidgets.Spot> chapters = new EnumMap<>(SettingsChapter.class);
+    private final List<Row> rows = new ArrayList<>();
+    private final ScrollList list = new ScrollList(ROW_H);
+    private final ConfirmDialog confirm = new ConfirmDialog();
+    private final Set<ModConfigSpec.ConfigValue<?>> unsaved = new HashSet<>();
+    private SettingsChapter chapter = SettingsChapter.SPELLS;
+    private String query = "";
+    private @Nullable ThemedTextField search;
+    private ConfigWidgets.@Nullable Spot resetPage;
+    private ConfigWidgets.@Nullable Spot done;
 
     public WizardsConfigScreen(Screen parent) {
-        super(Component.translatable(ConfigWidgets.KEY + "title"));
+        super(Component.translatable(KEY + "title"));
         this.parent = parent;
-        this.categories = buildCategories();
     }
 
-    private static List<Category> buildCategories() {
-        List<Category> result = new ArrayList<>();
-        if (!Config.SPEC.isLoaded()) {
-            LOGGER.warn("Wizards & Beasts config is not loaded; config screen will show no settings");
-            return result;
-        }
-        Map<String, List<ConfigEntry>> buckets = new LinkedHashMap<>();
-        CATEGORY_ORDER.forEach(name -> buckets.put(name, new ArrayList<>()));
-        for (Map.Entry<String, Object> entry : Config.SPEC.getValues().valueMap().entrySet()) {
-            if (EXCLUDED_KEYS.contains(entry.getKey()) || entry.getKey().startsWith(EXCLUDED_KEY_PREFIX)) {
-                continue; // administrative, not gameplay — see EXCLUDED_KEYS javadoc
-            }
-            if (!(entry.getValue() instanceof ModConfigSpec.ConfigValue<?> configValue)) {
-                continue;
-            }
-            try {
-                configValue.get();
-            } catch (RuntimeException e) {
-                LOGGER.warn("Skipping config key '{}' — value holder not available: {}", entry.getKey(), e.toString());
-                continue;
-            }
-            String categoryName = CATEGORY_BY_KEY.getOrDefault(entry.getKey(), "Gameplay");
-            buckets.get(categoryName).add(new ConfigEntry(entry.getKey(), configValue, configValue.getSpec()));
-        }
-        for (Map.Entry<String, List<ConfigEntry>> bucket : buckets.entrySet()) {
-            if (!bucket.getValue().isEmpty()) {
-                result.add(new Category(bucket.getKey(),
-                        GLYPH_BY_CATEGORY.getOrDefault(bucket.getKey(), "?"),
-                        ABBREV_BY_CATEGORY.getOrDefault(bucket.getKey(), "??"),
-                        List.copyOf(bucket.getValue())));
-            }
-        }
-        return result;
+    /** The screen open at one chapter, by its id, for the UI capture harness. */
+    public static Screen chapter(Screen parent, String name) {
+        WizardsConfigScreen screen = new WizardsConfigScreen(parent);
+        screen.chapter = SettingsChapter.valueOf(name.toUpperCase(Locale.ROOT));
+        return screen;
     }
 
-    @Override
-    protected void init() {
-        super.init();
-        inkReveal.reset();
-
-        int count = categories.size();
-        if (count > 0) {
-            // Four across where they fit; at the narrowest scaled width (320) that is three.
-            int fit = Math.max(1, (width - 2 * CARD_GAP + CARD_GAP) / (CARD_WIDTH + CARD_GAP));
-            int perRow = Math.min(count, Math.min(CARDS_PER_ROW, fit));
-            int rows = (count + perRow - 1) / perRow;
-            int gridHeight = rows * CARD_HEIGHT + (rows - 1) * CARD_GAP;
-            int startY = Math.max(58, height / 2 - gridHeight / 2);
-            for (int i = 0; i < count; i++) {
-                int row = i / perRow;
-                int inRow = Math.min(perRow, count - row * perRow);
-                int rowWidth = inRow * CARD_WIDTH + (inRow - 1) * CARD_GAP;
-                int x = width / 2 - rowWidth / 2 + (i % perRow) * (CARD_WIDTH + CARD_GAP);
-                int y = startY + row * (CARD_HEIGHT + CARD_GAP);
-                CategoryCard card = new CategoryCard(x, y, categories.get(i), i + 1);
-                addRenderableWidget(card);
-                inkReveal.register(card, i, CARD_STAGGER_MS);
-            }
-        }
-
-        addRenderableWidget(new ThemedButton(width / 2 - 50, height - 28, 100, 20,
-                Component.translatable("gui.done"), this::onClose));
+    /** The screen with something looked for, for the UI capture harness. */
+    public static Screen searching(Screen parent, String words) {
+        WizardsConfigScreen screen = new WizardsConfigScreen(parent);
+        screen.query = words;
+        return screen;
     }
 
-    /**
-     * The chapter screen for one category by its id ("Heritage"), as its card opens it but without the
-     * Dark Arts gate. For the UI capture harness; null when the category is empty or unknown.
-     */
-    public static @org.jspecify.annotations.Nullable Screen chapter(Screen parent, String name) {
-        WizardsConfigScreen board = new WizardsConfigScreen(parent);
-        for (int i = 0; i < board.categories.size(); i++) {
-            if (board.categories.get(i).name().equals(name)) {
-                return new WizardsConfigCategoryScreen(board, board.categories.get(i), i + 1);
-            }
-        }
-        return null;
-    }
-
-    /** The Blood Quill gate in front of a chapter, for the UI capture harness. */
+    /** The Blood Quill gate, for the UI capture harness. */
     public static Screen darkArtsGate(Screen parent) {
         return new DarkArtsGateScreen(parent, () -> parent);
     }
 
-    private void openCategory(Category category, int ordinal) {
-        if ("Dark Arts".equals(category.name())) {
-            Minecraft.getInstance().setScreen(new DarkArtsGateScreen(this,
-                    () -> new WizardsConfigCategoryScreen(this, category, ordinal)));
-        } else {
-            Minecraft.getInstance().setScreen(new WizardsConfigCategoryScreen(this, category, ordinal));
-        }
-    }
+    // ── building ──────────────────────────────────────────────────────────
 
     @Override
-    public void render(@NonNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        inkReveal.update();
-        super.render(graphics, mouseX, mouseY, partialTick); // triggers renderBackground → widgets → Done button
-        drawHeader(graphics);   // drawn after background fill, on top of widgets
-        drawStamp(graphics);
-        if (categories.isEmpty()) {
-            drawCenteredNoShadow(graphics, Component.translatable(ConfigWidgets.KEY + "not_loaded").getString(),
-                    width / 2, height / 2 - 4, ConfigWidgets.INK);
+    protected void init() {
+        super.init();
+        layout(W, H);
+        rows.clear();
+        chapters.clear();
+
+        search = new ThemedTextField(font, sx(left() + EDGE), sy(top() + 34), sw(LEFT_W), sw(16),
+                Component.translatable(KEY + "search")).inkHint(Component.translatable(KEY + "search"));
+        search.setMaxLength(40);
+        search.setValue(query);
+        search.setResponder(text -> {
+            if (!text.equals(query)) {
+                query = text;
+                turnPage();
+            }
+        });
+        addRenderableWidget(search);
+        for (SettingsChapter c : SettingsChapter.values()) {
+            ConfigWidgets.Spot spot = new ConfigWidgets.Spot(Component.translatable(c.nameKey()), () -> open(c));
+            place(spot, left() + EDGE, top() + CHAPTER_Y + c.ordinal() * CHAPTER_STEP, LEFT_W, CHAPTER_H);
+            chapters.put(c, addRenderableWidget(spot));
         }
+        Component all = Component.translatable(KEY + "reset_page");
+        resetPage = addRenderableWidget(new ConfigWidgets.Spot(all, this::askResetPage));
+        place(resetPage, right() - font.width(all), top() + 35, font.width(all), 12);
+        Component finished = Component.translatable("gui.done");
+        done = addRenderableWidget(new ConfigWidgets.Spot(finished, this::onClose));
+        place(done, right() - font.width(finished), top() + 13, font.width(finished), 12);
+
+        list.setBounds(left() + PAGE_X, top() + PAGE_Y, W - PAGE_X - EDGE, ROWS * ROW_H);
+        fillRows();
     }
 
-    @Override
-    public void renderBackground(@NonNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(0, 0, width, height, ConfigWidgets.PARCHMENT);
-        McStylePanel.drawTiled(graphics, PARCHMENT_TEX, 0, 0, width, height, PARCHMENT_TILE);
+    private int left() {
+        return width / 2 - W / 2;
     }
 
-    /**
-     * Centered text without a drop shadow. Vanilla {@code drawCenteredString} always draws a
-     * 1px-offset shadow; against this screen's light parchment the dark ink shadow reads as a
-     * doubled/ghosted glyph, so all ink text on this screen is drawn shadow-free.
-     */
-    private void drawCenteredNoShadow(GuiGraphics graphics, String text, int centerX, int y, int color) {
-        graphics.drawString(font, text, centerX - font.width(text) / 2, y, color, false);
+    private int top() {
+        return height / 2 - H / 2;
     }
 
-    private void drawHeader(GuiGraphics graphics) {
-        String header = Component.translatable(ConfigWidgets.KEY + "header").getString();
-        String spaced = letterSpaced(header);
-        String drawn = font.width(spaced) <= width - 24 ? spaced : UiText.fit(font, header, width - 24);
-        drawCenteredNoShadow(graphics, drawn, width / 2, 16, ConfigWidgets.INK);
-        int ruleHalf = Math.min(font.width(drawn) / 2 + 8, width / 2 - 12);
-        graphics.hLine(width / 2 - ruleHalf, width / 2 + ruleHalf, 28, ConfigWidgets.INK);
-        graphics.hLine(width / 2 - ruleHalf, width / 2 + ruleHalf, 30, ConfigWidgets.INK);
+    private int right() {
+        return left() + W - EDGE;
     }
 
-    private void drawStamp(GuiGraphics graphics) {
-        // A rubber stamp is lettered, so its words keep the stamp's capitals and its 0.75 scale.
-        String line1 = Component.translatable(ConfigWidgets.KEY + "stamp.line1").getString();
-        String line2 = Component.translatable(ConfigWidgets.KEY + "stamp.line2").getString();
-        float scale = 0.75F;
-        int innerWidth = (int) (font.width(line2) * scale) + 8;
-        int innerHeight = 24;
-        int x1 = width - 8;
-        int x0 = x1 - innerWidth;
-        int y0 = 36;
-        int y1 = y0 + innerHeight;
-        graphics.fill(x0 - 2, y0 - 2, x1 + 2, y0, ConfigWidgets.STAMP_RED);
-        graphics.fill(x0 - 2, y1, x1 + 2, y1 + 2, ConfigWidgets.STAMP_RED);
-        graphics.fill(x0 - 2, y0, x0, y1, ConfigWidgets.STAMP_RED);
-        graphics.fill(x1, y0, x1 + 2, y1, ConfigWidgets.STAMP_RED);
-        var pose = graphics.pose();
-        pose.pushMatrix();
-        pose.translate(x0 + 4, y0 + 4);
-        pose.scale(scale, scale);
-        graphics.drawString(font, line1, (int) ((innerWidth - 8 - font.width(line1) * scale) / 2 / scale), 0, ConfigWidgets.STAMP_RED, false);
-        graphics.drawString(font, line2, 0, 12, ConfigWidgets.STAMP_RED, false);
-        pose.popMatrix();
+    private void place(AbstractWidget widget, int x, int y, int w, int h) {
+        widget.setX(sx(x));
+        widget.setY(sy(y));
+        widget.setWidth(sw(w));
+        widget.setHeight(sw(h));
     }
 
-    private static String letterSpaced(String text) {
-        StringBuilder out = new StringBuilder(text.length() * 2);
-        for (int i = 0; i < text.length(); i++) {
-            out.append(text.charAt(i));
-            if (i < text.length() - 1) {
-                out.append(' ');
+    private void open(SettingsChapter picked) {
+        chapter = picked;
+        query = "";
+        if (search != null) {
+            search.setValue("");
+        }
+        turnPage();
+    }
+
+    /** Another chapter or another search: new rows, from the top. */
+    private void turnPage() {
+        list.setScrollOffset(0);
+        fillRows();
+    }
+
+    private boolean searching() {
+        return !query.isBlank();
+    }
+
+    private void fillRows() {
+        for (Row row : rows) {
+            if (row.widget() != null) {
+                removeWidget(row.widget());
+            }
+            removeWidget(row.reset());
+        }
+        rows.clear();
+        if (Config.SPEC.isLoaded()) {
+            for (SettingsChapter c : SettingsChapter.values()) {
+                if (searching() || c == chapter) {
+                    for (SettingsChapter.Entry entry : c.entries()) {
+                        if (!searching() || matches(c, entry)) {
+                            addRow(c, entry);
+                        }
+                    }
+                }
             }
         }
-        return out.toString();
+        list.setItemCount(rows.size());
+        relayout();
+    }
+
+    private void addRow(SettingsChapter c, SettingsChapter.Entry entry) {
+        if (!(Config.SPEC.getValues().get(entry.key()) instanceof ModConfigSpec.ConfigValue<?> value)) {
+            LOGGER.warn("Settings chapter {} names config key '{}', which the spec does not have", c, entry.key());
+            return;
+        }
+        AbstractWidget widget = ConfigWidgets.control(entry, value, unsaved::add);
+        if (widget != null) {
+            addWidget(widget);
+        }
+        ConfigWidgets.Spot reset = new ConfigWidgets.Spot(Component.translatable(KEY + "reset"), () -> {
+            ConfigWidgets.reset(value);
+            fillRows();
+        });
+        reset.visible = ConfigWidgets.changed(value);
+        addWidget(reset);
+        rows.add(new Row(c, entry, value, widget, reset));
+    }
+
+    /** Every word written must stand somewhere in the name, the line or the chapter. */
+    private boolean matches(SettingsChapter c, SettingsChapter.Entry entry) {
+        String text = (ConfigWidgets.label(entry.key()).getString() + ' ' + ConfigWidgets.line(entry.key()).getString() + ' '
+                + Component.translatable(c.nameKey()).getString()).toLowerCase(Locale.ROOT);
+        for (String word : query.trim().toLowerCase(Locale.ROOT).split("\\s+")) {
+            if (!text.contains(word)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Right edge of the rows: short of the scrollbar when there is one. */
+    private int rowRight() {
+        return left() + PAGE_X + list.rowWidth() - (list.scrollable() ? WizardsMetrics.SPACE_S : 0);
+    }
+
+    private boolean onPage(int index) {
+        return index >= list.firstVisible() && index < list.lastVisibleExclusive();
+    }
+
+    private void relayout() {
+        int r = rowRight();
+        Component word = Component.translatable(KEY + "reset");
+        for (int i = 0; i < rows.size(); i++) {
+            Row row = rows.get(i);
+            int y = list.rowTop(i);
+            AbstractWidget w = row.widget();
+            if (w instanceof ConfigWidgets.Dial) {
+                place(w, r - CONTROL_W, y + CONTROL_DY, DIAL_W, CONTROL_H);
+            } else if (w instanceof EditBox) {
+                place(w, r - FIELD_W, y + CONTROL_DY, FIELD_W, CONTROL_H);
+            } else if (w != null) {
+                int across = row.value().get() instanceof Boolean ? TOGGLE_W : CHOICE_W;
+                place(w, r - across, y + CONTROL_DY, across, CONTROL_H);
+            }
+            place(row.reset(), r - font.width(word), y + ASIDE_DY - 1, font.width(word), 10);
+            if (!onPage(i)) {
+                if (w != null) {
+                    w.setY(PARKED);
+                }
+                row.reset().setY(PARKED);
+            }
+        }
+    }
+
+    // ── resetting ─────────────────────────────────────────────────────────
+
+    private void askResetPage() {
+        confirm.open(Component.translatable(KEY + "reset_page.title"),
+                Component.translatable(KEY + "reset_page.body", Component.translatable(chapter.nameKey())),
+                Component.translatable(KEY + "reset"), Component.translatable("gui.cancel"),
+                McStylePanel.ButtonTone.DANGER, () -> {
+                    for (Row row : rows) {
+                        if (ConfigWidgets.changed(row.value())) {
+                            ConfigWidgets.reset(row.value());
+                        }
+                    }
+                    fillRows();
+                });
+    }
+
+    /** What a dial has set since the last save. Not on every pixel of a drag: each save writes the whole file. */
+    private void save() {
+        unsaved.forEach(ModConfigSpec.ConfigValue::save);
+        unsaved.clear();
+    }
+
+    // ── drawing ───────────────────────────────────────────────────────────
+
+    @Override
+    public void render(@NonNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        boolean anyChanged = false;
+        for (Row row : rows) {
+            row.reset().visible = ConfigWidgets.changed(row.value());
+            anyChanged |= row.reset().visible;
+        }
+        if (resetPage != null) {
+            resetPage.visible = anyChanged && !searching();
+        }
+
+        beginScaledPass(g);
+        drawParchment(g, W, H);
+        drawCentred(g, Component.translatable(KEY + "header"), left() + W / 2, top() + 15, S.ink());
+        g.fill(left() + EDGE, top() + 27, right(), top() + 28, S.ink());
+        word(g, done, S.ink2());
+        drawChapters(g);
+        g.fill(left() + PAGE_X - 10, top() + 34, left() + PAGE_X - 9, top() + H - 14, S.ink3());
+        drawPageHead(g);
+        for (int i = list.firstVisible(); i < list.lastVisibleExclusive(); i++) {
+            drawRow(g, rows.get(i), list.rowTop(i));
+        }
+        if (rows.isEmpty()) {
+            UiText.drawWrapped(g, font, S, UiText.Role.CAPTION,
+                    Component.translatable(KEY + (Config.SPEC.isLoaded() ? "nothing" : "not_loaded")),
+                    left() + PAGE_X, top() + PAGE_Y + 6, W - PAGE_X - EDGE, 3);
+        }
+        if (list.scrollable()) {
+            list.renderScrollbar(g, S);
+        }
+        if (guest() && !chapter.ownGame()) {
+            UiText.drawFit(g, font, S, Component.translatable(KEY + "server_rules"), left() + PAGE_X, top() + H - 18,
+                    W - PAGE_X - EDGE, S.bad());
+        }
+        g.pose().popMatrix();
+
+        super.render(g, mouseX, mouseY, partialTick);
+        for (int i = list.firstVisible(); i < list.lastVisibleExclusive(); i++) {
+            Row row = rows.get(i);
+            if (row.widget() != null) {
+                row.widget().render(g, mouseX, mouseY, partialTick);
+            }
+            row.reset().render(g, mouseX, mouseY, partialTick);
+        }
+        confirm.render(g, font, width, height, mouseX, mouseY);
+    }
+
+    /** On somebody else's server, whose own file decides. */
+    private static boolean guest() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null && !mc.hasSingleplayerServer();
+    }
+
+    private void drawChapters(GuiGraphics g) {
+        int x = left() + EDGE;
+        for (Map.Entry<SettingsChapter, ConfigWidgets.Spot> each : chapters.entrySet()) {
+            int y = top() + CHAPTER_Y + each.getKey().ordinal() * CHAPTER_STEP;
+            if (each.getKey() == chapter && !searching()) {
+                g.fill(x, y, x + LEFT_W, y + CHAPTER_H, S.selectWash());
+                g.fill(x, y, x + 3, y + CHAPTER_H, WizardsPalette.PAGE_RUBRIC);
+            } else if (each.getValue().isHoveredOrFocused()) {
+                g.fill(x, y, x + LEFT_W, y + CHAPTER_H, S.hoverWash());
+            }
+            UiText.drawFit(g, font, S, Component.translatable(each.getKey().nameKey()), x + 9, y + 4, LEFT_W - 12, S.ink());
+        }
+    }
+
+    private void drawPageHead(GuiGraphics g) {
+        Component head = searching() ? Component.translatable(KEY + "found", rows.size())
+                : Component.translatable(chapter.nameKey());
+        g.drawString(font, head, left() + PAGE_X, top() + 37, WizardsPalette.PAGE_RUBRIC, false);
+        word(g, resetPage, S.ink2());
+    }
+
+    /** A word to press: ink, underlined under the hand. */
+    private void word(GuiGraphics g, ConfigWidgets.@Nullable Spot spot, int ink) {
+        if (spot == null || !spot.visible) {
+            return;
+        }
+        Component text = spot.getMessage();
+        int x = right() - font.width(text);
+        int y = spot == done ? top() + 15 : top() + 37;
+        g.drawString(font, text, x, y, spot.isHoveredOrFocused() ? S.ink() : ink, false);
+        if (spot.isHoveredOrFocused()) {
+            g.fill(x, y + 9, x + font.width(text), y + 10, S.ink());
+        }
+    }
+
+    private void drawRow(GuiGraphics g, Row row, int y) {
+        int x = left() + PAGE_X;
+        int r = rowRight();
+        int textW = r - CONTROL_W - 8 - x;
+        Component name = ConfigWidgets.label(row.entry().key());
+        if (searching()) {
+            name = Component.translatable(KEY + "in_chapter", Component.translatable(row.chapter().nameKey()), name);
+        }
+        UiText.drawFit(g, font, S, name, x, y + 4, textW, S.ink());
+        List<FormattedCharSequence> lines = font.split(ConfigWidgets.line(row.entry().key()), textW);
+        for (int i = 0; i < Math.min(2, lines.size()); i++) {
+            g.drawString(font, lines.get(i), x, y + 15 + i * 9, S.ink2(), false);
+        }
+        g.fill(x, y + ROW_H - 3, r, y + ROW_H - 2, WizardsPalette.PAGE_SHADE);
+        drawControl(g, row, y, r);
+        if (row.reset().visible) {
+            Component reset = row.reset().getMessage();
+            int rx = r - font.width(reset);
+            g.drawString(font, reset, rx, y + ASIDE_DY, S.bad(), false);
+            if (row.reset().isHoveredOrFocused()) {
+                g.fill(rx, y + ASIDE_DY + 9, r, y + ASIDE_DY + 10, S.bad());
+            }
+        }
+    }
+
+    private void drawControl(GuiGraphics g, Row row, int y, int r) {
+        Object now = row.value().get();
+        AbstractWidget w = row.widget();
+        int cy = y + CONTROL_DY;
+        if (now instanceof Boolean on && w != null) {
+            button(g, w, r - TOGGLE_W, cy, TOGGLE_W, ConfigWidgets.onOff(on),
+                    on ? McStylePanel.ButtonTone.CONFIRM : McStylePanel.ButtonTone.NEUTRAL);
+        } else if (now instanceof Enum<?> choice && w != null) {
+            button(g, w, r - CHOICE_W, cy, CHOICE_W, ConfigWidgets.choice(row.entry().key(), choice),
+                    McStylePanel.ButtonTone.NEUTRAL);
+        } else if (w instanceof ConfigWidgets.Dial dial && now instanceof Number number) {
+            int x = r - CONTROL_W;
+            int mid = cy + CONTROL_H / 2;
+            g.fill(x, mid - 1, x + DIAL_W, mid + 1, S.ink2());
+            int tab = x + (int) Math.round(dial.position() * (DIAL_W - TAB_W));
+            g.fill(tab, mid - 6, tab + TAB_W, mid + 6,
+                    dial.isHoveredOrFocused() ? WizardsPalette.GILT : WizardsPalette.GILT_DARK);
+            Component text = ConfigWidgets.amount(row.entry().unit(), number);
+            GuiText.drawFitted(g, font, text.getString(), Math.max(x + DIAL_W + 4, r - font.width(text)), cy + 4,
+                    CONTROL_W - DIAL_W - 4, S.ink());
+        } else if (now instanceof Number number && row.entry().unit() != SettingsChapter.Unit.NONE) {
+            // The file counts in Knuts and ticks; beside the number stands what that comes to.
+            Component text = Component.translatable(KEY + "unit.equals", ConfigWidgets.amount(row.entry().unit(), number));
+            int end = r - FIELD_W - 4;
+            GuiText.drawFitted(g, font, text.getString(), Math.max(r - CONTROL_W, end - font.width(text)), cy + 4,
+                    CONTROL_W - FIELD_W - 4, S.ink2());
+        } else if (now instanceof List<?> items) {
+            UiText.drawRight(g, font, S, ConfigWidgets.listed(items), r, cy + 4, S.ink());
+            Component where = Component.translatable(KEY + "list_edit_in_file");
+            UiText.drawFit(g, font, S, where, left() + PAGE_X, y + 24, r - CONTROL_W - left() - PAGE_X, S.ink3());
+        }
+    }
+
+    private void button(GuiGraphics g, AbstractWidget w, int x, int y, int across, Component text, McStylePanel.ButtonTone tone) {
+        McStylePanel.drawThemedButton(g, x, y, across, CONTROL_H, tone,
+                McStylePanel.ControlState.of(true, w.isHoveredOrFocused()));
+        GuiText.drawFittedCentered(g, font, text.getString(), x + 3, y + 4, across - 6, S.ink());
+    }
+
+    // ── input ─────────────────────────────────────────────────────────────
+
+    @Override
+    public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean isDoubleClick) {
+        return confirm.mouseClicked(event.x(), event.y()) || super.mouseClicked(event, isDoubleClick);
+    }
+
+    @Override
+    public boolean mouseReleased(@NonNull MouseButtonEvent event) {
+        boolean used = super.mouseReleased(event);
+        save();
+        return used;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (!confirm.isOpen() && list.mouseScrolled(scrollY)) {
+            relayout();
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean keyPressed(@NonNull KeyEvent event) {
+        return confirm.keyPressed(event.key()) || super.keyPressed(event);
+    }
+
+    /** Tab and the arrow keys reach every setting; the page follows the focus. */
+    @Override
+    public void setFocused(@Nullable GuiEventListener focused) {
+        super.setFocused(focused);
+        for (int i = 0; focused != null && i < rows.size(); i++) {
+            if (rows.get(i).widget() == focused || rows.get(i).reset() == focused) {
+                if (!onPage(i)) {
+                    list.scrollTo(i);
+                    relayout();
+                }
+                return;
+            }
+        }
+    }
+
+    @Override
+    public void removed() {
+        save();
+        super.removed();
     }
 
     @Override
     public void onClose() {
         Minecraft.getInstance().setScreen(parent);
-    }
-
-    /** Memo-board category card: bordered parchment tile with glyph and name. */
-    private final class CategoryCard extends AbstractButton {
-        private final Category category;
-        private final int ordinal;
-
-        CategoryCard(int x, int y, Category category, int ordinal) {
-            super(x, y, CARD_WIDTH, CARD_HEIGHT, category.displayName());
-            this.category = category;
-            this.ordinal = ordinal;
-        }
-
-        @Override
-        public void onPress(@NonNull InputWithModifiers input) {
-            openCategory(category, ordinal);
-        }
-
-        @Override
-        protected void renderContents(@NonNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            boolean darkArts = "Dark Arts".equals(category.name());
-            int text = darkArts ? DARK_ARTS_INK : ConfigWidgets.INK;
-            int x0 = getX();
-            int y0 = getY();
-            int x1 = x0 + getWidth();
-            int y1 = y0 + getHeight();
-            // Textured memo card (light slip / soot-stained dark-arts variant); torn edge and the
-            // rule 4px in are drawn in the art.
-            McStylePanel.drawTexture(graphics, darkArts ? CARD_DARK_TEX : CARD_TEX,
-                    x0, y0, getWidth(), getHeight(), CARD_WIDTH, CARD_HEIGHT);
-            if (isHoveredOrFocused()) {
-                // Inside the rule only: the card's edge is torn, so a full-rect wash would square it off.
-                graphics.fill(x0 + 5, y0 + 5, x1 - 5, y1 - 5, CARD_HOVER);
-            }
-
-            String glyph = category.glyph();
-            if (font.width(glyph) <= 0) {
-                glyph = category.abbrev();
-            }
-            drawCenteredNoShadow(graphics, glyph, x0 + getWidth() / 2, y0 + 13, text);
-            drawCenteredNoShadow(graphics, UiText.fit(font, getMessage().getString(), getWidth() - 12),
-                    x0 + getWidth() / 2, y1 - 28, text);
-            // What is behind the card, before it is opened (UI renaissance P5): the chapter's size in settings.
-            String count = Component.translatable(ConfigWidgets.KEY + "category.count",
-                    category.entries().size()).getString();
-            drawCenteredNoShadow(graphics, UiText.fit(font, count, getWidth() - 12), x0 + getWidth() / 2, y1 - 17,
-                    (0xA0 << 24) | (text & 0xFFFFFF));
-        }
-
-        @Override
-        protected void renderDefaultLabel(@NonNull ActiveTextCollector collector) {
-            // Label (category name) is drawn in renderContents() — suppress AbstractButton's
-            // default message label so it is not drawn a second time over the contents.
-        }
-
-        @Override
-        protected void updateWidgetNarration(@NonNull NarrationElementOutput output) {
-            defaultButtonNarrationText(output);
-        }
     }
 }

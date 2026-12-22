@@ -116,6 +116,10 @@ All notable changes to this project are documented in this file.
   warm for half a minute; using it answers.
 - **Added:** you can talk through the mirror. What you say stays between the two glasses.
 - **Fixed:** the mirror shows the other's own face at any distance, and nothing glints through the writing.
+- **Changed:** the settings are one sheet: thirteen chapters on the left, a search over all of them, and for each setting
+  a plain name, a line that says what it does, and its value in seconds, coins or hearts instead of ticks and Knuts.
+- **Added:** a setting that differs from how the mod came can be put back, alone or with its whole page. On somebody
+  else's server the sheet says that the server's own settings count.
 
 ### Spells sound like spells (2026-12-16)
 

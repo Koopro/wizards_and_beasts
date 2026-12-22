@@ -315,7 +315,11 @@ public final class UiScreenCapture {
                         net.minecraft.network.chat.Component.translatable("diary.wizards_and_beasts.other.3.0")))),
                 Step.client("config", () -> open(new at.koopro.wizardsandbeasts.client.gui.config.WizardsConfigScreen(null))),
                 Step.client("config_heritage", () -> open(
-                        at.koopro.wizardsandbeasts.client.gui.config.WizardsConfigScreen.chapter(null, "Heritage"))),
+                        at.koopro.wizardsandbeasts.client.gui.config.WizardsConfigScreen.chapter(null, "heritage"))),
+                Step.client("config_money", () -> open(
+                        at.koopro.wizardsandbeasts.client.gui.config.WizardsConfigScreen.chapter(null, "money"))),
+                Step.client("config_search", () -> open(
+                        at.koopro.wizardsandbeasts.client.gui.config.WizardsConfigScreen.searching(null, "speed"))),
                 Step.client("config_gate", () -> open(
                         at.koopro.wizardsandbeasts.client.gui.config.WizardsConfigScreen.darkArtsGate(null)))));
         // Every page of the sheet, as sheet_<page>: the progression hub is judged page by page.
