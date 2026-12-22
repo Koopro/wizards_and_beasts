@@ -13,6 +13,10 @@ public final class ModNetworkTrinkets {
                 PensieveOpenS2CPayload.TYPE,
                 PensieveOpenS2CPayload.STREAM_CODEC,
                 ClientPayloadHandlers::handlePensieveOpen);
+        registrar.playToServer(
+                PensieveActionC2SPayload.TYPE,
+                PensieveActionC2SPayload.STREAM_CODEC,
+                PensieveActionC2SPayload::handle);
 
         // Mirror of Erised
         registrar.playToClient(

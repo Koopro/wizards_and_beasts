@@ -768,7 +768,7 @@ public final class Companions {
         // A12: losing a companion is a memory the owner would rather not keep -- once for each companion.
         at.koopro.wizardsandbeasts.event.memory.MemoryEventHandler.pain(owner,
                 at.koopro.wizardsandbeasts.event.memory.MemoryEventHandler.COMPANION_INTENSITY,
-                "companion:" + mob.getUUID(), 0L);
+                "companion:" + mob.getUUID(), 0L, mob.getDisplayName().getString());
     }
 
     public static void markDirty(ServerPlayer owner) {

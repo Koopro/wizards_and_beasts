@@ -84,9 +84,29 @@ public final class MemoryEventHandler {
         }
     }
 
+    /** A thing that happens to a wizard once in a life: it never comes round again. */
+    private static final long ONCE = Long.MAX_VALUE / 2;
+    private static final float WAND_INTENSITY = 0.8f;
+    private static final float SORTED_INTENSITY = 0.7f;
+
+    /** The first wand that chose this wizard (PS ch. 5). A later wand is a fine thing, but not that day. */
+    public static void wandChose(ServerPlayer player) {
+        MemoryService.tryFormMemory(player, MemoryType.HAPPY, WAND_INTENSITY, "wand_chosen", ONCE);
+    }
+
+    /** The Hat has called a house (PS ch. 7). */
+    public static void sorted(ServerPlayer player) {
+        MemoryService.tryFormMemory(player, MemoryType.HAPPY, SORTED_INTENSITY, "sorted", ONCE);
+    }
+
     /** Forms a painful memory and says so, quietly. */
     public static void pain(ServerPlayer player, float intensity, String key, long cooldown) {
-        if (MemoryService.tryFormMemory(player, MemoryType.PAINFUL, intensity, key, cooldown)) {
+        pain(player, intensity, key, cooldown, "");
+    }
+
+    /** {@link #pain(ServerPlayer, float, String, long)}, naming who it is about. */
+    public static void pain(ServerPlayer player, float intensity, String key, long cooldown, String subject) {
+        if (MemoryService.tryFormMemory(player, MemoryType.PAINFUL, intensity, key, cooldown, subject)) {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
                     "memory.wizards_and_beasts.painful.formed").withStyle(net.minecraft.ChatFormatting.GRAY), true);
         }

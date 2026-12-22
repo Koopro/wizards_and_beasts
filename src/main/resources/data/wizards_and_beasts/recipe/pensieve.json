@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "ARTEFACTS"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "SES",
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:chiseled_stone_bricks",
+    "P": "wizards_and_beasts:crystal_phial",
+    "E": "minecraft:echo_shard"
+  },
+  "result": {
+    "id": "wizards_and_beasts:pensieve",
+    "count": 1
+  }
+}

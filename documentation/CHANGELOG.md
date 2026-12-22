@@ -99,6 +99,15 @@ All notable changes to this project are documented in this file.
 - **Fixed:** on the Profession page a fee, a grade or a standing no longer shows as "3 of 5"; it is ticked or it is not.
 - **Changed:** choosing a heritage starts with the peoples you can really be; those still to come fold into one line and
   unfold for reading. Every trait says in one sentence what it means, and a lineage that cannot be chosen says why.
+- **Changed:** the Pensieve has three shelves (happy, painful, left in the basin) and says where and when a memory was,
+  who was there and what it does for your Patronus. Names are words now, not ids.
+- **Added:** a painful memory left in the basin stops weighing on the Patronus and can be taken back (GoF ch. 30); one
+  happy memory can be held on to and counts twice, within the old limit of 20.
+- **Added:** a memory vial carries a copy of a memory to a friend, who pours it into their own Pensieve (DH ch. 33).
+  Somebody else's memory can be looked at, but gives neither joy nor pain.
+- **Added:** recipes for the Pensieve (needs an echo shard) and the memory vial; neither could be had in survival.
+- **Added:** the wand that chose you and the Sorting are memories.
+- **Changed:** at most 120 memories are kept; the faintest happy one fades first.
 
 ### Spells sound like spells (2026-12-16)
 

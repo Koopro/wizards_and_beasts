@@ -312,8 +312,9 @@ public final class CanonItemRegistry {
     // --- Other notable objects ---------------------------------------------
     public static final DeferredItem<Item> CHOCOLATE_BAR =
             ModItems.ITEMS.registerItem("chocolate_bar", Item::new);
-    public static final DeferredItem<Item> MEMORY_VIAL =
-            ModItems.ITEMS.registerItem("memory_vial", Item::new);
+    /** Carries one memory out of a Pensieve to a friend's (HBP: Slughorn's; DH ch. 33: Snape's). */
+    public static final DeferredItem<at.koopro.wizardsandbeasts.item.trinket.MemoryVialItem> MEMORY_VIAL =
+            ModItems.ITEMS.registerItem("memory_vial", at.koopro.wizardsandbeasts.item.trinket.MemoryVialItem::new);
     public static final DeferredItem<Item> GUBRAITHIAN_FIRE =
             ModItems.ITEMS.registerItem("gubraithian_fire", Item::new);
     public static final DeferredItem<Item> SPELLOTAPE =

@@ -121,6 +121,7 @@ public final class HouseService {
         }
         House house = SortingRules.decide(lean(player), plead);
         setHouse(player, house);
+        at.koopro.wizardsandbeasts.event.memory.MemoryEventHandler.sorted(player);
         LAST_OFFER.remove(player.getUUID());
         ServerLevel level = player.level();
         Component shout = Component.translatable("house.wizards_and_beasts.sorted", player.getDisplayName(),

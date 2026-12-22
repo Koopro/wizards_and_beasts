@@ -269,15 +269,12 @@ public final class UiScreenCapture {
                 Step.client("marauders_map", () -> open(new at.koopro.wizardsandbeasts.client.map.MaraudersMapScreen())),
                 Step.client("skill_access_denied", () -> open(new at.koopro.wizardsandbeasts.client.skill.gui.SkillAccessDeniedScreen(
                         net.minecraft.network.chat.Component.literal("Capture: the skill web is closed on this server.")))),
-                Step.client("pensieve", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.PensieveScreen(List.of(
-                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.HAPPY, 0.9f, "first_broom_ride", 1200L),
-                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.MUNDANE, 0.4f, "a_rainy_tuesday", 24000L),
-                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.HAPPY, 0.7f, "wand_chooses_wizard", 48000L),
-                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.PAINFUL, 0.85f, "the_dark_mark", 600L),
-                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.MUNDANE, 0.3f, "diagon_alley", 300L),
-                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.HAPPY, 0.6f, "the_sorting", 200L),
-                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.PAINFUL, 0.5f, "a_duel_lost", 100L),
-                        new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.MUNDANE, 0.25f, "hogsmeade", 50L))))),
+                Step.client("pensieve", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.PensieveScreen(
+                        pensieve(0)))),
+                Step.client("pensieve_painful", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.PensieveScreen(
+                        pensieve(7)))),
+                Step.client("pensieve_borrowed", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.PensieveScreen(
+                        pensieve(6)))),
                 Step.client("sorting_unsure", () -> open(new at.koopro.wizardsandbeasts.client.house.SortingScreen(
                         new at.koopro.wizardsandbeasts.house.SortingOfferS2CPayload("slytherin", false, List.of(
                                 new at.koopro.wizardsandbeasts.house.SortingRules.Deed("wandlore", 13),
@@ -992,5 +989,31 @@ public final class UiScreenCapture {
         if (server != null && mc.player != null) {
             present(mc, server);
         }
+    }
+
+    /** A full Pensieve, with the memory at {@code shown} in the basin. */
+    private static at.koopro.wizardsandbeasts.network.trinket.PensieveOpenS2CPayload pensieve(int shown) {
+        List<at.koopro.wizardsandbeasts.memory.MemoryEntry> all = List.of(
+                memory("HAPPY", 0.8f, "wand_chosen", "map.wizards_and_beasts.landmark.diagon_alley", 2, 12500, "", ""),
+                memory("HAPPY", 0.7f, "sorted", "map.wizards_and_beasts.landmark.hogwarts", 4, 13000, "", ""),
+                memory("HAPPY", 0.6f, "bestiary:wizards_and_beasts:niffler", "biome.minecraft.forest", 5, 8000, "", ""),
+                memory("HAPPY", 0.5f, "skill_unlock", "biome.minecraft.plains", 6, 1000, "", ""),
+                memory("HAPPY", 0.4f, "levelup", "biome.minecraft.dripstone_caves", 6, 9000, "", ""),
+                memory("HAPPY", 0.3f, "sleep", "biome.minecraft.plains", 7, 0, "", ""),
+                memory("HAPPY", 0.6f, "bestiary:wizards_and_beasts:hippogriff", "biome.minecraft.meadow", 9, 3000, "", "Steve"),
+                memory("PAINFUL", 0.8f, "companion:0", "biome.minecraft.dark_forest", 10, 17000, "Pip", ""),
+                memory("PAINFUL", 0.5f, "dementor", "map.wizards_and_beasts.landmark.azkaban", 11, 18000, "", ""),
+                memory("PAINFUL", 0.7f, "cruciatus", "biome.minecraft.taiga", 12, 15000, "", "").withInBasin(true),
+                memory("PAINFUL", 0.4f, "near_death", "", -1, 0, "", "").withInBasin(true));
+        return new at.koopro.wizardsandbeasts.network.trinket.PensieveOpenS2CPayload(all, all.getFirst().key(), 2,
+                all.get(shown).key());
+    }
+
+    private static at.koopro.wizardsandbeasts.memory.MemoryEntry memory(String type, float intensity, String source,
+                                                                       String place, long day, long time,
+                                                                       String subject, String from) {
+        return new at.koopro.wizardsandbeasts.memory.MemoryEntry(
+                at.koopro.wizardsandbeasts.memory.MemoryType.valueOf(type), intensity, source, day * 24000L + time, place,
+                day < 0 ? -1L : day * 24000L + time, day == 2 ? List.of("Alex") : List.of(), subject, false, from);
     }
 }

@@ -244,6 +244,7 @@ public final class WandResonanceSystem {
                 // How well it matched decides how the bond starts: a bare match accepts you, a perfect one is
                 // loyal from the first day. It was a flat 1.0 — every wand fully mastered the moment it chose.
                 WandAllegianceService.chooseWizard(sp, wandStack, score, cfg.matchThreshold());
+                at.koopro.wizardsandbeasts.event.memory.MemoryEventHandler.wandChose(sp);
             } else {
                 wandStack.set(WandComponents.WAND_MASTER.get(), Optional.of(player.getUUID()));
                 wandStack.set(WandComponents.WAND_ALLEGIANCE_SCORE.get(),

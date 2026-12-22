@@ -452,6 +452,15 @@ public class ModDataComponents {
                             .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT)
                             .build());
 
+    /** The memory inside a filled memory vial. An empty vial has none. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<at.koopro.wizardsandbeasts.memory.MemoryEntry>> VIAL_MEMORY =
+            DATA_COMPONENTS.register("vial_memory", () ->
+                    DataComponentType.<at.koopro.wizardsandbeasts.memory.MemoryEntry>builder()
+                            .persistent(at.koopro.wizardsandbeasts.memory.MemoryEntry.CODEC)
+                            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs
+                                    .fromCodec(at.koopro.wizardsandbeasts.memory.MemoryEntry.CODEC))
+                            .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Optional<UUID>>> MIRROR_PAIR_ID =
             DATA_COMPONENTS.register("mirror_pair_id", () ->
                     DataComponentType.<Optional<UUID>>builder()

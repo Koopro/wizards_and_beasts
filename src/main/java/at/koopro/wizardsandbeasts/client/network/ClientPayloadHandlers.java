@@ -587,7 +587,8 @@ public final class ClientPayloadHandlers {
         // Routed through the reflection invoker so this common-side class never forces verification-time
         // loading of the client-only PensieveScreen.
         ctx.enqueueWork(() ->
-                ClientScreenHooksInvoker.invoke("openPensieveScreen", List.class, pkt.memories()));
+                ClientScreenHooksInvoker.invoke("openPensieveScreen",
+                        at.koopro.wizardsandbeasts.network.trinket.PensieveOpenS2CPayload.class, pkt));
     }
 
     public static void handleErisedVision(at.koopro.wizardsandbeasts.artefact.erised.ErisedVisionS2CPayload pkt,

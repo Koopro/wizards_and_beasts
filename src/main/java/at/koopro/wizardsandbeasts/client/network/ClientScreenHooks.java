@@ -12,7 +12,6 @@ import at.koopro.wizardsandbeasts.client.trinket.gui.MirrorCallScreen;
 import at.koopro.wizardsandbeasts.client.trinket.gui.MirrorViewScreen;
 import at.koopro.wizardsandbeasts.client.trinket.gui.PensieveScreen;
 import at.koopro.wizardsandbeasts.floo.FlooDestinationDto;
-import at.koopro.wizardsandbeasts.memory.MemoryEntry;
 import net.minecraft.client.Minecraft;
 
 import java.util.List;
@@ -82,8 +81,13 @@ public final class ClientScreenHooks {
         Minecraft.getInstance().setScreen(new at.koopro.wizardsandbeasts.client.artefact.ErisedScreen(vision));
     }
 
-    public static void openPensieveScreen(List<MemoryEntry> memories) {
-        Minecraft.getInstance().setScreen(new PensieveScreen(memories));
+    /** Opens the Pensieve, or shows an open one what has changed in it. */
+    public static void openPensieveScreen(at.koopro.wizardsandbeasts.network.trinket.PensieveOpenS2CPayload view) {
+        if (Minecraft.getInstance().screen instanceof PensieveScreen open) {
+            open.show(view);
+            return;
+        }
+        Minecraft.getInstance().setScreen(new PensieveScreen(view));
     }
 
     public static void openMirrorCallScreen(UUID pairId) {

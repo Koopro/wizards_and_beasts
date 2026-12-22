@@ -3,6 +3,9 @@ package at.koopro.wizardsandbeasts.memory;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.Comparator;
+import java.util.List;
+
 public final class MemoryService {
 
     public static final float MEMORY_BONUS_SCALE = 6.0f;
@@ -16,14 +19,34 @@ public final class MemoryService {
      */
     public static boolean tryFormMemory(ServerPlayer player, MemoryType type, float intensity,
                                         String sourceKey, long cooldownTicks) {
+        return tryFormMemory(player, type, intensity, sourceKey, cooldownTicks, "");
+    }
+
+    /** {@link #tryFormMemory(ServerPlayer, MemoryType, float, String, long)}, naming who the memory is about. */
+    public static boolean tryFormMemory(ServerPlayer player, MemoryType type, float intensity,
+                                        String sourceKey, long cooldownTicks, String subject) {
         PlayerMemoryData data = player.getData(ModAttachments.MEMORIES.get());
         long now = player.level().getGameTime();
         if (data.isOnCooldown(sourceKey, now)) return false;
 
         float clamped = Math.max(0f, Math.min(1f, intensity));
-        data.addMemory(new MemoryEntry(type, clamped, sourceKey, now));
+        data.addMemory(new MemoryEntry(type, clamped, sourceKey, now, MemoryPlace.keyFor(player),
+                player.level().getServer().overworld().getDayTime(), witnesses(player), subject, false, ""));
         data.setCooldown(sourceKey, now + cooldownTicks);
         return true;
+    }
+
+    /** Within how many blocks another player counts as having been there, and how many of them are remembered. */
+    private static final double WITNESS_REACH = 24.0;
+    private static final int MAX_WITNESSES = 3;
+
+    private static List<String> witnesses(ServerPlayer player) {
+        return player.level().getPlayers(other -> other != player && !other.isSpectator() && !other.isInvisible()
+                        && other.distanceToSqr(player) <= WITNESS_REACH * WITNESS_REACH).stream()
+                .sorted(Comparator.comparingDouble(other -> other.distanceToSqr(player)))
+                .limit(MAX_WITNESSES)
+                .map(other -> other.getGameProfile().name())
+                .toList();
     }
 
     /** How much each unit of painful intensity takes from the Patronus, and the most it can take. */

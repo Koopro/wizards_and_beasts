@@ -32,7 +32,7 @@ be had in creative mode or through commands.
 | **Portkey** | A group journey, set in advance | **D.** Stored a destination and never travelled | **A** (§2) | Creative |
 | **Resurrection Stone** | The dead walk with you, and the Dementors' cold cannot reach you (*Deathly Hallows* ch. 34) | **B.** Three turns gave Regeneration + Resistance | **A** (§3) | Creative |
 | Philosopher's Stone | The Elixir of Life; turning metal to gold | **B, overpowered.** Regeneration II, Absorption III and Resistance for 5 min on a 5 min cooldown (so permanent), and it wiped every effect. The `destroyed` flag is never set. | B (§5.1) | Creative |
-| Pensieve | Memory: see what someone else remembers | **B.** A read-only list of your own memories, filed under the Dark Arts | B (§4, §5.2) | Creative |
+| Pensieve | Memory: look at one, leave a painful one behind, see what a friend remembers | **B.** A read-only list of your own memories | **A** (2026-12-22): where, when and who; pain left in the basin weighs nothing; one happy memory counts twice for the Patronus; a memory vial carries a copy to a friend | Recipe |
 | Sneakoscope | Deceit detection | Real (rebuilt 2026-08-26) | A | Recipe |
 | Two-Way Mirror | Talk to one person anywhere | Real (pairing, calls), but filed under the Dark Arts | A (§4) | Recipe |
 | Foe-Glass | Who means you harm, and how near | Real (peer for 2 s, a reading), but filed under the Dark Arts; it counts every player as a foe | A (§4) | Recipe |
@@ -130,9 +130,8 @@ the owner can revert this classification.
 
    **Recommendation:** the Elixir as a slow draw (one flask per in-game day) whose one effect is life-sustaining, not
    a buff stack. Decide first whether survival players can ever get the Stone.
-2. **Pensieve.** Memories matter only to the Patronus, and `MemoryType.PAINFUL` is declared and never written. Its
-   canon use is letting *someone else* see a memory (Snape's to Harry). That needs memories as shareable objects:
-   either a memory vial item or a Pensieve block. That is new content, so it is not done here.
+2. **Pensieve.** Done 2026-12-22: painful memories are formed, the memory vial shares one, the basin keeps one from
+   weighing. Still open: replaying a memory as a scene one walks through (CANON_GAPS L8).
 3. **Gaunt's ring ↔ Resurrection Stone.** `RING_STONE_PRESENT` is read and never written. Nothing connects the ring to
    the Stone, so either prising the Stone out of the ring becomes how you obtain it, or the line is deleted.
 4. **Remembrall, Extendable Ears, Omnioculars** are craftable and decorative or duplicate vanilla. Each has a real
@@ -141,7 +140,7 @@ the owner can revert this classification.
 5. **Foe-Glass "foes"** are every hostile mob and every player. There is no notion of who actually means you harm (a
    Ministry case against you, a player who attacked you recently). This fits better with a future hostility record
    than with a guess now.
-6. **Rarity.** Every Hallow, Stone, the Time-Turner, Portkey, Pensieve and the beaded bag are creative-only. That keeps
+6. **Rarity.** Every Hallow, Stone, the Time-Turner, Portkey and the beaded bag are creative-only. That keeps
    them rare but out of survival play. Where they should turn up (the Ministry, loot, rituals) is a content decision.
 
 ## 6. Validation

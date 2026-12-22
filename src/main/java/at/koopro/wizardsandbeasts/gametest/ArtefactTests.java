@@ -2,11 +2,18 @@ package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.entity.azkaban.DementorAura;
 import at.koopro.wizardsandbeasts.item.hallow.ShadesOfTheDead;
+import at.koopro.wizardsandbeasts.memory.MemoryEntry;
+import at.koopro.wizardsandbeasts.memory.MemoryService;
+import at.koopro.wizardsandbeasts.memory.MemoryType;
+import at.koopro.wizardsandbeasts.memory.PensieveService;
+import at.koopro.wizardsandbeasts.memory.PlayerMemoryData;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleTags;
 import at.koopro.wizardsandbeasts.travel.portkey.PortkeyService;
+import at.koopro.wizardsandbeasts.registry.CanonItemRegistry;
 import at.koopro.wizardsandbeasts.registry.DarkArtefactItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
+import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import at.koopro.wizardsandbeasts.registry.TrinketItemRegistry;
 import at.koopro.wizardsandbeasts.artefact.timeturner.TimeTurnerRules;
 import at.koopro.wizardsandbeasts.artefact.timeturner.TimeTurnerService;
@@ -49,6 +56,68 @@ public final class ArtefactTests {
         tests.add("artefact_non_dark_artefacts_are_not_dark_arts",
                 "artefact: the Pensieve, Two-Way Mirror, beaded bag and Foe-Glass are artefacts, not Dark artefacts",
                 ArtefactTests::nonDarkArtefactsAreNotDarkArts);
+        tests.add("artefact_pensieve_takes_pain_and_fills_vials",
+                "artefact: a painful memory left in the Pensieve stops weighing on the Patronus and can be taken back, "
+                        + "one happy memory counts twice, nothing happens without a Pensieve, and a memory vial "
+                        + "carries a memory to a friend, who can look at it but gains nothing from it",
+                ArtefactTests::pensieveTakesPainAndFillsVials);
+    }
+
+    private static void pensieveTakesPainAndFillsVials(GameTestHelper helper) {
+        ServerPlayer owner = player(helper, "PensieveOwner", GameType.SURVIVAL);
+        ServerPlayer friend = player(helper, "PensieveFriend", GameType.SURVIVAL);
+        try {
+            MemoryService.tryFormMemory(owner, MemoryType.HAPPY, 0.5f, "sorted", 0L);
+            MemoryService.tryFormMemory(owner, MemoryType.PAINFUL, 0.5f, "dementor", 0L);
+            PlayerMemoryData data = owner.getData(ModAttachments.MEMORIES.get());
+            MemoryEntry happy = only(data, MemoryType.HAPPY);
+            MemoryEntry painful = only(data, MemoryType.PAINFUL);
+            check(helper, !happy.place().isEmpty() && happy.dayTime() >= 0, () -> "no place or time kept: " + happy);
+            check(helper, happy.witnesses().contains("PensieveFriend"), () -> "nobody seen: " + happy.witnesses());
+
+            check(helper, !PensieveService.act(owner, PensieveService.Action.LEAVE_IN_BASIN, painful.key()),
+                    () -> "left a memory in a Pensieve nobody carries");
+            owner.getInventory().add(new ItemStack(TrinketItemRegistry.PENSIEVE.get()));
+            check(helper, PensieveService.act(owner, PensieveService.Action.LEAVE_IN_BASIN, painful.key())
+                    && MemoryService.patronusMemoryPenalty(owner) == 0f, () -> "pain in the basin still weighs");
+            check(helper, PensieveService.act(owner, PensieveService.Action.TAKE_BACK, painful.key())
+                    && MemoryService.patronusMemoryPenalty(owner) > 0f, () -> "pain taken back weighs nothing");
+
+            float plain = MemoryService.patronusMemoryBonus(owner);
+            check(helper, PensieveService.act(owner, PensieveService.Action.PATRONUS, happy.key())
+                    && Math.abs(MemoryService.patronusMemoryBonus(owner) - 2 * plain) < 1e-4,
+                    () -> "the Patronus memory does not count twice");
+            check(helper, !PensieveService.act(owner, PensieveService.Action.PATRONUS, painful.key()),
+                    () -> "a painful memory was taken for the Patronus");
+
+            check(helper, !PensieveService.act(owner, PensieveService.Action.FILL_VIAL, happy.key()),
+                    () -> "filled a vial that is not there");
+            owner.getInventory().add(new ItemStack(CanonItemRegistry.MEMORY_VIAL.get(), 2));
+            check(helper, PensieveService.act(owner, PensieveService.Action.FILL_VIAL, happy.key())
+                    && PensieveService.emptyVials(owner) == 1, () -> "the vial was not filled");
+            MemoryEntry carried = null;
+            for (ItemStack stack : owner.getInventory()) {
+                if (stack.has(ModDataComponents.VIAL_MEMORY.get())) {
+                    carried = stack.get(ModDataComponents.VIAL_MEMORY.get());
+                }
+            }
+            MemoryEntry gift = carried;
+            check(helper, gift != null && gift.from().equals("PensieveOwner"), () -> "the vial holds " + gift);
+            check(helper, !PensieveService.pourIn(owner, gift), () -> "the owner got their own memory twice");
+            float before = MemoryService.patronusMemoryBonus(friend);
+            check(helper, PensieveService.pourIn(friend, gift) && !PensieveService.pourIn(friend, gift),
+                    () -> "the friend should get the memory exactly once");
+            check(helper, MemoryService.patronusMemoryBonus(friend) == before,
+                    () -> "a borrowed memory feeds the friend's Patronus");
+            helper.succeed();
+        } finally {
+            WizardTestSupport.retire(helper, owner);
+            WizardTestSupport.retire(helper, friend);
+        }
+    }
+
+    private static MemoryEntry only(PlayerMemoryData data, MemoryType type) {
+        return data.memories().stream().filter(m -> m.type() == type).findFirst().orElseThrow();
     }
 
     private static void timeTurnerTakesTheWearerBack(GameTestHelper helper) {
