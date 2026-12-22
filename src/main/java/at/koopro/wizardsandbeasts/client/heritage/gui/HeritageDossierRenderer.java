@@ -42,6 +42,8 @@ public final class HeritageDossierRenderer {
 
     /** Inner padding shared by both panels. */
     private static final int PAD = 8;
+    /** How far a trait's sentence stands in under its name. */
+    private static final int TRAIT_INDENT = 5;
     /** Ribbon for a heritage that cannot yet be chosen: a strip of sealing wax, lettered in paper. */
     private static final int LOCKED_RIBBON = WizardsPalette.WAX;
     private static final int LOCKED_RIBBON_EDGE = WizardsPalette.PAGE_BAD;
@@ -237,7 +239,7 @@ public final class HeritageDossierRenderer {
 
     /**
      * What this heritage <em>means</em>: how their magic reaches them, what body they have, and then their
-     * traits, their magical affinities and their special characteristics, each by name.
+     * traits, their magical affinities and their special characteristics, each by name and in one short sentence.
      *
      * <p>This replaced a stat block — POWER band, Health ±, Speed %, Armour ± — which was the readout of a
      * selectable MMO race. Heritage carries no bonus for being itself now, so there are no numbers left to
@@ -271,7 +273,8 @@ public final class HeritageDossierRenderer {
             }
             height += font.split(Component.translatable(kind.getHeadingKey()), w).size() * font.lineHeight + 1;
             for (HeritageTraits.Trait trait : traits) {
-                height += font.split(Component.translatable(trait.getNameKey()), w - 6).size() * font.lineHeight;
+                height += font.split(Component.translatable(trait.getNameKey()), w).size() * font.lineHeight;
+                height += font.split(Component.translatable(trait.getBriefKey()), w - TRAIT_INDENT).size() * font.lineHeight + 2;
             }
             height += 3;
         }
@@ -279,7 +282,7 @@ public final class HeritageDossierRenderer {
     }
 
     /**
-     * One heading plus its traits by name, wrapped. Nothing is drawn for an empty heading — a lineage with no
+     * One heading plus its traits, each by name with what it means in play under it, wrapped. Nothing is drawn for an empty heading — a lineage with no
      * affinities should read as a lineage with no affinities, not as an empty label.
      */
     private static int section(GuiGraphics g, Font font, UiSurface s, int x, int y, int w,
@@ -288,17 +291,16 @@ public final class HeritageDossierRenderer {
             return y;
         }
         int cursorY = y;
-        // Wrapped: in a 92px column "Special characteristics" is wider than the column.
+        // Wrapped: in a 92px column "Magical affinities" is wider than the column.
         for (FormattedCharSequence line : font.split(Component.translatable(kind.getHeadingKey()), w)) {
             g.drawString(font, line, x, cursorY, s.heading(), s.shadow());
             cursorY += font.lineHeight;
         }
         cursorY += 1;
         for (HeritageTraits.Trait trait : traits) {
-            for (FormattedCharSequence line : font.split(Component.translatable(trait.getNameKey()), w - 6)) {
-                g.drawString(font, line, x + 6, cursorY, s.ink(), s.shadow());
-                cursorY += font.lineHeight;
-            }
+            cursorY = wrapped(g, font, s, Component.translatable(trait.getNameKey()), x, cursorY, w, s.ink());
+            cursorY = wrapped(g, font, s, Component.translatable(trait.getBriefKey()), x + TRAIT_INDENT, cursorY,
+                    w - TRAIT_INDENT, s.ink2()) + 2;
         }
         return cursorY + 3;
     }

@@ -68,7 +68,7 @@ class HeritageTraitCatalogTest {
         String lang = Files.readString(LANG);
         List<String> missing = new ArrayList<>();
         for (HeritageTraits.Trait trait : HeritageTraits.all()) {
-            for (String key : List.of(trait.getNameKey(), trait.getDescriptionKey())) {
+            for (String key : List.of(trait.getNameKey(), trait.getDescriptionKey(), trait.getBriefKey())) {
                 if (!lang.contains('"' + key + '"')) {
                     missing.add(key);
                 }

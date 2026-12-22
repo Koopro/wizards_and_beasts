@@ -84,6 +84,11 @@ public final class HeritageTraits {
         public String getDescriptionKey() {
             return getNameKey() + ".desc";
         }
+
+        /** What it means in play, in a dozen words: for the selection screen, where every trait shows at once. */
+        public String getBriefKey() {
+            return getNameKey() + ".brief";
+        }
     }
 
     private static final Map<String, Trait> CATALOG = new LinkedHashMap<>();

@@ -96,6 +96,8 @@ All notable changes to this project are documented in this file.
 - **Changed:** a career leaflet says where it leads, rank by rank with the wage, and what the work is. The Arithmancer,
   whom nobody could become, has no leaflet any more.
 - **Fixed:** on the Profession page a fee, a grade or a standing no longer shows as "3 of 5"; it is ticked or it is not.
+- **Changed:** choosing a heritage starts with the peoples you can really be; those still to come fold into one line and
+  unfold for reading. Every trait says in one sentence what it means, and a lineage that cannot be chosen says why.
 
 ### Spells sound like spells (2026-12-16)
 

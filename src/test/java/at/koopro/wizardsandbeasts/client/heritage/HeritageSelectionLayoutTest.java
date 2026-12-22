@@ -26,7 +26,11 @@ class HeritageSelectionLayoutTest {
     private static final int[] FIVE_LINEAGES = {62, 62, 68, 40, 76};
 
     private static HeritageSelectionLayout at(int[] s, boolean condition) {
-        return HeritageSelectionLayout.of(s[0], s[1], 8, FIVE_LINEAGES, condition, 60, 56);
+        return at(s, condition, 3, true);
+    }
+
+    private static HeritageSelectionLayout at(int[] s, boolean condition, int open, boolean unfolded) {
+        return HeritageSelectionLayout.of(s[0], s[1], open, 8, unfolded, FIVE_LINEAGES, condition, 60, 56);
     }
 
     private static boolean inside(Rect inner, Rect outer) {
@@ -65,14 +69,35 @@ class HeritageSelectionLayoutTest {
     }
 
     @Test
-    void allEightHeritagesAreAlwaysVisible() {
+    void everyListedHeritageIsAlwaysVisible() {
         for (int[] s : SCREENS) {
-            HeritageSelectionLayout l = at(s, true);
-            assertEquals(8, l.rows().size());
-            for (Rect row : l.rows()) {
-                assertTrue(inside(row, l.list()), s[0] + "x" + s[1] + " heritage row below the list well");
+            for (int open = 1; open <= 8; open++) {
+                for (boolean unfolded : new boolean[]{false, true}) {
+                    HeritageSelectionLayout l = at(s, true, open, unfolded);
+                    String at = s[0] + "x" + s[1] + " " + open + (unfolded ? " unfolded" : " folded");
+                    assertEquals(unfolded ? 8 : open, l.rows().size(), at);
+                    List<Rect> stacked = new ArrayList<>(l.rows());
+                    if (open < 8) {
+                        assertNotNull(l.fold(), at + " says nothing about the rest");
+                        stacked.add(open, l.fold());
+                    } else {
+                        assertNull(l.fold(), at + " folds nothing");
+                    }
+                    for (int i = 0; i < stacked.size(); i++) {
+                        assertTrue(inside(stacked.get(i), l.list()), at + " line " + i + " below the list well");
+                        assertTrue(stacked.get(i).h() >= 9, at + " line " + i + " is no taller than its letters");
+                        assertTrue(i == 0 || stacked.get(i - 1).bottom() <= stacked.get(i).y(), at + " line " + i + " overlaps");
+                    }
+                }
             }
         }
+    }
+
+    @Test
+    void theOpenPeoplesKeepTheirSecondLineWhereThereIsRoom() {
+        assertTrue(at(SCREENS[0], true, 3, false).sublines());
+        assertTrue(at(new int[]{427, 240}, true, 3, false).sublines(), "folded, three heritages leave room for it");
+        assertFalse(at(new int[]{427, 240}, true, 3, true).sublines(), "unfolded, the names come first");
     }
 
     @Test

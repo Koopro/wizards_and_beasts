@@ -32,7 +32,7 @@ config override is in play — resolve it before continuing, or the rest of the 
 1. Join the fresh world.
 2. **Expect:** the heritage selection screen opens and cannot be dismissed.
 3. Cycle with `◀ ▶`. **Expect:** only Wizardkind is selectable; the other seven peoples show but
-   refuse. The right-hand panel reads in words — Traits, Magical affinities, Special characteristics —
+   refuse. The right-hand panel reads in words — Traits, Magical affinities, Special, each trait with its sentence —
    with no Health/Speed/Armour numbers anywhere.
 4. Pick Wizardkind, half-blood, and the condition "Lycanthropy: Bitten"; confirm.
 5. **Expect:** the screen closes, the character sheet shows the lineage *and* the condition, and the

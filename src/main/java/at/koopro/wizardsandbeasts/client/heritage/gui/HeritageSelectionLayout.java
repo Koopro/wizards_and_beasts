@@ -16,10 +16,12 @@ import java.util.List;
  *
  * <p>Three columns where they fit -- the heritages, the dossier (with lineage and condition above it),
  * the player you are about to become -- and two below {@link #THREE_MIN_CONTENT_W}, where the preview is
- * dropped and the traits fold into the dossier. Every heritage row is always on screen: there are eight,
- * and a choice this weighty should never hide one below a scroll.
+ * dropped and the traits fold into the dossier. Every listed heritage is always on screen: a choice
+ * this weighty should never hide one below a scroll.
  *
- * @param rows         one per heritage, in {@code Heritage.values()} order
+ * @param rows         one per listed heritage: those that can be chosen, then, once unfolded, the rest
+ * @param sublines     whether the rows of the choosable heritages are tall enough for a second line
+ * @param fold         the line under the choosable heritages that unfolds the rest; {@code null} when there is no rest
  * @param lineageChips one per lineage of the shown heritage
  * @param condition    the condition cycler's label plate; {@code null} when the lineage can carry none
  * @param preview      {@code null} in the two-column arrangement
@@ -27,7 +29,8 @@ import java.util.List;
  */
 @NullMarked
 public record HeritageSelectionLayout(Mode mode, Rect panel, Rect content, Rect title, int ruleY,
-                                      Rect list, int listLabelY, List<Rect> rows,
+                                      Rect list, int listLabelY, List<Rect> rows, boolean sublines,
+                                      @Nullable Rect fold,
                                       int lineageLabelY, List<Rect> lineageChips,
                                       int conditionLabelY, @Nullable Rect condition, @Nullable Rect conditionPrev,
                                       @Nullable Rect conditionNext,
@@ -50,6 +53,10 @@ public record HeritageSelectionLayout(Mode mode, Rect panel, Rect content, Rect 
     public static final int LABEL_H = 11;
     public static final int ROW_H = 14;
     public static final int ROW_STEP = 15;
+    /** What a second line adds to a row. */
+    static final int SUBLINE_H = 10;
+    /** The rule above the fold line and the air around it. */
+    static final int FOLD_GAP = 5;
     static final int CHIP_H = 13;
     static final int CHIP_GAP = 2;
     static final int ARROW_W = 14;
@@ -60,14 +67,16 @@ public record HeritageSelectionLayout(Mode mode, Rect panel, Rect content, Rect 
     static final int OVERLAY_BUTTON_W = 96;
 
     /**
-     * @param heritages    how many heritage rows
+     * @param open         how many heritages can be chosen
+     * @param total        how many heritages there are
+     * @param unfolded     whether those that cannot be chosen yet are listed too
      * @param lineageW     the width each lineage chip needs
      * @param hasCondition whether the shown lineage can begin with a condition
      * @param randomiseW   width the Randomise button needs
      * @param confirmW     width the Confirm button needs
      */
-    public static HeritageSelectionLayout of(int screenW, int screenH, int heritages, int[] lineageW,
-                                             boolean hasCondition, int randomiseW, int confirmW) {
+    public static HeritageSelectionLayout of(int screenW, int screenH, int open, int total, boolean unfolded,
+                                             int[] lineageW, boolean hasCondition, int randomiseW, int confirmW) {
         int pw = Math.min(MAX_W, screenW - 2 * MARGIN);
         int ph = Math.min(MAX_H, screenH - 2 * MARGIN);
         Rect panel = new Rect((screenW - pw) / 2, (screenH - ph) / 2, pw, ph);
@@ -91,10 +100,29 @@ public record HeritageSelectionLayout(Mode mode, Rect panel, Rect content, Rect 
 
         Rect list = new Rect(content.x(), bodyTop, leftW, bodyH);
         int listLabelY = list.y() + WELL_PAD + 1;
-        List<Rect> rows = new ArrayList<>(heritages);
+        int listed = unfolded ? total : open;
+        List<Rect> rows = new ArrayList<>(listed);
         int rowTop = list.y() + WELL_PAD + LABEL_H + 2;
-        for (int i = 0; i < heritages; i++) {
-            rows.add(new Rect(list.x() + WELL_PAD, rowTop + i * ROW_STEP, list.w() - 2 * WELL_PAD, ROW_H));
+        int rowX = list.x() + WELL_PAD;
+        int rowW = list.w() - 2 * WELL_PAD;
+        boolean folds = open < total;
+        int room = list.bottom() - WELL_PAD - rowTop - (folds ? FOLD_GAP + ROW_H : 0);
+        // The whole list has to stand in the well at once: first the second lines go, then the air between the rows.
+        boolean sublines = listed * ROW_STEP + open * SUBLINE_H <= room;
+        int step = listed * ROW_STEP <= room ? ROW_STEP : Math.max(1, room / Math.max(1, listed));
+        int rowH = Math.min(ROW_H, step);
+        int ry = rowTop;
+        @Nullable Rect fold = null;
+        for (int i = 0; i <= listed; i++) {
+            if (folds && i == open) {
+                fold = new Rect(rowX, ry + FOLD_GAP, rowW, ROW_H);
+                ry = fold.bottom();
+            }
+            if (i < listed) {
+                int extra = sublines && i < open ? SUBLINE_H : 0;
+                rows.add(new Rect(rowX, ry, rowW, rowH + extra));
+                ry += step + extra;
+            }
         }
 
         int midX = list.right() + GAP;
@@ -134,7 +162,7 @@ public record HeritageSelectionLayout(Mode mode, Rect panel, Rect content, Rect 
         Rect cancel = new Rect(overlay.x() + ow / 2 - GAP / 2 - bw, by, bw, BUTTON_H);
         Rect seal = new Rect(overlay.x() + ow / 2 + GAP / 2, by, bw, BUTTON_H);
 
-        return new HeritageSelectionLayout(mode, panel, content, title, ruleY, list, listLabelY, List.copyOf(rows),
+        return new HeritageSelectionLayout(mode, panel, content, title, ruleY, list, listLabelY, List.copyOf(rows), sublines, fold,
                 lineageLabelY, List.copyOf(chips), conditionLabelY, condition, prev, next,
                 dossier, preview, traits, hint, randomise, confirm, overlay, cancel, seal);
     }

@@ -23,6 +23,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -40,8 +41,8 @@ import java.util.Optional;
  * the middle with its lineage and starting condition above it, and the player you are about to become on
  * the right, on the parchment sheet every other screen is written on.
  *
- * <p>All eight heritages are listed rather than cycled: a choice this weighty should show its whole field
- * at once, including what is locked and why. Lineages are chips (at most five); the starting condition,
+ * <p>Every heritage that can be chosen is listed rather than cycled: a choice this weighty should show its whole
+ * field at once. Those that are not open yet are folded into one line under them and unfold for reading. Lineages are chips (at most five); the starting condition,
  * offered only where the lineage could carry one, is a cycler because its names are long. Geometry comes
  * from {@link HeritageSelectionLayout}; nothing here computes a position of its own.
  *
@@ -81,6 +82,8 @@ public class HeritageSelectionScreen extends Screen {
     /** Which shape the preview shows: 0 the everyday body, then each of {@link #previewForms()} (owner 2026-12-04). */
     private int previewForm;
     private boolean confirmOpen;
+    /** Whether the heritages that cannot be chosen yet are listed too. */
+    private boolean unfolded;
 
     private HeritageSelectionLayout layout;
     @Nullable private ThemedButton confirmButton;
@@ -115,7 +118,7 @@ public class HeritageSelectionScreen extends Screen {
     protected void init() {
         super.init();
         if (selectedHeritage == null) {
-            selectedHeritage = Heritage.values()[0];
+            selectedHeritage = listed().getFirst();
             selectedVariant = firstOpen(selectedHeritage);
         }
         rebuild();
@@ -146,7 +149,10 @@ public class HeritageSelectionScreen extends Screen {
         for (int i = 0; i < chipW.length; i++) {
             chipW[i] = ThemedChip.widthFor(font, Component.literal(variants.get(i).getDisplayName()));
         }
-        layout = HeritageSelectionLayout.of(width, height, Heritage.values().length, chipW,
+        int open = openHeritages().size();
+        // With nothing to choose there is nothing to fold the rest under.
+        layout = HeritageSelectionLayout.of(width, height, open == 0 ? Heritage.values().length : open,
+                Heritage.values().length, unfolded, chipW,
                 availableConditions().size() > 1,
                 font.width(randomiseLabel()) + RANDOMISE_ICON_SPAN, font.width(confirmLabel()) + 20);
 
@@ -230,6 +236,38 @@ public class HeritageSelectionScreen extends Screen {
         return false;
     }
 
+    private static List<Heritage> openHeritages() {
+        return Arrays.stream(Heritage.values()).filter(HeritageRules::selectable).toList();
+    }
+
+    /** The heritages with a row, top to bottom: those that can be chosen, then, unfolded, those that cannot yet. */
+    private List<Heritage> listed() {
+        List<Heritage> open = openHeritages();
+        if (open.isEmpty()) {
+            return List.of(Heritage.values());
+        }
+        if (!unfolded) {
+            return open;
+        }
+        List<Heritage> all = new ArrayList<>(open);
+        for (Heritage heritage : Heritage.values()) {
+            if (!open.contains(heritage)) {
+                all.add(heritage);
+            }
+        }
+        return all;
+    }
+
+    private void toggleFold() {
+        unfolded = !unfolded;
+        if (!listed().contains(selectedHeritage)) {
+            // The one being read went back under the fold.
+            selectHeritage(listed().getFirst());
+            return;
+        }
+        rebuild();
+    }
+
     private void selectHeritage(Heritage heritage) {
         if (heritage == selectedHeritage) {
             return;
@@ -306,9 +344,9 @@ public class HeritageSelectionScreen extends Screen {
 
     /** Move the heritage selection by {@code dir} (±1), wrapping. */
     private void cycleHeritage(int dir) {
-        Heritage[] vals = Heritage.values();
-        int idx = selectedHeritage == null ? 0 : selectedHeritage.ordinal();
-        selectHeritage(vals[Math.floorMod(idx + dir, vals.length)]);
+        List<Heritage> listed = listed();
+        int idx = Math.max(0, listed.indexOf(selectedHeritage));
+        selectHeritage(listed.get(Math.floorMod(idx + dir, listed.size())));
     }
 
     /** Move the lineage selection by {@code dir} (±1), wrapping within the heritage's lineages. */
@@ -395,8 +433,9 @@ public class HeritageSelectionScreen extends Screen {
     }
 
     /**
-     * Every heritage, always: a gem in its signature colour, its name, and a chip when the gate will not
-     * take it. A locked heritage can still be picked to read its dossier -- only Confirm refuses it.
+     * The heritages that can be chosen: a gem in the signature colour, the name, and under it who a new character of
+     * that people really is (part-Veela, half-giant) where that differs. The rest stand folded in one line; unfolded,
+     * each carries a chip and can be read, but Confirm refuses it.
      */
     private void renderList(GuiGraphics g, int mouseX, int mouseY) {
         Rect list = layout.list();
@@ -404,9 +443,9 @@ public class HeritageSelectionScreen extends Screen {
         g.drawString(font, Component.translatable("gui.wizards_and_beasts.heritage.section.heritage"),
                 list.x() + 6, layout.listLabelY(), S.ink3(), S.shadow());
         int hovered = confirmOpen ? -1 : layout.rowAt(mouseX, mouseY);
-        Heritage[] all = Heritage.values();
-        for (int i = 0; i < all.length; i++) {
-            Heritage h = all[i];
+        List<Heritage> all = listed();
+        for (int i = 0; i < all.size(); i++) {
+            Heritage h = all.get(i);
             Rect r = layout.rows().get(i);
             boolean selected = h == selectedHeritage;
             if (selected) {
@@ -415,20 +454,37 @@ public class HeritageSelectionScreen extends Screen {
             } else if (i == hovered) {
                 g.fill(r.x(), r.y(), r.right(), r.bottom(), S.hoverWash());
             }
-            gem(g, r.x() + 6, r.y() + r.h() / 2, UiContrast.readableOn(h.getColor(), S.well(), UiContrast.AA_LARGE));
+            int nameH = Math.min(r.h(), HeritageSelectionLayout.ROW_H);
+            gem(g, r.x() + 6, r.y() + nameH / 2, UiContrast.readableOn(h.getColor(), S.well(), UiContrast.AA_LARGE));
 
             String refusal = HeritageRules.refusalKey(h);
             int right = r.right() - 2;
             if (refusal != null) {
                 Component tag = HeritageDossierRenderer.lockChip(refusal);
                 right -= Ui.chipWidth(font, tag);
-                Ui.chip(g, font, S, right, r.y() + (r.h() - Ui.CHIP_H) / 2, tag, Ui.Tone.MUTED);
+                Ui.chip(g, font, S, right, r.y() + (nameH - Ui.CHIP_H) / 2, tag, Ui.Tone.MUTED);
                 right -= 3;
             }
             int colour = refusal != null ? S.ink3() : S.ink();
             int nameX = r.x() + 13;
             UiText.drawFit(g, font, S, Component.literal(h.getDisplayName()), nameX,
-                    r.y() + (r.h() - font.lineHeight) / 2 + 1, right - nameX, colour);
+                    r.y() + (nameH - font.lineHeight) / 2 + 1, right - nameX, colour);
+            String who = "heritage.wizards_and_beasts." + h.getId() + ".who";
+            if (layout.sublines() && refusal == null && I18n.exists(who)) {
+                UiText.drawFit(g, font, S, Component.translatable(who), nameX, r.y() + nameH - 1, right - nameX, S.ink3());
+            }
+        }
+        Rect fold = layout.fold();
+        if (fold != null) {
+            Ui.hairline(g, S, fold.x() + 2, fold.y() - 3, fold.w() - 4);
+            if (!confirmOpen && fold.contains(mouseX, mouseY)) {
+                g.fill(fold.x(), fold.y(), fold.right(), fold.bottom(), S.hoverWash());
+            }
+            Component label = unfolded ? Component.translatable("gui.wizards_and_beasts.heritage.fold")
+                    : Component.translatable("gui.wizards_and_beasts.heritage.unfold",
+                            Heritage.values().length - openHeritages().size());
+            UiText.drawFit(g, font, S, label, fold.x() + 4, fold.y() + (fold.h() - font.lineHeight) / 2 + 1,
+                    fold.w() - 6, S.ink2());
         }
     }
 
@@ -561,7 +617,7 @@ public class HeritageSelectionScreen extends Screen {
     /** Why a heritage is locked (on its row, and on the greyed Confirm). */
     private void renderTooltips(GuiGraphics g, int mouseX, int mouseY) {
         int row = layout.rowAt(mouseX, mouseY);
-        Heritage h = row >= 0 ? Heritage.values()[row]
+        Heritage h = row >= 0 ? listed().get(row)
                 : layout.confirm().contains(mouseX, mouseY) ? selectedHeritage : null;
         if (h == null) {
             return;
@@ -571,6 +627,9 @@ public class HeritageSelectionScreen extends Screen {
             UiTooltips.show(g, font, Component.literal(h.getDisplayName()),
                     List.of(Component.translatable(refusal), Component.translatable("gui.wizards_and_beasts.heritage.locked_tooltip")),
                     mouseX, mouseY);
+        } else if (row < 0 && selectedVariant != null && !HeritageRules.selectableVariant(selectedVariant)) {
+            UiTooltips.show(g, font, Component.literal(selectedVariant.getDisplayName()),
+                    List.of(Component.translatable("heritage.wizards_and_beasts.lineage_gated")), mouseX, mouseY);
         }
     }
 
@@ -582,7 +641,12 @@ public class HeritageSelectionScreen extends Screen {
             int row = layout.rowAt(event.x(), event.y());
             if (row >= 0) {
                 setFocused(null);
-                selectHeritage(Heritage.values()[row]);
+                selectHeritage(listed().get(row));
+                return true;
+            }
+            if (layout.fold() != null && layout.fold().contains(event.x(), event.y())) {
+                setFocused(null);
+                toggleFold();
                 return true;
             }
         }
