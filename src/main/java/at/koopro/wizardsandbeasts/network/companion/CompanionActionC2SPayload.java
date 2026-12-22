@@ -9,6 +9,7 @@ import at.koopro.wizardsandbeasts.network.PacketCodecUtils;
 import at.koopro.wizardsandbeasts.util.PlayerScopedState;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -19,23 +20,37 @@ import org.jspecify.annotations.NullMarked;
 import java.util.UUID;
 
 /**
- * C→S: a button on the Beasts tab — an order, or letting a companion go.
+ * C→S: a button on the companions board — an order, a name, or letting a companion go.
  *
  * <p>Names a creature and an intent. The server finds the creature itself, checks the sender is its owner, and
  * lets the companion layer decide whether it obeys ({@link Companions#command}); a client cannot order someone
  * else's creature, one out of range, or one that has not learned the command.
+ *
+ * @param name the new name for {@link Action#NAME}; empty otherwise, and empty takes a name off
  */
 @NullMarked
-public record CompanionActionC2SPayload(UUID companion, Action action, CompanionCommand command)
+public record CompanionActionC2SPayload(UUID companion, Action action, CompanionCommand command, String name)
         implements CustomPacketPayload {
 
-    public enum Action { COMMAND, RELEASE, REFRESH }
+    public enum Action { COMMAND, RELEASE, REFRESH, NAME }
 
     public static final Type<CompanionActionC2SPayload> TYPE = new Type<>(
             Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "companion_action"));
 
     private static final long MIN_TICKS_BETWEEN = 4;
     private static final PlayerScopedState<Long> LAST = PlayerScopedState.create("companion_action");
+
+    /** Longer than any name that is kept, so a paste is cut by the server and not refused at decode. */
+    private static final StreamCodec<ByteBuf, String> NAME = ByteBufCodecs.stringUtf8(64);
+
+    /** Every action but naming. */
+    public CompanionActionC2SPayload(UUID companion, Action action, CompanionCommand command) {
+        this(companion, action, command, "");
+    }
+
+    public static CompanionActionC2SPayload named(UUID companion, String name) {
+        return new CompanionActionC2SPayload(companion, Action.NAME, CompanionCommand.FOLLOW, name);
+    }
 
     public static final StreamCodec<ByteBuf, CompanionActionC2SPayload> STREAM_CODEC = new StreamCodec<>() {
         @Override
@@ -47,7 +62,8 @@ public record CompanionActionC2SPayload(UUID companion, Action action, Companion
             CompanionCommand[] commands = CompanionCommand.values();
             return new CompanionActionC2SPayload(id,
                     a >= 0 && a < actions.length ? actions[a] : Action.REFRESH,
-                    c >= 0 && c < commands.length ? commands[c] : CompanionCommand.FOLLOW);
+                    c >= 0 && c < commands.length ? commands[c] : CompanionCommand.FOLLOW,
+                    NAME.decode(buf));
         }
 
         @Override
@@ -55,6 +71,7 @@ public record CompanionActionC2SPayload(UUID companion, Action action, Companion
             PacketCodecUtils.writeUUID(buf, payload.companion());
             buf.writeByte(payload.action().ordinal());
             buf.writeByte(payload.command().ordinal());
+            NAME.encode(buf, payload.name());
         }
     };
 
@@ -84,6 +101,7 @@ public record CompanionActionC2SPayload(UUID companion, Action action, Companion
             switch (payload.action()) {
                 case COMMAND -> Companions.command(player, beast, payload.command());
                 case RELEASE -> Companions.release(player, beast);
+                case NAME -> Companions.name(player, beast, payload.name());
                 default -> { }
             }
         });

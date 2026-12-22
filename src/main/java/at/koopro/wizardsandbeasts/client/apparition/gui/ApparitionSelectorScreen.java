@@ -8,9 +8,9 @@ import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiTooltips;
+import at.koopro.wizardsandbeasts.client.gui.util.Whereabouts;
 import at.koopro.wizardsandbeasts.client.gui.widget.ScrollList;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
-import at.koopro.wizardsandbeasts.ministry.trace.NpcCaseRules;
 import at.koopro.wizardsandbeasts.network.apparition.ApparitionTravelC2SPayload;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -41,7 +41,6 @@ public final class ApparitionSelectorScreen extends Screen {
 
     private static final String KEY = "gui." + WizardsAndBeastsMod.MODID + ".apparition_selector.";
     private static final String RISK = "apparition.wizards_and_beasts.risk.";
-    private static final String BEARING = "ministry.wizards_and_beasts.casework.bearing.";
     private static final String UNLICENSED = "unlicensed";
 
     private static final int PANEL_W = 316;
@@ -55,8 +54,6 @@ public final class ApparitionSelectorScreen extends Screen {
     private static final int SIDE_X = 194;
     private static final int SIDE_W = RIGHT - SIDE_X;
     private static final int BUTTON_Y = 184;
-    /** Nearer than this and the wizard is already there. */
-    private static final double HERE = 3.0;
 
     private static final UiSurface S = UiSurface.PAGE;
 
@@ -165,7 +162,7 @@ public final class ApparitionSelectorScreen extends Screen {
             }
             Component name = Component.literal(point.name());
             boolean cut = UiText.drawFit(g, font, S, name, x + 5, y + 2, rowW - 8, ok ? S.ink() : S.disabled());
-            UiText.drawFit(g, font, S, ok ? whereabouts(self, point.position()) : Component.translatable(KEY + "other_world"),
+            UiText.drawFit(g, font, S, ok ? Whereabouts.of(self, point.position()) : Component.translatable(KEY + "other_world"),
                     x + 5, y + 12, rowW - 8, ok ? S.ink2() : S.bad());
             if (cut && hover != null && hover == i) {
                 UiTooltips.ifTruncated(g, font, true, name, new Ui.Rect(x, y, rowW, ROW_H), mouseX, mouseY);
@@ -174,21 +171,6 @@ public final class ApparitionSelectorScreen extends Screen {
         if (list.scrollable()) {
             list.renderScrollbar(g, S);
         }
-    }
-
-    /** "47 blocks, south-east", or "here". */
-    private static Component whereabouts(Vec3 self, Vec3 place) {
-        double distance = self.distanceTo(place);
-        int dx = Mth.floor(place.x) - Mth.floor(self.x);
-        int dz = Mth.floor(place.z) - Mth.floor(self.z);
-        if (distance < HERE) {
-            return Component.translatable(BEARING + "here");
-        }
-        if (dx == 0 && dz == 0) {
-            return Component.translatable(KEY + (place.y > self.y ? "above" : "below"), Mth.floor(distance));
-        }
-        return Component.translatable(KEY + "away", Mth.floor(distance),
-                Component.translatable(BEARING + NpcCaseRules.bearing(dx, dz)));
     }
 
     private void renderThreeDs(GuiGraphics g) {

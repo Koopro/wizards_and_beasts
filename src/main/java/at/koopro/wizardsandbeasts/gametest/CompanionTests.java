@@ -63,6 +63,9 @@ final class CompanionTests {
         tests.add("companion_commands_obey_stage_species_and_temperament",
                 "companion: only the owner commands; unknown, untrained and temperamental orders are refused",
                 CompanionTests::commands);
+        tests.add("companion_takes_a_name_and_follows_when_told",
+                "companion: its owner names it, and one that trusts follows once it is told to",
+                CompanionTests::namedAndTold);
         tests.add("companion_beast_masters_voice",
                 "builds: the Beastmaster capstone moves its owner's creatures a stage on, and nobody else's",
                 CompanionTests::beastMastersVoice);
@@ -228,6 +231,38 @@ final class CompanionTests {
         } finally {
             arena.clear();
             retire(helper, owner);
+            lease.run();
+        }
+    }
+
+    private static void namedAndTold(GameTestHelper helper) {
+        Runnable lease = WizardTestSupport.leaseModule(Module.CREATURES);
+        CreatureArena arena = CreatureArena.at(helper, 200);
+        ServerPlayer owner = player(helper, "NifflerNamer", arena);
+        ServerPlayer stranger = player(helper, "NifflerStranger", arena);
+        try {
+            PathfinderMob mob = arena.creature("niffler", 1, 0);
+            BondableBeast niffler = own(mob, owner, 35, List.of("loyal"));
+            check(helper, Companions.stage(niffler) == CompanionStage.TRUSTING,
+                    () -> "a bond of 35 should be trusting, not " + Companions.stage(niffler));
+            check(helper, Companions.name(stranger, niffler, "Thief") == Outcome.NOT_OWNER && !mob.hasCustomName(),
+                    () -> "a stranger named it");
+            check(helper, Companions.name(owner, niffler, "  Goldie ") == Outcome.DONE,
+                    () -> "the owner could not name it");
+            CompanionRoster.Entry entry = owner.getData(ModAttachments.COMPANION_ROSTER.get()).entries()
+                    .get(mob.getUUID());
+            check(helper, entry != null && entry.name().equals("Goldie"),
+                    () -> "the roster knows it as " + (entry == null ? null : entry.name()));
+            check(helper, entry != null && !entry.likes().isEmpty() && entry.marks().bondedAt() > entry.marks().trustingAt(),
+                    () -> "the roster does not say what it likes or when it bonds: " + entry);
+            check(helper, !niffler.followsOwner(), () -> "it follows unasked before it is bonded");
+            check(helper, Companions.command(owner, niffler, CompanionCommand.FOLLOW) == Outcome.DONE
+                    && niffler.followsOwner(), () -> "told to follow, a trusting niffler does not");
+            helper.succeed();
+        } finally {
+            arena.clear();
+            retire(helper, owner);
+            retire(helper, stranger);
             lease.run();
         }
     }

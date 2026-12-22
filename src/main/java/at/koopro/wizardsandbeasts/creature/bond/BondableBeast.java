@@ -131,12 +131,21 @@ public interface BondableBeast {
     /** True once the bond is deep enough for this species to follow its owner about. */
     default boolean followsOwner() {
         BondProfile profile = bondProfile();
-        if (profile == null || bondLevel() < profile.followThreshold()) {
+        if (profile == null) {
             return false;
         }
-        // A companion follows only when its standing order keeps it at its owner's side; told to stay, it stays.
-        return !at.koopro.wizardsandbeasts.creature.companion.Companions.isCompanion(this)
-                || at.koopro.wizardsandbeasts.creature.companion.Companions.memory(this).modeOrFollow().keepsToOwner();
+        boolean bonded = bondLevel() >= profile.followThreshold();
+        if (!at.koopro.wizardsandbeasts.creature.companion.Companions.isCompanion(this)) {
+            return bonded;
+        }
+        // A companion follows only when its standing order keeps it at its owner's side; told to stay, it stays. Once
+        // bonded it follows unasked; while it only trusts, it follows when it has been told to.
+        at.koopro.wizardsandbeasts.creature.companion.CompanionMemory memory =
+                at.koopro.wizardsandbeasts.creature.companion.Companions.memory(this);
+        return bonded ? memory.modeOrFollow().keepsToOwner()
+                : memory.mode().filter(at.koopro.wizardsandbeasts.creature.companion.CompanionCommand::keepsToOwner).isPresent()
+                && at.koopro.wizardsandbeasts.creature.companion.Companions.stage(this)
+                        .atLeast(at.koopro.wizardsandbeasts.creature.companion.CompanionStage.TRUSTING);
     }
 
     // ── feeding ──────────────────────────────────────────────────────────────

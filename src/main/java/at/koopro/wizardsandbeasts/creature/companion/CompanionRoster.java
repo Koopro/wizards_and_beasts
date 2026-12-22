@@ -58,18 +58,36 @@ public record CompanionRoster(Map<UUID, Entry> entries, Set<UUID> trusted, Set<U
     }
 
     /**
+     * What it takes to the next stage: bond to trust and to bond, then training (kept beside it as
+     * {@code trainedAt} and {@code masteredAt}) and the bond a mastered one must hold. All 0 when not known.
+     */
+    public record Marks(int trustingAt, int bondedAt, int masteryBond) {
+        public static final Marks UNKNOWN = new Marks(0, 0, 0);
+
+        static final Codec<Marks> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("trusting_at").forGetter(Marks::trustingAt),
+                Codec.INT.fieldOf("bonded_at").forGetter(Marks::bondedAt),
+                Codec.INT.fieldOf("mastery_bond").forGetter(Marks::masteryBond)
+        ).apply(i, Marks::new));
+    }
+
+    /**
      * One companion as last seen.
      *
      * @param commands commands the species understands and this creature could ever do
      * @param usable   of those, the ones it takes right now
      * @param abilities ability lang keys
+     * @param likes    item ids it takes from the hand, its favourite first
+     * @param marks    the bond and training at which it moves on
+     * @param told     whether {@code mode} is an order it is under; false while it only trusts and nobody told it
+     *                 anything, when it goes its own way
      */
     public record Entry(Identifier species, String name, int bond, int maxBond, CompanionStage stage,
                         List<String> traits, int training, int trainedAt, int masteredAt, float health,
                         float maxHealth, CompanionCommand mode, String dimension, int x, int y, int z, boolean alive,
                         long lastSeenDay, List<CompanionMemory.HistoryEntry> history, int generation,
                         List<String> parents, List<CompanionCommand> commands, List<CompanionCommand> usable,
-                        List<String> abilities) {
+                        List<String> abilities, List<String> likes, Marks marks, boolean told) {
 
         private static final Codec<CompanionStage> STAGE = Codec.STRING.xmap(s -> {
             try {
@@ -86,7 +104,8 @@ public record CompanionRoster(Map<UUID, Entry> entries, Set<UUID> trusted, Set<U
 
         private record Place(String dimension, int x, int y, int z, boolean alive, long lastSeenDay,
                              List<CompanionMemory.HistoryEntry> history, int generation, List<String> parents,
-                             List<CompanionCommand> commands, List<CompanionCommand> usable, List<String> abilities) {}
+                             List<CompanionCommand> commands, List<CompanionCommand> usable, List<String> abilities,
+                             List<String> likes, Marks marks, boolean told) {}
 
         private static final Codec<Body> BODY = RecordCodecBuilder.create(i -> i.group(
                 Identifier.CODEC.fieldOf("species").forGetter(Body::species),
@@ -115,7 +134,11 @@ public record CompanionRoster(Map<UUID, Entry> entries, Set<UUID> trusted, Set<U
                 Codec.STRING.listOf().fieldOf("parents").forGetter(Place::parents),
                 CompanionCommand.CODEC.listOf().fieldOf("commands").forGetter(Place::commands),
                 CompanionCommand.CODEC.listOf().fieldOf("usable").forGetter(Place::usable),
-                Codec.STRING.listOf().fieldOf("abilities").forGetter(Place::abilities)
+                Codec.STRING.listOf().fieldOf("abilities").forGetter(Place::abilities),
+                // optional: rosters saved before 2026-12-22 have neither, and are rewritten when the creature is next seen
+                Codec.STRING.listOf().optionalFieldOf("likes", List.of()).forGetter(Place::likes),
+                Marks.CODEC.optionalFieldOf("marks", Marks.UNKNOWN).forGetter(Place::marks),
+                Codec.BOOL.optionalFieldOf("told", true).forGetter(Place::told)
         ).apply(i, Place::new));
 
         public static final Codec<Entry> CODEC = Codec.pair(BODY.fieldOf("body").codec(), PLACE.fieldOf("place").codec())
@@ -125,12 +148,14 @@ public record CompanionRoster(Map<UUID, Entry> entries, Set<UUID> trusted, Set<U
                                 p.getFirst().maxHealth(), p.getFirst().mode(), p.getSecond().dimension(), p.getSecond().x(),
                                 p.getSecond().y(), p.getSecond().z(), p.getSecond().alive(), p.getSecond().lastSeenDay(),
                                 p.getSecond().history(), p.getSecond().generation(), p.getSecond().parents(),
-                                p.getSecond().commands(), p.getSecond().usable(), p.getSecond().abilities()),
+                                p.getSecond().commands(), p.getSecond().usable(), p.getSecond().abilities(),
+                                p.getSecond().likes(), p.getSecond().marks(), p.getSecond().told()),
                         e -> com.mojang.datafixers.util.Pair.of(
                                 new Body(e.species(), e.name(), e.bond(), e.maxBond(), e.stage(), e.traits(), e.training(),
                                         e.trainedAt(), e.masteredAt(), e.health(), e.maxHealth(), e.mode()),
                                 new Place(e.dimension(), e.x(), e.y(), e.z(), e.alive(), e.lastSeenDay(), e.history(),
-                                        e.generation(), e.parents(), e.commands(), e.usable(), e.abilities())));
+                                        e.generation(), e.parents(), e.commands(), e.usable(), e.abilities(), e.likes(),
+                                        e.marks(), e.told())));
 
         public Entry {
             traits = List.copyOf(traits);
@@ -139,6 +164,7 @@ public record CompanionRoster(Map<UUID, Entry> entries, Set<UUID> trusted, Set<U
             commands = List.copyOf(commands);
             usable = List.copyOf(usable);
             abilities = List.copyOf(abilities);
+            likes = List.copyOf(likes);
         }
 
         public Entry deceased(long day, CompanionMemory.HistoryEntry note) {
@@ -148,7 +174,8 @@ public record CompanionRoster(Map<UUID, Entry> entries, Set<UUID> trusted, Set<U
                 next.removeFirst();
             }
             return new Entry(species, name, bond, maxBond, stage, traits, training, trainedAt, masteredAt, 0f, maxHealth,
-                    mode, dimension, x, y, z, false, day, next, generation, parents, List.of(), List.of(), abilities);
+                    mode, dimension, x, y, z, false, day, next, generation, parents, List.of(), List.of(), abilities,
+                    likes, marks, told);
         }
     }
 

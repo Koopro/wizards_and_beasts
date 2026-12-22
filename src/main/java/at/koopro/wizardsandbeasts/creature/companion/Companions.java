@@ -651,6 +651,22 @@ public final class Companions {
         return Outcome.DONE;
     }
 
+    // -- naming ------------------------------------------------------------------------------------------
+
+    /** The owner names it; an empty name takes the old one off again. */
+    public static Outcome name(ServerPlayer owner, BondableBeast beast, String raw) {
+        if (profile(beast) == null) {
+            return Outcome.NOT_A_COMPANION;
+        }
+        if (relation(beast, owner) != Relation.OWNER) {
+            return Outcome.NOT_OWNER;
+        }
+        String name = CompanionRules.cleanName(raw);
+        beast.bondMob().setCustomName(name.isEmpty() ? null : Component.literal(name));
+        refreshRoster(beast);
+        return Outcome.DONE;
+    }
+
     // -- release -----------------------------------------------------------------------------------------
 
     /** The owner lets it go: it forgets them and returns to the wild with its personality and story. */
@@ -713,7 +729,23 @@ public final class Companions {
                 profile == null ? 0 : profile.trainedAt(), profile == null ? 0 : profile.masteredAt(),
                 (float) Math.ceil(mob.getHealth()), mob.getMaxHealth(), memory.modeOrFollow(),
                 mob.level().dimension().identifier().toString(), mob.getBlockX(), mob.getBlockY(), mob.getBlockZ(),
-                mob.isAlive(), day(beast), history, memory.generation(), memory.parents(), commands, usable, abilities);
+                mob.isAlive(), day(beast), history, memory.generation(), memory.parents(), commands, usable, abilities,
+                likes(profile, bond), profile == null || bond == null ? CompanionRoster.Marks.UNKNOWN
+                        : new CompanionRoster.Marks(profile.trustingAt(),
+                                Math.max(bond.followThreshold(), profile.trustingAt()), masteryBond(bond)),
+                stage(beast).atLeast(CompanionStage.BONDED) || memory.mode().isPresent());
+    }
+
+    /** What it takes from the hand, as item ids: the favourite first, then its food in the order the data has it. */
+    private static List<String> likes(@Nullable CompanionProfile profile, @Nullable BondProfile bond) {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+        if (profile != null) {
+            profile.favourite().ifPresent(id -> out.add(id.toString()));
+        }
+        if (bond != null) {
+            bond.feeds().forEach(feed -> out.add(BuiltInRegistries.ITEM.getKey(feed.item()).toString()));
+        }
+        return List.copyOf(out);
     }
 
     /** The companion died for good: its entry becomes a memorial. */

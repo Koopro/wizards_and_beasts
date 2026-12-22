@@ -69,6 +69,10 @@ All notable changes to this project are documented in this file.
   contracts and the next rank, with what each pays and how far it is. Finished steps have their own tab, and the
   planner nags in rhyme (OotP ch. 23).
 - **Added:** one task can be pinned to the screen as a small paper note, remembered for each world.
+- **Changed:** the companions board shows what a creature likes, where it is, and what comes next between you; it
+  offers only the orders the creature takes today and lists the others as "Later". Companions can be named there.
+- **Fixed:** a companion that trusts you but is not bonded yet took the order to follow and then stayed where it was.
+  It follows now once it is told to; bonded ones follow unasked, as before.
 - **Fixed:** "in a any cauldron" in recipe tooltips and the Brewing Log.
 
 ### Spells sound like spells (2026-12-16)

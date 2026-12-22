@@ -245,4 +245,48 @@ class CompanionRulesTest {
                 CompanionMemory.CODEC.encodeStart(JsonOps.INSTANCE, memory).getOrThrow()).getOrThrow();
         assertEquals(memory, back);
     }
+
+    @Test
+    void aTypedNameIsMadeSafeToKeep() {
+        assertEquals("Buck beak", CompanionRules.cleanName("  Buck \n beak "));
+        assertEquals("Goldie", CompanionRules.cleanName("\u00a7cGoldie\u00a7"));
+        assertEquals("", CompanionRules.cleanName("   "));
+        assertEquals(CompanionRules.MAX_NAME_LENGTH, CompanionRules.cleanName("x".repeat(80)).length());
+    }
+
+    @Test
+    void rosterEntriesSavedBeforeLikesAndMarksStillLoad() {
+        CompanionRoster.Entry entry = new CompanionRoster.Entry(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("wizards_and_beasts", "niffler"), "Goldie", 60, 100,
+                CompanionStage.BONDED, List.of("greedy"), 40, 200, 500, 12f, 12f, CompanionCommand.FOLLOW,
+                "minecraft:overworld", 1, 64, 2, true, 3L, List.of(), 0, List.of(), List.of(CompanionCommand.FOLLOW),
+                List.of(CompanionCommand.FOLLOW), List.of(), List.of("minecraft:gold_nugget"),
+                new CompanionRoster.Marks(30, 50, 80), false);
+        com.google.gson.JsonObject json = CompanionRoster.Entry.CODEC.encodeStart(JsonOps.INSTANCE, entry).getOrThrow()
+                .getAsJsonObject();
+        assertEquals(entry, CompanionRoster.Entry.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
+        json.getAsJsonObject("place").remove("likes");
+        json.getAsJsonObject("place").remove("marks");
+        json.getAsJsonObject("place").remove("told");
+        CompanionRoster.Entry old = CompanionRoster.Entry.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        assertEquals(CompanionRoster.Marks.UNKNOWN, old.marks());
+        assertTrue(old.likes().isEmpty());
+        assertTrue(old.told());
+    }
+
+    @Test
+    void theNextStepNamesOnlyWhatIsStillMissing() {
+        CompanionRoster.Marks marks = new CompanionRoster.Marks(30, 60, 80);
+        assertEquals(Optional.of(new CompanionRules.NextStep(CompanionRules.Step.TAKES_ORDERS, 30, 0)),
+                CompanionRules.nextStep(CompanionStage.CURIOUS, marks, 200, 500, 20, 0));
+        assertEquals(Optional.of(new CompanionRules.NextStep(CompanionRules.Step.FOLLOWS, 60, 0)),
+                CompanionRules.nextStep(CompanionStage.TRUSTING, marks, 200, 500, 45, 0));
+        assertEquals(Optional.of(new CompanionRules.NextStep(CompanionRules.Step.TRAINED, 0, 200)),
+                CompanionRules.nextStep(CompanionStage.BONDED, marks, 200, 500, 70, 10));
+        assertEquals(Optional.of(new CompanionRules.NextStep(CompanionRules.Step.MASTERED, 80, 0)),
+                CompanionRules.nextStep(CompanionStage.TRAINED, marks, 200, 500, 70, 600));
+        assertEquals(Optional.empty(), CompanionRules.nextStep(CompanionStage.MASTERED, marks, 200, 500, 100, 600));
+        assertEquals(Optional.empty(), CompanionRules.nextStep(CompanionStage.TRUSTING, CompanionRoster.Marks.UNKNOWN,
+                200, 500, 45, 0));
+    }
 }

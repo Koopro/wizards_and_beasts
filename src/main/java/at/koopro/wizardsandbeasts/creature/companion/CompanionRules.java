@@ -5,6 +5,7 @@ import org.jspecify.annotations.NullMarked;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -52,6 +53,53 @@ public final class CompanionRules {
             return CompanionStage.MASTERED;
         }
         return CompanionStage.TRAINED;
+    }
+
+    /** The next thing between a companion and its owner that is still to come. */
+    public enum Step {
+        /** It starts taking orders. */
+        TAKES_ORDERS,
+        /** It follows without being told. */
+        FOLLOWS,
+        TRAINED,
+        MASTERED
+    }
+
+    /**
+     * What comes next, and when.
+     *
+     * @param bond     the bond it takes, or 0 where bond is not what is missing
+     * @param training the training it takes, or 0 where training is not what is missing
+     */
+    public record NextStep(Step step, int bond, int training) {}
+
+    /** The next step from a stage, or empty when there is none left (or the marks are not known). */
+    public static Optional<NextStep> nextStep(CompanionStage stage, CompanionRoster.Marks marks, int trainedAt,
+                                              int masteredAt, int bond, int training) {
+        if (marks.equals(CompanionRoster.Marks.UNKNOWN)) {
+            return Optional.empty();
+        }
+        return switch (stage) {
+            case WILD, CURIOUS -> Optional.of(marks.bondedAt() <= marks.trustingAt()
+                    ? new NextStep(Step.FOLLOWS, marks.bondedAt(), 0)
+                    : new NextStep(Step.TAKES_ORDERS, marks.trustingAt(), 0));
+            case TRUSTING -> Optional.of(new NextStep(Step.FOLLOWS, marks.bondedAt(), 0));
+            case BONDED -> Optional.of(new NextStep(Step.TRAINED, 0, trainedAt));
+            case TRAINED -> Optional.of(new NextStep(Step.MASTERED, bond < marks.masteryBond() ? marks.masteryBond() : 0,
+                    training < masteredAt ? masteredAt : 0));
+            case MASTERED -> Optional.empty();
+        };
+    }
+
+    // -- names ----------------------------------------------------------------------------------------------
+
+    /** Longest name a companion can carry. */
+    public static final int MAX_NAME_LENGTH = 24;
+
+    /** A typed name made safe to keep: one line, no formatting codes, single spaces, at most {@link #MAX_NAME_LENGTH}. */
+    public static String cleanName(String raw) {
+        String cleaned = raw.replaceAll("\u00a7.?", "").replaceAll("\\p{Cntrl}", " ").trim().replaceAll("\\s+", " ");
+        return cleaned.length() > MAX_NAME_LENGTH ? cleaned.substring(0, MAX_NAME_LENGTH).trim() : cleaned;
     }
 
     // -- commands -------------------------------------------------------------------------------------------
