@@ -1,0 +1,373 @@
+{
+  "_comment": "Healer career track. Trainee Healer and Healer-in-Charge are CANON (OotP ch. 22, the Dai Llewellyn Ward's notice); the ranks between are ours. Healing draughts and healing spells are the work. The daily wage is CareerWork BREWING (CareerProfile).",
+  "max_active": 2,
+  "board_size": 3,
+  "xp_rules": [
+    {
+      "when": {
+        "activity": "brew_finished",
+        "species": [
+          "wizards_and_beasts:wiggenweld_potion",
+          "wizards_and_beasts:burn_healing_paste",
+          "wizards_and_beasts:pepperup_potion",
+          "wizards_and_beasts:skele_gro",
+          "wizards_and_beasts:dreamless_sleep",
+          "wizards_and_beasts:calming_draught",
+          "wizards_and_beasts:mandrake_restoration_draught",
+          "wizards_and_beasts:cure_for_boils",
+          "wizards_and_beasts:draught_of_peace"
+        ]
+      },
+      "xp": 20,
+      "daily_cap": 100
+    },
+    {
+      "when": {
+        "activity": "brew_finished"
+      },
+      "xp": 8,
+      "daily_cap": 24
+    },
+    {
+      "when": {
+        "activity": "spell_practised",
+        "species": [
+          "wizards_and_beasts:episkey",
+          "wizards_and_beasts:rennervate",
+          "wizards_and_beasts:vulnera_sanentur"
+        ]
+      },
+      "xp": 2,
+      "daily_cap": 40
+    }
+  ],
+  "ranks": [
+    {
+      "id": "trainee",
+      "xp": 0
+    },
+    {
+      "id": "healer",
+      "xp": 250,
+      "wage_multiplier": 1.3,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 493
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "brew_finished",
+            "species": [
+              "wizards_and_beasts:wiggenweld_potion",
+              "wizards_and_beasts:burn_healing_paste",
+              "wizards_and_beasts:pepperup_potion",
+              "wizards_and_beasts:skele_gro",
+              "wizards_and_beasts:dreamless_sleep",
+              "wizards_and_beasts:calming_draught",
+              "wizards_and_beasts:mandrake_restoration_draught",
+              "wizards_and_beasts:cure_for_boils",
+              "wizards_and_beasts:draught_of_peace"
+            ]
+          },
+          "count": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:healer_coat_chest",
+          "count": 1,
+          "components": {
+            "wizards_and_beasts:outfit": {
+              "livery": "wizards_and_beasts:mungo_lime",
+              "rank": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "senior_healer",
+      "xp": 800,
+      "wage_multiplier": 1.7,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 1479
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "brew_finished",
+            "species": [
+              "wizards_and_beasts:wiggenweld_potion",
+              "wizards_and_beasts:burn_healing_paste",
+              "wizards_and_beasts:pepperup_potion",
+              "wizards_and_beasts:skele_gro",
+              "wizards_and_beasts:dreamless_sleep",
+              "wizards_and_beasts:calming_draught",
+              "wizards_and_beasts:mandrake_restoration_draught",
+              "wizards_and_beasts:cure_for_boils",
+              "wizards_and_beasts:draught_of_peace"
+            ]
+          },
+          "count": 4,
+          "distinct": true
+        },
+        {
+          "type": "contracts_completed",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:essence_of_dittany",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "healer_in_charge",
+      "xp": 1900,
+      "wage_multiplier": 2.2,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 2465
+        },
+        {
+          "type": "contracts_completed",
+          "count": 10
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "brew_finished",
+            "species": [
+              "wizards_and_beasts:skele_gro",
+              "wizards_and_beasts:mandrake_restoration_draught",
+              "wizards_and_beasts:dreamless_sleep"
+            ]
+          },
+          "count": 2,
+          "distinct": true
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:master_mantle_chest",
+          "count": 1,
+          "components": {
+            "wizards_and_beasts:outfit": {
+              "livery": "wizards_and_beasts:master_midnight",
+              "rank": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    {
+      "id": "winter_ward",
+      "min_rank": "trainee",
+      "duration_days": 5,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished",
+          "species": [
+            "wizards_and_beasts:pepperup_potion"
+          ]
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 174,
+        "xp": 40
+      }
+    },
+    {
+      "id": "burns",
+      "min_rank": "trainee",
+      "duration_days": 5,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished",
+          "species": [
+            "wizards_and_beasts:burn_healing_paste"
+          ]
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 203,
+        "xp": 45
+      }
+    },
+    {
+      "id": "steady_hand",
+      "min_rank": "trainee",
+      "duration_days": 4,
+      "cooldown_days": 1,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "spell_practised",
+          "species": [
+            "wizards_and_beasts:episkey"
+          ]
+        },
+        "count": 15
+      },
+      "reward": {
+        "knuts": 145,
+        "xp": 35
+      }
+    },
+    {
+      "id": "dittany_round",
+      "min_rank": "trainee",
+      "duration_days": 4,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "delivery",
+        "item": "wizards_and_beasts:dittany",
+        "count": 6
+      },
+      "reward": {
+        "knuts": 145,
+        "xp": 30
+      }
+    },
+    {
+      "id": "green_bottles",
+      "min_rank": "healer",
+      "duration_days": 5,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished",
+          "species": [
+            "wizards_and_beasts:wiggenweld_potion"
+          ]
+        },
+        "count": 2
+      },
+      "reward": {
+        "knuts": 348,
+        "xp": 70
+      }
+    },
+    {
+      "id": "wake_them",
+      "min_rank": "healer",
+      "duration_days": 5,
+      "cooldown_days": 2,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "spell_practised",
+          "species": [
+            "wizards_and_beasts:rennervate"
+          ]
+        },
+        "count": 5
+      },
+      "reward": {
+        "knuts": 232,
+        "xp": 55
+      }
+    },
+    {
+      "id": "bezoars",
+      "min_rank": "healer",
+      "duration_days": 6,
+      "cooldown_days": 3,
+      "weight": 8,
+      "objective": {
+        "type": "delivery",
+        "item": "wizards_and_beasts:bezoar",
+        "count": 2
+      },
+      "reward": {
+        "knuts": 319,
+        "xp": 70
+      }
+    },
+    {
+      "id": "bones",
+      "min_rank": "senior_healer",
+      "duration_days": 7,
+      "cooldown_days": 3,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished",
+          "species": [
+            "wizards_and_beasts:skele_gro"
+          ]
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 580,
+        "xp": 110
+      }
+    },
+    {
+      "id": "quiet_nights",
+      "min_rank": "senior_healer",
+      "duration_days": 7,
+      "cooldown_days": 3,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished",
+          "species": [
+            "wizards_and_beasts:dreamless_sleep"
+          ]
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 580,
+        "xp": 110
+      }
+    },
+    {
+      "id": "petrified",
+      "min_rank": "healer_in_charge",
+      "duration_days": 10,
+      "cooldown_days": 4,
+      "weight": 6,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished",
+          "species": [
+            "wizards_and_beasts:mandrake_restoration_draught"
+          ]
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 986,
+        "xp": 180
+      }
+    }
+  ]
+}

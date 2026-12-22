@@ -523,6 +523,11 @@ public final class ClientPayloadHandlers {
         context.enqueueWork(() -> at.koopro.wizardsandbeasts.client.career.ClientCareerState.set(payload.view()));
     }
 
+    public static void handleCareerLadders(at.koopro.wizardsandbeasts.network.career.CareerLaddersS2CPayload payload,
+                                           IPayloadContext context) {
+        context.enqueueWork(() -> at.koopro.wizardsandbeasts.client.career.ClientCareerState.setLadders(payload.ladders()));
+    }
+
     public static void handleLocationView(at.koopro.wizardsandbeasts.network.location.LocationViewS2CPayload payload,
                                           IPayloadContext context) {
         context.enqueueWork(() -> at.koopro.wizardsandbeasts.client.location.LocationScreen.receive(payload.view(),

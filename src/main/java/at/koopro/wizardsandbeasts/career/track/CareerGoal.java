@@ -31,6 +31,11 @@ public sealed interface CareerGoal {
 
     int target();
 
+    /** Whether "3 of 5" says something. A fee, a grade or a standing is met or it is not. */
+    default boolean counted() {
+        return true;
+    }
+
     /** One line for the Career tab, e.g. "Bestiary pages Studied or deeper". */
     Component describe();
 
@@ -100,6 +105,7 @@ public sealed interface CareerGoal {
         @Override public Type type() { return Type.OWL_GRADE; }
         @Override public int progress(CareerContext c) { return c.grade(subject).value; }
         @Override public int target() { return grade.value; }
+        @Override public boolean counted() { return false; }
 
         @Override
         public Component describe() {
@@ -118,6 +124,7 @@ public sealed interface CareerGoal {
         @Override public Type type() { return Type.NEWT_GRADE; }
         @Override public int progress(CareerContext c) { return c.newtGrade(subject).value; }
         @Override public int target() { return grade.value; }
+        @Override public boolean counted() { return false; }
 
         @Override
         public Component describe() {
@@ -201,6 +208,7 @@ public sealed interface CareerGoal {
         @Override public Type type() { return Type.FEE; }
         @Override public int progress(CareerContext c) { return (int) Math.min(c.vaultKnuts(), knuts); }
         @Override public int target() { return knuts; }
+        @Override public boolean counted() { return false; }
 
         @Override
         public Component describe() {
@@ -224,6 +232,7 @@ public sealed interface CareerGoal {
         @Override public Type type() { return Type.STANDING; }
         @Override public int progress(CareerContext c) { return c.standingBand(axis).step() + 2; }
         @Override public int target() { return minBand.step() + 2; }
+        @Override public boolean counted() { return false; }
 
         @Override
         public Component describe() {

@@ -1,0 +1,308 @@
+{
+  "_comment": "Journalist career track. Reporter and Special Correspondent are CANON posts at the Daily Prophet (GoF ch. 18, 24), so is the editor (Barnabas Cuffe, HBP ch. 4). A reporter goes and looks: new country, ruins, creatures, letters. Letters earn experience but no contract asks for one, since they need a second player. The daily wage is CareerWork CORRESPONDENCE (CareerProfile).",
+  "max_active": 2,
+  "board_size": 3,
+  "xp_rules": [
+    {
+      "when": {
+        "activity": "post_sent"
+      },
+      "xp": 6,
+      "daily_cap": 24
+    },
+    {
+      "when": {
+        "activity": "aerial_survey"
+      },
+      "xp": 5,
+      "daily_cap": 60
+    },
+    {
+      "when": {
+        "activity": "treasure_sighted"
+      },
+      "xp": 20,
+      "daily_cap": 60
+    },
+    {
+      "when": {
+        "activity": "bestiary_tier"
+      },
+      "xp": 8,
+      "daily_cap": 48
+    },
+    {
+      "when": {
+        "activity": "courier_delivered"
+      },
+      "xp": 12,
+      "daily_cap": 48
+    }
+  ],
+  "ranks": [
+    {
+      "id": "cub_reporter",
+      "xp": 0
+    },
+    {
+      "id": "reporter",
+      "xp": 250,
+      "wage_multiplier": 1.3,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 493
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "bestiary_tier"
+          },
+          "count": 4,
+          "distinct": true
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:waistcoat_suit_chest",
+          "count": 1,
+          "components": {
+            "wizards_and_beasts:outfit": {
+              "livery": "wizards_and_beasts:suit_tweed",
+              "rank": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "special_correspondent",
+      "xp": 800,
+      "wage_multiplier": 1.7,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 1479
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "aerial_survey"
+          },
+          "count": 8,
+          "distinct": true
+        },
+        {
+          "type": "contracts_completed",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:quick_quotes_quill",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "editor",
+      "xp": 1900,
+      "wage_multiplier": 2.2,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 2465
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "treasure_sighted"
+          },
+          "count": 3
+        },
+        {
+          "type": "contracts_completed",
+          "count": 10
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:master_mantle_chest",
+          "count": 1,
+          "components": {
+            "wizards_and_beasts:outfit": {
+              "livery": "wizards_and_beasts:master_crimson",
+              "rank": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    {
+      "id": "beast_column",
+      "min_rank": "cub_reporter",
+      "duration_days": 5,
+      "cooldown_days": 1,
+      "weight": 12,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "bestiary_tier"
+        },
+        "count": 2,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 203,
+        "xp": 45
+      }
+    },
+    {
+      "id": "from_above",
+      "min_rank": "cub_reporter",
+      "duration_days": 4,
+      "cooldown_days": 1,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "aerial_survey"
+        },
+        "count": 6
+      },
+      "reward": {
+        "knuts": 174,
+        "xp": 40
+      }
+    },
+    {
+      "id": "press_post",
+      "min_rank": "cub_reporter",
+      "duration_days": 4,
+      "cooldown_days": 2,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "courier_delivered"
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 174,
+        "xp": 40
+      }
+    },
+    {
+      "id": "newsprint",
+      "min_rank": "cub_reporter",
+      "duration_days": 4,
+      "cooldown_days": 2,
+      "weight": 8,
+      "objective": {
+        "type": "delivery",
+        "item": "minecraft:paper",
+        "count": 32
+      },
+      "reward": {
+        "knuts": 87,
+        "xp": 25
+      }
+    },
+    {
+      "id": "travel_piece",
+      "min_rank": "reporter",
+      "duration_days": 6,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "aerial_survey"
+        },
+        "count": 3,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 319,
+        "xp": 70
+      }
+    },
+    {
+      "id": "ruin_story",
+      "min_rank": "reporter",
+      "duration_days": 7,
+      "cooldown_days": 2,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "treasure_sighted"
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 377,
+        "xp": 80
+      }
+    },
+    {
+      "id": "rush_copy",
+      "min_rank": "reporter",
+      "duration_days": 5,
+      "cooldown_days": 2,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "courier_express"
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 348,
+        "xp": 70
+      }
+    },
+    {
+      "id": "dangerous_story",
+      "min_rank": "special_correspondent",
+      "duration_days": 8,
+      "cooldown_days": 3,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "bestiary_tier"
+        },
+        "count": 4,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 580,
+        "xp": 120
+      }
+    },
+    {
+      "id": "front_page",
+      "min_rank": "editor",
+      "duration_days": 10,
+      "cooldown_days": 4,
+      "weight": 6,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "treasure_sighted"
+        },
+        "count": 2,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 986,
+        "xp": 180
+      }
+    }
+  ]
+}

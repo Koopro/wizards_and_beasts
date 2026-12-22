@@ -1,0 +1,300 @@
+{
+  "_comment": "Unspeakable career track. The Department of Mysteries is CANON (GoF ch. 7, OotP ch. 34-35); its people may not say what they do, so ranks and briefs are ours and say little. Breadth is what counts: many different charms, curses, creatures and old sites. The daily wage is CareerWork CHARMWORK (CareerProfile).",
+  "max_active": 2,
+  "board_size": 3,
+  "xp_rules": [
+    {
+      "when": {
+        "activity": "spell_practised"
+      },
+      "xp": 1,
+      "daily_cap": 60
+    },
+    {
+      "when": {
+        "activity": "curse_broken"
+      },
+      "xp": 25,
+      "daily_cap": 75
+    },
+    {
+      "when": {
+        "activity": "treasure_returned"
+      },
+      "xp": 20,
+      "daily_cap": 60
+    },
+    {
+      "when": {
+        "activity": "research_completed"
+      },
+      "xp": 40,
+      "daily_cap": 80
+    }
+  ],
+  "ranks": [
+    {
+      "id": "novice",
+      "xp": 0
+    },
+    {
+      "id": "unspeakable",
+      "xp": 250,
+      "wage_multiplier": 1.3,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 493
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "spell_practised"
+          },
+          "count": 8,
+          "distinct": true
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:ministry_robe_chest",
+          "count": 1,
+          "components": {
+            "wizards_and_beasts:outfit": {
+              "livery": "wizards_and_beasts:ministry_plum",
+              "rank": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "senior_unspeakable",
+      "xp": 800,
+      "wage_multiplier": 1.7,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 1479
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "curse_broken"
+          },
+          "count": 3
+        },
+        {
+          "type": "contracts_completed",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "keeper_of_mysteries",
+      "xp": 1900,
+      "wage_multiplier": 2.2,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 2465
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "spell_practised"
+          },
+          "count": 20,
+          "distinct": true
+        },
+        {
+          "type": "contracts_completed",
+          "count": 10
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:master_mantle_chest",
+          "count": 1,
+          "components": {
+            "wizards_and_beasts:outfit": {
+              "livery": "wizards_and_beasts:master_midnight",
+              "rank": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    {
+      "id": "five_charms",
+      "min_rank": "novice",
+      "duration_days": 4,
+      "cooldown_days": 1,
+      "weight": 12,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "spell_practised"
+        },
+        "count": 5,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 203,
+        "xp": 45
+      }
+    },
+    {
+      "id": "unseen",
+      "min_rank": "novice",
+      "duration_days": 3,
+      "cooldown_days": 1,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "spell_practised",
+          "species": [
+            "wizards_and_beasts:revelio"
+          ]
+        },
+        "count": 10
+      },
+      "reward": {
+        "knuts": 174,
+        "xp": 40
+      }
+    },
+    {
+      "id": "thought",
+      "min_rank": "novice",
+      "duration_days": 5,
+      "cooldown_days": 2,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "bestiary_tier"
+        },
+        "count": 2,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 203,
+        "xp": 45
+      }
+    },
+    {
+      "id": "one_curse",
+      "min_rank": "unspeakable",
+      "duration_days": 6,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "curse_broken"
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 435,
+        "xp": 90
+      }
+    },
+    {
+      "id": "old_place",
+      "min_rank": "unspeakable",
+      "duration_days": 8,
+      "cooldown_days": 3,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "treasure_returned"
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 435,
+        "xp": 90
+      }
+    },
+    {
+      "id": "ten_charms",
+      "min_rank": "unspeakable",
+      "duration_days": 6,
+      "cooldown_days": 2,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "spell_practised"
+        },
+        "count": 10,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 377,
+        "xp": 80
+      }
+    },
+    {
+      "id": "full_study",
+      "min_rank": "senior_unspeakable",
+      "duration_days": 9,
+      "cooldown_days": 3,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "research_completed"
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 725,
+        "xp": 140
+      }
+    },
+    {
+      "id": "three_curses",
+      "min_rank": "senior_unspeakable",
+      "duration_days": 9,
+      "cooldown_days": 3,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "curse_broken"
+        },
+        "count": 3
+      },
+      "reward": {
+        "knuts": 725,
+        "xp": 140
+      }
+    },
+    {
+      "id": "locked_door",
+      "min_rank": "keeper_of_mysteries",
+      "duration_days": 12,
+      "cooldown_days": 5,
+      "weight": 5,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "treasure_returned"
+        },
+        "count": 2,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 1160,
+        "xp": 200
+      }
+    }
+  ]
+}

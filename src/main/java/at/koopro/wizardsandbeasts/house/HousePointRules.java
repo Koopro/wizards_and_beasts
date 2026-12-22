@@ -25,6 +25,9 @@ public final class HousePointRules {
 
     /** Everyday work: most of it a little, the milestones of a career more. Capped daily by {@link HouseService}. */
     public static void forWork(ServerPlayer player, ActivityType type) {
+        if (!type.housePoints()) {
+            return;
+        }
         int points = switch (type) {
             case CASE_CLOSED, SUSPECT_APPREHENDED, CURSE_BROKEN, BOND_MASTERED, RESEARCH_COMPLETED,
                  COMPANION_MASTERED, TREASURE_RETURNED -> MILESTONE;

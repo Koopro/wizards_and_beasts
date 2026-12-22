@@ -1,0 +1,391 @@
+{
+  "_comment": "Hit Wizard career track. The Magical Law Enforcement Squad and its Hit Wizards are CANON (OotP ch. 22, GoF ch. 27); the ranks are ours. Spells that stop a wizard without killing are the work; curses broken on a raid count too. The daily wage is CareerWork DUELLING (CareerProfile).",
+  "max_active": 2,
+  "board_size": 3,
+  "xp_rules": [
+    {
+      "when": {
+        "activity": "spell_practised",
+        "species": [
+          "wizards_and_beasts:stupefy",
+          "wizards_and_beasts:expelliarmus",
+          "wizards_and_beasts:petrificus_totalus",
+          "wizards_and_beasts:impedimenta",
+          "wizards_and_beasts:protego",
+          "wizards_and_beasts:everte_statum",
+          "wizards_and_beasts:flipendo",
+          "wizards_and_beasts:langlock",
+          "wizards_and_beasts:obscuro",
+          "wizards_and_beasts:tarantallegra",
+          "wizards_and_beasts:depulso",
+          "wizards_and_beasts:glacius"
+        ]
+      },
+      "xp": 2,
+      "daily_cap": 80
+    },
+    {
+      "when": {
+        "activity": "curse_broken"
+      },
+      "xp": 20,
+      "daily_cap": 60
+    }
+  ],
+  "ranks": [
+    {
+      "id": "recruit",
+      "xp": 0
+    },
+    {
+      "id": "hit_wizard",
+      "xp": 250,
+      "wage_multiplier": 1.3,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 493
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "spell_practised",
+            "species": [
+              "wizards_and_beasts:stupefy",
+              "wizards_and_beasts:expelliarmus",
+              "wizards_and_beasts:petrificus_totalus",
+              "wizards_and_beasts:impedimenta",
+              "wizards_and_beasts:protego",
+              "wizards_and_beasts:everte_statum",
+              "wizards_and_beasts:flipendo",
+              "wizards_and_beasts:langlock",
+              "wizards_and_beasts:obscuro",
+              "wizards_and_beasts:tarantallegra",
+              "wizards_and_beasts:depulso",
+              "wizards_and_beasts:glacius"
+            ]
+          },
+          "count": 60
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:ministry_robe_chest",
+          "count": 1,
+          "components": {
+            "wizards_and_beasts:outfit": {
+              "livery": "wizards_and_beasts:ministry_charcoal",
+              "rank": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "squad_leader",
+      "xp": 800,
+      "wage_multiplier": 1.7,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 1479
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "spell_practised",
+            "species": [
+              "wizards_and_beasts:stupefy",
+              "wizards_and_beasts:expelliarmus",
+              "wizards_and_beasts:petrificus_totalus",
+              "wizards_and_beasts:impedimenta",
+              "wizards_and_beasts:protego",
+              "wizards_and_beasts:everte_statum",
+              "wizards_and_beasts:flipendo",
+              "wizards_and_beasts:langlock",
+              "wizards_and_beasts:obscuro",
+              "wizards_and_beasts:tarantallegra",
+              "wizards_and_beasts:depulso",
+              "wizards_and_beasts:glacius"
+            ]
+          },
+          "count": 6,
+          "distinct": true
+        },
+        {
+          "type": "contracts_completed",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:shield_gloves",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "squad_commander",
+      "xp": 1900,
+      "wage_multiplier": 2.2,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 2465
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "spell_practised",
+            "species": [
+              "wizards_and_beasts:stupefy",
+              "wizards_and_beasts:expelliarmus",
+              "wizards_and_beasts:petrificus_totalus",
+              "wizards_and_beasts:impedimenta",
+              "wizards_and_beasts:protego",
+              "wizards_and_beasts:everte_statum",
+              "wizards_and_beasts:flipendo",
+              "wizards_and_beasts:langlock",
+              "wizards_and_beasts:obscuro",
+              "wizards_and_beasts:tarantallegra",
+              "wizards_and_beasts:depulso",
+              "wizards_and_beasts:glacius"
+            ]
+          },
+          "count": 600
+        },
+        {
+          "type": "contracts_completed",
+          "count": 10
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:shield_cloak",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    {
+      "id": "stunner_drill",
+      "min_rank": "recruit",
+      "duration_days": 3,
+      "cooldown_days": 1,
+      "weight": 12,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "spell_practised",
+          "species": [
+            "wizards_and_beasts:stupefy"
+          ]
+        },
+        "count": 20
+      },
+      "reward": {
+        "knuts": 174,
+        "xp": 40
+      }
+    },
+    {
+      "id": "disarm_drill",
+      "min_rank": "recruit",
+      "duration_days": 3,
+      "cooldown_days": 1,
+      "weight": 12,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "spell_practised",
+          "species": [
+            "wizards_and_beasts:expelliarmus"
+          ]
+        },
+        "count": 20
+      },
+      "reward": {
+        "knuts": 174,
+        "xp": 40
+      }
+    },
+    {
+      "id": "shield_drill",
+      "min_rank": "recruit",
+      "duration_days": 3,
+      "cooldown_days": 1,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "spell_practised",
+          "species": [
+            "wizards_and_beasts:protego"
+          ]
+        },
+        "count": 10
+      },
+      "reward": {
+        "knuts": 145,
+        "xp": 35
+      }
+    },
+    {
+      "id": "full_kit",
+      "min_rank": "hit_wizard",
+      "duration_days": 5,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "spell_practised",
+          "species": [
+            "wizards_and_beasts:stupefy",
+            "wizards_and_beasts:expelliarmus",
+            "wizards_and_beasts:petrificus_totalus",
+            "wizards_and_beasts:impedimenta",
+            "wizards_and_beasts:protego",
+            "wizards_and_beasts:everte_statum",
+            "wizards_and_beasts:flipendo",
+            "wizards_and_beasts:langlock",
+            "wizards_and_beasts:obscuro",
+            "wizards_and_beasts:tarantallegra",
+            "wizards_and_beasts:depulso",
+            "wizards_and_beasts:glacius"
+          ]
+        },
+        "count": 4,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 319,
+        "xp": 70
+      }
+    },
+    {
+      "id": "hold_them",
+      "min_rank": "hit_wizard",
+      "duration_days": 4,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "spell_practised",
+          "species": [
+            "wizards_and_beasts:petrificus_totalus",
+            "wizards_and_beasts:impedimenta"
+          ]
+        },
+        "count": 20
+      },
+      "reward": {
+        "knuts": 290,
+        "xp": 65
+      }
+    },
+    {
+      "id": "trapped_house",
+      "min_rank": "hit_wizard",
+      "duration_days": 7,
+      "cooldown_days": 3,
+      "weight": 6,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "curse_broken"
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 435,
+        "xp": 90
+      }
+    },
+    {
+      "id": "riot",
+      "min_rank": "squad_leader",
+      "duration_days": 5,
+      "cooldown_days": 3,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "spell_practised",
+          "species": [
+            "wizards_and_beasts:stupefy",
+            "wizards_and_beasts:expelliarmus",
+            "wizards_and_beasts:petrificus_totalus",
+            "wizards_and_beasts:impedimenta",
+            "wizards_and_beasts:protego",
+            "wizards_and_beasts:everte_statum",
+            "wizards_and_beasts:flipendo",
+            "wizards_and_beasts:langlock",
+            "wizards_and_beasts:obscuro",
+            "wizards_and_beasts:tarantallegra",
+            "wizards_and_beasts:depulso",
+            "wizards_and_beasts:glacius"
+          ]
+        },
+        "count": 80
+      },
+      "reward": {
+        "knuts": 580,
+        "xp": 120
+      }
+    },
+    {
+      "id": "raid",
+      "min_rank": "squad_leader",
+      "duration_days": 8,
+      "cooldown_days": 3,
+      "weight": 6,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "curse_broken"
+        },
+        "count": 3
+      },
+      "reward": {
+        "knuts": 725,
+        "xp": 140
+      }
+    },
+    {
+      "id": "inspection",
+      "min_rank": "squad_commander",
+      "duration_days": 7,
+      "cooldown_days": 4,
+      "weight": 6,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "spell_practised",
+          "species": [
+            "wizards_and_beasts:stupefy",
+            "wizards_and_beasts:expelliarmus",
+            "wizards_and_beasts:petrificus_totalus",
+            "wizards_and_beasts:impedimenta",
+            "wizards_and_beasts:protego",
+            "wizards_and_beasts:everte_statum",
+            "wizards_and_beasts:flipendo",
+            "wizards_and_beasts:langlock",
+            "wizards_and_beasts:obscuro",
+            "wizards_and_beasts:tarantallegra",
+            "wizards_and_beasts:depulso",
+            "wizards_and_beasts:glacius"
+          ]
+        },
+        "count": 8,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 986,
+        "xp": 180
+      }
+    }
+  ]
+}

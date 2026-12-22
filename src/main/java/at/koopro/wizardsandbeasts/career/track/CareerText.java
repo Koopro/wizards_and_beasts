@@ -50,7 +50,8 @@ public final class CareerText {
 
     /**
      * The name of what an activity involved. Creature work names a creature; curse-breaking names a curse kind and
-     * treasure work a treasure site, both from {@code subject.<ns>.<path>}; trade names the location.
+     * treasure work a treasure site, both from {@code subject.<ns>.<path>}; trade names the location; a craft names the
+     * spell, brew, crop or wood in hand.
      */
     public static Component subject(ActivityType type, Identifier subject) {
         return switch (type) {
@@ -60,6 +61,14 @@ public final class CareerText {
                     Component.translatable("biome." + subject.getNamespace() + "." + subject.getPath());
             case GOODS_TRADED, COURIER_DELIVERED, COURIER_EXPRESS, TIME_TRIAL_FINISHED, TIME_TRIAL_PAR ->
                     Component.translatable("location." + subject.getNamespace() + "." + subject.getPath() + ".name");
+            case SPELL_PRACTISED, SPELL_COPIED ->
+                    Component.translatable("spell." + subject.getNamespace() + "." + subject.getPath() + ".name");
+            case BREW_FINISHED ->
+                    Component.translatable("brew." + subject.getNamespace() + "." + subject.getPath() + ".name");
+            case CROP_HARVESTED ->
+                    Component.translatable("block." + subject.getNamespace() + "." + subject.getPath());
+            case WAND_MADE ->
+                    Component.translatable("wand_wood." + subject.getNamespace() + "." + subject.getPath());
             default -> creature(subject);
         };
     }

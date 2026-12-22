@@ -396,6 +396,8 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
                 at.koopro.wizardsandbeasts.consumable.HogwartsComfort.scaleStudy(brewer, points));
         at.koopro.wizardsandbeasts.career.CareerWork.record(brewer,
                 at.koopro.wizardsandbeasts.career.CareerWork.Kind.BREWING);
+        at.koopro.wizardsandbeasts.career.track.CareerProgression.record(brewer,
+                at.koopro.wizardsandbeasts.career.track.ActivityType.BREW_FINISHED, net.minecraft.resources.Identifier.tryParse(p.brew()));
     }
 
     private @Nullable ServerPlayer brewer() {

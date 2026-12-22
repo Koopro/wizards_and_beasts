@@ -43,8 +43,12 @@ public record CareerView(int state, Component profession, Component rank, Compon
 
     private static final StreamCodec<ByteBuf, Component> TEXT = ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC;
 
-    /** One milestone of the next rank. */
-    public record GoalLine(Component text, int progress, int target) {
+    /**
+     * One milestone of the next rank.
+     *
+     * @param counted whether progress is a count worth showing ({@link CareerGoal#counted()})
+     */
+    public record GoalLine(Component text, int progress, int target, boolean counted) {
         public boolean met() {
             return progress >= target;
         }
@@ -53,6 +57,7 @@ public record CareerView(int state, Component profession, Component rank, Compon
                 TEXT, GoalLine::text,
                 ByteBufCodecs.VAR_INT, GoalLine::progress,
                 ByteBufCodecs.VAR_INT, GoalLine::target,
+                ByteBufCodecs.BOOL, GoalLine::counted,
                 GoalLine::new);
     }
 

@@ -408,7 +408,7 @@ public final class CareerProgression {
             CareerContext context = new ServerContext(player, record);
             for (CareerGoal goal : next.requires()) {
                 goals.add(new CareerView.GoalLine(goal.describe(), Math.min(goal.progress(context), goal.target()),
-                        goal.target()));
+                        goal.target(), goal.counted()));
             }
         }
         List<CareerView.ContractLine> active = new ArrayList<>();

@@ -1,9 +1,10 @@
 # Professions — career tracks, contracts and mastery
 
-> **Status:** Reference · last changed 2026-10-21. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2026-12-22. Describes the system as designed; where it disagrees with the code, the code wins.
 
 Status: implemented 2026-10-08. The Magizoologist is the reference track and is fully playable end to end.
-Every other career keeps its flat daily wage until it gets a track file.
+Since 2026-12-22 every career a player can take has a track (13 files). A career without one would keep its flat daily
+wage; only the Arithmancer has none, and nobody can take it (no Arithmancy exam).
 
 ## 1. The path
 
@@ -51,6 +52,14 @@ Each activity is one existing hook site. No new player action was invented.
 | `creature_bred` | `BondableBeast.spawnJuvenile`, credited to the owner of the young |
 | `creature_groomed` | `Groomable.onInteract`, on success |
 | `companion_trained`, `companion_mastered` | `Companions.afterChange`, when a companion first reaches the stage (see `COMPANIONS.md`) |
+| `spell_practised` | `SpellProficiencyTracker.recordSuccessfulHit`, only while the spell still counts as practice today |
+| `brew_finished` | `CauldronBlockEntity.reward`, one a batch |
+| `crop_harvested` | `HerbologyAbilityHandler.onBlockDrops`, ripe crops only |
+| `wand_made`, `wand_serviced` | `BenchMaking.firstSparks`; `WandRefineMenu`, `WandRestyleMenu` |
+| `spell_copied` | `SpellScriptoriumBlock`, on writing a spell out |
+| `post_sent` | `OwlPostService.sendStack` (needs a second player, so no contract asks for it) |
+
+These seven earn no house points (`ActivityType.housePoints`): they are common enough to fill the day's cap alone.
 
 Adding a career that counts something new takes two steps: add an `ActivityType` value, then add one
 `CareerProgression.record` call at the place where that activity happens.
@@ -157,6 +166,25 @@ On promotion the player gets:
 9. Complete research on dangerous beasts.
 10. Rise through five ranks to Master Magizoologist and receive Newt's Case: a sanctuary to keep creatures in.
 
+## 3a. The nine tracks of 2026-12-22
+
+Four ranks each at 0, 250, 800 and 1900 experience, wage ×1, 1.3, 1.7 and 2.2, fees of 1, 3 and 5 Galleons.
+
+| Career | Ranks | Work that counts | Lore |
+|---|---|---|---|
+| Healer | Trainee Healer, Healer, Senior Healer, Healer-in-Charge | healing brews, Episkey, Rennervate | first and last rank CANON (OotP ch. 22) |
+| Wandmaker | Apprentice, Journeyman, Wandmaker, Master | wands made, mended, restyled | ORIGINAL DESIGN |
+| Potioneer | Assistant, Potioneer, Master Potioneer, Society Member | every batch, ranks ask for different brews | the Society is CANON (HBP ch. 9), membership as a rank is ours |
+| Hit Wizard | Recruit, Hit Wizard, Squad Leader, Squad Commander | spells that stop without killing | the Squad is CANON, the ranks are ours |
+| Obliviator | Junior, Obliviator, Senior, Head Obliviator | confuse, repair, look for witnesses | Headquarters is CANON; Obliviate itself does nothing in the mod yet |
+| Unspeakable | Novice, Unspeakable, Senior, Keeper of Mysteries | many different charms, curses, old sites | the Department is CANON, the ranks are ours |
+| Professor | Assistant, Professor, Head of House, Deputy Head | spells written out for others | the last three are CANON posts |
+| Journalist | Cub Reporter, Reporter, Correspondent, Editor | country, ruins and creatures seen, post | reporter, correspondent and editor are CANON posts |
+| Herbologist | Greenhouse Hand, Gardener, Herbologist, Master | ripe crops, Mandrakes above all | ORIGINAL DESIGN |
+
+The leaflet shows the ladder before the career is taken: `CareerLadder` (rank ids and wages) is sent on joining and after
+a reload by `CareerLadderSyncEvents`.
+
 ## 4. Multiplayer, authority, persistence
 
 - **Server-authoritative.** All state is written by `CareerProgression` on the server, from server-side hooks.
@@ -181,12 +209,9 @@ On promotion the player gets:
    - `career.wizards_and_beasts.<profession>.contract.<id>`
    - `career.wizards_and_beasts.<profession>.contract.<id>.brief`
 3. If the career's work is not yet an `ActivityType`, add the value and one `record` call at its hook site.
-   Likely candidates:
-   - Healer or Potioneer: brew collected (`CauldronBlockEntity`).
-   - Wandmaker: wand finished (`WandmakersBenchMenu`).
-   - Auror: an incident or case closed (`MinistryTrace`). This needs the Ministry module and the law fixes
-     listed in `WIZARD_LIFE_AUDIT.md`, Phase 6.
-4. Add a data-join test like `CareerTrackDataTest` for the new file.
+4. Add `profession.<profession>.task`, the leaflet's "Work:" line, and `<rank key>.short` where a rank's full name repeats
+   the career.
+5. `EveryCareerTrackTest` checks the file against the data it names.
 
 ## 6. Tests
 

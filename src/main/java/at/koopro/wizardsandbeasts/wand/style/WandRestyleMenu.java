@@ -102,6 +102,8 @@ public class WandRestyleMenu extends AbstractContainerMenu {
                 if (taker instanceof ServerPlayer sp) {
                     at.koopro.wizardsandbeasts.career.CareerWork.record(sp,
                             at.koopro.wizardsandbeasts.career.CareerWork.Kind.WANDCRAFT);
+                    at.koopro.wizardsandbeasts.career.track.CareerProgression.record(sp,
+                            at.koopro.wizardsandbeasts.career.track.ActivityType.WAND_SERVICED, null);
                 }
                 for (Aspect aspect : Aspect.values()) {
                     data[aspect.ordinal()] = WandRestyle.KEEP;

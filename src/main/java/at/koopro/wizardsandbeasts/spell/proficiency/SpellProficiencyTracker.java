@@ -81,6 +81,9 @@ public final class SpellProficiencyTracker {
             // A duelling or charmwork career is paid for the day's practice (CareerWork).
             at.koopro.wizardsandbeasts.career.CareerWork.record(player, at.koopro.wizardsandbeasts.career.CareerWork.forSpell(
                     at.koopro.wizardsandbeasts.spell.core.Spells.byId(spellId)));
+            at.koopro.wizardsandbeasts.career.track.CareerProgression.record(player,
+                    at.koopro.wizardsandbeasts.career.track.ActivityType.SPELL_PRACTISED,
+                    at.koopro.wizardsandbeasts.spell.core.SpellIds.key(spellId));
         }
         ItemStack wandStack = at.koopro.wizardsandbeasts.util.WandHelper.getWandStack(player);
         if (!wandStack.isEmpty()) {

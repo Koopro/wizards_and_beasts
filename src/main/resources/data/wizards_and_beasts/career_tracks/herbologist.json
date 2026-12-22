@@ -1,0 +1,294 @@
+{
+  "_comment": "Herbologist career track. Herbology and its greenhouses are CANON; the ranks are ours. Ripe crops brought in are the work, magical plants are what the ranks ask for. The daily wage is CareerWork HARVEST (CareerProfile).",
+  "max_active": 2,
+  "board_size": 3,
+  "xp_rules": [
+    {
+      "when": {
+        "activity": "crop_harvested",
+        "species": [
+          "wizards_and_beasts:mandrake_crop"
+        ]
+      },
+      "xp": 12,
+      "daily_cap": 72
+    },
+    {
+      "when": {
+        "activity": "crop_harvested"
+      },
+      "xp": 2,
+      "daily_cap": 40
+    }
+  ],
+  "ranks": [
+    {
+      "id": "greenhouse_hand",
+      "xp": 0
+    },
+    {
+      "id": "gardener",
+      "xp": 250,
+      "wage_multiplier": 1.3,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 493
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "crop_harvested"
+          },
+          "count": 60
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:dragon_hide_gloves",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "herbologist",
+      "xp": 800,
+      "wage_multiplier": 1.7,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 1479
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "crop_harvested",
+            "species": [
+              "wizards_and_beasts:mandrake_crop"
+            ]
+          },
+          "count": 20
+        },
+        {
+          "type": "contracts_completed",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:field_coat_chest",
+          "count": 1,
+          "components": {
+            "wizards_and_beasts:outfit": {
+              "livery": "wizards_and_beasts:field_olive",
+              "rank": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "master_herbologist",
+      "xp": 1900,
+      "wage_multiplier": 2.2,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 2465
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "crop_harvested",
+            "species": [
+              "wizards_and_beasts:mandrake_crop"
+            ]
+          },
+          "count": 60
+        },
+        {
+          "type": "contracts_completed",
+          "count": 10
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:master_mantle_chest",
+          "count": 1,
+          "components": {
+            "wizards_and_beasts:outfit": {
+              "livery": "wizards_and_beasts:master_midnight",
+              "rank": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    {
+      "id": "kitchen_garden",
+      "min_rank": "greenhouse_hand",
+      "duration_days": 4,
+      "cooldown_days": 1,
+      "weight": 12,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "crop_harvested"
+        },
+        "count": 20
+      },
+      "reward": {
+        "knuts": 174,
+        "xp": 40
+      }
+    },
+    {
+      "id": "mixed_beds",
+      "min_rank": "greenhouse_hand",
+      "duration_days": 5,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "crop_harvested"
+        },
+        "count": 3,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 174,
+        "xp": 40
+      }
+    },
+    {
+      "id": "dittany",
+      "min_rank": "greenhouse_hand",
+      "duration_days": 4,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "delivery",
+        "item": "wizards_and_beasts:dittany",
+        "count": 6
+      },
+      "reward": {
+        "knuts": 145,
+        "xp": 35
+      }
+    },
+    {
+      "id": "earmuffs",
+      "min_rank": "gardener",
+      "duration_days": 6,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "crop_harvested",
+          "species": [
+            "wizards_and_beasts:mandrake_crop"
+          ]
+        },
+        "count": 4
+      },
+      "reward": {
+        "knuts": 319,
+        "xp": 70
+      }
+    },
+    {
+      "id": "gillyweed",
+      "min_rank": "gardener",
+      "duration_days": 5,
+      "cooldown_days": 2,
+      "weight": 8,
+      "objective": {
+        "type": "delivery",
+        "item": "wizards_and_beasts:gillyweed",
+        "count": 4
+      },
+      "reward": {
+        "knuts": 160,
+        "xp": 55
+      }
+    },
+    {
+      "id": "big_harvest",
+      "min_rank": "gardener",
+      "duration_days": 5,
+      "cooldown_days": 2,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "crop_harvested"
+        },
+        "count": 60
+      },
+      "reward": {
+        "knuts": 319,
+        "xp": 70
+      }
+    },
+    {
+      "id": "mandrake_order",
+      "min_rank": "herbologist",
+      "duration_days": 7,
+      "cooldown_days": 3,
+      "weight": 8,
+      "objective": {
+        "type": "delivery",
+        "item": "wizards_and_beasts:mandrake",
+        "count": 8
+      },
+      "reward": {
+        "knuts": 435,
+        "xp": 100
+      }
+    },
+    {
+      "id": "mandrake_bed",
+      "min_rank": "herbologist",
+      "duration_days": 8,
+      "cooldown_days": 3,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "crop_harvested",
+          "species": [
+            "wizards_and_beasts:mandrake_crop"
+          ]
+        },
+        "count": 12
+      },
+      "reward": {
+        "knuts": 580,
+        "xp": 120
+      }
+    },
+    {
+      "id": "all_beds",
+      "min_rank": "master_herbologist",
+      "duration_days": 8,
+      "cooldown_days": 4,
+      "weight": 6,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "crop_harvested"
+        },
+        "count": 5,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 725,
+        "xp": 150
+      }
+    }
+  ]
+}

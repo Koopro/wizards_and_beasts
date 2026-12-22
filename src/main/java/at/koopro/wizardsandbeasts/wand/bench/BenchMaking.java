@@ -6,6 +6,8 @@ import at.koopro.wizardsandbeasts.item.wand.WandCoreMaterialItem;
 import at.koopro.wizardsandbeasts.network.wand.BenchBeatStartPayload;
 import at.koopro.wizardsandbeasts.career.Profession;
 import at.koopro.wizardsandbeasts.career.CareerWork;
+import at.koopro.wizardsandbeasts.career.track.ActivityType;
+import at.koopro.wizardsandbeasts.career.track.CareerProgression;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.skill.SkillSystemAPI;
 import at.koopro.wizardsandbeasts.skill.vocation.VocationHelper;
@@ -244,6 +246,7 @@ public final class BenchMaking {
                 Math.round(integrity * 100f)), false);
         // A wand finished at the bench is a Wandmaker's day of work.
         CareerWork.record(player, CareerWork.Kind.WANDCRAFT);
+        CareerProgression.record(player, ActivityType.WAND_MADE, wood);
     }
 
     private static final DustParticleOptions RED = new DustParticleOptions(0xC8202A, 1.1f);

@@ -15,6 +15,7 @@ import at.koopro.wizardsandbeasts.career.Profession;
 import at.koopro.wizardsandbeasts.career.CareerProfile;
 import at.koopro.wizardsandbeasts.career.CareerWork;
 import at.koopro.wizardsandbeasts.career.track.ActivityType;
+import at.koopro.wizardsandbeasts.career.track.CareerLadder;
 import at.koopro.wizardsandbeasts.career.track.CareerProgression;
 import at.koopro.wizardsandbeasts.career.track.CareerTracks;
 import at.koopro.wizardsandbeasts.career.track.CareerView;
@@ -73,6 +74,12 @@ final class CareerTests {
         tests.add("career_without_track_is_unchanged",
                 "career: a career with no track keeps its flat wage and records nothing",
                 CareerTests::flatCareerUnchanged);
+        tests.add("career_every_offered_career_leads_somewhere",
+                "career: every career a player can take has ranks, and its wage rises along them",
+                CareerTests::everyCareerHasALadder);
+        tests.add("career_practice_counts_for_the_trade",
+                "career: a Disarming Charm landed in practice pays a Hit Wizard experience, and no house points",
+                CareerTests::practiceCountsForTheTrade);
     }
 
     // -- helpers ---------------------------------------------------------------------------------------
@@ -299,17 +306,49 @@ final class CareerTests {
     }
 
     private static void flatCareerUnchanged(GameTestHelper helper) {
-        // A profession with no career_tracks/ file. (The Auror was this example until the Auror Office got a track.)
-        ServerPlayer player = wizard(helper, "FlatJournalist");
+        // Every offered career has a track; the Arithmancer is offered to nobody, so no file can ever give it one.
+        ServerPlayer player = wizard(helper, "FlatArithmancer");
         try {
-            player.setData(ModAttachments.PROFESSION_DATA.get(), PlayerProfessionData.chosen(Profession.JOURNALIST, 1));
+            player.setData(ModAttachments.PROFESSION_DATA.get(), PlayerProfessionData.chosen(Profession.ARITHMANCER, 1));
             CareerProgression.record(player, ActivityType.CREATURE_FED, creature("niffler"));
             check(helper, player.getData(ModAttachments.CAREER_PROGRESS.get()).equals(PlayerCareerProgress.EMPTY),
                     () -> "a career without a track recorded progress");
-            check(helper, CareerProgression.wageMultiplier(player, Profession.JOURNALIST) == 1.0f,
+            check(helper, CareerProgression.wageMultiplier(player, Profession.ARITHMANCER) == 1.0f,
                     () -> "a career without a track has a wage multiplier");
             check(helper, CareerProgression.view(player).state() == CareerView.FLAT_CAREER,
-                    () -> "the Journalist's view is not the flat view");
+                    () -> "the Arithmancer's view is not the flat view");
+            helper.succeed();
+        } finally {
+            retire(helper, player);
+        }
+    }
+
+    private static void everyCareerHasALadder(GameTestHelper helper) {
+        Map<Profession, CareerLadder> ladders = CareerLadder.all();
+        for (Profession profession : Profession.values()) {
+            if (!profession.offered()) {
+                continue;
+            }
+            CareerLadder ladder = ladders.get(profession);
+            check(helper, ladder != null && ladder.steps().size() >= 4, () -> profession + " leads nowhere");
+            List<CareerLadder.Step> steps = ladder.steps();
+            check(helper, steps.getLast().wageKnuts() > steps.getFirst().wageKnuts(),
+                    () -> profession + " never earns more than on its first day");
+        }
+        helper.succeed();
+    }
+
+    private static void practiceCountsForTheTrade(GameTestHelper helper) {
+        ServerPlayer player = wizard(helper, "Disarmer");
+        try {
+            player.setData(ModAttachments.PROFESSION_DATA.get(), PlayerProfessionData.chosen(Profession.HIT_WIZARD, 1));
+            at.koopro.wizardsandbeasts.spell.proficiency.SpellProficiencyTracker.recordSuccessfulHit(player,
+                    "wizards_and_beasts:expelliarmus");
+            // A Java spell carries a bare id; the track names it in full like any other.
+            at.koopro.wizardsandbeasts.spell.proficiency.SpellProficiencyTracker.recordSuccessfulHit(player, "protego");
+            int xp = player.getData(ModAttachments.CAREER_PROGRESS.get()).track("hit_wizard").xp();
+            check(helper, xp == 4, () -> "two spells of the trade paid " + xp + " experience, not 4");
+            check(helper, !ActivityType.SPELL_PRACTISED.housePoints(), () -> "practice fills the house's daily cap");
             helper.succeed();
         } finally {
             retire(helper, player);

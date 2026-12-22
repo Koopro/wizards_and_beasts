@@ -20,8 +20,11 @@ import at.koopro.wizardsandbeasts.career.ProfessionEligibility;
 import at.koopro.wizardsandbeasts.career.ProfessionEligibility.Requirement;
 import at.koopro.wizardsandbeasts.education.exam.Qualification;
 import at.koopro.wizardsandbeasts.career.CareerProfile;
+import at.koopro.wizardsandbeasts.career.track.CareerLadder;
+import at.koopro.wizardsandbeasts.client.career.ClientCareerState;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -49,8 +52,9 @@ import java.util.Map;
  * room fills with leaflets and pamphlets about wizarding careers (CANON, OotP ch.29). Every career here is one
  * leaflet; those a player's grades open are crisp and ticked, the rest are faded and name the first grade still
  * missing ("Potions A"), so the list answers "why not?" at a glance instead of saying "Not qualified". The picked
- * leaflet opens on the right: its headline (ORIGINAL DESIGN, one per career), the work and the day's wage, and
- * every grade it asks for next to the player's own. Choosing still goes through the confirm card.
+ * leaflet opens on the right: its headline (ORIGINAL DESIGN, one per career), every grade it asks for next to the
+ * player's own, and where it leads: the ranks with their wage a day ({@link CareerLadder}). Choosing still goes
+ * through the confirm card. A career nobody can take ({@link Profession#offered()}) has no leaflet.
  *
  * <p>Eligibility is {@link ProfessionEligibility}'s, the same rule the server applies on choosing.
  */
@@ -83,6 +87,12 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
     private static final int BAND_INK = 0xFFE9DCC0;
     private static final int BAND_INK_2 = 0xFFEBC874;
 
+    /** The careers with a leaflet, in the order they lie on the desk. */
+    private static final List<Profession> LEAFLETS =
+            Arrays.stream(Profession.values()).filter(Profession::offered).toList();
+    /** From this many grades on, each takes one line instead of two, so the ranks still fit below them. */
+    private static final int MANY_GRADES = 4;
+
     /** What lies on each leaflet's cover: an item of the trade, looked up by id so a missing one falls back to paper. */
     private static final Map<Profession, String> ICONS = new EnumMap<>(Map.ofEntries(
             Map.entry(Profession.AUROR, "auror_robe_chest"),
@@ -97,7 +107,6 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
             Map.entry(Profession.PROFESSOR, "quill"),
             Map.entry(Profession.QUIDDITCH_PLAYER, "quaffle"),
             Map.entry(Profession.JOURNALIST, "daily_prophet"),
-            Map.entry(Profession.ARITHMANCER, "potion_recipe_page"),
             Map.entry(Profession.HERBOLOGIST, "mandrake")));
 
     private final Map<OWLSubject, OWLGrade> grades;
@@ -108,15 +117,15 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
     public ProfessionSelectionScreen(@NonNull Map<OWLSubject, OWLGrade> grades) {
         super(Component.translatable("owls.screen.profession_title"));
         this.grades = grades;
-        Profession first = Profession.values()[0];
-        for (Profession p : Profession.values()) {
+        Profession first = LEAFLETS.getFirst();
+        for (Profession p : LEAFLETS) {
             if (isClientEligible(p)) {
                 first = p;
                 break;
             }
         }
         this.picked = first;
-        for (Profession p : Profession.values()) {
+        for (Profession p : LEAFLETS) {
             Item item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, ICONS.get(p)));
             icons.put(p, new ItemStack(item == Items.AIR ? Items.PAPER : item));
         }
@@ -190,13 +199,13 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
         McStylePanel.drawTiled(g, DESK, bx, by, W, H, 32);
         ExamInk.outline(g, bx, by, W, H, DESK_EDGE);
         g.drawString(font, title.getString().toUpperCase(Locale.ROOT), bx + 12, by + 8, DESK_INK, false);
-        long open = Arrays.stream(Profession.values()).filter(this::isClientEligible).count();
-        Component count = Component.translatable("owls.leaflet.count", open, Profession.values().length);
+        long open = LEAFLETS.stream().filter(this::isClientEligible).count();
+        Component count = Component.translatable("owls.leaflet.count", open, LEAFLETS.size());
         g.drawString(font, count, bx + W - 12 - font.width(count), by + 8, DESK_INK_2, false);
 
         int hovered = leafAt(mouseX, mouseY);
-        for (Profession prof : Profession.values()) {
-            renderLeaflet(g, prof, prof.ordinal() == hovered);
+        for (Profession prof : LEAFLETS) {
+            renderLeaflet(g, prof, LEAFLETS.indexOf(prof) == hovered);
         }
         renderPamphlet(g);
         g.pose().popMatrix();
@@ -206,7 +215,7 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
     }
 
     private void renderLeaflet(GuiGraphics g, Profession prof, boolean hovered) {
-        int i = prof.ordinal();
+        int i = LEAFLETS.indexOf(prof);
         boolean isPicked = prof == picked;
         int x = leafX(i);
         int y = leafY(i) - (isPicked ? 3 : 0);
@@ -236,9 +245,6 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
         int ly = y + LEAF_H - 13;
         if (eligible) {
             GuiText.drawFittedCentered(g, font, "✔", x, ly, LEAF_W, WizardsPalette.PAGE_GOOD);
-        } else if (!prof.offered()) {
-            GuiText.drawFittedCentered(g, font, Component.translatable("owls.leaflet.not_examined").getString(), x + 2, ly,
-                    LEAF_W - 4, WizardsPalette.PAGE_INK_3);
         } else {
             GuiText.drawFittedCentered(g, font, missingLine(prof), x + 2, ly, LEAF_W - 4, WizardsPalette.PAGE_RUBRIC);
         }
@@ -288,25 +294,30 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
             y += 10;
         }
         y += 4;
-        if (picked.offered()) {
-            ExamInk.ledger(g, font, Component.translatable("owls.leaflet.wage"),
-                    Component.literal(CurrencyHelper.formatFromKnuts(profile.dailyWage())), x, x + w - 4, y);
-            y += 14;
+        y = header(g, x, y, w, "owls.leaflet.asks", null);
+        y = renderGrades(g, x, y, w) + 4;
+        y = header(g, x, y, w, "owls.leaflet.leads", Component.translatable("owls.leaflet.a_day"));
+        renderRanks(g, x, y, w);
+        g.drawString(font, UiText.fit(font, Component.translatable("owls.leaflet.task", Component.translatable(
+                "profession." + picked.name().toLowerCase(Locale.ROOT) + ".task")).getString(), w), x,
+                boardY() + H - 10 - BUTTON_H - 19, WizardsPalette.PAGE_INK_2, false);
+    }
+
+    /** A section's name in rubric over a rule, with a quiet word at its right end. Returns the y below it. */
+    private int header(GuiGraphics g, int x, int y, int w, String key, @Nullable Component aside) {
+        g.drawString(font, Component.translatable(key), x, y, WizardsPalette.PAGE_RUBRIC, false);
+        if (aside != null) {
+            g.drawString(font, aside, x + w - font.width(aside), y, WizardsPalette.PAGE_INK_3, false);
         }
-        g.drawString(font, Component.translatable("owls.leaflet.asks"), x, y, WizardsPalette.PAGE_RUBRIC, false);
-        g.fill(x, y + 10, x + font.width(Component.translatable("owls.leaflet.asks")) + 4, y + 11, WizardsPalette.PAGE_RUBRIC);
-        y += 15;
-        if (!picked.offered()) {
-            for (FormattedCharSequence seq : font.split(Component.translatable("owls.career.not_offered"), w)) {
-                g.drawString(font, seq, x, y, WizardsPalette.PAGE_INK_3, false);
-                y += 10;
-            }
-            return;
-        }
+        g.fill(x, y + 9, x + w, y + 10, WizardsPalette.PAGE_RUBRIC);
+        return y + 12;
+    }
+
+    private int renderGrades(GuiGraphics g, int x, int y, int w) {
         if (picked == Profession.PROFESSOR) {
-            boolean ok = isClientEligible(picked);
-            requirementRow(g, x, y, w, Component.translatable("owls.leaflet.any_o_long").getString(), null, ok);
-            return;
+            requirementRow(g, x, y, w, Component.translatable("owls.leaflet.any_o_long").getString(), null,
+                    isClientEligible(picked));
+            return y + (isClientEligible(picked) ? 10 : 19);
         }
         List<Requirement> reqs = requirements(picked);
         if (reqs.isEmpty()) {
@@ -314,17 +325,71 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
                 g.drawString(font, seq, x, y, WizardsPalette.PAGE_INK_3, false);
                 y += 10;
             }
-            return;
+            return y;
         }
+        boolean brief = reqs.size() >= MANY_GRADES;
         for (Requirement r : reqs) {
             String level = Component.translatable(r.level() == Qualification.OWL ? "education.level.owl"
                     : "education.level.newt").getString();
             Map<OWLSubject, OWLGrade> sheet = r.level() == Qualification.OWL ? grades : ClientOWLCache.getNewtGrades();
             OWLGrade yours = sheet.get(r.subject());
-            requirementRow(g, x, y, w, level + " " + Component.translatable(r.subject().translationKey()).getString() + " "
-                    + r.minGrade().name(), yours, met(r));
-            y += 19;
+            String subject = Component.translatable(r.subject().translationKey() + (brief ? ".short" : "")).getString();
+            String text = level + " " + subject + " " + r.minGrade().name();
+            if (brief) {
+                briefRow(g, x, y, w, text, yours, met(r));
+                y += 10;
+            } else {
+                requirementRow(g, x, y, w, text, yours, met(r));
+                y += 19;
+            }
         }
+        return y;
+    }
+
+    /**
+     * The ranks as a chain of small squares, each with its wage a day. The first is inked: it is what taking the
+     * leaflet's post gives. A career without a track on this server is one post at one wage.
+     */
+    private void renderRanks(GuiGraphics g, int x, int y, int w) {
+        CareerLadder ladder = ClientCareerState.ladder(picked);
+        if (ladder == null) {
+            rankRow(g, x, y, w, Component.translatable(picked.translationKey()).getString(),
+                    CareerProfile.of(picked).dailyWage(), true);
+            return;
+        }
+        for (int i = 0; i < ladder.steps().size(); i++) {
+            CareerLadder.Step step = ladder.steps().get(i);
+            if (i > 0) {
+                g.fill(x + 2, y - 4, x + 3, y + 2, LEAF_EDGE);
+            }
+            rankRow(g, x, y, w, rankName(picked, step.rankId()), step.wageKnuts(), i == 0);
+            y += 10;
+        }
+    }
+
+    private void rankRow(GuiGraphics g, int x, int y, int w, String name, long wage, boolean first) {
+        // To the nearest Sickle: a leaflet names a round figure, and odd Knuts would crowd out the rank's name.
+        String pay = CurrencyHelper.formatFromKnuts(
+                Math.round(wage / (double) CurrencyHelper.KNUTS_PER_SICKLE) * CurrencyHelper.KNUTS_PER_SICKLE);
+        g.fill(x, y + 2, x + 5, y + 7, first ? BAND : LEAF_EDGE);
+        int ink = first ? WizardsPalette.PAGE_INK : WizardsPalette.PAGE_INK_2;
+        g.drawString(font, UiText.fit(font, name, w - 9 - font.width(pay) - 4), x + 9, y, ink, false);
+        g.drawString(font, pay, x + w - font.width(pay), y, ink, false);
+    }
+
+    /** A rank's name, or the short form it has where the full one repeats the career ("Senior Magizoologist"). */
+    private static String rankName(Profession career, String rankId) {
+        String key = "career.wizards_and_beasts." + career.name().toLowerCase(Locale.ROOT) + ".rank." + rankId;
+        return I18n.get(I18n.exists(key + ".short") ? key + ".short" : key);
+    }
+
+    /** "✔ N.E.W.T. Defence E" with the player's own grade at the right end. */
+    private void briefRow(GuiGraphics g, int x, int y, int w, String text, @Nullable OWLGrade yours, boolean ok) {
+        int colour = ok ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_RUBRIC;
+        String own = yours == null ? "–" : yours.name();
+        g.drawString(font, ok ? "✔" : "✕", x, y, colour, false);
+        g.drawString(font, UiText.fit(font, text, w - 14 - font.width(own)), x + 10, y, WizardsPalette.PAGE_INK, false);
+        g.drawString(font, own, x + w - font.width(own), y, colour, false);
     }
 
     /** "✔ O.W.L. Charms A" and under it "yours: O", green when met, red when not. */
@@ -343,8 +408,8 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
     private int leafAt(double mouseX, double mouseY) {
         double dx = (mouseX - originX) / guiScale + designLeft;
         double dy = (mouseY - originY) / guiScale + designTop;
-        for (Profession prof : Profession.values()) {
-            int i = prof.ordinal();
+        for (Profession prof : LEAFLETS) {
+            int i = LEAFLETS.indexOf(prof);
             int x = leafX(i);
             int y = leafY(i);
             if (dx >= x && dx < x + LEAF_W && dy >= y - 3 && dy < y + LEAF_H) {
@@ -368,7 +433,7 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
         }
         int i = leafAt(event.x(), event.y());
         if (i >= 0) {
-            pick(Profession.values()[i]);
+            pick(LEAFLETS.get(i));
             return true;
         }
         return super.mouseClicked(event, doubleClick);
@@ -387,9 +452,9 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
             default -> 0;
         };
         if (step != 0) {
-            int next = picked.ordinal() + step;
-            if (next >= 0 && next < Profession.values().length) {
-                pick(Profession.values()[next]);
+            int next = LEAFLETS.indexOf(picked) + step;
+            if (next >= 0 && next < LEAFLETS.size()) {
+                pick(LEAFLETS.get(next));
             }
             return true;
         }

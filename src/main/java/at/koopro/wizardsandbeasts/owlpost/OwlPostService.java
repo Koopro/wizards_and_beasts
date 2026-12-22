@@ -122,6 +122,8 @@ public final class OwlPostService {
                 at.koopro.wizardsandbeasts.registry.ModSounds.OWL_POST_ARRIVE.get(), SoundSource.PLAYERS, 0.6f, 1.1f);
         // Correspondence is a Journalist's working day.
         at.koopro.wizardsandbeasts.career.CareerWork.record(sender, at.koopro.wizardsandbeasts.career.CareerWork.Kind.CORRESPONDENCE);
+        at.koopro.wizardsandbeasts.career.track.CareerProgression.record(sender,
+                at.koopro.wizardsandbeasts.career.track.ActivityType.POST_SENT, null);
         return SendResult.SENT;
     }
 

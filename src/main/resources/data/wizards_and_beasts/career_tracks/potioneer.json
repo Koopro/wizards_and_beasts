@@ -1,0 +1,317 @@
+{
+  "_comment": "Potioneer career track. The Most Extraordinary Society of Potioneers is CANON (HBP ch. 9, founded by Hector Dagworth-Granger), membership as the top rank is ours. Every finished batch counts, new brews are what the ranks ask for. The daily wage is CareerWork BREWING (CareerProfile).",
+  "max_active": 2,
+  "board_size": 3,
+  "xp_rules": [
+    {
+      "when": {
+        "activity": "brew_finished"
+      },
+      "xp": 18,
+      "daily_cap": 108
+    },
+    {
+      "when": {
+        "activity": "goods_traded",
+        "species": [
+          "wizards_and_beasts:apothecary"
+        ]
+      },
+      "xp": 3,
+      "daily_cap": 15
+    }
+  ],
+  "ranks": [
+    {
+      "id": "assistant",
+      "xp": 0
+    },
+    {
+      "id": "potioneer",
+      "xp": 250,
+      "wage_multiplier": 1.3,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 493
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "brew_finished"
+          },
+          "count": 3,
+          "distinct": true
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:potioneer_coat_chest",
+          "count": 1,
+          "components": {
+            "wizards_and_beasts:outfit": {
+              "livery": "wizards_and_beasts:potioneer_bottle",
+              "rank": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "master_potioneer",
+      "xp": 800,
+      "wage_multiplier": 1.7,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 1479
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "brew_finished"
+          },
+          "count": 7,
+          "distinct": true
+        },
+        {
+          "type": "contracts_completed",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:potioneer_coat_chest",
+          "count": 1,
+          "components": {
+            "wizards_and_beasts:outfit": {
+              "livery": "wizards_and_beasts:potioneer_black",
+              "rank": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "society_member",
+      "xp": 1900,
+      "wage_multiplier": 2.2,
+      "requires": [
+        {
+          "type": "fee",
+          "knuts": 2465
+        },
+        {
+          "type": "activity_total",
+          "when": {
+            "activity": "brew_finished"
+          },
+          "count": 12,
+          "distinct": true
+        },
+        {
+          "type": "contracts_completed",
+          "count": 10
+        }
+      ],
+      "rewards": [
+        {
+          "id": "wizards_and_beasts:master_mantle_chest",
+          "count": 1,
+          "components": {
+            "wizards_and_beasts:outfit": {
+              "livery": "wizards_and_beasts:master_midnight",
+              "rank": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "contracts": [
+    {
+      "id": "boils",
+      "min_rank": "assistant",
+      "duration_days": 4,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished",
+          "species": [
+            "wizards_and_beasts:cure_for_boils"
+          ]
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 145,
+        "xp": 35
+      }
+    },
+    {
+      "id": "three_cauldrons",
+      "min_rank": "assistant",
+      "duration_days": 4,
+      "cooldown_days": 1,
+      "weight": 12,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished"
+        },
+        "count": 3
+      },
+      "reward": {
+        "knuts": 203,
+        "xp": 45
+      }
+    },
+    {
+      "id": "swelling",
+      "min_rank": "assistant",
+      "duration_days": 5,
+      "cooldown_days": 2,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished",
+          "species": [
+            "wizards_and_beasts:swelling_solution"
+          ]
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 174,
+        "xp": 40
+      }
+    },
+    {
+      "id": "sharp_wits",
+      "min_rank": "potioneer",
+      "duration_days": 5,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished",
+          "species": [
+            "wizards_and_beasts:wit_sharpening_potion"
+          ]
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 348,
+        "xp": 70
+      }
+    },
+    {
+      "id": "strength",
+      "min_rank": "potioneer",
+      "duration_days": 6,
+      "cooldown_days": 2,
+      "weight": 10,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished",
+          "species": [
+            "wizards_and_beasts:strengthening_solution"
+          ]
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 377,
+        "xp": 75
+      }
+    },
+    {
+      "id": "variety",
+      "min_rank": "potioneer",
+      "duration_days": 7,
+      "cooldown_days": 2,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished"
+        },
+        "count": 3,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 435,
+        "xp": 90
+      }
+    },
+    {
+      "id": "peace",
+      "min_rank": "master_potioneer",
+      "duration_days": 7,
+      "cooldown_days": 3,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished",
+          "species": [
+            "wizards_and_beasts:draught_of_peace"
+          ]
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 580,
+        "xp": 110
+      }
+    },
+    {
+      "id": "moon",
+      "min_rank": "master_potioneer",
+      "duration_days": 8,
+      "cooldown_days": 3,
+      "weight": 8,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished",
+          "species": [
+            "wizards_and_beasts:wolfsbane_potion"
+          ]
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 725,
+        "xp": 140
+      }
+    },
+    {
+      "id": "golden",
+      "min_rank": "society_member",
+      "duration_days": 12,
+      "cooldown_days": 5,
+      "weight": 5,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "brew_finished",
+          "species": [
+            "wizards_and_beasts:felix_felicis"
+          ]
+        },
+        "count": 1
+      },
+      "reward": {
+        "knuts": 1479,
+        "xp": 240
+      }
+    }
+  ]
+}

@@ -96,7 +96,7 @@ public final class CareerTab extends ScrollingTab {
         }
         // Experience is one more thing asked for, so it stands in the same list.
         List<CareerView.GoalLine> asked = new ArrayList<>(view.goals());
-        asked.add(new CareerView.GoalLine(Component.translatable(KEY + "xp"), view.xp(), view.nextXp()));
+        asked.add(new CareerView.GoalLine(Component.translatable(KEY + "xp"), view.xp(), view.nextXp(), true));
         long done = asked.stream().filter(CareerView.GoalLine::met).count();
         y = SheetDraw.head(g, font, x, y, w, Component.translatable(KEY + "next", view.nextRank()),
                 Component.translatable(KEY + "done", done, asked.size()), S.ink2());
@@ -104,7 +104,7 @@ public final class CareerTab extends ScrollingTab {
             boolean met = goal.met();
             SheetDraw.tick(g, x, y - 1, met);
             // A thing done once is ticked or not; only what is counted shows a count.
-            Component count = goal.target() <= 1 ? Component.empty()
+            Component count = !goal.counted() || goal.target() <= 1 ? Component.empty()
                     : Component.translatable(KEY + "count", Math.min(goal.progress(), goal.target()), goal.target());
             UiText.drawFit(g, font, S, goal.text(), x + 13, y, w - 13 - font.width(count) - 6, met ? S.ink3() : S.ink());
             UiText.drawRight(g, font, S, count, x + w, y, met ? S.ink3() : S.ink2());

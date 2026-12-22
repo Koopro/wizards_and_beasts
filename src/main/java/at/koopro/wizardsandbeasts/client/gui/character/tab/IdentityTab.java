@@ -404,7 +404,7 @@ public final class IdentityTab extends ScrollingTab {
         tip.add(wage);
         for (CareerView.GoalLine goal : view.goals()) {
             tip.add(Component.literal(goal.met() ? "✔ " : "• ").append(goal.text())
-                    .append(" " + Math.min(goal.progress(), goal.target()) + "/" + goal.target()));
+                    .append(goal.counted() ? " " + Math.min(goal.progress(), goal.target()) + "/" + goal.target() : ""));
         }
         tip.add(open(tab));
         float fraction = top ? 1.0f : view.xp() / (float) Math.max(1, view.nextXp());

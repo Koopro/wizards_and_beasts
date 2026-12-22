@@ -88,7 +88,36 @@ public enum ActivityType implements StringRepresentable {
      * A case an Auror held was closed by a hearing or an apprehension — whatever the verdict. Aurors are paid for
      * closing cases, never for convictions.
      */
-    CASE_CLOSED;
+    CASE_CLOSED,
+    /**
+     * A spell cast to effect that still counted as practice today ({@code spell.proficiency}), so at most
+     * {@code SpellPractice.DAILY_PRACTICE} a day for each spell. The subject is the spell; a track names the spells its
+     * trade uses.
+     */
+    SPELL_PRACTISED,
+    /** A brew bottled from a cauldron, one record a batch however many doses. The subject is the brew. */
+    BREW_FINISHED,
+    /** A ripe crop brought in. The subject is the crop's block. */
+    CROP_HARVESTED,
+    /** A wand finished at the bench. The subject is its wood. */
+    WAND_MADE,
+    /** A wand mended, refined or restyled at the bench. */
+    WAND_SERVICED,
+    /** A spell written out at the Study Lectern for someone else to learn. The subject is the spell. */
+    SPELL_COPIED,
+    /** A letter or parcel sent to another wizard by owl. */
+    POST_SENT;
+
+    /**
+     * Whether doing it earns house points. The work of a trade does not: it is common enough to fill the day's cap on
+     * its own, and practice, brewing and harvests already pay in what they are.
+     */
+    public boolean housePoints() {
+        return switch (this) {
+            case SPELL_PRACTISED, BREW_FINISHED, CROP_HARVESTED, WAND_MADE, WAND_SERVICED, SPELL_COPIED, POST_SENT -> false;
+            default -> true;
+        };
+    }
 
     public static final Codec<ActivityType> CODEC = StringRepresentable.fromEnum(ActivityType::values);
 
