@@ -5,11 +5,8 @@ import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import at.koopro.wizardsandbeasts.client.gui.WizardsAndBeastsUiTokens;
-import at.koopro.wizardsandbeasts.client.gui.util.GuiScaleHelper;
-import at.koopro.wizardsandbeasts.skill.data.PlayerSkillData;
 import at.koopro.wizardsandbeasts.skill.Skill;
 import at.koopro.wizardsandbeasts.skill.SkillEffectSummary;
-import at.koopro.wizardsandbeasts.skill.SkillSystemAPI;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
@@ -18,13 +15,8 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * Chrome for the {@link SkillTreeScreen}: window frame, footer, hover tooltip and display-name
- * resolution.
- *
- * <p>Every piece here is a sprite from the {@code star_chart} skin or the chart's own set. It used
- * to be {@code fill()} rectangles and a hand-rolled border, which is why a screen whose stars were
- * soft antialiased art sat inside hard flat boxes. The only thing this class draws directly is
- * text, always in the page's ink and never with a shadow.
+ * The star's card on the {@link SkillTreeScreen} and the resolving of display names. Text is always written in the
+ * page's ink, never with a shadow.
  */
 public final class SkillTreeRenderHelper {
 
@@ -40,127 +32,6 @@ public final class SkillTreeRenderHelper {
      */
     public static String resolveDisplayName(String raw) {
         return I18n.exists(raw) ? I18n.get(raw) : raw;
-    }
-
-    /**
-     * Clearance from the panel's outer edge to anything drawn inside it. The frame's double ink
-     * rule sits 4 and 6px in at native size, whatever the panel scale, so this is not scaled.
-     */
-    private static final int FRAME_CLEAR = 8;
-    /** The divider sprite's height: its two lines fall 3 and 5px below the y it is drawn at. */
-    private static final int RULE_SPRITE_H = 8;
-
-    /**
-     * The header rule's y: directly above the chart well, so the rule, the well and the vocation
-     * button share one budget at every panel scale instead of three scaled tokens that collide.
-     */
-    public static int headerRuleY(GuiScaleHelper.Layout layout) {
-        return layout.panelY() + layout.s(WizardsAndBeastsUiTokens.SkillTree.VIEWPORT_Y) - RULE_SPRITE_H;
-    }
-
-    /**
-     * The header row's top: the vocation button sits on the rule, clear of the frame's rules.
-     *
-     * <p>It used to hang at {@code panelY + s(3)}, straight across the double ink rule, which a
-     * dark leather frame hid and a paper page does not.
-     */
-    public static int headerRowY(GuiScaleHelper.Layout layout, int rowH) {
-        return Math.max(layout.panelY() + FRAME_CLEAR, headerRuleY(layout) + 2 - rowH);
-    }
-
-    /**
-     * The window: a nine-sliced {@code star_chart} panel, the title written on the sheet over a
-     * rule, and a seal in each top corner.
-     *
-     * <p>This used to tile a flat {@code skill_tree/panel.png} and stroke a two-colour border with
-     * four {@code fill}s. The title is written in the page's ink with no shadow: a drop shadow on
-     * paper reads as a misprint.
-     */
-    public static void renderWindowFrame(GuiGraphics graphics, Font font, GuiScaleHelper.Layout layout,
-                                         String title) {
-        int panelX = layout.panelX();
-        int panelY = layout.panelY();
-        int panelW = layout.panelW();
-        McStylePanel.drawSkinPanel(graphics, SKIN, panelX, panelY, panelW, layout.panelH());
-
-        int pad = WizardsMetrics.SPACE_L;
-        McStylePanel.drawSkinDivider(graphics, SKIN, panelX + pad, headerRuleY(layout), panelW - pad * 2);
-
-        int seal = layout.s(WizardsAndBeastsUiTokens.SkillTree.SEAL_INSET);
-        McStylePanel.drawSkinSeal(graphics, SKIN, panelX + seal, panelY + seal);
-        McStylePanel.drawSkinSeal(graphics, SKIN,
-                panelX + panelW - seal - McStylePanel.SEAL_SIZE, panelY + seal);
-
-        // Centred on the vocation button's row, so the header reads as one line of type.
-        int rowH = layout.s(WizardsAndBeastsUiTokens.SkillTree.VOCATION_BUTTON_H);
-        int titleY = headerRowY(layout, rowH) + (rowH - font.lineHeight) / 2 + 1;
-        graphics.drawString(font, title, panelX + panelW / 2 - font.width(title) / 2, titleY,
-                SKIN.ink(), false);
-    }
-
-    /**
-     * Earned / spent / cap counter over a recessed strip, with the campaign progress as a bar.
-     *
-     * <p>The bar is the one piece of new information: "Earned 21/60" is a number a player has to
-     * read and divide, and the same fact as a filled track is read at a glance.
-     */
-    public static void renderFooter(GuiGraphics graphics, Font font, GuiScaleHelper.Layout layout,
-                                    PlayerSkillData data) {
-        int pad = layout.s(WizardsAndBeastsUiTokens.SkillTree.CHROME_PAD);
-        int footerH = layout.s(WizardsAndBeastsUiTokens.SkillTree.FOOTER_HEIGHT);
-        int footerY = layout.panelY() + layout.panelH() - footerH - pad;
-        int footerX = layout.panelX() + pad;
-        int footerW = layout.panelW() - pad * 2;
-
-        McStylePanel.drawSkinInset(graphics, SKIN, footerX, footerY, footerW, footerH);
-
-        int earned = data.getTotalPointsEarned();
-        int unspent = data.getSkillPoints();
-        int spent = Math.max(0, earned - unspent);
-        String left = I18n.get("screen.wizards_and_beasts.skill_tree.footer", unspent, earned,
-                SkillSystemAPI.MAX_SKILL_POINTS, spent);
-        // Once a point is spent, "how do I undo this" is the more useful of the two hints, and the
-        // drag/scroll hint has already done its job. Refund is not a stub and never was:
-        // `/wandb skill respec` carries no permission gate and refunds pointCost * level for every
-        // allocated node, so the only thing missing was a player ever being told it exists.
-        String right = I18n.get(spent > 0
-                ? "screen.wizards_and_beasts.skill_tree.respec_hint"
-                : "screen.wizards_and_beasts.skill_tree.controls");
-
-        // Text is never scaled — the font has one legible size, and the panel scale exists to fit
-        // the chrome to the window, not to shrink prose out of readability.
-        int textY = footerY + (footerH - font.lineHeight) / 2;
-        int textX = footerX + WizardsAndBeastsUiTokens.SkillTree.FOOTER_TEXT_X;
-        graphics.drawString(font, left, textX, textY, SKIN.ink(), false);
-
-        int barW = WizardsAndBeastsUiTokens.SkillTree.POINTS_BAR_WIDTH;
-        int barX = textX + font.width(left) + WizardsAndBeastsUiTokens.SkillTree.POINTS_BAR_GAP;
-        int barH = WizardsAndBeastsUiTokens.SkillTree.POINTS_BAR_HEIGHT;
-        int barY = footerY + (footerH - barH) / 2;
-        int rightX = footerX + footerW - WizardsAndBeastsUiTokens.SkillTree.FOOTER_RIGHT_PAD
-                - font.width(right);
-
-        // The bar and the hint compete for the same run of footer; on a narrow window the hint
-        // goes first, because the bar restates a number that is already on screen.
-        if (barX + barW + WizardsAndBeastsUiTokens.SkillTree.FOOTER_MIN_GAP < rightX) {
-            drawPointsBar(graphics, barX, barY, barW, barH, earned);
-            graphics.drawString(font, right, rightX, textY, SKIN.muted(), false);
-        } else if (barX + barW < footerX + footerW - WizardsAndBeastsUiTokens.SkillTree.FOOTER_RIGHT_PAD) {
-            drawPointsBar(graphics, barX, barY, barW, barH, earned);
-        }
-    }
-
-    /** A groove pressed into the vellum, filled with silver leaf. Both sprites carry their colour. */
-    private static void drawPointsBar(GuiGraphics graphics, int x, int y, int w, int h, int earned) {
-        int sprite = SkillTreeChartTextures.BAR_SPRITE_SIZE;
-        McStylePanel.drawTintedTexture(graphics, SkillTreeChartTextures.BAR_TRACK, x, y, w, h,
-                sprite, sprite, SkillTreeChartTextures.UNTINTED);
-        int cap = Math.max(1, SkillSystemAPI.MAX_SKILL_POINTS);
-        int filled = (int) Math.round(w * Math.min(1.0, earned / (double) cap));
-        if (filled > 0) {
-            McStylePanel.drawTintedTexture(graphics, SkillTreeChartTextures.BAR_FILL, x, y, filled, h,
-                    sprite, sprite, SkillTreeChartTextures.UNTINTED);
-        }
     }
 
     /** Placeholder key for the sealed-region tooltip line (flavor text authored later; raw fallback shown). */

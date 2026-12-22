@@ -71,8 +71,11 @@ public final class BuildTests {
 
     static void contribute(WizardTestSupport.Registrar tests) {
         tests.add("builds_spending_and_the_capstone_gate",
-                "builds: points are spent along adjacency, and a capstone needs its road, declares the build, and is one per wizard",
+                "builds: points are spent along adjacency, and a capstone needs its road, settles the vocation, and is one per wizard",
                 BuildTests::spendingAndCapstone);
+        tests.add("builds_vocation_follows_the_path",
+                "builds: the vocation follows the leading path, waits for its O.W.L., and goes with the nodes",
+                BuildTests::vocationFollowsThePath);
         tests.add("builds_unlearn_and_respec",
                 "builds: unlearning respects the web's shape, a spell node never teaches its spell, and the first full respec "
                         + "is free",
@@ -140,7 +143,7 @@ public final class BuildTests {
             check(helper, SkillSystemAPI.tryUnlock(player, "duelling_riposte"),
                     () -> "the open capstone was refused: " + reason(player, "duelling_riposte"));
             check(helper, VocationHelper.getPrimary(player).filter(DUELIST::equals).isPresent(),
-                    () -> "taking the capstone did not declare the Duelist: " + VocationHelper.getPrimary(player));
+                    () -> "taking the capstone did not make a Duelist: " + VocationHelper.getPrimary(player));
             BuildProfile profile = Builds.profileOf(player);
             check(helper, profile.status() == BuildProfile.Status.MASTER && profile.current() != null
                             && profile.current().id().equals(DUELIST),
@@ -148,7 +151,7 @@ public final class BuildTests {
             check(helper, SkillSystemAPI.hasAbility(player, CounterJinx.ABILITY), () -> "the capstone granted nothing");
 
             check(helper, VocationManager.commit(player, WANDMASTER) == VocationManager.CommitResult.MASTERY_HELD,
-                    () -> "a Duelist master re-declared as another build");
+                    () -> "a Duelist master was given another vocation");
             for (String node : WANDMASTER_ROAD) {
                 SkillSystemAPI.forceUnlock(player, node);
             }
@@ -156,6 +159,42 @@ public final class BuildTests {
                     () -> "a second mastery was open: " + reason(player, "wandkeepers_hands"));
             helper.succeed();
         } finally {
+            WizardTestSupport.retire(helper, player);
+        }
+    }
+
+    /** The first middle node makes the Duelist; without the O.W.L. it waits for it; a full respec takes it back. */
+    private static void vocationFollowsThePath(GameTestHelper helper) {
+        ServerPlayer player = wizard(helper, "BuildFollower");
+        Runnable lease = WizardTestSupport.leaseModule(Module.OWLS);
+        try {
+            SkillSystemAPI.awardPoints(player, 30);
+            var graded = player.getData(ModAttachments.OWL_DATA.get());
+            player.setData(ModAttachments.OWL_DATA.get(),
+                    at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData.DEFAULT);
+
+            check(helper, walk(player, List.of("wizard_core", "basic_casting", "expelliarmus_unlock", "stupefy_unlock")),
+                    () -> "the early road could not be walked");
+            check(helper, VocationHelper.getPrimary(player).isEmpty(),
+                    () -> "early nodes alone gave a vocation: " + VocationHelper.getPrimary(player));
+            check(helper, walk(player, List.of("duelling_forms")), () -> "the first middle node was refused");
+            check(helper, VocationHelper.getPrimary(player).isEmpty(),
+                    () -> "a Duelist without the Defence O.W.L.: " + VocationHelper.getPrimary(player));
+
+            player.setData(ModAttachments.OWL_DATA.get(), graded);
+            VocationManager.follow(player);
+            check(helper, VocationHelper.getPrimary(player).filter(DUELIST::equals).isPresent(),
+                    () -> "the O.W.L. did not make a Duelist: " + VocationHelper.getPrimary(player));
+            check(helper, VocationHelper.hasGrantedAbility(player, "formal_duel"),
+                    () -> "the Duelist's gifts did not come with the vocation");
+
+            check(helper, SkillRespecService.respec(player).done(), () -> "the first respec was refused");
+            check(helper, VocationHelper.getPrimary(player).isEmpty()
+                            && !VocationHelper.hasGrantedAbility(player, "formal_duel"),
+                    () -> "the vocation outlived its nodes: " + VocationHelper.getPrimary(player));
+            helper.succeed();
+        } finally {
+            lease.run();
             WizardTestSupport.retire(helper, player);
         }
     }

@@ -266,8 +266,6 @@ public final class UiScreenCapture {
                 Step.client("floo_registration", () -> open(new at.koopro.wizardsandbeasts.client.floo.gui.FlooRegistrationScreen(
                         Minecraft.getInstance().player.blockPosition(), "Home", 10))),
                 Step.client("marauders_map", () -> open(new at.koopro.wizardsandbeasts.client.map.MaraudersMapScreen())),
-                Step.client("vocation_selection", () -> open(
-                        new at.koopro.wizardsandbeasts.client.skill.gui.VocationSelectionScreen(null))),
                 Step.client("skill_access_denied", () -> open(new at.koopro.wizardsandbeasts.client.skill.gui.SkillAccessDeniedScreen(
                         net.minecraft.network.chat.Component.literal("Capture: the skill web is closed on this server.")))),
                 Step.client("pensieve", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.PensieveScreen(List.of(

@@ -73,6 +73,17 @@ public class SkillEvents {
                 player.getName().getString());
     }
 
+    /**
+     * A wizard from before vocations followed the web gets theirs from the path they already walk. Low, so it runs
+     * on the web and the vocation the two migrations above leave behind; quiet when nothing moves.
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
+    public static void onLoginFollowPath(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            at.koopro.wizardsandbeasts.skill.vocation.VocationManager.follow(player);
+        }
+    }
+
     // Vanilla XP levels no longer award skill points (2026-09-28, documentation/design/character/PROGRESSION_MAP.md). They did, one
     // per level, and a level regained after spending it on an anvil counted again — so mining and mob farms bought
     // the whole wizard web without a spell ever being cast. Skill points now come from what the web is about: the

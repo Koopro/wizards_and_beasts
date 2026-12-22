@@ -35,5 +35,8 @@
   "owlGate": {
     "subject": "care_of_magical_creatures",
     "grade": "A"
-  }
+  },
+  "careers": [
+    "magizoologist"
+  ]
 }

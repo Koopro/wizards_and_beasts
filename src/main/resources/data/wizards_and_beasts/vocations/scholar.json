@@ -30,5 +30,9 @@
   "grantedAbilities": [
     "healers_reach",
     "healers_brew"
+  ],
+  "careers": [
+    "potioneer",
+    "professor"
   ]
 }

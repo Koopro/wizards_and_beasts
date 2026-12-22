@@ -95,7 +95,7 @@ hand-copied its colours (`SkillTreeChartTextures.CHART_INK` is `star_chart`'s in
 
 | Skin | Material | Screen |
 |---|---|---|
-| `star_chart` | night void, indigo, silver leaf | skill web, vocation select |
+| `star_chart` | flat blue-grey vellum, indigo ink | skill web |
 | `marauders_map` | pocket-worn parchment and brass | Marauder's Map |
 | `workbench` | worn wood, shellac, brass calipers | Ollivander's trial, wandmaker's bench |
 | `goblin_ledger` | oxblood leather, ruled paper, gold | Gringotts |

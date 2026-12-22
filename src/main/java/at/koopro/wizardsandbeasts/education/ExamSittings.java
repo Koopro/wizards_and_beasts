@@ -194,6 +194,8 @@ public final class ExamSittings {
         player.setData(ModAttachments.EDUCATION_DATA.get(), education.marked(results));
 
         OWLExaminationHandler.syncToPlayer(player);
+        // An O.W.L. can be the last thing a path was waiting for.
+        at.koopro.wizardsandbeasts.skill.vocation.VocationManager.follow(player);
         CareerPapers.issue(player, next.grades(), player.getData(ModAttachments.PROFESSION_DATA.get()).profession());
         PlayerFeedback.toast(player, NoticeKind.UNLOCK,
                 Component.translatable("education.sitting.marked.title", Component.translatable(level.translationKey())),

@@ -10,7 +10,6 @@ import at.koopro.wizardsandbeasts.house.SortingChoiceC2SPayload;
 import at.koopro.wizardsandbeasts.item.armor.WizardArmorItem;
 import at.koopro.wizardsandbeasts.network.education.EducationActionC2SPayload;
 import at.koopro.wizardsandbeasts.network.heritage.HeritageSelectC2SPayload;
-import at.koopro.wizardsandbeasts.network.skill.VocationCommitC2SPayload;
 import at.koopro.wizardsandbeasts.network.spell.SpellAssignC2SPayload;
 import at.koopro.wizardsandbeasts.network.spell.SpellBookChapterC2SPayload;
 import at.koopro.wizardsandbeasts.network.spell.SpellSelectC2SPayload;
@@ -245,13 +244,11 @@ final class NovemberSmokeScript {
         // ---- 7. Vocation -----------------------------------------------------------------------------------------
         if (want("7")) {
         step("7-vocation");
-        run("commit duelist without OWL", mc -> ClientPacketDistributor.sendToServer(
-                new VocationCommitC2SPayload(NS + "duelist")));
+        cmd("wandb player vocation set primary duelist");
         waitChat("duelist refused without DADA O.W.L.", "(?i)O\\.W\\.L|cannot declare|needs", 5000);
         cmd("wandb player owls set_grade NovA DEFENCE_AGAINST_DARK_ARTS A");
         waitMs(1500);
-        run("commit duelist with OWL", mc -> ClientPacketDistributor.sendToServer(
-                new VocationCommitC2SPayload(NS + "duelist")));
+        cmd("wandb player vocation set primary duelist");
         waitChat("duelist accepted with the grade", "(?i)declared|duelist", 5000);
         run("not run", mc -> log("NOT RUN step 7 vocation mechanics (Wandmaker mend, Healer at range, Curse-Breaker "
                 + "tomb chest, Magizoologist half curve): need their own setups; A is a duelist for step 11"));

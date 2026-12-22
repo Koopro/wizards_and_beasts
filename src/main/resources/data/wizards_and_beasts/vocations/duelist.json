@@ -36,5 +36,9 @@
   "owlGate": {
     "subject": "defence_against_dark_arts",
     "grade": "A"
-  }
+  },
+  "careers": [
+    "auror",
+    "hit_wizard"
+  ]
 }

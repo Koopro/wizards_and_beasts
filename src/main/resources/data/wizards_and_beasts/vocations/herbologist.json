@@ -31,5 +31,9 @@
   "owlGate": {
     "subject": "herbology",
     "grade": "A"
-  }
+  },
+  "careers": [
+    "healer",
+    "herbologist"
+  ]
 }

@@ -1,49 +1,54 @@
 package at.koopro.wizardsandbeasts.client.skill.gui;
 
-import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
-import at.koopro.wizardsandbeasts.client.gui.util.GuiScaleHelper;
 import at.koopro.wizardsandbeasts.client.gui.WizardsAndBeastsUiTokens;
+import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
+import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
+import at.koopro.wizardsandbeasts.client.gui.widget.ThemedTextField;
 import at.koopro.wizardsandbeasts.client.heritage.state.ClientHeritageDataState;
 import at.koopro.wizardsandbeasts.client.skill.state.ClientSkillDataState;
-import at.koopro.wizardsandbeasts.heritage.Heritage;
-import at.koopro.wizardsandbeasts.heritage.HeritageVariant;
-import at.koopro.wizardsandbeasts.skill.data.PlayerSkillData;
+import at.koopro.wizardsandbeasts.client.skill.state.ClientVocationCache;
+import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.network.skill.SkillUnlockC2SPayload;
 import at.koopro.wizardsandbeasts.skill.Skill;
+import at.koopro.wizardsandbeasts.skill.SkillSystemAPI;
 import at.koopro.wizardsandbeasts.skill.SkillTreeId;
 import at.koopro.wizardsandbeasts.skill.SkillTrees;
+import at.koopro.wizardsandbeasts.skill.build.Archetype;
+import at.koopro.wizardsandbeasts.skill.build.BuildProfile;
+import at.koopro.wizardsandbeasts.skill.build.BuildRules;
+import at.koopro.wizardsandbeasts.skill.build.Builds;
+import at.koopro.wizardsandbeasts.skill.data.PlayerSkillData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
+import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * Star-chart canvas over the player's audience skill web, drawn as a page of an engraved celestial
- * atlas: pale vellum with a dotted graticule, nodes as engraved stars (size and ray count =
- * magnitude, state = shape), connections as ink lines -- dotted where uncharted, dashed on the
- * frontier, solid over silver where taken -- hand-coloured region washes, and constellation glyphs
- * and names fading out as you zoom in to build. Drag to pan, scroll to zoom toward the cursor,
- * click an allocatable star to send the {@link SkillUnlockC2SPayload} roundtrip (state applies on
- * the server's sync response).
+ * The skill web: every path on the left, the chart in the middle, the chosen path's card on the right.
  *
- * <p>Nothing on this screen is drawn with a shape primitive. The rings were a midpoint circle of
- * one-pixel {@code fill}s, the edges a Bresenham run, the pips two crossed rectangles and the
- * chrome a set of flat boxes — all of it stair-stepped and flat under sprites that were neither.
- * Every one of those is now a sprite from {@code tools/skill_chart_textures.py} or the
- * {@code star_chart} skin, and the only thing this class draws directly is text.
+ * <p>The chart is a flat sheet of vellum. A taken star is a full disc of ink and an untaken one an open ring; the
+ * chosen path is drawn in gold and its stars carry their names, everything else stays faint until it is looked for.
+ * Drag to pan, scroll to zoom toward the cursor, type to find a star by name. Clicking a star sends
+ * {@link SkillUnlockC2SPayload} and the server's sync paints the answer.
+ *
+ * <p>There is no vocation to choose here: it follows the path that leads ({@code skill.vocation.VocationPath}), and
+ * the card says what is missing. {@link SkillWebLayout} holds the measures, {@link SkillPathPanel} draws the columns.
  */
 public class SkillTreeScreen extends Screen {
 
@@ -51,73 +56,71 @@ public class SkillTreeScreen extends Screen {
     private static final double MAX_ZOOM = 2.0;
     private static final double ZOOM_STEP = 1.25;
     private static final int CULL_PAD = 48;
+    /** From this zoom the chosen path's stars carry their names; further out the regions do. */
+    private static final double NAMES_FROM = 0.7;
+    /** From this zoom every star in view that has room carries its name. */
+    private static final double ALL_NAMES_FROM = 1.5;
+    /** The zoom a path is framed at, at most: closer would lose the way in. */
+    private static final double FRAME_MAX = 1.6;
+    private static final int SCROLL_STEP = 14;
 
-    /**
-     * How far the page layers travel against the pan: all the way.
-     *
-     * <p>The night sky had three depths moving at 0.10, 0.18 and 0.32 of the pan. The atlas page
-     * has none -- its vellum, stipple and background stars are printed on the same sheet as the
-     * web, and a graticule that slid under the stars would read as two sheets, not a sky.
-     */
-    private static final double PAGE_TRAVEL = 1.0;
-
-    /** Survey rings (world units) centered on Polaris — the wizard notable band boundaries. */
+    /** Survey rings (world units) centred on Polaris: the wizard web's band boundaries. */
     private static final int[] SURVEY_RINGS = {120, 200, 280};
-    private static final int SURVEY_RING_COLOR =
-            SkillTreeChartTextures.withAlpha(SkillTreeChartTextures.CHART_INK_2, 0x70);
-    /** Region wash strength: hand-colouring laid thin enough that the engraving reads through it. */
-    private static final int REGION_WASH_ALPHA = 26;
-    /** Margin (world units) a region's wash reaches past its outermost node. */
-    private static final int REGION_WASH_MARGIN = 24;
 
-    /** Dash patterns (screen px, dash then gap) for untaken lines: dotted, and the dashed frontier. */
-    private static final int DOT_ON = 1;
-    private static final int DOT_OFF = 2;
-    private static final int DASH_ON = 4;
-    private static final int DASH_OFF = 3;
+    private static final GuiSkin SKIN = GuiSkin.STAR_CHART;
+    /** The chart's own sheet, a shade under the paper it lies on. */
+    private static final int CHART_PAPER = 0xFFC9CFCC;
+    private static final int RING_INK = 0xFFB4BBC4;
+    private static final int LINE_FAINT = 0xFFAAB1C2;
+    private static final int STAR_FAINT = 0xFF8E96B2;
+    /** Names of the chosen path's untaken stars: the gold, dark enough to read. */
+    private static final int GOLD_TEXT = 0xFF6A4F12;
+
+    private static final String L = "screen.wizards_and_beasts.skill_tree.";
 
     private SkillTreeId.@Nullable Audience audience;
-    /** Player heritage/variant, synced truth — drives audience selection and which regions are sealed. */
-    private @Nullable Heritage heritage;
-    private @Nullable HeritageVariant variant;
-    /** Regions the player's capability tags seal shut: rendered permanently-locked, non-interactive. */
+    /** Regions the player's capability tags seal shut: drawn, never takeable. */
     private final Set<SkillTreeId> sealedTrees = EnumSet.noneOf(SkillTreeId.class);
     private List<Skill> webNodes = List.of();
-    /** Constellation label cache ({x, y, radius} in world units): recomputed only when the node list instance changes. */
+    /** Region name positions ({x, y} in world units), recomputed only when the node list instance changes. */
     private final Map<SkillTreeId, double[]> labelCentroids = new EnumMap<>(SkillTreeId.class);
     private final Map<SkillTreeId, Component> labelText = new EnumMap<>(SkillTreeId.class);
 
     private double panX;
     private double panY;
     private double zoom = 1.0;
-    private boolean panned; // suppress click-allocate after a drag
+    private boolean panned; // a drag must not also take the star it ended on
 
-    // Panel height is not cached: the chrome takes the whole layout now, and a field nothing reads
-    // is a knob that drifts.
-    private int panelX;
-    private int panelY;
-    private int panelW;
-    /** The well: the recessed frame the chart sits in, outer edge. */
-    private int viewportX;
-    private int viewportY;
-    private int viewportW;
-    private int viewportH;
-    /**
-     * The chart itself: the well inset by its own frame.
-     *
-     * <p>Separate from the well because the sky is opaque and would otherwise paint straight over
-     * the frame that is supposed to contain it — the well would be drawn, then hidden, every
-     * frame. The inset is the raw sprite border, not a scaled one: {@code drawNineSlice} keeps its
-     * corners at native size at any panel scale, which is what stops the frame from smearing.
-     */
+    private SkillWebLayout layout = SkillWebLayout.of(640, 360, 0);
     private int chartX;
     private int chartY;
     private int chartW;
     private int chartH;
-    private String resolvedTitle = "Skills";
-    private GuiScaleHelper.Layout layout;
 
+    /** The builds whose magic is switched on, in registry order; empty for a web without builds. */
+    private List<Archetype> paths = List.of();
+    private @Nullable Archetype chosen;
+    /** The chosen path's nodes, its capstone and the web's root among them. */
+    private Set<String> chosenNodes = Set.of();
+    private int cardScroll;
+    private int cardHeight;
+    /** In a small window the card opens over the chart. */
+    private boolean cardOpen;
+
+    private @Nullable ThemedTextField search;
+    private String searched = "";
+    private List<Skill> found = List.of();
+    private int foundAt;
+
+    private @Nullable ThemedButton startOver;
+    private @Nullable ThemedButton cardButton;
     private @Nullable Skill hoveredNode;
+
+    /** The start-over question. Owns input while open. */
+    private final at.koopro.wizardsandbeasts.client.gui.ui.ConfirmDialog confirm =
+            new at.koopro.wizardsandbeasts.client.gui.ui.ConfirmDialog();
+    /** Set when the modal took a press, so the matching release is dropped too. */
+    private boolean swallowRelease;
 
     public SkillTreeScreen() {
         super(Component.translatable("screen.wizards_and_beasts.skill_tree.title"));
@@ -126,62 +129,96 @@ public class SkillTreeScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        String titleText = Component.translatable("screen.wizards_and_beasts.skill_tree.title").getString();
-        resolvedTitle = titleText.startsWith("screen.") ? "Skills" : titleText;
-        layout = GuiScaleHelper.Layout.panel(width, height,
-                WizardsAndBeastsUiTokens.SkillTree.PANEL_WIDTH, WizardsAndBeastsUiTokens.SkillTree.PANEL_HEIGHT);
-        panelW = layout.panelW();
-        panelX = layout.panelX();
-        panelY = layout.panelY();
-        viewportW = layout.s(WizardsAndBeastsUiTokens.SkillTree.VIEWPORT_WIDTH);
-        viewportH = layout.s(WizardsAndBeastsUiTokens.SkillTree.VIEWPORT_HEIGHT);
-        viewportX = panelX + layout.s(WizardsAndBeastsUiTokens.SkillTree.VIEWPORT_X);
-        viewportY = panelY + layout.s(WizardsAndBeastsUiTokens.SkillTree.VIEWPORT_Y);
-        int frame = at.koopro.wizardsandbeasts.client.gui.WizardsMetrics.PANEL_SPRITE_BORDER;
-        chartX = viewportX + frame;
-        chartY = viewportY + frame;
-        chartW = Math.max(16, viewportW - frame * 2);
-        chartH = Math.max(16, viewportH - frame * 2);
-
         SkillTreeId.Audience previous = audience;
-        heritage = ClientHeritageDataState.get().getSelectedHeritage();
-        variant = ClientHeritageDataState.get().getSelectedHeritageVariant();
-        audience = SkillTreeId.audienceForHeritage(heritage, variant);
+        audience = SkillTreeId.audienceForHeritage(ClientHeritageDataState.get().getSelectedHeritage(),
+                ClientHeritageDataState.get().getSelectedHeritageVariant());
+        paths = audience == SkillTreeId.Audience.WIZARD
+                ? Builds.all().stream().filter(path -> BuildRules.modulesOn(path, ModuleManager::isEnabled)).toList()
+                : List.of();
+
+        layout = SkillWebLayout.of(width, height, paths.size());
+        chartX = layout.chart().x();
+        chartY = layout.chart().y();
+        chartW = layout.chart().w();
+        chartH = layout.chart().h();
+
         recomputeSealedRegions();
         refreshWeb();
         if (previous == null) {
-            centerOnWeb();
+            choose(leadingPath());
         }
-        addVocationButton();
-        addStartOverButton();
-        addChartControls();
+        addHeader();
+        if (!paths.isEmpty() && !layout.cardBeside()) {
+            addCardButton();
+        }
+    }
+
+    // ── Header ──
+
+    /**
+     * Zoom and recentre, the search field, and "Start over", in one row over the chart.
+     *
+     * <p>The buttons exist beside scroll and drag because a player who has panned off the web had no way back short
+     * of closing the screen, and a trackpad without a scroll wheel no way to zoom at all.
+     */
+    private void addHeader() {
+        int size = SkillWebLayout.HEADER_H;
+        int y = layout.headerY();
+        int x = chartX - 1;
+        addRenderableWidget(iconControl(x, y, size, SkillTreeChartTextures.ICON_ZOOM_OUT, "zoom_out",
+                () -> zoomAboutChartCenter(1.0 / ZOOM_STEP)));
+        x += size + 3;
+        addRenderableWidget(iconControl(x, y, size, SkillTreeChartTextures.ICON_ZOOM_IN, "zoom_in",
+                () -> zoomAboutChartCenter(ZOOM_STEP)));
+        x += size + 3;
+        addRenderableWidget(iconControl(x, y, size, SkillTreeChartTextures.ICON_RECENTER, "recenter",
+                () -> frame(chosen)));
+        x += size + 6;
+
+        Component label = Component.translatable(L + "start_over");
+        int overW = font.width(label) + 14;
+        int overX = chartX + chartW + 1 - overW;
+        startOver = addRenderableWidget(ThemedButton.skinned(overX, y, overW, size, label, this::confirmStartOver, SKIN));
+
+        Component hint = Component.translatable(L + "search");
+        ThemedTextField field = new ThemedTextField(font, x, y, Math.min(140, overX - 6 - x), size, hint)
+                .skin(SKIN).inkHint(hint);
+        field.setMaxLength(40);
+        field.setValue(searched);
+        field.setResponder(this::find);
+        search = addRenderableWidget(field);
     }
 
     /**
-     * "Start over": the full respec, behind a confirmation that says exactly what it costs.
-     *
-     * <p>The respec used to exist only as {@code /wandb skill respec}, named in the footer — a command a player had to
-     * read about, type, and pay for before finding out what it would take. It sits beside the Vocation button
-     * because the two are the same kind of decision: who this wizard is.
+     * An icon-only control. The label is empty, so the name lives in the tooltip — which is also
+     * what the narrator reads, and a button announced as "" is a button a screen reader cannot use.
      */
-    /** The start-over question. Owns input while open. */
-    private final at.koopro.wizardsandbeasts.client.gui.ui.ConfirmDialog confirm =
-            new at.koopro.wizardsandbeasts.client.gui.ui.ConfirmDialog();
-    /** Set when the modal took a press, so the matching release is dropped too. */
-    private boolean swallowRelease;
-
-    private void addStartOverButton() {
-        int buttonH = layout.s(WizardsAndBeastsUiTokens.SkillTree.VOCATION_BUTTON_H);
-        int vocationW = layout.s(WizardsAndBeastsUiTokens.SkillTree.VOCATION_BUTTON_W);
-        int buttonW = Math.max(font.width(Component.translatable("screen.wizards_and_beasts.skill_tree.start_over")) + 12,
-                layout.s(64));
-        int x = panelX + panelW - layout.s(WizardsAndBeastsUiTokens.SkillTree.SEAL_INSET
-                + McStylePanel.SEAL_SIZE + 4) - vocationW - layout.s(4) - buttonW;
-        addRenderableWidget(chartButton(x, SkillTreeRenderHelper.headerRowY(layout, buttonH), buttonW, buttonH,
-                Component.translatable("screen.wizards_and_beasts.skill_tree.start_over"), null,
-                this::confirmStartOver));
+    private ThemedButton iconControl(int x, int y, int size, Identifier icon, String key, Runnable action) {
+        ThemedButton button = ThemedButton.skinned(x, y, size, size, Component.empty(), action, SKIN,
+                icon, SkillTreeChartTextures.ICON_SIZE);
+        button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(L + "control." + key)));
+        return button;
     }
 
+    /** In a small window the card has no column, so a button under the paths opens it over the chart. */
+    private void addCardButton() {
+        SkillWebLayout.Rect column = layout.paths();
+        cardButton = addRenderableWidget(ThemedButton.skinned(column.x(), column.bottom() - SkillWebLayout.CARD_BUTTON_H,
+                column.w(), SkillWebLayout.CARD_BUTTON_H, Component.empty(), () -> showCard(!cardOpen), SKIN));
+        showCard(cardOpen);
+    }
+
+    private void showCard(boolean open) {
+        cardOpen = open;
+        if (cardButton != null) {
+            cardButton.setMessage(Component.translatable(L + (open ? "path.back" : "path.about")));
+        }
+    }
+
+    /**
+     * "Start over": the full respec, behind a confirmation that says exactly what it costs. It used to exist only as
+     * {@code /wandb skill respec}, a command a player had to read about, type and pay for before learning the price.
+     */
     private void confirmStartOver() {
         if (minecraft == null) {
             return;
@@ -214,77 +251,106 @@ public class SkillTreeScreen extends Screen {
                         at.koopro.wizardsandbeasts.network.skill.SkillRespecC2SPayload.startOver()));
     }
 
-    /**
-     * The only in-game way into {@link VocationSelectionScreen}. Vocations were command-only, so on a
-     * world without cheats the specialization layer could not be reached at all.
-     */
-    private void addVocationButton() {
-        int buttonW = layout.s(WizardsAndBeastsUiTokens.SkillTree.VOCATION_BUTTON_W);
-        int buttonH = layout.s(WizardsAndBeastsUiTokens.SkillTree.VOCATION_BUTTON_H);
-        Component label = at.koopro.wizardsandbeasts.client.skill.state.ClientVocationCache.primary()
-                .map(at.koopro.wizardsandbeasts.skill.vocation.VocationRegistry::get)
-                .map(vocation -> Component.translatable("screen.wizards_and_beasts.vocation.button.set",
-                        vocation.displayName()))
-                .orElse(Component.translatable("screen.wizards_and_beasts.vocation.button.none"));
-        // Skinned rather than a vanilla Button: this was the one piece of Minecraft grey stone left
-        // on the chart. It sits on the header rule, clear of the frame's own ink rules.
-        addRenderableWidget(chartButton(
-                panelX + panelW - layout.s(WizardsAndBeastsUiTokens.SkillTree.SEAL_INSET
-                        + McStylePanel.SEAL_SIZE + 4) - buttonW,
-                SkillTreeRenderHelper.headerRowY(layout, buttonH), buttonW, buttonH, label, null,
-                () -> {
-                    if (minecraft != null) {
-                        minecraft.setScreen(new VocationSelectionScreen(this));
-                    }
-                }));
+    // ── Paths ──
+
+    /** The path the screen opens on: the player's own, else the first in the list. */
+    private @Nullable Archetype leadingPath() {
+        if (paths.isEmpty()) {
+            return null;
+        }
+        BuildProfile profile = Builds.clientProfile(ClientSkillDataState.get().getUnlockedSkills(),
+                ClientVocationCache.primary());
+        if (profile.current() != null) {
+            return profile.current();
+        }
+        return profile.pathways().isEmpty() ? paths.get(0) : profile.pathways().get(0).archetype();
     }
 
-    /**
-     * Zoom and recenter, on the header row at its left end -- the row's other end holds the Vocation
-     * button and its middle the title.
-     *
-     * <p>They sat bottom-right inside the chart, where they covered whatever stars lay under them and
-     * read as part of the map. Toolbar controls go in the chrome, never on the content they control.
-     *
-     * <p>Scroll-to-zoom and drag-to-pan are still the fast path; these exist because a player who
-     * has panned off the web has no way back short of closing the screen, and a trackpad without
-     * a scroll wheel has no way to zoom at all.
-     */
-    private void addChartControls() {
-        // Floored at the icon plus a two-pixel frame: icons are drawn at native size, and at the
-        // panel's smallest scale an 18px control is 13px around a 12px icon. The header row is 24px
-        // tall at that scale, so the floor cannot overflow its rung.
-        int size = Math.max(SkillTreeChartTextures.ICON_SIZE + 4, layout.s(WizardsAndBeastsUiTokens.SkillTree.CONTROL_SIZE));
-        int gap = layout.s(WizardsAndBeastsUiTokens.SkillTree.CONTROL_GAP);
-        int y = SkillTreeRenderHelper.headerRowY(layout, size);
-        int x = panelX + layout.s(WizardsAndBeastsUiTokens.SkillTree.SEAL_INSET + McStylePanel.SEAL_SIZE + 4);
-
-        addRenderableWidget(iconControl(x, y, size, SkillTreeChartTextures.ICON_ZOOM_OUT,
-                "zoom_out", () -> zoomAboutChartCenter(1.0 / ZOOM_STEP)));
-        x += size + gap;
-        addRenderableWidget(iconControl(x, y, size, SkillTreeChartTextures.ICON_ZOOM_IN,
-                "zoom_in", () -> zoomAboutChartCenter(ZOOM_STEP)));
-        x += size + gap;
-        addRenderableWidget(iconControl(x, y, size, SkillTreeChartTextures.ICON_RECENTER,
-                "recenter", this::centerOnWeb));
+    /** Turns to a path: gold on the chart, its card open, the view framed around it. */
+    private void choose(@Nullable Archetype path) {
+        chosen = path;
+        cardScroll = 0;
+        Set<String> nodes = new HashSet<>();
+        if (path != null) {
+            nodes.addAll(path.pathway().early());
+            nodes.addAll(path.pathway().mid());
+            nodes.addAll(path.pathway().advanced());
+            nodes.add(path.capstone());
+            for (Skill node : webNodes) {
+                if (node.isRoot()) {
+                    nodes.add(node.getId());
+                }
+            }
+        }
+        chosenNodes = nodes;
+        frame(path);
     }
 
-    /**
-     * An icon-only control. The label is empty, so the name lives in the tooltip — which is also
-     * what the narrator reads, and a button announced as "" is a button a screen reader cannot use.
-     */
-    private ThemedButton iconControl(int x, int y, int size, Identifier icon, String key, Runnable action) {
-        Component name = Component.translatable("screen.wizards_and_beasts.skill_tree.control." + key);
-        ThemedButton button = chartButton(x, y, size, size, Component.empty(), icon, action);
-        button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(name));
-        return button;
+    /** Frames a path, or the whole web when there is none. */
+    private void frame(@Nullable Archetype path) {
+        double minX = Double.MAX_VALUE, maxX = -Double.MAX_VALUE;
+        double minY = Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
+        for (Skill node : webNodes) {
+            if (path != null && !chosenNodes.contains(node.getId())) {
+                continue;
+            }
+            minX = Math.min(minX, node.getX());
+            maxX = Math.max(maxX, node.getX());
+            minY = Math.min(minY, node.getY());
+            maxY = Math.max(maxY, node.getY());
+        }
+        if (minX > maxX) {
+            panX = 0;
+            panY = 0;
+            zoom = 1.0;
+            return;
+        }
+        panX = (minX + maxX) / 2.0;
+        panY = (minY + maxY) / 2.0;
+        // Room for the names, which stand a little outside the stars they belong to.
+        double fit = Math.min((chartW - 70) / Math.max(1.0, maxX - minX), (chartH - 50) / Math.max(1.0, maxY - minY));
+        zoom = path == null ? Math.clamp(fit, MIN_ZOOM, 1.0) : Math.clamp(fit, NAMES_FROM, FRAME_MAX);
     }
 
-    private ThemedButton chartButton(int x, int y, int w, int h, Component label,
-                                     @Nullable Identifier icon, Runnable action) {
-        return ThemedButton.skinned(x, y, w, h, label, action, GuiSkin.STAR_CHART,
-                icon, SkillTreeChartTextures.ICON_SIZE);
+    // ── Search ──
+
+    /** Finds every star whose name holds the text, and turns the chart to the first. */
+    private void find(String text) {
+        String wanted = text.strip().toLowerCase(Locale.ROOT);
+        searched = text;
+        foundAt = 0;
+        found = wanted.isEmpty() ? List.of() : webNodes.stream()
+                .filter(node -> nameOf(node).toLowerCase(Locale.ROOT).contains(wanted))
+                // A name that starts with the text is what the player is typing; the rest merely contain it.
+                .sorted(Comparator.comparing((Skill node) -> !nameOf(node).toLowerCase(Locale.ROOT).startsWith(wanted))
+                        .thenComparing(SkillTreeScreen::nameOf))
+                .toList();
+        showFound();
     }
+
+    private void nextFound() {
+        if (!found.isEmpty()) {
+            foundAt = (foundAt + 1) % found.size();
+            showFound();
+        }
+    }
+
+    private void showFound() {
+        if (found.isEmpty()) {
+            return;
+        }
+        Skill node = found.get(foundAt);
+        panX = node.getX();
+        panY = node.getY();
+        zoom = Math.max(zoom, 1.0);
+        showCard(false); // the star would lie under the card
+    }
+
+    private static String nameOf(Skill node) {
+        return SkillTreeRenderHelper.resolveDisplayName(node.getDisplayName());
+    }
+
+    // ── The web ──
 
     /** Seals every region in this audience whose capability requirement the player doesn't meet. */
     private void recomputeSealedRegions() {
@@ -297,7 +363,7 @@ public class SkillTreeScreen extends Screen {
         }
     }
 
-    /** Re-reads the synced cache; recomputes label centroids only when the list instance changed. */
+    /** Re-reads the synced cache; recomputes the region names only when the list instance changed. */
     private void refreshWeb() {
         List<Skill> latest = SkillTrees.clientWebNodes(audience);
         if (latest == webNodes) {
@@ -315,38 +381,11 @@ public class SkillTreeScreen extends Screen {
         }
         sums.forEach((tree, sum) -> {
             if (sum[2] > 0) {
-                labelCentroids.put(tree, new double[]{sum[0] / sum[2], sum[1] / sum[2], 0.0});
+                labelCentroids.put(tree, new double[]{sum[0] / sum[2], sum[1] / sum[2]});
                 labelText.put(tree, Component.translatable("skilltree.region." + tree.getId() + ".constellation")
                         .withStyle(ChatFormatting.ITALIC));
             }
         });
-        // The region's reach from its centroid, which sizes its wash.
-        for (Skill node : webNodes) {
-            double[] centre = labelCentroids.get(node.getTree());
-            if (centre != null) {
-                centre[2] = Math.max(centre[2], Math.hypot(node.getX() - centre[0], node.getY() - centre[1]));
-            }
-        }
-    }
-
-    /** Start centered on the web's bounding box (the wizard web centers on Polaris at 0,0). */
-    private void centerOnWeb() {
-        if (webNodes.isEmpty()) {
-            panX = 0;
-            panY = 0;
-            return;
-        }
-        double minX = Double.MAX_VALUE, maxX = -Double.MAX_VALUE;
-        double minY = Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
-        for (Skill node : webNodes) {
-            minX = Math.min(minX, node.getX());
-            maxX = Math.max(maxX, node.getX());
-            minY = Math.min(minY, node.getY());
-            maxY = Math.max(maxY, node.getY());
-        }
-        panX = (minX + maxX) / 2.0;
-        panY = (minY + maxY) / 2.0;
-        zoom = 1.0;
     }
 
     // ── World ↔ screen transform: screen = (world − pan) × zoom + chartCenter ──
@@ -367,18 +406,20 @@ public class SkillTreeScreen extends Screen {
         return (screenY - chartY - chartH / 2.0) / zoom + panY;
     }
 
-    /** Star sprite draw size (px) per node class before zoom. */
-    private static int baseSpritePx(Skill node, boolean polaris) {
-        if (polaris) return 34;
+    /** A star's diameter (px) before zoom. The chosen path's stand out from the rest. */
+    private static int diameter(Skill node, boolean onPath) {
         return switch (node.getSize()) {
-            case SMALL -> 12;
-            case NOTABLE -> 18;
-            case KEYSTONE -> 26;
+            case SMALL -> onPath ? 10 : 7;
+            case NOTABLE -> onPath ? 12 : 9;
+            case KEYSTONE -> onPath ? 18 : 13;
         };
     }
 
-    private static int hitRadius(Skill node, boolean polaris) {
-        return baseSpritePx(node, polaris) / 2;
+    private int drawnDiameter(Skill node) {
+        if (isPolaris(node)) {
+            return Math.max(12, (int) Math.round(28 * zoom));
+        }
+        return Math.max(5, (int) Math.round(diameter(node, chosenNodes.contains(node.getId())) * Math.min(zoom, 1.4)));
     }
 
     private boolean isPolaris(Skill node) {
@@ -392,7 +433,7 @@ public class SkillTreeScreen extends Screen {
         if (confirm.isOpen()) {
             return true;
         }
-        if (event.button() == 0 && insideChart(event.x(), event.y())) {
+        if (event.button() == 0 && overChart(event.x(), event.y())) {
             panX -= dragX / zoom;
             panY -= dragY / zoom;
             panned = true;
@@ -406,7 +447,12 @@ public class SkillTreeScreen extends Screen {
         if (confirm.isOpen()) {
             return true;
         }
-        if (!insideChart(mouseX, mouseY)) {
+        if (cardShown() && layout.card().contains(mouseX, mouseY)) {
+            cardScroll = Math.clamp(cardScroll - (int) Math.round(scrollY * SCROLL_STEP), 0,
+                    Math.max(0, cardHeight - cardBox().h()));
+            return true;
+        }
+        if (!overChart(mouseX, mouseY)) {
             return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         }
         zoomAbout(mouseX, mouseY, scrollY > 0 ? 1.15 : 1.0 / 1.15);
@@ -424,6 +470,30 @@ public class SkillTreeScreen extends Screen {
 
     private void zoomAboutChartCenter(double factor) {
         zoomAbout(chartX + chartW / 2.0, chartY + chartH / 2.0, factor);
+    }
+
+    @Override
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        if (confirm.mouseClicked(event.x(), event.y())) {
+            // The press closed or stayed in the modal; its release must not land on a node under it.
+            swallowRelease = true;
+            return true;
+        }
+        if (super.mouseClicked(event, doubleClick)) {
+            return true;
+        }
+        setFocused(null); // a click on the sheet leaves the search field
+        if (event.button() == 0) {
+            for (int i = 0; i < paths.size(); i++) {
+                if (layout.row(i).contains(event.x(), event.y())) {
+                    choose(paths.get(i));
+                    minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                            net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     @Override
@@ -451,24 +521,40 @@ public class SkillTreeScreen extends Screen {
         return super.mouseReleased(event);
     }
 
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        if (confirm.keyPressed(event.key())) {
+            return true;
+        }
+        if (search != null && search.isFocused()
+                && (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER)) {
+            nextFound();
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
     /**
      * Client-side pre-check is cosmetic UX only — the server re-validates everything
      * (adjacency, cap, affordability, audience) in {@code SkillSystemAPI.evaluateUnlock}.
      */
     private void tryAllocate(Skill node) {
         if (sealedTrees.contains(node.getTree())) {
-            return; // sealed region: non-interactive (server would reject the payload anyway)
+            return; // sealed region: the server would refuse anyway
         }
-        PlayerSkillData data = ClientSkillDataState.get();
-        if (data.getSkillLevel(node.getId()) >= node.getMaxLevel()) {
+        if (ClientSkillDataState.get().getSkillLevel(node.getId()) >= node.getMaxLevel()) {
             return;
         }
         ClientPacketDistributor.sendToServer(new SkillUnlockC2SPayload(node.getId()));
     }
 
-    private boolean insideChart(double mouseX, double mouseY) {
-        return mouseX >= chartX && mouseX <= chartX + chartW
-                && mouseY >= chartY && mouseY <= chartY + chartH;
+    private boolean cardShown() {
+        return chosen != null && (layout.cardBeside() || cardOpen);
+    }
+
+    /** The chart, unless a small window's card lies over it. */
+    private boolean overChart(double mouseX, double mouseY) {
+        return layout.chart().contains(mouseX, mouseY) && (layout.cardBeside() || !cardShown());
     }
 
     private boolean onCanvas(double screenX, double screenY) {
@@ -486,50 +572,294 @@ public class SkillTreeScreen extends Screen {
         this.renderMenuBackground(graphics);
         refreshWeb(); // hot-swap: a /reload definition resync replaces the cached list instance
         PlayerSkillData data = ClientSkillDataState.get();
-        SkillTreeRenderHelper.renderWindowFrame(graphics, font, layout, resolvedTitle);
+        if (startOver != null) {
+            startOver.active = !data.getUnlockedSkills().isEmpty();
+        }
 
-        // The well is drawn before the scissor so its own frame is not clipped away by it.
-        McStylePanel.drawSkinInset(graphics, GuiSkin.STAR_CHART,
-                viewportX, viewportY, viewportW, viewportH);
-
-        graphics.enableScissor(chartX, chartY, chartX + chartW, chartY + chartH);
-        drawPage(graphics);
-        drawRegionWashes(graphics);
-        drawSurveyRings(graphics);
-        drawEdges(graphics, data);
-        hoveredNode = drawNodes(graphics, data, mouseX, mouseY);
-        drawConstellationLabels(graphics);
-        drawVignette(graphics);
-        graphics.disableScissor();
-
-        SkillTreeRenderHelper.renderFooter(graphics, font, layout, data);
+        drawSheet(graphics);
+        drawColumn(graphics, data, mouseX, mouseY);
+        if (layout.cardBeside() || !cardShown()) {
+            drawChart(graphics, data, mouseX, mouseY);
+        } else {
+            hoveredNode = null;
+        }
+        drawHint(graphics);
+        if (chosen != null && cardShown()) {
+            cardScroll = Math.clamp(cardScroll, 0, Math.max(0, cardHeight - cardBox().h()));
+            cardHeight = SkillPathPanel.renderCard(graphics, font, cardBox(), cardScroll, chosen,
+                    data.getUnlockedSkills(), ClientVocationCache.primary());
+        }
 
         super.render(graphics, mouseX, mouseY, partialTick);
 
         if (hoveredNode != null) {
-            boolean adjacencyOpen = hoveredNode.isRoot() || hasAllocatedNeighbor(data, hoveredNode);
-            boolean sealed = sealedTrees.contains(hoveredNode.getTree());
             SkillTreeRenderHelper.renderTooltipCard(graphics, font, hoveredNode, mouseX, mouseY,
-                    data.getSkillLevel(hoveredNode.getId()), data.getSkillPoints(), adjacencyOpen, sealed,
+                    data.getSkillLevel(hoveredNode.getId()), data.getSkillPoints(),
+                    hoveredNode.isRoot() || hasAllocatedNeighbor(data, hoveredNode),
+                    sealedTrees.contains(hoveredNode.getTree()),
                     prerequisiteNames(hoveredNode), unallocatedNeighbourNames(hoveredNode, data),
                     buildNotes(hoveredNode, data));
         }
         confirm.render(graphics, font, width, height, realMouseX, realMouseY);
     }
 
-    @Override
-    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
-        if (confirm.mouseClicked(event.x(), event.y())) {
-            // The press closed or stayed in the modal; its release must not land on a node under it.
-            swallowRelease = true;
-            return true;
-        }
-        return super.mouseClicked(event, doubleClick);
+    /** The card's own column, or the chart's sheet with a margin when it lies over the chart. */
+    private SkillWebLayout.Rect cardBox() {
+        SkillWebLayout.Rect card = layout.card();
+        return layout.cardBeside() ? card
+                : new SkillWebLayout.Rect(card.x() + 6, card.y() + 4, card.w() - 16, card.h() - 8);
     }
 
-    @Override
-    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
-        return confirm.keyPressed(event.key()) || super.keyPressed(event);
+    /** One flat sheet of vellum with a double border, and the chart's frame on it. */
+    private void drawSheet(GuiGraphics g) {
+        SkillWebLayout.Rect p = layout.panel();
+        g.fill(p.x(), p.y(), p.right(), p.bottom(), SKIN.ink());
+        g.fill(p.x() + 1, p.y() + 1, p.right() - 1, p.bottom() - 1, SKIN.base());
+        McStylePanel.drawBorder(g, p.x() + 2, p.y() + 2, p.w() - 4, p.h() - 4, SKIN.ink(), SKIN.ink());
+        McStylePanel.drawBorder(g, chartX - 1, chartY - 1, chartW + 2, chartH + 2, SKIN.ink(), SKIN.ink());
+    }
+
+    /** The paths, and under them what there is to spend. */
+    private void drawColumn(GuiGraphics g, PlayerSkillData data, int mouseX, int mouseY) {
+        SkillWebLayout.Rect column = layout.paths();
+        g.drawString(font, Component.translatable(L + (paths.isEmpty() ? "title" : "paths")), column.x(),
+                layout.headerY() + 4, SKIN.ink(), false);
+        g.fill(column.x(), layout.headerY() + SkillWebLayout.HEADER_H, column.right(),
+                layout.headerY() + SkillWebLayout.HEADER_H + 1, SKIN.ink());
+        SkillPathPanel.renderList(g, font, layout, paths, chosen, data.getUnlockedSkills(), mouseX, mouseY);
+
+        int y = layout.pointsY();
+        if (!paths.isEmpty()) {
+            g.fill(column.x(), y - 3, column.right(), y - 2, SKIN.ink());
+        }
+        int points = data.getSkillPoints();
+        Component spend = points == 1 ? Component.translatable(L + "points.one") : Component.translatable(L + "points.spend", points);
+        for (FormattedCharSequence line : font.split(spend, column.w())) {
+            g.drawString(font, line, column.x(), y + 2, points > 0 ? WizardsPalette.PAGE_GOOD : SKIN.muted(), false);
+            y += 10;
+        }
+        int cap = SkillSystemAPI.pointCapFor(audience == null ? SkillTreeId.Audience.WIZARD : audience);
+        g.drawString(font, Component.translatable(L + "points.earned", data.getTotalPointsEarned(), cap),
+                column.x(), y + 3, SKIN.muted(), false);
+    }
+
+    /** Under the chart: what a click does, or how the search is going. */
+    private void drawHint(GuiGraphics g) {
+        Component hint;
+        if (searched.isBlank()) {
+            hint = Component.translatable(L + "hint.take");
+            if (font.width(hint) > chartW) {
+                hint = Component.translatable(L + "hint.take_short");
+            }
+        } else {
+            hint = found.isEmpty() ? Component.translatable(L + "search.none")
+                    : found.size() == 1 ? Component.translatable(L + "search.one")
+                    : Component.translatable(L + "search.many", foundAt + 1, found.size());
+        }
+        g.drawString(font, SkillPathPanel.fitted(font, hint.getString(), chartW), chartX, layout.hintY(), SKIN.muted(), false);
+    }
+
+    private void drawChart(GuiGraphics g, PlayerSkillData data, int mouseX, int mouseY) {
+        g.enableScissor(chartX, chartY, chartX + chartW, chartY + chartH);
+        g.fill(chartX, chartY, chartX + chartW, chartY + chartH, CHART_PAPER);
+        drawSurveyRings(g);
+        drawEdges(g, data);
+        hoveredNode = drawNodes(g, data, mouseX, mouseY);
+        drawNames(g, data);
+        g.disableScissor();
+    }
+
+    /** Faint concentric survey rings centred on Polaris, one stretched sprite each. */
+    private void drawSurveyRings(GuiGraphics graphics) {
+        int cx = (int) Math.round(toScreenX(0));
+        int cy = (int) Math.round(toScreenY(0));
+        for (int worldR : SURVEY_RINGS) {
+            int diameter = (int) Math.round(worldR * 2 * zoom);
+            if (diameter >= 8) {
+                McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.SURVEY_RING, cx, cy, diameter, RING_INK);
+            }
+        }
+    }
+
+    /** A line is heavy ink once both its stars are taken, gold along the chosen path, and faint everywhere else. */
+    private void drawEdges(GuiGraphics graphics, PlayerSkillData data) {
+        for (int pass = 0; pass < 3; pass++) {
+            for (Skill node : webNodes) {
+                double ax = toScreenX(node.getX());
+                double ay = toScreenY(node.getY());
+                for (String neighborId : SkillTrees.clientNeighbors(node.getId())) {
+                    if (neighborId.compareTo(node.getId()) <= 0) {
+                        continue; // draw each symmetric edge once
+                    }
+                    Skill neighbor = SkillTrees.clientById(neighborId);
+                    if (neighbor == null) {
+                        continue;
+                    }
+                    boolean taken = data.getSkillLevel(node.getId()) >= 1 && data.getSkillLevel(neighborId) >= 1;
+                    boolean gold = chosenNodes.contains(node.getId()) && chosenNodes.contains(neighborId);
+                    if (pass != (taken ? 2 : gold ? 1 : 0)) {
+                        continue; // faint first, so what matters lies on top
+                    }
+                    double bx = toScreenX(neighbor.getX());
+                    double by = toScreenY(neighbor.getY());
+                    if (!onCanvas(ax, ay) && !onCanvas(bx, by)) {
+                        continue;
+                    }
+                    drawLine(graphics, ax, ay, bx, by, taken ? 2 : 1,
+                            taken ? SKIN.ink() : gold ? SkillPathPanel.GOLD : LINE_FAINT);
+                }
+            }
+        }
+    }
+
+    private static void drawLine(GuiGraphics graphics, double ax, double ay, double bx, double by,
+                                 int stroke, int color) {
+        McStylePanel.drawTexturedSegment(graphics, SkillTreeChartTextures.LEY_LINE, ax, ay, bx, by, stroke,
+                SkillTreeChartTextures.LEY_LINE_W, SkillTreeChartTextures.LEY_LINE_H, color);
+    }
+
+    private @Nullable Skill drawNodes(GuiGraphics g, PlayerSkillData data, int mouseX, int mouseY) {
+        Skill hovered = null;
+        for (Skill node : webNodes) {
+            int cx = (int) Math.round(toScreenX(node.getX()));
+            int cy = (int) Math.round(toScreenY(node.getY()));
+            if (!onCanvas(cx, cy)) {
+                continue;
+            }
+            int size = drawnDiameter(node);
+            int level = data.getSkillLevel(node.getId());
+            boolean taken = level >= 1;
+            boolean onPath = chosenNodes.contains(node.getId());
+            boolean takeable = !sealedTrees.contains(node.getTree()) && level < node.getMaxLevel()
+                    && (taken || node.isRoot() || hasAllocatedNeighbor(data, node));
+            boolean hit = hovered == null && overChart(mouseX, mouseY) && within(cx, cy, size, mouseX, mouseY);
+            if (hit) {
+                hovered = node;
+            }
+
+            if (hit || found.contains(node)) {
+                // A second ring around the star: thin ink under the cursor, red for what the search found.
+                int ring = found.contains(node) ? WizardsPalette.PAGE_RUBRIC : SKIN.ink();
+                disc(g, cx, cy, size + 7, ring);
+                disc(g, cx, cy, size + 5, CHART_PAPER);
+            }
+            if (isPolaris(node)) {
+                disc(g, cx, cy, size * 3 / 4, SKIN.base());
+                McStylePanel.drawTintedCentered(g, SkillTreeChartTextures.STAR_POLARIS, cx, cy, size,
+                        taken ? SKIN.ink() : SKIN.muted());
+            } else if (taken) {
+                disc(g, cx, cy, size, SKIN.ink());
+            } else {
+                // Weight says whether it can be taken now, so a colour-blind reader has it too.
+                disc(g, cx, cy, size, onPath ? SkillPathPanel.GOLD : takeable ? SKIN.muted() : STAR_FAINT);
+                disc(g, cx, cy, size - (takeable && size >= 8 ? 4 : 2), SKIN.base());
+            }
+            if (node.getMaxLevel() > 1 && zoom >= 0.5) {
+                drawStarPips(g, cx, cy + size / 2 + WizardsAndBeastsUiTokens.SkillTree.PIP_GAP, level, node.getMaxLevel());
+            }
+        }
+        return hovered;
+    }
+
+    /** A flat disc {@code diameter} px across. The sprite's disc fills three quarters of its square. */
+    private static void disc(GuiGraphics g, int cx, int cy, int diameter, int colour) {
+        Skill.Size sprite = diameter <= 14 ? Skill.Size.SMALL : diameter <= 21 ? Skill.Size.NOTABLE : Skill.Size.KEYSTONE;
+        McStylePanel.drawTintedCentered(g, SkillTreeChartTextures.core(sprite), cx, cy,
+                Math.max(2, Math.round(diameter * 4 / 3f)), colour);
+    }
+
+    private static boolean within(int cx, int cy, int size, int mouseX, int mouseY) {
+        int r = Math.max(6, size / 2 + 2);
+        double dx = mouseX - cx;
+        double dy = mouseY - cy;
+        return dx * dx + dy * dy <= (double) r * r;
+    }
+
+    /** Level pips as a row of tiny inked stars up to {@code level}, faint open circles for the rest. */
+    private static void drawStarPips(GuiGraphics graphics, int cx, int y, int level, int maxLevel) {
+        int pip = WizardsAndBeastsUiTokens.SkillTree.PIP_DRAW_SIZE;
+        int spacing = WizardsAndBeastsUiTokens.SkillTree.PIP_SPACING;
+        int startX = cx - ((maxLevel - 1) * spacing) / 2;
+        for (int i = 0; i < maxLevel; i++) {
+            boolean lit = i < level;
+            McStylePanel.drawTintedCentered(graphics,
+                    lit ? SkillTreeChartTextures.PIP_ON : SkillTreeChartTextures.PIP_OFF,
+                    startX + i * spacing, y + pip / 2, pip,
+                    lit ? SkillTreeChartTextures.CHART_INK
+                            : SkillTreeChartTextures.CHART_INK_FAINT);
+        }
+    }
+
+    /**
+     * The stars' names: what the search found, then the chosen path, then — close in, or on a web without paths —
+     * whatever else has room. Far out the regions are named instead.
+     */
+    private void drawNames(GuiGraphics g, PlayerSkillData data) {
+        if (zoom < NAMES_FROM) {
+            drawRegionNames(g);
+        }
+        List<Skill> named = new ArrayList<>(found);
+        if (zoom >= NAMES_FROM) {
+            for (Skill node : webNodes) {
+                if (chosenNodes.contains(node.getId()) && !found.contains(node)) {
+                    named.add(node);
+                }
+            }
+            if (zoom >= ALL_NAMES_FROM || paths.isEmpty()) {
+                for (Skill node : webNodes) {
+                    if (!chosenNodes.contains(node.getId()) && !found.contains(node)) {
+                        named.add(node);
+                    }
+                }
+            }
+        }
+        NodeLabels labels = new NodeLabels(chartX, chartY, chartW, chartH);
+        named.removeIf(node -> !layout.chart().contains(toScreenX(node.getX()), toScreenY(node.getY())));
+        for (Skill node : named) {
+            labels.keepClear((int) Math.round(toScreenX(node.getX())), (int) Math.round(toScreenY(node.getY())),
+                    drawnDiameter(node) / 2);
+        }
+        for (Skill node : named) {
+            String name = nameOf(node);
+            NodeLabels.Spot spot = labels.place((int) Math.round(toScreenX(node.getX())),
+                    (int) Math.round(toScreenY(node.getY())), drawnDiameter(node) / 2, font.width(name));
+            if (spot == null) {
+                continue;
+            }
+            int ink = found.contains(node) ? WizardsPalette.PAGE_RUBRIC
+                    : data.getSkillLevel(node.getId()) >= 1 ? SKIN.ink()
+                    : chosenNodes.contains(node.getId()) ? GOLD_TEXT : SKIN.muted();
+            // Paper under the name, so a line never runs through it.
+            g.fill(spot.x() - 1, spot.y() - 1, spot.x() + spot.w() + 1, spot.y() + 9, CHART_PAPER);
+            g.drawString(font, name, spot.x(), spot.y(), ink, false);
+        }
+    }
+
+    /** Each region's constellation, glyph and name, at the middle of its stars. */
+    private void drawRegionNames(GuiGraphics graphics) {
+        int glyph = WizardsAndBeastsUiTokens.SkillTree.LABEL_GLYPH_SIZE;
+        int gap = WizardsAndBeastsUiTokens.SkillTree.LABEL_GLYPH_GAP;
+        for (Map.Entry<SkillTreeId, double[]> entry : labelCentroids.entrySet()) {
+            Component text = labelText.get(entry.getKey());
+            if (text == null) {
+                continue;
+            }
+            int cx = (int) Math.round(toScreenX(entry.getValue()[0]));
+            int cy = (int) Math.round(toScreenY(entry.getValue()[1]));
+            if (!onCanvas(cx, cy)) {
+                continue;
+            }
+            int groupW = glyph + gap + font.width(text);
+            // Slid inside the chart rather than cut by its edge.
+            int margin = 4;
+            int x = Math.max(chartX + margin, Math.min(cx - groupW / 2, chartX + chartW - margin - groupW));
+            cy = Math.max(chartY + margin + glyph / 2, Math.min(cy, chartY + chartH - margin - glyph / 2));
+            graphics.fill(x - 2, cy - glyph / 2 - 1, x + groupW + 2, cy + glyph / 2 + 1, CHART_PAPER);
+            McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.regionGlyph(entry.getKey()),
+                    x + glyph / 2, cy, glyph, SkillTreeChartTextures.regionTint(entry.getKey()));
+            graphics.drawString(font, text, x + glyph + gap, cy - font.lineHeight / 2,
+                    SkillTreeChartTextures.regionTextInk(entry.getKey()), false);
+        }
     }
 
     /**
@@ -598,343 +928,6 @@ public class SkillTreeScreen extends Screen {
         }
         return notes;
     }
-
-    /** The three page layers, back to front: vellum and graticule, stipple, background stars. */
-    private void drawPage(GuiGraphics graphics) {
-        tileLayer(graphics, SkillTreeChartTextures.STARFIELD_FAR,
-                SkillTreeChartTextures.STARFIELD_SIZE, PAGE_TRAVEL);
-        tileLayer(graphics, SkillTreeChartTextures.NEBULA,
-                SkillTreeChartTextures.NEBULA_SIZE, PAGE_TRAVEL);
-        tileLayer(graphics, SkillTreeChartTextures.STARFIELD,
-                SkillTreeChartTextures.STARFIELD_SIZE, PAGE_TRAVEL);
-    }
-
-    /**
-     * One page layer, tiled across the chart at 1:1.
-     *
-     * <p>Drawn at native size rather than scaled with the chart, so the grain and the engraving
-     * stay pixel-sharp at every zoom instead of smearing into blocks.
-     */
-    private void tileLayer(GuiGraphics graphics, Identifier tex, int tile, double travel) {
-        int offX = Math.floorMod((int) Math.round(panX * travel * zoom), tile);
-        int offY = Math.floorMod((int) Math.round(panY * travel * zoom), tile);
-        for (int x = chartX - offX; x < chartX + chartW; x += tile) {
-            for (int y = chartY - offY; y < chartY + chartH; y += tile) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 0.0F, 0.0F,
-                        tile, tile, tile, tile);
-            }
-        }
-    }
-
-    /**
-     * A thin wash of each region's ink over its part of the web, as the printed atlases were
-     * hand-coloured after the press. Under everything but the page, so the engraving reads
-     * through it; the region is recognisable before a single label is read.
-     */
-    private void drawRegionWashes(GuiGraphics graphics) {
-        for (Map.Entry<SkillTreeId, double[]> entry : labelCentroids.entrySet()) {
-            double[] region = entry.getValue();
-            int cx = (int) Math.round(toScreenX(region[0]));
-            int cy = (int) Math.round(toScreenY(region[1]));
-            int size = (int) Math.round((region[2] + REGION_WASH_MARGIN) * 2 * zoom);
-            if (size < 8) {
-                continue;
-            }
-            McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.STAR_HALO, cx, cy, size,
-                    SkillTreeChartTextures.withAlpha(SkillTreeChartTextures.regionTint(entry.getKey()),
-                            REGION_WASH_ALPHA));
-        }
-    }
-
-    /** Faint concentric survey rings centered on Polaris, one stretched sprite each. */
-    private void drawSurveyRings(GuiGraphics graphics) {
-        int cx = (int) Math.round(toScreenX(0));
-        int cy = (int) Math.round(toScreenY(0));
-        for (int worldR : SURVEY_RINGS) {
-            int diameter = (int) Math.round(worldR * 2 * zoom);
-            if (diameter < 8) {
-                continue;
-            }
-            McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.SURVEY_RING,
-                    cx, cy, diameter, SURVEY_RING_COLOR);
-        }
-    }
-
-    /**
-     * Constellation lines in the engraver's three hands: dotted faint ink between uncharted stars,
-     * dashed region ink on the frontier, and a solid ink line laid over silver leaf once both ends
-     * are taken. Pattern and weight carry the state, so it survives a colour-blind reader.
-     */
-    private void drawEdges(GuiGraphics graphics, PlayerSkillData data) {
-        for (Skill node : webNodes) {
-            double ax = toScreenX(node.getX());
-            double ay = toScreenY(node.getY());
-            for (String neighborId : SkillTrees.clientNeighbors(node.getId())) {
-                if (neighborId.compareTo(node.getId()) <= 0) {
-                    continue; // draw each symmetric edge once
-                }
-                Skill neighbor = SkillTrees.clientById(neighborId);
-                if (neighbor == null) {
-                    continue;
-                }
-                double bx = toScreenX(neighbor.getX());
-                double by = toScreenY(neighbor.getY());
-                if (!onCanvas(ax, ay) && !onCanvas(bx, by)) {
-                    continue; // cull: both endpoints off-chart
-                }
-                boolean aLit = data.getSkillLevel(node.getId()) >= 1;
-                boolean bLit = data.getSkillLevel(neighborId) >= 1;
-                if (aLit && bLit) {
-                    drawLine(graphics, ax, ay, bx, by, WizardsAndBeastsUiTokens.SkillTree.LEY_ALLOCATED_STROKE,
-                            SkillTreeChartTextures.SILVER);
-                    drawLine(graphics, ax, ay, bx, by, WizardsAndBeastsUiTokens.SkillTree.LEY_LOCKED_STROKE,
-                            SkillTreeChartTextures.CHART_INK);
-                } else if (aLit || bLit) {
-                    // Frontier: dashed, in the region's ink when the line stays inside one region.
-                    int ink = node.getTree() == neighbor.getTree()
-                            ? SkillTreeChartTextures.regionTint(node.getTree())
-                            : SkillTreeChartTextures.CHART_INK_2;
-                    drawDashed(graphics, ax, ay, bx, by, DASH_ON, DASH_OFF, ink);
-                } else {
-                    drawDashed(graphics, ax, ay, bx, by, DOT_ON, DOT_OFF,
-                            SkillTreeChartTextures.withAlpha(SkillTreeChartTextures.CHART_INK_FAINT, 220));
-                }
-            }
-        }
-    }
-
-    private static void drawLine(GuiGraphics graphics, double ax, double ay, double bx, double by,
-                                 int stroke, int color) {
-        McStylePanel.drawTexturedSegment(graphics, SkillTreeChartTextures.LEY_LINE, ax, ay, bx, by, stroke,
-                SkillTreeChartTextures.LEY_LINE_W, SkillTreeChartTextures.LEY_LINE_H, color);
-    }
-
-    /**
-     * A one-pixel line broken into dashes, one strip blit per dash.
-     *
-     * <p>Laid here rather than baked into the strip: the strip is stretched to each edge's length,
-     * so a pattern in the texture would stretch with it and every edge would have different
-     * dashes. Screen-space lengths keep the pattern identical on every line at every zoom.
-     */
-    private static void drawDashed(GuiGraphics graphics, double ax, double ay, double bx, double by,
-                                   int on, int off, int color) {
-        double dx = bx - ax;
-        double dy = by - ay;
-        double length = Math.sqrt(dx * dx + dy * dy);
-        if (length < 1.0) {
-            return;
-        }
-        double ux = dx / length;
-        double uy = dy / length;
-        for (double t = 0; t < length; t += on + off) {
-            // Nudged past `on`: a one-pixel dot along a unit vector can measure 0.9999…, and
-            // drawTexturedSegment skips anything under a pixel, which would erase every dot.
-            double end = Math.min(length, t + on + 0.01);
-            McStylePanel.drawTexturedSegment(graphics, SkillTreeChartTextures.LEY_LINE,
-                    ax + ux * t, ay + uy * t, ax + ux * end, ay + uy * end,
-                    WizardsAndBeastsUiTokens.SkillTree.LEY_LOCKED_STROKE,
-                    SkillTreeChartTextures.LEY_LINE_W, SkillTreeChartTextures.LEY_LINE_H, color);
-        }
-    }
-
-    private @Nullable Skill drawNodes(GuiGraphics graphics, PlayerSkillData data, int mouseX, int mouseY) {
-        Skill hovered = null;
-        // One phase for the whole chart, so every takeable star breathes together rather than
-        // flickering out of step with its neighbours.
-        float pulse = (float) (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 900.0 * Math.PI));
-
-        for (Skill node : webNodes) {
-            boolean polaris = isPolaris(node);
-            int cx = (int) Math.round(toScreenX(node.getX()));
-            int cy = (int) Math.round(toScreenY(node.getY()));
-            if (!onCanvas(cx, cy)) {
-                continue;
-            }
-            int size = Math.max(6, (int) Math.round(baseSpritePx(node, polaris) * zoom));
-            int level = data.getSkillLevel(node.getId());
-            boolean allocated = level >= 1;
-            // A sealed region is permanently non-allocatable regardless of adjacency; it falls
-            // through to the locked branch (reused, not a distinct sprite — the seal cue lives in
-            // the tooltip).
-            boolean sealed = sealedTrees.contains(node.getTree());
-            boolean open = !sealed && (allocated || node.isRoot() || hasAllocatedNeighbor(data, node));
-            boolean maxed = level >= node.getMaxLevel();
-            // Three questions, not one. "Can I put a point here" and "can I pay for it" were the
-            // same boolean before, so the chart pulsed an invitation at a player with no points and
-            // said nothing until they hovered.
-            boolean allocatable = open && !maxed;
-            boolean affordable = allocatable && data.getSkillPoints() >= node.getPointCost();
-
-            boolean isHovered = hovered == null && insideChart(mouseX, mouseY)
-                    && withinHitRadius(node, polaris, cx, cy, mouseX, mouseY);
-
-            int regionInk = SkillTreeChartTextures.regionTint(node.getTree());
-            if (isHovered) {
-                // Wash under everything else: a hover cue that sits on top would hide the node it
-                // is pointing at. Tarnished silver over a taken star, the region's ink otherwise.
-                McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.STAR_HALO,
-                        cx, cy, size * 3,
-                        SkillTreeChartTextures.withAlpha(
-                                allocated ? SkillTreeChartTextures.SILVER_DARK : regionInk, 110));
-            } else if (affordable) {
-                // Only a star the player can actually buy right now breathes. The pulse is an
-                // invitation, and an invitation you cannot accept is worse than none.
-                McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.STAR_HALO,
-                        cx, cy, (int) (size * 2.2),
-                        SkillTreeChartTextures.withAlpha(regionInk, 40 + (int) (50 * pulse)));
-            } else if (allocatable) {
-                // Reachable but unaffordable: a still, thin wash. Legible as "open" without
-                // claiming to be takeable.
-                McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.STAR_HALO,
-                        cx, cy, (int) (size * 1.7),
-                        SkillTreeChartTextures.withAlpha(regionInk, 35));
-            }
-
-            Skill.Size sprite = node.getSize();
-            if (polaris) {
-                // Polaris: the compass rose, the largest object on the chart. On a silver roundel
-                // once taken; before that, thin ink over a vellum knockout.
-                McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.core(Skill.Size.KEYSTONE),
-                        cx, cy, size * 4 / 5,
-                        allocated ? SkillTreeChartTextures.SILVER : SkillTreeChartTextures.VELLUM);
-                McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.STAR_POLARIS,
-                        cx, cy, size,
-                        allocated ? SkillTreeChartTextures.CHART_INK : SkillTreeChartTextures.CHART_INK_2);
-            } else if (allocated) {
-                // Taken: the engraved star, solid ink with its magnitude's rays, on silver leaf.
-                //
-                // A maxed node gets a second, wider star behind the first in thin ink. One-of-three
-                // and three-of-three drew identically before, so the chart could not answer "is
-                // there anything left in this node" without a hover — on a 163-node web that is the
-                // single question a player asks most.
-                if (maxed && node.getMaxLevel() > 1) {
-                    McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.flare(sprite),
-                            cx, cy, (int) (size * 1.45),
-                            SkillTreeChartTextures.withAlpha(SkillTreeChartTextures.CHART_INK_2, 110));
-                }
-                McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.core(sprite),
-                        cx, cy, size, SkillTreeChartTextures.SILVER);
-                McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.flare(sprite),
-                        cx, cy, size, SkillTreeChartTextures.CHART_INK);
-            } else {
-                // Untaken: a vellum knockout first, so the lines stop short of the star as they do
-                // on an engraved plate, then an open circle -- the region's ink when it can be
-                // taken, a faint outline when it cannot. Their own shapes, so "not yet" is
-                // legible without comparing two tints.
-                McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.core(sprite),
-                        cx, cy, size, SkillTreeChartTextures.VELLUM);
-                if (allocatable) {
-                    McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.ring(sprite),
-                            cx, cy, size, regionInk);
-                } else {
-                    McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.locked(sprite),
-                            cx, cy, size,
-                            SkillTreeChartTextures.withAlpha(SkillTreeChartTextures.CHART_INK_FAINT, 230));
-                }
-            }
-
-            if (node.getMaxLevel() > 1 && zoom >= 0.5) {
-                drawStarPips(graphics, cx,
-                        cy + size / 2 + WizardsAndBeastsUiTokens.SkillTree.PIP_GAP,
-                        level, node.getMaxLevel());
-            }
-
-            if (isHovered) {
-                hovered = node;
-            }
-        }
-        return hovered;
-    }
-
-    private boolean withinHitRadius(Skill node, boolean polaris, int cx, int cy, int mouseX, int mouseY) {
-        int r = Math.max(4, hitRadius(node, polaris) * (int) Math.ceil(zoom)) + 2;
-        double dx = mouseX - cx;
-        double dy = mouseY - cy;
-        return dx * dx + dy * dy <= (double) r * r;
-    }
-
-    /** Level pips as a row of tiny inked stars up to {@code level}, faint open circles for the rest. */
-    private static void drawStarPips(GuiGraphics graphics, int cx, int y, int level, int maxLevel) {
-        int pip = WizardsAndBeastsUiTokens.SkillTree.PIP_DRAW_SIZE;
-        int spacing = WizardsAndBeastsUiTokens.SkillTree.PIP_SPACING;
-        int startX = cx - ((maxLevel - 1) * spacing) / 2;
-        for (int i = 0; i < maxLevel; i++) {
-            boolean lit = i < level;
-            McStylePanel.drawTintedCentered(graphics,
-                    lit ? SkillTreeChartTextures.PIP_ON : SkillTreeChartTextures.PIP_OFF,
-                    startX + i * spacing, y + pip / 2, pip,
-                    lit ? SkillTreeChartTextures.CHART_INK
-                            : SkillTreeChartTextures.withAlpha(SkillTreeChartTextures.CHART_INK_FAINT, 220));
-        }
-    }
-
-    /**
-     * Constellation glyph and name over each cluster; both fade out as the view closes in to build.
-     *
-     * <p>The glyph is the identity the names alone could not carry — "Fornax" tells a player
-     * nothing about which region they are looking at, and the asterism beside it is the same shape
-     * that appears on the node's tooltip.
-     */
-    private void drawConstellationLabels(GuiGraphics graphics) {
-        int alpha = labelAlpha();
-        if (alpha < 10) {
-            return;
-        }
-        int glyph = WizardsAndBeastsUiTokens.SkillTree.LABEL_GLYPH_SIZE;
-        int gap = WizardsAndBeastsUiTokens.SkillTree.LABEL_GLYPH_GAP;
-        for (Map.Entry<SkillTreeId, double[]> entry : labelCentroids.entrySet()) {
-            Component text = labelText.get(entry.getKey());
-            if (text == null) {
-                continue;
-            }
-            int cx = (int) Math.round(toScreenX(entry.getValue()[0]));
-            int cy = (int) Math.round(toScreenY(entry.getValue()[1]));
-            if (!onCanvas(cx, cy)) {
-                continue;
-            }
-            int tint = SkillTreeChartTextures.regionTint(entry.getKey());
-            int textW = font.width(text);
-            int groupW = glyph + gap + textW;
-            // Slid inside the chart rather than cut by its edge: a cluster near the rim used to show
-            // "Monocer" with the rest of its name under the frame. The label still names the cluster;
-            // it just stands a little inboard of it.
-            int margin = 4;
-            int groupX = Math.max(chartX + margin, Math.min(cx - groupW / 2, chartX + chartW - margin - groupW));
-            cy = Math.max(chartY + margin + glyph / 2, Math.min(cy, chartY + chartH - margin - glyph / 2));
-            McStylePanel.drawTintedCentered(graphics, SkillTreeChartTextures.regionGlyph(entry.getKey()),
-                    groupX + glyph / 2, cy, glyph, SkillTreeChartTextures.withAlpha(tint, alpha));
-            // Shadowless, in the region's ink darkened to AA on the vellum: a label fades by alpha
-            // as the view closes in, never by being drawn in a weaker colour.
-            graphics.drawString(font, text, groupX + glyph + gap, cy - font.lineHeight / 2,
-                    SkillTreeChartTextures.withAlpha(SkillTreeChartTextures.regionTextInk(entry.getKey()), alpha),
-                    false);
-        }
-    }
-
-    /**
-     * Faint toning at the plate's edge, inside the scissor.
-     *
-     * <p>Drawn last of the canvas layers so it ages the vellum, the lines and the outer stars
-     * alike, which is what stops the web from looking pasted onto a rectangle of paper.
-     */
-    private void drawVignette(GuiGraphics graphics) {
-        int size = SkillTreeChartTextures.VIGNETTE_SIZE;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, SkillTreeChartTextures.VIGNETTE,
-                chartX, chartY, 0.0F, 0.0F, chartW, chartH, size, size, size, size);
-    }
-
-    /**
-     * Full strength while zoomed out; fades to nothing as the view closes past ~0.9× for building.
-     * Full strength is near-opaque: ink on paper at half alpha is grey, and grey is not legible.
-     */
-    private int labelAlpha() {
-        if (zoom <= 0.9) {
-            return LABEL_ALPHA;
-        }
-        return (int) (LABEL_ALPHA * Mth.clamp(1.0 - (zoom - 0.9) / 0.35, 0.0, 1.0));
-    }
-
-    private static final int LABEL_ALPHA = 235;
 
     /**
      * The neighbours that would open this node, by display name.

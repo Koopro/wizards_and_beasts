@@ -157,6 +157,7 @@ public final class OWLCommands {
         PlayerOWLData updated = existing.withGrades(java.util.Collections.unmodifiableMap(newGrades));
         player.setData(ModAttachments.OWL_DATA.get(), updated);
         OWLExaminationHandler.syncToPlayer(player);
+        at.koopro.wizardsandbeasts.skill.vocation.VocationManager.follow(player);
 
         source.sendSuccess(() -> Component.literal("Set ")
                 .withStyle(ChatFormatting.GREEN)

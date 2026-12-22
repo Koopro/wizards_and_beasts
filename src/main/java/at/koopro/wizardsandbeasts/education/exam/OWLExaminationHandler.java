@@ -67,6 +67,7 @@ public final class OWLExaminationHandler {
         player.setData(ModAttachments.OWL_DATA.get(),
                 previous.afterSitting(merged, player.level().getGameTime()));
         syncToPlayer(player);
+        at.koopro.wizardsandbeasts.skill.vocation.VocationManager.follow(player);
         CareerPapers.issue(player, merged, player.getData(ModAttachments.PROFESSION_DATA.get()).profession());
         return new OWLExamResult(merged, ProfessionEligibility.getEligible(player, merged));
     }
@@ -98,6 +99,7 @@ public final class OWLExaminationHandler {
         player.setData(ModAttachments.EDUCATION_DATA.get(), player.getData(ModAttachments.EDUCATION_DATA.get())
                 .marked(java.util.List.of()));
         syncToPlayer(player);
+        at.koopro.wizardsandbeasts.skill.vocation.VocationManager.follow(player);
         at.koopro.wizardsandbeasts.career.track.CareerProgression.sync(player);
         at.koopro.wizardsandbeasts.education.EducationService.sync(player);
     }

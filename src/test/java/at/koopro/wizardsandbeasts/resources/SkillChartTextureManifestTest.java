@@ -33,7 +33,7 @@ class SkillChartTextureManifestTest {
 
     /** The skin elements {@code SkillTreeScreen} and {@code SkillTreeRenderHelper} actually draw. */
     private static final List<String> STAR_CHART_ELEMENTS = List.of(
-            "panel", "panel_inset", "divider", "seal", "button", "button_hover", "button_off");
+            "panel", "panel_inset", "divider", "button", "button_hover", "button_off");
 
     @Test
     void chartSpriteConstants_resolveToFilesOnDisk() throws IllegalAccessException {
@@ -48,9 +48,6 @@ class SkillChartTextureManifestTest {
         // accessors rather than the field scan.
         for (Skill.Size size : Skill.Size.values()) {
             ids.add(SkillTreeChartTextures.core(size));
-            ids.add(SkillTreeChartTextures.ring(size));
-            ids.add(SkillTreeChartTextures.flare(size));
-            ids.add(SkillTreeChartTextures.locked(size));
         }
         for (SkillTreeId tree : SkillTreeId.values()) {
             ids.add(SkillTreeChartTextures.regionGlyph(tree));

@@ -73,64 +73,13 @@ public final class WizardsAndBeastsUiTokens {
         public static final int GLOBAL_LABEL_Y = 236;
     }
 
+    /** The skill web's star card and marks. Where things stand is {@code SkillWebLayout}'s business. */
     public static final class SkillTree {
         private SkillTree() {}
-
-        public static final int PANEL_WIDTH = 412;
-        public static final int PANEL_HEIGHT = 274;
-
-        public static final int FOOTER_HEIGHT = 20;
-
-        public static final int VIEWPORT_X = 10;
-        /**
-         * 34, not 48. The header carries a title, a rule at y=20 and the vocation button, all of
-         * which finish by y=28; the remaining 20px were a band of empty panel above the chart.
-         */
-        public static final int VIEWPORT_Y = 34;
-        public static final int VIEWPORT_WIDTH = 392;
-        /**
-         * The window is a nine-slice with an 8px frame now, and the footer is a recessed strip
-         * inset from that frame rather than a {@code fill} flush with the panel's bottom edge — at
-         * the old 204 the viewport's own frame ran underneath the footer. The budget down the
-         * panel is exact: 34 header + 208 viewport + 4 gap + 20 footer + 8 pad = 274.
-         */
-        public static final int VIEWPORT_HEIGHT = 208;
-
-        public static final int FOOTER_RIGHT_PAD = 8;
-        public static final int FOOTER_TEXT_X = 12;
-        public static final int FOOTER_MIN_GAP = 14;
 
         public static final int TOOLTIP_WIDTH = 248;
         public static final int TOOLTIP_OFFSET_X = 12;
         public static final int TOOLTIP_OFFSET_Y = 10;
-
-        // ── Star-chart skin ────────────────────────────────────────────────
-        //
-        // Added with the texture pass that ended this screen's hand-drawn chrome. The tokens
-        // above are the older leather palette; the chart wears `gui/sprites/star_chart/` and
-        // only reaches for the ones that still apply (TITLE_Y, VIEWPORT_*, TOOLTIP_*, STATUS_*).
-
-        /**
-         * Inset from the panel edge to the header rule and the footer strip.
-         *
-         * <p>8 because the nine-slice border is 8 — anything smaller draws content on top of the
-         * frame art rather than inside it.
-         */
-        public static final int CHROME_PAD = 8;
-        /** Seal rivets: inset from each top corner of the panel. */
-        public static final int SEAL_INSET = 5;
-
-        /** Points bar in the footer: earned against the campaign cap. */
-        public static final int POINTS_BAR_HEIGHT = 4;
-        public static final int POINTS_BAR_WIDTH = 96;
-        public static final int POINTS_BAR_GAP = 8;
-
-        /** Viewport controls (zoom, recenter), in the header row beside the title since 2026-10-07. */
-        public static final int CONTROL_SIZE = 18;
-        public static final int CONTROL_GAP = 3;
-        /** Vocation button, top-right in the header band. Wide enough for "Vocation: Wandlore Master". */
-        public static final int VOCATION_BUTTON_W = 140;
-        public static final int VOCATION_BUTTON_H = 16;
 
         /** Level pips under a multi-level node, and the zoom below which they are hidden. */
         public static final int PIP_DRAW_SIZE = 5;
@@ -140,9 +89,5 @@ public final class WizardsAndBeastsUiTokens {
         /** Constellation label: glyph size and its clearance from the text. */
         public static final int LABEL_GLYPH_SIZE = 12;
         public static final int LABEL_GLYPH_GAP = 3;
-
-        /** Ley-line stroke weights, by edge state. */
-        public static final int LEY_ALLOCATED_STROKE = 3;
-        public static final int LEY_LOCKED_STROKE = 1;
     }
 }

@@ -23,7 +23,7 @@ import java.util.function.Predicate;
  * <h2>Which build is "current"</h2>
  * <ol>
  *   <li>{@link Status#MASTER} — the player holds a capstone. That archetype, whatever else they took.</li>
- *   <li>{@link Status#DECLARED} — no capstone, but a declared vocation that is a build.</li>
+ *   <li>{@link Status#DECLARED} — no capstone, but a vocation held that is a build.</li>
  *   <li>{@link Status#LEANING} — neither, and one pathway clearly leads ({@link #LEANING_THRESHOLD}).</li>
  *   <li>{@link Status#UNDECIDED} — nothing yet.</li>
  * </ol>
@@ -65,7 +65,7 @@ public record BuildProfile(@Nullable Archetype current, Status status, List<Path
     /**
      * @param allocated  node id → level
      * @param archetypes every loaded build
-     * @param declared   the player's declared vocation, if any
+     * @param declared   the player's vocation held, if any
      * @param neighbours web adjacency
      * @param isRoot     web roots
      * @param enabled    module switch; a build whose modules are off is left out entirely

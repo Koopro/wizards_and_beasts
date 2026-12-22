@@ -117,14 +117,15 @@ public final class SkillCommands {
     }
 
     // ── Vocation specialization sub-tree (Skill System v2) ──
-    // A sibling of `skill`, not a child: a vocation is a lifelong declaration, not one more
-    // thing you spend skill points on, and burying it cost it a level of tab-completion depth.
+    // A sibling of `skill`, not a child, so it is found by its own name. In play a vocation follows the web;
+    // `set` is for operators, and lasts until the player's web next changes.
 
     public static LiteralArgumentBuilder<CommandSourceStack> registerVocation() {
         return Commands.literal("vocation")
                 .then(Commands.literal("info")
                         .executes(ctx -> vocationInfo(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("set")
+                        .requires(WizardsAndBeastsCommandPermissions.ADMIN)
                         .then(Commands.literal("primary")
                                 .then(Commands.argument("vocation", StringArgumentType.string())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -198,7 +199,7 @@ public final class SkillCommands {
             case MASTERY_HELD -> ChatHelper.send(player,
                     Component.translatable("vocation.wizards_and_beasts.commit.mastery_held").withStyle(ChatFormatting.RED));
             case OWL_GRADE_SHORT -> ChatHelper.send(player,
-                    at.koopro.wizardsandbeasts.network.skill.VocationCommitC2SPayload.owlShort(id).copy()
+                    VocationManager.owlShort(id).copy()
                             .withStyle(ChatFormatting.RED));
         }
         return 0;

@@ -259,11 +259,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add("screen.wizards_and_beasts.skill_tree.need_points", "Need");
         add("screen.wizards_and_beasts.skill_tree.unlocked", "Unlocked");
         add("screen.wizards_and_beasts.skill_tree.maxed", "Maxed");
-        add("screen.wizards_and_beasts.skill_tree.footer", "Points: %s unspent  •  Earned: %s/%s  •  Spent: %s");
-        add("screen.wizards_and_beasts.skill_tree.controls", "Drag: pan  Scroll: zoom  Click: allocate");
         add("screen.wizards_and_beasts.skill_tree.control.zoom_in", "Zoom in");
         add("screen.wizards_and_beasts.skill_tree.control.zoom_out", "Zoom out");
-        add("screen.wizards_and_beasts.skill_tree.control.recenter", "Recentre the chart");
+        add("screen.wizards_and_beasts.skill_tree.control.recenter", "Back to your path");
         // The goblin and elf webs wear the same star-chart skin as the wizard one, so their
         // regions need constellation names too — without them the canvas drew the raw lang key
         // over the cluster.

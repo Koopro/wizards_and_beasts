@@ -192,8 +192,11 @@ with 27+ points left for a second road. `ArchetypeDataTest` holds the ceiling at
 2. `capstone_taken` — **one mastery per wizard**. Unlearning a capstone reopens the choice.
 3. `capstone_shallow` — `capstoneDepth` of the build's advanced nodes first.
 
-Taking a capstone declares its vocation (`VocationManager.followMastery`); while it is held, declaring another
-vocation is refused (`MASTERY_HELD`). New builds carry no flat-percentage vocation perks. The Dark Arts *tree* is
+**Vocation** (`skill/vocation/VocationPath`, applied by `VocationManager.follow`). Nobody declares one: it follows the
+leading path. A held capstone settles it. Otherwise the path needs one middle or advanced node and its O.W.L.
+(`owlGate`, open while the O.W.L. module is off); the highest score leads, and a tie keeps the vocation held. Checked
+when a node is taken, forced or given back, when an O.W.L. is marked, and at login. `/wandb player vocation set` is for
+operators and lasts until the web next changes. New builds carry no flat-percentage vocation perks. The Dark Arts *tree* is
 also sealed (`module_disabled`) while `DARK_ARTS` is off — before this its nodes were buyable and accrued
 corruption for spells nobody could cast.
 
@@ -206,11 +209,15 @@ corruption for spells nobody could cast.
 - Both free with Gringotts off. Quotes list points back, fee, web-taught spells forgotten and dark corruption kept.
 - The skill sync carries the live terms (`SkillDataSyncS2CPayload.RespecTerms`) so the GUI quotes the server's price.
 
-**Character sheet** (Skills tab, top): current build and how it was decided (Master / Declared / Leaning /
+**Character sheet** (Skills tab, top): current build and how it was decided (Master / Your vocation / Leaning /
 Undecided), up to three active pathways with early/mid/advanced counts, each capstone's state, and the next
 adjacent nodes on that road. Same model as `/wandb skill build` (`BuildProfile`).
 
 **Audit notes left open:** the `philosophers_stone` node's `unlock_ability` flag has no consumer (its only live
 effect is −10% utility cooldown) — it sits in the Scholar's advanced list but is not required by the capstone
-depth. Declared vocations on the five original builds still carry their flat perks (+10% damage etc.); they are
-no longer free to swap once a capstone is held.
+depth. The vocations of the five original builds still carry their flat perks (+10% damage etc.).
+
+**The screen** (`SkillTreeScreen`, measures in `SkillWebLayout`, columns in `SkillPathPanel`, names in `NodeLabels`).
+Paths on the left, chart in the middle, the chosen path's card on the right; below 470 px of sheet width the card opens
+over the chart from a button. The card lists a vocation's `grantedAbilities` by `vocation.wizards_and_beasts.gift.<flag>`
+and its `careers` (a signpost, not a gate). A new flag or career needs its words: `VocationCardTextTest`.

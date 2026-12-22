@@ -46,9 +46,5 @@ public final class ModNetworkSkills {
                 SkillRespecC2SPayload.TYPE,
                 SkillRespecC2SPayload.STREAM_CODEC,
                 SkillRespecC2SPayload::handle);
-        registrar.playToServer(
-                VocationCommitC2SPayload.TYPE,
-                VocationCommitC2SPayload.STREAM_CODEC,
-                VocationCommitC2SPayload::handle);
     }
 }

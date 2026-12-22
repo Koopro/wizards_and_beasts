@@ -56,6 +56,12 @@ All notable changes to this project are documented in this file.
   tier changes in percent, and which spells it goes with; a click on one opens its card.
 - **Added:** all 159 spells have a line that says what they do. 154 had none, and the few that existed were never shown,
   because the card looked for them under the wrong key.
+- **Changed:** nobody declares a vocation any more. It follows the path you walk furthest in the skill web: from its
+  first Middle node on, once you hold its O.W.L., you have its gifts; a capstone settles it, and giving the nodes back
+  ends it. The vocation screen is gone, and `/wandb player vocation set` is for operators and lasts until the web changes.
+- **Changed:** the skill web is one flat sheet: the paths with how far you are on the left, the chart in the middle, the
+  chosen path on the right with its gifts, what is still missing, its mastery and the careers it leads to.
+- **Added:** the stars of the chosen path carry their names, and a search field finds any node by name.
 
 ### Spells sound like spells (2026-12-16)
 

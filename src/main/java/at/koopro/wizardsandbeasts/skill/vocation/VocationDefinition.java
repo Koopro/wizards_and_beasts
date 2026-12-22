@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.skill.vocation;
 
+import at.koopro.wizardsandbeasts.career.Profession;
 import at.koopro.wizardsandbeasts.skill.SkillNodeEffect;
 import at.koopro.wizardsandbeasts.skill.SkillTreeId;
 import at.koopro.wizardsandbeasts.skill.build.Archetype;
@@ -15,7 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Datapack-driven Vocation — a declared identity tied to one wizard {@link SkillTreeId} home region.
+ * Datapack-driven Vocation — an identity the skill web gives, tied to one wizard {@link SkillTreeId} home region.
  * Since the web rework Phase 3 it gates nothing: the mastery-band / opposition enforcement is gone
  * ({@code foundationMaxTier} and {@code oppositions} removed from the schema); {@link #tree()} is the
  * home-region hook the future in-region-bonus prompt consumes.
@@ -32,15 +33,17 @@ import java.util.Optional;
  * @param capstoneNodeId    the single capstone node id (path = the node's String id), or empty. Read again since
  *                          the 2026-10-14 builds pass: with {@link #pathway} it is the build's capstone, gated
  *                          by {@code BuildRules}.
- * @param commitmentEffects declared stat profile — only {@link SkillNodeEffect.AttributeBoost} entries are
+ * @param commitmentEffects the vocation's stat profile — only {@link SkillNodeEffect.AttributeBoost} entries are
  *                          actually applied by {@link VocationEffectApplicator}; author them with a
  *                          Vocation-scoped {@code modifier_id} ({@code vocation/<id>/<attr>})
- * @param grantedAbilities  descriptive ability-flag ids granted on declaration. NOT a {@link SkillNodeEffect}
+ * @param grantedAbilities  descriptive ability-flag ids granted with the vocation. NOT a {@link SkillNodeEffect}
  *                          variant; consumed live by {@link VocationAbilityHooks} and the skill event
  *                          handlers (query via {@link VocationHelper#hasGrantedAbility}).
  * @param pathway           the build this vocation names: early / mid / advanced nodes through the existing web.
  *                          With {@link #capstoneNodeId} it makes the vocation an {@link Archetype}; without either
  *                          the vocation stays a plain declaration.
+ * @param careers           the careers this path prepares for, named on its card in the skill web. A signpost only:
+ *                          what a career asks is {@code career.ProfessionEligibility}'s business.
  */
 @NullMarked
 public record VocationDefinition(
@@ -53,7 +56,8 @@ public record VocationDefinition(
         List<SkillNodeEffect> commitmentEffects,
         List<String> grantedAbilities,
         Optional<BuildPathway> pathway,
-        Optional<OwlGate> owlGate) {
+        Optional<OwlGate> owlGate,
+        List<Profession> careers) {
 
     /**
      * The O.W.L. a wizard must hold to commit to this vocation (systems audit D2): one subject per vocation, the grade
@@ -89,6 +93,14 @@ public record VocationDefinition(
             },
             SkillTreeId::getId);
 
+    private static final Codec<Profession> CAREER_CODEC = Codec.STRING.comapFlatMap(s -> {
+        try {
+            return DataResult.success(Profession.valueOf(s.toUpperCase(java.util.Locale.ROOT)));
+        } catch (IllegalArgumentException e) {
+            return DataResult.error(() -> "Unknown career: " + s);
+        }
+    }, career -> career.name().toLowerCase(java.util.Locale.ROOT));
+
     public static final Codec<VocationDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Identifier.CODEC.fieldOf("id").forGetter(VocationDefinition::id),
             TREE_CODEC.fieldOf("tree").forGetter(VocationDefinition::tree),
@@ -104,7 +116,8 @@ public record VocationDefinition(
             Codec.STRING.listOf().optionalFieldOf("grantedAbilities", List.of())
                     .forGetter(VocationDefinition::grantedAbilities),
             BuildPathway.CODEC.optionalFieldOf("pathway").forGetter(VocationDefinition::pathway),
-            OwlGate.CODEC.optionalFieldOf("owlGate").forGetter(VocationDefinition::owlGate)
+            OwlGate.CODEC.optionalFieldOf("owlGate").forGetter(VocationDefinition::owlGate),
+            CAREER_CODEC.listOf().optionalFieldOf("careers", List.of()).forGetter(VocationDefinition::careers)
     ).apply(instance, VocationDefinition::new));
 
     public Component displayName() { return Component.translatable(displayNameKey); }

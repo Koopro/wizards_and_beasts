@@ -36,7 +36,7 @@ flowchart TD
     WEB --> ADV[Advanced magic:<br/>Apparition (node + test + licence) · Patronus line ·<br/>Legilimency · Animagus ritual · Dark Arts]
     ADV --> SPEC[Specialisation]
     WEB --> SPEC
-    SPEC --- VOC[Vocation (declared)]
+    SPEC --- VOC[Vocation (follows the web)]
     SPEC --- PROFN[Heritage profession nodes]
     SPEC --- OWL[OWL exam → career]
     DEFENCE[Resisting Imperius / Legilimency] --> WILLPOWER[WILLPOWER stat]
@@ -64,7 +64,7 @@ JOIN → HERITAGE (3 SP, 3 PP, POWER) → WAND (Ollivander trial, free) → FIRS
 | Skill web | spells, abilities, bonuses that each have a consumer | skill points | web screen with lore, practice text, provenance | sound (84 nodes, audited 2026-09-17; not inflated here) |
 | Creatures | bestiary tiers, KNOWLEDGE, bonds, materials, **+1 SP per KNOWN page** | watching, studying, witnessing signatures, feeding | bestiary, action bar | now feeds the web |
 | Advanced magic | Apparition, Patronus, Legilimency, Animagus, the Dark Arts | web nodes + tests/rituals/licences | own screens and toasts | sound |
-| Specialisation | vocation (declared), heritage professions, OWL career | declaring; profession points; OWL exam | own screens | **conflicting** (§5, decision needed) |
+| Specialisation | vocation (follows the web), heritage professions, OWL career | walking a path; profession points; OWL exam | own screens | **conflicting** (§5, decision needed) |
 | Player stats | POWER (rolled), PRECISION, REFLEXES, WILLPOWER (trained), KNOWLEDGE (derived) | hits, Protego deflections, resisting mind magic; spells + bestiary + nodes + books | character sheet | sound; WILLPOWER has no solo path (§6) |
 
 ## 3. Training: "what did I actually improve by practising?"
@@ -110,7 +110,7 @@ Four things currently mean "what kind of wizard am I":
 | Layer | Chosen by | Gives | Problem |
 |---|---|---|---|
 | Skill-web trees | spending points | spells, abilities, real mechanics | none — this is the working one |
-| Vocation | declaring one (primary) | a few flags (+15% Dark damage, duelist spell power) | flat bonuses; overlaps the web |
+| Vocation | the leading path in the web | a few flags (+15% Dark damage, duelist spell power) | flat bonuses; overlaps the web |
 | Heritage profession | profession points | the same formula for every node (combat cooldown, +HP) | stat soup; descriptions promise divination, wandmaking |
 | OWL career | the exam | nothing | dead end |
 
@@ -182,7 +182,7 @@ PRACTICE  ≤40/spell/day → tiers (+SP/+PP) · power curve · PRECISION · wan
    ▼
 SKILLS    84-node web, 60-point cap (the build)  ◄── bestiary KNOWN pages (+1 SP)
    ▼
-VOCATION  declared; every vocation now has a live reader (Wandlore: −5 pts misfire)
+VOCATION  follows the leading path of the web (VocationPath); every vocation now has a live reader (Wandlore: −5 pts misfire)
    ▼
 ADVANCED  Animagus · Patronus · Apparition · creatures/bonds · brewing · Mandrakes · lore
    ▼
