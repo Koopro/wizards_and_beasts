@@ -6,6 +6,22 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Dragons compared with the films and games (2026-12-22)
+
+- **Changed:** nine breeds are wyverns now. Their references (film drawings, Hogwarts Legacy, Hogwarts Mystery, Wizards
+  Unite) mostly show two legs, so the Welsh Green, Hebridean Black, Ridgeback, Opaleye and Vipertooth join the film
+  breeds: two hind legs, and they stand on their folded wings. Only the Longhorn keeps four, as every picture found of
+  it shows.
+- **Changed:** the Short-Snout has a horn on its nose, tusks, a blunt heavy head and red wing skin; the Longhorn's golden
+  horns point forward, to gore prey; the Ridgeback is brown and slim with a black ridge; the Opaleye is slim and
+  long-necked with violet wing skin.
+- **Changed:** thicker tail spikes on the Horntail, bulging eyes on the Fireball, a spine mane on the Welsh Green, a tail
+  arrow you can see on the Hebridean Black, a black ridge down the whole back of the Vipertooth.
+- **Fixed:** the folded wings no longer hang into the ground, except on the Ironbelly, which keeps its pose.
+- **Changed:** a sleeping dragon lies down: belly low, head and curled tail on the ground, feet and wing claws where they
+  stood.
+- **Added:** all ten blink and close their eyes in sleep. Their Bestiary pictures are redrawn from the new models.
+
 ### Screens, second pass (2026-12-22)
 
 - **Changed:** the paper behind the screens is one calm colour; the flecks and streaks that ran under the writing are

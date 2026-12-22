@@ -143,6 +143,7 @@ Nine bespoke creatures (Niffler, Bowtruckle, Phoenix, Dementor, Acromantula, Bas
   - Audio is license-free and self-made (2026-11-04).
   - The Hippogriff rebuild is approved.
   - Dragons follow the user's reference sheet (5 wyverns, 5 four-legged).
+    Since 2026-12-22: nine wyverns, only the Longhorn on four legs, after the film and game references.
   - The Occamy is a winged snake with a bird head and no legs.
 - **Process:** one example with side-by-side screenshots before any look rollout. Captures are taken on the hidden-desktop client.
 
