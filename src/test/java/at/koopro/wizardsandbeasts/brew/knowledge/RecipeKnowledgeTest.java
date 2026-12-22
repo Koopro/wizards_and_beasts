@@ -42,7 +42,8 @@ class RecipeKnowledgeTest {
 
     @Test
     void bookRoundTripsAndOldSavesReadEmpty() {
-        BrewRecipeBook book = BrewRecipeBook.EMPTY.with(List.of("a:x", "a:y"));
+        BrewRecipeBook book = BrewRecipeBook.EMPTY.with(List.of("a:x", "a:y")).withBatch();
+        assertEquals(1, book.with(List.of("a:z")).brewed(), "learning a recipe keeps the count of batches");
         JsonElement json = BrewRecipeBook.CODEC.encodeStart(JsonOps.INSTANCE, book).getOrThrow();
         assertEquals(book, BrewRecipeBook.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
         assertEquals(BrewRecipeBook.EMPTY,

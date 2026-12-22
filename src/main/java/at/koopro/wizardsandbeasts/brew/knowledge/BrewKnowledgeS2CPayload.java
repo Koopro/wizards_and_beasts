@@ -5,7 +5,11 @@ import at.koopro.wizardsandbeasts.network.PayloadBroadcast;
 import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
 import at.koopro.wizardsandbeasts.brew.process.BrewProcedures;
 import at.koopro.wizardsandbeasts.brew.process.BrewStep;
+import at.koopro.wizardsandbeasts.career.ProfessionEligibility.Requirement;
+import at.koopro.wizardsandbeasts.education.QualificationGates;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -26,10 +30,13 @@ import java.util.Map;
  * teaches -- so a book's tooltip can list its recipes, and spell out the ingredients of the ones already learned.
  * Sent on join, on every datapack reload, and whenever the player learns something.
  *
- * @param books textbook item path -> recipe ids
+ * @param books  textbook item path -> recipe ids
+ * @param brewed good batches this player has made
+ * @param barred recipe id -> the grade the pot will ask this player for before it lets them bottle it
  */
 @NullMarked
-public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<String>> books, List<Line> lines)
+public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<String>> books, List<Line> lines,
+                                      int brewed, Map<String, Component> barred)
         implements CustomPacketPayload {
 
     /**
@@ -55,6 +62,10 @@ public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<Strin
             IDS, BrewKnowledgeS2CPayload::known,
             ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, IDS, RecipeSources.MAX_BOOKS), BrewKnowledgeS2CPayload::books,
             Line.CODEC.apply(ByteBufCodecs.list(BrewProcedure.MAX_RECIPES)), BrewKnowledgeS2CPayload::lines,
+            ByteBufCodecs.VAR_INT, BrewKnowledgeS2CPayload::brewed,
+            ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8,
+                    ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC, BrewProcedure.MAX_RECIPES),
+            BrewKnowledgeS2CPayload::barred,
             BrewKnowledgeS2CPayload::new);
 
     @Override
@@ -69,6 +80,7 @@ public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<Strin
         Map<String, List<String>> books = new HashMap<>();
         RecipeSources.all().forEach((id, source) -> books.put(id.getPath(), source.recipes()));
         List<Line> lines = new ArrayList<>();
+        Map<String, Component> barred = new HashMap<>();
         // One line per brewing procedure: what goes in (its add steps) and the pot it needs ("any" unless it names
         // one). The brewing page (remake P5) replaces this summary with the steps themselves.
         for (BrewProcedure recipe : BrewProcedures.all()) {
@@ -77,10 +89,13 @@ public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<Strin
                     .map(s -> s.item().orElse("?") + "*" + s.count())
                     .toList();
             String pot = recipe.requires().map(m -> m.getSerializedName()).orElse("any");
+            Requirement unmet = QualificationGates.firstUnmet(player, QualificationGates.Kind.BREW, recipe.brew());
+            if (unmet != null) barred.put(recipe.id(), QualificationGates.describe(unmet));
             lines.add(new Line(recipe.id(), recipe.brew(), pot, ingredients, ""));
         }
         List<String> liveKnown = lines.stream().map(Line::recipe).filter(known::contains).toList();
-        PacketDistributor.sendToPlayer(player, new BrewKnowledgeS2CPayload(liveKnown, books, lines));
+        PacketDistributor.sendToPlayer(player, new BrewKnowledgeS2CPayload(liveKnown, books, lines,
+                BrewKnowledge.book(player).brewed(), barred));
     }
 
     public static void broadcast(MinecraftServer server) {
@@ -88,6 +103,7 @@ public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<Strin
     }
 
     public static void handle(BrewKnowledgeS2CPayload payload, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> KnownRecipesView.accept(payload.known(), payload.books(), payload.lines()));
+        ctx.enqueueWork(() -> KnownRecipesView.accept(payload.known(), payload.books(), payload.lines(),
+                payload.brewed(), payload.barred()));
     }
 }

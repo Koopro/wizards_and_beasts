@@ -158,6 +158,7 @@ public final class OWLCommands {
         player.setData(ModAttachments.OWL_DATA.get(), updated);
         OWLExaminationHandler.syncToPlayer(player);
         at.koopro.wizardsandbeasts.skill.vocation.VocationManager.follow(player);
+        at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledgeS2CPayload.sendTo(player); // a grade opens brews
 
         source.sendSuccess(() -> Component.literal("Set ")
                 .withStyle(ChatFormatting.GREEN)

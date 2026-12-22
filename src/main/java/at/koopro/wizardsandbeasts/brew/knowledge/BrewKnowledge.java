@@ -58,6 +58,12 @@ public final class BrewKnowledge {
         return fresh;
     }
 
+    /** Writes one more good batch into the player's book, for the count at the foot of the Brewing Log. */
+    public static void countBatch(ServerPlayer player) {
+        player.setData(ModAttachments.BREW_RECIPE_BOOK.get(), book(player).withBatch());
+        BrewKnowledgeS2CPayload.sendTo(player);
+    }
+
     /** The next recipe an apothecary lesson teaches this player, or null when they know them all. */
     public static @Nullable String nextLesson(ServerPlayer player) {
         for (String id : RecipeSources.recipes(RecipeSources.LESSONS)) {

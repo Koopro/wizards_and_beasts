@@ -17,7 +17,7 @@ import java.util.Locale;
 
 /**
  * A recipe step written out the way the board in the Potions dungeon has it ("Add 2 powdered moonstone",
- * "Stir anticlockwise 7 times", "Simmer 70 s"). One writer for the brewing page and the JEI view, so the two never
+ * "Stir anticlockwise 7 times", "Simmer 70 seconds"). One writer for the brewing page and the JEI view, so the two never
  * disagree about what a step says.
  */
 @NullMarked
@@ -62,7 +62,11 @@ public final class BrewStepText {
         MutableComponent out = Component.empty();
         for (int i = 0; i < runs.size(); i++) {
             BrewStep.StirRun run = runs.get(i);
-            Component one = Component.translatable(run.count() == 1 ? KEY + "run_once" : KEY + "run",
+            Component one = Component.translatable(switch (run.count()) {
+                case 1 -> KEY + "run_once";
+                case 2 -> KEY + "run_twice";
+                default -> KEY + "run";
+            },
                     Component.translatable(KEY + "dir." + run.dir().getSerializedName()), run.count());
             out.append(i == 0 ? one : Component.translatable(KEY + "then", one));
         }
@@ -107,7 +111,7 @@ public final class BrewStepText {
         return Component.translatable("block.wizards_and_beasts.potion_burner.heat." + heat.getSerializedName());
     }
 
-    /** "70 s", "3 min", "2 days": game time, as the brewer waits it. */
+    /** "70 seconds", "3 minutes", "2 days": game time, as the brewer waits it. */
     public static Component duration(long ticks) {
         if (ticks >= BrewStep.TICKS_PER_DAY) {
             double days = ticks / (double) BrewStep.TICKS_PER_DAY;

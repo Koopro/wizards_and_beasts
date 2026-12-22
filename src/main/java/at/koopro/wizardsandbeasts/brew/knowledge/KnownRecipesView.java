@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.brew.knowledge;
 
+import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
@@ -17,6 +18,8 @@ public final class KnownRecipesView {
     private static volatile Set<String> known = Set.of();
     private static volatile Map<String, List<String>> books = Map.of();
     private static volatile Map<String, BrewKnowledgeS2CPayload.Line> lines = Map.of();
+    private static volatile int brewed;
+    private static volatile Map<String, Component> barred = Map.of();
 
     private KnownRecipesView() {}
 
@@ -39,6 +42,16 @@ public final class KnownRecipesView {
         return lines.values();
     }
 
+    /** Good batches this player has made. */
+    public static int brewed() {
+        return brewed;
+    }
+
+    /** The grade this player still lacks to bottle {@code recipeId}, written out; null when nothing stands in the way. */
+    public static @org.jspecify.annotations.Nullable Component barred(String recipeId) {
+        return barred.get(recipeId);
+    }
+
     /** Item paths of the textbooks that teach {@code recipeId}; empty when only a lesson or an experiment does. */
     public static List<String> taughtIn(String recipeId) {
         List<String> out = new java.util.ArrayList<>();
@@ -51,11 +64,14 @@ public final class KnownRecipesView {
         return out;
     }
 
-    static void accept(List<String> knownIds, Map<String, List<String>> bookLists, List<BrewKnowledgeS2CPayload.Line> recipeLines) {
+    static void accept(List<String> knownIds, Map<String, List<String>> bookLists, List<BrewKnowledgeS2CPayload.Line> recipeLines,
+                       int batches, Map<String, Component> missingGrades) {
         known = Set.copyOf(knownIds);
         books = Map.copyOf(bookLists);
         Map<String, BrewKnowledgeS2CPayload.Line> byId = new java.util.HashMap<>();
         recipeLines.forEach(l -> byId.put(l.recipe(), l));
         lines = Map.copyOf(byId);
+        brewed = batches;
+        barred = Map.copyOf(missingGrades);
     }
 }

@@ -390,6 +390,7 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
                     Component.translatable("brew.wizards_and_beasts.experiment.learned.title"),
                     Component.translatable("brew.wizards_and_beasts.experiment.learned.body", BrewKnowledge.name(p.id())));
         }
+        BrewKnowledge.countBatch(brewer);
         int points = 1 + p.grade() / 2;
         brewer.getData(ModAttachments.SKILL_DATA.get()).addPotionBrewPoints(
                 at.koopro.wizardsandbeasts.consumable.HogwartsComfort.scaleStudy(brewer, points));

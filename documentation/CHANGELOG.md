@@ -62,6 +62,10 @@ All notable changes to this project are documented in this file.
 - **Changed:** the skill web is one flat sheet: the paths with how far you are on the left, the chart in the middle, the
   chosen path on the right with its gifts, what is still missing, its mastery and the careers it leads to.
 - **Added:** the stars of the chosen path carry their names, and a search field finds any node by name.
+- **Changed:** the Brewing Log says what you can brew now and how many things are missing, ticks what you carry, and
+  lists the steps in order as the board has them. It counts your good batches and names a grade you still lack for an
+  advanced brew before you spend the ingredients.
+- **Fixed:** "in a any cauldron" in recipe tooltips and the Brewing Log.
 
 ### Spells sound like spells (2026-12-16)
 

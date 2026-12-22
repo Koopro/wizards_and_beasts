@@ -3,56 +3,86 @@ package at.koopro.wizardsandbeasts.client.brew.gui;
 import at.koopro.wizardsandbeasts.brew.Brew;
 import at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledgeS2CPayload;
 import at.koopro.wizardsandbeasts.brew.knowledge.KnownRecipesView;
+import at.koopro.wizardsandbeasts.brew.page.BrewNeeds;
+import at.koopro.wizardsandbeasts.brew.page.BrewStepText;
+import at.koopro.wizardsandbeasts.brew.prep.PrepStacks;
+import at.koopro.wizardsandbeasts.brew.process.BrewProcedure;
+import at.koopro.wizardsandbeasts.brew.process.BrewStep;
+import at.koopro.wizardsandbeasts.brew.process.Ingredients;
+import at.koopro.wizardsandbeasts.brew.process.PrepForm;
 import at.koopro.wizardsandbeasts.client.brew.ClientBrewData;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.ui.BookChrome;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
-import at.koopro.wizardsandbeasts.client.gui.util.UiContrast;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedChip;
+import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
- * The brewing log (UI renaissance P6, 2026-11-19): an apothecary's notebook in green bookcloth. The left page lists
- * potions — the ones you know, or the ones still to learn — each with a swatch of its colour; the right page reads the
- * chosen one: what it is, every ingredient with its real item and count, the cauldron it wants, and when the
- * catalyst must go in. An unlearned recipe says which textbook teaches it, and nothing more.
+ * The brewing log: an apothecary's notebook in green bookcloth. The left page lists potions, the ones you know or the
+ * ones still to learn, each a bottle in its colour with one line that says what matters: whether you can brew it now
+ * and how many things are missing, or which book teaches it. The right page is the chosen recipe: what it does, its
+ * ingredients with a tick for what you carry, and the steps in order, as the board beside the cauldron has them
+ * ({@link BrewStepText}, one writer for both).
  *
- * <p>Read-only over what the server already sends for textbook tooltips ({@link KnownRecipesView}) and the synced brew
- * definitions ({@link ClientBrewData}): no new packets.
+ * <p>Read-only over what the server already sends: {@link KnownRecipesView} (known recipes, the count of batches, the
+ * grades still lacking) and the synced recipes ({@link ClientBrewData}). What you carry is read from your own
+ * inventory twice a second.
  */
 @NullMarked
 public final class BrewingLogScreen extends Screen {
 
     private static final String KEY = "gui.wizards_and_beasts.brewing_log.";
-    private static final String RKEY = "item.wizards_and_beasts.potion_recipes.";
+    private static final String POT_KEY = "item.wizards_and_beasts.potion_recipes.tier.";
     private static final UiSurface S = UiSurface.PAGE;
-    static final int W = 300;
-    static final int H = 190;
+    static final int W = 320;
+    static final int H = 200;
     private static final int PAD = 8;
-    private static final int ROW_H = 13;
-    private static final int LIST_TOP = 42;
-    private static final int CAPTION_Y = 29;
+    private static final int ROW_H = 25;
+    private static final int LIST_TOP = 32;
+    private static final int FOOT_H = 14;
+    private static final int ING_H = 16;
+    private static final int NUMBER_W = 14;
+    private static final int REFRESH_TICKS = 10;
+
+    /** One recipe as the page needs it, worked out when the list or the inventory changes rather than every frame. */
+    private record Entry(BrewKnowledgeS2CPayload.Line line, Component name, int colour, List<BrewStep> steps,
+                         List<BrewNeeds.Need> needs, List<Boolean> met, @Nullable Component barred, Component status,
+                         boolean ready) {
+    }
 
     private boolean showKnown = true;
-    private int selected = -1;
+    private @Nullable String selected;
+    private List<Entry> entries = List.of();
+    private int knownCount;
     private int scroll;
+    private int detailScroll;
+    private int detailOverflow;
+    private int age;
     private int left;
     private int top;
 
@@ -64,77 +94,168 @@ public final class BrewingLogScreen extends Screen {
     protected void init() {
         left = (width - W) / 2;
         top = (height - H) / 2;
-        int cx = BookChrome.leftPageX(left) + PAD;
+        int cx = listX();
         for (boolean known : new boolean[]{true, false}) {
             Component label = Component.translatable(KEY + (known ? "known" : "to_learn"));
             int w = ThemedChip.widthFor(font, label);
-            addRenderableWidget(new ThemedChip(cx, top + BookChrome.BORDER + 6, w, 13, label, () -> {
+            addRenderableWidget(new ThemedChip(cx, top + BookChrome.BORDER + 4, w, 13, label, () -> {
                 showKnown = known;
-                selected = -1;
+                selected = null;
                 scroll = 0;
+                detailScroll = 0;
+                refresh();
             }, () -> showKnown == known));
             cx += w + 3;
         }
-    }
-
-    /** The recipes on the current page, known first by name. */
-    private List<BrewKnowledgeS2CPayload.Line> entries() {
-        List<BrewKnowledgeS2CPayload.Line> out = new ArrayList<>();
-        for (BrewKnowledgeS2CPayload.Line line : KnownRecipesView.lines()) {
-            if (KnownRecipesView.knows(line.recipe()) == showKnown) {
-                out.add(line);
-            }
-        }
-        out.sort(Comparator.comparing(l -> name(l).getString().toLowerCase(Locale.ROOT)));
-        return out;
-    }
-
-    private static Component name(BrewKnowledgeS2CPayload.Line line) {
-        Brew brew = ClientBrewData.brew(line.output());
-        return brew == null ? Component.literal(line.recipe()) : Component.translatable(brew.displayName());
-    }
-
-    private static int colour(BrewKnowledgeS2CPayload.Line line) {
-        Brew brew = ClientBrewData.brew(line.output());
-        return brew == null ? WizardsPalette.PAGE_INK_3 : 0xFF000000 | brew.color();
+        refresh();
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        List<BrewKnowledgeS2CPayload.Line> entries = entries();
-        if (selected >= entries.size()) {
-            selected = -1;
-        }
-        if (selected < 0 && !entries.isEmpty()) {
-            selected = 0;
-        }
-        BookChrome.draw(g, BookChrome.BREWING_LOG, left, top, W, H);
-        super.render(g, mouseX, mouseY, partialTick);
-        drawList(g, entries, mouseX, mouseY);
-        if (selected >= 0) {
-            drawDetail(g, entries.get(selected));
+    public void tick() {
+        if (++age % REFRESH_TICKS == 0) {
+            refresh();
         }
     }
 
-    private int visibleRows() {
-        return (H - BookChrome.BORDER - LIST_TOP - PAD) / ROW_H;
-    }
+    // -- what the pages say ----------------------------------------------------------------------
 
-    private void drawList(GuiGraphics g, List<BrewKnowledgeS2CPayload.Line> entries, int mouseX, int mouseY) {
-        int x = BookChrome.leftPageX(left) + PAD;
-        int w = BookChrome.pageW(W) - 2 * PAD - 4;
+    private void refresh() {
+        Map<String, BrewProcedure> recipes = new HashMap<>();
+        ClientBrewData.recipes().forEach(p -> recipes.put(p.id(), p));
+        List<Entry> out = new ArrayList<>();
         int known = 0;
         for (BrewKnowledgeS2CPayload.Line line : KnownRecipesView.lines()) {
-            if (KnownRecipesView.knows(line.recipe())) {
+            boolean knows = KnownRecipesView.knows(line.recipe());
+            if (knows) {
                 known++;
             }
+            if (knows == showKnown) {
+                out.add(entry(line, recipes.get(line.recipe())));
+            }
         }
-        UiText.drawFit(g, font, S, Component.translatable(KEY + "caption", known, KnownRecipesView.lines().size()),
-                x, top + CAPTION_Y, w, S.ink3());
-        Ui.hairline(g, S, x, top + CAPTION_Y + 10, w);
-        int y0 = top + LIST_TOP;
+        out.sort(Comparator.comparing(e -> e.name().getString().toLowerCase(Locale.ROOT)));
+        knownCount = known;
+        entries = List.copyOf(out);
+        if (indexOfSelected() < 0) {
+            selected = entries.isEmpty() ? null : entries.getFirst().line().recipe();
+            detailScroll = 0;
+        }
+    }
+
+    private Entry entry(BrewKnowledgeS2CPayload.Line line, @Nullable BrewProcedure recipe) {
+        Brew brew = ClientBrewData.brew(line.output());
+        Component name = brew == null ? Component.literal(line.recipe()) : Component.translatable(brew.displayName());
+        int colour = brew == null ? WizardsPalette.PAGE_INK_3 : 0xFF000000 | brew.color();
+        List<BrewStep> steps = recipe == null ? List.of() : recipe.steps();
+        List<BrewNeeds.Need> needs = BrewNeeds.of(steps);
+        if (!showKnown) {
+            List<String> books = KnownRecipesView.taughtIn(line.recipe());
+            Component where = books.isEmpty() ? Component.translatable(KEY + "in_lesson")
+                    : Component.translatable(KEY + "in_book", bookName(books.getFirst()));
+            return new Entry(line, name, colour, steps, needs, List.of(), null, where, false);
+        }
+        List<Boolean> met = BrewNeeds.met(needs, this::carried);
+        int missing = (int) met.stream().filter(m -> !m).count();
+        Component barred = KnownRecipesView.barred(line.recipe());
+        Component status = barred != null ? Component.translatable(KEY + "barred")
+                : missing == 0 ? Component.translatable(KEY + "ready")
+                : missing == 1 ? Component.translatable(KEY + "missing.one")
+                : Component.translatable(KEY + "missing", missing);
+        return new Entry(line, name, colour, steps, needs, met, barred, status, barred == null && missing == 0);
+    }
+
+    private int carried(String wanted, PrepForm prep) {
+        if (minecraft == null || minecraft.player == null) {
+            return 0;
+        }
+        Inventory inventory = minecraft.player.getInventory();
+        int count = 0;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack.isEmpty() || PrepStacks.form(stack) != prep) {
+                continue;
+            }
+            Set<String> tags = wanted.startsWith("#")
+                    ? stack.getTags().map(t -> t.location().toString()).collect(Collectors.toSet()) : Set.of();
+            if (Ingredients.matches(wanted, BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), tags)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    private static Component bookName(String path) {
+        return BrewStepText.itemName(path.contains(":") ? path : "wizards_and_beasts:" + path);
+    }
+
+    private int indexOfSelected() {
+        for (int i = 0; i < entries.size(); i++) {
+            if (entries.get(i).line().recipe().equals(selected)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    // -- geometry --------------------------------------------------------------------------------
+
+    private int listX() {
+        return BookChrome.leftPageX(left) + PAD;
+    }
+
+    private static int listW() {
+        return BookChrome.pageW(W) - 2 * PAD - 4;
+    }
+
+    private static int visibleRows() {
+        return (H - BookChrome.BORDER - LIST_TOP - FOOT_H) / ROW_H;
+    }
+
+    private int detailX() {
+        return BookChrome.rightPageX(left, W) + PAD;
+    }
+
+    private static int detailW() {
+        return BookChrome.pageW(W) - PAD - BookChrome.RIBBON_INSET - 4;
+    }
+
+    private int detailTop() {
+        return top + BookChrome.BORDER + 4;
+    }
+
+    private int detailBottom() {
+        return top + H - BookChrome.BORDER - 4;
+    }
+
+    // -- drawing ---------------------------------------------------------------------------------
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        BookChrome.draw(g, BookChrome.BREWING_LOG, left, top, W, H);
+        super.render(g, mouseX, mouseY, partialTick);
+        drawList(g, mouseX, mouseY);
+        int i = indexOfSelected();
+        if (i >= 0) {
+            g.enableScissor(detailX() - 1, detailTop(), detailX() + detailW() + 1, detailBottom());
+            int end = drawDetail(g, entries.get(i), detailTop() - detailScroll);
+            g.disableScissor();
+            detailOverflow = Math.max(0, end + detailScroll - detailBottom());
+            detailScroll = Mth.clamp(detailScroll, 0, detailOverflow);
+            drawScrollMark(g);
+        }
+    }
+
+    private void drawList(GuiGraphics g, int mouseX, int mouseY) {
+        int x = listX();
+        int w = listW();
+        UiText.drawRight(g, font, S, Component.translatable(KEY + "caption", knownCount, KnownRecipesView.lines().size()),
+                x + w, top + BookChrome.BORDER + 7, S.ink3());
+        Ui.hairline(g, S, x, top + LIST_TOP - 6, w);
+        int foot = top + H - BookChrome.BORDER - 11;
+        UiText.drawFit(g, font, S, Component.translatable(KEY + "brewed", KnownRecipesView.brewed()), x, foot, w - 36,
+                S.ink3());
         if (entries.isEmpty()) {
-            Ui.emptyState(g, font, S, new Ui.Rect(x, y0, w, H - LIST_TOP - BookChrome.BORDER - PAD),
+            Ui.emptyState(g, font, S, new Ui.Rect(x, top + LIST_TOP, w, visibleRows() * ROW_H),
                     Component.translatable(KEY + (showKnown ? "empty.known" : "empty.to_learn")),
                     Component.translatable(KEY + (showKnown ? "empty.known.hint" : "empty.to_learn.hint")));
             return;
@@ -142,117 +263,135 @@ public final class BrewingLogScreen extends Screen {
         int rows = visibleRows();
         scroll = Mth.clamp(scroll, 0, Math.max(0, entries.size() - rows));
         for (int r = 0; r < rows && scroll + r < entries.size(); r++) {
-            int i = scroll + r;
-            BrewKnowledgeS2CPayload.Line line = entries.get(i);
-            int ry = y0 + r * ROW_H;
-            boolean over = mouseX >= x - 2 && mouseX < x + w + 2 && mouseY >= ry - 1 && mouseY < ry + ROW_H - 1;
-            if (i == selected) {
-                g.fill(x - 2, ry - 1, x + w + 2, ry + ROW_H - 1, S.selectWash());
-                g.fill(x - 2, ry - 1, x - 1, ry + ROW_H - 1, WizardsPalette.GILT_DARK);
+            Entry e = entries.get(scroll + r);
+            int ry = top + LIST_TOP + r * ROW_H;
+            boolean over = rowAt(mouseX, mouseY) == scroll + r;
+            if (e.line().recipe().equals(selected)) {
+                g.fill(x - 2, ry - 2, x + w + 2, ry + ROW_H - 3, S.selectWash());
+                g.fill(x - 2, ry - 2, x - 1, ry + ROW_H - 3, WizardsPalette.PAGE_RUBRIC);
             } else if (over) {
-                g.fill(x - 2, ry - 1, x + w + 2, ry + ROW_H - 1, S.hoverWash());
+                g.fill(x - 2, ry - 2, x + w + 2, ry + ROW_H - 3, S.hoverWash());
             }
-            swatch(g, x, ry + 1, colour(line), showKnown);
-            UiText.drawFit(g, font, S, showKnown ? name(line) : Component.translatable(KEY + "unknown_name", name(line)),
-                    x + 12, ry + 1, w - 12, showKnown ? S.ink() : S.ink2());
+            bottle(g, x + 3, ry + 1, e.colour(), showKnown);
+            UiText.drawFit(g, font, S, e.name(), x + 18, ry, w - 18, S.ink());
+            UiText.drawFit(g, font, S, e.status(), x + 18, ry + 10, w - 18,
+                    e.ready() ? WizardsPalette.PAGE_GOOD : S.ink2());
         }
         if (entries.size() > rows) {
-            String more = (scroll + rows) + " / " + entries.size();
-            g.drawString(font, more, x + w - font.width(more), top + H - BookChrome.BORDER - 9, S.ink3(), false);
+            UiText.drawRight(g, font, S, Component.literal((scroll + rows) + "/" + entries.size()), x + w, foot, S.ink3());
         }
     }
 
-    /** A small stoppered phial in the potion's colour; an outline only for a recipe not yet learned. */
-    private static void swatch(GuiGraphics g, int x, int y, int colour, boolean known) {
-        int ink = WizardsPalette.PAGE_INK_2;
-        g.fill(x + 2, y, x + 5, y + 1, WizardsPalette.GILT_DARK);  // stopper
-        g.fill(x + 2, y + 1, x + 5, y + 2, ink);                    // neck
-        g.fill(x, y + 2, x + 7, y + 8, ink);                        // body outline
-        g.fill(x + 1, y + 3, x + 6, y + 7, known ? colour : WizardsPalette.PAGE_LIGHT);
+    /** A stoppered bottle in the potion's colour; empty for a recipe not yet learned. */
+    private static void bottle(GuiGraphics g, int x, int y, int colour, boolean known) {
+        g.fill(x + 2, y, x + 6, y + 3, WizardsPalette.GILT_DARK);
+        g.fill(x, y + 3, x + 8, y + 17, WizardsPalette.PAGE_INK);
+        g.fill(x + 1, y + 4, x + 7, y + 16, known ? colour : WizardsPalette.PAGE_LIGHT);
         if (known) {
-            g.fill(x + 1, y + 3, x + 2, y + 5, 0x60FFFFFF);         // glint
+            g.fill(x + 2, y + 5, x + 3, y + 11, 0xFFF4EAD0);
         }
     }
 
-    private void drawDetail(GuiGraphics g, BrewKnowledgeS2CPayload.Line line) {
-        int x = BookChrome.rightPageX(left, W) + PAD;
-        int w = BookChrome.pageW(W) - PAD - BookChrome.RIBBON_INSET - 4;
-        int y = top + BookChrome.BORDER + 6;
-        int bottom = top + H - BookChrome.BORDER - PAD;
-        Brew brew = ClientBrewData.brew(line.output());
-        int nameInk = UiContrast.readableOn(colour(line), WizardsPalette.PAGE, UiContrast.AA_TEXT);
-        y = UiText.drawWrapped(g, font, S, UiText.Role.HEADING, name(line), x, y, w, 2);
-        // a rule under the name in the potion's own colour (made readable on the page)
-        g.fill(x, y + 1, x + w, y + 2, (0x90 << 24) | (nameInk & 0xFFFFFF));
+    /** Draws the chosen recipe from {@code y} down and returns where it ends. */
+    private int drawDetail(GuiGraphics g, Entry e, int y) {
+        int x = detailX();
+        int w = detailW();
+        y = UiText.drawWrapped(g, font, S, UiText.Role.HEADING, e.name(), x, y + 2, w, 2);
+        Ui.hairline(g, S, x, y, w);
         y += 5;
-        boolean known = KnownRecipesView.knows(line.recipe());
-        if (brew != null && brew.flavorText() != null && !brew.flavorText().isEmpty()) {
-            y = UiText.drawWrapped(g, font, S, UiText.Role.BODY, Component.translatable(brew.flavorText()), x, y, w, 4) + 3;
+        Brew brew = ClientBrewData.brew(e.line().output());
+        String flavour = brew == null ? null : brew.flavorText();
+        if (flavour != null && !flavour.isEmpty()) {
+            y = UiText.drawWrapped(g, font, S, UiText.Role.LABEL, Component.translatable(flavour), x, y, w, 5) + 2;
         }
-        if (!known) {
-            List<String> books = KnownRecipesView.taughtIn(line.recipe());
+        if (!showKnown) {
+            List<String> books = KnownRecipesView.taughtIn(e.line().recipe());
             Component where = books.isEmpty() ? Component.translatable(KEY + "learn.elsewhere")
-                    : Component.translatable(KEY + "learn.book", itemName(books.get(0)));
-            UiText.drawWrapped(g, font, S, UiText.Role.BODY, where, x, y, w, 4);
+                    : Component.translatable(KEY + "learn.book", bookName(books.getFirst()));
+            return UiText.drawWrapped(g, font, S, UiText.Role.BODY, where, x, y + 2, w, 5);
+        }
+        if (e.barred() != null) {
+            y = UiText.drawWrapped(g, font, S, UiText.Role.HEADING, e.barred(), x, y, w, 3) + 2;
+        }
+        for (int i = 0; i < e.needs().size(); i++) {
+            BrewNeeds.Need need = e.needs().get(i);
+            ItemStack icon = BrewStepText.stack(need.item());
+            if (!icon.isEmpty()) {
+                if (need.prep() != PrepForm.RAW) {
+                    icon.set(ModDataComponents.PREP_FORM.get(), need.prep());
+                }
+                g.renderItem(icon, x - 1, y);
+            }
+            Component name = BrewStepText.itemName(need.item());
+            UiText.drawFit(g, font, S, need.count() == 1 ? name : Component.translatable(KEY + "count", need.count(), name),
+                    x + 18, y + 4, w - 30, S.ink());
+            tickBox(g, x + w - 9, y + 4, e.met().get(i));
+            y += ING_H;
+        }
+        Ui.hairline(g, S, x, y + 2, w);
+        y += 7;
+        for (int i = 0; i < e.steps().size(); i++) {
+            BrewStep step = e.steps().get(i);
+            g.drawString(font, Integer.toString(i + 1), x, y, WizardsPalette.PAGE_RUBRIC, false);
+            y = UiText.drawWrapped(g, font, S, UiText.Role.BODY, BrewStepText.line(step), x + NUMBER_W, y,
+                    w - NUMBER_W, 3);
+        }
+        String pot = e.line().tier().toLowerCase(Locale.ROOT);
+        return UiText.drawWrapped(g, font, S, UiText.Role.LABEL, pot.equals("any")
+                ? Component.translatable(KEY + "cauldron.any")
+                : Component.translatable(KEY + "cauldron.needs", Component.translatable(POT_KEY + pot)), x, y + 3, w, 2);
+    }
+
+    private static void tickBox(GuiGraphics g, int x, int y, boolean ticked) {
+        g.fill(x, y, x + 8, y + 8, WizardsPalette.PAGE_INK_2);
+        g.fill(x + 1, y + 1, x + 7, y + 7, WizardsPalette.PAGE_LIGHT);
+        if (ticked) {
+            int ink = WizardsPalette.PAGE_GOOD;
+            g.fill(x + 2, y + 3, x + 3, y + 5, ink);
+            g.fill(x + 3, y + 4, x + 4, y + 6, ink);
+            g.fill(x + 4, y + 3, x + 5, y + 5, ink);
+            g.fill(x + 5, y + 2, x + 6, y + 4, ink);
+        }
+    }
+
+    /** A thin rule in the margin that shows how far down a long recipe is; nothing when all of it fits. */
+    private void drawScrollMark(GuiGraphics g) {
+        if (detailOverflow <= 0) {
             return;
         }
-        g.drawString(font, Component.translatable(KEY + "ingredients"), x, y, S.ink2(), false);
-        y += 11;
-        for (String entry : line.ingredients()) {
-            if (y + 16 > bottom - 22) {
-                g.drawString(font, "…", x, y, S.ink3(), false);
-                y += 10;
-                break;
-            }
-            String[] parts = entry.split("\\*");
-            ItemStack stack = stack(parts[0]);
-            int count = parts.length > 1 ? parseInt(parts[1]) : 1;
-            if (!stack.isEmpty()) {
-                g.renderItem(stack, x, y);
-            }
-            Component label = Component.literal(count + " × ").append(stack.isEmpty()
-                    ? Component.literal(parts[0]) : stack.getHoverName());
-            UiText.drawFit(g, font, S, label, x + 19, y + 4, w - 19, S.ink());
-            y += 17;
+        int x = detailX() + detailW() + 2;
+        int h = detailBottom() - detailTop();
+        int mark = Math.max(12, h * h / (h + detailOverflow));
+        int y = detailTop() + (h - mark) * detailScroll / detailOverflow;
+        g.fill(x, y, x + 1, y + mark, S.ink3());
+    }
+
+    // -- input -----------------------------------------------------------------------------------
+
+    private int rowAt(double mouseX, double mouseY) {
+        int x = listX();
+        int y0 = top + LIST_TOP - 2;
+        if (mouseX < x - 2 || mouseX >= x + listW() + 2 || mouseY < y0) {
+            return -1;
         }
-        y += 2;
-        Component pot = Component.translatable(RKEY + "tier." + line.tier().toLowerCase(Locale.ROOT));
-        y = UiText.drawWrapped(g, font, S, UiText.Role.BODY, Component.translatable(KEY + "cauldron", pot), x, y, w, 2) + 2;
-        if (!line.catalyst().isEmpty()) {
-            String[] at = line.catalyst().split("@");
-            String[] window = at.length > 1 ? at[1].split("-") : new String[0];
-            int from = window.length > 1 ? Math.round(parseFloat(window[0]) * 100) : 0;
-            int to = window.length > 1 ? Math.round(parseFloat(window[1]) * 100) : 0;
-            UiText.drawWrapped(g, font, S, UiText.Role.BODY,
-                    Component.translatable(KEY + "catalyst", itemName(at[0]), from, to), x, y, w, 2);
+        int r = (int) ((mouseY - y0) / ROW_H);
+        int i = scroll + r;
+        return r < visibleRows() && i < entries.size() ? i : -1;
+    }
+
+    private void select(int i) {
+        if (i < 0 || i >= entries.size()) {
+            return;
         }
-    }
-
-    private static ItemStack stack(String id) {
-        Identifier parsed = Identifier.tryParse(id);
-        return parsed == null || !BuiltInRegistries.ITEM.containsKey(parsed) ? ItemStack.EMPTY
-                : new ItemStack(BuiltInRegistries.ITEM.getValue(parsed));
-    }
-
-    private static Component itemName(String idOrPath) {
-        String id = idOrPath.contains(":") ? idOrPath : "wizards_and_beasts:" + idOrPath;
-        ItemStack stack = stack(id);
-        return stack.isEmpty() ? Component.literal(idOrPath) : stack.getHoverName();
-    }
-
-    private static int parseInt(String s) {
-        try {
-            return Integer.parseInt(s);
-        } catch (NumberFormatException e) {
-            return 1;
+        selected = entries.get(i).line().recipe();
+        detailScroll = 0;
+        if (i < scroll) {
+            scroll = i;
+        } else if (i >= scroll + visibleRows()) {
+            scroll = i - visibleRows() + 1;
         }
-    }
-
-    private static float parseFloat(String s) {
-        try {
-            return Float.parseFloat(s);
-        } catch (NumberFormatException e) {
-            return 0f;
+        if (minecraft != null) {
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0f));
         }
     }
 
@@ -261,26 +400,27 @@ public final class BrewingLogScreen extends Screen {
         if (super.mouseClicked(event, doubleClick)) {
             return true;
         }
-        int x = BookChrome.leftPageX(left) + PAD;
-        int w = BookChrome.pageW(W) - 2 * PAD - 4;
-        int y0 = top + LIST_TOP;
-        if (event.x() >= x - 2 && event.x() < x + w + 2 && event.y() >= y0 - 1) {
-            int r = (int) Math.floor((event.y() - y0 + 1) / ROW_H);
-            int i = scroll + r;
-            if (r >= 0 && r < visibleRows() && i < entries().size()) {
-                selected = i;
-                if (minecraft != null) {
-                    minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0f));
-                }
-                return true;
-            }
+        int i = rowAt(event.x(), event.y());
+        select(i);
+        return i >= 0;
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == GLFW.GLFW_KEY_DOWN || event.key() == GLFW.GLFW_KEY_UP) {
+            select(indexOfSelected() + (event.key() == GLFW.GLFW_KEY_DOWN ? 1 : -1));
+            return true;
         }
-        return false;
+        return super.keyPressed(event);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        scroll -= (int) Math.signum(scrollY);
+        if (mouseX >= BookChrome.rightPageX(left, W)) {
+            detailScroll = Mth.clamp(detailScroll - (int) Math.signum(scrollY) * 12, 0, detailOverflow);
+        } else {
+            scroll -= (int) Math.signum(scrollY);
+        }
         return true;
     }
 

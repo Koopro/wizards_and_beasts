@@ -111,6 +111,8 @@ public final class PotTests {
                     check(helper, pot.dosesLeft() == 2, () -> "a Pepperup batch should hold three doses, left " + pot.dosesLeft());
                     int points = p.getData(ModAttachments.SKILL_DATA.get()).getPotionBrewPoints();
                     check(helper, points > pointsBefore, () -> "the brewer was not paid study points: " + points);
+                    check(helper, p.getData(ModAttachments.BREW_RECIPE_BOOK.get()).brewed() == 1,
+                            () -> "the batch was not counted in the Brewing Log");
                 })
                 .thenExecute(() -> WizardTestSupport.retire(helper, p))
                 .thenSucceed();

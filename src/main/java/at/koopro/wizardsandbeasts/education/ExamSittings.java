@@ -196,6 +196,7 @@ public final class ExamSittings {
         OWLExaminationHandler.syncToPlayer(player);
         // An O.W.L. can be the last thing a path was waiting for.
         at.koopro.wizardsandbeasts.skill.vocation.VocationManager.follow(player);
+        at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledgeS2CPayload.sendTo(player); // a grade opens brews
         CareerPapers.issue(player, next.grades(), player.getData(ModAttachments.PROFESSION_DATA.get()).profession());
         PlayerFeedback.toast(player, NoticeKind.UNLOCK,
                 Component.translatable("education.sitting.marked.title", Component.translatable(level.translationKey())),
