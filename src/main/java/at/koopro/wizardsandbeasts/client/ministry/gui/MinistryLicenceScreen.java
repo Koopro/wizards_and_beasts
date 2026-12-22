@@ -101,9 +101,9 @@ public class MinistryLicenceScreen extends Screen {
         drawCard(graphics, data, revoked);
 
         if (data == null) {
-            // Beside the place kept for the stamp, not across the middle of the card.
+            // A blank form carries no stamp, so its text has the whole card.
             int left = panelX + PAD;
-            int right = panelX + SEAL_CX - SEAL_OUTER - 2 - PAD;
+            int right = panelX + PANEL_W - PAD;
             at.koopro.wizardsandbeasts.client.gui.ui.Ui.emptyState(graphics, font,
                     at.koopro.wizardsandbeasts.client.gui.ui.UiSurface.of(SKIN),
                     new at.koopro.wizardsandbeasts.client.gui.ui.Ui.Rect(left, panelY + 50, right - left, PANEL_H - 50 - PAD),
