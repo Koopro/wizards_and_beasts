@@ -4,6 +4,8 @@ import org.jspecify.annotations.NullMarked;
 
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -71,6 +73,37 @@ public final class SortingRules {
         }
         total.merge(House.SLYTHERIN, Math.max(0f, corruption) / CORRUPTION_DIVISOR, Float::sum);
         return total;
+    }
+
+    /** Something the wizard has done that the Hat remarks on: a skill tree and the levels spent in it, or {@code corruption} (0..100). */
+    public record Deed(String id, int amount) {}
+
+    /** How many deeds the Hat names before it comes to the point. */
+    public static final int MAX_DEEDS = 2;
+    /** Dark corruption below this is not worth a remark. */
+    public static final int NOTABLE_CORRUPTION = 10;
+    private static final String CORRUPTION = "corruption";
+
+    /**
+     * What the Hat has to say about a wizard: the deeds that weigh most in {@link #lean}, heaviest first. Only what
+     * the lean counts is named, so the Hat never gives a reason that was not one.
+     */
+    public static List<Deed> deeds(Map<String, Integer> treeLevels, float corruption) {
+        Map<Deed, Float> weights = new HashMap<>();
+        treeLevels.forEach((tree, levels) -> {
+            float heaviest = treeWeights(tree).values().stream().max(Float::compare).orElse(0f);
+            if (levels > 0 && heaviest > 0f) {
+                weights.put(new Deed(tree, levels), heaviest * levels);
+            }
+        });
+        if (corruption >= NOTABLE_CORRUPTION) {
+            weights.put(new Deed(CORRUPTION, Math.round(corruption)), corruption / CORRUPTION_DIVISOR);
+        }
+        return weights.entrySet().stream()
+                .sorted(Map.Entry.<Deed, Float>comparingByValue(Comparator.reverseOrder())
+                        .thenComparing(entry -> entry.getKey().id()))
+                .limit(MAX_DEEDS)
+                .map(Map.Entry::getKey).toList();
     }
 
     /** Houses from strongest lean to weakest; ties keep the enum's order. */

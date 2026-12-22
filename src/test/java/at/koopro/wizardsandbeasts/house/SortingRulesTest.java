@@ -2,7 +2,11 @@ package at.koopro.wizardsandbeasts.house;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -46,5 +50,26 @@ class SortingRulesTest {
         assertEquals(a, SortingRules.personal(SOMEONE));
         a.values().forEach(v -> assertTrue(v >= 0f && v <= 1.5f));
         assertNotEquals(a, SortingRules.personal(UUID.fromString("00000000-0000-0000-0000-00000000ffff")));
+    }
+
+    @Test
+    void theHatNamesOnlyWhatItWeighed() {
+        assertEquals(List.of(), SortingRules.deeds(Map.of(), 0f));
+        assertEquals(List.of(), SortingRules.deeds(Map.of("no_such_tree", 9, "herbology", 0), 5f));
+        assertEquals(List.of(new SortingRules.Deed("wandlore", 13), new SortingRules.Deed("dark_arts", 8)),
+                SortingRules.deeds(Map.of("dark_arts", 8, "wandlore", 13, "herbology", 1), 0f), "heaviest first, two at most");
+        assertEquals(List.of(new SortingRules.Deed("corruption", 60)), SortingRules.deeds(Map.of(), 60f));
+    }
+
+    @Test
+    void everyDeedHasWords() throws IOException {
+        String lang = Files.readString(Path.of("src/main/resources/assets/wizards_and_beasts/lang/en_us.json"));
+        for (String deed : List.of("spell_mastery", "dark_arts", "herbology", "magizoology", "alchemy", "wandlore",
+                "goblin_craft", "elf_bond", "corruption")) {
+            assertTrue(lang.contains("\"gui.wizards_and_beasts.sorting.deed." + deed + "\""), deed);
+        }
+        for (int steps = 1; steps <= 20; steps++) {
+            assertTrue(lang.contains("\"gui.wizards_and_beasts.sorting.steps." + steps + "\""), "steps " + steps);
+        }
     }
 }

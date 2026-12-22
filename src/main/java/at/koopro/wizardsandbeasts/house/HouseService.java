@@ -3,6 +3,8 @@ package at.koopro.wizardsandbeasts.house;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.util.PlayerScopedState;
 import at.koopro.wizardsandbeasts.corruption.DarkCorruptionService;
+import at.koopro.wizardsandbeasts.creature.companion.CompanionRoster;
+import at.koopro.wizardsandbeasts.creature.companion.CompanionStage;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.skill.Skill;
 import at.koopro.wizardsandbeasts.skill.SkillTrees;
@@ -23,6 +25,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -58,8 +61,8 @@ public final class HouseService {
         player.setData(ModAttachments.HOUSE.get(), house == null ? "" : house.id());
     }
 
-    /** The Hat's lean for this wizard, from what they have studied and become. */
-    public static Map<House, Float> lean(ServerPlayer player) {
+    /** Levels spent per skill tree. */
+    private static Map<String, Integer> treeLevels(ServerPlayer player) {
         Map<String, Integer> trees = new HashMap<>();
         player.getData(ModAttachments.SKILL_DATA.get()).getUnlockedSkills().forEach((node, level) -> {
             Skill skill = SkillTrees.byId(node);
@@ -67,9 +70,14 @@ public final class HouseService {
                 trees.merge(skill.getTree().getId(), level, Integer::sum);
             }
         });
+        return trees;
+    }
+
+    /** The Hat's lean for this wizard, from what they have studied and become. */
+    public static Map<House, Float> lean(ServerPlayer player) {
         VocationDefinition vocation = VocationManager.committed(player);
         String vocationTree = vocation == null ? "" : vocation.tree().getId();
-        return SortingRules.lean(player.getUUID(), trees, vocationTree, DarkCorruptionService.get(player));
+        return SortingRules.lean(player.getUUID(), treeLevels(player), vocationTree, DarkCorruptionService.get(player));
     }
 
     @SubscribeEvent
@@ -90,10 +98,20 @@ public final class HouseService {
         House[] order = SortingRules.ranked(lean);
         boolean sure = lean.get(order[0]) - lean.get(order[1]) > SortingRules.PLEA_LIMIT;
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
-                new SortingOfferS2CPayload(order[0].id(), sure));
+                new SortingOfferS2CPayload(order[0].id(), sure,
+                        SortingRules.deeds(treeLevels(player), DarkCorruptionService.get(player)), trustingCreature(player)));
         // The Hat murmurs while it considers (audio kit A2): a voice bed under the screen's words.
         player.level().playSound(null, player.blockPosition(),
                 at.koopro.wizardsandbeasts.registry.ModSounds.SORTING_HAT_SPEECH.get(), SoundSource.PLAYERS, 0.7f, 1.0f);
+    }
+
+    /** The translation key of the creature that trusts this wizard most, or empty. */
+    private static String trustingCreature(ServerPlayer player) {
+        return player.getData(ModAttachments.COMPANION_ROSTER.get()).entries().values().stream()
+                .filter(entry -> entry.alive() && entry.stage().atLeast(CompanionStage.BONDED))
+                .max(Comparator.comparingInt(CompanionRoster.Entry::bond))
+                .map(entry -> "entity." + entry.species().toLanguageKey())
+                .orElse("");
     }
 
     /** The wizard answered the Hat. Does nothing for one already sorted. */

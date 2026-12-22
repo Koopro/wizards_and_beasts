@@ -17,6 +17,14 @@ All notable changes to this project are documented in this file.
 - **Changed:** at the Gringotts counter you write how many coins, pick which, and press Deposit or Withdraw; a line says
   what the vault holds afterwards. Dragots are traded by a written amount too, with what they fetch after commission.
 - **Added:** "Into the biggest coins" changes everything in the vault into Galleons, Sickles and Knuts at once.
+- **Changed:** the Apparition list is a parchment: places with distance and direction on the left, the three Ds
+  (HBP ch. 18) and what is wrong with you right now, with its remedy, on the right. A click chooses, a double click,
+  Enter or "Turn on the spot" goes.
+- **Added:** a Howler can carry a name. Sealed with one, an owl takes it at once; the card has five ruled lines, a
+  count, and shows the words in the capitals they will be shouted in.
+- **Fixed:** the Howler named a command that does not exist (`/post send`).
+- **Changed:** the Sorting Hat names what you have really done (steps in the skill web, dark corruption, a bonded
+  creature) before it says where it leans.
 
 ### Spells sound like spells (2026-12-16)
 

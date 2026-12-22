@@ -31,10 +31,10 @@ public final class ClientApparitionPointsState {
     }
 
     /** Opens the destination selector. Called from the S2C payload handler on the client thread. */
-    public static void openSelector() {
+    public static void openSelector(List<String> dangers, int margin) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            mc.setScreen(new at.koopro.wizardsandbeasts.client.apparition.gui.ApparitionSelectorScreen());
+            mc.setScreen(new at.koopro.wizardsandbeasts.client.apparition.gui.ApparitionSelectorScreen(dangers, margin));
         }
     }
 }

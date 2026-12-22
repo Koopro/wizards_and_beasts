@@ -33,7 +33,8 @@ import java.util.function.Consumer;
  * <ul>
  *   <li><b>Blank</b> — use it to write the message ({@code HowlerWriteScreen}); it is then sealed with
  *       the writer's name.</li>
- *   <li><b>Sealed</b> — sent like any parcel, by owl ({@code /post send <player>} with it in hand).</li>
+ *   <li><b>Sealed</b> — sent like any parcel, by owl: a name on the card posts it, or
+ *       {@code /wandb player post send <player>} with it in hand.</li>
  *   <li><b>Opened</b> — use it: the message is shouted, in capitals, to everyone within
  *       {@link #SHOUT_RADIUS} blocks, and the letter goes up in flames.</li>
  *   <li><b>Ignored</b> — a sealed Howler in anyone's pocket but its writer's opens itself after

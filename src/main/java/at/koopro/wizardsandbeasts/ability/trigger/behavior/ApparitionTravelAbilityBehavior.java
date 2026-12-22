@@ -31,7 +31,7 @@ public final class ApparitionTravelAbilityBehavior implements AbilityBehavior {
         if (ApparitionChargeManager.isCharging(player)) {
             return false;
         }
-        PacketDistributor.sendToPlayer(player, new OpenApparitionSelectorS2CPayload());
+        PacketDistributor.sendToPlayer(player, OpenApparitionSelectorS2CPayload.of(ApparitionChargeManager.standing(player)));
         return true;
     }
 }

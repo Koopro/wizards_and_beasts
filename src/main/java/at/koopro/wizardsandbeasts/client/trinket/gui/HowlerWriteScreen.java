@@ -1,75 +1,103 @@
 package at.koopro.wizardsandbeasts.client.trinket.gui;
 
-import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
+import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
-import at.koopro.wizardsandbeasts.client.gui.util.GuiScaleHelper;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedTextField;
+import at.koopro.wizardsandbeasts.client.gui.widget.WrappedTextField;
 import at.koopro.wizardsandbeasts.item.trinket.HowlerItem;
 import at.koopro.wizardsandbeasts.network.trinket.HowlerSealC2SPayload;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.NonNull;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Writing a Howler: one line, sealed with the writer's name. The letter does the shouting later.
+ * Writing a Howler: the card half out of its red envelope, a name at the top, a few ruled lines under it. What is
+ * written stands in capitals, because that is how it will be heard. With a name on it the owl takes it at once;
+ * without one it goes back into the writer's hand.
  */
 public class HowlerWriteScreen extends Screen {
 
     private static final int PANEL_W = 240;
-    private static final int PANEL_H = 150;
-    /** The open red envelope with its notepaper card drawn half out (tools/canon_gui.py). */
-    private static final net.minecraft.resources.Identifier ENVELOPE = net.minecraft.resources.Identifier
-            .fromNamespaceAndPath(at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID, "textures/gui/artefact/howler/envelope.png");
+    private static final int PANEL_H = 178;
+    /** The open envelope with its ruled card; the texture carries the lines the text sits on. */
+    private static final Identifier ENVELOPE = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID,
+            "textures/gui/artefact/howler/envelope.png");
     /** Iron-gall ink on the card. */
     private static final int CARD_INK = 0xFF2A2118;
     private static final int CARD_HINT = 0xFF7A6A52;
-    private static final GuiSkin SKIN = GuiSkin.HOWLER;
-    private static final int MIN_SKINNED = 2 * WizardsMetrics.PANEL_SPRITE_BORDER + 2;
+    private static final int CARD_FULL = 0xFF8E2320;
+    private static final int CARD_L = 38;
+    private static final int CARD_R = 202;
+    private static final int ROWS = 5;
+    private static final int ROW_STEP = 13;
+    private static final int MAX_NAME = 16;
     private static final String KEY = "gui.wizards_and_beasts.howler.";
 
-    private EditBox field;
+    private String keptTo = "";
+    private String keptText = "";
+    private ThemedTextField to;
+    private WrappedTextField field;
     private ThemedButton seal;
-    private GuiScaleHelper.Layout layout;
+    private int px;
+    private int py;
+    /** The rest of an online wizard's name while one is being written; Tab takes it. */
+    private String completion = "";
 
     public HowlerWriteScreen() {
         super(Component.translatable(KEY + "title"));
     }
 
+    /** A screen with something on the card already, for the screen capture. */
+    public static HowlerWriteScreen written(String to, String text) {
+        HowlerWriteScreen screen = new HowlerWriteScreen();
+        screen.keptTo = to;
+        screen.keptText = text;
+        return screen;
+    }
+
     @Override
     protected void init() {
         super.init();
-        layout = GuiScaleHelper.Layout.panel(width, height, PANEL_W, PANEL_H);
-        int px = layout.panelX();
-        int py = layout.panelY();
-        int panelW = layout.panelW();
-        int panelH = layout.panelH();
+        px = (width - PANEL_W) / 2;
+        py = (height - PANEL_H) / 2;
 
-        // Written straight on the card: no box, just the ink.
-        field = new ThemedTextField(font, px + layout.s(36), py + layout.s(52),
-                layout.s(168), Math.max(MIN_SKINNED, layout.s(16)),
-                Component.translatable(KEY + "field"))
+        to = new ThemedTextField(font, px + 50, py + 16, 92, 16, Component.translatable(KEY + "to"))
                 .bare(CARD_INK, CARD_HINT, CARD_INK)
+                .inkHint(Component.translatable(KEY + "to.hint"));
+        to.setMaxLength(MAX_NAME);
+        to.setValue(keptTo);
+        to.setResponder(text -> {
+            keptTo = text;
+            suggest();
+        });
+        addRenderableWidget(to);
+
+        field = new WrappedTextField(font, px + CARD_L, py + 37, CARD_R - CARD_L, ROW_STEP, ROWS,
+                Component.translatable(KEY + "field"), CARD_INK, CARD_HINT)
+                .shouted()
                 .inkHint(Component.translatable(KEY + "hint"));
         field.setMaxLength(HowlerItem.MAX_MESSAGE);
-        field.setResponder(text -> refresh());
+        field.setValue(keptText);
+        field.setResponder(text -> {
+            keptText = text;
+            refresh();
+        });
         addRenderableWidget(field);
-        setFocused(field);
-        field.setFocused(true);
 
-        // Either side of the broken wax seal, on the envelope.
-        int btnH = Math.max(MIN_SKINNED, layout.s(18));
-        int btnW = layout.s(76);
-        int btnY = py + layout.s(110);
-        seal = addRenderableWidget(ThemedButton.skinned(px + layout.s(22), btnY, btnW, btnH,
-                Component.translatable(KEY + "seal"), this::onSeal, SKIN));
-        addRenderableWidget(ThemedButton.skinned(px + panelW - layout.s(22) - btnW, btnY, btnW, btnH,
-                Component.translatable("gui.cancel"), this::onClose, SKIN));
+        // Either side of the wax seal, on the envelope.
+        seal = addRenderableWidget(ThemedButton.skinned(px + 10, py + 154, 78, 18,
+                Component.translatable(KEY + "seal"), this::onSeal, GuiSkin.HOWLER));
+        addRenderableWidget(ThemedButton.skinned(px + 152, py + 154, 78, 18,
+                Component.translatable(KEY + "tear"), this::onClose, GuiSkin.HOWLER));
+        setInitialFocus(field);
+        suggest();
         refresh();
     }
 
@@ -79,26 +107,53 @@ public class HowlerWriteScreen extends Screen {
         }
     }
 
+    /** Offers the first online wizard whose name starts with what is written. */
+    private void suggest() {
+        completion = "";
+        String written = keptTo;
+        if (!written.isEmpty() && minecraft != null && minecraft.getConnection() != null && minecraft.player != null) {
+            String self = minecraft.player.getGameProfile().name();
+            for (var info : minecraft.getConnection().getOnlinePlayers()) {
+                String name = info.getProfile().name();
+                if (!name.equals(self) && name.length() > written.length()
+                        && name.regionMatches(true, 0, written, 0, written.length())) {
+                    completion = name.substring(written.length());
+                    break;
+                }
+            }
+        }
+        to.setSuggestion(completion.isEmpty() ? null : completion);
+    }
+
     @Override
-    public void render(@NonNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderMenuBackground(graphics);
-        int px = layout.panelX();
-        int py = layout.panelY();
-        int panelW = layout.panelW();
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, ENVELOPE, px, py, 0.0F, 0.0F,
-                panelW, layout.panelH(), PANEL_W, PANEL_H, PANEL_W, PANEL_H);
-        graphics.drawString(font, title, px + panelW / 2 - font.width(title) / 2, py + layout.s(20), CARD_INK, false);
-        graphics.drawString(font, Component.translatable(KEY + "prompt"), px + layout.s(36), py + layout.s(38),
-                CARD_INK, false);
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void render(@NonNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        this.renderMenuBackground(g);
+        g.blit(RenderPipelines.GUI_TEXTURED, ENVELOPE, px, py, 0.0F, 0.0F, PANEL_W, PANEL_H, PANEL_W, PANEL_H);
+        g.drawString(font, Component.translatable(KEY + "to"), px + CARD_L, py + 20, CARD_HINT, false);
+        int length = field.getValue().length();
+        Component count = Component.translatable(KEY + "count", length, HowlerItem.MAX_MESSAGE);
+        g.drawString(font, count, px + CARD_R - font.width(count), py + 20,
+                length >= HowlerItem.MAX_MESSAGE ? CARD_FULL : CARD_HINT, false);
+        g.drawString(font, Component.translatable(KEY + "fuse"), px + CARD_L, py + 102, CARD_HINT, false);
+        super.render(g, mouseX, mouseY, partialTick);
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
-        if ((key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) && seal != null && seal.active) {
-            onSeal();
+        if (key == GLFW.GLFW_KEY_TAB && to.isFocused() && !completion.isEmpty()) {
+            to.setValue(keptTo + completion);
             return true;
+        }
+        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+            if (to.isFocused()) {
+                setFocused(field);
+                return true;
+            }
+            if (field.isFocused() && seal.active) {
+                onSeal();
+                return true;
+            }
         }
         return super.keyPressed(event);
     }
@@ -106,7 +161,7 @@ public class HowlerWriteScreen extends Screen {
     private void onSeal() {
         String text = field.getValue().trim();
         if (!text.isEmpty()) {
-            ClientPacketDistributor.sendToServer(new HowlerSealC2SPayload(text));
+            ClientPacketDistributor.sendToServer(new HowlerSealC2SPayload(text, to.getValue().trim()));
         }
         onClose();
     }

@@ -206,16 +206,30 @@ public final class ApparitionChargeManager {
         return ApparitionLanding.resolve(level, player, aimed);
     }
 
+    /**
+     * What would work against the player if they began now and stood still: the destination list says it before the
+     * hold starts. Hits and footwork are left out, because both only count during the hold.
+     */
+    public static Destabilization standing(ServerPlayer player) {
+        return new Destabilization(0, false, isSubmerged(player), isEncumbered(player), isFamished(player), false,
+                ApparitionServerLogic.isLicensed(player));
+    }
+
     /** Snapshot of everything working against the player right now. */
     private static Destabilization destabilization(ServerPlayer player, ApparitionCharge charge) {
         return new Destabilization(
                 charge.damageInstances(),
                 isMovingFasterThanSneak(player),
-                player.isEyeInFluidType(NeoForgeMod.WATER_TYPE.value()) || player.isEyeInFluidType(NeoForgeMod.LAVA_TYPE.value()),
+                isSubmerged(player),
                 isEncumbered(player),
                 isFamished(player),
                 false,
                 ApparitionServerLogic.isLicensed(player));
+    }
+
+    private static boolean isSubmerged(ServerPlayer player) {
+        return player.isEyeInFluidType(NeoForgeMod.WATER_TYPE.value())
+                || player.isEyeInFluidType(NeoForgeMod.LAVA_TYPE.value());
     }
 
     /**

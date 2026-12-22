@@ -90,24 +90,33 @@ public final class OwlPostService {
      * send never costs the player anything.
      */
     public static SendResult send(ServerPlayer sender, UUID recipientId) {
+        ItemStack held = sender.getMainHandItem();
+        SendResult result = sendStack(sender, recipientId, held);
+        if (result.ok()) {
+            sender.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
+        return result;
+    }
+
+    /**
+     * Send a copy of {@code stack} to {@code recipientId}. The caller takes its own stack away once this says
+     * {@link SendResult#SENT}, and only then.
+     */
+    public static SendResult sendStack(ServerPlayer sender, UUID recipientId, ItemStack stack) {
         if (!ModuleManager.isEnabled(Module.OWLS)) {
             return SendResult.MODULE_DISABLED;
         }
         if (sender.getUUID().equals(recipientId)) {
             return SendResult.SELF_ADDRESSED;
         }
-        ItemStack held = sender.getMainHandItem();
-        if (held.isEmpty()) {
+        if (stack.isEmpty()) {
             return SendResult.NOTHING_TO_SEND;
         }
 
         ServerLevel overworld = sender.level().getServer().overworld();
         long now = overworld.getGameTime();
-        ItemStack payload = held.copy();
-        sender.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-
         OwlPostData.get(overworld).add(new OwlParcel(
-                UUID.randomUUID(), sender.getUUID(), recipientId, payload, now + FLIGHT_TICKS, false));
+                UUID.randomUUID(), sender.getUUID(), recipientId, stack.copy(), now + FLIGHT_TICKS, false));
 
         sender.level().playSound(null, sender.blockPosition(),
                 at.koopro.wizardsandbeasts.registry.ModSounds.OWL_POST_ARRIVE.get(), SoundSource.PLAYERS, 0.6f, 1.1f);

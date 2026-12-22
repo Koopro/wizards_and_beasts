@@ -51,6 +51,10 @@ class ApparitionRiskReadoutTest {
         for (String factor : factors) {
             assertTrue(lang.contains("\"apparition.wizards_and_beasts.risk.factor." + factor + "\""), factor);
         }
+        for (String factor : List.of("submerged", "encumbered", "famished")) {
+            assertTrue(lang.contains("\"apparition.wizards_and_beasts.risk.remedy." + factor + "\""),
+                    "the destination list names a remedy for " + factor);
+        }
         for (String key : List.of("steady", "unsteady", "doomed")) {
             assertTrue(lang.contains("\"apparition.wizards_and_beasts.risk." + key + "\""), key);
         }

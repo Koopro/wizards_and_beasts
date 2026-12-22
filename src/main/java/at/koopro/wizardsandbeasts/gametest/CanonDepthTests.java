@@ -35,6 +35,9 @@ public final class CanonDepthTests {
                 "canon: a blank Howler seals with its writer's name; in someone else's pocket it opens itself after a "
                         + "minute and burns, and never in its writer's",
                 CanonDepthTests::howler);
+        tests.add("canon_depth_howler_is_posted_by_name",
+                "a Howler sealed with a name leaves with an owl; with a name nobody has, it stays sealed in the hand",
+                CanonDepthTests::howlerPosted);
         tests.add("canon_depth_wheezes_work",
                 "canon: a Skiving Snackbox gives four two-ended sweets; the orange end sickens, the purple end cures "
                         + "only that; a Dungbomb makes everyone near it retch",
@@ -285,6 +288,39 @@ public final class CanonDepthTests {
                     level.getGameTime() - at.koopro.wizardsandbeasts.item.trinket.HowlerItem.FUSE_TICKS - 1);
             letter.inventoryTick(level, reader, null);
             check(helper, letter.isEmpty(), () -> "an ignored Howler did not burst");
+            helper.succeed();
+        } finally {
+            retire(helper, writer);
+            retire(helper, reader);
+        }
+    }
+
+    private static void howlerPosted(GameTestHelper helper) {
+        ServerPlayer writer = WizardTestSupport.placeMockPlayer(helper, "HowlerPoster", GameType.SURVIVAL);
+        ServerPlayer reader = WizardTestSupport.placeMockPlayer(helper, "HowlerTarget", GameType.SURVIVAL);
+        boolean owls = at.koopro.wizardsandbeasts.module.ModuleManager.isEnabled(
+                at.koopro.wizardsandbeasts.module.Module.OWLS);
+        try {
+            var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+            writer.getInventory().clearContent();
+            writer.setItemInHand(hand, new ItemStack(CanonItemRegistry.HOWLER.get()));
+            at.koopro.wizardsandbeasts.network.trinket.HowlerSealC2SPayload.seal(writer, "come home", "NobodyAtAll");
+            check(helper, at.koopro.wizardsandbeasts.item.trinket.HowlerItem.isSealed(writer.getItemInHand(hand)),
+                    () -> "a Howler to an unknown name did not stay sealed in the hand");
+
+            writer.setItemInHand(hand, new ItemStack(CanonItemRegistry.HOWLER.get()));
+            var post = at.koopro.wizardsandbeasts.owlpost.OwlPostData.get(helper.getLevel().getServer().overworld());
+            at.koopro.wizardsandbeasts.network.trinket.HowlerSealC2SPayload.seal(writer, "come home", "HowlerTarget");
+            var inbound = post.inboundFor(reader.getUUID());
+            if (owls) {
+                check(helper, writer.getItemInHand(hand).isEmpty() && inbound.size() == 1
+                                && at.koopro.wizardsandbeasts.item.trinket.HowlerItem.isSealed(inbound.getFirst().payload()),
+                        () -> "a Howler with a name on it did not leave with an owl");
+                inbound.forEach(parcel -> post.remove(parcel.id()));
+            } else {
+                check(helper, inbound.isEmpty() && !writer.getItemInHand(hand).isEmpty(),
+                        () -> "with the owl post off the Howler must stay with its writer");
+            }
             helper.succeed();
         } finally {
             retire(helper, writer);

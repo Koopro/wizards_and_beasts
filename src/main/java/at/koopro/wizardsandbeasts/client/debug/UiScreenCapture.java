@@ -179,7 +179,8 @@ public final class UiScreenCapture {
                     mc.player.position().add(40 * i, 0, -25 * i), 0f));
         }
         at.koopro.wizardsandbeasts.client.apparition.state.ClientApparitionPointsState.accept(points);
-        open(new at.koopro.wizardsandbeasts.client.apparition.gui.ApparitionSelectorScreen());
+        open(new at.koopro.wizardsandbeasts.client.apparition.gui.ApparitionSelectorScreen(
+                List.of("encumbered", "famished", "unlicensed"), -1));
     }
 
     private static List<Step> plan() {
@@ -278,9 +279,16 @@ public final class UiScreenCapture {
                         new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.HAPPY, 0.6f, "the_sorting", 200L),
                         new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.PAINFUL, 0.5f, "a_duel_lost", 100L),
                         new at.koopro.wizardsandbeasts.memory.MemoryEntry(at.koopro.wizardsandbeasts.memory.MemoryType.MUNDANE, 0.25f, "hogsmeade", 50L))))),
-                Step.client("sorting_unsure", () -> open(new at.koopro.wizardsandbeasts.client.house.SortingScreen("slytherin", false))),
-                Step.client("sorting_sure", () -> open(new at.koopro.wizardsandbeasts.client.house.SortingScreen("gryffindor", true))),
+                Step.client("sorting_unsure", () -> open(new at.koopro.wizardsandbeasts.client.house.SortingScreen(
+                        new at.koopro.wizardsandbeasts.house.SortingOfferS2CPayload("slytherin", false, List.of(
+                                new at.koopro.wizardsandbeasts.house.SortingRules.Deed("wandlore", 13),
+                                new at.koopro.wizardsandbeasts.house.SortingRules.Deed("dark_arts", 8)),
+                                "entity.wizards_and_beasts.unicorn")))),
+                Step.client("sorting_sure", () -> open(new at.koopro.wizardsandbeasts.client.house.SortingScreen(
+                        new at.koopro.wizardsandbeasts.house.SortingOfferS2CPayload("gryffindor", true, List.of(), "")))),
                 Step.client("howler_write", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.HowlerWriteScreen())),
+                Step.client("howler_written", () -> open(at.koopro.wizardsandbeasts.client.trinket.gui.HowlerWriteScreen.written(
+                        "Koopro", "You left the dragon in my garden! It ate the shed! Come and fetch it this instant!"))),
                 Step.client("map_oath", () -> open(new at.koopro.wizardsandbeasts.client.map.MapOathScreen())),
                 Step.client("hud", () -> open(null)),
                 Step.server("ollivander_trial", OllivanderInteractHandler::openTrial),

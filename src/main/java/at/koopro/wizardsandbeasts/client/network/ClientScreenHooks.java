@@ -106,8 +106,8 @@ public final class ClientScreenHooks {
         Minecraft.getInstance().setScreen(new DiaryWriteScreen());
     }
 
-    public static void openSortingScreen(String house, boolean sure) {
-        Minecraft.getInstance().setScreen(new at.koopro.wizardsandbeasts.client.house.SortingScreen(house, sure));
+    public static void openSortingScreen(at.koopro.wizardsandbeasts.house.SortingOfferS2CPayload offer) {
+        Minecraft.getInstance().setScreen(new at.koopro.wizardsandbeasts.client.house.SortingScreen(offer));
     }
 
     public static void openHowlerWriteScreen() {
