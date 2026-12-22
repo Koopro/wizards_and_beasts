@@ -335,6 +335,11 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
             OWLGrade yours = sheet.get(r.subject());
             String subject = Component.translatable(r.subject().translationKey() + (brief ? ".short" : "")).getString();
             String text = level + " " + subject + " " + r.minGrade().name();
+            if (font.width(text) > w - 10) {
+                // The grade stands at the end: a long subject gives way to its short name, not the grade to dots.
+                text = level + " " + Component.translatable(r.subject().translationKey() + ".short").getString()
+                        + " " + r.minGrade().name();
+            }
             if (brief) {
                 briefRow(g, x, y, w, text, yours, met(r));
                 y += 10;

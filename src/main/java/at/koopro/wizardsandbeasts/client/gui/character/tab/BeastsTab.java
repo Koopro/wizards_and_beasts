@@ -141,7 +141,13 @@ public final class BeastsTab extends ScrollingTab {
         Component aside = !e.alive() ? Component.empty() : hurt ? Component.translatable(KEY + "hurt")
                 : e.likes().isEmpty() ? Component.empty()
                 : Component.translatable(KEY + "likes", CompanionText.likes(e, 1));
-        pair(g, font, tx, y + 12, tw, CompanionText.doing(e, Minecraft.getInstance().player), S.ink2(),
+        Component doing = CompanionText.doing(e, Minecraft.getInstance().player);
+        if (!hurt && !e.likes().isEmpty() && font.width(doing) + 6 + font.width(aside) > tw) {
+            // The treat alone, or nothing: half its name says less than none. The hover card has it in full.
+            aside = CompanionText.likes(e, 1);
+            aside = font.width(doing) + 6 + font.width(aside) > tw ? Component.empty() : aside;
+        }
+        pair(g, font, tx, y + 12, tw, doing, S.ink2(),
                 aside, hurt ? S.bad() : S.ink2());
         if (e.alive()) {
             SheetDraw.bar(g, tx, y + 24, tw, e.bond() / (float) Math.max(1, e.maxBond()), WizardsPalette.PAGE_RUBRIC);
@@ -167,6 +173,9 @@ public final class BeastsTab extends ScrollingTab {
         if (!e.traits().isEmpty()) {
             out.add(line("personality", e.traits().stream().map(t -> Component.translatable(PersonalityTrait.key(t)).getString())
                     .toList()));
+        }
+        if (!e.likes().isEmpty()) {
+            out.add(Component.translatable(KEY + "likes", CompanionText.likes(e, e.likes().size())));
         }
         if (!e.abilities().isEmpty()) {
             out.add(line("abilities", e.abilities().stream().map(a -> Component.translatable(a).getString()).toList()));

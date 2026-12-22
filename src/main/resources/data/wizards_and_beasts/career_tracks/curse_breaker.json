@@ -200,6 +200,25 @@
         "knuts": 1479,
         "xp": 200
       }
+    },
+    {
+      "id": "old_vaults",
+      "min_rank": "master_curse_breaker",
+      "duration_days": 10,
+      "cooldown_days": 4,
+      "weight": 6,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "curse_broken"
+        },
+        "count": 3,
+        "distinct": true
+      },
+      "reward": {
+        "knuts": 1972,
+        "xp": 240
+      }
     }
   ]
 }

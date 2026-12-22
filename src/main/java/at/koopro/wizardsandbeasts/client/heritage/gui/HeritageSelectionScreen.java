@@ -428,7 +428,11 @@ public class HeritageSelectionScreen extends Screen {
         renderPreview(g, mouseX, mouseY, partialTick);
 
         Rect h = layout.hint();
-        UiText.drawFit(g, font, S, Component.translatable("gui.wizards_and_beasts.heritage.nav_hint"),
+        Component hint = Component.translatable("gui.wizards_and_beasts.heritage.nav_hint");
+        if (font.width(hint) > h.w()) {
+            hint = Component.translatable("gui.wizards_and_beasts.heritage.nav_hint.short");
+        }
+        UiText.drawFit(g, font, S, hint,
                 h.x(), h.y(), h.w(), S.ink3());
     }
 
@@ -461,9 +465,12 @@ public class HeritageSelectionScreen extends Screen {
             int right = r.right() - 2;
             if (refusal != null) {
                 Component tag = HeritageDossierRenderer.lockChip(refusal);
-                right -= Ui.chipWidth(font, tag);
-                Ui.chip(g, font, S, right, r.y() + (nameH - Ui.CHIP_H) / 2, tag, Ui.Tone.MUTED);
-                right -= 3;
+                int chipX = right - Ui.chipWidth(font, tag);
+                // Where both do not fit, the name stays: the grey ink and the dossier say it cannot be chosen yet.
+                if (r.x() + 13 + font.width(h.getDisplayName()) <= chipX - 3) {
+                    Ui.chip(g, font, S, chipX, r.y() + (nameH - Ui.CHIP_H) / 2, tag, Ui.Tone.MUTED);
+                    right = chipX - 3;
+                }
             }
             int colour = refusal != null ? S.ink3() : S.ink();
             int nameX = r.x() + 13;

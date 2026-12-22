@@ -237,6 +237,24 @@
         "knuts": 580,
         "xp": 120
       }
+    },
+    {
+      "id": "cup_season",
+      "min_rank": "professional",
+      "duration_days": 8,
+      "cooldown_days": 4,
+      "weight": 6,
+      "objective": {
+        "type": "activity",
+        "when": {
+          "activity": "time_trial_par"
+        },
+        "count": 5
+      },
+      "reward": {
+        "knuts": 986,
+        "xp": 180
+      }
     }
   ]
 }

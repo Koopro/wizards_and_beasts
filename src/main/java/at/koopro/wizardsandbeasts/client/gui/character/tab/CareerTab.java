@@ -16,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.NullMarked;
 
@@ -106,9 +107,23 @@ public final class CareerTab extends ScrollingTab {
             // A thing done once is ticked or not; only what is counted shows a count.
             Component count = !goal.counted() || goal.target() <= 1 ? Component.empty()
                     : Component.translatable(KEY + "count", Math.min(goal.progress(), goal.target()), goal.target());
-            UiText.drawFit(g, font, S, goal.text(), x + 13, y, w - 13 - font.width(count) - 6, met ? S.ink3() : S.ink());
             UiText.drawRight(g, font, S, count, x + w, y, met ? S.ink3() : S.ink2());
-            y += GOAL_STEP;
+            y = asked(g, font, goal.text(), x + 13, y, w - 13 - font.width(count) - 6, met ? S.ink3() : S.ink())
+                    + GOAL_STEP - LINE;
+        }
+        return y;
+    }
+
+    /** What is asked for, on two lines where one cuts off which brew or creature it is. Returns the y below it. */
+    private static int asked(GuiGraphics g, Font font, Component text, int x, int y, int w, int ink) {
+        List<FormattedCharSequence> lines = font.split(text, w);
+        if (lines.size() > 2) {
+            UiText.drawFit(g, font, S, text, x, y, w, ink);
+            return y + LINE;
+        }
+        for (FormattedCharSequence line : lines) {
+            g.drawString(font, line, x, y, ink, S.shadow());
+            y += LINE;
         }
         return y;
     }
@@ -135,9 +150,8 @@ public final class CareerTab extends ScrollingTab {
         UiText.drawFit(g, font, S, line.title(), x, y, w, S.ink());
         y += LINE;
         Component count = Component.translatable(KEY + "count", Math.min(line.progress(), line.target()), line.target());
-        UiText.drawFit(g, font, S, line.objective(), x, y, w - font.width(count) - 6, S.ink2());
         UiText.drawRight(g, font, S, count, x + w, y, line.ready() ? S.good() : S.ink2());
-        y += 11;
+        y = asked(g, font, line.objective(), x, y, w - font.width(count) - 6, S.ink2()) + 1;
         SheetDraw.bar(g, x, y, w, line.progress() / (float) Math.max(1, line.target()),
                 line.ready() ? S.good() : WizardsPalette.GILT_DARK);
         y += 6;

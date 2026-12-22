@@ -93,6 +93,7 @@ All notable changes to this project are documented in this file.
 - **Added:** nine careers lead somewhere now: Healer, Wandmaker, Potioneer, Hit Wizard, Obliviator, Unspeakable,
   Professor, Journalist and Herbologist have four ranks, nine or ten contracts and a rising wage. Spells practised, brews,
   ripe crops, wands, spells written out and letters count as work.
+- **Added:** the top rank of the Auror, the Curse-Breaker and the Quidditch player opens a contract of its own.
 - **Changed:** a career leaflet says where it leads, rank by rank with the wage, and what the work is. The Arithmancer,
   whom nobody could become, has no leaflet any more.
 - **Fixed:** on the Profession page a fee, a grade or a standing no longer shows as "3 of 5"; it is ticked or it is not.

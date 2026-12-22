@@ -112,6 +112,15 @@
         "count": 1
       },
       "reward": { "knuts": 1479, "xp": 200 }
+    },
+    {
+      "id": "every_desk",
+      "min_rank": "head_auror",
+      "duration_days": 12,
+      "cooldown_days": 5,
+      "weight": 6,
+      "objective": { "type": "activity", "when": { "activity": "case_closed" }, "count": 3, "distinct": true },
+      "reward": { "knuts": 2465, "xp": 260 }
     }
   ]
 }
