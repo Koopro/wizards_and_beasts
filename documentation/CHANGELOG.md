@@ -181,6 +181,9 @@ All notable changes to this project are documented in this file.
 - **Changed:** the Boggart (a whirl of dark dust with two eyes), the Obscurus (torn violet-black smoke with burning cracks, both
   player forms included), the Maledictus (Nagini in her blue dress on python coils) and the Swooping Evil (blue wings, green
   spines, wolf's skull) are rebuilt the same way; all animations are kept.
+- **Changed:** the Griffin (white eagle head, dark wings, lion hindquarters), the Thunderbird (gold and white, three pairs of
+  wings, two long tail streamers) and the Snallygaster (pale blue scales, white and sand plumage, serrated steel fangs) are
+  rebuilt the same way; their wing tips now hinge along the feathers, so a beating wing never splits.
 - **Changed:** Gringotts white marble shows single veins that no longer repeat block after block, Diagon Alley street
   stone is laid as worn setts, and Knockturn slate splits in flat ledges.
 - **Changed:** the Bestiary's small portraits show the rebuilt creatures and dragons instead of their old models.
