@@ -71,7 +71,7 @@ corporeal Patronus. Every Fantastic Beasts book entry already has a creature.
 | M10 | Weasley clock | absent | Hand per bound player: Home/Work/Travelling/Prison/Mortal Peril from existing location/travel/Azkaban/health | both |
 | M11 | Daily Prophet | inert | Daily issue from server events (verdicts, sightings, matches), moving photo | both |
 | M12 | Time-Turner | teleports back, world unchanged | Ghost "past you" walks recorded trail; being seen = paradox | both |
-| M13 | Ghosts | absent | See-through no-clip NPCs at academy/library spots, chill when walked through; Peeves variant | both |
+| M13 | Ghosts | absent; Peeves added 2026-12-22 (`peeves`) | See-through no-clip NPCs at academy/library spots, chill when walked through; Peeves variant | both |
 | M14 | Inferi | added 2026-12-22 (`entity/inferius`); the lake that wakes when touched is still open | Rise from dark lake when water disturbed, drag under, flee fire | both |
 | M15 | Dragon eggs | absent (planned BEAST_RENAISSANCE §4.10) | Egg per breed hatches only in fire; possession illegal → Ministry evidence | both |
 | M16 | Duelling Club | no bow gesture, Serpensortia/Rictusempra/Everte Statum stubs | Formal duel: bow, 3-2-1, no incident; implement the four Lockhart/Snape spells | both |
@@ -84,7 +84,7 @@ corporeal Patronus. Every Fantastic Beasts book entry already has a creature.
 | M23 | Platform 9¾ + Express | absent | Barrier walk-through → train ride into Hogsmeade station | both |
 | M24 | Leaky Cauldron inn, Knockturn shops | Tom is a hamlet-type keeper | Rent a room = spawn, drinks counter, rumour board; poison / cursed-artefact shops | function |
 | M25 | Forbidden Forest | creatures exist, place doesn't | Biome/structure: Aragog hollow, centaur glades, thestral clearing | both |
-| M26 | Smaller beings | absent | Chupacabra, Leucrotta (FB2), Hinkypunk; house-elf NPC role; acromantula egg sacs + flee basilisk; merpeople spears + stay in water | both |
+| M26 | Smaller beings | house-elf creature added 2026-12-22 (`household_elf`), the rest absent | Chupacabra, Leucrotta (FB2), Hinkypunk; house-elf NPC role; acromantula egg sacs + flee basilisk; merpeople spears + stay in water | both |
 | M27 | Objects, second tier | various | Goblet of Fire (name slips, ejects champion) + Cup as Portkey; Foe-Glass silhouettes; Resurrection Stone shades walk beside you; Extendable Ears relay; Omnioculars captions; Spectrespecs; Wizard Crackers | both |
 
 ## Ranked: big builds (L)

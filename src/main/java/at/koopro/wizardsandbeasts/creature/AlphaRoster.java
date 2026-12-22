@@ -69,6 +69,11 @@ public final class AlphaRoster {
             "werewolf",           // out only under a full moon; its bite carries the curse
             "basilisk",           // lethal gaze; boss threat
             "occamy",             // choranaptyxic: it resizes to fit the space, hitbox and all
+            // -- Hogwarts; one signature each --
+            "household_elf",      // serves whoever offers a hand, protects them, freed by clothes
+            "peeves",             // throws and mocks, cannot be killed, fears the Bloody Baron
+            "giant_squid",        // lifts the drowning out of the water, eats bread, sprays ink
+            "three_headed_dog",   // guards a trapdoor; music sends it to sleep
             // -- the ten dragon breeds; one family, one shared kit, one standard --
             "common_welsh_green", // starter dragon, and the wild source of dragon heartstring
             "hungarian_horntail", // apex dragon

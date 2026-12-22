@@ -1,0 +1,39 @@
+{
+  "id": "wizards_and_beasts:peeves",
+  "displayName": "bestiary.wizards_and_beasts.peeves.name",
+  "category": "SPECTRAL",
+  "mmRating": 3,
+  "habitat": "bestiary.wizards_and_beasts.peeves.habitat",
+  "size": "MEDIUM",
+  "shortLore": "bestiary.wizards_and_beasts.peeves.short_lore",
+  "fullLore": "bestiary.wizards_and_beasts.peeves.full_lore",
+  "magicAbilities": [
+    "bestiary.wizards_and_beasts.peeves.ability.1",
+    "bestiary.wizards_and_beasts.peeves.ability.2"
+  ],
+  "threats": [
+    "bestiary.wizards_and_beasts.peeves.threat.1"
+  ],
+  "weaknesses": [
+    "bestiary.wizards_and_beasts.peeves.weakness.1"
+  ],
+  "encounterTrigger": "PROXIMITY",
+  "iconTexture": "wizards_and_beasts:textures/bestiary/icons/peeves.png",
+  "silhouetteTexture": "wizards_and_beasts:textures/bestiary/silhouettes/peeves.png",
+  "sortOrder": 215,
+  "entityType": "wizards_and_beasts:peeves",
+  "profile": {
+    "classification": "unclassified",
+    "basis": "canon",
+    "diet": "bestiary.wizards_and_beasts.peeves.diet",
+    "behaviour": "bestiary.wizards_and_beasts.peeves.behaviour",
+    "society": "bestiary.wizards_and_beasts.peeves.society",
+    "interactions": [
+      "bestiary.wizards_and_beasts.peeves.interaction.1"
+    ],
+    "materials": [],
+    "study": [
+      "watch"
+    ]
+  }
+}

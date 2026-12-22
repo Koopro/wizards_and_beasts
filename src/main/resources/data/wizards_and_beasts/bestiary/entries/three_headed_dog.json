@@ -1,0 +1,45 @@
+{
+  "id": "wizards_and_beasts:three_headed_dog",
+  "displayName": "bestiary.wizards_and_beasts.three_headed_dog.name",
+  "category": "LARGE_BEAST",
+  "mmRating": 4,
+  "habitat": "bestiary.wizards_and_beasts.three_headed_dog.habitat",
+  "size": "ENORMOUS",
+  "shortLore": "bestiary.wizards_and_beasts.three_headed_dog.short_lore",
+  "fullLore": "bestiary.wizards_and_beasts.three_headed_dog.full_lore",
+  "magicAbilities": [
+    "bestiary.wizards_and_beasts.three_headed_dog.ability.1",
+    "bestiary.wizards_and_beasts.three_headed_dog.ability.2"
+  ],
+  "threats": [
+    "bestiary.wizards_and_beasts.three_headed_dog.threat.1",
+    "bestiary.wizards_and_beasts.three_headed_dog.threat.2"
+  ],
+  "weaknesses": [
+    "bestiary.wizards_and_beasts.three_headed_dog.weakness.1"
+  ],
+  "encounterTrigger": "PROXIMITY",
+  "iconTexture": "wizards_and_beasts:textures/bestiary/icons/three_headed_dog.png",
+  "silhouetteTexture": "wizards_and_beasts:textures/bestiary/silhouettes/three_headed_dog.png",
+  "sortOrder": 212,
+  "entityType": "wizards_and_beasts:three_headed_dog",
+  "profile": {
+    "classification": "beast",
+    "basis": "canon",
+    "diet": "bestiary.wizards_and_beasts.three_headed_dog.diet",
+    "behaviour": "bestiary.wizards_and_beasts.three_headed_dog.behaviour",
+    "society": "bestiary.wizards_and_beasts.three_headed_dog.society",
+    "interactions": [
+      "bestiary.wizards_and_beasts.three_headed_dog.interaction.1"
+    ],
+    "materials": [
+      {
+        "item": "minecraft:leather",
+        "how": "remains"
+      }
+    ],
+    "study": [
+      "watch"
+    ]
+  }
+}

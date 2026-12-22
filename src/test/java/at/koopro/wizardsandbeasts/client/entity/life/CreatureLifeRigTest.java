@@ -49,6 +49,11 @@ class CreatureLifeRigTest {
                         }
                     }
                 }
+                for (String bone : bones) {
+                    if (bone.startsWith("eyelid_") && !CreatureLifePass.LID_BONES.contains(bone)) {
+                        problems.add(id + ": nothing ever opens " + bone);
+                    }
+                }
                 boolean left = bones.contains("eyelid_left");
                 boolean right = bones.contains("eyelid_right");
                 if (!left && !right) continue;

@@ -1,0 +1,73 @@
+{
+  "id": "wizards_and_beasts:three_headed_dog",
+  "bodyPlan": "QUADRUPED",
+  "locomotion": "GROUND",
+  "temperament": "NEUTRAL",
+  "width": 2.9,
+  "height": 3.4,
+  "maxHealth": 120.0,
+  "movementSpeed": 0.27,
+  "flyingSpeed": 0.0,
+  "followRange": 20.0,
+  "model": "wizards_and_beasts:entity/three_headed_dog",
+  "texture": "wizards_and_beasts:textures/entity/three_headed_dog.png",
+  "animation": "wizards_and_beasts:geckolib/animations/entity/three_headed_dog.animation.json",
+  "attackDamage": 12.0,
+  "traits": [
+    "KNOCKBACK"
+  ],
+  "abilities": [
+    {
+      "type": "lulled_by_music",
+      "range": 16.0,
+      "sleep_ticks": 160,
+      "deaf_ticks": 100
+    },
+    {
+      "type": "hoard_guard",
+      "search_radius": 10.0,
+      "tolerate_bond": 25,
+      "guards": "minecraft:trapdoors",
+      "warning": "entity.wizards_and_beasts.three_headed_dog.warns",
+      "voice": "minecraft:entity.wolf.growl"
+    }
+  ],
+  "clips": [
+    "attack",
+    "attack_left",
+    "attack_right",
+    "attack_shake",
+    "sniff",
+    "lie_down",
+    "wake",
+    "hit",
+    "death",
+    "run",
+    "sleep",
+    "threaten"
+  ],
+  "behaviour": {
+    "idle": {
+      "actions": [
+        "sniff"
+      ],
+      "minDelay": 300,
+      "maxDelay": 700
+    },
+    "sounds": {
+      "ambient": "minecraft:entity.wolf.growl",
+      "hurt": "minecraft:entity.wolf.hurt",
+      "death": "minecraft:entity.wolf.death"
+    },
+    "combat": {
+      "style": "brute",
+      "approachSpeed": 1.25,
+      "windupTicks": 10,
+      "recoveryTicks": 18
+    }
+  },
+  "fx": {
+    "footfall": 0.7,
+    "emitters": []
+  }
+}

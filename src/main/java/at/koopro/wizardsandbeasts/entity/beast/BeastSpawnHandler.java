@@ -120,10 +120,37 @@ public final class BeastSpawnHandler {
                                 new net.minecraft.world.phys.AABB(pos).inflate(32)).size() < INFERI_TOGETHER,
                 RegisterSpawnPlacementsEvent.Operation.OR);
         at.koopro.wizardsandbeasts.creature.rules.SpawnConditionNotes.note("inferius", "module_creatures", "roster_setting", "in_deep_water", "inferi_in_the_dark");
+        // Hogwarts' own. The three-headed dog keeps to bare heights and is very rare; the squid has deep water to itself;
+        // house-elves and Peeves belong to wizarding buildings, so like the Matagot they want such stone underfoot.
+        nightSpawn(event, at.koopro.wizardsandbeasts.registry.ModCreatures.ENTITIES.get("three_headed_dog"));
+        var squid = at.koopro.wizardsandbeasts.registry.ModCreatures.ENTITIES.get("giant_squid");
+        event.register(squid.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.OCEAN_FLOOR,
+                (entityType, level, reason, pos, random) -> ModuleManager.isEnabled(Module.CREATURES)
+                        && spawnsNaturally(entityType)
+                        && level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)
+                        && level.getFluidState(pos.above(4)).is(net.minecraft.tags.FluidTags.WATER)
+                        && ofType(level, squid.get(), pos, 96) == 0,
+                RegisterSpawnPlacementsEvent.Operation.OR);
+        at.koopro.wizardsandbeasts.creature.rules.SpawnConditionNotes.note("giant_squid", "module_creatures", "roster_setting", "alone_in_its_water");
+        var elf = at.koopro.wizardsandbeasts.registry.ModCreatures.ENTITIES.get("household_elf");
+        registerAt(event, elf, false, (level, pos) -> isWizardingStonework(level.getBlockState(pos.below()))
+                && ofType(level, elf.get(), pos, 48) < 3);
+        at.koopro.wizardsandbeasts.creature.rules.SpawnConditionNotes.note("household_elf", "wizarding_stonework", "few_elves");
+        var peeves = at.koopro.wizardsandbeasts.registry.ModCreatures.ENTITIES.get("peeves");
+        registerAt(event, peeves, false, (level, pos) -> isWizardingStonework(level.getBlockState(pos.below()))
+                && ofType(level, peeves.get(), pos, 128) == 0);
+        at.koopro.wizardsandbeasts.creature.rules.SpawnConditionNotes.note("peeves", "wizarding_stonework", "one_to_a_castle");
         // A werewolf is a person on any other night. It is only ever out under a full moon.
         register(event, at.koopro.wizardsandbeasts.registry.ModCreatures.ENTITIES.get("werewolf"), false,
                 level -> at.koopro.wizardsandbeasts.heritage.werewolf.WerewolfRules.fullMoonNight(level.getLevel()));
         at.koopro.wizardsandbeasts.creature.rules.SpawnConditionNotes.note("werewolf", "full_moon");
+    }
+
+    /** How many of {@code type} are within {@code reach} blocks. */
+    private static int ofType(net.minecraft.world.level.ServerLevelAccessor level, EntityType<?> type,
+                              net.minecraft.core.BlockPos pos, double reach) {
+        return level.getEntitiesOfClass(PathfinderMob.class, new net.minecraft.world.phys.AABB(pos).inflate(reach),
+                mob -> mob.getType() == type).size();
     }
 
     /**

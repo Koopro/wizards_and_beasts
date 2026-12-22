@@ -177,7 +177,7 @@ public final class ElfMagic {
     }
 
     /** What the furnace would make of one {@code raw}, if that is food from food; empty otherwise. */
-    static ItemStack cookedFood(ServerLevel level, ItemStack raw) {
+    public static ItemStack cookedFood(ServerLevel level, ItemStack raw) {
         if (raw.isEmpty() || !raw.has(DataComponents.FOOD)) {
             return ItemStack.EMPTY;
         }

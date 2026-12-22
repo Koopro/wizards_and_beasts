@@ -1,0 +1,57 @@
+{
+  "id": "wizards_and_beasts:giant_squid",
+  "bodyPlan": "SERPENTINE",
+  "locomotion": "AQUATIC",
+  "temperament": "NEUTRAL",
+  "width": 2.4,
+  "height": 1.8,
+  "maxHealth": 80.0,
+  "movementSpeed": 0.24,
+  "flyingSpeed": 0.0,
+  "followRange": 20.0,
+  "model": "wizards_and_beasts:entity/giant_squid",
+  "texture": "wizards_and_beasts:textures/entity/giant_squid.png",
+  "animation": "wizards_and_beasts:geckolib/animations/entity/giant_squid.animation.json",
+  "attackDamage": 6.0,
+  "traits": [],
+  "abilities": [
+    {
+      "type": "water_affinity",
+      "breathe_underwater": true,
+      "regen_in_water": 1.0,
+      "requires_water": true,
+      "dry_grace_ticks": 200,
+      "dry_damage": 1.0,
+      "seek_water_when_dry": true,
+      "slow_on_land": true,
+      "bubble_particles": true
+    },
+    {
+      "type": "constrict",
+      "hold_ticks": 60,
+      "pull_strength": 0.6
+    },
+    {
+      "type": "lake_keeper",
+      "range": 20.0,
+      "rescue_air": 80,
+      "food": "minecraft:bread"
+    }
+  ],
+  "clips": [
+    "attack",
+    "grab",
+    "surface",
+    "jet",
+    "run",
+    "hit",
+    "death"
+  ],
+  "behaviour": {
+    "sounds": {
+      "ambient": "minecraft:entity.squid.ambient",
+      "hurt": "minecraft:entity.squid.hurt",
+      "death": "minecraft:entity.squid.death"
+    }
+  }
+}

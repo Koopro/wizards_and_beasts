@@ -181,6 +181,7 @@ public final class WizardsAndBeastsGameTests {
         BuildTests.contribute(registrar);
         BeastRenaissanceTests.contribute(registrar);
         InferiusTests.contribute(registrar);
+        HogwartsCreatureTests.contribute(registrar);
         FlightFrameworkTests.contribute(registrar);
         CombatIdentityTests.contribute(registrar);
         HarnessTimingTests.contribute(registrar);

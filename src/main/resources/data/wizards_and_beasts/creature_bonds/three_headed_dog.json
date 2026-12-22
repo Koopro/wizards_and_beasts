@@ -1,0 +1,38 @@
+{
+  "_comment": "Hagrid raised Fluffy on meat (Philosopher's Stone). Awake it bites whoever comes near, so it is fed asleep: music first. From 25 its keeper may pass the trapdoor it guards.",
+  "feeds": [
+    {
+      "item": "minecraft:beef",
+      "gain": 8,
+      "cooldownSeconds": 60
+    },
+    {
+      "item": "minecraft:mutton",
+      "gain": 8,
+      "cooldownSeconds": 60
+    },
+    {
+      "item": "minecraft:porkchop",
+      "gain": 8,
+      "cooldownSeconds": 60
+    },
+    {
+      "item": "minecraft:chicken",
+      "gain": 5,
+      "cooldownSeconds": 45
+    }
+  ],
+  "followThreshold": 100,
+  "milestones": [
+    25,
+    50,
+    100
+  ],
+  "proximityRange": 8.0,
+  "proximitySeconds": 60,
+  "proximityGain": 1,
+  "betrayalPenalty": 40,
+  "masteryBond": 100,
+  "feedSound": "minecraft:entity.generic.eat",
+  "refuseSound": "minecraft:entity.wolf.growl"
+}

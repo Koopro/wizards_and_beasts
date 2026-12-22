@@ -50,7 +50,8 @@ public class CreatureIdleGoal extends Goal {
         if (!ModuleManager.isEnabled(Module.CREATURES) || !(beast.level() instanceof ServerLevel)) {
             return false;
         }
-        if (beast.getTarget() != null || beast.isInWater() || beast.isVehicle()) {
+        if (beast.getTarget() != null || beast.isInWater() || beast.isVehicle()
+                || beast.activity() == at.koopro.wizardsandbeasts.creature.profile.CreatureActivity.SLEEP) {
             return false;
         }
         if (--cooldown > 0) {

@@ -211,7 +211,7 @@ rig that has these bones; a rig without one simply goes without that detail:
 |---|---|
 | `head` | turns toward where the creature looks (the AI's synced head rotation), ±70° yaw, ±40° pitch |
 | `neck`, `neck_1..3`, `neck_01..02`, `neck_lower`, `neck_upper` | share half of that turn |
-| `eyelid_left`, `eyelid_right` | blink every 3–7.5 s, closed in SLEEP and when dying. Model them **shut**, a pair, children of `head`, pivot on the eye's upper edge; the pass scales them open. **No clip may key them.** |
+| `eyelid_left`, `eyelid_right` | blink every 3–7.5 s, closed in SLEEP and when dying. Model them **shut**, a pair, children of `head`, pivot on the eye's upper edge; the pass scales them open. **No clip may key them.** A rig with several heads names them `eyelid_<head>_left/right` and lists them in `CreatureLifePass.LID_BONES`. |
 | `ear_left`/`ear_right` (or `_l`/`_r`) | an occasional outward flick |
 | `chest` | breathes (scale), slower for big and sleeping animals |
 

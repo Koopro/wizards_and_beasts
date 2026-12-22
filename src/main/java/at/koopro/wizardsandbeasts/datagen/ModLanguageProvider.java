@@ -356,10 +356,19 @@ public class ModLanguageProvider extends LanguageProvider {
         // Bestiary display names live in the hand-authored en_us; these cover name tags,
         // death messages and spawn-egg fallbacks.
         for (var spec : at.koopro.wizardsandbeasts.registry.ModCreatures.MANIFEST) {
-            add("entity.wizards_and_beasts." + spec.id(), titleCase(spec.id()));
+            add("entity.wizards_and_beasts." + spec.id(), creatureName(spec.id()));
         }
         // Bespoke (not manifest-driven): three-headed multi-part entity, see RunespoorEntity.
         add("entity.wizards_and_beasts.runespoor", "Runespoor");
+    }
+
+    /** A creature's name from its id, except where the name has a hyphen or the id had to differ from it. */
+    private static String creatureName(String id) {
+        return switch (id) {
+            case "household_elf" -> "House-Elf";   // house_elf is the player form's rig
+            case "three_headed_dog" -> "Three-Headed Dog";
+            default -> titleCase(id);
+        };
     }
 
     private void bespokeCreatures() {

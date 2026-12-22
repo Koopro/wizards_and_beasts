@@ -6,6 +6,21 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Fluffy, the Giant Squid, house-elves and Peeves (2026-12-22)
+
+- **Added:** the three-headed dog. It settles beside a trapdoor and guards it: one warning, then teeth. A note block, a
+  goat horn or a jukebox sends it to sleep for as long as the music lasts (PS ch. 16); a blow wakes it. Fed meat often
+  enough it lets its keeper pass.
+- **Added:** the Giant Squid, one to a stretch of deep ocean. It lifts the drowning to the surface (GoF ch. 12), eats bread
+  thrown into the water and forgives its feeder a blow. Struck, it inks the water.
+- **Added:** house-elves as creatures (`household_elf`). An empty hand takes one into service. It follows and Apparates to
+  its master, cooks raw food handed to it, puts away litter into a chest and throws off attackers (CoS ch. 18). A garment
+  from its master frees it for good.
+- **Added:** Peeves, one to a castle. He throws harmless things and mocks, a killing blow only drives him off, and
+  somebody unseen beside him is the Bloody Baron (PS ch. 16).
+- **Added:** house-elves and Peeves appear on wizarding stonework, the dog on bare heights. Bestiary pages, spawn eggs.
+- **Changed:** what `hoard_guard` guards, says and sounds like is data now; the griffin is unchanged.
+
 ### Inferi (2026-12-22)
 
 - **Added:** the Inferius, a dead body moved by a Dark wizard's will. It shuffles, runs, swims, needs no air, and in

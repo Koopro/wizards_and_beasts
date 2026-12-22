@@ -1,0 +1,40 @@
+{
+  "id": "wizards_and_beasts:household_elf",
+  "displayName": "bestiary.wizards_and_beasts.household_elf.name",
+  "category": "MAGICAL_CREATURE",
+  "mmRating": 2,
+  "habitat": "bestiary.wizards_and_beasts.household_elf.habitat",
+  "size": "SMALL",
+  "shortLore": "bestiary.wizards_and_beasts.household_elf.short_lore",
+  "fullLore": "bestiary.wizards_and_beasts.household_elf.full_lore",
+  "magicAbilities": [
+    "bestiary.wizards_and_beasts.household_elf.ability.1",
+    "bestiary.wizards_and_beasts.household_elf.ability.2",
+    "bestiary.wizards_and_beasts.household_elf.ability.3"
+  ],
+  "threats": [
+    "bestiary.wizards_and_beasts.household_elf.threat.1"
+  ],
+  "weaknesses": [
+    "bestiary.wizards_and_beasts.household_elf.weakness.1"
+  ],
+  "encounterTrigger": "PROXIMITY",
+  "iconTexture": "wizards_and_beasts:textures/bestiary/icons/household_elf.png",
+  "silhouetteTexture": "wizards_and_beasts:textures/bestiary/silhouettes/household_elf.png",
+  "sortOrder": 214,
+  "entityType": "wizards_and_beasts:household_elf",
+  "profile": {
+    "classification": "being",
+    "basis": "canon",
+    "diet": "bestiary.wizards_and_beasts.household_elf.diet",
+    "behaviour": "bestiary.wizards_and_beasts.household_elf.behaviour",
+    "society": "bestiary.wizards_and_beasts.household_elf.society",
+    "interactions": [
+      "bestiary.wizards_and_beasts.household_elf.interaction.1"
+    ],
+    "materials": [],
+    "study": [
+      "watch"
+    ]
+  }
+}

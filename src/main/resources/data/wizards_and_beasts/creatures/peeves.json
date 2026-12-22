@@ -1,0 +1,48 @@
+{
+  "id": "wizards_and_beasts:peeves",
+  "bodyPlan": "BIPED_HUMANOID",
+  "locomotion": "FLYING",
+  "temperament": "NEUTRAL",
+  "width": 0.8,
+  "height": 2.3,
+  "scale": 0.75,
+  "maxHealth": 20.0,
+  "movementSpeed": 0.25,
+  "flyingSpeed": 0.5,
+  "followRange": 20.0,
+  "model": "wizards_and_beasts:entity/peeves",
+  "texture": "wizards_and_beasts:textures/entity/peeves.png",
+  "animation": "wizards_and_beasts:geckolib/animations/entity/peeves.animation.json",
+  "attackDamage": 0.0,
+  "traits": [
+    "FIRE_IMMUNE"
+  ],
+  "abilities": [
+    {
+      "type": "poltergeist_mischief",
+      "range": 14.0,
+      "interval_ticks": 160
+    }
+  ],
+  "clips": [
+    "throw",
+    "flip",
+    "taunt",
+    "cackle",
+    "hit",
+    "vanish"
+  ],
+  "behaviour": {
+    "idle": {
+      "actions": [
+        "cackle",
+        "flip"
+      ],
+      "minDelay": 160,
+      "maxDelay": 420
+    },
+    "sounds": {
+      "ambient": "minecraft:entity.witch.ambient"
+    }
+  }
+}

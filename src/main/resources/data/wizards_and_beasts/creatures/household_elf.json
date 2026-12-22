@@ -1,0 +1,38 @@
+{
+  "id": "wizards_and_beasts:household_elf",
+  "bodyPlan": "BIPED_HUMANOID",
+  "locomotion": "GROUND",
+  "temperament": "PASSIVE",
+  "width": 0.6,
+  "height": 1.35,
+  "maxHealth": 16.0,
+  "movementSpeed": 0.3,
+  "flyingSpeed": 0.0,
+  "followRange": 16.0,
+  "model": "wizards_and_beasts:entity/household_elf",
+  "texture": "wizards_and_beasts:textures/entity/household_elf.png",
+  "animation": "wizards_and_beasts:geckolib/animations/entity/household_elf.animation.json",
+  "attackDamage": 0.0,
+  "traits": [],
+  "abilities": [
+    {
+      "type": "household_service",
+      "tidy_radius": 8.0,
+      "tidy_age": 600
+    }
+  ],
+  "clips": [
+    "bow",
+    "snap",
+    "cower",
+    "serve",
+    "run",
+    "hit",
+    "death"
+  ],
+  "behaviour": {
+    "idle": {
+      "actions": []
+    }
+  }
+}

@@ -8,16 +8,17 @@ import at.koopro.wizardsandbeasts.entity.creature.GenericBeastEntity;
 import at.koopro.wizardsandbeasts.event.bestiary.BestiaryDiscoveryHandler;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
-import at.koopro.wizardsandbeasts.registry.ModSounds;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
@@ -42,8 +43,12 @@ import org.jspecify.annotations.Nullable;
  *       following it away from its gold.</li>
  *   <li>Gold taken away is noticed: a hoard that is no longer there is given up, and it looks for another.</li>
  * </ul>
+ *
+ * <p>What it guards is data ({@code guards}): the three-headed dog stands on a trapdoor instead, with a warning and a voice
+ * of its own (<i>Philosopher's Stone</i> ch. 9). The defaults are the griffin's.
  */
-public record HoardGuard(double searchRadius, int tolerateBond) implements CreatureAbility {
+public record HoardGuard(double searchRadius, int tolerateBond, TagKey<Block> guards, String warning, Identifier voice)
+        implements CreatureAbility {
 
     public static final TagKey<Block> HOARD = TagKey.create(Registries.BLOCK,
             Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "griffin_hoard"));
@@ -53,7 +58,11 @@ public record HoardGuard(double searchRadius, int tolerateBond) implements Creat
 
     public static final MapCodec<HoardGuard> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.DOUBLE.optionalFieldOf("search_radius", 10.0).forGetter(HoardGuard::searchRadius),
-            Codec.INT.optionalFieldOf("tolerate_bond", 25).forGetter(HoardGuard::tolerateBond)
+            Codec.INT.optionalFieldOf("tolerate_bond", 25).forGetter(HoardGuard::tolerateBond),
+            TagKey.codec(Registries.BLOCK).optionalFieldOf("guards", HOARD).forGetter(HoardGuard::guards),
+            Codec.STRING.optionalFieldOf("warning", "entity.wizards_and_beasts.griffin.warns").forGetter(HoardGuard::warning),
+            Identifier.CODEC.optionalFieldOf("voice",
+                    Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "entity.griffin.screech")).forGetter(HoardGuard::voice)
     ).apply(instance, HoardGuard::new));
 
     @Override
@@ -76,7 +85,7 @@ public record HoardGuard(double searchRadius, int tolerateBond) implements Creat
         if (!(entity.level() instanceof ServerLevel level) || !AiCadence.every(entity, 10)) {
             return;
         }
-        if (entity.hasHome() && !level.getBlockState(entity.getHomePosition()).is(HOARD)) {
+        if (entity.hasHome() && !level.getBlockState(entity.getHomePosition()).is(guards)) {
             entity.clearHome(); // the gold is gone
         }
         if (!entity.hasHome()) {
@@ -98,7 +107,7 @@ public record HoardGuard(double searchRadius, int tolerateBond) implements Creat
         BlockPos best = null;
         double bestDist = Double.MAX_VALUE;
         for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-r, -4, -r), centre.offset(r, 4, r))) {
-            if (level.getBlockState(pos).is(HOARD)) {
+            if (level.getBlockState(pos).is(guards)) {
                 double dist = pos.distSqr(centre);
                 if (dist < bestDist) {
                     bestDist = dist;
@@ -124,11 +133,13 @@ public record HoardGuard(double searchRadius, int tolerateBond) implements Creat
                     entity.setCooldown(key, SignatureRules.HOARD_WARNING_TICKS);
                     entity.getLookControl().setLookAt(player);
                     entity.triggerDeclared("attack");
-                    level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), ModSounds.GRIFFIN_SCREECH.get(),
-                            SoundSource.HOSTILE, 1.4f, 1.0f);
+                    SoundEvent cry = BuiltInRegistries.SOUND_EVENT.getValue(voice);
+                    if (cry != null) {
+                        level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), cry, SoundSource.HOSTILE, 1.4f, 1.0f);
+                    }
                     if (player instanceof ServerPlayer serverPlayer) {
                         serverPlayer.displayClientMessage(
-                                Component.translatable("entity.wizards_and_beasts.griffin.warns"), true);
+                                Component.translatable(warning), true);
                         BestiaryDiscoveryHandler.witnessedSignature(serverPlayer, entity);
                     }
                 }

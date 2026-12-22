@@ -43,7 +43,8 @@ import java.util.WeakHashMap;
  * <h2>Bone convention (see ENTITY_DESIGN_BIBLE)</h2>
  * {@code head}; neck chain {@code neck}, {@code neck_1..3}, {@code neck_01..02}, {@code neck_lower},
  * {@code neck_upper}; {@code eyelid_left}/{@code eyelid_right} modelled <b>closed</b> with the pivot on the
- * upper edge of the eye (this pass scales them open); {@code ear_left}/{@code ear_right} (or {@code _l/_r});
+ * upper edge of the eye (this pass scales them open), or {@code eyelid_mid_left} and so on for each head of the
+ * three-headed dog; {@code ear_left}/{@code ear_right} (or {@code _l/_r});
  * {@code chest}. A rig that lacks a bone simply doesn't get that feature. Clips must not key
  * {@code eyelid_*}: this pass owns them.
  *
@@ -63,11 +64,15 @@ public final class CreatureLifePass {
 
     private static final String[] NECK_CANDIDATES = {
             "neck_lower", "neck_1", "neck_01", "neck", "neck_2", "neck_02", "neck_3", "neck_upper"};
+    /** Every lid bone this pass opens. A lid under any other name would stay shut over its eye for good. */
+    static final List<String> LID_BONES = List.of("eyelid_left", "eyelid_right",
+            "eyelid_mid_left", "eyelid_mid_right", "eyelid_left_left", "eyelid_left_right",
+            "eyelid_right_left", "eyelid_right_right");
     private static final float LOOK_STEP_PER_TICK = 0.15f;
     private static final float LID_STEP_PER_TICK = 0.08f;
 
     /** Which life features a baked rig can take; built once per baked model. */
-    record RigLayout(List<String> neck, boolean head, boolean lids, String earLeft, String earRight, boolean chest) {
+    record RigLayout(List<String> neck, boolean head, List<String> lids, String earLeft, String earRight, boolean chest) {
         static RigLayout of(BakedGeoModel model) {
             List<String> neck = new ArrayList<>();
             for (String name : NECK_CANDIDATES) {
@@ -78,7 +83,7 @@ public final class CreatureLifePass {
             String earR = model.getBone("ear_right").isPresent() ? "ear_right"
                     : model.getBone("ear_r").isPresent() ? "ear_r" : null;
             return new RigLayout(List.copyOf(neck), model.getBone("head").isPresent(),
-                    model.getBone("eyelid_left").isPresent() || model.getBone("eyelid_right").isPresent(),
+                    LID_BONES.stream().filter(name -> model.getBone(name).isPresent()).toList(),
                     earL, earR, model.getBone("chest").isPresent());
         }
     }
@@ -152,10 +157,9 @@ public final class CreatureLifePass {
                 bones.ifPresent("head", s -> s.setRotY(s.getRotY() + yaw * head).setRotX(s.getRotX() + pitch * head));
             }
         }
-        if (rig.lids()) {
+        if (!rig.lids().isEmpty()) {
             float closure = Math.max(in.lidSleep(), LifeMotion.blinkClosure(age, in.seed()));
-            lid(bones, "eyelid_left", closure);
-            lid(bones, "eyelid_right", closure);
+            rig.lids().forEach(name -> lid(bones, name, closure));
         }
         if (rig.earLeft() != null || rig.earRight() != null) {
             float[] flick = LifeMotion.earFlick(age, in.seed());

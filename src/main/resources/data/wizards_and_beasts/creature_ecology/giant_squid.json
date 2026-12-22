@@ -1,0 +1,8 @@
+{
+  "capabilities": [
+    "aquatic",
+    "solitary"
+  ],
+  "personal_space": 32,
+  "sense_radius": 20
+}

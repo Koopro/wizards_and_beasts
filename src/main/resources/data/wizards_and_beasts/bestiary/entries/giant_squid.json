@@ -1,0 +1,44 @@
+{
+  "id": "wizards_and_beasts:giant_squid",
+  "displayName": "bestiary.wizards_and_beasts.giant_squid.name",
+  "category": "AQUATIC",
+  "mmRating": 2,
+  "habitat": "bestiary.wizards_and_beasts.giant_squid.habitat",
+  "size": "ENORMOUS",
+  "shortLore": "bestiary.wizards_and_beasts.giant_squid.short_lore",
+  "fullLore": "bestiary.wizards_and_beasts.giant_squid.full_lore",
+  "magicAbilities": [
+    "bestiary.wizards_and_beasts.giant_squid.ability.1",
+    "bestiary.wizards_and_beasts.giant_squid.ability.2"
+  ],
+  "threats": [
+    "bestiary.wizards_and_beasts.giant_squid.threat.1"
+  ],
+  "weaknesses": [
+    "bestiary.wizards_and_beasts.giant_squid.weakness.1"
+  ],
+  "encounterTrigger": "PROXIMITY",
+  "iconTexture": "wizards_and_beasts:textures/bestiary/icons/giant_squid.png",
+  "silhouetteTexture": "wizards_and_beasts:textures/bestiary/silhouettes/giant_squid.png",
+  "sortOrder": 213,
+  "entityType": "wizards_and_beasts:giant_squid",
+  "profile": {
+    "classification": "beast",
+    "basis": "canon",
+    "diet": "bestiary.wizards_and_beasts.giant_squid.diet",
+    "behaviour": "bestiary.wizards_and_beasts.giant_squid.behaviour",
+    "society": "bestiary.wizards_and_beasts.giant_squid.society",
+    "interactions": [
+      "bestiary.wizards_and_beasts.giant_squid.interaction.1"
+    ],
+    "materials": [
+      {
+        "item": "minecraft:ink_sac",
+        "how": "remains"
+      }
+    ],
+    "study": [
+      "watch"
+    ]
+  }
+}

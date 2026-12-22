@@ -178,7 +178,8 @@ public final class HouseElfBond {
         return answered;
     }
 
-    static void crack(ServerLevel level, Vec3 at) {
+    /** The sound and puff of an elf Apparating or snapping its fingers. */
+    public static void crack(ServerLevel level, Vec3 at) {
         level.playSound(null, at.x, at.y, at.z, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 0.8f, 1.6f);
         level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.5, at.z, 8, 0.2, 0.3, 0.2, 0.01);
     }

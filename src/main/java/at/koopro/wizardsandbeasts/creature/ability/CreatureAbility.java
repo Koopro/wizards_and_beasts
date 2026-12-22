@@ -36,7 +36,8 @@ public sealed interface CreatureAbility permits
         JarveyJinx, SphinxRiddle, LureDisguise, Duplication, BlockDecay,
         Shed, Wary, WatchedInvisibility, Foresight, Groomable, MoonBound, LycanthropicBite, SlayerCurse,
         BlastPropulsion, Infighting, HoardGuard, StarReading, ForestKeeper, MerfolkSong, RangedShot, HeldItem,
-        KappaBow, LuredByItem, GnomeToss, BowsToThePure {
+        KappaBow, LuredByItem, GnomeToss, BowsToThePure,
+        LulledByMusic, LakeKeeper, HouseholdService, PoltergeistMischief {
 
     /** Dispatch codec keyed by the variant's {@link Type}, mirroring {@code SkillNodeEffect.CODEC}. */
     Codec<CreatureAbility> CODEC = Type.CODEC.dispatch(CreatureAbility::type, Type::codec);
@@ -141,7 +142,12 @@ public sealed interface CreatureAbility permits
         KAPPA_BOW("kappa_bow", KappaBow.CODEC),
         LURED_BY_ITEM("lured_by_item", LuredByItem.CODEC),
         GNOME_TOSS("gnome_toss", GnomeToss.CODEC),
-        BOWS_TO_THE_PURE("bows_to_the_pure", BowsToThePure.CODEC);
+        BOWS_TO_THE_PURE("bows_to_the_pure", BowsToThePure.CODEC),
+        // Hogwarts (2026-12-22): Fluffy, the lake's squid, the house-elves and Peeves, one signature each.
+        LULLED_BY_MUSIC("lulled_by_music", LulledByMusic.CODEC),
+        LAKE_KEEPER("lake_keeper", LakeKeeper.CODEC),
+        HOUSEHOLD_SERVICE("household_service", HouseholdService.CODEC),
+        POLTERGEIST_MISCHIEF("poltergeist_mischief", PoltergeistMischief.CODEC);
 
         public static final Codec<Type> CODEC = StringRepresentable.fromValues(Type::values);
 

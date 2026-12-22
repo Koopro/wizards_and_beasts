@@ -1,0 +1,8 @@
+{
+  "extends": "great_beast",
+  "capabilities": [
+    "aggressive",
+    "predator"
+  ],
+  "fed_ticks": 12000
+}
