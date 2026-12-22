@@ -27,7 +27,7 @@ public record MirrorCloseC2SPayload() implements CustomPacketPayload {
     public static void handle(MirrorCloseC2SPayload pkt, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer player) {
-                MirrorSessionManager.end(player.getUUID(), player.level().getServer(), "The connection fades.");
+                MirrorSessionManager.end(player.getUUID(), player.level().getServer(), "mirror.wizards_and_beasts.closed.fades");
             }
         });
     }

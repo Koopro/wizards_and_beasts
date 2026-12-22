@@ -46,6 +46,19 @@ public final class ModNetworkTrinkets {
                 MirrorCloseC2SPayload.STREAM_CODEC,
                 MirrorCloseC2SPayload::handle);
 
+        registrar.playToClient(
+                MirrorPromptS2CPayload.TYPE,
+                MirrorPromptS2CPayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleMirrorPrompt);
+        registrar.playToClient(
+                MirrorSpeechS2CPayload.TYPE,
+                MirrorSpeechS2CPayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleMirrorSpeech);
+        registrar.playToServer(
+                MirrorSpeakC2SPayload.TYPE,
+                MirrorSpeakC2SPayload.STREAM_CODEC,
+                MirrorSpeakC2SPayload::handle);
+
         // Riddle's Diary
         registrar.playToClient(
                 DiaryReplyS2CPayload.TYPE,

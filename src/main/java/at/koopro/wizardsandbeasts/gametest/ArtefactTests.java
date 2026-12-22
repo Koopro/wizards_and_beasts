@@ -135,7 +135,8 @@ public final class ArtefactTests {
             check(helper, PensieveService.act(owner, PensieveService.Action.FILL_VIAL, happy.key())
                     && PensieveService.emptyVials(owner) == 1, () -> "the vial was not filled");
             MemoryEntry carried = null;
-            for (ItemStack stack : owner.getInventory()) {
+            for (int i = 0; i < owner.getInventory().getContainerSize(); i++) {
+                ItemStack stack = owner.getInventory().getItem(i);
                 if (stack.has(ModDataComponents.VIAL_MEMORY.get())) {
                     carried = stack.get(ModDataComponents.VIAL_MEMORY.get());
                 }

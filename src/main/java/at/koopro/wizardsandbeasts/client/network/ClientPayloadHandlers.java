@@ -612,6 +612,18 @@ public final class ClientPayloadHandlers {
                 java.util.UUID.class, pkt.otherUuid(), String.class, pkt.otherName()));
     }
 
+    public static void handleMirrorPrompt(at.koopro.wizardsandbeasts.network.trinket.MirrorPromptS2CPayload pkt,
+                                          IPayloadContext ctx) {
+        ctx.enqueueWork(() -> ClientScreenHooksInvoker.invoke("openMirrorCallScreen",
+                java.util.UUID.class, pkt.pairId(), String.class, pkt.twin()));
+    }
+
+    public static void handleMirrorSpeech(at.koopro.wizardsandbeasts.network.trinket.MirrorSpeechS2CPayload pkt,
+                                          IPayloadContext ctx) {
+        ctx.enqueueWork(() -> ClientScreenHooksInvoker.invoke("hearMirror",
+                String.class, pkt.text(), boolean.class, pkt.own()));
+    }
+
     public static void handleMirrorPresence(at.koopro.wizardsandbeasts.network.trinket.MirrorPresenceS2CPayload pkt,
                                             IPayloadContext ctx) {
         ctx.enqueueWork(() -> ClientScreenHooksInvoker.invoke("updateMirrorPresence",

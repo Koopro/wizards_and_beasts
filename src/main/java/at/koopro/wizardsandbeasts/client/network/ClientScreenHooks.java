@@ -90,8 +90,12 @@ public final class ClientScreenHooks {
         Minecraft.getInstance().setScreen(new PensieveScreen(view));
     }
 
-    public static void openMirrorCallScreen(UUID pairId) {
-        Minecraft.getInstance().setScreen(new MirrorCallScreen(pairId));
+    public static void openMirrorCallScreen(UUID pairId, String twin) {
+        Minecraft.getInstance().setScreen(new MirrorCallScreen(pairId, twin));
+    }
+
+    public static void hearMirror(String text, boolean own) {
+        MirrorViewScreen.hear(text, own);
     }
 
     public static void openMirrorViewScreen(UUID otherUuid, String otherName) {

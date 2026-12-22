@@ -112,6 +112,10 @@ All notable changes to this project are documented in this file.
   Hagrid, in English and German. It remembers its writer and what they asked, on the book itself.
 - **Added:** once you have written enough he will say where the nearest Chamber of Secrets lies, and what lives in it.
   Each true answer costs extra dark corruption. The blot on the page shows how far he has come.
+- **Changed:** a call through the Two-Way Mirror no longer throws a window open on the other side. Their mirror grows
+  warm for half a minute; using it answers.
+- **Added:** you can talk through the mirror. What you say stays between the two glasses.
+- **Fixed:** the mirror shows the other's own face at any distance, and nothing glints through the writing.
 
 ### Spells sound like spells (2026-12-16)
 

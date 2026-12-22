@@ -54,7 +54,8 @@ public final class PensieveService {
 
     public static int emptyVials(Player player) {
         int count = 0;
-        for (ItemStack stack : player.getInventory()) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
             if (isEmptyVial(stack)) {
                 count += stack.getCount();
             }
@@ -67,7 +68,8 @@ public final class PensieveService {
     }
 
     private static boolean fillVial(ServerPlayer player, MemoryEntry memory) {
-        for (ItemStack stack : player.getInventory()) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
             if (isEmptyVial(stack)) {
                 ItemStack filled = stack.split(1);
                 filled.set(ModDataComponents.VIAL_MEMORY.get(), memory.inVial(player.getGameProfile().name()));

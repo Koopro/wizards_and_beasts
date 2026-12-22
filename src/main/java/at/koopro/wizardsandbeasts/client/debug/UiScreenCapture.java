@@ -167,6 +167,16 @@ public final class UiScreenCapture {
         at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.appendReply(answer, tier);
     }
 
+    /** Two people talking through a mirror. */
+    private static void openMirror() {
+        open(new at.koopro.wizardsandbeasts.client.trinket.gui.MirrorViewScreen(
+                Minecraft.getInstance().player.getUUID(), Minecraft.getInstance().player.getName().getString()));
+        at.koopro.wizardsandbeasts.client.trinket.gui.MirrorViewScreen.hear("Where are you?", true);
+        at.koopro.wizardsandbeasts.client.trinket.gui.MirrorViewScreen.hear("Hogsmeade. There is a troll.", false);
+        at.koopro.wizardsandbeasts.client.trinket.gui.MirrorViewScreen.hear(
+                "Stay in the Three Broomsticks. I am on my way.", true);
+    }
+
     private static void openApparition() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) {
@@ -297,9 +307,8 @@ public final class UiScreenCapture {
                 Step.client("apparition", UiScreenCapture::openApparition),
                 Step.client("imperio", () -> open(new at.koopro.wizardsandbeasts.client.spell.gui.ImperioCommandScreen())),
                 Step.client("mirror_call", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.MirrorCallScreen(
-                        java.util.UUID.randomUUID()))),
-                Step.client("mirror_view", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.MirrorViewScreen(
-                        Minecraft.getInstance().player.getUUID(), Minecraft.getInstance().player.getName().getString()))),
+                        java.util.UUID.randomUUID(), ""))),
+                Step.client("mirror_view", UiScreenCapture::openMirror),
                 Step.client("diary_write", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen())),
                 Step.client("diary_write_filled", UiScreenCapture::openFilledDiary),
                 Step.client("diary_possession", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.DiaryPossessionScreen(

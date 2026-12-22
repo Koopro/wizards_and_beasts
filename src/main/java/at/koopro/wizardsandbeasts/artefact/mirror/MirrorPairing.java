@@ -28,7 +28,7 @@ public final class MirrorPairing {
     public static void attune(ServerPlayer player, ItemStack stack, long now) {
         Optional<UUID> existing = stack.getOrDefault(ModDataComponents.MIRROR_PAIR_ID.get(), Optional.empty());
         if (existing.isPresent()) {
-            player.displayClientMessage(Component.literal("This mirror is already attuned to its twin.")
+            player.displayClientMessage(Component.translatable("mirror.wizards_and_beasts.attune.already")
                     .withStyle(ChatFormatting.DARK_GRAY), true);
             return;
         }
@@ -37,7 +37,7 @@ public final class MirrorPairing {
         if (pendingValid && !pending.attuner().equals(player.getUUID())) {
             stack.set(ModDataComponents.MIRROR_PAIR_ID.get(), Optional.of(pending.pairId()));
             stack.set(ModDataComponents.MIRROR_RECIPIENT_NAME.get(), Optional.of(pending.attunerName()));
-            player.displayClientMessage(Component.literal("The glass clouds, then clears — linked to " + pending.attunerName() + ".")
+            player.displayClientMessage(Component.translatable("mirror.wizards_and_beasts.attune.linked", pending.attunerName())
                     .withStyle(ChatFormatting.LIGHT_PURPLE), true);
             pending = null;
             return;
@@ -46,7 +46,7 @@ public final class MirrorPairing {
         UUID pairId = UUID.randomUUID();
         stack.set(ModDataComponents.MIRROR_PAIR_ID.get(), Optional.of(pairId));
         pending = new Pending(pairId, player.getUUID(), player.getName().getString(), now + PENDING_TTL);
-        player.displayClientMessage(Component.literal("Mirror attuned. Have its twin attuned within 5 minutes.")
+        player.displayClientMessage(Component.translatable("mirror.wizards_and_beasts.attune.first")
                 .withStyle(ChatFormatting.LIGHT_PURPLE), true);
     }
 }

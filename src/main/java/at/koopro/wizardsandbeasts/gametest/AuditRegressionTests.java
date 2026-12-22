@@ -188,6 +188,9 @@ final class AuditRegressionTests {
         b.getInventory().setItem(0, mirror(y));
 
         MirrorSessionManager.requestConnect(a, y, b.getName().getString());
+        check(helper, !MirrorSessionManager.isConnected(a.getUUID()) && !MirrorSessionManager.answer(b, x),
+                () -> "the call opened before it was answered on its own mirror");
+        check(helper, MirrorSessionManager.answer(b, y), () -> "b could not take the call");
         check(helper, MirrorSessionManager.isConnected(a.getUUID()), () -> "setup: the session did not open");
         helper.runAfterDelay(6, () -> {
             try {

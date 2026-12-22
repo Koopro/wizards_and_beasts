@@ -7,7 +7,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/** Server tells the client the mirror connection ended, with a reason to display. */
+/** Server tells the client the mirror connection ended, with the translation key of the reason. */
 public record MirrorCloseS2CPayload(String reason) implements CustomPacketPayload {
 
     public static final Type<MirrorCloseS2CPayload> TYPE = new Type<>(

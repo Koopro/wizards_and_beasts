@@ -27,16 +27,17 @@ public class TwoWayMirrorItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> tooltipAdder, TooltipFlag flag) {
-        tooltipAdder.accept(Component.literal("Speak the other's name to open the connection.")
+        tooltipAdder.accept(Component.translatable("item.wizards_and_beasts.two_way_mirror.tooltip")
                 .withStyle(ChatFormatting.ITALIC, ChatFormatting.DARK_GRAY));
         Optional<UUID> pairId = stack.getOrDefault(ModDataComponents.MIRROR_PAIR_ID.get(), Optional.empty());
         Optional<String> recipientName = stack.getOrDefault(ModDataComponents.MIRROR_RECIPIENT_NAME.get(), Optional.empty());
         if (pairId.isPresent()) {
-            String display2 = recipientName.orElse(pairId.get().toString());
-            tooltipAdder.accept(Component.literal("Paired with: " + display2)
+            tooltipAdder.accept(recipientName
+                    .map(name -> Component.translatable("item.wizards_and_beasts.two_way_mirror.paired", name))
+                    .orElseGet(() -> Component.translatable("item.wizards_and_beasts.two_way_mirror.paired_unknown"))
                     .withStyle(ChatFormatting.AQUA));
         } else {
-            tooltipAdder.accept(Component.literal("[Unpaired — find its twin]")
+            tooltipAdder.accept(Component.translatable("item.wizards_and_beasts.two_way_mirror.unpaired")
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
     }
@@ -59,18 +60,21 @@ public class TwoWayMirrorItem extends Item {
         Optional<UUID> pairId = stack.getOrDefault(ModDataComponents.MIRROR_PAIR_ID.get(), Optional.empty());
         if (pairId.isEmpty()) {
             if (!level.isClientSide()) {
-                player.displayClientMessage(Component.literal("This mirror has no twin yet. Sneak-use to attune it.")
+                player.displayClientMessage(Component.translatable("mirror.wizards_and_beasts.attune.none")
                         .withStyle(ChatFormatting.DARK_GRAY), true);
             }
             return InteractionResult.SUCCESS;
         }
 
-        // Open the "speak the name" prompt locally; the connection itself is server-validated.
-        if (level.isClientSide()) {
-            at.koopro.wizardsandbeasts.network.ClientScreenHooksInvoker.invoke(
-                    "openMirrorCallScreen", UUID.class, pairId.get());
-        } else {
+        // Only the server knows whether the twin is calling: then this answers it, otherwise it asks whom to call.
+        if (player instanceof net.minecraft.server.level.ServerPlayer holder) {
             at.koopro.wizardsandbeasts.pose.PlayerGestures.play(player, at.koopro.wizardsandbeasts.pose.PlayerGesture.HOLD_UP);
+            if (!at.koopro.wizardsandbeasts.artefact.mirror.MirrorSessionManager.answer(holder, pairId.get())) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(holder,
+                        new at.koopro.wizardsandbeasts.network.trinket.MirrorPromptS2CPayload(pairId.get(),
+                                stack.getOrDefault(ModDataComponents.MIRROR_RECIPIENT_NAME.get(),
+                                        Optional.<String>empty()).orElse("")));
+            }
         }
         return InteractionResult.SUCCESS;
     }
