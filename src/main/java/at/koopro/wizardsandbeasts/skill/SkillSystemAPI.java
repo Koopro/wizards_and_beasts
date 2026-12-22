@@ -279,8 +279,11 @@ public final class SkillSystemAPI {
         if (newLevel == 1) {
             at.koopro.wizardsandbeasts.skill.build.BuildRules.capstoneOwner(skillId,
                             at.koopro.wizardsandbeasts.skill.build.Builds.all())
-                    .ifPresent(build -> at.koopro.wizardsandbeasts.skill.vocation.VocationManager
-                            .followMastery(player, build));
+                    .ifPresent(build -> {
+                        at.koopro.wizardsandbeasts.skill.vocation.VocationManager.followMastery(player, build);
+                        at.koopro.wizardsandbeasts.stats.StatMilestones.onMilestoneTriggered(player,
+                                at.koopro.wizardsandbeasts.stats.MilestoneType.MASTERY_TAKEN);
+                    });
         }
         PlayerStatsSyncPayload.syncToPlayer(player); // KNOWLEDGE derives from skill nodes unlocked
         // A newly allocated node may grant an ability (legacy unlock_ability or grant_ability) → refresh

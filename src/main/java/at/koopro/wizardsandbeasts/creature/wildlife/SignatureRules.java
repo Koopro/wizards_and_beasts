@@ -196,4 +196,18 @@ public final class SignatureRules {
     public static boolean boggartSettled(int light, boolean roofed) {
         return light <= BOGGART_MAX_LIGHT && roofed;
     }
+
+    /** One dark chest in this many has a Boggart in it on any one day. */
+    public static final int BOGGART_ONE_IN = 8;
+
+    /**
+     * Whether a Boggart has moved into this chest today. Settled by the world, the place and the day alone, so opening
+     * a chest twice asks nothing twice and there is nothing to store.
+     */
+    public static boolean boggartHides(long worldSeed, long place, long day) {
+        long h = worldSeed ^ place * 0x9E3779B97F4A7C15L ^ day * 0xC2B2AE3D27D4EB4FL;
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        return Math.floorMod(h ^ (h >>> 31), BOGGART_ONE_IN) == 0;
+    }
 }

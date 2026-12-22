@@ -31,7 +31,14 @@ public final class TravelActions {
         switch (kind) {
             case MARK_HERE -> {
                 if (apparitionOn()) {
-                    tell(player, ApparitionPointService.mark(player, TravelProfiles.markName(player)));
+                    tell(player, ApparitionPointService.mark(player,
+                            arg.isBlank() ? TravelProfiles.markName(player) : arg));
+                }
+            }
+            case RENAME_POINT -> {
+                String[] names = TravelProfile.renameOf(arg);
+                if (apparitionOn() && names != null) {
+                    tell(player, ApparitionPointService.rename(player, names[0], names[1]));
                 }
             }
             case FORGET_POINT -> {

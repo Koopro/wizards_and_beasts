@@ -7,6 +7,7 @@ import at.koopro.wizardsandbeasts.client.companion.ClientCompanionState;
 import at.koopro.wizardsandbeasts.client.currency.state.ClientVaultDataState;
 import at.koopro.wizardsandbeasts.client.education.ClientEducationState;
 import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
+import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.chamber.ChamberStage;
 import at.koopro.wizardsandbeasts.client.journey.ClientApprenticePathState;
 import at.koopro.wizardsandbeasts.client.gui.character.SheetCaches;
@@ -15,8 +16,10 @@ import at.koopro.wizardsandbeasts.client.gui.character.SheetWand;
 import at.koopro.wizardsandbeasts.client.gui.character.widget.ActiveEffectsWidget;
 import at.koopro.wizardsandbeasts.client.gui.character.widget.HeritageBlockWidget;
 import at.koopro.wizardsandbeasts.client.gui.character.widget.ProgressCard;
+import at.koopro.wizardsandbeasts.client.gui.character.widget.SheetDraw;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiTooltips;
 import at.koopro.wizardsandbeasts.client.location.ClientPlaceStandingState;
 import at.koopro.wizardsandbeasts.client.ministry.state.ClientMinistryRecordState;
@@ -26,6 +29,8 @@ import at.koopro.wizardsandbeasts.creature.companion.CompanionRoster;
 import at.koopro.wizardsandbeasts.creature.companion.CompanionCommand;
 import at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper;
 import at.koopro.wizardsandbeasts.education.EducationView;
+import at.koopro.wizardsandbeasts.broom.fitting.BroomWear;
+import at.koopro.wizardsandbeasts.item.broom.BroomItem;
 import at.koopro.wizardsandbeasts.journey.PathStep;
 import at.koopro.wizardsandbeasts.journey.PathText;
 import at.koopro.wizardsandbeasts.location.PlaceStanding;
@@ -52,24 +57,27 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * The sheet's first page: who this wizard is, and what they are becoming.
+ * The sheet's first page: what to do next, and what this wizard is becoming.
  *
- * <p>Top to bottom: the identity facts (heritage, lineage, condition, patronus), where they stand with the Ministry
- * and the bank, the Apprentice's Path while it is being walked, one card per road they are walking — build, magic,
- * wand, profession, education, reputation, creatures — then the effects on them now and what their heritage means in
- * play. Each card is a summary and a link: it opens the page that holds the detail.
+ * <p>Top to bottom: the step to take now (the Apprentice's Path, then the Chamber), one card per road they are
+ * walking — magic, wand, skills, education, profession, creatures, reputation, travel — and under them the smaller
+ * facts: conditions and traits, the vault, the effects on them now and what their heritage means in play. The house
+ * and the Patronus hang on the wall beside the page. Each card is a summary and a link: it opens the page that holds
+ * the detail. This is the only page that says what comes next, so there is one place to look for it.
  *
  * <p>Every number comes from state the server synced or a view it built; the cards only choose which numbers to put
  * side by side. They are rebuilt a few times a second, not every frame, and the expensive derivations underneath
@@ -84,7 +92,7 @@ public final class IdentityTab extends ScrollingTab {
     private static final String CARD = KEY + "card.";
     /** Frames between card rebuilds: about six a second, which is faster than any of their sources changes. */
     private static final int REBUILD_FRAMES = 10;
-    private static final int CARD_GAP = 3;
+    private static final int CARD_GAP = 4;
 
     private final Consumer<SheetTab> navigator;
     private final HeritageProfileSection heritage = new HeritageProfileSection();
@@ -130,36 +138,36 @@ public final class IdentityTab extends ScrollingTab {
         // ── the first days: first, because while it is open it is the one thing to do next ──
         y = pathSection(g, font, x, y, w, mouseX, mouseY);
 
-        // ── who ──
-        y = Ui.sectionHeader(g, font, S, x, y, w, Component.translatable(KEY + "section.who"), null);
-        y = HeritageBlockWidget.draw(g, x, y, w);
-        y = standingRows(g, font, x, y, w);
-        y += WizardsMetrics.SPACE_M;
-
-        // ── what they are becoming ──
-        y = Ui.sectionHeader(g, font, S, x, y, w, Component.translatable(KEY + "section.becoming"),
-                Component.translatable(KEY + "section.becoming.caption"));
-        for (ProgressCard.Content card : cards) {
-            boolean hover = hovered(x, y, w, ProgressCard.HEIGHT, mouseX, mouseY);
-            ProgressCard.draw(g, font, x, y, w, card, hover);
+        // ── what they are becoming, all of it at once ──
+        int cardW = (w - CARD_GAP) / 2;
+        for (int i = 0; i < cards.size(); i++) {
+            ProgressCard.Content card = cards.get(i);
+            int cardX = x + (i % 2) * (cardW + CARD_GAP);
+            int cardY = y + (i / 2) * (ProgressCard.HEIGHT + CARD_GAP);
+            boolean hover = hovered(cardX, cardY, cardW, ProgressCard.HEIGHT, mouseX, mouseY);
+            ProgressCard.draw(g, font, cardX, cardY, cardW, card, hover);
             if (hover) {
                 tooltip(card.tooltip());
             }
             SheetTab target = card.target();
-            clickable(x, y, w, ProgressCard.HEIGHT, () -> navigator.accept(target));
-            y += ProgressCard.HEIGHT + CARD_GAP;
+            clickable(cardX, cardY, cardW, ProgressCard.HEIGHT, () -> navigator.accept(target));
         }
+        y += (cards.size() + 1) / 2 * (ProgressCard.HEIGHT + CARD_GAP) + WizardsMetrics.SPACE_S;
+
+        // ── the smaller facts ──
+        y = SheetDraw.head(g, font, x, y, w, Component.translatable(KEY + "section.who"));
+        y = HeritageBlockWidget.draw(g, x, y, w);
+        y = vaultRow(g, font, x, y, w);
         y += WizardsMetrics.SPACE_M;
 
         // ── right now ──
-        y = Ui.sectionHeader(g, font, S, x, y, w, Component.translatable("gui.wizards_and_beasts.character_sheet.effects"),
-                null);
+        y = SheetDraw.head(g, font, x, y, w, Component.translatable("gui.wizards_and_beasts.character_sheet.effects"));
         y = ActiveEffectsWidget.draw(g, x, y, w);
         y += WizardsMetrics.SPACE_M;
 
         // ── what their people mean in play ──
         if (ModuleManager.isEnabled(Module.HERITAGE)) {
-            y = Ui.sectionHeader(g, font, S, x, y, w, Component.translatable(KEY + "section.heritage"), null);
+            y = SheetDraw.head(g, font, x, y, w, Component.translatable(KEY + "section.heritage"));
             y = heritage.draw(g, font, x, y, w);
         }
         return y;
@@ -188,15 +196,30 @@ public final class IdentityTab extends ScrollingTab {
                     .append(" — ").append(Component.translatable(
                             KEY + "path." + (line.done() ? "done" : now ? "now" : "later"))));
         }
-        int top = y;
-        y = Ui.sectionHeader(g, font, S, x, y, w, Component.translatable(KEY + "section.path"),
-                Component.translatable(KEY + "section.path.caption", done, lines.size()));
-        Component now = Component.translatable(KEY + "path.callout", PathText.title(current), PathText.hint(current));
-        y += Ui.callout(g, font, S, x, y, w, Ui.Callout.INFO, now);
-        if (hovered(x, top, w, y - top, mouseX, mouseY)) {
+        int h = stepSlip(g, font, x, y, w, Component.translatable(KEY + "path.next", PathText.title(current)),
+                Component.translatable(KEY + "path.step", Math.min(done + 1, lines.size()), lines.size()),
+                PathText.hint(current));
+        if (hovered(x, y, w, h, mouseX, mouseY)) {
             tooltip(steps);
         }
-        return y + WizardsMetrics.SPACE_M;
+        return y + h + WizardsMetrics.SPACE_M - 1;
+    }
+
+    /** A slip with a gilt edge: what to do now, how far along that is, and how to do it. Returns its height. */
+    private static int stepSlip(GuiGraphics g, Font font, int x, int y, int w, Component title, Component note,
+                                Component how) {
+        int textW = w - 12;
+        List<FormattedCharSequence> rows = font.split(how, textW);
+        int h = 15 + rows.size() * WizardsMetrics.LINE_TIGHT + 3;
+        g.fill(x, y, x + w, y + h, WizardsPalette.PAGE_LIGHT);
+        g.fill(x, y, x + 2, y + h, WizardsPalette.GILT_DARK);
+        int noteW = font.width(note);
+        UiText.drawFit(g, font, S, title, x + 7, y + 4, textW - noteW - 6, S.heading());
+        UiText.drawRight(g, font, S, note, x + w - 5, y + 4, S.ink2());
+        for (int i = 0; i < rows.size(); i++) {
+            g.drawString(font, rows.get(i), x + 7, y + 15 + i * WizardsMetrics.LINE_TIGHT, S.ink(), false);
+        }
+        return h;
     }
 
     /**
@@ -208,64 +231,51 @@ public final class IdentityTab extends ScrollingTab {
         if (next == null) {
             return y;
         }
-        y = Ui.sectionHeader(g, font, S, x, y, w, Component.translatable(KEY + "section.adventure"),
-                Component.translatable("chamber.wizards_and_beasts.title"));
-        y += Ui.callout(g, font, S, x, y, w, Ui.Callout.INFO, Component.translatable(next.hintKey()));
-        return y + WizardsMetrics.SPACE_M;
+        return y + stepSlip(g, font, x, y, w, Component.translatable("chamber.wizards_and_beasts.title"),
+                Component.translatable(KEY + "section.adventure"), Component.translatable(next.hintKey()))
+                + WizardsMetrics.SPACE_M - 1;
     }
 
-    /** The Ministry's view of the wizard and what is in the vault: two facts a wizard is known by. */
-    private static int standingRows(GuiGraphics g, Font font, int x, int y, int w) {
-        if (ClientMinistryRecordState.traceActive()) {
-            var band = ClientMinistryRecordState.get().wantedLevel();
-            y = Ui.statRow(g, font, S, x, y, w, Component.translatable(KEY + "ministry"), band.displayName(),
-                    RecordTab.bandColor(band));
-        } else {
-            y = Ui.statRow(g, font, S, x, y, w, Component.translatable(KEY + "ministry"),
-                    Component.translatable(KEY + "ministry.off"), S.ink3());
+    /** What is in the vault. The Ministry's view of the wizard is the Reputation card's. */
+    private static int vaultRow(GuiGraphics g, Font font, int x, int y, int w) {
+        if (!ModuleManager.isEnabled(Module.GRINGOTTS)) {
+            return y;
         }
-        if (ModuleManager.isEnabled(Module.GRINGOTTS)) {
-            var vault = ClientVaultDataState.get();
-            long knuts = CurrencyHelper.toKnuts(vault.getGalleons(), vault.getSickles(), vault.getKnuts());
-            y = Ui.statRow(g, font, S, x, y, w, Component.translatable(KEY + "vault"),
-                    Component.literal(CurrencyHelper.formatFromKnuts(knuts)));
-        }
-        return y;
+        var vault = ClientVaultDataState.get();
+        long knuts = CurrencyHelper.toKnuts(vault.getGalleons(), vault.getSickles(), vault.getKnuts());
+        return Ui.statRow(g, font, S, x, y, w, Component.translatable(KEY + "vault"),
+                Component.literal(CurrencyHelper.formatFromKnuts(knuts)));
     }
 
     // ── cards ─────────────────────────────────────────────────────────────
 
     private List<ProgressCard.Content> buildCards(LocalPlayer player) {
-        List<ProgressCard.Content> out = new ArrayList<>(7);
-        out.add(buildCard());
-        out.add(magicCard());
-        out.add(wandCard(player));
-        out.add(professionCard());
-        out.add(educationCard());
-        out.add(reputationCard());
-        out.add(creaturesCard());
-        return out;
+        return List.of(magicCard(), wandCard(player), buildCard(), educationCard(), professionCard(), creaturesCard(),
+                reputationCard(), travelCard(player));
     }
 
     private static ProgressCard.Content buildCard() {
         SheetTab tab = SheetTab.SKILLS;
-        Component title = Component.translatable(CARD + "build");
+        Component title = tab.label();
         if (!ModuleManager.isEnabled(Module.SKILL_TREES)) {
             return off(tab, title);
         }
         BuildProfile profile = SheetCaches.build();
         int points = ClientSkillDataState.get().getSkillPoints();
-        Component value = profile.current() == null
+        // Points waiting to be spent are the one thing here to act on, so they come before the build's name.
+        Component value = points > 0 ? Component.translatable(CARD + "build.free", points)
+                : profile.current() == null
                 ? Component.translatable("gui.wizards_and_beasts.character_sheet.build.status.undecided")
                 : Component.translatable(profile.current().nameKey());
+        int colour = points > 0 ? S.good() : profile.current() == null ? S.ink2() : S.ink();
         List<Component> tip = new ArrayList<>();
         tip.add(title);
         if (profile.pathways().isEmpty()) {
             tip.add(Component.translatable("gui.wizards_and_beasts.character_sheet.build.empty"));
             tip.add(points(points));
             tip.add(open(tab));
-            return new ProgressCard.Content(tab, title, value, S.ink2(),
-                    points > 0 ? points(points) : Component.translatable(CARD + "build.none"), -1.0f, -1.0f, tip);
+            return new ProgressCard.Content(tab, title, value, colour, Component.translatable(CARD + "build.none"),
+                    -1.0f, tip);
         }
         BuildProfile.PathwayProgress top = profile.pathways().getFirst();
         int held = 0;
@@ -287,8 +297,8 @@ public final class IdentityTab extends ScrollingTab {
         }
         tip.add(points(points));
         tip.add(open(tab));
-        return new ProgressCard.Content(tab, title, value, profile.current() == null ? S.ink2() : S.heading(), detail,
-                size == 0 ? -1.0f : held / (float) size, -1.0f, tip);
+        tip.add(1, detail);
+        return new ProgressCard.Content(tab, title, value, colour, detail, size == 0 ? -1.0f : held / (float) size, tip);
     }
 
     private static Component points(int points) {
@@ -297,7 +307,7 @@ public final class IdentityTab extends ScrollingTab {
 
     private static ProgressCard.Content magicCard() {
         SheetTab tab = SheetTab.MAGIC;
-        Component title = Component.translatable(CARD + "magic");
+        Component title = tab.label();
         SheetCaches.Spellbook book = SheetCaches.spellbook();
         List<Component> tip = new ArrayList<>();
         tip.add(title);
@@ -305,7 +315,7 @@ public final class IdentityTab extends ScrollingTab {
             tip.add(Component.translatable(CARD + "magic.none"));
             tip.add(open(tab));
             return new ProgressCard.Content(tab, title, Component.translatable(CARD + "magic.known", 0), S.ink3(),
-                    Component.translatable(CARD + "magic.none"), -1.0f, -1.0f, tip);
+                    Component.translatable(CARD + "magic.none.short"), -1.0f, tip);
         }
         Component detail = Component.translatable(CARD + "magic.tiers", book.count(Proficiency.MASTERED),
                 book.count(Proficiency.PROFICIENT), book.count(Proficiency.NOVICE));
@@ -313,28 +323,29 @@ public final class IdentityTab extends ScrollingTab {
         tip.add(Component.translatable(CARD + "magic.mastery", Math.round(book.mastery() * 100)));
         SheetCaches.KnownSpell closest = book.closestToNextTier();
         if (closest != null) {
-            tip.add(Component.translatable(CARD + "magic.closest", closest.name(), closest.nextAt() - closest.hits(),
-                    tierName(closest.proficiency() == Proficiency.NOVICE ? Proficiency.PROFICIENT : Proficiency.MASTERED)));
+            tip.add(Component.translatable(CARD + "magic.closest", closest.name(), closest.left(),
+                    SpellsTab.tierName(closest.nextTier())));
         }
         tip.add(open(tab));
         return new ProgressCard.Content(tab, title, Component.translatable(CARD + "magic.known", book.all().size()),
-                S.ink(), detail, book.mastery(), -1.0f, tip);
+                S.ink(), detail, book.mastery(), tip);
     }
 
     private static ProgressCard.Content wandCard(LocalPlayer player) {
         SheetTab tab = SheetTab.WAND;
-        Component title = Component.translatable(CARD + "wand");
+        Component title = tab.label();
         SheetWand.Found found = SheetWand.find(player);
         List<Component> tip = new ArrayList<>();
         tip.add(title);
         if (!found.present()) {
             tip.add(Component.translatable(CARD + "wand.none"));
             tip.add(open(tab));
-            return new ProgressCard.Content(tab, title, Component.literal("—"), S.ink3(),
-                    Component.translatable(CARD + "wand.none"), -1.0f, -1.0f, tip);
+            return new ProgressCard.Content(tab, title, Component.translatable(CARD + "none"), S.ink2(),
+                    Component.translatable(CARD + "wand.none.short"), -1.0f, tip);
         }
         var stack = found.stack();
         var registries = player.level().registryAccess();
+        Component wood = WandLoreNames.wood(registries, WandComponents.getWood(stack));
         Component detail = Component.empty().append(WandLoreNames.wood(registries, WandComponents.getWood(stack)))
                 .append(" · ").append(WandLoreNames.core(registries, WandComponents.getCore(stack)));
         tip.add(stack.getHoverName());
@@ -342,20 +353,20 @@ public final class IdentityTab extends ScrollingTab {
         if (!WandAllegianceService.answersToSomeone(stack)) {
             tip.add(Component.translatable("wandcraft.eligibility.reason.not_attuned"));
             tip.add(open(tab));
-            return new ProgressCard.Content(tab, title, Component.translatable(WandTab.STATE + "unchosen"), S.ink2(),
-                    detail, -1.0f, -1.0f, tip);
+            return new ProgressCard.Content(tab, title, wood, S.ink(), Component.translatable(WandTab.STATE + "unchosen"),
+                    -1.0f, tip);
         }
         WandBondState state = WandAllegianceService.stateFor(player.getUUID(), stack);
         float bond = state.isMaster() ? WandComponents.getAllegianceScore(stack) : 0.0f;
         tip.add(WandTab.bondSentence(state));
         tip.add(open(tab));
-        return new ProgressCard.Content(tab, title, WandTab.stateName(state), WandTab.stateColour(state), detail,
-                bond, WandTab.nextThreshold(state), tip);
+        return new ProgressCard.Content(tab, title,
+                Component.empty().append(wood).append(" · ").append(WandTab.stateName(state)), S.ink(), detail, bond, tip);
     }
 
     private static ProgressCard.Content professionCard() {
         SheetTab tab = SheetTab.PROFESSION;
-        Component title = Component.translatable(CARD + "profession");
+        Component title = tab.label();
         if (!ModuleManager.isEnabled(Module.OWLS)) {
             return off(tab, title);
         }
@@ -368,8 +379,8 @@ public final class IdentityTab extends ScrollingTab {
             tip.add(title);
             tip.add(Component.translatable("gui.wizards_and_beasts.character_sheet.career.none_hint"));
             tip.add(open(tab));
-            return new ProgressCard.Content(tab, title, Component.translatable(CARD + "profession.none"), S.ink3(),
-                    Component.translatable("gui.wizards_and_beasts.character_sheet.career.none_hint"), -1.0f, -1.0f, tip);
+            return new ProgressCard.Content(tab, title, Component.translatable(CARD + "none"), S.ink2(),
+                    Component.translatable(CARD + "profession.none.short"), -1.0f, tip);
         }
         tip.add(view.profession());
         Component wage = Component.translatable(CARD + "profession.wage", CurrencyHelper.formatFromKnuts(view.wageKnuts()));
@@ -377,7 +388,7 @@ public final class IdentityTab extends ScrollingTab {
             tip.add(wage);
             tip.add(Component.translatable("gui.wizards_and_beasts.character_sheet.career.flat"));
             tip.add(open(tab));
-            return new ProgressCard.Content(tab, view.profession().copy(), Component.empty(), S.ink(), wage, -1.0f, -1.0f, tip);
+            return new ProgressCard.Content(tab, title, view.profession(), S.ink(), wage, -1.0f, tip);
         }
         boolean top = view.nextXp() < 0;
         Component detail = top ? view.rank().copy()
@@ -390,14 +401,13 @@ public final class IdentityTab extends ScrollingTab {
         }
         tip.add(open(tab));
         float fraction = top ? 1.0f : view.xp() / (float) Math.max(1, view.nextXp());
-        return new ProgressCard.Content(tab, view.profession().copy(),
-                Component.translatable(CARD + "profession.rank", view.rankIndex() + 1, view.rankCount()),
-                top ? S.good() : S.ink(), detail, fraction, -1.0f, tip);
+        tip.add(1, Component.translatable(CARD + "profession.rank", view.rankIndex() + 1, view.rankCount()));
+        return new ProgressCard.Content(tab, title, view.profession(), top ? S.good() : S.ink(), detail, fraction, tip);
     }
 
     private static ProgressCard.Content educationCard() {
         SheetTab tab = SheetTab.EDUCATION;
-        Component title = Component.translatable(CARD + "education");
+        Component title = tab.label();
         if (!ModuleManager.isEnabled(Module.OWLS)) {
             return off(tab, title);
         }
@@ -422,9 +432,9 @@ public final class IdentityTab extends ScrollingTab {
             coursework += outstanding <= 0 ? 1.0f : Math.min(1.0f, line.score() / (float) outstanding);
         }
         float fraction = view.subjects().isEmpty() ? -1.0f : coursework / view.subjects().size();
-        Component detail = view.sitting() != null
-                ? Component.translatable(CARD + "education.sitting")
-                : Component.translatable(CARD + "education.newts", newts);
+        boolean sitting = view.sitting() != null;
+        Component value = sitting ? Component.translatable(CARD + "education.sitting")
+                : Component.translatable(CARD + "education.owls", owls);
         List<Component> tip = new ArrayList<>();
         tip.add(title);
         tip.add(Component.translatable(CARD + "education.owls", owls));
@@ -436,27 +446,21 @@ public final class IdentityTab extends ScrollingTab {
             tip.add(Component.literal("• ").append(next));
         }
         tip.add(open(tab));
-        return new ProgressCard.Content(tab, title, Component.translatable(CARD + "education.owls", owls),
-                owls > 0 ? S.good() : S.ink2(), detail, fraction, -1.0f, tip);
+        return new ProgressCard.Content(tab, title, value, sitting ? S.warn() : S.ink(), Component.empty(), fraction, tip);
     }
 
     private static ProgressCard.Content reputationCard() {
         SheetTab tab = SheetTab.REPUTATION;
-        Component title = Component.translatable(CARD + "reputation");
+        Component title = tab.label();
         List<Component> tip = new ArrayList<>();
         tip.add(title);
-        Component value;
-        int valueColour;
+        Component ministry = null;
         if (ClientMinistryRecordState.traceActive()) {
-            var band = ClientMinistryRecordState.get().wantedLevel();
-            value = band.displayName();
-            valueColour = RecordTab.bandColor(band);
-            tip.add(Component.translatable(KEY + "ministry").append(": ").append(value));
-        } else {
-            value = Component.literal("—");
-            valueColour = S.ink3();
+            Component band = ClientMinistryRecordState.get().wantedLevel().displayName();
+            ministry = Component.translatable(KEY + "ministry").append(": ").append(band);
+            tip.add(ministry);
         }
-        Component detail = Component.translatable(CARD + "reputation.none");
+        Component detail = null;
         if (ClientStandingState.hasData()) {
             StandingAxis strongest = null;
             float best = -1.0f;
@@ -480,16 +484,50 @@ public final class IdentityTab extends ScrollingTab {
                 tip.add(place.name().copy().append(": ").append(place.tier()));
             }
         }
-        if (known > 0) {
-            tip.add(Component.translatable(CARD + "reputation.places", known));
-        }
         tip.add(open(tab));
-        return new ProgressCard.Content(tab, title, value, valueColour, detail, -1.0f, -1.0f, tip);
+        Component value = known > 0 ? Component.translatable(CARD + "reputation.places", known)
+                : Component.translatable(CARD + "reputation.none");
+        Component hint = detail != null ? detail : ministry != null ? ministry
+                : Component.translatable(CARD + "reputation.none.short");
+        return new ProgressCard.Content(tab, title, value, known > 0 ? S.ink() : S.ink2(), hint, -1.0f, tip);
+    }
+
+    private static ProgressCard.Content travelCard(LocalPlayer player) {
+        SheetTab tab = SheetTab.TRAVEL;
+        Component title = tab.label();
+        List<Component> tip = new ArrayList<>();
+        tip.add(title);
+        ItemStack broom = broom(player);
+        if (broom.isEmpty()) {
+            tip.add(Component.translatable("gui.wizards_and_beasts.travel_tab.no_broom"));
+            tip.add(open(tab));
+            return new ProgressCard.Content(tab, title, Component.translatable(CARD + "travel.none"), S.ink2(),
+                    Component.translatable(CARD + "travel.none.short"), -1.0f, tip);
+        }
+        BroomWear wear = BroomItem.wearOf(broom);
+        tip.add(broom.getHoverName().copy().append(" · ").append(Component.translatable(wear.translationKey())));
+        tip.add(open(tab));
+        int max = Math.max(1, broom.getMaxDamage());
+        return new ProgressCard.Content(tab, title, broom.getHoverName(), S.ink(),
+                Component.translatable(wear.translationKey()),
+                broom.isDamageableItem() ? 1.0f - broom.getDamageValue() / (float) max : -1.0f, tip);
+    }
+
+    /** The first broom in the pack, hands and hotbar first. */
+    private static ItemStack broom(LocalPlayer player) {
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; slot < Inventory.INVENTORY_SIZE; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.getItem() instanceof BroomItem) {
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     private static ProgressCard.Content creaturesCard() {
         SheetTab tab = SheetTab.CREATURES;
-        Component title = Component.translatable(CARD + "creatures");
+        Component title = tab.label();
         if (!ModuleManager.isEnabled(Module.CREATURES)) {
             return off(tab, title);
         }
@@ -517,8 +555,8 @@ public final class IdentityTab extends ScrollingTab {
         if (best == null) {
             tip.add(Component.translatable("gui.wizards_and_beasts.character_sheet.beasts.none_hint"));
             tip.add(open(tab));
-            return new ProgressCard.Content(tab, title, Component.translatable(CARD + "creatures.count", 0), S.ink3(),
-                    Component.translatable(CARD + "creatures.none"), -1.0f, -1.0f, tip);
+            return new ProgressCard.Content(tab, title, Component.translatable(CARD + "none"), S.ink2(),
+                    Component.translatable(CARD + "creatures.none.short"), -1.0f, tip);
         }
         Component bestName = best.name().isEmpty()
                 ? Component.translatable(BuiltInRegistries.ENTITY_TYPE.getValue(best.species()).getDescriptionId())
@@ -526,8 +564,9 @@ public final class IdentityTab extends ScrollingTab {
         MutableComponent detail = bestName.copy().append(" · ").append(Component.translatable(best.stage().key()));
         tip.add(detail);
         tip.add(open(tab));
-        return new ProgressCard.Content(tab, title, Component.translatable(CARD + "creatures.count", living), S.ink(),
-                detail, best.bond() / (float) Math.max(1, best.maxBond()), -1.0f, tip);
+        tip.add(1, Component.translatable(CARD + "creatures.count", living));
+        return new ProgressCard.Content(tab, title, detail, S.ink(), Component.empty(),
+                best.bond() / (float) Math.max(1, best.maxBond()), tip);
     }
 
     // ── helpers ───────────────────────────────────────────────────────────
@@ -535,23 +574,18 @@ public final class IdentityTab extends ScrollingTab {
     /** A card for a system the server has switched off: named, dimmed, and saying so. */
     private static ProgressCard.Content off(SheetTab tab, Component title) {
         Component why = Component.translatable(CARD + "off");
-        return new ProgressCard.Content(tab, title, Component.literal("—"), S.ink3(), why, -1.0f, -1.0f,
+        return new ProgressCard.Content(tab, title, Component.literal("—"), S.ink3(), why, -1.0f,
                 List.of(title, UiTooltips.disabledReason(why)));
     }
 
     /** A card whose view the server has not answered with yet. */
     private static ProgressCard.Content asking(SheetTab tab, Component title) {
         Component why = Component.translatable(CARD + "asking");
-        return new ProgressCard.Content(tab, title, Component.empty(), S.ink3(), why, -1.0f, -1.0f, List.of(title, why));
+        return new ProgressCard.Content(tab, title, Component.empty(), S.ink3(), why, -1.0f, List.of(title, why));
     }
 
     private static Component open(SheetTab tab) {
         return Component.translatable(CARD + "open", tab.label());
-    }
-
-    private static Component tierName(Proficiency tier) {
-        return Component.translatable("gui.wizards_and_beasts.character_sheet.magic.tier."
-                + tier.name().toLowerCase(Locale.ROOT));
     }
 
     private static void send(CustomPacketPayload payload) {

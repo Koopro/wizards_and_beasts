@@ -179,12 +179,16 @@ public final class ExamSittings {
         List<ResultLine> results = new ArrayList<>();
         int passed = 0;
         int raised = 0;
+        List<String> owls = new ArrayList<>();
         for (OWLSubject subject : sitting.papers()) {
             OWLGrade before = coursework.getOrDefault(subject, OWLGrade.T);
             OWLGrade after = fresh.getOrDefault(subject, OWLGrade.T);
             boolean up = after != before;
             results.add(new ResultLine(level, subject, before, after, up));
-            if (after.passing) passed++;
+            if (after.passing) {
+                passed++;
+                if (level == Qualification.OWL) owls.add(subject.name());
+            }
             if (up) raised++;
         }
         player.setData(ModAttachments.EDUCATION_DATA.get(), education.marked(results));
@@ -194,6 +198,7 @@ public final class ExamSittings {
         PlayerFeedback.toast(player, NoticeKind.UNLOCK,
                 Component.translatable("education.sitting.marked.title", Component.translatable(level.translationKey())),
                 Component.translatable("education.sitting.marked.body", passed, results.size(), raised));
+        at.koopro.wizardsandbeasts.stats.StatMilestones.onOwlsPassed(player, owls);
         EducationService.sync(player);
         at.koopro.wizardsandbeasts.career.track.CareerProgression.sync(player);
         return results;

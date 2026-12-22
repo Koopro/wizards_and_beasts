@@ -9,6 +9,7 @@ import at.koopro.wizardsandbeasts.creature.ability.HoardGuard;
 import at.koopro.wizardsandbeasts.creature.ability.Infighting;
 import at.koopro.wizardsandbeasts.creature.ability.MerfolkSong;
 import at.koopro.wizardsandbeasts.creature.ability.StarReading;
+import at.koopro.wizardsandbeasts.creature.wildlife.BoggartHaunts;
 import at.koopro.wizardsandbeasts.creature.wildlife.SignatureRules;
 import at.koopro.wizardsandbeasts.entity.beast.AugureyEntity;
 import at.koopro.wizardsandbeasts.entity.beast.CornishPixieEntity;
@@ -19,6 +20,7 @@ import at.koopro.wizardsandbeasts.event.bestiary.BestiaryDiscoveryHandler;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
 import at.koopro.wizardsandbeasts.registry.WandItemRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -109,6 +111,9 @@ public final class CreatureIdentityTests {
                 "boggart: unseen alone, the worst creature you have met when you face it, a shadow if you have met none, "
                         + "confused and harmless before two, never saves a shape",
                 CreatureIdentityTests::boggartBecomesYourFear);
+        tests.add("creature_boggart_waits_in_a_dark_chest",
+                "boggart: comes out of a chest at the wizard opening it, once a day at most",
+                CreatureIdentityTests::boggartWaitsInADarkChest);
     }
 
     // ── the Augurey ───────────────────────────────────────────────────────────────────────────────
@@ -489,6 +494,28 @@ public final class CreatureIdentityTests {
     }
 
     // ── the Boggart ───────────────────────────────────────────────────────────────────────────────
+
+    private static void boggartWaitsInADarkChest(GameTestHelper helper) {
+        stage(helper, BOGGART_Y);
+        ServerPlayer opener = WizardTestSupport.placeMockPlayer(helper, "wandb-identity-boggart-chest", GameType.SURVIVAL);
+        place(helper, opener, BOGGART_Y, 2, 1);
+        BlockPos chest = helper.absolutePos(new BlockPos(3, BOGGART_Y, 4));
+
+        helper.startSequence()
+                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, min(BOGGART_Y), max(BOGGART_Y)))
+                .thenExecute(() -> {
+                    ServerLevel level = helper.getLevel();
+                    check(helper, Blocks.CHEST.defaultBlockState().is(BoggartHaunts.HAUNTS), () -> "a chest is no home for a boggart");
+                    GenericBeastEntity out = BoggartHaunts.burstOut(opener, level, chest, Direction.UP);
+                    check(helper, out != null && out.isAlive() && out.abilityOf(BoggartDread.class) != null,
+                            () -> "no boggart came out of the chest");
+                    check(helper, BoggartHaunts.burstOut(opener, level, chest, Direction.UP) == null,
+                            () -> "a second boggart came at the same wizard on the same day");
+                    out.discard();
+                })
+                .thenExecute(() -> retire(helper, opener))
+                .thenSucceed();
+    }
 
     private static void boggartBecomesYourFear(GameTestHelper helper) {
         stage(helper, BOGGART_Y);

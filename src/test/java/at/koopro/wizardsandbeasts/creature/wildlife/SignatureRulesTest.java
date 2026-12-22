@@ -138,4 +138,23 @@ class SignatureRulesTest {
         assertFalse(SignatureRules.boggartSettled(SignatureRules.BOGGART_MAX_LIGHT + 1, true), "too bright");
         assertFalse(SignatureRules.boggartSettled(0, false), "open sky is no cupboard");
     }
+
+    @Test
+    void aBoggartMovesIntoSomeChestsOnSomeDays() {
+        int found = 0;
+        int moved = 0;
+        for (int place = 0; place < 4000; place++) {
+            boolean today = SignatureRules.boggartHides(42L, place, 7L);
+            assertEquals(today, SignatureRules.boggartHides(42L, place, 7L), "the same chest on the same day");
+            if (today) {
+                found++;
+            }
+            if (today != SignatureRules.boggartHides(42L, place, 8L)) {
+                moved++;
+            }
+        }
+        double share = found / 4000.0;
+        assertTrue(share > 0.10 && share < 0.15, "one in " + SignatureRules.BOGGART_ONE_IN + " expected, was " + share);
+        assertTrue(moved > 400, "they stayed where they were overnight: " + moved);
+    }
 }

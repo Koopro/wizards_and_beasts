@@ -14,6 +14,13 @@ public final class StatMilestones {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
+    /**
+     * What each road to POWER is worth. Nine O.W.L.s, one mastery and one brush with death come to fifteen, which is
+     * all the growth {@link PowerBandTable} allows a wizard: every road has to be walked to reach it.
+     */
+    static final int OWL_POWER = 1;
+    static final int MASTERY_POWER = 4;
+
     private StatMilestones() {}
 
     /**
@@ -39,6 +46,7 @@ public final class StatMilestones {
             case FIRST_OCCLUMENCY_DEFENCE_SUCCESS  -> { stat = PlayerStat.WILLPOWER; amount = 1; }
             case FIRST_ANIMAGUS_TRANSFORMATION     -> { stat = PlayerStat.PRECISION; amount = 2; }
             case NEAR_DEATH_SURVIVED               -> { stat = PlayerStat.POWER;     amount = 2; }
+            case MASTERY_TAKEN                     -> { stat = PlayerStat.POWER;     amount = MASTERY_POWER; }
             default -> { return; }
         }
 
@@ -61,6 +69,27 @@ public final class StatMilestones {
                     Component.translatable(sourceKey(type)),
                     Component.translatable("message.wizards_and_beasts.milestone.no_room",
                             stat.displayName()));
+        }
+    }
+
+    /**
+     * O.W.L.s passed: a point of POWER for each subject passed for the first time, granted together. An O.W.L. is
+     * "Ordinary Wizarding Level", what a grown witch or wizard is measured by, so it is the ordinary way for Power to
+     * grow; resitting a subject already passed teaches nothing new.
+     *
+     * @param subjects the subjects passed at this sitting, by id
+     */
+    public static void onOwlsPassed(ServerPlayer player, java.util.Collection<String> subjects) {
+        PlayerSkillData skillData = player.getData(ModAttachments.SKILL_DATA.get());
+        int first = 0;
+        for (String subject : subjects) {
+            if (skillData.markMilestoneAchieved(MilestoneType.OWL_PASSED.name() + ":" + subject)) {
+                first++;
+            }
+        }
+        if (first > 0) {
+            // Quiet at the ceiling: the marked papers are what this moment is about.
+            PlayerStatsAPI.grantMilestoneBump(player, PlayerStat.POWER, first * OWL_POWER, sourceKey(MilestoneType.OWL_PASSED));
         }
     }
 

@@ -1,27 +1,29 @@
 package at.koopro.wizardsandbeasts.client.gui.character.tab;
 
-import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
+import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
+import at.koopro.wizardsandbeasts.client.gui.character.SheetCaches;
+import at.koopro.wizardsandbeasts.client.gui.character.widget.SheetDraw;
+import at.koopro.wizardsandbeasts.client.gui.ui.FamilyIcons;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
-import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
-import at.koopro.wizardsandbeasts.client.gui.character.widget.SkillTreeBarWidget;
+import at.koopro.wizardsandbeasts.client.gui.util.UiContrast;
+import at.koopro.wizardsandbeasts.client.heritage.state.ClientHeritageDataState;
+import at.koopro.wizardsandbeasts.client.skill.gui.SkillTreeRenderHelper;
 import at.koopro.wizardsandbeasts.client.skill.state.ClientSkillDataState;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.skill.Skill;
 import at.koopro.wizardsandbeasts.skill.SkillTreeId;
 import at.koopro.wizardsandbeasts.skill.SkillTrees;
-import at.koopro.wizardsandbeasts.skill.data.PlayerSkillData;
+import at.koopro.wizardsandbeasts.skill.build.Archetype;
 import at.koopro.wizardsandbeasts.skill.build.BuildProfile;
 import at.koopro.wizardsandbeasts.skill.build.BuildRules;
 import at.koopro.wizardsandbeasts.skill.build.BuildTier;
-import at.koopro.wizardsandbeasts.client.skill.gui.SkillTreeRenderHelper;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
-import net.minecraft.client.Minecraft;
+import at.koopro.wizardsandbeasts.spell.core.Proficiency;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.util.Mth;
-import org.jspecify.annotations.NonNull;
+import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,225 +31,168 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Skills tab: the player's build first — who the web says they are, the pathways they are walking, what to take
- * next and the capstone ahead — then one progress bar per region, unlocked node chips and unspent points.
+ * The Skills page: who the web says this wizard is, the pathways they are walking with the one thing to take next on
+ * each, and how much of every tree they hold.
+ *
+ * <p>Every node held used to be listed here as well; that list is what the skill web draws, a click away on the
+ * page's button. Everything is derived from the synced allocation through {@link BuildProfile}, the same model
+ * {@code /wandb skill build} prints.
  */
-public final class SkillsTab implements CharacterTab {
+@NullMarked
+public final class SkillsTab extends ScrollingTab {
 
-    private static final int COLOR_SECTION = WizardsPalette.PAGE_RUBRIC;
-    private static final int COLOR_LABEL   = WizardsPalette.PAGE_INK_2;
-    private static final int COLOR_VALUE   = WizardsPalette.PAGE_INK;
-    private static final int COLOR_CHIP_BG = WizardsPalette.PAGE_LIGHT;
-    private static final int COLOR_CHIP_HI = 0xFFF6ECD0;
-    private static final int COLOR_CHIP_SH = WizardsPalette.PAGE_DEEP;
-    private static final int COLOR_CHIP_TXT = WizardsPalette.PAGE_INK;
-    private static final int CHIP_H        = 9;
-    private static final int CHIP_PAD      = 2;
+    private static final UiSurface S = UiSurface.PAGE;
+    private static final String B = "gui.wizards_and_beasts.character_sheet.build.";
+    private static final String K = "gui.wizards_and_beasts.character_sheet.skills.";
+    /** Pathways shown at most; past three a sheet is a list, not a portrait. */
+    private static final int MAX_PATHWAYS = 3;
+    private static final BuildTier[] STEPS = {BuildTier.EARLY, BuildTier.MID, BuildTier.ADVANCED};
+    private static final int CARD_H = 28;
+    private static final int TREE_GAP = 4;
+    private static final int TREE_H = 15;
 
     @Override
-    public @NonNull String translationKey() {
+    public String translationKey() {
         return "gui.wizards_and_beasts.character_sheet.tab.skills";
     }
 
-    private float scrollOffset = 0f; // pixels scrolled from top
-    private int lastTotalH = 0;      // content height measured last frame
-
     @Override
-    public void render(@NonNull GuiGraphics g, int x, int y, int w, int h,
-                       int mouseX, int mouseY, float partialTick) {
-        Font font = Minecraft.getInstance().font;
-        PlayerSkillData skillData = ClientSkillDataState.get();
-        Map<String, Integer> unlocked = skillData.getUnlockedSkills();
-
-        // Nothing here clipped to the tab's rect, so on a full skill list "Unspent Points" was
-        // drawn below the sheet entirely — floating over the world under the panel.
-        g.enableScissor(x, y, x + w, y + h);
-
-        float maxScroll = Math.max(0, lastTotalH - h);
-        scrollOffset = Mth.clamp(scrollOffset, 0f, maxScroll);
-
-        int cx = x + 2;
-        int cy = y + 2 - (int) scrollOffset;
-        int contentTop = cy;
-        // Scrollbar is overlaid on the right edge, so lay content out inside a width that
-        // already excludes it — "Unspent: N" is right-aligned and would run underneath.
-        int innerW = w - 4 - TabScrollbar.WIDTH;
-
-        cy = drawBuild(g, font, cx, cy, innerW, unlocked);
-
-        // ── Tree progress bars ────────────────────────────────────────────
-        Ui.rubric(g, font, Component.translatable(S + "trees"), cx, cy);
-
-        // Unspent points rides the section header rather than trailing the chips. It is the one
-        // actionable number on this tab, and at the bottom it was the first thing to fall off the
-        // end of a long list — the only readout here you would open the sheet specifically to check.
-        String pointsText = Component.translatable(S + "unspent", skillData.getSkillPoints()).getString();
-        g.drawString(font, pointsText, cx + innerW - font.width(pointsText), cy, COLOR_VALUE, false);
-        cy += 10;
-
-        for (SkillTreeId treeId : SkillTreeId.values()) {
-            List<Skill> treeSkills = SkillTrees.clientGetTree(treeId);
-            int total = treeSkills.size();
-            int done  = (int) treeSkills.stream()
-                    .filter(s -> unlocked.getOrDefault(s.getId(), 0) > 0)
-                    .count();
-            boolean locked = treeId == SkillTreeId.DARK_ARTS
-                    && !ModuleManager.isEnabled(Module.DARK_ARTS);
-
-            SkillTreeBarWidget.draw(g, cx, cy, innerW,
-                    treeId.getDisplayName(), done, total,
-                    treeId.getColor(), locked);
-            cy += SkillTreeBarWidget.rowHeight();
-        }
-        cy += 4;
-
-        // ── Unlocked node chips ───────────────────────────────────────────
-        Ui.rubric(g, font, Component.translatable(S + "nodes"), cx, cy);
-        cy += 10;
-
-        List<String> nodeNames = new ArrayList<>();
-        for (Map.Entry<String, Integer> entry : unlocked.entrySet()) {
-            if (entry.getValue() <= 0) continue;
-            Skill skill = SkillTrees.clientById(entry.getKey());
-            if (skill != null) {
-                nodeNames.add(at.koopro.wizardsandbeasts.client.skill.gui.SkillTreeRenderHelper
-                        .resolveDisplayName(skill.getDisplayName()));
-            }
-        }
-        // Chips get the height they need; the tab scrolls rather than dropping rows on the floor.
-        cy = drawChips(g, font, cx, cy, innerW, Integer.MAX_VALUE, nodeNames);
-
-        g.disableScissor();
-
-        lastTotalH = cy - contentTop + 4;
-
-        TabScrollbar.draw(g, x, y, w, h, scrollOffset, lastTotalH);
+    public void onShown() {
+        resetScroll();
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        scrollOffset -= (float) (delta * 10.0);
-        return true;
-    }
-
-    // ── build ─────────────────────────────────────────────────────────────
-
-    /** Pathways shown at most; past three a sheet is a list, not a portrait. */
-    private static final int MAX_PATHWAYS = 3;
-    private static final String B = "gui.wizards_and_beasts.character_sheet.build.";
-    private static final String S = "gui.wizards_and_beasts.character_sheet.skills.";
-
-    /**
-     * The build block: current build and how it was decided, then each active pathway's tier counts, the
-     * capstone's state, and the next meaningful choices on that road. Everything is derived from the synced
-     * allocation through {@code BuildProfile}, the same model {@code /wandb skill build} prints.
-     */
-    private int drawBuild(@NonNull GuiGraphics g, @NonNull Font font, int x, int y, int w,
-                          @NonNull Map<String, Integer> unlocked) {
-        // Cached on the skill sync: the profile walks every archetype's pathway and was rebuilt each frame.
-        BuildProfile profile = at.koopro.wizardsandbeasts.client.gui.character.SheetCaches.build();
-        Component header = Component.translatable(B + "header");
-        Ui.rubric(g, font, header, x, y);
-        Component current = profile.current() == null
-                ? Component.translatable(B + "status.undecided")
-                : Component.translatable(B + "status." + profile.status().name().toLowerCase(Locale.ROOT),
-                        Component.translatable(profile.current().nameKey()));
-        String currentText = UiText.fit(font, current.getString(), w - font.width(header) - 6);
-        g.drawString(font, currentText, x + w - font.width(currentText), y, COLOR_VALUE, false);
-        y += 11;
-
+    protected int drawContent(GuiGraphics g, Font font, int x, int y, int w, int mouseX, int mouseY) {
+        // Cached on the skill sync: the profile walks every archetype's pathway.
+        BuildProfile profile = SheetCaches.build();
+        y = buildCard(g, font, x, y, w, profile);
+        int points = ClientSkillDataState.get().getSkillPoints();
+        y = SheetDraw.head(g, font, x, y, w, Component.translatable(K + "pathways"),
+                Component.translatable(K + "to_spend", points), points > 0 ? S.good() : S.ink3());
         if (profile.pathways().isEmpty()) {
-            for (var line : font.split(Component.translatable(B + "empty"), w)) {
-                g.drawString(font, line, x, y, COLOR_LABEL, false);
-                y += 9;
-            }
-            return y + 6;
+            y = UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, Component.translatable(B + "empty"), x, y, w, 6)
+                    + WizardsMetrics.SPACE_S;
         }
-
         int shown = 0;
-        for (BuildProfile.PathwayProgress p : profile.pathways()) {
+        for (BuildProfile.PathwayProgress pathway : profile.pathways()) {
             if (shown++ >= MAX_PATHWAYS) {
                 break;
             }
-            String tiers = I18n.get(B + "tiers",
-                    p.count(BuildTier.EARLY), p.size(BuildTier.EARLY),
-                    p.count(BuildTier.MID), p.size(BuildTier.MID),
-                    p.count(BuildTier.ADVANCED), p.size(BuildTier.ADVANCED));
-            // Counters first, then the name in what they leave: it used to run under them.
-            g.drawString(font, tiers, x + w - font.width(tiers), y, COLOR_LABEL, false);
-            String name = Component.translatable(p.archetype().nameKey()).getString();
-            g.drawString(font, UiText.fit(font, name, w - font.width(tiers) - 6), x, y, COLOR_VALUE, false);
-            y += 10;
-
-            Skill capstone = SkillTrees.clientById(p.archetype().capstone());
-            Component capName = capstone == null ? Component.literal(p.archetype().capstone())
-                    : Component.literal(SkillTreeRenderHelper.resolveDisplayName(capstone.getDisplayName()));
-            Component capLine;
-            if (p.capstoneHeld()) {
-                capLine = Component.translatable(B + "capstone.held", capName);
-            } else if (p.capstoneRefusal() == null) {
-                capLine = Component.translatable(B + "capstone.open", capName);
-            } else if (BuildRules.CAPSTONE_SHALLOW.equals(p.capstoneRefusal())) {
-                capLine = Component.translatable(B + "capstone.shallow", capName, p.advancedStillNeeded());
-            } else if (BuildRules.CAPSTONE_TAKEN.equals(p.capstoneRefusal())) {
-                capLine = Component.translatable(B + "capstone.taken", capName);
-            } else {
-                capLine = Component.translatable(B + "capstone.sealed", capName);
-            }
-            for (var line : font.split(capLine, w - 4)) {
-                g.drawString(font, line, x + 4, y, p.capstoneHeld() ? COLOR_SECTION : COLOR_LABEL, false);
-                y += 9;
-            }
-
-            if (!p.nextChoices().isEmpty()) {
-                StringBuilder next = new StringBuilder();
-                for (String id : p.nextChoices()) {
-                    Skill node = SkillTrees.clientById(id);
-                    if (node == null) continue;
-                    if (next.length() > 0) next.append(", ");
-                    next.append(SkillTreeRenderHelper.resolveDisplayName(node.getDisplayName()))
-                            .append(" (").append(node.getPointCost()).append(")");
-                }
-                for (var line : font.split(Component.translatable(B + "next", next.toString()), w - 4)) {
-                    g.drawString(font, line, x + 4, y, COLOR_LABEL, false);
-                    y += 9;
-                }
-            }
-            y += 3;
+            y = pathway(g, font, x, y, w, pathway);
         }
-        return y + 4;
+        return trees(g, font, x, y + WizardsMetrics.SPACE_XS, w);
     }
 
-    // ── helpers ───────────────────────────────────────────────────────────
+    /** The build's name, how it was decided, and the mastery at the end of it. */
+    private static int buildCard(GuiGraphics g, Font font, int x, int y, int w, BuildProfile profile) {
+        SheetDraw.card(g, x, y, w, CARD_H);
+        Archetype current = profile.current();
+        FamilyIcons.proficiency(g, switch (profile.status()) {
+            case MASTER -> Proficiency.MASTERED;
+            case DECLARED -> Proficiency.PROFICIENT;
+            case LEANING, UNDECIDED -> Proficiency.NOVICE;
+        }, x + 4, y + 6, 1f);
+        int tx = x + 24;
+        int right = x + w - 5;
+        Component status = Component.translatable(B + "word." + profile.status().name().toLowerCase(Locale.ROOT));
+        UiText.drawRight(g, font, S, status, right, y + 4, S.warn());
+        Component name = current == null ? Component.translatable(K + "no_build") : Component.translatable(current.nameKey());
+        UiText.drawFit(g, font, S, name, tx, y + 4, right - font.width(status) - 6 - tx, S.heading());
+        Component second = current == null ? Component.translatable(K + "no_build.hint")
+                : profile.progressOf(current.id()).map(SkillsTab::capstone).orElse(Component.empty());
+        UiText.drawFit(g, font, S, second, tx, y + 15, right - tx, S.ink());
+        return y + CARD_H + WizardsMetrics.SPACE_S;
+    }
 
-    /** Draws flow-layout chips; returns the y after the last row. */
-    private int drawChips(@NonNull GuiGraphics g, @NonNull Font font,
-                          int x, int y, int w, int maxH,
-                          @NonNull List<String> labels) {
-        if (labels.isEmpty()) {
-            g.drawString(font, Component.translatable(S + "none"), x, y, COLOR_LABEL, false);
-            return y + 9;
-        }
-
-        int rowX = x;
-        int rowY = y;
-
-        for (String label : labels) {
-            int chipW = font.width(label) + CHIP_PAD * 2;
-            if (rowX + chipW > x + w && rowX > x) {
-                rowX = x;
-                rowY += CHIP_H + 2;
-                // Measured as a height from the top rather than an absolute y: callers pass
-                // Integer.MAX_VALUE for "unbounded", and `y + maxH` overflows to a negative
-                // number, which ends the loop after the first wrapped row.
-                if ((rowY - y) + CHIP_H > maxH) break; // out of vertical space
+    /** One pathway: its name, a square per node in each of its three stretches, and what to take next. */
+    private static int pathway(GuiGraphics g, Font font, int x, int y, int w, BuildProfile.PathwayProgress p) {
+        UiText.drawFit(g, font, S, Component.translatable(p.archetype().nameKey()), x, y, w, S.ink());
+        int colW = w / STEPS.length;
+        for (int i = 0; i < STEPS.length; i++) {
+            BuildTier tier = STEPS[i];
+            int cx = x + i * colW;
+            Component label = Component.translatable(K + "tier." + tier.name().toLowerCase(Locale.ROOT));
+            g.drawString(font, label, cx, y + 11, S.ink3(), false);
+            int px = cx + font.width(label) + 4;
+            int size = p.size(tier);
+            if (px + size * SheetDraw.PIP_STEP <= cx + colW) {
+                SheetDraw.pips(g, px, y + 12, p.count(tier), size);
+            } else {
+                // More nodes than there is room to count: say it in figures.
+                g.drawString(font, p.count(tier) + "/" + size, px, y + 11, S.ink2(), false);
             }
-            at.koopro.wizardsandbeasts.client.gui.McStylePanel.drawPanel(
-                    g, rowX, rowY, chipW, CHIP_H,
-                    COLOR_CHIP_BG, COLOR_CHIP_HI, COLOR_CHIP_SH);
-            g.drawString(font, label, rowX + CHIP_PAD, rowY + 1, COLOR_CHIP_TXT, false);
-            rowX += chipW + 2;
         }
-        return rowY + CHIP_H + 2;
+        UiText.drawFit(g, font, S, next(p), x, y + 21, w, p.capstoneHeld() ? S.good() : S.ink2());
+        return y + 33;
+    }
+
+    /** The one line of advice for a pathway: the next node and its price, or what stands at the end of it. */
+    private static Component next(BuildProfile.PathwayProgress p) {
+        if (p.capstoneHeld()) {
+            return Component.translatable(K + "complete");
+        }
+        for (String id : p.nextChoices()) {
+            Skill node = SkillTrees.clientById(id);
+            if (node != null) {
+                return Component.translatable(K + (node.getPointCost() == 1 ? "next.one" : "next"),
+                        SkillTreeRenderHelper.resolveDisplayName(node.getDisplayName()), node.getPointCost());
+            }
+        }
+        return capstone(p);
+    }
+
+    private static Component capstone(BuildProfile.PathwayProgress p) {
+        Skill node = SkillTrees.clientById(p.archetype().capstone());
+        String name = node == null ? p.archetype().capstone() : SkillTreeRenderHelper.resolveDisplayName(node.getDisplayName());
+        if (p.capstoneHeld()) {
+            return Component.translatable(B + "capstone.held", name);
+        }
+        if (p.capstoneRefusal() == null) {
+            return Component.translatable(B + "capstone.open", name);
+        }
+        if (BuildRules.CAPSTONE_SHALLOW.equals(p.capstoneRefusal())) {
+            return Component.translatable(B + "capstone.shallow", name, p.advancedStillNeeded());
+        }
+        if (BuildRules.CAPSTONE_TAKEN.equals(p.capstoneRefusal())) {
+            return Component.translatable(B + "capstone.taken", name);
+        }
+        return Component.translatable(B + "capstone.sealed", name);
+    }
+
+    /** The trees of this wizard's own web, two to a row; the webs of other peoples are not theirs to fill. */
+    private static int trees(GuiGraphics g, Font font, int x, int y, int w) {
+        y = SheetDraw.head(g, font, x, y, w, Component.translatable(K + "trees"));
+        var heritage = ClientHeritageDataState.get();
+        SkillTreeId.Audience audience = SkillTreeId.audienceForHeritage(
+                heritage.getSelectedHeritage(), heritage.getSelectedHeritageVariant());
+        Map<String, Integer> unlocked = ClientSkillDataState.get().getUnlockedSkills();
+        List<SkillTreeId> own = new ArrayList<>();
+        for (SkillTreeId tree : SkillTreeId.values()) {
+            if (tree.getAudience() == audience && !SkillTrees.clientGetTree(tree).isEmpty()) {
+                own.add(tree);
+            }
+        }
+        int colW = (w - TREE_GAP) / 2;
+        for (int i = 0; i < own.size(); i++) {
+            SkillTreeId tree = own.get(i);
+            int tx = x + (i % 2) * (colW + TREE_GAP);
+            int ty = y + i / 2 * TREE_H;
+            boolean off = tree == SkillTreeId.DARK_ARTS && !ModuleManager.isEnabled(Module.DARK_ARTS);
+            int total = 0;
+            int held = 0;
+            for (Skill skill : SkillTrees.clientGetTree(tree)) {
+                total++;
+                if (unlocked.getOrDefault(skill.getId(), 0) > 0) {
+                    held++;
+                }
+            }
+            Component count = off ? Component.translatable(K + "off") : Component.literal(held + "/" + total);
+            UiText.drawRight(g, font, S, count, tx + colW, ty, off ? S.ink3() : S.ink2());
+            UiText.drawFit(g, font, S, Component.literal(tree.getDisplayName()), tx, ty,
+                    colW - font.width(count) - 4, off ? S.ink3() : S.ink());
+            SheetDraw.bar(g, tx, ty + 10, colW, off || total == 0 ? 0f : held / (float) total,
+                    UiContrast.readableOn(tree.getColor(), S.field()));
+        }
+        return y + (own.size() + 1) / 2 * TREE_H;
     }
 }

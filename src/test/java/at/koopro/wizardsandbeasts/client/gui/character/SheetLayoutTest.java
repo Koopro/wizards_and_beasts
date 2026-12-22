@@ -32,8 +32,9 @@ class SheetLayoutTest {
         assertTrue(SheetLayout.CANVAS_X - 5 >= SheetLayout.WALL_X && SheetLayout.CANVAS_X + SheetLayout.CANVAS_W + 5 <= wallRight);
         assertTrue(SheetLayout.CANVAS_Y + SheetLayout.CANVAS_H + 5 <= SheetLayout.PLAQUE_Y, "the frame overlaps the plaque");
         assertTrue(SheetLayout.PLAQUE_Y + SheetLayout.PLAQUE_H <= SheetLayout.VITALS_Y);
-        // Two ribbons, each a line of text and a bar under it.
-        assertTrue(SheetLayout.VITALS_Y + 18 + 13 <= wallBottom, "the level ribbon runs off the wall");
+        // Two ribbons, each a line of text and a bar under it, then the house and the Patronus.
+        assertTrue(SheetLayout.VITALS_Y + SheetLayout.VITALS_STEP + 12 <= SheetLayout.FACTS_Y, "a fact sits on the level bar");
+        assertTrue(SheetLayout.FACTS_Y + SheetLayout.FACTS_STEP + 9 <= wallBottom, "the Patronus runs off the wall");
         // A standing player is 0.6 x 1.8 blocks: the canvas is a portrait, not a square.
         assertTrue(SheetLayout.CANVAS_H > SheetLayout.CANVAS_W);
     }
@@ -44,6 +45,7 @@ class SheetLayoutTest {
         assertTrue(SheetLayout.CONTENT_W >= 230, "content width " + SheetLayout.CONTENT_W);
         assertTrue(SheetLayout.CONTENT_X + SheetLayout.CONTENT_W <= SheetLayout.PAGE_X + SheetLayout.PAGE_W);
         assertTrue(SheetLayout.CONTENT_Y > SheetLayout.HEADING_Y + 9, "content starts on the heading");
+        assertTrue(SheetLayout.WINDOW_Y + SheetLayout.WINDOW_H <= SheetLayout.PAGE_Y + 17, "the button covers the rule");
         assertTrue(SheetLayout.CONTENT_Y + SheetLayout.CONTENT_H <= SheetLayout.PAGE_Y + SheetLayout.PAGE_H);
     }
 

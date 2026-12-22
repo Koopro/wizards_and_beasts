@@ -55,6 +55,28 @@ public final class ApparitionPointService {
                 ? "apparition.wizards_and_beasts.point.remarked" : "apparition.wizards_and_beasts.point.marked", name));
     }
 
+    /**
+     * Calls the destination {@code from} something else. The place itself stays as it was memorised, and a name that
+     * already belongs to another place is refused: renaming must never cost a destination.
+     */
+    public static Outcome rename(ServerPlayer player, String from, String to) {
+        String name = ApparitionPoint.sanitize(to);
+        if (name.isEmpty()) {
+            return Outcome.no(Component.translatable("apparition.wizards_and_beasts.point.bad_name"));
+        }
+        PlayerApparitionPoints points = points(player);
+        ApparitionPoint point = points.byName(from);
+        if (point == null) {
+            return Outcome.no(Component.translatable("apparition.wizards_and_beasts.point.unknown"));
+        }
+        ApparitionPoint holder = points.byName(name);
+        if (holder != null && holder != point) {
+            return Outcome.no(Component.translatable("apparition.wizards_and_beasts.point.name_taken", name));
+        }
+        setPoints(player, points.renamed(point, name));
+        return Outcome.yes(Component.translatable("apparition.wizards_and_beasts.point.renamed", point.name(), name));
+    }
+
     /** Forgets the destination called {@code rawName}. */
     public static Outcome forget(ServerPlayer player, String rawName) {
         PlayerApparitionPoints points = points(player);

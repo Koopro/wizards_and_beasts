@@ -27,6 +27,7 @@ import at.koopro.wizardsandbeasts.travel.courier.CourierParcel;
 import at.koopro.wizardsandbeasts.travel.courier.CourierService;
 import at.koopro.wizardsandbeasts.travel.profile.TravelProfile.Action;
 import at.koopro.wizardsandbeasts.travel.profile.TravelProfile.ActionKind;
+import at.koopro.wizardsandbeasts.travel.profile.TravelProfile.Line;
 import at.koopro.wizardsandbeasts.travel.profile.TravelProfile.Section;
 import at.koopro.wizardsandbeasts.travel.profile.TravelProfile.Tone;
 import at.koopro.wizardsandbeasts.travel.trial.TimeTrialService;
@@ -58,6 +59,9 @@ public final class TravelProfiles {
     /** Floo addresses listed, at most. */
     private static final int MAX_ADDRESSES = 16;
 
+    /** A Firebolt, the fastest broom there is: the full length of a broom's speed bar. */
+    private static final float FASTEST = 1.35f;
+
     private TravelProfiles() {}
 
     public static TravelProfile build(ServerPlayer player) {
@@ -74,82 +78,91 @@ public final class TravelProfiles {
     private static void brooms(ServerPlayer player, TravelProfile.Builder b) {
         if (TraceService.isActive()) {
             boolean licensed = MinistryLicences.verdict(player, LicenseType.BROOM).allowed();
-            b.add(Section.BROOMS, Component.translatable(KEY + (licensed ? "broom_licence.held" : "broom_licence.none")),
-                    Component.translatable(KEY + "broom_licence.detail"), licensed ? Tone.GOOD : Tone.MIXED);
+            b.add(Section.BROOMS, Line.head(Component.translatable(KEY + (licensed ? "broom_licence.held" : "broom_licence.none")),
+                    licensed ? Tone.GOOD : Tone.MIXED));
         }
         int listed = 0;
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < Inventory.INVENTORY_SIZE && listed < MAX_BROOMS; slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (stack.getItem() instanceof BroomItem) {
-                broomLine(stack, b);
+                b.add(Section.BROOMS, broomLine(stack));
                 listed++;
             }
         }
         if (listed == 0) {
-            b.add(Section.BROOMS, Component.translatable(KEY + "no_broom"), Component.translatable(KEY + "no_broom.detail"),
-                    Tone.NEUTRAL);
+            b.add(Section.BROOMS, Line.of(Component.translatable(KEY + "no_broom"), Component.empty(), Tone.NEUTRAL)
+                    .under(Component.translatable(KEY + "no_broom.detail")));
         }
     }
 
-    private static void broomLine(ItemStack stack, TravelProfile.Builder b) {
+    private static Line broomLine(ItemStack stack) {
         BroomDefinition base = BroomItem.resolveDefinition(stack);
         BroomFittings fittings = BroomWorkshop.fittingsOf(stack);
         BroomWear wear = BroomItem.wearOf(stack);
         BroomDefinition flown = BroomTune.apply(base, fittings, wear);
-        MutableComponent text = stack.getHoverName().copy().append(Component.literal(" · "))
-                .append(base.tier().displayName()).append(Component.literal(" · "))
-                .append(Component.translatable(wear.translationKey()));
-        MutableComponent detail = Component.translatable(KEY + "broom.stats",
-                String.format(Locale.ROOT, "%.0f", flown.maxSpeed() * 20.0f),
-                String.format(Locale.ROOT, "%.2f", flown.boostMultiplier()),
-                fittings.count(), BroomFitting.capacity(base.tier()));
+        MutableComponent fitted = Component.empty();
         for (BroomFitting fitting : fittings.all()) {
-            detail.append(Component.literal(" · ")).append(Component.translatable(fitting.translationKey()));
+            if (!fitted.getSiblings().isEmpty()) {
+                fitted.append(Component.literal(", "));
+            }
+            fitted.append(Component.translatable(fitting.translationKey()));
         }
-        b.add(Section.BROOMS, text, detail, wear == BroomWear.SOUND ? Tone.NEUTRAL : Tone.BAD);
+        return Line.of(stack.getHoverName(), Component.translatable(wear.translationKey()),
+                        wear == BroomWear.SOUND ? Tone.GOOD : Tone.BAD)
+                .under(fitted)
+                .gauge(Mth.clamp(flown.maxSpeed() / FASTEST, 0.0f, 1.0f), fittings.count(), BroomFitting.capacity(base.tier()));
     }
 
     // -- apparition -----------------------------------------------------------------------------------------
 
     private static void apparition(ServerPlayer player, TravelProfile.Builder b) {
         if (!ApparitionServerLogic.hasTraining(player) && !ApparitionServerLogic.isElfMagic(player)) {
-            b.add(Section.APPARITION, Component.translatable(KEY + "apparition.untrained"),
-                    Component.translatable(KEY + "apparition.untrained.detail"), Tone.NEUTRAL);
+            b.add(Section.APPARITION, Line.of(Component.translatable(KEY + "apparition.untrained"), Component.empty(), Tone.NEUTRAL)
+                    .under(Component.translatable(KEY + "apparition.untrained.detail")));
             return;
         }
         if (PlayerAbilityHelper.isApparitionLicensed(player)) {
-            b.add(Section.APPARITION, Component.translatable(KEY + "apparition.licensed"), Tone.GOOD);
+            b.add(Section.APPARITION, Line.head(Component.translatable(KEY + "apparition.licensed"), Tone.GOOD));
         } else if (!ApparitionServerLogic.isElfMagic(player)) {
+            b.add(Section.APPARITION, Line.head(Component.translatable(KEY + "apparition.unlicensed"), Tone.MIXED));
             ApparitionLicence.Eligibility verdict = ApparitionLicence.evaluate(player);
-            int percent = Math.round(ApparitionLicence.progress(player) * 100.0f);
-            Component title = Component.translatable(KEY + "apparition.unlicensed", percent);
+            float practice = Mth.clamp(ApparitionLicence.progress(player), 0.0f, 1.0f);
+            Component title = Component.translatable(KEY + "apparition.practice");
+            Component percent = Component.literal(Math.round(practice * 100.0f) + "%");
+            Line line;
             if (!verdict.eligible()) {
-                b.add(Section.APPARITION, title, verdict.reason(), Tone.MIXED);
+                line = Line.of(title, percent, Tone.NEUTRAL).under(verdict.reason());
             } else if (ApparitionLicence.examinedAtMinistry()) {
-                b.add(Section.APPARITION, title, Component.translatable(KEY + "apparition.test_at_ministry",
-                        CurrencyHelper.formatFromKnuts(ApparitionLicence.TEST_FEE_KNUTS)), Tone.MIXED);
+                line = Line.of(title, percent, Tone.GOOD).under(Component.translatable(KEY + "apparition.test_at_ministry",
+                        CurrencyHelper.formatFromKnuts(ApparitionLicence.TEST_FEE_KNUTS)));
             } else {
-                b.add(Section.APPARITION, title, Component.translatable(KEY + "apparition.test_ready"), Tone.GOOD,
-                        new Action(ActionKind.SIT_TEST, "", Component.translatable(KEY + "action.sit_test")));
+                line = Line.of(title, percent, Tone.GOOD,
+                                new Action(ActionKind.SIT_TEST, "", Component.translatable(KEY + "action.sit_test")))
+                        .under(Component.translatable(KEY + "apparition.test_ready"));
             }
+            b.add(Section.APPARITION, line.gauge(practice, 0, 0));
         }
         PlayerApparitionPoints points = player.getData(ModAttachments.APPARITION_POINTS.get());
         int room = Math.min(ApparitionAnchors.capacity(player), ApparitionAnchors.ceiling(player));
-        b.add(Section.APPARITION, Component.translatable(KEY + "apparition.points", points.points().size(), room),
-                Component.translatable(KEY + "apparition.points.detail"), Tone.NEUTRAL,
-                new Action(ActionKind.MARK_HERE, "", Component.translatable(KEY + "action.mark_here")));
         for (ApparitionPoint point : points.points()) {
             boolean sameWorld = player.level().dimension().equals(point.dimension());
             Component where = sameWorld
-                    ? Component.translatable(KEY + "apparition.distance", Mth.floor(player.position().distanceTo(point.position())))
+                    ? Component.translatable(KEY + "apparition.distance",
+                            String.format(Locale.ROOT, "%,d", Mth.floor(player.position().distanceTo(point.position()))))
                     : Component.translatable(KEY + "apparition.other_world");
-            b.add(Section.APPARITION, Component.literal(point.name()), where, sameWorld ? Tone.NEUTRAL : Tone.MIXED,
-                    new Action(ActionKind.FORGET_POINT, point.name(), Component.translatable(KEY + "action.forget")));
+            b.add(Section.APPARITION, Line.of(Component.literal(point.name()), where, sameWorld ? Tone.NEUTRAL : Tone.MIXED,
+                    new Action(ActionKind.RENAME_POINT, point.name(), Component.translatable(KEY + "action.name")),
+                    new Action(ActionKind.FORGET_POINT, point.name(), Component.translatable(KEY + "action.forget"))));
         }
+        Line places = Line.of(Component.translatable(KEY + "apparition.points", points.points().size(), room), Component.empty(),
+                Tone.NEUTRAL, points.points().size() >= room ? new Action[0] : new Action[] {
+                        new Action(ActionKind.MARK_HERE, "", Component.translatable(KEY + "action.mark_here"))});
+        b.add(Section.APPARITION, points.points().isEmpty()
+                ? places.under(Component.translatable(KEY + "apparition.points.detail")) : places);
     }
 
-    /** The name the Travel tab memorises a spot under: its coordinates, which a player can rename by command. */
+    /** What a spot is called when nobody names it: its coordinates. */
     public static String markName(ServerPlayer player) {
         return player.blockPosition().getX() + " " + player.blockPosition().getZ();
     }
@@ -162,23 +175,30 @@ public final class TravelProfiles {
         }
         FlooNetworkManager manager = FlooNetworkManager.get(level);
         List<FlooRegistryEntry> known = FlooAccess.visibleTo(player, manager);
-        b.add(Section.FLOO, Component.translatable(KEY + "floo.book", known.size()),
-                Component.translatable(KEY + "floo.book.detail"), Tone.NEUTRAL);
+        b.add(Section.FLOO, Line.head(Component.translatable(KEY + (known.size() == 1 ? "floo.book.one" : "floo.book"),
+                known.size()), Tone.NEUTRAL));
+        if (known.isEmpty()) {
+            b.add(Section.FLOO, Line.of(Component.translatable(KEY + "floo.none"), Component.empty(), Tone.NEUTRAL)
+                    .under(Component.translatable(KEY + "floo.book.detail")));
+        }
         int shown = 0;
         for (FlooRegistryEntry entry : known) {
             if (shown++ >= MAX_ADDRESSES) {
-                b.add(Section.FLOO, Component.translatable(KEY + "floo.more", known.size() - MAX_ADDRESSES), Tone.NEUTRAL);
+                b.add(Section.FLOO, Line.of(Component.translatable(KEY + "floo.more", known.size() - MAX_ADDRESSES),
+                        Component.empty(), Tone.NEUTRAL));
                 break;
             }
             boolean mine = entry.isOwnedBy(player.getUUID());
-            Component detail = entry.tollKnuts() > 0
+            Component toll = entry.tollKnuts() > 0
                     ? Component.translatable(KEY + "floo.toll", CurrencyHelper.formatFromKnuts(entry.tollKnuts()))
                     : Component.translatable(entry.isLandmark() ? KEY + "floo.landmark" : KEY + "floo.free");
-            Action action = mine && entry.isPublic()
-                    ? new Action(ActionKind.CYCLE_TOLL, entry.networkAddress(), Component.translatable(KEY + "action.toll"))
-                    : Action.NONE;
-            Tone tone = !entry.isEnabled() ? Tone.BAD : mine ? Tone.GOOD : Tone.NEUTRAL;
-            b.add(Section.FLOO, Component.literal(entry.networkAddress()), detail, tone, action);
+            Component note = !entry.isEnabled() ? Component.translatable(KEY + "floo.shut")
+                    : mine ? Component.translatable(KEY + "floo.yours", toll) : toll;
+            Action[] actions = mine && entry.isPublic() ? new Action[] {
+                    new Action(ActionKind.CYCLE_TOLL, entry.networkAddress(), Component.translatable(KEY + "action.toll"))}
+                    : new Action[0];
+            b.add(Section.FLOO, Line.of(Component.literal(entry.networkAddress()), note,
+                    entry.isEnabled() ? Tone.NEUTRAL : Tone.BAD, actions));
         }
     }
 
@@ -189,28 +209,38 @@ public final class TravelProfiles {
         TravelRecord record = player.getData(ModAttachments.TRAVEL_RECORD.get());
         CourierParcel parcel = CourierService.carried(player);
         if (parcel != null) {
-            b.add(Section.ACTIVITIES, Component.translatable(KEY + "courier.carrying", LocationText.name(parcel.destination())),
+            b.add(Section.ACTIVITIES, Line.of(Component.translatable(KEY + "courier.carrying", LocationText.name(parcel.destination())),
                     Component.translatable(parcel.express(now) ? KEY + "courier.express" : KEY + "courier.deadline",
                             minutes(parcel.express(now) ? parcel.expressBy() - now : parcel.deadline() - now)),
-                    parcel.express(now) ? Tone.GOOD : Tone.MIXED);
+                    parcel.express(now) ? Tone.GOOD : Tone.MIXED));
         } else {
-            b.add(Section.ACTIVITIES, Component.translatable(KEY + "courier.none"),
-                    Component.translatable(KEY + "courier.none.detail"), Tone.NEUTRAL);
+            b.add(Section.ACTIVITIES, Line.of(Component.translatable(KEY + "courier.none"), Component.empty(), Tone.NEUTRAL)
+                    .under(Component.translatable(KEY + "courier.none.detail")));
         }
         TimeTrialSession session = TimeTrialService.session(player);
         if (session != null) {
-            b.add(Section.ACTIVITIES, Component.translatable(session.running() ? KEY + "trial.running" : KEY + "trial.armed",
+            b.add(Section.ACTIVITIES, Line.of(Component.translatable(session.running() ? KEY + "trial.running" : KEY + "trial.armed",
                             session.passes(), session.course().passesToFinish()),
-                    Component.translatable(KEY + "trial.par", TimeTrialService.clock(session.course().parTicks())), Tone.GOOD);
+                    Component.translatable(KEY + "trial.par", TimeTrialService.clock(session.course().parTicks())), Tone.GOOD));
         }
         for (Map.Entry<String, Integer> best : record.bestTrialTicks().entrySet()) {
             Identifier course = Identifier.tryParse(best.getKey());
-            b.add(Section.ACTIVITIES, Component.translatable(KEY + "trial.best",
-                    course == null ? Component.literal(best.getKey()) : LocationText.name(course),
-                    TimeTrialService.clock(best.getValue())), Tone.NEUTRAL);
+            b.add(Section.ACTIVITIES, Line.of(Component.translatable(KEY + "trial.best",
+                    course == null ? Component.literal(best.getKey()) : LocationText.name(course)),
+                    Component.literal(TimeTrialService.clock(best.getValue())), Tone.NEUTRAL));
         }
-        b.add(Section.ACTIVITIES, Component.translatable(KEY + "tally", record.trialsFinished(), record.parcelsDelivered(),
-                record.expressDeliveries(), record.surveyedCells().size(), record.sightedSites().size()), Tone.NEUTRAL);
+        tally(b, "tally.parcels", record.parcelsDelivered());
+        tally(b, "tally.trials", record.trialsFinished());
+        tally(b, "tally.surveyed", record.surveyedCells().size());
+        tally(b, "tally.ruins", record.sightedSites().size());
+    }
+
+    /** One thing done in the air, once it has been done at all. */
+    private static void tally(TravelProfile.Builder b, String key, int count) {
+        if (count > 0) {
+            b.add(Section.ACTIVITIES, Line.of(Component.translatable(KEY + key), Component.literal(Integer.toString(count)),
+                    Tone.NEUTRAL));
+        }
     }
 
     private static String minutes(long ticks) {

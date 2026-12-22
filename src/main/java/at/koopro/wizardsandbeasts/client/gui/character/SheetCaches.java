@@ -71,6 +71,16 @@ public final class SheetCaches {
             };
         }
 
+        /** Good casts still missing to the next tier; 0 once mastered. */
+        public int left() {
+            return Math.max(0, nextAt() - hits);
+        }
+
+        /** The tier the spell is on its way to; Mastered once there. */
+        public Proficiency nextTier() {
+            return proficiency == Proficiency.NOVICE ? Proficiency.PROFICIENT : Proficiency.MASTERED;
+        }
+
         /** Progress from this tier's floor to the next tier, 0..1; 1 once mastered. */
         public float tierProgress() {
             int next = nextAt();
@@ -84,10 +94,10 @@ public final class SheetCaches {
 
     /**
      * The spellbook, read once: every known spell sorted mastered first and then by name, grouped by category, and
-     * the tier counts.
+     * the tier counts. {@code nearlyThere} is every spell short of Mastered, the fewest casts missing first.
      */
     public record Spellbook(List<KnownSpell> all, Map<SpellCategory, List<KnownSpell>> byCategory,
-                            Map<Proficiency, Integer> tierCounts) {
+                            Map<Proficiency, Integer> tierCounts, List<KnownSpell> nearlyThere) {
         public int count(Proficiency tier) {
             return tierCounts.getOrDefault(tier, 0);
         }
@@ -107,20 +117,7 @@ public final class SheetCaches {
 
         /** The spell closest to its next tier, for "what to practise". Null when everything is mastered. */
         public @Nullable KnownSpell closestToNextTier() {
-            KnownSpell best = null;
-            int bestLeft = Integer.MAX_VALUE;
-            for (KnownSpell s : all) {
-                int next = s.nextAt();
-                if (next < 0) {
-                    continue;
-                }
-                int left = next - s.hits();
-                if (left < bestLeft) {
-                    best = s;
-                    bestLeft = left;
-                }
-            }
-            return best;
+            return nearlyThere.isEmpty() ? null : nearlyThere.getFirst();
         }
     }
 
@@ -157,6 +154,9 @@ public final class SheetCaches {
             byCategory.computeIfAbsent(s.spell().getCategory(), c -> new ArrayList<>()).add(s);
             counts.merge(s.proficiency(), 1, Integer::sum);
         }
-        return new Spellbook(List.copyOf(list), byCategory, counts);
+        List<KnownSpell> nearly = list.stream().filter(s -> s.nextAt() >= 0)
+                .sorted(Comparator.comparingInt(KnownSpell::left).thenComparing(KnownSpell::name, String.CASE_INSENSITIVE_ORDER))
+                .toList();
+        return new Spellbook(List.copyOf(list), byCategory, counts, nearly);
     }
 }

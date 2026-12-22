@@ -1,57 +1,57 @@
 package at.koopro.wizardsandbeasts.client.gui.character.tab;
 
-import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
+import at.koopro.wizardsandbeasts.apparition.ApparitionPoint;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
+import at.koopro.wizardsandbeasts.client.gui.character.widget.SheetDraw;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
+import at.koopro.wizardsandbeasts.client.gui.widget.ThemedTextField;
 import at.koopro.wizardsandbeasts.client.travel.ClientTravelProfileState;
 import at.koopro.wizardsandbeasts.network.travel.TravelProfileC2SPayload;
 import at.koopro.wizardsandbeasts.travel.profile.TravelProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Travel tab: one place to see how this character gets about — their brooms (condition, fittings), their Apparition
- * (licence, practice, memorised places), their Floo address book and tolls, and the flying work in hand.
+ * Travel page: how this wizard gets about, one card per way of doing it — their brooms, their Apparition with every
+ * place they have memorised, their Floo address book — and the flying work in hand.
  *
- * <p>Worded by the server ({@code TravelProfiles}); this tab draws it and turns a line's action into a button.
- * Pressing one sends the action back and the server answers with a fresh profile, so the tab never edits its own
- * copy and never shows a state the server did not confirm.
+ * <p>Worded by the server ({@code TravelProfiles}); this page draws it and turns a line's actions into buttons.
+ * Pressing one sends the action back and the server answers with a fresh profile, so the page never edits its own
+ * copy and never shows a state the server did not confirm. Memorising a place and naming one ask for the name first,
+ * written on the line itself: Enter keeps it, Escape leaves things as they were.
  */
-public final class TravelTab implements CharacterTab {
+@NullMarked
+public final class TravelTab extends ScrollingTab {
 
+    private static final UiSurface S = UiSurface.PAGE;
     private static final String KEY = "gui.wizards_and_beasts.travel_tab.";
-    private static final int REFRESH_TICKS = 40;
+    /** Frame-counted like the Heritage page: a few requests a minute at most, throttled again by the server. */
+    private static final int REFRESH_FRAMES = 120;
 
-    private static final int COLOR_SECTION = WizardsPalette.PAGE_RUBRIC;
-    private static final int COLOR_DETAIL  = WizardsPalette.PAGE_INK_3;
-    private static final int COLOR_GOOD    = WizardsPalette.PAGE_GOOD;
-    private static final int COLOR_BAD     = WizardsPalette.PAGE_BAD;
-    private static final int COLOR_MIXED   = WizardsPalette.GILT_DARK;
-    private static final int COLOR_NEUTRAL = WizardsPalette.PAGE_INK_2;
-    private static final int COLOR_BUTTON  = WizardsPalette.PAGE_INK;
+    private static final int PAD = 6;
+    private static final int LINE_H = 10;
+    /** A line with buttons on it. */
+    private static final int BUTTON_ROW_H = 14;
+    private static final int CARD_GAP = 5;
+    private static final int GAP = 4;
 
-    private static final int LINE_H = 9;
-    private static final int BUTTON_PAD = 3;
+    private int framesSinceRequest = REFRESH_FRAMES;
 
-    /** A button drawn this frame: where it is (design space) and what it sends. */
-    private record Button(int x, int y, int w, int h, TravelProfile.Action action) {
-        boolean contains(double mx, double my) {
-            return mx >= x && mx < x + w && my >= y && my < y + h;
-        }
-    }
-
-    private final List<Button> buttons = new ArrayList<>();
-    private float scrollOffset = 0f;
-    private int lastTotalH = 0;
-    private int framesSinceRequest = REFRESH_TICKS;
+    /** The action waiting for a name, and the field it is being written in. */
+    private TravelProfile.@Nullable Action naming;
+    private @Nullable ThemedTextField field;
+    private boolean fieldDrawn;
 
     @Override
     public String translationKey() {
@@ -60,6 +60,7 @@ public final class TravelTab implements CharacterTab {
 
     @Override
     public void onShown() {
+        stopNaming();
         send(TravelProfileC2SPayload.refresh());
     }
 
@@ -71,103 +72,199 @@ public final class TravelTab implements CharacterTab {
     }
 
     @Override
-    public void render(@NonNull GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY, float partialTick) {
-        // Frame-counted like the Heritage tab: a few dozen requests a minute at most, throttled again by the server.
-        if (++framesSinceRequest >= REFRESH_TICKS * 3) {
+    protected int drawContent(GuiGraphics g, Font font, int x, int y, int w, int mouseX, int mouseY) {
+        if (++framesSinceRequest >= REFRESH_FRAMES) {
             send(TravelProfileC2SPayload.refresh());
         }
-        Font font = Minecraft.getInstance().font;
         TravelProfile profile = ClientTravelProfileState.get();
-        buttons.clear();
-
-        float maxScroll = Math.max(0, lastTotalH - h);
-        scrollOffset = Mth.clamp(scrollOffset, 0f, maxScroll);
-        g.enableScissor(x, y, x + w, y + h);
-        int cx = x + 2;
-        int cy = y + 2 - (int) scrollOffset;
-        int top = cy;
-        int innerW = w - 4 - TabScrollbar.WIDTH;
-
         if (profile.isEmpty()) {
-            cy = wrap(g, font, Component.translatable(ClientTravelProfileState.received() ? KEY + "none" : KEY + "loading"),
-                    cx, cy, innerW, COLOR_DETAIL);
-        } else {
-            for (TravelProfile.Section section : TravelProfile.Section.values()) {
-                List<TravelProfile.Line> lines = profile.section(section);
-                if (lines.isEmpty()) {
-                    continue;
-                }
-                Ui.rubric(g, font, Component.translatable(section.translationKey()), cx, cy);
-                cy += LINE_H + 1;
-                for (TravelProfile.Line line : lines) {
-                    int textW = innerW - 8;
-                    TravelProfile.Action action = line.action();
-                    if (action.kind() != TravelProfile.ActionKind.NONE) {
-                        int bw = font.width(action.label()) + 2 * BUTTON_PAD;
-                        int bx = cx + innerW - bw;
-                        int by = cy - 1;
-                        boolean hover = mouseX >= bx && mouseX < bx + bw && mouseY >= by && mouseY < by + LINE_H + 1
-                                && mouseY >= y && mouseY < y + h;
-                        g.fill(bx, by, bx + bw, by + LINE_H + 1, hover ? 0x40000000 : 0x20000000);
-                        g.renderOutline(bx, by, bw, LINE_H + 1, 0x80000000 | (COLOR_BUTTON & 0x00FFFFFF));
-                        g.drawString(font, action.label(), bx + BUTTON_PAD, cy, COLOR_BUTTON, false);
-                        buttons.add(new Button(bx, by, bw, LINE_H + 1, action));
-                        textW -= bw + 4;
-                    }
-                    g.drawString(font, "•", cx + 1, cy, colour(line.tone()), false);
-                    cy = wrap(g, font, line.text(), cx + 8, cy, textW, colour(line.tone()));
-                    if (!line.detail().getString().isEmpty()) {
-                        cy = wrap(g, font, line.detail(), cx + 8, cy, innerW - 8, COLOR_DETAIL);
-                    }
-                    cy += 1;
-                }
-                cy += 4;
+            return UiText.drawWrapped(g, font, S, UiText.Role.CAPTION,
+                    Component.translatable(ClientTravelProfileState.received() ? KEY + "none" : KEY + "loading"), x, y, w, 3);
+        }
+        fieldDrawn = false;
+        for (TravelProfile.Section section : TravelProfile.Section.values()) {
+            List<TravelProfile.Line> lines = profile.section(section);
+            if (!lines.isEmpty()) {
+                y = card(g, font, x, y, w, section, lines, mouseX, mouseY) + CARD_GAP;
             }
         }
-        g.disableScissor();
-        lastTotalH = cy - top + 4;
-        // Buttons scrolled out of the content area must not take clicks.
-        buttons.removeIf(b -> b.y() + b.h() <= y || b.y() >= y + h);
-        TabScrollbar.draw(g, x, y, w, h, scrollOffset, lastTotalH);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) {
-            return false;
-        }
-        for (Button b : buttons) {
-            if (b.contains(mouseX, mouseY)) {
-                Minecraft.getInstance().getSoundManager().play(
-                        net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                                net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
-                send(new TravelProfileC2SPayload(b.action().kind().ordinal(), b.action().arg()));
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static int wrap(GuiGraphics g, Font font, Component text, int x, int y, int w, int colour) {
-        for (FormattedCharSequence row : font.split(text, Math.max(20, w))) {
-            g.drawString(font, row, x, y, colour, false);
-            y += LINE_H;
+        if (!fieldDrawn) {
+            stopNaming(); // its line is gone from the profile: a field nobody sees must not keep the keyboard
         }
         return y;
     }
 
-    private static int colour(TravelProfile.Tone tone) {
-        return switch (tone) {
-            case GOOD -> COLOR_GOOD;
-            case BAD -> COLOR_BAD;
-            case MIXED -> COLOR_MIXED;
-            case NEUTRAL -> COLOR_NEUTRAL;
-        };
+    private int card(GuiGraphics g, Font font, int x, int y, int w, TravelProfile.Section section,
+                     List<TravelProfile.Line> lines, int mouseX, int mouseY) {
+        int tx = x + PAD;
+        int tw = w - 2 * PAD;
+        int h = PAD + LINE_H + 2;
+        for (TravelProfile.Line line : lines) {
+            h += height(font, line, tw);
+        }
+        h += PAD - 3;
+        SheetDraw.card(g, x, y, w, h);
+        int ty = y + PAD;
+        UiText.draw(g, font, S, Component.translatable(section.translationKey()), tx, ty, S.heading());
+        for (TravelProfile.Line line : lines) {
+            if (line.isHead()) {
+                UiText.drawRight(g, font, S, line.note(), tx + tw, ty, colour(line.tone()));
+            }
+        }
+        ty += LINE_H + 2;
+        for (TravelProfile.Line line : lines) {
+            if (!line.isHead()) {
+                line(g, font, tx, ty, tw, line, mouseX, mouseY);
+                ty += height(font, line, tw);
+            }
+        }
+        return y + h;
+    }
+
+    private static int height(Font font, TravelProfile.Line line, int w) {
+        if (line.isHead()) {
+            return 0;
+        }
+        int h = line.actions().isEmpty() ? LINE_H + 1 : BUTTON_ROW_H;
+        if (line.bar() >= 0.0f) {
+            h += line.slots() > 0 ? LINE_H : SheetDraw.BAR_H + 3;
+        }
+        if (!line.detail().getString().isEmpty()) {
+            h += Math.min(3, UiText.lineCount(font, line.detail(), w)) * LINE_H;
+        }
+        return h;
+    }
+
+    private void line(GuiGraphics g, Font font, int x, int y, int w, TravelProfile.Line line, int mouseX, int mouseY) {
+        int right = x + w;
+        boolean buttons = !line.actions().isEmpty();
+        int textY = buttons ? y + 2 : y;
+
+        TravelProfile.Action open = naming;
+        ThemedTextField writing = field;
+        if (open != null && writing != null && line.actions().stream().anyMatch(a -> same(a, open))) {
+            Component keep = Component.translatable(KEY + "action.keep");
+            int keepX = button(g, font, right, y, keep, mouseX, mouseY, this::finishNaming);
+            writing.setX(x);
+            writing.setY(y - 1);
+            writing.setWidth(keepX - GAP - x);
+            writing.render(g, mouseX, mouseY, 0.0f);
+            fieldDrawn = true;
+        } else {
+            for (int i = line.actions().size() - 1; i >= 0; i--) {
+                TravelProfile.Action action = line.actions().get(i);
+                right = button(g, font, right, y, action.label(), mouseX, mouseY, () -> press(action)) - GAP;
+            }
+            int noteW = font.width(line.note());
+            if (noteW > 0) {
+                UiText.drawRight(g, font, S, line.note(), right, textY, colour(line.tone()));
+                right -= noteW + GAP;
+            }
+            UiText.drawFit(g, font, S, line.text(), x, textY, right - x, S.ink());
+        }
+        y += buttons ? BUTTON_ROW_H : LINE_H + 1;
+
+        if (line.bar() >= 0.0f) {
+            if (line.slots() > 0) {
+                Component speed = Component.translatable(KEY + "broom.speed");
+                Component fittings = Component.translatable(KEY + "broom.fittings");
+                int pipsW = line.slots() * SheetDraw.PIP_STEP;
+                int pipsX = x + w - pipsW;
+                int fittingsX = pipsX - GAP - font.width(fittings);
+                int barX = x + font.width(speed) + GAP;
+                UiText.draw(g, font, S, speed, x, y, S.ink3());
+                SheetDraw.bar(g, barX, y + 3, Math.max(10, fittingsX - 2 * GAP - barX), line.bar(), WizardsPalette.GILT_DARK);
+                UiText.draw(g, font, S, fittings, fittingsX, y, S.ink3());
+                SheetDraw.pips(g, pipsX, y + 1, line.filled(), line.slots());
+                y += LINE_H;
+            } else {
+                SheetDraw.bar(g, x, y, w, line.bar(), WizardsPalette.GILT_DARK);
+                y += SheetDraw.BAR_H + 3;
+            }
+        }
+        if (!line.detail().getString().isEmpty()) {
+            for (var row : font.split(line.detail(), w).stream().limit(3).toList()) {
+                g.drawString(font, row, x, y, S.ink3(), false);
+                y += LINE_H;
+            }
+        }
+    }
+
+    /** Draws a button ending at {@code right} and returns its left edge. */
+    private int button(GuiGraphics g, Font font, int right, int y, Component label, int mouseX, int mouseY, Runnable action) {
+        int bw = SheetDraw.buttonWidth(font, label);
+        int bx = right - bw;
+        SheetDraw.button(g, font, right, y, SheetDraw.BUTTON_H, label, hovered(bx, y, bw, SheetDraw.BUTTON_H, mouseX, mouseY));
+        clickable(bx, y, bw, SheetDraw.BUTTON_H, action);
+        return bx;
+    }
+
+    private void press(TravelProfile.Action action) {
+        if (!action.kind().wantsName()) {
+            stopNaming();
+            send(new TravelProfileC2SPayload(action.kind().ordinal(), action.arg()));
+            return;
+        }
+        ThemedTextField next = new ThemedTextField(Minecraft.getInstance().font, 0, 0, 100, 13,
+                Component.translatable(KEY + "naming")).inkHint(Component.translatable(KEY + "naming"));
+        next.setMaxLength(ApparitionPoint.MAX_NAME_LENGTH);
+        next.setValue(action.arg());
+        next.setFocused(true);
+        field = next;
+        naming = action;
+    }
+
+    private void finishNaming() {
+        TravelProfile.Action action = naming;
+        ThemedTextField writing = field;
+        stopNaming();
+        if (action == null || writing == null) {
+            return;
+        }
+        String name = ApparitionPoint.sanitize(writing.getValue());
+        if (action.kind() == TravelProfile.ActionKind.MARK_HERE) {
+            send(new TravelProfileC2SPayload(action.kind().ordinal(), name));
+        } else if (!name.isEmpty() && !name.equals(action.arg())) {
+            send(new TravelProfileC2SPayload(action.kind().ordinal(), TravelProfile.renameArg(action.arg(), name)));
+        }
+    }
+
+    private void stopNaming() {
+        naming = null;
+        field = null;
+    }
+
+    private static boolean same(TravelProfile.Action a, TravelProfile.Action b) {
+        return a.kind() == b.kind() && a.arg().equals(b.arg());
+    }
+
+    /** While a name is being written every key belongs to it, so typing an "e" does not close the sheet. */
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        ThemedTextField writing = field;
+        if (writing == null) {
+            return false;
+        }
+        switch (event.key()) {
+            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> finishNaming();
+            case GLFW.GLFW_KEY_ESCAPE -> stopNaming();
+            default -> writing.keyPressed(event);
+        }
+        return true;
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        scrollOffset -= (float) (delta * 10.0);
-        return true;
+    public boolean charTyped(CharacterEvent event) {
+        ThemedTextField writing = field;
+        return writing != null && writing.charTyped(event);
+    }
+
+    private static int colour(TravelProfile.Tone tone) {
+        return switch (tone) {
+            case GOOD -> S.good();
+            case BAD -> S.bad();
+            case MIXED -> S.warn();
+            case NEUTRAL -> S.ink3();
+        };
     }
 }

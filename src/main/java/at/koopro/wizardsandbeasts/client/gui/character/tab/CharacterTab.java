@@ -65,6 +65,16 @@ public interface CharacterTab {
         return false;
     }
 
+    /** A key pressed while this tab is showing, before the sheet looks at it. Return true if consumed. */
+    default boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        return false;
+    }
+
+    /** A character typed while this tab is showing. Return true if consumed. */
+    default boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
+        return false;
+    }
+
     /** Called when the tab becomes the visible one, including when the sheet opens on it. */
     default void onShown() {
     }

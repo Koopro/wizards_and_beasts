@@ -1,6 +1,8 @@
 package at.koopro.wizardsandbeasts.client.spell.state;
 
 import at.koopro.wizardsandbeasts.spell.data.PlayerSpellData;
+import at.koopro.wizardsandbeasts.spell.proficiency.SpellPractice;
+import at.koopro.wizardsandbeasts.network.spell.SpellPracticeSyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.spell.SpellDataDeltaS2CPayload;
 import at.koopro.wizardsandbeasts.network.spell.SpellProficiencySyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.spell.SpellDataSyncS2CPayload;
@@ -139,6 +141,31 @@ public final class ClientSpellDataState {
         INSTANCE.setCastCount(pkt.spellId(), pkt.newCastCount());
         INSTANCE.setSuccessfulHits(pkt.spellId(), pkt.newSuccessfulHits());
         INSTANCE.setGlobalCooldownEndTick(pkt.globalCooldownEndTick());
+        version++;
+    }
+
+    /** Practices taken today by spell, and the day on this client's clock they were counted on. */
+    private static final Map<String, Integer> practiceToday = new HashMap<>();
+    private static long practiceDay;
+
+    /** The day the client's sky shows. The server decides what a day is; this only notices that one has passed. */
+    private static long skyDay() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null ? SpellPractice.day(mc.level.getDayTime()) : 0L;
+    }
+
+    /** How often this spell has been practised today, out of {@link SpellPractice#DAILY_PRACTICE}. */
+    public static int practiceToday(String spellId) {
+        return practiceDay == skyDay() ? practiceToday.getOrDefault(spellId, 0) : 0;
+    }
+
+    public static void applyPractice(SpellPracticeSyncS2CPayload pkt) {
+        long today = skyDay();
+        if (pkt.full() || today != practiceDay) {
+            practiceToday.clear();
+        }
+        practiceDay = today;
+        practiceToday.putAll(pkt.today());
         version++;
     }
 

@@ -121,4 +121,15 @@ class MarketPricingTest {
         assertTrue(MarketGoods.rarityMultiplier("rare") > MarketGoods.rarityMultiplier("uncommon"));
         assertEquals(0.0, MarketGoods.rarityMultiplier("legendary"), "an elder-grade wood is never bought");
     }
+
+    @Test
+    void politicsMovePricesByATenthAtMost() {
+        assertEquals(1.0, MarketPricing.favour(0, true), 1e-9);
+        assertEquals(1.0, MarketPricing.favour(0, false), 1e-9);
+        assertEquals(0.90, MarketPricing.favour(2, true), 1e-9, "Knockturn Alley looks after the old families");
+        assertEquals(1.10, MarketPricing.favour(2, false), 1e-9);
+        assertEquals(1.10, MarketPricing.favour(-2, true), 1e-9);
+        assertEquals(0.90, MarketPricing.favour(-2, false), 1e-9);
+        assertEquals(0.90, MarketPricing.favour(9, true), 1e-9, "never past the last step");
+    }
 }

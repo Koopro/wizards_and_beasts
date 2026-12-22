@@ -25,6 +25,8 @@ import at.koopro.wizardsandbeasts.career.track.CareerProgression;
 import at.koopro.wizardsandbeasts.settlement.shop.SettlementShops;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
+import at.koopro.wizardsandbeasts.standing.StandingAxis;
+import at.koopro.wizardsandbeasts.standing.StandingService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -155,6 +157,11 @@ public final class MarketTrade {
 
     static double scale() {
         return Config.marketPriceScalePercent / 100.0;
+    }
+
+    /** What this customer's politics do to the asking price here ({@link MarketPricing#favour}). */
+    private static double favour(ServerPlayer player, boolean outsideTheLaw) {
+        return MarketPricing.favour(StandingService.bandOf(player, StandingAxis.TRADITION).step(), outsideTheLaw);
     }
 
     /** Whether {@code good} is the one this trader is short of today (buys only). */
@@ -369,7 +376,8 @@ public final class MarketTrade {
         MarketBook book = MarketBook.get(player.level().getServer());
         long now = now(player);
         double pressure = book.pressure(key, now, halfLife(counter.market()));
-        MarketPricing.Batch batch = MarketPricing.buy(good.priceKnuts(), good.depth(), pressure, count, scale());
+        MarketPricing.Batch batch = MarketPricing.buy(good.priceKnuts(), good.depth(), pressure, count,
+                scale() * favour(player, counter.outsideTheLaw()));
         DragotAcceptance policy = dragotPolicy(player, counter.def());
         Component paid;
         if (tender == Tender.DRAGOTS) {
@@ -506,7 +514,8 @@ public final class MarketTrade {
             }
             String key = MarketBook.key(location.toString(), MarketDefinition.Side.SELLS, good.id());
             double pressure = book.pressure(key, now, halfLife(market));
-            long unit = (long) Math.ceil(MarketPricing.buyUnit(good.priceKnuts(), good.depth(), pressure) * scale());
+            long unit = (long) Math.ceil(MarketPricing.buyUnit(good.priceKnuts(), good.depth(), pressure)
+                    * scale() * favour(player, outside));
             boolean unlocked = good.minTier().isEmpty() || tier >= def.standing().rankIndex(good.minTier());
             int left = good.weeklyLimit() > 0 ? Math.max(0, good.weeklyLimit() - record.line(key).boughtIn(week)) : -1;
             int onShelf = shelves == null ? -1 : shelves.left(good.id());

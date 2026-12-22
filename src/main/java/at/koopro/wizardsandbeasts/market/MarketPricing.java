@@ -98,6 +98,23 @@ public final class MarketPricing {
         return new Batch(units, total, p);
     }
 
+    /** What each step along the Tradition axis moves a shop's asking price by. */
+    public static final double FAVOUR_PER_STEP = 0.05;
+
+    /**
+     * What a keeper makes of a customer's politics, as a multiplier on what they ask. Old families have always bought
+     * in Knockturn Alley, and the shops there look after their own; Diagon Alley serves everyone and is a little
+     * warmer to those who think everyone should be served. A tenth at most, either way, and only on what a keeper
+     * sells: no good is bought back for as much as nine tenths of its price, so the favour cannot be traded on.
+     *
+     * @param tradition     the customer's band on the Tradition axis, −2 (reformist) to +2 (traditionalist)
+     * @param outsideTheLaw whether the counter is one of Knockturn Alley's
+     */
+    public static double favour(int tradition, boolean outsideTheLaw) {
+        int step = Math.clamp(tradition, -2, 2);
+        return 1.0 + FAVOUR_PER_STEP * (outsideTheLaw ? -step : step);
+    }
+
     /**
      * The most selling this good can pay per day, server-wide, at any volume: {@code base · depth · ln2 / halfLife}.
      * The supremum of {@code r · base · depth / (depth + r · halfLife / ln2)} over {@code r}.

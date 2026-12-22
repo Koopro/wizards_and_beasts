@@ -21,6 +21,17 @@ class SpellPracticeTest {
     }
 
     @Test
+    void aNightSleptThroughIsANewDayOfPractice() {
+        long day = SpellPractice.DAY_TICKS;
+        // Bed at dusk, up at dawn: the sky jumps to the next day, the world has hardly run.
+        long before = SpellPractice.practiceDay(13_000L, 13_000L, true);
+        long after = SpellPractice.practiceDay(day, 13_100L, true);
+        assertEquals(before + 1, after);
+        // A world whose sun stands still still has days, by the hours played in it.
+        assertEquals(SpellPractice.practiceDay(6_000L, 0L, false) + 1, SpellPractice.practiceDay(6_000L, day, false));
+    }
+
+    @Test
     void masteringASpellTakesDaysOfPractice() {
         int days = (int) Math.ceil(Proficiency.MASTERED.getCastsRequired() / (double) SpellPractice.DAILY_PRACTICE);
         assertTrue(days >= 5, "mastery in under five in-game days would be spam again: " + days);

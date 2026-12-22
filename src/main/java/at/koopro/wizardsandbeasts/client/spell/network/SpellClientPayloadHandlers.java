@@ -22,6 +22,7 @@ import at.koopro.wizardsandbeasts.client.pose.ClientCastAnimationState;
 import at.koopro.wizardsandbeasts.network.spell.SpellCastAnimationS2CPayload;
 import at.koopro.wizardsandbeasts.network.spell.SpellImpactBurstS2CPayload;
 import at.koopro.wizardsandbeasts.network.spell.SpellProficiencySyncS2CPayload;
+import at.koopro.wizardsandbeasts.network.spell.SpellPracticeSyncS2CPayload;
 import at.koopro.wizardsandbeasts.spell.core.SpellFamily;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -195,6 +196,10 @@ public final class SpellClientPayloadHandlers {
 
     public static void handleSpellProficiencySync(SpellProficiencySyncS2CPayload pkt, IPayloadContext ctx) {
         ctx.enqueueWork(() -> ClientSpellDataState.applyProficiencyDelta(pkt));
+    }
+
+    public static void handleSpellPracticeSync(SpellPracticeSyncS2CPayload pkt, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> ClientSpellDataState.applyPractice(pkt));
     }
 
 }

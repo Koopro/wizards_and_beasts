@@ -29,8 +29,8 @@ public record TravelProfileC2SPayload(int action, String arg) implements CustomP
     public static final Type<TravelProfileC2SPayload> TYPE = new Type<>(
             Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "travel_profile_request"));
 
-    /** Longest argument read: the longest Floo address (48) with room to spare. */
-    public static final int MAX_ARG = 64;
+    /** Longest argument read: a rename, two place names (32 each) and what parts them, with room to spare. */
+    public static final int MAX_ARG = 80;
 
     public static final StreamCodec<ByteBuf, TravelProfileC2SPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, TravelProfileC2SPayload::action,

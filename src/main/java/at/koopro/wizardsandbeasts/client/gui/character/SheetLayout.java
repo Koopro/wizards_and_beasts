@@ -25,14 +25,19 @@ public final class SheetLayout {
     /** The brass plaque under the frame: the name, then lineage or heritage. */
     public static final int PLAQUE_X = 20, PLAQUE_Y = 160, PLAQUE_W = 120, PLAQUE_H = 24;
 
-    /** Health and level, written on the wall under the plaque. */
-    public static final int VITALS_X = WALL_X + 10, VITALS_Y = 194, VITALS_W = WALL_W - 20;
+    /** Health and level, written on the wall under the plaque; then the house and the Patronus, a line each. */
+    public static final int VITALS_X = WALL_X + 10, VITALS_Y = 192, VITALS_W = WALL_W - 20;
+    public static final int VITALS_STEP = 15;
+    public static final int FACTS_Y = VITALS_Y + 2 * VITALS_STEP + 1;
+    public static final int FACTS_STEP = 10;
 
     /** The page. */
     public static final int PAGE_X = 159, PAGE_Y = 9, PAGE_W = 254, PAGE_H = 238;
     public static final int PAGE_PAD = 10;
     /** The page heading's baseline row; the rule under it is drawn into the art at {@code PAGE_Y + 17}. */
     public static final int HEADING_Y = PAGE_Y + 7;
+    /** The button to the page's window, across from the heading and clear of the rule under it. */
+    public static final int WINDOW_Y = PAGE_Y + 3, WINDOW_H = 13;
 
     /** The open page's text: under the heading rule, inside the page's padding. */
     public static final int CONTENT_X = PAGE_X + PAGE_PAD;

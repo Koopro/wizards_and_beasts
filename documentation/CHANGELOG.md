@@ -32,6 +32,23 @@ All notable changes to this project are documented in this file.
 - **Changed:** the wandmaker's bench has a note across its whole width that says what to do and what can go wrong, the
   step to do now is lit, and a plain button begins it. Hints on the mending and restyling sides are no longer cut.
 - **Added:** write a word after "Accio:" in the beaded bag and only what answers to it stays lit.
+- **Changed:** the Character Sheet is where everything starts. Pages with a window of their own (Homework Planner, spell
+  menu, skill web, companions, Brewing Log) carry a button for it; house and Patronus stand on the wall under the
+  portrait; the first page says the next step and has a card for every road.
+- **Changed:** the Magic page shows how many spells are mastered, the five nearest their next tier with today's practice,
+  and what is on the wand. The Skills page says what to take next on each pathway.
+- **Changed:** the Attributes page says how each stat grows and how far off the next point is.
+- **Changed:** the Travel page is one card each for broom, Apparition and Floo. Apparition points are named and renamed
+  there; until now that took a command.
+- **Changed:** the Reputation page says what each standing is worth. The Ministry is left out where it is switched off.
+- **Changed:** the Wand page shows the wand, its steps of allegiance, only what is out of the ordinary, and its story.
+- **Changed:** sleeping starts a new day of spell practice.
+- **Added:** Boggarts move into unlit chests and barrels under a roof (PoA ch. 7), so Willpower can be trained alone. At
+  most one a day comes out at any one wizard.
+- **Added:** Power also grows by one for every O.W.L. subject first passed and by four with a mastery. The heritage
+  ceiling stands.
+- **Added:** Tradition has an effect: Knockturn Alley asks up to a tenth less of traditionalists and more of reformers,
+  other shops the other way round.
 
 ### Spells sound like spells (2026-12-16)
 

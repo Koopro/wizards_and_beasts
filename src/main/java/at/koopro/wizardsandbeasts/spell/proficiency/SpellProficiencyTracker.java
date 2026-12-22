@@ -1,5 +1,10 @@
 package at.koopro.wizardsandbeasts.spell.proficiency;
 
+import at.koopro.wizardsandbeasts.network.spell.SpellPracticeSyncS2CPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.neoforged.neoforge.network.PacketDistributor;
+import java.util.Map;
 import at.koopro.wizardsandbeasts.spell.core.*;
 
 import at.koopro.wizardsandbeasts.spell.data.PlayerSpellData;
@@ -24,16 +29,31 @@ import net.minecraft.world.item.ItemStack;
 public final class SpellProficiencyTracker {
     private SpellProficiencyTracker() {}
 
+    /** The day this player's practice counts on ({@link SpellPractice#practiceDay}). */
+    public static long today(ServerPlayer player) {
+        ServerLevel level = player.level();
+        return SpellPractice.practiceDay(level.getDayTime(), level.getGameTime(),
+                level.getGameRules().get(GameRules.ADVANCE_TIME));
+    }
+
+    /** Tells the player how much each spell has been practised today, all of them. */
+    public static void syncPractice(ServerPlayer player) {
+        PlayerSpellData data = player.getData(ModAttachments.SPELL_DATA.get());
+        PacketDistributor.sendToPlayer(player, new SpellPracticeSyncS2CPayload(true, data.practiceOn(today(player))));
+    }
+
     public static void recordSuccessfulHit(ServerPlayer player, String spellId) {
         if (spellId == null || spellId.isBlank()) {
             return;
         }
         PlayerSpellData data = player.getData(ModAttachments.SPELL_DATA.get());
-        long today = SpellPractice.day(player.level().getGameTime());
+        long today = today(player);
         boolean practice = SpellPractice.counts(data.getPracticeToday(spellId, today));
         int oldHits = data.getSuccessfulHits(spellId);
         if (practice) {
             int practisedToday = data.recordPractice(spellId, today);
+            PacketDistributor.sendToPlayer(player,
+                    new SpellPracticeSyncS2CPayload(false, Map.of(spellId, practisedToday)));
             data.incrementSuccessfulHits(spellId);
             // A knack for the spell (skill-web spell_aptitude): every second practised hit counts twice, so
             // practice goes half again as far -- towards the mastery tiers and the gates that read them.

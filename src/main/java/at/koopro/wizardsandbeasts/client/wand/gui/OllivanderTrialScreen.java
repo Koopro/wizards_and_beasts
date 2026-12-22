@@ -14,7 +14,7 @@ import at.koopro.wizardsandbeasts.wand.WandCastLines;
 import at.koopro.wizardsandbeasts.wand.WandLoreNames;
 import at.koopro.wizardsandbeasts.wand.gui.OllivanderTrialMenu;
 import at.koopro.wizardsandbeasts.wand.ollivander.OllivanderPoolEntry;
-import at.koopro.wizardsandbeasts.wand.stat.WandStatsResolver;
+import at.koopro.wizardsandbeasts.wand.cast.WandStatsResolver;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -55,7 +55,6 @@ public class OllivanderTrialScreen extends AbstractContainerScreen<OllivanderTri
     private static final int BOX_H = 46;
     private static final int BOX_STEP = 54;
     private static final int ROD_L = 128;
-    private static final int GRIP_L = 24;
 
     private static final int CARD_X = 178;
     private static final int CARD_Y = 8;
@@ -162,7 +161,7 @@ public class OllivanderTrialScreen extends AbstractContainerScreen<OllivanderTri
         g.fill(x + 4, y + 4, x + BOX_W - 4, y + 6, BOX_SHADE);
         int tint = WandLookCache.look(registries(), menu.createTrialStack(index, false)).tint();
         // A wand taken up lies a pixel higher in its box.
-        renderRod(g, x + 14, y + (selected ? 13 : 14), tint);
+        WandSilhouette.draw(g, x + 14, y + (selected ? 13 : 14), ROD_L, tint);
 
         g.fill(x + 2, y + 28, x + BOX_W - 2, y + BOX_H - 2, WizardsPalette.PAGE);
         OllivanderPoolEntry entry = menu.getTrials().get(index);
@@ -178,31 +177,6 @@ public class OllivanderTrialScreen extends AbstractContainerScreen<OllivanderTri
             }
         }
         UiText.drawFit(g, font, S, wood, x + 6, y + 32, BOX_W - 12 - answerW, S.ink());
-    }
-
-    /** The wand from the side in its wood's colour: a turned grip with a ring, then a shaft that thins to the point. */
-    private static void renderRod(GuiGraphics g, int x, int y, int tint) {
-        int light = shade(tint, 1.25f);
-        int mid = shade(tint, 1.0f);
-        int dark = shade(tint, 0.65f);
-        section(g, x, y, GRIP_L, 3, light, mid, dark);
-        section(g, x, y, 2, 4, light, mid, dark);
-        section(g, x + GRIP_L, y, 2, 4, light, mid, dark);
-        section(g, x + GRIP_L + 2, y, 56, 2, light, mid, dark);
-        section(g, x + GRIP_L + 58, y, ROD_L - GRIP_L - 58, 1, light, mid, dark);
-    }
-
-    private static void section(GuiGraphics g, int x, int y, int length, int half, int light, int mid, int dark) {
-        g.fill(x, y - half, x + length, y + half, mid);
-        g.fill(x, y - half, x + length, y - half + 1, light);
-        g.fill(x, y + half - 1, x + length, y + half, dark);
-    }
-
-    private static int shade(int argb, float by) {
-        int r = Math.min(255, Math.round(((argb >> 16) & 0xFF) * by));
-        int gr = Math.min(255, Math.round(((argb >> 8) & 0xFF) * by));
-        int b = Math.min(255, Math.round((argb & 0xFF) * by));
-        return 0xFF000000 | r << 16 | gr << 8 | b;
     }
 
     /** "A stream of red and gold sparks shot from the end like a firework": a few, falling from the point. */

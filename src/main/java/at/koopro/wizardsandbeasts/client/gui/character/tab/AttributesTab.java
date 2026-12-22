@@ -18,6 +18,7 @@ import at.koopro.wizardsandbeasts.stats.PlayerStat;
 import at.koopro.wizardsandbeasts.stats.PlayerStatsData;
 import at.koopro.wizardsandbeasts.stats.PowerBandTable;
 import at.koopro.wizardsandbeasts.stats.StatReadout;
+import at.koopro.wizardsandbeasts.stats.StatTraining;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -59,6 +60,10 @@ public final class AttributesTab implements CharacterTab {
 
     /** One attribute row: label line plus its bar. */
     private static final int ATTR_ROW_H = 12;
+
+    /** One stat: two lines of text and the thin line of its training. */
+    private static final int STAT_ROW_H = 24;
+    private static final int COLOR_HOW = WizardsPalette.PAGE_INK_3;
 
     /** A stat line's wash under the pointer: a tint of the page in the stat's ink, never a coloured block. */
     private static final int LINE_WASH_HOVER = 0x2C;
@@ -248,22 +253,21 @@ public final class AttributesTab implements CharacterTab {
         }
         y = cy + (int) Math.ceil(radius * Math.cos(Math.PI / n)) + tipGap + StatIcons.SIZE / 2 + 6;
 
-        // One line per stat: a swatch, its name in its ink, then what it does on the right.
-        int lineH = 11;
+        // Two lines per stat: what it does, then how it grows and how far off the next point is.
         for (PlayerStat stat : all) {
             int value = stats.get(stat);
             int ink = StatStyle.ink(stat);
+            int cap = stat.isHeritageCapped() ? powerCap : PlayerStatsData.MAX_VALUE;
+            float progress = ClientStatsState.trainingProgress(stat);
             // A point that just landed lifts its own line for a moment, as the old stat row did.
             float flash = ClientStatLevelUps.flashStrength(stat);
             if (flash > 0f) {
-                g.fill(x - 2, y - 1, x + w + 2, y + lineH - 1,
+                g.fill(x - 2, y - 1, x + w + 2, y + STAT_ROW_H - 2,
                         ((int) (flash * 64f) << 24) | (WizardsPalette.GILT & 0x00FFFFFF));
             }
-            boolean over = hovered(x - 2, y - 1, w + 4, lineH, mouseX, mouseY);
-            if (over) {
-                g.fill(x - 2, y - 1, x + w + 2, y + lineH - 1, StatStyle.wash(stat, LINE_WASH_HOVER));
-                pendingTooltip = tooltipFor(stat, value, ClientStatsState.trainingProgress(stat),
-                        stat.isHeritageCapped() ? powerCap : PlayerStatsData.MAX_VALUE, prodigy);
+            if (hovered(x - 2, y - 1, w + 4, STAT_ROW_H - 1, mouseX, mouseY)) {
+                g.fill(x - 2, y - 1, x + w + 2, y + STAT_ROW_H - 2, StatStyle.wash(stat, LINE_WASH_HOVER));
+                pendingTooltip = tooltipFor(stat, value, progress, cap, prodigy);
             }
             g.fill(x, y + 2, x + 4, y + 6, ink);
             String name = stat.displayName().getString();
@@ -279,9 +283,48 @@ public final class AttributesTab implements CharacterTab {
                 String fitted = UiText.fit(font, effectLabel, labelW);
                 g.drawString(font, fitted, evX - LABEL_VALUE_GAP - font.width(fitted), y, COLOR_LABEL, false);
             }
-            y += lineH;
+
+            String left = distance(stat, value, progress, cap);
+            int leftX = x + w - font.width(left);
+            g.drawString(font, left, leftX, y + 10, COLOR_LABEL, false);
+            g.drawString(font, UiText.fit(font, Component.translatable(KEY + "stats.how." + stat.getId()).getString(),
+                    leftX - LABEL_VALUE_GAP - x - 7), x + 7, y + 10, COLOR_HOW, false);
+            if (stat.isTrainable() && value < cap) {
+                int barW = w - 7;
+                g.fill(x + 7, y + 19, x + w, y + 20, COLOR_BAR_TRACK);
+                g.fill(x + 7, y + 19, x + 7 + Math.round(barW * Mth.clamp(progress, 0f, 1f)), y + 20, ink);
+            }
+            y += STAT_ROW_H;
         }
         return y + 6;
+    }
+
+    /**
+     * How far off the next point is, in the few characters the row has: a count of the event the row names, the
+     * ceiling for the stat that only milestones raise, or that there is nothing left to gain. The far end of the
+     * curve has no count worth printing ({@link StatReadout#eventsToNextPoint} returns 0 there), so it says percent.
+     */
+    private static String distance(PlayerStat stat, int value, float progress, int cap) {
+        if (value >= cap) {
+            return Component.translatable(KEY + "stats.full").getString();
+        }
+        if (stat.isTrainable()) {
+            StatTraining.Source source = named(stat);
+            int events = source == null ? 0 : StatReadout.eventsToNextPoint(value, progress, source.rawAmount());
+            return events > 0 ? Component.translatable(KEY + "stats.to_go", events).getString()
+                    : Math.round(Mth.clamp(progress, 0f, 1f) * 100f) + "%";
+        }
+        return stat.isDerived() ? value + " / " + cap : Component.translatable(KEY + "stats.max", cap).getString();
+    }
+
+    /** The one source the row names and counts: the one a wizard playing alone can go and look for. */
+    private static StatTraining.@Nullable Source named(PlayerStat stat) {
+        return switch (stat) {
+            case PRECISION -> StatTraining.Source.SPELL_HIT;
+            case WILLPOWER -> StatTraining.Source.BOGGART_BANISHED;
+            case REFLEXES -> StatTraining.Source.PROTEGO_DEFLECT;
+            case POWER, KNOWLEDGE -> null;
+        };
     }
 
     /**

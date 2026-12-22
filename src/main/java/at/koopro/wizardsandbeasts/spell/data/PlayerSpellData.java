@@ -202,6 +202,18 @@ public class PlayerSpellData implements ModAttachments.NbtSerializable {
                 today, practiceDay.getOrDefault(spellId, Long.MIN_VALUE), practiceCount.getOrDefault(spellId, 0));
     }
 
+    /** Every spell practised on {@code today}, with how often. */
+    public Map<String, Integer> practiceOn(long today) {
+        Map<String, Integer> out = new HashMap<>();
+        for (String id : practiceDay.keySet()) {
+            int count = getPracticeToday(id, today);
+            if (count > 0) {
+                out.put(id, count);
+            }
+        }
+        return out;
+    }
+
     /** Records one more practice of this spell on {@code today}; returns the count for today. */
     public int recordPractice(String spellId, long today) {
         int next = getPracticeToday(spellId, today) + 1;

@@ -257,7 +257,7 @@ public final class AguamentiTests {
                 .thenExecuteFor(LONG_HOLD_TICKS, caster::doTick)
                 .thenExecute(() -> {
                     checkStillHolding(helper, caster);
-                    var day = at.koopro.wizardsandbeasts.spell.proficiency.SpellPractice.day(helper.getLevel().getGameTime());
+                    var day = at.koopro.wizardsandbeasts.spell.proficiency.SpellProficiencyTracker.today(caster);
                     var id = spellData(caster).getActiveSpellId();
                     check(helper, spellData(caster).getPracticeToday(id, day) == 1, () -> "expected one practice for one fill");
                     check(helper, pot.isFilled(),

@@ -75,8 +75,10 @@ public final class WandCastLines {
      * @param beneficial whether this contribution helps the caster, already accounting for the
      *     stats whose sign reads backwards — a higher cooldown and a higher misfire chance are both
      *     larger numbers and both worse
+     * @param name what it changes, in a word or two, for a layout with a column of names and one of amounts
+     * @param amount the signed percentage alone
      */
-    public record Line(Component text, boolean beneficial) {
+    public record Line(Component text, boolean beneficial, Component name, String amount) {
     }
 
     /**
@@ -136,7 +138,7 @@ public final class WandCastLines {
                 continue;
             }
             out.add(new Line(Component.translatable("wandcraft.tooltip.cast.category",
-                    categoryName(category), signed(percent)), percent > 0));
+                    categoryName(category), signed(percent)), percent > 0, categoryName(category), signed(percent)));
         }
     }
 
@@ -147,7 +149,7 @@ public final class WandCastLines {
             return;
         }
         out.add(new Line(Component.translatable(key, signed(percent)),
-                higherIsBetter == (percent > 0)));
+                higherIsBetter == (percent > 0), Component.translatable(key + ".name"), signed(percent)));
     }
 
     private static void addPoints(List<Line> out, float delta, String key,
@@ -157,7 +159,7 @@ public final class WandCastLines {
             return;
         }
         out.add(new Line(Component.translatable(key, signed(percent)),
-                higherIsBetter == (percent > 0)));
+                higherIsBetter == (percent > 0), Component.translatable(key + ".name"), signed(percent)));
     }
 
     /** {@code +12%} / {@code -8%}. */

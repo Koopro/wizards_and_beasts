@@ -190,5 +190,6 @@ public record SpellDataSyncS2CPayload(
     public static void syncToPlayer(ServerPlayer player) {
         PlayerSpellData data = player.getData(ModAttachments.SPELL_DATA.get());
         PacketDistributor.sendToPlayer(player, of(data));
+        at.koopro.wizardsandbeasts.spell.proficiency.SpellProficiencyTracker.syncPractice(player);
     }
 }

@@ -62,6 +62,11 @@ public final class ModNetworkSpells {
                 SpellClientPayloadHandlers::handleSpellProficiencySync);
 
         registrar.playToClient(
+                SpellPracticeSyncS2CPayload.TYPE,
+                SpellPracticeSyncS2CPayload.STREAM_CODEC,
+                SpellClientPayloadHandlers::handleSpellPracticeSync);
+
+        registrar.playToClient(
                 SpellDeniedS2CPayload.TYPE,
                 SpellDeniedS2CPayload.STREAM_CODEC,
                 SpellClientPayloadHandlers::handleSpellDenied);

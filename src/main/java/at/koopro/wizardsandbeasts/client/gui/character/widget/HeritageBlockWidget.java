@@ -24,8 +24,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * Renders the heritage block at the top of the sheet's Identity page: who this character is.
  *
- * <p>Heritage, lineage, house, any condition they carry, and then their traits, magical affinities and special
- * characteristics by name ({@link HeritageTraits}). The block used to print heritage, variant, patronus and animagus
+ * <p>Heritage, any condition they carry, and then their traits, magical affinities and special characteristics by
+ * name ({@link HeritageTraits}). The lineage, the house and the Patronus hang on the wall under the portrait instead
+ * (2026-12-22), where they are read on every page. The block used to print heritage, variant, patronus and animagus
  * and stop there, which told a player their label and nothing about what it meant.
  *
  * <p>Drawn with the shared kit ({@code UiText}) since 2026-10-07. That pass removed a heading that repeated
@@ -57,19 +58,16 @@ public final class HeritageBlockWidget {
         @Nullable HeritageVariant variant = data.getSelectedHeritageVariant();
         ConditionOrigin condition = data.getCondition();
 
-        y = row(g, font, x, y, w, "heritage", heritage != null ? heritage.getDisplayName() : NONE);
-        y = row(g, font, x, y, w, "lineage", variant != null ? variant.getDisplayName() : NONE);
-        // The house the Sorting Hat chose, synced on the player's HOUSE attachment; a dash until sorted.
-        @Nullable House house = Minecraft.getInstance().player == null ? null
-                : HouseService.houseOf(Minecraft.getInstance().player);
-        y = row(g, font, x, y, w, "house", house != null ? Component.translatable(house.nameKey()).getString() : NONE);
+        // The plaque under the portrait names one of the two; both are only worth a row when they differ.
+        if (heritage != null && variant != null && !heritage.getDisplayName().equals(variant.getDisplayName())) {
+            y = row(g, font, x, y, w, "heritage", heritage.getDisplayName());
+        }
         if (condition != null) {
             // Named, not hidden: the character knows. A condition is a fact about them, like a scar.
             y = row(g, font, x, y, w, "condition",
                     Component.translatable(condition.condition().getTranslationKey()).getString()
                             + " (" + Component.translatable(condition.getTranslationKey()).getString() + ")");
         }
-        y = row(g, font, x, y, w, "patronus", resolvePatronus());
         // The Animagus record (heritage remake P6): the animal and its markings once known, the register, and how
         // far the ritual has come while it runs.
         var animagus = at.koopro.wizardsandbeasts.client.form.ClientAnimagus.get();
@@ -119,6 +117,19 @@ public final class HeritageBlockWidget {
             y += WizardsMetrics.SPACE_XS;
         }
         return y;
+    }
+
+    /** The house the Sorting Hat chose, from the player's synced HOUSE attachment; null until sorted. */
+    public static @Nullable String houseName() {
+        var player = Minecraft.getInstance().player;
+        House house = player == null ? null : HouseService.houseOf(player);
+        return house == null ? null : Component.translatable(house.nameKey()).getString();
+    }
+
+    /** The shape the player's Patronus takes; null until one has been cast. */
+    public static @Nullable String patronusName() {
+        String name = resolvePatronus();
+        return NONE.equals(name) ? null : name;
     }
 
     // ── internals ───────────────────────────────────────────────────────────

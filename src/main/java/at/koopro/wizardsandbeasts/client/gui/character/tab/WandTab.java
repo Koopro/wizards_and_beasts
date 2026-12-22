@@ -1,12 +1,13 @@
 package at.koopro.wizardsandbeasts.client.gui.character.tab;
 
-import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
+import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.character.SheetWand;
-import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
+import at.koopro.wizardsandbeasts.client.gui.character.widget.SheetDraw;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.util.UiContrast;
-import at.koopro.wizardsandbeasts.registry.ModAttributes;
+import at.koopro.wizardsandbeasts.client.wand.WandLookCache;
+import at.koopro.wizardsandbeasts.client.wand.gui.WandSilhouette;
 import at.koopro.wizardsandbeasts.wand.WandCastLines;
 import at.koopro.wizardsandbeasts.wand.WandComponents;
 import at.koopro.wizardsandbeasts.wand.WandEligibility;
@@ -25,7 +26,6 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -36,8 +36,8 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * The Wand page: the wand this wizard carries, what it is made of, where it stands with them, what it does to their
- * spells, its character, its history, and its condition.
+ * The Wand page: the wand this wizard carries, lying on a slip of paper with what it is made of; how it stands with
+ * them; what it does to their spells where that is out of the ordinary; and its story.
  *
  * <p>Everything is read from the stack's synced data components and the synced wood/core registries, through the
  * same classes the tooltip and the cast path use ({@link WandEligibility}, {@link WandCastLines} over
@@ -58,9 +58,23 @@ public final class WandTab extends ScrollingTab {
      */
     private record Derived(Component name, Component wood, Component core, List<WandCastLines.Line> effects,
                            List<Component> character, WandEligibility.Result eligibility, float power,
-                           float cooldown) {}
+                           float cooldown, HolderLookup.Provider registries) {}
 
     private static final int REFRESH_FRAMES = 20;
+
+    private static final int CARD_H = 47;
+    private static final int CARD_PAD = 9;
+    /** About the longest wand Ollivander sells to anyone of ordinary height; longer ones fill the card too. */
+    private static final float LONGEST_INCHES = 14.0f;
+    private static final int GAP = 4;
+    private static final int LINE_H = 10;
+    private static final int COLUMN_GAP = 8;
+    private static final int EFFECT_H = 11;
+    private static final int STEP_BAR_H = 5;
+    private static final int STEP_JOINT = 2;
+    /** Where each step of allegiance ends, reluctant to wholly yours. */
+    private static final float[] STEP_ENDS = {WandAllegianceRules.RELUCTANT_BELOW, WandAllegianceRules.ACCEPTING_BELOW,
+            WandAllegianceRules.LOYAL_BELOW, 1.0f};
 
     private @Nullable ItemStack derivedFrom;
     private @Nullable Derived derived;
@@ -92,157 +106,174 @@ public final class WandTab extends ScrollingTab {
         HolderLookup.Provider registries = player.level().registryAccess();
         Derived d = derive(player, stack, registries);
 
-        // ── which wand ──
-        Component where = Component.translatable(KEY + (found.where() == SheetWand.Where.HAND ? "in_hand" : "in_pack"));
-        int whereW = Ui.chipWidth(font, where);
-        UiText.drawFit(g, font, S, d.name(), x, y + 2, w - whereW - WizardsMetrics.SPACE_S, S.heading());
-        Ui.chip(g, font, S, x + w - whereW, y, where, Ui.Tone.NEUTRAL);
-        y += Ui.CHIP_H + WizardsMetrics.SPACE_S;
-
-        // ── what it is made of ──
-        y = Ui.sectionHeader(g, font, S, x, y, w, Component.translatable(KEY + "section.make"), null);
-        y = Ui.statRow(g, font, S, x, y, w, Component.translatable(KEY + "wood"), d.wood());
-        y = Ui.statRow(g, font, S, x, y, w, Component.translatable(KEY + "core"), d.core());
-        Float length = WandComponents.getLength(stack);
-        y = Ui.statRow(g, font, S, x, y, w, Component.translatable(KEY + "length"),
-                Component.literal(length == null ? "—" : String.format(Locale.ROOT, "%.1f\"", length)));
-        WandFlexibility flex = WandComponents.getFlexibility(stack);
-        y = Ui.statRow(g, font, S, x, y, w, Component.translatable(KEY + "flexibility"),
-                flex == null ? Component.literal("—") : flex.label());
-        y += WizardsMetrics.SPACE_S;
-
-        // ── where it stands with you ──
-        y = Ui.sectionHeader(g, font, S, x, y, w, Component.translatable(KEY + "section.bond"), null);
-        y = bond(g, font, x, y, w, player, stack, mouseX, mouseY);
-        y += WizardsMetrics.SPACE_S;
-
-        // ── what it does to your spells ──
-        y = Ui.sectionHeader(g, font, S, x, y, w, Component.translatable(KEY + "section.effects"),
-                Component.translatable(KEY + "section.effects.caption"));
-        if (d.effects().isEmpty()) {
-            y = UiText.draw(g, font, S, UiText.Role.CAPTION, Component.translatable(KEY + "effects.neutral"), x, y);
-        }
-        for (WandCastLines.Line line : d.effects()) {
-            int colour = UiContrast.readableOn(line.beneficial() ? S.good() : S.bad(), S.field());
-            UiText.drawFit(g, font, S, line.text(), x, y, w, colour);
-            y += WizardsMetrics.LINE_TIGHT;
-        }
-        y = allegianceEffect(g, font, x, y, w, stack, d);
-        y += WizardsMetrics.SPACE_S;
-
-        // ── its character ──
-        if (!d.character().isEmpty()) {
-            y = Ui.sectionHeader(g, font, S, x, y, w, Component.translatable(KEY + "section.character"), null);
-            for (Component line : d.character()) {
-                y = UiText.drawWrapped(g, font, S, UiText.Role.LABEL, line, x, y, w, 2);
-            }
-            y += WizardsMetrics.SPACE_S;
-        }
-
-        // ── its history ──
-        y = Ui.sectionHeader(g, font, S, x, y, w, Component.translatable(KEY + "section.history"), null);
-        y = history(g, font, x, y, w, player, stack);
-        y += WizardsMetrics.SPACE_S;
-
-        // ── its condition ──
-        y = Ui.sectionHeader(g, font, S, x, y, w, Component.translatable(KEY + "section.condition"), null);
-        float integrity = WandComponents.getIntegrity(stack);
-        String condition = WandAllegianceRules.condition(integrity).name().toLowerCase(Locale.ROOT);
-        y = Ui.labelledBar(g, font, S, x, y, w, Component.translatable(KEY + "integrity"),
-                Component.translatable("wandcraft.tooltip.condition." + condition), integrity,
-                integrity <= WandAllegianceRules.BROKEN_AT ? S.bad() : S.good());
-        Component corruption = WandEligibility.corruptionLine(stack);
-        if (corruption != null) {
-            y = UiText.drawWrapped(g, font, S, UiText.Role.BODY, Component.literal(corruption.getString()), x, y, w, 2);
-        }
-        y += WizardsMetrics.SPACE_S;
-
-        // ── how well it suits you ──
-        y = Ui.sectionHeader(g, font, S, x, y, w, Component.translatable(KEY + "section.affinity"), null);
-        AttributeInstance affinity = player.getAttribute(ModAttributes.WAND_AFFINITY);
-        if (affinity != null) {
-            y = Ui.statRow(g, font, S, x, y, w, Component.translatable(ModAttributes.WAND_AFFINITY.get().getDescriptionId()),
-                    Component.literal(String.format(Locale.ROOT, "×%.2f", affinity.getValue())));
-        }
-        WandEligibility.Result result = d.eligibility();
-        y = UiText.draw(g, font, S, UiText.Role.BODY, Component.translatable(
-                result.eligible() ? "wandcraft.eligibility.can_use" : "wandcraft.eligibility.cannot_use"), x, y);
-        if (result.reason() != null) {
-            y = UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, result.reason(), x, y, w, 3);
-        }
-        return y;
+        y = wandCard(g, font, x, y, w, stack, d) + GAP;
+        y = bond(g, font, x, y, w, player, stack, mouseX, mouseY) + GAP;
+        y = effects(g, font, x, y, w, stack, d) + GAP;
+        return story(g, font, x, y, w, player, stack, d);
     }
 
-    /** The bond as a word, a bar with the next state marked on it, and what moves it. */
+    /** The wand itself, lying on a slip of paper: what it is made of and how it measures. */
+    private static int wandCard(GuiGraphics g, Font font, int x, int y, int w, ItemStack stack, Derived d) {
+        SheetDraw.card(g, x, y, w, CARD_H);
+        int tint = WandLookCache.look(d.registries(), stack).tint();
+        // Its real length sets how long it lies: a long wand crosses the card, a short one does not.
+        Float inches = WandComponents.getLength(stack);
+        int full = w - 2 * CARD_PAD;
+        int length = inches == null ? full * 4 / 5
+                : Math.round(full * Math.clamp(inches / LONGEST_INCHES, 0.55f, 1.0f));
+        WandSilhouette.draw(g, x + (w - length) / 2, y + 12, length, tint);
+
+        int cx = x + w / 2;
+        Component made = Component.translatable(KEY + "made", d.wood(), d.core());
+        UiText.drawCentered(g, font, S, Component.literal(UiText.fit(font, made.getString(), w - 8)), cx, y + 23, S.ink());
+        WandFlexibility flex = WandComponents.getFlexibility(stack);
+        if (inches != null && flex != null) {
+            UiText.drawCentered(g, font, S, Component.translatable(KEY + "measure",
+                    String.format(Locale.ROOT, "%.1f", inches), flex.label()), cx, y + 34, S.ink2());
+        }
+        return y + CARD_H;
+    }
+
+    /** How it stands with the wizard: a bar with a joint at every step of allegiance, and what moves it. */
     private int bond(GuiGraphics g, Font font, int x, int y, int w, LocalPlayer player, ItemStack stack,
                      int mouseX, int mouseY) {
-        if (!WandAllegianceService.answersToSomeone(stack)) {
-            y = Ui.statRow(g, font, S, x, y, w, Component.translatable(KEY + "bond"),
-                    Component.translatable(STATE + "unchosen"), S.ink3());
-            return UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, Component.translatable(KEY + "bond.unchosen"),
-                    x, y, w, 3);
-        }
-        WandBondState state = WandAllegianceService.stateFor(player.getUUID(), stack);
         int top = y;
-        y = Ui.statRow(g, font, S, x, y, w, Component.translatable(KEY + "bond"), stateName(state), stateColour(state));
-        if (state.isMaster()) {
-            float score = WandComponents.getAllegianceScore(stack);
-            Ui.bar(g, S, x, y, w, Ui.BAR_H, score, stateColour(state), nextThreshold(state));
-            y += Ui.BAR_H + WizardsMetrics.SPACE_XS;
+        boolean chosen = WandAllegianceService.answersToSomeone(stack);
+        WandBondState state = WandAllegianceService.stateFor(player.getUUID(), stack);
+        boolean mine = chosen && state.isMaster();
+        float score = mine ? WandComponents.getAllegianceScore(stack) : 0.0f;
+        y = SheetDraw.head(g, font, x, y, w, Component.translatable(KEY + "section.bond"),
+                mine ? Component.translatable(KEY + "bond.score", Math.round(score * 100.0f)) : null, S.ink2());
+        if (!chosen) {
+            y = UiText.draw(g, font, S, UiText.Role.BODY, Component.translatable(STATE + "unchosen"), x, y);
+            return UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, Component.translatable(KEY + "bond.unchosen"), x, y, w, 3);
         }
-        y = UiText.draw(g, font, S, UiText.Role.BODY, bondSentence(state), x, y);
+        steps(g, x, y, w, score);
+        y += STEP_BAR_H + 4;
+        UiText.draw(g, font, S, stateName(state), x, y, UiContrast.readableOn(stateColour(state), S.field()));
+        WandBondState next = next(state);
+        if (next != null) {
+            UiText.drawRight(g, font, S, Component.translatable(KEY + "bond.next", stateName(next)), x + w, y, S.ink2());
+        }
+        y += 11;
         y = UiText.drawWrapped(g, font, S, UiText.Role.CAPTION,
-                Component.translatable(KEY + "bond.next." + state.name().toLowerCase(Locale.ROOT)), x, y, w, 3);
+                Component.translatable(KEY + (mine ? "bond.how" : "bond.foreign")), x, y, w, 3);
         if (hovered(x, top, w, y - top, mouseX, mouseY)) {
             List<Component> tip = new ArrayList<>();
-            tip.add(Component.translatable(KEY + "section.bond"));
+            tip.add(bondSentence(state));
             for (WandBondState s : WandBondState.values()) {
                 Component name = stateName(s);
                 tip.add(s == state ? Component.literal("▶ ").append(name) : Component.literal("   ").append(name));
             }
-            tip.add(Component.translatable(KEY + "bond.how"));
             tooltip(tip);
         }
         return y;
     }
 
-    /** What the bond itself does to power and recharge, from the same rule the cast applies. */
-    private static int allegianceEffect(GuiGraphics g, Font font, int x, int y, int w, ItemStack stack, Derived d) {
-        if (!WandAllegianceService.answersToSomeone(stack)) {
-            return y;
+    /** The bond as one length per step, each filling before the next begins. */
+    private static void steps(GuiGraphics g, int x, int y, int w, float score) {
+        int n = STEP_ENDS.length;
+        int each = (w - (n - 1) * STEP_JOINT) / n;
+        float from = 0.0f;
+        for (int i = 0; i < n; i++) {
+            int sx = x + i * (each + STEP_JOINT);
+            float part = Math.clamp((score - from) / (STEP_ENDS[i] - from), 0.0f, 1.0f);
+            g.fill(sx, y, sx + each, y + STEP_BAR_H, WizardsPalette.PAGE_SHADE);
+            g.fill(sx, y, sx + Math.round(each * part), y + STEP_BAR_H, WizardsPalette.GILT_DARK);
+            from = STEP_ENDS[i];
         }
-        float power = d.power();
-        float cooldown = d.cooldown();
-        if (Math.abs(power - 1.0f) > 1.0e-3f) {
-            y = effect(g, font, x, y, w, Component.translatable(KEY + "bond.power", signed(power)), power > 1.0f);
+    }
+
+    private static @Nullable WandBondState next(WandBondState state) {
+        return switch (state) {
+            case UNFAMILIAR, MASTERED -> null;
+            case RELUCTANT -> WandBondState.ACCEPTING;
+            case ACCEPTING -> WandBondState.LOYAL;
+            case LOYAL -> WandBondState.MASTERED;
+        };
+    }
+
+    /** Only what is out of the ordinary, two to a row: what the wand is made of, then what its allegiance adds. */
+    private static int effects(GuiGraphics g, Font font, int x, int y, int w, ItemStack stack, Derived d) {
+        y = SheetDraw.head(g, font, x, y, w, Component.translatable(KEY + "section.effects"));
+        List<WandCastLines.Line> lines = new ArrayList<>(d.effects());
+        if (WandAllegianceService.answersToSomeone(stack)) {
+            if (Math.abs(d.power() - 1.0f) > 1.0e-3f) {
+                lines.add(allegiance("bond.power", d.power(), d.power() > 1.0f));
+            }
+            if (Math.abs(d.cooldown() - 1.0f) > 1.0e-3f) {
+                lines.add(allegiance("bond.cooldown", d.cooldown(), d.cooldown() < 1.0f));
+            }
         }
-        if (Math.abs(cooldown - 1.0f) > 1.0e-3f) {
-            y = effect(g, font, x, y, w, Component.translatable(KEY + "bond.cooldown", signed(cooldown)), cooldown < 1.0f);
+        if (lines.isEmpty()) {
+            return UiText.draw(g, font, S, UiText.Role.CAPTION, Component.translatable(KEY + "effects.neutral"), x, y);
+        }
+        int column = (w - COLUMN_GAP) / 2;
+        for (int i = 0; i < lines.size(); i++) {
+            WandCastLines.Line line = lines.get(i);
+            int lx = x + (i % 2) * (column + COLUMN_GAP);
+            int ly = y + (i / 2) * EFFECT_H;
+            int amountW = font.width(line.amount());
+            UiText.drawFit(g, font, S, line.name(), lx, ly, column - amountW - 4, S.ink());
+            g.drawString(font, line.amount(), lx + column - amountW, ly,
+                    UiContrast.readableOn(line.beneficial() ? S.good() : S.bad(), S.field()), false);
+        }
+        return y + (lines.size() + 1) / 2 * EFFECT_H;
+    }
+
+    private static WandCastLines.Line allegiance(String key, float multiplier, boolean good) {
+        Component name = Component.translatable(KEY + key);
+        return new WandCastLines.Line(name, good, name, signed(multiplier));
+    }
+
+    /** Whom it chose, what it has done, its temper, and anything wrong with it: sentences, not a table. */
+    private static int story(GuiGraphics g, Font font, int x, int y, int w, LocalPlayer player, ItemStack stack, Derived d) {
+        y = SheetDraw.head(g, font, x, y, w, Component.translatable(KEY + "section.story"));
+        WandBondHistory history = WandComponents.getBondHistory(stack);
+        UUID self = player.getUUID();
+        Component origin;
+        if (history.firstMaster() == null) {
+            origin = Component.translatable(KEY + "story.nobody");
+        } else if (history.formerMaster() != null) {
+            origin = Component.translatable(KEY + "story.won", who(history.firstMaster(), self), who(history.formerMaster(), self));
+        } else {
+            origin = history.firstMaster().equals(self) ? Component.translatable(KEY + "story.yours")
+                    : Component.translatable(KEY + "story.theirs", who(history.firstMaster(), self));
+        }
+        y = sentence(g, font, x, y, w, origin, S.ink2());
+        int casts = WandComponents.getCastCount(stack);
+        y = sentence(g, font, x, y, w, Component.translatable(KEY + (casts == 1 ? "story.cast" : "story.casts"),
+                String.format(Locale.ROOT, "%,d", casts)), S.ink2());
+        if (history.challenger() != null && history.challengerWins() > 0) {
+            y = sentence(g, font, x, y, w, Component.translatable(KEY + "challenged", who(history.challenger(), self),
+                    history.challengerWins()), S.warn());
+        }
+        for (Component line : d.character()) {
+            y = sentence(g, font, x, y, w, line, S.ink3());
+        }
+        // Its condition is only news when there is something wrong with it.
+        float integrity = WandComponents.getIntegrity(stack);
+        WandAllegianceRules.Condition condition = WandAllegianceRules.condition(integrity);
+        if (condition != WandAllegianceRules.Condition.SOUND) {
+            y = sentence(g, font, x, y, w, Component.translatable(KEY + "story.condition",
+                    Component.translatable("wandcraft.tooltip.condition." + condition.name().toLowerCase(Locale.ROOT)),
+                    Math.round(integrity * 100.0f)), S.bad());
+        }
+        Component corruption = WandEligibility.corruptionLine(stack);
+        if (corruption != null) {
+            y = sentence(g, font, x, y, w, Component.literal(corruption.getString().strip()), S.bad());
+        }
+        WandEligibility.Result result = d.eligibility();
+        if (result.reason() != null && WandAllegianceService.answersToSomeone(stack)) {
+            y = sentence(g, font, x, y, w, result.reason(), S.bad());
         }
         return y;
     }
 
-    private static int effect(GuiGraphics g, Font font, int x, int y, int w, Component text, boolean good) {
-        UiText.drawFit(g, font, S, text, x, y, w, UiContrast.readableOn(good ? S.good() : S.bad(), S.field()));
-        return y + WizardsMetrics.LINE_TIGHT;
-    }
-
-    private static int history(GuiGraphics g, Font font, int x, int y, int w, LocalPlayer player, ItemStack stack) {
-        WandBondHistory history = WandComponents.getBondHistory(stack);
-        UUID self = player.getUUID();
-        y = Ui.statRow(g, font, S, x, y, w, Component.translatable(KEY + "first_master"), who(history.firstMaster(), self));
-        if (history.formerMaster() != null) {
-            y = Ui.statRow(g, font, S, x, y, w, Component.translatable(KEY + "former_master"),
-                    who(history.formerMaster(), self));
-        }
-        y = Ui.statRow(g, font, S, x, y, w, Component.translatable(KEY + "casts"),
-                Component.literal(Integer.toString(WandComponents.getCastCount(stack))));
-        if (history.challenger() != null && history.challengerWins() > 0) {
-            y = UiText.drawWrapped(g, font, S, UiText.Role.BODY, Component.translatable(KEY + "challenged",
-                    who(history.challenger(), self), history.challengerWins()), x, y, w, 2);
-        }
-        if (WandAllegianceService.passedOn(stack)) {
-            y = UiText.draw(g, font, S, UiText.Role.CAPTION, Component.translatable("wandcraft.tooltip.bond.passed_on"), x, y);
+    private static int sentence(GuiGraphics g, Font font, int x, int y, int w, Component text, int colour) {
+        for (var row : font.split(text, w)) {
+            g.drawString(font, row, x, y, colour, false);
+            y += LINE_H;
         }
         return y;
     }
@@ -278,7 +309,7 @@ public final class WandTab extends ScrollingTab {
                 WandCastLines.lines(WandStatsResolver.resolve(stack, registries),
                         at.koopro.wizardsandbeasts.wand.cast.WandCastContribution.stability(stack, player.level().registryAccess())), character,
                 WandEligibility.evaluate(player, stack), WandAllegianceService.powerMultiplier(player, stack, registries),
-                WandAllegianceService.cooldownMultiplier(player, stack, registries));
+                WandAllegianceService.cooldownMultiplier(player, stack, registries), registries);
         derived = cached;
         derivedFrom = stack.copy();
         return cached;
@@ -300,16 +331,6 @@ public final class WandTab extends ScrollingTab {
             case RELUCTANT -> S.warn();
             case ACCEPTING -> S.ink();
             case LOYAL, MASTERED -> S.good();
-        };
-    }
-
-    /** Where the next state begins on the bond bar, or -1 when there is no next state to reach by casting. */
-    static float nextThreshold(WandBondState state) {
-        return switch (state) {
-            case UNFAMILIAR, MASTERED -> -1.0f;
-            case RELUCTANT -> WandAllegianceRules.RELUCTANT_BELOW;
-            case ACCEPTING -> WandAllegianceRules.ACCEPTING_BELOW;
-            case LOYAL -> WandAllegianceRules.LOYAL_BELOW;
         };
     }
 

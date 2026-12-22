@@ -12,7 +12,9 @@ import at.koopro.wizardsandbeasts.client.gui.character.tab.SkillsTab;
 import at.koopro.wizardsandbeasts.client.gui.character.tab.SpellsTab;
 import at.koopro.wizardsandbeasts.client.gui.character.tab.TravelTab;
 import at.koopro.wizardsandbeasts.client.gui.character.tab.WandTab;
+import at.koopro.wizardsandbeasts.client.gui.character.widget.HeritageBlockWidget;
 import at.koopro.wizardsandbeasts.client.gui.character.widget.PlayerModelViewport;
+import at.koopro.wizardsandbeasts.client.gui.character.widget.SheetDraw;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiScaleHelper;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiText;
 import at.koopro.wizardsandbeasts.client.heritage.state.ClientHeritageDataState;
@@ -47,12 +49,13 @@ import java.util.Map;
  * <pre>
  *  ┌ leather ─────────────────────────────────────────────────────┐
  *  │ ┌ wall ──────────┐ ┌ page ──────────────────────────────┐┌┐  │
- *  │ │  ╔══════════╗  │ │ IDENTITY                     Name  │├┤  │
+ *  │ │  ╔══════════╗  │ │ IDENTITY                  [Planner]│├┤  │
  *  │ │  ║ portrait ║  │ │ ────────────────────────────────── │├┤  │
  *  │ │  ║ (figure) ║  │ │ the open page                      │├┤  │
  *  │ │  ╚══════════╝  │ │                                    │├┤  │
  *  │ │  [ Name     ]  │ │                                    │├┤  │
  *  │ │  health, level │ │                                    │└┘  │
+ *  │ │  house, Patr.  │ │                                    │    │
  *  │ └────────────────┘ └────────────────────────────────────┘    │
  *  └──────────────────────────────────────────────────────────────┘
  * </pre>
@@ -70,12 +73,12 @@ public final class CharacterSheetScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private static final int COLOR_HEADING = WizardsPalette.PAGE_RUBRIC;
-    private static final int COLOR_NAME = WizardsPalette.PAGE_INK_3;
     /** Plaque lettering: engraved dark brown on brass. */
     private static final int COLOR_PLAQUE = 0xFF2E1F16;
     private static final int COLOR_PLAQUE_SUB = 0xFF5A3A12;
     /** Writing on the green wall: warm off-white, and a darker shade when the fallback panel replaces the wall. */
     private static final int COLOR_WALL_TEXT = 0xFFE9DCC0;
+    private static final int COLOR_WALL_QUIET = 0xFFA9A78C;
     private static final int COLOR_HEALTH_TRACK = 0xFF5E1414;
     private static final int COLOR_HEALTH = 0xFFB8302C;
     private static final int COLOR_XP_TRACK = 0xFF1D3A1C;
@@ -215,7 +218,7 @@ public final class CharacterSheetScreen extends Screen {
         float designY = (float) toDesignY(mouseY);
         renderPortrait(g, partialTick, designX, designY);
         renderTabs(g, (int) designX, (int) designY);
-        renderHeading(g);
+        renderHeading(g, (int) designX, (int) designY);
         int[] r = contentRect();
         page().render(g, r[0], r[1], r[2], r[3], (int) designX, (int) designY, partialTick);
 
@@ -243,16 +246,31 @@ public final class CharacterSheetScreen extends Screen {
         return bgY + (screenY - bgY) / guiScale;
     }
 
-    /** The open page's name as its heading, and the player's name across from it, above the rule in the art. */
-    private void renderHeading(@NonNull GuiGraphics g) {
+    /**
+     * The open page's name as its heading, and across from it the button to the window that page leads to: the sheet
+     * is where a player starts, and {@link SheetWindow} is how they get to everything else from it.
+     */
+    private void renderHeading(@NonNull GuiGraphics g, int mouseX, int mouseY) {
         Font font = minecraft.font;
         int x = bgX + SheetLayout.CONTENT_X;
-        int y = bgY + SheetLayout.HEADING_Y;
-        String playerName = minecraft.player != null ? minecraft.player.getName().getString() : "";
-        int nameW = Math.min(font.width(playerName), SheetLayout.CONTENT_W / 3);
-        GuiText.drawFitted(g, font, playerName, x + SheetLayout.CONTENT_W - nameW, y, nameW, COLOR_NAME);
+        int buttonW = 0;
+        SheetWindow window = SheetWindow.of(activeTab);
+        if (window != null) {
+            Component label = window.label();
+            buttonW = SheetDraw.buttonWidth(font, label);
+            SheetDraw.button(g, font, x + SheetLayout.CONTENT_W, bgY + SheetLayout.WINDOW_Y, SheetLayout.WINDOW_H, label,
+                    overWindowButton(mouseX, mouseY, buttonW));
+        }
         String heading = activeTab.label().getString().toUpperCase(java.util.Locale.ROOT);
-        GuiText.drawFitted(g, font, heading, x, y, SheetLayout.CONTENT_W - nameW - 8, COLOR_HEADING);
+        GuiText.drawFitted(g, font, heading, x, bgY + SheetLayout.HEADING_Y, SheetLayout.CONTENT_W - buttonW - 8,
+                COLOR_HEADING);
+    }
+
+    /** Whether a point in design space is on the window button, {@code w} wide and flush with the page's right. */
+    private boolean overWindowButton(double x, double y, int w) {
+        int right = bgX + SheetLayout.CONTENT_X + SheetLayout.CONTENT_W;
+        int top = bgY + SheetLayout.WINDOW_Y;
+        return x >= right - w && x < right && y >= top && y < top + SheetLayout.WINDOW_H;
     }
 
     /**
@@ -281,9 +299,25 @@ public final class CharacterSheetScreen extends Screen {
         float maxHp = Math.max(1f, lp.getMaxHealth());
         ribbon(g, font, x, y, w, Component.translatable("gui.wizards_and_beasts.character_sheet.health").getString(),
                 Math.round(hp) + " / " + Math.round(maxHp), hp / maxHp, COLOR_HEALTH_TRACK, COLOR_HEALTH, text);
-        ribbon(g, font, x, y + 18, w,
+        ribbon(g, font, x, y + SheetLayout.VITALS_STEP, w,
                 Component.translatable("gui.wizards_and_beasts.character_sheet.level", lp.experienceLevel).getString(),
                 Math.round(lp.experienceProgress * 100) + "%", lp.experienceProgress, COLOR_XP_TRACK, COLOR_XP, text);
+        int quiet = onWall ? COLOR_WALL_QUIET : WizardsPalette.PAGE_INK_3;
+        fact(g, font, x, bgY + SheetLayout.FACTS_Y, w, "house", HeritageBlockWidget.houseName(), text, quiet);
+        fact(g, font, x, bgY + SheetLayout.FACTS_Y + SheetLayout.FACTS_STEP, w, "patronus",
+                HeritageBlockWidget.patronusName(), text, quiet);
+    }
+
+    /** One fact about the wizard on the wall: its name, and what it is or that it has not happened yet. */
+    private static void fact(@NonNull GuiGraphics g, @NonNull Font font, int x, int y, int w, @NonNull String key,
+                             @Nullable String value, int text, int quiet) {
+        String label = Component.translatable("gui.wizards_and_beasts.character_sheet.identity." + key).getString();
+        String shown = value != null ? value
+                : Component.translatable("gui.wizards_and_beasts.character_sheet.identity." + key + ".none").getString();
+        int room = w - font.width(label) - 6;
+        int valueW = Math.min(room, font.width(shown));
+        g.drawString(font, label, x, y, text, false);
+        GuiText.drawFitted(g, font, shown, x + w - valueW, y, valueW, value != null ? text : quiet);
     }
 
     /** A label and a value on one line, the bar under them: a ribbon pinned to the wall. */
@@ -291,10 +325,10 @@ public final class CharacterSheetScreen extends Screen {
                                @NonNull String value, float fraction, int track, int fill, int text) {
         g.drawString(font, label, x, y, text, false);
         g.drawString(font, value, x + w - font.width(value), y, text, false);
-        g.fill(x, y + 10, x + w, y + 13, track);
+        g.fill(x, y + 9, x + w, y + 12, track);
         int filled = Math.round(w * Math.max(0f, Math.min(1f, fraction)));
         if (filled > 0) {
-            g.fill(x, y + 10, x + filled, y + 12, fill);
+            g.fill(x, y + 9, x + filled, y + 11, fill);
         }
     }
 
@@ -347,6 +381,13 @@ public final class CharacterSheetScreen extends Screen {
                 select(tabs[i]);
                 return true;
             }
+            SheetWindow window = SheetWindow.of(activeTab);
+            if (window != null && overWindowButton(mouseX, mouseY, SheetDraw.buttonWidth(font, window.label()))) {
+                minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                        net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
+                window.open();
+                return true;
+            }
         }
         int[] r = contentRect();
         if (mouseX >= r[0] && mouseX < r[0] + r[2] && mouseY >= r[1] && mouseY < r[1] + r[3]
@@ -363,7 +404,8 @@ public final class CharacterSheetScreen extends Screen {
      */
     @Override
     public boolean keyPressed(@NonNull KeyEvent event) {
-        if (super.keyPressed(event)) return true;
+        // The page first: while a name is being written on it, Escape and E belong to the name.
+        if (page().keyPressed(event) || super.keyPressed(event)) return true;
         if (event.key() == GLFW.GLFW_KEY_DOWN || event.key() == GLFW.GLFW_KEY_UP) {
             SheetTab[] tabs = SheetTab.values();
             int step = event.key() == GLFW.GLFW_KEY_DOWN ? 1 : tabs.length - 1;
@@ -380,6 +422,11 @@ public final class CharacterSheetScreen extends Screen {
             return true;
         }
         return false;
+    }
+
+    @Override
+    public boolean charTyped(net.minecraft.client.input.@NonNull CharacterEvent event) {
+        return page().charTyped(event) || super.charTyped(event);
     }
 
     @Override

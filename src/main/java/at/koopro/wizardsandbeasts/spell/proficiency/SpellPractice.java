@@ -39,6 +39,19 @@ public final class SpellPractice {
     }
 
     /**
+     * The day practice is counted on: the one the sun shows, so a night slept through is a new day to practise in.
+     * Game time does not move while a night is skipped, and a wizard who slept used to wake with yesterday's practice
+     * still spent. Where the sun stands still the clock never turns over, so there the hours played count instead.
+     *
+     * @param dayTime    the world's time of day, which sleeping advances
+     * @param gameTime   ticks the world has run
+     * @param sunMoves   whether the world's time advances at all (its game rule)
+     */
+    public static long practiceDay(long dayTime, long gameTime, boolean sunMoves) {
+        return day(sunMoves ? dayTime : gameTime);
+    }
+
+    /**
      * How many practices this spell has taken today, given what was recorded and on which day.
      *
      * @param recordedDay the day the stored count belongs to

@@ -186,6 +186,7 @@ class StatReadoutTest {
             require(enUs, missing, "stat.wizards_and_beasts." + stat.getId());
             require(enUs, missing, "gui.wizards_and_beasts.stat.effect." + stat.getId());
             require(enUs, missing, "gui.wizards_and_beasts.stat.desc." + stat.getId());
+            require(enUs, missing, "gui.wizards_and_beasts.character_sheet.stats.how." + stat.getId());
         }
         for (StatTraining.Source source : StatTraining.Source.values()) {
             require(enUs, missing, source.descriptionKey());
@@ -195,9 +196,6 @@ class StatReadoutTest {
         }
         for (String id : new String[]{"stats", "attributes", "wand", "wand_affinity", "currency"}) {
             require(enUs, missing, "gui.wizards_and_beasts.character_sheet.section." + id);
-        }
-        for (String id : new String[]{"wood", "core", "flexibility", "length", "integrity", "allegiance"}) {
-            require(enUs, missing, "gui.wizards_and_beasts.character_sheet.wand." + id);
         }
         for (String id : new String[]{"galleons", "sickles", "knuts"}) {
             require(enUs, missing, "gui.wizards_and_beasts.character_sheet.currency." + id);

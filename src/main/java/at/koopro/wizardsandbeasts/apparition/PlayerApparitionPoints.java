@@ -95,6 +95,13 @@ public record PlayerApparitionPoints(List<ApparitionPoint> points) {
         return new PlayerApparitionPoints(next);
     }
 
+    /** {@code point} under another name, in the same place in the list. */
+    public PlayerApparitionPoints renamed(ApparitionPoint point, String name) {
+        List<ApparitionPoint> next = new ArrayList<>(points);
+        next.replaceAll(p -> p == point ? new ApparitionPoint(name, p.dimension(), p.position(), p.yaw()) : p);
+        return new PlayerApparitionPoints(next);
+    }
+
     /** Drops the point with {@code name}; returns {@code this} unchanged when nothing matched. */
     public PlayerApparitionPoints without(String name) {
         List<ApparitionPoint> next = new ArrayList<>(points);
