@@ -353,6 +353,16 @@ public final class UiScreenCapture {
             all.add(Step.server("effects_" + b, p -> showEffects(p, batch)));
             all.add(Step.client("effects_hud_" + b, () -> open(null)));
         }
+        // Last, because it gives the player a post: the sheet's career page with a rank to work towards and offers.
+        all.add(Step.server("sheet_profession_held", player -> {
+            player.setData(at.koopro.wizardsandbeasts.registry.ModAttachments.PROFESSION_DATA.get(),
+                    new at.koopro.wizardsandbeasts.heritage.data.PlayerProfessionData(
+                            at.koopro.wizardsandbeasts.career.Profession.HEALER, 1, -1L));
+            at.koopro.wizardsandbeasts.education.exam.OWLExaminationHandler.syncToPlayer(player);
+            at.koopro.wizardsandbeasts.career.track.CareerProgression.onCareerChosen(player);
+            Minecraft.getInstance().execute(() -> open(CharacterSheetScreen.onTab(
+                    at.koopro.wizardsandbeasts.client.gui.character.SheetTab.PROFESSION)));
+        }));
         all.add(Step.client("ability_wheel_all", UiScreenCapture::openAbilityWheelAll));
         String only = System.getenv("WB_UI_CAPTURE_ONLY");
         if (only == null || only.isBlank()) {
