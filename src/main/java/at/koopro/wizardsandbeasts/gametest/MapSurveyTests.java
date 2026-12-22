@@ -14,11 +14,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
@@ -110,11 +112,16 @@ final class MapSurveyTests {
     private static void surface(GameTestHelper helper) {
         WizardTestSupport.forceChunks(helper, new BlockPos(-4, 0, -4), new BlockPos(20, 20, 20));
         ServerLevel level = helper.getLevel();
-        // Built in the middle of one chunk, high enough that nothing else is over it.
+        // Built in one whole chunk. An earlier scenario may have left a building here, and its roof is what a look
+        // from above would find, so the chunk is cleared to the sky first.
         BlockPos origin = helper.absolutePos(BlockPos.ZERO);
         BlockPos corner = new BlockPos(origin.getX() & ~15, origin.getY() + 6, origin.getZ() & ~15);
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
+                BlockPos column = corner.offset(x, 0, z);
+                for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, column.getX(), column.getZ()); y >= corner.getY(); y--) {
+                    level.setBlock(column.atY(y), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
                 boolean pond = x >= 1 && x <= 5 && z >= 1 && z <= 5;
                 boolean house = x >= 8 && x <= 13 && z >= 8 && z <= 13;
                 level.setBlockAndUpdate(corner.offset(x, 0, z), Blocks.STONE.defaultBlockState());
