@@ -59,7 +59,7 @@ public record PeopleBody(float height, float reach, float knockback, float step,
             case GIANT -> variant == HeritageVariant.GIANT_HALF
                     ? new PeopleBody(2.60f, 1.0f, 0.3f, 0.5f, "half_giant_default", 0f)
                     : new PeopleBody(6.30f, 2.0f, 0.6f, 1.5f, "giant_default", 0f);
-            case CENTAUR -> new PeopleBody(2.34f, 0.5f, 0.2f, 1.0f, "centaur_default", 1.040f);
+            case CENTAUR -> new PeopleBody(2.34f, 0.5f, 0.2f, 1.0f, "centaur_default", 0.985f);
             case VAMPIRE -> new PeopleBody(1.80f, 0f, 0.1f, 0f, "vampire_human", 0f);
             case MERPEOPLE -> new PeopleBody(1.80f, 0f, 0f, 0f, "merfolk_land", 0f);
         };
