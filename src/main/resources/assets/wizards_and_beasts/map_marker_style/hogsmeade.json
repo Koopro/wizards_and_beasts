@@ -1,8 +1,5 @@
 {
-  "icon": 9,
-  "tint": "#4A2B18",
-  "size": 16,
+  "drawing": "village",
   "name": "map.wizards_and_beasts.marker.hogsmeade",
-  "legend": "wizarding",
-  "labelled": true
+  "heading": true
 }

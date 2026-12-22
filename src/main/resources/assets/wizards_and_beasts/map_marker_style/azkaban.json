@@ -1,8 +1,5 @@
 {
-  "icon": 20,
-  "tint": "#8C3A2A",
-  "size": 16,
+  "drawing": "tower",
   "name": "map.wizards_and_beasts.marker.azkaban",
-  "legend": "wizarding",
-  "labelled": true
+  "heading": true
 }

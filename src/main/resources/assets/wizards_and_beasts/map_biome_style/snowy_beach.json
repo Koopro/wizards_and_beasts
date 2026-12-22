@@ -2,6 +2,5 @@
   "biomes": [
     "minecraft:snowy_beach"
   ],
-  "tile": 3,
-  "tint": "#DCE2E0"
+  "growth": "bare"
 }

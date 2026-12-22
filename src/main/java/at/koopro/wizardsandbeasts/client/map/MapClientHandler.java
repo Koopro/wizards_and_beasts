@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.client.map;
 import at.koopro.wizardsandbeasts.network.map.MapMarkersS2CPayload;
 import at.koopro.wizardsandbeasts.network.map.MapOpenS2CPayload;
 import at.koopro.wizardsandbeasts.network.map.MapRegionS2CPayload;
+import at.koopro.wizardsandbeasts.network.map.MapSheetsS2CPayload;
 import at.koopro.wizardsandbeasts.network.map.MapSyncS2CPayload;
 import net.minecraft.client.Minecraft;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -35,13 +36,17 @@ public class MapClientHandler {
         ctx.enqueueWork(() -> ClientMapAtlas.acceptRegion(pkt.dimension(), pkt.regionKey(), pkt.runs()));
     }
 
+    public static void handleMapSheets(MapSheetsS2CPayload pkt, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> ClientMapAtlas.acceptSheets(pkt.dimension(), pkt.sheets()));
+    }
+
     public static void handleMapMarkers(MapMarkersS2CPayload pkt, IPayloadContext ctx) {
         ctx.enqueueWork(() -> ClientMapAtlas.acceptMarkers(pkt.markers()));
     }
 
     public static void handleMapSync(MapSyncS2CPayload pkt, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            ClientMapAtlas.acceptEntities(pkt.entries());
+            ClientMapAtlas.acceptEntities(pkt.entries(), pkt.groundY());
             MapTrails.record(pkt.entries());
         });
     }

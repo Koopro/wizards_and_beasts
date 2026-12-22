@@ -3,6 +3,5 @@
     "minecraft:end_barrens",
     "minecraft:small_end_islands"
   ],
-  "tile": 25,
-  "tint": "#A8A488"
+  "growth": "bare"
 }

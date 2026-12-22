@@ -2,6 +2,5 @@
   "biomes": [
     "minecraft:cherry_grove"
   ],
-  "tile": 19,
-  "tint": "#C98BA2"
+  "growth": "trees"
 }

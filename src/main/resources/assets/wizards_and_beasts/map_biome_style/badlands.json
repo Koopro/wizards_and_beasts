@@ -4,6 +4,5 @@
     "minecraft:eroded_badlands",
     "minecraft:wooded_badlands"
   ],
-  "tile": 15,
-  "tint": "#A9663C"
+  "growth": "dunes"
 }

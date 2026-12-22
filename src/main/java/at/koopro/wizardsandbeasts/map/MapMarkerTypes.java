@@ -3,8 +3,6 @@ package at.koopro.wizardsandbeasts.map;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import net.minecraft.resources.Identifier;
 
-import java.util.List;
-
 /**
  * The marker type ids this mod ships.
  *
@@ -65,13 +63,4 @@ public final class MapMarkerTypes {
     public static final Identifier TREASURE = id("treasure");
     /** The fallback pin, and what an unknown type falls back to on the client. */
     public static final Identifier WAYPOINT = id("waypoint");
-
-    /**
-     * The icons offered in the waypoint editor's type cycler, in the order they appear.
-     *
-     * <p>Only the player's own marks: cycling a pin onto {@link #HOGWARTS} would let anyone label
-     * an empty field as the castle, and a legend whose symbols can mean anything explains nothing.
-     */
-    public static final List<Identifier> WAYPOINT_ICONS = List.of(
-            WAYPOINT, HOME, CAMP, SHOP, TREASURE, DANGER, CREATURE, MAGICAL_SITE);
 }

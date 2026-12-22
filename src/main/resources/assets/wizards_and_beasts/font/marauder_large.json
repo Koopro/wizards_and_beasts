@@ -1,0 +1,29 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        " ": 5
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "wizards_and_beasts:font/marauder_large.png",
+      "height": 28,
+      "ascent": 22,
+      "chars": [
+        "ABCDEFGHIJKLMNOP",
+        "QRSTUVWXYZabcdef",
+        "ghijklmnopqrstuv",
+        "wxyz0123456789.,",
+        ":;!?'\"()-&/+%#*_",
+        "ÄÖÜäöüßÉÈÀÇéèêàç",
+        "âáíóúñôîûëï’‘“”–"
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

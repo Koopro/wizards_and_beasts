@@ -1,10 +1,19 @@
 package at.koopro.wizardsandbeasts.client.map;
 
+import at.koopro.wizardsandbeasts.client.map.ink.CountrySource;
+import at.koopro.wizardsandbeasts.client.map.ink.DetailSource;
+import at.koopro.wizardsandbeasts.client.map.ink.MapGrowth;
+import at.koopro.wizardsandbeasts.client.map.style.MapStyles;
 import at.koopro.wizardsandbeasts.map.MapGeometry;
 import at.koopro.wizardsandbeasts.map.MapMarker;
 import at.koopro.wizardsandbeasts.map.MapRegion;
 import at.koopro.wizardsandbeasts.map.MapRelief;
 import at.koopro.wizardsandbeasts.map.TrackedEntityEntry;
+import at.koopro.wizardsandbeasts.map.chart.MapGlyph;
+import at.koopro.wizardsandbeasts.map.chart.MapSheet;
+import at.koopro.wizardsandbeasts.map.chart.MapSheetBook;
+import at.koopro.wizardsandbeasts.map.chart.MapStorey;
+import at.koopro.wizardsandbeasts.network.map.MapSheetsS2CPayload;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -40,6 +49,45 @@ public final class ClientMapAtlas {
     private static final Map<Long, MapRegion> REGIONS = new HashMap<>();
     private static List<MapMarker> markers = List.of();
     private static List<TrackedEntityEntry> entities = List.of();
+    private static final Map<Long, MapSheet> SHEETS = new HashMap<>();
+    private static int sheetsVersion;
+    private static int groundY = Integer.MIN_VALUE;
+
+    /** The close view as the painter reads it. */
+    static final DetailSource DETAIL = new DetailSource() {
+        private long lastKey;
+        private int lastVersion = -1;
+        private @Nullable MapSheet last;
+
+        /** The painter reads along rows, so the next cell is nearly always on the sheet just used. */
+        private @Nullable MapSheet sheet(int x, int z) {
+            long key = MapSheetBook.key(x >> 4, z >> 4);
+            if (key != lastKey || lastVersion != sheetsVersion) {
+                lastKey = key;
+                lastVersion = sheetsVersion;
+                last = SHEETS.get(key);
+            }
+            return last;
+        }
+
+        @Override
+        public byte surface(int x, int z) {
+            MapSheet sheet = sheet(x, z);
+            return sheet == null ? MapGlyph.UNKNOWN : sheet.surface(x, z);
+        }
+
+        @Override
+        public byte plan(MapStorey storey, int x, int z) {
+            MapSheet sheet = sheet(x, z);
+            return sheet == null ? MapGlyph.UNKNOWN : sheet.plan(storey, x, z);
+        }
+
+        @Override
+        public short height(int x, int z) {
+            MapSheet sheet = sheet(x, z);
+            return sheet == null ? MapSheet.NO_HEIGHT : sheet.height(x, z);
+        }
+    };
 
     private ClientMapAtlas() {
     }
@@ -58,8 +106,13 @@ public final class ClientMapAtlas {
         mapId = newMapId;
         dimension = newDimension;
         palette = List.copyOf(newPalette);
+        MapPages.countryChanged();
         if (identityChanged) {
             REGIONS.clear();
+            SHEETS.clear();
+            sheetsVersion++;
+            groundY = Integer.MIN_VALUE;
+            MapPages.clear();
             markers = List.of();
             entities = List.of();
         }
@@ -68,6 +121,10 @@ public final class ClientMapAtlas {
     public static void close() {
         mapId = null;
         REGIONS.clear();
+        SHEETS.clear();
+        sheetsVersion++;
+        groundY = Integer.MIN_VALUE;
+        MapPages.clear();
         palette = List.of();
         markers = List.of();
         entities = List.of();
@@ -93,6 +150,49 @@ public final class ClientMapAtlas {
                     existing.mergeFrom(incoming);
                     return existing;
                 }));
+        MapPages.countryChanged();
+    }
+
+    /** Takes in close-view sheets, unless they were drawn in a world the holder has left. */
+    public static void acceptSheets(Identifier sheetDimension, List<MapSheetsS2CPayload.Packed> incoming) {
+        if (!sheetDimension.equals(dimension)) {
+            return;
+        }
+        sheetsVersion++;
+        for (MapSheetsS2CPayload.Packed packed : incoming) {
+            MapSheet sheet = MapSheet.unpack(packed.bytes());
+            if (sheet == null) {
+                LOGGER.warn("[WizardsAndBeasts] Discarding malformed map sheet {}", packed.key());
+                continue;
+            }
+            SHEETS.put(packed.key(), sheet);
+            MapPages.sheetChanged(packed.key());
+        }
+    }
+
+    static Map<Long, MapSheet> sheets() {
+        return SHEETS;
+    }
+
+    /** What the country painter reads, with the places the screen has laid out for this distance. */
+    static CountrySource country(List<CountrySource.Place> places) {
+        return new CountrySource() {
+            @Override
+            public @Nullable MapRelief relief(int chunkX, int chunkZ) {
+                return reliefAt(chunkX, chunkZ);
+            }
+
+            @Override
+            public MapGrowth growth(int chunkX, int chunkZ) {
+                Identifier biome = biomeAt(chunkX, chunkZ);
+                return biome == null ? MapGrowth.BARE : MapStyles.biome(biome).growth();
+            }
+
+            @Override
+            public List<Place> places() {
+                return places;
+            }
+        };
     }
 
     public static void acceptMarkers(Collection<MapMarker> incoming) {
@@ -103,10 +203,17 @@ public final class ClientMapAtlas {
             }
         }
         markers = List.copyOf(visible);
+        MapPages.countryChanged();
     }
 
-    public static void acceptEntities(List<TrackedEntityEntry> incoming) {
+    public static void acceptEntities(List<TrackedEntityEntry> incoming, int holderGroundY) {
         entities = List.copyOf(incoming);
+        groundY = holderGroundY;
+    }
+
+    /** The floor something at this height is on, counted from the ground where the holder is. */
+    public static MapStorey storeyOf(double y) {
+        return groundY == Integer.MIN_VALUE ? MapStorey.GROUND : MapStorey.of((int) Math.floor(y), groundY);
     }
 
     public static List<MapMarker> markers() {
@@ -138,14 +245,5 @@ public final class ClientMapAtlas {
     public static @Nullable MapRelief reliefAt(int tileX, int tileZ) {
         MapRegion region = region(tileX, tileZ);
         return region == null ? null : region.reliefAt(tileX, tileZ);
-    }
-
-    /** Tiles charted in this dimension — the "world charted" readout in the footer. */
-    public static int chartedTiles() {
-        int total = 0;
-        for (MapRegion region : REGIONS.values()) {
-            total += region.surveyedCount();
-        }
-        return total;
     }
 }

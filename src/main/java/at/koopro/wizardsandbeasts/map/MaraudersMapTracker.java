@@ -38,6 +38,9 @@ import java.util.UUID;
  * server-wide player list, and the map only sweeps for someone on its own trusted list. Spectators
  * are excluded because they are not in the world to be sensed.
  *
+ * <p>One kind of place is stronger than the map: what its makers never found. Whoever goes into the Chamber of Secrets
+ * is gone from the parchment until they come out ({@link MapSecrets}).
+ *
  * <p>None of this touches the parchment. Terrain and markers come from the atlas and reveal only
  * what has been walked; the dots are live and reveal only what is close.
  *
@@ -103,7 +106,8 @@ public final class MaraudersMapTracker {
             // emptied the map and never refilled it.
             List<TrackedEntityEntry> entities = gatherEntities(
                     level, player, MapSession.SENSE_RADIUS, perViewerCap);
-            PacketDistributor.sendToPlayer(player, new MapSyncS2CPayload(entities));
+            PacketDistributor.sendToPlayer(player, new MapSyncS2CPayload(
+                    entities, MapRoomSurveyor.groundY(player, level)));
         }
     }
 
@@ -120,6 +124,9 @@ public final class MaraudersMapTracker {
             byte category;
             String name;
 
+            if (MapSecrets.hides(level, entity.blockPosition())) {
+                continue;
+            }
             if (entity instanceof Player p) {
                 if (p.isSpectator()) {
                     continue;

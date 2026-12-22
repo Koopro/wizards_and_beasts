@@ -1,8 +1,5 @@
 {
-  "icon": 8,
-  "tint": "#4A2B18",
-  "size": 16,
+  "drawing": "castle",
   "name": "map.wizards_and_beasts.marker.hogwarts",
-  "legend": "wizarding",
-  "labelled": true
+  "heading": true
 }

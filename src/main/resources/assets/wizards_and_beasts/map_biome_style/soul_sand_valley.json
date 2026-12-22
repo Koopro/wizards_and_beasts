@@ -2,7 +2,5 @@
   "biomes": [
     "minecraft:soul_sand_valley"
   ],
-  "tile": 23,
-  "tint": "#6B5E4A",
-  "water_tint": "#C8622A"
+  "growth": "spires"
 }

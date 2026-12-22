@@ -347,12 +347,13 @@ For new worldgen, add the runtime feature/structure registration first, then the
 
 ### The Marauder's Map
 
-Three streams reach an open map, kept separate because their shapes are opposite:
+Four streams reach an open map, kept separate because their shapes are opposite:
 
 | Stream | Payload | Cadence | Owner |
 |---|---|---|---|
 | Moving dots | `MapSyncS2CPayload` | every 5–12 ticks, scaled by viewer count | `MaraudersMapTracker` |
 | Charted terrain | `MapRegionS2CPayload` | ≤3 regions/tick while any are pending | `MapAtlasStreamer` |
+| Close view | `MapSheetsS2CPayload` | ≤12 sheets/tick around the place being read (`MapLookC2SPayload`) | `MapAtlasStreamer` |
 | Markers | `MapMarkersS2CPayload` | on change only | `MapAtlasStreamer` |
 
 Coordinate spaces, all in `MapGeometry`: **1 tile = 1 chunk = 16 blocks**, **1 region = 32×32 tiles
@@ -365,14 +366,27 @@ components re-send on every inventory change, so a well-explored atlas would shi
 holder picked up a cobblestone. Regions store `short` palette indices into `MapAtlas`'s biome
 palette rather than a datapack ordinal, so a pack change cannot repaint a saved world.
 
-Two invariants worth not breaking:
+**Two drawings, one map.** The country view reads one tile a chunk from `MapRegion`. The close view reads a `MapSheet`
+per chunk (`map/chart/`, plain Java): 16x16 cells from above, ground height per 4x4, up to three floor plans
+(`MapStorey`: upper, ground, below, counted from the ground where the holder is) and the names off the signs.
+`MapSurfaceSurveyor` draws the first from the heightmap; `MapRoomSurveyor` draws the second by spreading over the floor
+from the holder's feet and stopping at doors, so a room is only ever drawn by somebody who is in it. Sheets are kept
+packed (`MapSheetBook`), at most 16384 a dimension.
+
+On the client `client/map/ink/` turns either into 128 px pages of ink (`DetailPainter`, `CountryPainter`, no Minecraft
+in them, so they can be rendered and tested alone), `MapPages` keeps them as textures and repaints three a frame, and
+`MaraudersMapScreen` lays names, dots, footprints and marks over them.
+
+Three invariants worth not breaking:
 
 1. **The surveyor never loads a chunk.** It reads `getChunkNow` only. A map that could force chunks
    would chart a continent from a chair and generate terrain on the server thread to do it.
-2. **A tile is a biome and a relief band.** Caves, ore and buried bases are not expressible in that
-   format, which is a stronger anti-cheat guarantee than a filter. Structures are gated separately:
+2. **Nothing is drawn that the holder could not see.** A tile is a biome and a relief band, the view from above stops at
+   the first ground or roof, and rooms need somebody in them. Ore and buried bases never reach the client. Structures are gated separately:
    `MapDiscoveryRule.Reveal.AUTO` marks anything topping out at or above sea level from above and
    requires everything else to be entered.
+3. **The Chamber of Secrets is not on it.** Structures in the tag `off_the_marauders_map` are neither drawn nor named,
+   and whoever is inside one disappears from the map (`MapSecrets`).
 
 ## 11. AI and entities
 
@@ -507,8 +521,12 @@ The following high-leverage classes are the primary map for contributors (full n
 | `at.koopro.wizardsandbeasts.map.MapAtlasStreamer` | Ships regions/markers to open maps | Map |
 | `at.koopro.wizardsandbeasts.map.MapMarkerService` | The one authorization gate for waypoint edits | Map |
 | `at.koopro.wizardsandbeasts.map.MaraudersMapTracker` | Live entity sweep (the moving dots) | Map |
-| `at.koopro.wizardsandbeasts.client.map.MapView` | World/screen transform, zoom, LOD (pure, tested) | Map |
-| `at.koopro.wizardsandbeasts.client.map.MapTerrainRenderer` | Draws charted tiles from the greyscale sheet | Map |
+| `at.koopro.wizardsandbeasts.map.chart.MapSheet` | One chunk close up: from above, three floors, names (pure, tested) | Map |
+| `at.koopro.wizardsandbeasts.map.MapRoomSurveyor` | Draws the room the holder is in | Map |
+| `at.koopro.wizardsandbeasts.map.MapSurfaceSurveyor` | Draws trees, water, paths and roofs from above | Map |
+| `at.koopro.wizardsandbeasts.client.map.MapView` | World to page, five fixed distances (pure, tested) | Map |
+| `at.koopro.wizardsandbeasts.client.map.ink.DetailPainter` | Inks the close view (pure, tested) | Map |
+| `at.koopro.wizardsandbeasts.client.map.ink.CountryPainter` | Inks the country view (pure) | Map |
 | `at.koopro.wizardsandbeasts.trunk.template.PocketTemplateLoader` | Pocket template reload | Storage |
 | `at.koopro.wizardsandbeasts.trunk.TrunkBlockEntity` | Trunk/pocket state | Storage |
 | `at.koopro.wizardsandbeasts.block.floo.FlooFireplaceBlockEntity` | Floo block state | Travel |

@@ -46,9 +46,10 @@ import java.util.UUID;
  * force chunks would let a player chart a continent from a chair, and would generate terrain on the
  * server thread to do it.
  *
- * <p>It also never records anything below ground. A tile is one biome and one relief band sampled
- * from the surface heightmaps; caves, ravines, ore, mineshafts and the base someone dug under a
- * hill are not representable in that format at all, which is a stronger guarantee than a filter.
+ * <p>It also never records what nobody has seen. A tile is one biome and one relief band sampled from the surface
+ * heightmaps; the close view ({@link MapSurfaceSurveyor}) looks down from the same heightmaps and stops at the first
+ * ground. Rooms, cellars and caves are only drawn from inside, by {@link MapRoomSurveyor}, as far as the holder
+ * could walk from where they stand.
  *
  * <h2>Cost</h2>
  * Steady state is nearly free. A tile is surveyed once and never revisited, so a player who has
@@ -184,6 +185,8 @@ public final class MapSurveyor {
         Identifier dimension = level.dimension().identifier();
 
         boolean changed = surveyTiles(player, level, atlas, mapId, dimension);
+        changed |= MapSurfaceSurveyor.survey(player, level, atlas, mapId, dimension, RING_OFFSETS);
+        changed |= MapRoomSurveyor.survey(player, level, atlas, mapId, dimension);
         changed |= discoverStructures(player, level, atlas, mapId, dimension);
         changed |= scanLandmarks(player, level, atlas, mapId, dimension);
 
@@ -281,7 +284,8 @@ public final class MapSurveyor {
 
         int surfaceY = surfaceSum / SAMPLES.length;
         int floorY = floorSum / SAMPLES.length;
-        MapRelief relief = MapRelief.classify(surfaceY, floorY, seaLevel, anyWater);
+        // Under a ceiling the surface is the roof of the world, and would chart the whole Nether as one summit.
+        MapRelief relief = level.dimensionType().hasCeiling() ? MapRelief.LOWLAND : MapRelief.classify(surfaceY, floorY, seaLevel, anyWater);
         return atlas.survey(dimension, tileX, tileZ, biomeId, relief);
     }
 

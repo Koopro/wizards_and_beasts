@@ -1,13 +1,17 @@
 package at.koopro.wizardsandbeasts.map;
 
+import at.koopro.wizardsandbeasts.map.chart.MapSheetBook;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Collection;
+import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.LongPredicate;
 
 /**
  * One player's open Marauder's Map, for as long as the screen is open.
@@ -46,6 +50,13 @@ public final class MapSession {
      * exactly the input this feature is built to produce.
      */
     private final Set<Long> pendingIndex = new HashSet<>();
+    /** Close-view sheets the client has, for the current dimension. */
+    private final Set<Long> sentSheets = new HashSet<>();
+    /** The chunk the reader is looking at, and how many chunks around it their page shows. */
+    private int lookX;
+    private int lookZ;
+    private int lookRadius;
+    private boolean sheetsPending = true;
     private boolean markersDirty = true;
     /**
      * False at open: {@code MaraudersMapItem} sends the opening payload itself, palette included,
@@ -84,6 +95,8 @@ public final class MapSession {
         sentRegions.clear();
         pendingRegions.clear();
         pendingIndex.clear();
+        sentSheets.clear();
+        sheetsPending = true;
         markersDirty = true;
         paletteDirty = true;
         return true;
@@ -128,6 +141,54 @@ public final class MapSession {
 
     public boolean hasPendingRegions() {
         return !pendingRegions.isEmpty();
+    }
+
+    // -- Close view
+
+    /** Largest page a reader can ask for: the sheet at its finest two pixels a block, with a margin to pan into. */
+    public static final int MAX_LOOK_RADIUS = 14;
+
+    /** Points the close view at a chunk; only the sheets around it are sent. */
+    public void lookAt(int chunkX, int chunkZ, int radius) {
+        lookX = chunkX;
+        lookZ = chunkZ;
+        lookRadius = Math.clamp(radius, 0, MAX_LOOK_RADIUS);
+        sheetsPending = true;
+    }
+
+    public void invalidateSheet(long key) {
+        sentSheets.remove(key);
+        sheetsPending = true;
+    }
+
+    /**
+     * The next sheets the reader's page is missing, nearest to its middle first, and marks them sent.
+     *
+     * @param known whether the map has a sheet for a chunk
+     */
+    public List<Long> nextSheets(int max, LongPredicate known) {
+        if (!sheetsPending) {
+            return List.of();
+        }
+        List<Long> next = new ArrayList<>(max);
+        for (int ring = 0; ring <= lookRadius; ring++) {
+            for (int dz = -ring; dz <= ring; dz++) {
+                int stride = Math.abs(dz) == ring ? 1 : Math.max(1, 2 * ring);
+                for (int dx = -ring; dx <= ring; dx += stride) {
+                    long key = MapSheetBook.key(lookX + dx, lookZ + dz);
+                    if (sentSheets.contains(key) || !known.test(key)) {
+                        continue;
+                    }
+                    if (next.size() >= max) {
+                        return next;
+                    }
+                    sentSheets.add(key);
+                    next.add(key);
+                }
+            }
+        }
+        sheetsPending = false;
+        return next;
     }
 
     public boolean markersDirty() {

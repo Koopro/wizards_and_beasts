@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Every complete texture path written into Java names a file that ships. A screen that binds a deleted sheet
  * compiles, loads and draws the magenta checkerboard -- the wand refine screen did, for a week, after the bench's
- * old sheet was retired. Paths assembled at runtime ({@code "textures/gui/map/" + path}) are not checked here.
+ * old sheet was retired. Paths assembled at runtime ({@code "textures/gui/x/" + path}) are not checked here.
  */
 class TextureLiteralReferenceTest {
 

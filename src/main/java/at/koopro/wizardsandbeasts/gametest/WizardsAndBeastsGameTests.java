@@ -176,6 +176,7 @@ public final class WizardsAndBeastsGameTests {
         CareerTests.contribute(registrar);
         EducationTests.contribute(registrar);
         LocationTests.contribute(registrar);
+        MapSurveyTests.contribute(registrar);
         CompanionTests.contribute(registrar);
         BuildTests.contribute(registrar);
         BeastRenaissanceTests.contribute(registrar);

@@ -1,7 +1,3 @@
 {
-  "icon": 1,
-  "tint": "#3A2E24",
-  "size": 16,
-  "name": "map.wizards_and_beasts.marker.home",
-  "legend": "waypoint"
+  "name": "map.wizards_and_beasts.marker.home"
 }

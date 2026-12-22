@@ -2,6 +2,5 @@
   "biomes": [
     "minecraft:desert"
   ],
-  "tile": 14,
-  "tint": "#C8B180"
+  "growth": "dunes"
 }

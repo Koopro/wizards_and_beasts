@@ -1,10 +1,12 @@
 package at.koopro.wizardsandbeasts.map;
 
+import at.koopro.wizardsandbeasts.map.chart.MapSheetBook;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ExtraCodecs;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -13,9 +15,11 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -57,6 +61,8 @@ public final class MapAtlas {
     private final List<Identifier> palette = new ArrayList<>();
     private final Map<Identifier, Short> paletteIndex = new HashMap<>();
     private final Map<Identifier, Map<Long, MapRegion>> dimensions = new LinkedHashMap<>();
+    /** The close view, chunk by chunk. {@link #dimensions} keeps the wide one. */
+    private final Map<Identifier, MapSheetBook> sheets = new LinkedHashMap<>();
     private final Map<UUID, MapMarker> markers = new LinkedHashMap<>();
 
     public MapAtlas() {
@@ -64,10 +70,19 @@ public final class MapAtlas {
 
     // -- Codec -------------------------------------------------------------
 
-    private record StoredDimension(Identifier dimension, List<MapRegion.Stored> regions) {
+    private record StoredSheet(long key, byte[] packed) {
+        static final Codec<StoredSheet> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.LONG.fieldOf("key").forGetter(StoredSheet::key),
+                ExtraCodecs.BASE64_STRING.fieldOf("packed").forGetter(StoredSheet::packed)
+        ).apply(instance, StoredSheet::new));
+    }
+
+    private record StoredDimension(Identifier dimension, List<MapRegion.Stored> regions, List<StoredSheet> sheets) {
         static final Codec<StoredDimension> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Identifier.CODEC.fieldOf("dimension").forGetter(StoredDimension::dimension),
-                MapRegion.Stored.CODEC.listOf().fieldOf("regions").forGetter(StoredDimension::regions)
+                MapRegion.Stored.CODEC.listOf().fieldOf("regions").forGetter(StoredDimension::regions),
+                // Absent in every map drawn before the close view: those keep their country and fill in as they go.
+                StoredSheet.CODEC.listOf().optionalFieldOf("sheets", List.of()).forGetter(StoredDimension::sheets)
         ).apply(instance, StoredDimension::new));
     }
 
@@ -82,14 +97,22 @@ public final class MapAtlas {
 
     private List<StoredDimension> storeDimensions() {
         List<StoredDimension> out = new ArrayList<>(dimensions.size());
-        for (Map.Entry<Identifier, Map<Long, MapRegion>> dim : dimensions.entrySet()) {
-            List<MapRegion.Stored> stored = new ArrayList<>(dim.getValue().size());
-            for (Map.Entry<Long, MapRegion> region : dim.getValue().entrySet()) {
+        Set<Identifier> known = new LinkedHashSet<>(dimensions.keySet());
+        known.addAll(sheets.keySet());
+        for (Identifier dimension : known) {
+            Map<Long, MapRegion> regions = dimensions.getOrDefault(dimension, Map.of());
+            List<MapRegion.Stored> stored = new ArrayList<>(regions.size());
+            for (Map.Entry<Long, MapRegion> region : regions.entrySet()) {
                 if (region.getValue().isEmpty()) continue;
                 stored.add(region.getValue().store(region.getKey()));
             }
-            if (!stored.isEmpty()) {
-                out.add(new StoredDimension(dim.getKey(), stored));
+            List<StoredSheet> close = new ArrayList<>();
+            MapSheetBook book = sheets.get(dimension);
+            if (book != null) {
+                book.all().forEach((key, packed) -> close.add(new StoredSheet(key, packed)));
+            }
+            if (!stored.isEmpty() || !close.isEmpty()) {
+                out.add(new StoredDimension(dimension, stored, close));
             }
         }
         return out;
@@ -113,8 +136,14 @@ public final class MapAtlas {
                                 stored.key(), dim.dimension(), err))
                         .ifPresent(region -> target.put(stored.key(), region));
             }
+            for (StoredSheet sheet : dim.sheets()) {
+                atlas.sheets(dim.dimension()).putPacked(sheet.key(), sheet.packed());
+            }
         }
         for (MapMarker marker : markers) {
+            if (marker.type().equals(MapMarkerTypes.CHAMBER_OF_SECRETS)) {
+                continue; // older maps marked it; the Marauders never found it (see MapSecrets)
+            }
             atlas.markers.put(marker.id(), marker);
         }
         return atlas;
@@ -207,6 +236,11 @@ public final class MapAtlas {
                 });
     }
 
+    /** The close view of a dimension, created empty the first time it is asked for. */
+    public MapSheetBook sheets(Identifier dimension) {
+        return sheets.computeIfAbsent(dimension, k -> new MapSheetBook());
+    }
+
     /** Total surveyed tiles across every dimension. Drives the "world charted" readout. */
     public int surveyedTiles() {
         int total = 0;
@@ -285,6 +319,7 @@ public final class MapAtlas {
     /** Drops every marker in a dimension the server no longer has. */
     public boolean forgetDimension(Identifier dimension) {
         boolean changed = dimensions.remove(dimension) != null;
+        changed |= sheets.remove(dimension) != null;
         changed |= markers.values().removeIf(m -> m.dimension().equals(dimension));
         return changed;
     }

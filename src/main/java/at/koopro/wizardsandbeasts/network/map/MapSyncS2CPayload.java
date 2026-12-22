@@ -19,7 +19,9 @@ import java.util.UUID;
  * entries changed is the list plus bookkeeping.
  */
 public record MapSyncS2CPayload(
-        List<TrackedEntityEntry> entries
+        List<TrackedEntityEntry> entries,
+        /** Height of the ground floor where the holder is, which upper floors and cellars are counted from. */
+        int groundY
 ) implements CustomPacketPayload {
 
     public static final Type<MapSyncS2CPayload> TYPE = new Type<>(
@@ -40,7 +42,7 @@ public record MapSyncS2CPayload(
                 byte category = buf.readByte();
                 entries.add(new TrackedEntityEntry(uuid, x, y, z, yaw, name, category));
             }
-            return new MapSyncS2CPayload(entries);
+            return new MapSyncS2CPayload(entries, buf.readInt());
         }
 
         @Override
@@ -63,6 +65,7 @@ public record MapSyncS2CPayload(
                 PacketCodecUtils.writeString(buf, e.displayName());
                 buf.writeByte(e.category());
             }
+            buf.writeInt(pkt.groundY);
         }
     };
 

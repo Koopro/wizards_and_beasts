@@ -5,7 +5,6 @@ import at.koopro.wizardsandbeasts.feedback.NoticeKind;
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.map.MapAtlas;
 import at.koopro.wizardsandbeasts.map.MapMarkerService;
-import at.koopro.wizardsandbeasts.map.MapMarkerTypes;
 import at.koopro.wizardsandbeasts.map.MapSession;
 import at.koopro.wizardsandbeasts.map.MapSessions;
 import at.koopro.wizardsandbeasts.map.MaraudersMapAtlasStore;
@@ -35,11 +34,9 @@ import java.util.UUID;
 public record MapWaypointC2SPayload(
         Action action,
         UUID markerId,
-        Identifier markerType,
         int x,
         int z,
-        String label,
-        boolean hidden
+        String label
 ) implements CustomPacketPayload {
 
     /** The zero UUID, sent for {@link Action#CREATE} where there is no marker to name yet. */
@@ -48,35 +45,22 @@ public record MapWaypointC2SPayload(
     public enum Action {
         CREATE,
         RENAME,
-        RETYPE,
-        SET_HIDDEN,
         DELETE
     }
 
     public static final Type<MapWaypointC2SPayload> TYPE = new Type<>(
             Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "map_waypoint"));
 
-    public static MapWaypointC2SPayload create(Identifier type, int x, int z, String label) {
-        return new MapWaypointC2SPayload(Action.CREATE, NO_MARKER, type, x, z, label, false);
+    public static MapWaypointC2SPayload create(int x, int z, String label) {
+        return new MapWaypointC2SPayload(Action.CREATE, NO_MARKER, x, z, label);
     }
 
     public static MapWaypointC2SPayload rename(UUID markerId, String label) {
-        return new MapWaypointC2SPayload(Action.RENAME, markerId, MapMarkerTypes.WAYPOINT, 0, 0,
-                label, false);
-    }
-
-    public static MapWaypointC2SPayload retype(UUID markerId, Identifier type) {
-        return new MapWaypointC2SPayload(Action.RETYPE, markerId, type, 0, 0, "", false);
-    }
-
-    public static MapWaypointC2SPayload setHidden(UUID markerId, boolean hidden) {
-        return new MapWaypointC2SPayload(Action.SET_HIDDEN, markerId, MapMarkerTypes.WAYPOINT, 0, 0,
-                "", hidden);
+        return new MapWaypointC2SPayload(Action.RENAME, markerId, 0, 0, label);
     }
 
     public static MapWaypointC2SPayload delete(UUID markerId) {
-        return new MapWaypointC2SPayload(Action.DELETE, markerId, MapMarkerTypes.WAYPOINT, 0, 0,
-                "", false);
+        return new MapWaypointC2SPayload(Action.DELETE, markerId, 0, 0, "");
     }
 
     public static final StreamCodec<ByteBuf, MapWaypointC2SPayload> STREAM_CODEC = new StreamCodec<>() {
@@ -84,23 +68,19 @@ public record MapWaypointC2SPayload(
         public MapWaypointC2SPayload decode(ByteBuf buf) {
             Action action = actionById(buf.readByte());
             UUID markerId = PacketCodecUtils.readUUID(buf);
-            Identifier type = PacketCodecUtils.readIdentifier(buf, MapMarkerTypes.WAYPOINT);
             int x = buf.readInt();
             int z = buf.readInt();
             String label = PacketCodecUtils.readString(buf);
-            boolean hidden = buf.readBoolean();
-            return new MapWaypointC2SPayload(action, markerId, type, x, z, label, hidden);
+            return new MapWaypointC2SPayload(action, markerId, x, z, label);
         }
 
         @Override
         public void encode(ByteBuf buf, MapWaypointC2SPayload pkt) {
             buf.writeByte(pkt.action.ordinal());
             PacketCodecUtils.writeUUID(buf, pkt.markerId);
-            PacketCodecUtils.writeIdentifier(buf, pkt.markerType);
             buf.writeInt(pkt.x);
             buf.writeInt(pkt.z);
             PacketCodecUtils.writeString(buf, pkt.label);
-            buf.writeBoolean(pkt.hidden);
         }
     };
 
@@ -134,11 +114,9 @@ public record MapWaypointC2SPayload(
             }
 
             MapMarkerService.Result result = switch (pkt.action) {
-                case CREATE -> MapMarkerService.createWaypoint(player, atlas, pkt.markerType,
-                        session.dimension(), pkt.x, pkt.z, pkt.label);
+                case CREATE -> MapMarkerService.createWaypoint(player, atlas, session.dimension(),
+                        pkt.x, pkt.z, pkt.label);
                 case RENAME -> MapMarkerService.rename(player, atlas, pkt.markerId, pkt.label);
-                case RETYPE -> MapMarkerService.retype(player, atlas, pkt.markerId, pkt.markerType);
-                case SET_HIDDEN -> MapMarkerService.setHidden(player, atlas, pkt.markerId, pkt.hidden);
                 case DELETE -> MapMarkerService.delete(player, atlas, pkt.markerId);
             };
 

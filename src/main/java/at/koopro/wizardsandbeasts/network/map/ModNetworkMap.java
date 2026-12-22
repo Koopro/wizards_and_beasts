@@ -32,6 +32,11 @@ public final class ModNetworkMap {
                 ClientPayloadHandlers::handleMapRegion);
 
         registrar.playToClient(
+                MapSheetsS2CPayload.TYPE,
+                MapSheetsS2CPayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleMapSheets);
+
+        registrar.playToClient(
                 MapMarkersS2CPayload.TYPE,
                 MapMarkersS2CPayload.STREAM_CODEC,
                 ClientPayloadHandlers::handleMapMarkers);
@@ -40,6 +45,11 @@ public final class ModNetworkMap {
                 MapCloseC2SPayload.TYPE,
                 MapCloseC2SPayload.STREAM_CODEC,
                 MapCloseC2SPayload::handle);
+
+        registrar.playToServer(
+                MapLookC2SPayload.TYPE,
+                MapLookC2SPayload.STREAM_CODEC,
+                MapLookC2SPayload::handle);
 
         registrar.playToServer(
                 MapWaypointC2SPayload.TYPE,

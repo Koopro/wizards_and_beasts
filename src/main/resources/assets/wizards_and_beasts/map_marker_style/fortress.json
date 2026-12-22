@@ -1,7 +1,4 @@
 {
-  "icon": 10,
-  "tint": "#3A2E24",
-  "size": 16,
-  "name": "map.wizards_and_beasts.marker.fortress",
-  "legend": "structure"
+  "drawing": "keep",
+  "name": "map.wizards_and_beasts.marker.fortress"
 }

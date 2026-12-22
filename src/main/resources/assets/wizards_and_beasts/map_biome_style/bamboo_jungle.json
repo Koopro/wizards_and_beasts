@@ -2,6 +2,5 @@
   "biomes": [
     "minecraft:bamboo_jungle"
   ],
-  "tile": 27,
-  "tint": "#7A9440"
+  "growth": "trees"
 }

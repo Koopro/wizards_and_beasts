@@ -1,9 +1,11 @@
 package at.koopro.wizardsandbeasts.map;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.map.chart.MapSheetBook;
 import at.koopro.wizardsandbeasts.network.map.MapMarkersS2CPayload;
 import at.koopro.wizardsandbeasts.network.map.MapOpenS2CPayload;
 import at.koopro.wizardsandbeasts.network.map.MapRegionS2CPayload;
+import at.koopro.wizardsandbeasts.network.map.MapSheetsS2CPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -79,6 +81,7 @@ public final class MapAtlasStreamer {
                 sendMarkers(player, session, atlas);
             }
             sendRegions(player, session, atlas);
+            sendSheets(player, session, atlas);
         }
     }
 
@@ -116,6 +119,23 @@ public final class MapAtlasStreamer {
         }
         PacketDistributor.sendToPlayer(player, new MapMarkersS2CPayload(visible));
         session.clearMarkersDirty();
+    }
+
+    /** Sends the close view of where the reader is looking, from the middle of their page outwards. */
+    private static void sendSheets(ServerPlayer player, MapSession session, MapAtlas atlas) {
+        MapSheetBook book = atlas.sheets(session.dimension());
+        List<Long> keys = session.nextSheets(MapSheetsS2CPayload.MAX_SHEETS, key -> book.packed(key) != null);
+        if (keys.isEmpty()) {
+            return;
+        }
+        List<MapSheetsS2CPayload.Packed> sheets = new ArrayList<>(keys.size());
+        for (long key : keys) {
+            byte[] packed = book.packed(key);
+            if (packed != null) {
+                sheets.add(new MapSheetsS2CPayload.Packed(key, packed));
+            }
+        }
+        PacketDistributor.sendToPlayer(player, new MapSheetsS2CPayload(session.dimension(), sheets));
     }
 
     private static void sendRegions(ServerPlayer player, MapSession session, MapAtlas atlas) {

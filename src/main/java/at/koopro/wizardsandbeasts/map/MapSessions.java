@@ -32,6 +32,7 @@ public final class MapSessions {
 
     public static MapSession open(ServerPlayer player, UUID mapId) {
         MapSession session = new MapSession(mapId, player.level().dimension().identifier());
+        session.lookAt(player.getBlockX() >> 4, player.getBlockZ() >> 4, 8);
         SESSIONS.put(player.getUUID(), session);
         return session;
     }
@@ -62,6 +63,15 @@ public final class MapSessions {
         for (MapSession session : SESSIONS.values()) {
             if (session.mapId().equals(mapId) && session.dimension().equals(dimension)) {
                 session.invalidateRegion(regionKey);
+            }
+        }
+    }
+
+    /** Marks a close-view sheet stale for every open map that draws from the same atlas. */
+    public static void invalidateSheet(UUID mapId, Identifier dimension, long sheetKey) {
+        for (MapSession session : SESSIONS.values()) {
+            if (session.mapId().equals(mapId) && session.dimension().equals(dimension)) {
+                session.invalidateSheet(sheetKey);
             }
         }
     }
@@ -107,6 +117,7 @@ public final class MapSessions {
         MapSession session = SESSIONS.get(event.getEntity().getUUID());
         if (session != null) {
             session.moveTo(event.getTo().identifier());
+            session.lookAt(event.getEntity().getBlockX() >> 4, event.getEntity().getBlockZ() >> 4, 8);
         }
     }
 }

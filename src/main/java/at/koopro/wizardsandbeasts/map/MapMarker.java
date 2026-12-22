@@ -22,8 +22,7 @@ import java.util.UUID;
  * <p>{@link #label} is a raw string rather than a {@code Component} because the two kinds of label
  * this holds want opposite treatment: a discovered landmark's name is a translation key that must
  * render in each viewer's own language, while a waypoint's name is text a player typed and must
- * render back exactly as typed. {@link #displayLabel} resolves the distinction at draw time via the
- * {@code translatable} flag, which is set once at creation by whoever knew which kind it was.
+ * render back exactly as typed. The {@code translatable} flag tells them apart at draw time, which is set once at creation by whoever knew which kind it was.
  */
 public record MapMarker(
         UUID id,
@@ -36,7 +35,7 @@ public record MapMarker(
         MapMarkerSource source,
         /** Who may see and edit this. Empty means everyone holding the map. */
         Optional<UUID> owner,
-        /** Hidden markers stay in the list and off the parchment — the player's own choice. */
+        /** Written by older maps, which let a place be hidden. Kept so their saves still read; nothing sets it. */
         boolean hidden,
         /** Game time this was first recorded, which drives the brief reveal shimmer. */
         long discoveredAt
@@ -104,15 +103,5 @@ public record MapMarker(
     public MapMarker withLabel(String newLabel) {
         return new MapMarker(id, type, dimension, x, z, newLabel, false, source, owner, hidden,
                 discoveredAt);
-    }
-
-    public MapMarker withType(Identifier newType) {
-        return new MapMarker(id, newType, dimension, x, z, label, translatable, source, owner,
-                hidden, discoveredAt);
-    }
-
-    public MapMarker withHidden(boolean newHidden) {
-        return new MapMarker(id, type, dimension, x, z, label, translatable, source, owner,
-                newHidden, discoveredAt);
     }
 }

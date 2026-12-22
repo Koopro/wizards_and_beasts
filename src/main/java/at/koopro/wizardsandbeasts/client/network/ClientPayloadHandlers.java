@@ -487,6 +487,11 @@ public final class ClientPayloadHandlers {
         MapClientHandler.handleMapRegion(pkt, ctx);
     }
 
+    public static void handleMapSheets(
+            at.koopro.wizardsandbeasts.network.map.MapSheetsS2CPayload pkt, IPayloadContext ctx) {
+        MapClientHandler.handleMapSheets(pkt, ctx);
+    }
+
     public static void handleMapMarkers(
             at.koopro.wizardsandbeasts.network.map.MapMarkersS2CPayload pkt, IPayloadContext ctx) {
         MapClientHandler.handleMapMarkers(pkt, ctx);

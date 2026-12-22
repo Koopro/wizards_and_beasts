@@ -42,47 +42,20 @@ public final class MapMarkerService {
      * world border so a crafted packet cannot park a marker at two billion blocks and make every
      * client's coordinate label overflow its panel.
      */
-    public static Result createWaypoint(ServerPlayer player, MapAtlas atlas, Identifier type,
-                                        Identifier dimension, int x, int z, String label) {
+    public static Result createWaypoint(ServerPlayer player, MapAtlas atlas, Identifier dimension,
+                                        int x, int z, String label) {
         UUID owner = player.getUUID();
         if (atlas.waypointCount(owner) >= MapAtlas.MAX_WAYPOINTS_PER_PLAYER) {
             return Result.FULL;
         }
-        Identifier resolved = MapMarkerTypes.WAYPOINT_ICONS.contains(type) ? type : MapMarkerTypes.WAYPOINT;
         BlockPos pos = clampToBorder(player.level(), x, z);
-        atlas.put(MapMarker.waypoint(resolved, dimension, pos, sanitize(label), owner,
+        atlas.put(MapMarker.waypoint(MapMarkerTypes.WAYPOINT, dimension, pos, sanitize(label), owner,
                 player.level().getGameTime()));
         return Result.OK;
     }
 
     public static Result rename(ServerPlayer player, MapAtlas atlas, UUID markerId, String label) {
         return edit(player, atlas, markerId, marker -> marker.withLabel(sanitize(label)));
-    }
-
-    public static Result retype(ServerPlayer player, MapAtlas atlas, UUID markerId, Identifier type) {
-        if (!MapMarkerTypes.WAYPOINT_ICONS.contains(type)) {
-            return Result.DENIED;
-        }
-        return edit(player, atlas, markerId, marker -> marker.withType(type));
-    }
-
-    /**
-     * Hiding is allowed on discoveries as well as on pins.
-     *
-     * <p>The reason it is not routed through {@link #edit} is that hiding is not editing: the
-     * marker's content is untouched and the player is only saying they do not want to look at it.
-     * Refusing to let someone tidy a cluttered map would be the wrong reading of "not editable".
-     */
-    public static Result setHidden(ServerPlayer player, MapAtlas atlas, UUID markerId, boolean hidden) {
-        MapMarker marker = atlas.marker(markerId);
-        if (marker == null) {
-            return Result.NOT_FOUND;
-        }
-        if (!marker.visibleTo(player.getUUID())) {
-            return Result.DENIED;
-        }
-        atlas.put(marker.withHidden(hidden));
-        return Result.OK;
     }
 
     public static Result delete(ServerPlayer player, MapAtlas atlas, UUID markerId) {

@@ -1,8 +1,5 @@
 {
-  "icon": 23,
-  "tint": "#4A2B18",
-  "size": 16,
+  "drawing": "street",
   "name": "map.wizards_and_beasts.marker.diagon_alley",
-  "legend": "wizarding",
-  "labelled": true
+  "heading": true
 }

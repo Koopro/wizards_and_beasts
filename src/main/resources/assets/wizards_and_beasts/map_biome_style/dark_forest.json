@@ -2,6 +2,5 @@
   "biomes": [
     "minecraft:dark_forest"
   ],
-  "tile": 10,
-  "tint": "#3E5433"
+  "growth": "trees"
 }

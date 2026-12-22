@@ -136,6 +136,15 @@ All notable changes to this project are documented in this file.
   a plain name, a line that says what it does, and its value in seconds, coins or hearts instead of ticks and Knuts.
 - **Added:** a setting that differs from how the mod came can be put back, alone or with its whole page. On somebody
   else's server the sheet says that the server's own settings count.
+- **Changed:** the Marauder's Map is drawn anew. One folded sheet: the Marauders' heading and what to show on the flap,
+  the world on the rest. Close to, it is a floor plan of every room you have been in, with walls, doors, counters, stairs
+  and the names off the shop signs; out of doors it shows single trees, shores, paths, bridges, contour lines and the
+  mouths of caves. Pulled back it becomes the country, with Hogwarts and the villages as small drawings.
+- **Added:** the map tells upper floors, the street and the cellars apart. Whoever is on another floor is drawn pale.
+- **Changed:** a mark on the map is a red cross with a name you write on the parchment (right click). The nine mark icons
+  and the two side panels are gone.
+- **Changed:** the oath is spoken over the same sheet, bare; the ink runs out from the wand's tip.
+- **Fixed:** the map no longer gives away the Chamber of Secrets. It is not drawn, and whoever goes in disappears.
 
 ### One style for models and textures (2026-12-21)
 
