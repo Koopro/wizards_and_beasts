@@ -258,8 +258,12 @@ public class WizardsConfigScreen extends ScaledParchmentScreen {
             AbstractWidget w = row.widget();
             if (w instanceof ConfigWidgets.Dial) {
                 place(w, r - CONTROL_W, y + CONTROL_DY, DIAL_W, CONTROL_H);
-            } else if (w instanceof EditBox) {
+            } else if (w instanceof EditBox box) {
                 place(w, r - FIELD_W, y + CONTROL_DY, FIELD_W, CONTROL_H);
+                if (!box.isFocused()) {
+                    // Filled before it had its width, the box had scrolled its own number out of sight.
+                    box.moveCursorToEnd(false);
+                }
             } else if (w != null) {
                 int across = row.value().get() instanceof Boolean ? TOGGLE_W : CHOICE_W;
                 place(w, r - across, y + CONTROL_DY, across, CONTROL_H);
@@ -389,14 +393,16 @@ public class WizardsConfigScreen extends ScaledParchmentScreen {
     private void drawRow(GuiGraphics g, Row row, int y) {
         int x = left() + PAGE_X;
         int r = rowRight();
-        int textW = r - CONTROL_W - 8 - x;
+        // A list has a count and no control, and its second line says where it is written.
+        boolean listed = row.value().get() instanceof List<?>;
+        int textW = listed ? r - font.width(ConfigWidgets.listed((List<?>) row.value().get())) - 8 - x : r - CONTROL_W - 8 - x;
         Component name = ConfigWidgets.label(row.entry().key());
         if (searching()) {
             name = Component.translatable(KEY + "in_chapter", Component.translatable(row.chapter().nameKey()), name);
         }
         UiText.drawFit(g, font, S, name, x, y + 4, textW, S.ink());
         List<FormattedCharSequence> lines = font.split(ConfigWidgets.line(row.entry().key()), textW);
-        for (int i = 0; i < Math.min(2, lines.size()); i++) {
+        for (int i = 0; i < Math.min(listed ? 1 : 2, lines.size()); i++) {
             g.drawString(font, lines.get(i), x, y + 15 + i * 9, S.ink2(), false);
         }
         g.fill(x, y + ROW_H - 3, r, y + ROW_H - 2, WizardsPalette.PAGE_SHADE);
