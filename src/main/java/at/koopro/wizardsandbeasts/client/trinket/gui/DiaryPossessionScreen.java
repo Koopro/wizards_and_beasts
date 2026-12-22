@@ -17,10 +17,10 @@ public class DiaryPossessionScreen extends Screen {
     /** The writer's helplessness, one step above the black so it recedes. */
     private static final int ASIDE = 0xFF000000 | ChatFormatting.DARK_GRAY.getColor();
 
-    private final String line;
+    private final Component line;
     private int ticksLeft = DiaryService.POSSESSION_TICKS;
 
-    public DiaryPossessionScreen(String line) {
+    public DiaryPossessionScreen(Component line) {
         super(Component.literal("…"));
         this.line = line;
     }

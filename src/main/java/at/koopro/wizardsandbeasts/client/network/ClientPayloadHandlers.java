@@ -627,9 +627,11 @@ public final class ClientPayloadHandlers {
                                         IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
             if (pkt.possess()) {
-                ClientScreenHooksInvoker.invoke("openDiaryPossession", String.class, pkt.line());
+                ClientScreenHooksInvoker.invoke("openDiaryPossession",
+                        net.minecraft.network.chat.Component.class, pkt.line());
             } else {
-                ClientScreenHooksInvoker.invoke("appendDiaryReply", String.class, pkt.line(), int.class, pkt.tier());
+                ClientScreenHooksInvoker.invoke("appendDiaryReply",
+                        net.minecraft.network.chat.Component.class, pkt.line(), int.class, pkt.tier());
             }
         });
     }

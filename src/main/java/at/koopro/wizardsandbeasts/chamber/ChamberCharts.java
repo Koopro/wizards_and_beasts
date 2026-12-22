@@ -18,6 +18,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Serpent Chart: a vanilla explorer's map with an X over the nearest Chamber of Secrets whose basilisk still lives.
@@ -45,12 +46,10 @@ public final class ChamberCharts {
      */
     public static boolean offer(ServerPlayer player) {
         if (!ModuleManager.isEnabled(Module.CHAMBER_OF_SECRETS) || ChamberQuestService.quest(player).has(ChamberStage.CHARTED)
-                || !(player.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
+                || !(player.level() instanceof ServerLevel level)) {
             return false;
         }
-        ChamberBasilisk.Data cleared = ChamberBasilisk.Data.get(level);
-        SiteSearch.Site site = TreasureCharts.nearest(level, CHAMBERS, player.blockPosition(), SEARCH_RINGS,
-                s -> cleared.isSlain(new ChunkPos(s.startX(), s.startZ())));
+        SiteSearch.Site site = nearest(player);
         if (site == null) {
             return false;
         }
@@ -60,5 +59,16 @@ public final class ChamberCharts {
         ChamberQuestService.reach(player, ChamberStage.CHARTED);
         player.sendSystemMessage(Component.translatable(KEY + "chart.given"));
         return true;
+    }
+
+    /** The nearest Chamber whose basilisk still lives, or null: none within reach, or not in the Overworld. */
+    public static SiteSearch.@Nullable Site nearest(ServerPlayer player) {
+        if (!ModuleManager.isEnabled(Module.CHAMBER_OF_SECRETS) || !(player.level() instanceof ServerLevel level)
+                || level.dimension() != Level.OVERWORLD) {
+            return null;
+        }
+        ChamberBasilisk.Data cleared = ChamberBasilisk.Data.get(level);
+        return TreasureCharts.nearest(level, CHAMBERS, player.blockPosition(), SEARCH_RINGS,
+                s -> cleared.isSlain(new ChunkPos(s.startX(), s.startZ())));
     }
 }

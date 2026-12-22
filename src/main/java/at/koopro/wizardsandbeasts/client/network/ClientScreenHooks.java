@@ -118,11 +118,11 @@ public final class ClientScreenHooks {
         Minecraft.getInstance().setScreen(new at.koopro.wizardsandbeasts.client.trinket.gui.HowlerWriteScreen());
     }
 
-    public static void appendDiaryReply(String line, int tier) {
+    public static void appendDiaryReply(net.minecraft.network.chat.Component line, int tier) {
         DiaryWriteScreen.appendReply(line, tier);
     }
 
-    public static void openDiaryPossession(String line) {
+    public static void openDiaryPossession(net.minecraft.network.chat.Component line) {
         Minecraft.getInstance().setScreen(new DiaryPossessionScreen(line));
     }
 }

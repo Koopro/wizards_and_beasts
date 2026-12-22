@@ -423,6 +423,13 @@ public class ModDataComponents {
                             .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL)
                             .build());
 
+    /** What the diary remembers of whoever writes in it. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<at.koopro.wizardsandbeasts.artefact.diary.DiaryMemory>> DIARY_MEMORY =
+            DATA_COMPONENTS.register("diary_memory", () ->
+                    DataComponentType.<at.koopro.wizardsandbeasts.artefact.diary.DiaryMemory>builder()
+                            .persistent(at.koopro.wizardsandbeasts.artefact.diary.DiaryMemory.CODEC)
+                            .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Optional<UUID>>> DIARY_POSSESSING =
             DATA_COMPONENTS.register("diary_possessing", () ->
                     DataComponentType.<Optional<UUID>>builder()

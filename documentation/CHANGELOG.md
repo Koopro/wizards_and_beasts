@@ -108,6 +108,10 @@ All notable changes to this project are documented in this file.
 - **Added:** recipes for the Pensieve (needs an echo shard) and the memory vial; neither could be had in survival.
 - **Added:** the wand that chose you and the Sorting are memories.
 - **Changed:** at most 120 memories are kept; the faintest happy one fades first.
+- **Changed:** Tom Riddle's Diary answers what you write: names, people, and some twenty subjects from the Chamber to
+  Hagrid, in English and German. It remembers its writer and what they asked, on the book itself.
+- **Added:** once you have written enough he will say where the nearest Chamber of Secrets lies, and what lives in it.
+  Each true answer costs extra dark corruption. The blot on the page shows how far he has come.
 
 ### Spells sound like spells (2026-12-16)
 

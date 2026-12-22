@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.client.trinket.gui;
 
+import at.koopro.wizardsandbeasts.artefact.diary.DiaryService;
 import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
 import net.minecraft.resources.Identifier;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
@@ -8,10 +9,14 @@ import at.koopro.wizardsandbeasts.client.gui.util.UiContrast;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedTextField;
 import at.koopro.wizardsandbeasts.network.trinket.DiaryWriteC2SPayload;
+import at.koopro.wizardsandbeasts.registry.ModAttributes;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 import org.jspecify.annotations.Nullable;
@@ -24,9 +29,9 @@ import java.util.List;
  * <p>2026-12-16: an open spread in worn black leather instead of one ruled sheet. The pages are blank, as the
  * diary's were (CoS ch. 13), with only the owner's name and the year in old faded ink at the head of the left one.
  * What you write goes on the left page and sinks: each older line is paler than the one after it, the way Harry's
- * ink "shone brightly on the paper for a second" and was gone. Riddle answers on the right page in ink of his
- * own, darkening tier by tier towards blood red, so the two voices no longer share a column or need a
- * "T. M. Riddle:" label. The possession itself, where the diary swallows the screen, is
+ * ink "shone brightly on the paper for a second" and was gone. Riddle's answer stands beside the line it answers, on
+ * the right page, in ink of his own that darkens tier by tier towards blood red. The blot in the corner grows with
+ * your dark corruption: it is how far he has come. The possession itself, where the diary swallows the screen, is
  * {@link DiaryPossessionScreen} and stays dark.
  */
 public class DiaryWriteScreen extends Screen {
@@ -56,6 +61,9 @@ public class DiaryWriteScreen extends Screen {
     private static final int TEXT_W = PAGE_W - 2 * MARGIN_X;
     private static final int LEFT_X = COVER + MARGIN_X;
     private static final int RIGHT_X = PANEL_W / 2 + SPINE / 2 + MARGIN_X;
+    /** Where the talk begins on both pages, and the air between one exchange and the next. */
+    private static final int TALK_Y = TOP + 20;
+    private static final int EXCHANGE_GAP = 8;
     private static final int CONTROL_H = 16;
     private static final int CONTROL_Y = PANEL_H - COVER - 10 - CONTROL_H;
     private static final int WRITE_W = 38;
@@ -72,6 +80,11 @@ public class DiaryWriteScreen extends Screen {
     /** The owner's name and year: old ink, nearly gone. */
     private static final int OLD_INK = 0xFF9A8E72;
     private static final int DOTS = 0xFFA89C7E;
+    private static final int BLOT = 0xFF241A20;
+    /** The blot, drop by drop: x and y in from the page's lower outer corner, and radius. It fills in this order. */
+    private static final int[][] DROPS = {
+            {13, 11, 5}, {24, 6, 3}, {7, 22, 4}, {19, 14, 7}, {31, 13, 3}, {28, 5, 5}, {12, 26, 5}, {37, 6, 2},
+            {20, 27, 2}, {16, 12, 10}, {34, 20, 2}, {25, 9, 8}, {9, 34, 3}, {44, 10, 3}, {10, 20, 10}, {33, 7, 7}};
     /** Leather tab label: the page's cream on the cover's black. */
     private static final int TAB_INK = 0xFFE8DEC1;
     private static final int TAB_INK_OFF = 0xFF7A706A;
@@ -89,11 +102,18 @@ public class DiaryWriteScreen extends Screen {
             UiContrast.readableOn(0x8A1C1C, PAGE, UiContrast.AA_TEXT),
     };
 
-    /** One line on a page, unwrapped; it is split to the page width when drawn. */
-    private record Line(Component text, int colour) {}
+    /** A line of yours and what he answered to it; either may be missing. */
+    private static final class Exchange {
+        private final Component written;
+        private Component answer = Component.empty();
+        private int tier;
 
-    private final List<Line> written = new ArrayList<>();
-    private final List<Line> answers = new ArrayList<>();
+        private Exchange(Component written) {
+            this.written = written;
+        }
+    }
+
+    private final List<Exchange> talk = new ArrayList<>();
     private ThemedTextField input;
     private GuiScaleHelper.Layout layout;
     private int panelX;
@@ -103,25 +123,31 @@ public class DiaryWriteScreen extends Screen {
         super(Component.translatable(KEY + "title"));
     }
 
-    /** Appends one of Riddle's replies to the right-hand page. */
-    public static void appendReply(String line, int tier) {
-        if (active != null) {
-            int ink = REPLY_INK[Math.max(0, Math.min(REPLY_INK.length - 1, tier))];
-            add(active.answers, new Line(Component.literal(line), ink));
+    /** Riddle's reply, set beside the oldest line still waiting for one. */
+    public static void appendReply(Component line, int tier) {
+        if (active == null) {
+            return;
         }
+        Exchange waiting = active.talk.stream().filter(e -> e.answer.getString().isEmpty()).findFirst().orElse(null);
+        if (waiting == null) {
+            waiting = new Exchange(Component.empty());
+            active.add(waiting);
+        }
+        waiting.answer = line;
+        waiting.tier = Math.max(0, Math.min(REPLY_INK.length - 1, tier));
     }
 
     /** Writes a line on the left page as if the player had, without sending it: for the UI capture harness. */
     public static void writeForPreview(String line) {
         if (active != null) {
-            add(active.written, new Line(Component.literal(line), WRITER_INK));
+            active.add(new Exchange(Component.literal(line)));
         }
     }
 
-    private static void add(List<Line> page, Line line) {
-        page.add(line);
-        while (page.size() > MAX_LINES) {
-            page.remove(0);
+    private void add(Exchange exchange) {
+        talk.add(exchange);
+        while (talk.size() > MAX_LINES) {
+            talk.removeFirst();
         }
     }
 
@@ -151,7 +177,7 @@ public class DiaryWriteScreen extends Screen {
         if (text.isEmpty()) {
             return;
         }
-        add(written, new Line(Component.literal(text), WRITER_INK));
+        add(new Exchange(Component.literal(text)));
         ClientPacketDistributor.sendToServer(new DiaryWriteC2SPayload(text));
         input.setValue("");
     }
@@ -207,36 +233,77 @@ public class DiaryWriteScreen extends Screen {
             graphics.fill(x, panelY + CONTROL_Y + CONTROL_H - 1, x + 1, panelY + CONTROL_Y + CONTROL_H, DOTS);
         }
 
-        renderPage(graphics, written, panelX + LEFT_X, panelY + TOP + 20, panelY + CONTROL_Y - 6, true);
-        renderPage(graphics, answers, panelX + RIGHT_X, panelY + TOP + 2, panelY + PANEL_H - COVER - 8, false);
+        float corruption = corruption();
+        renderBlot(graphics, panelX + PANEL_W - COVER, panelY + PANEL_H - COVER, corruption);
+        renderTalk(graphics);
+        int tier = DiaryService.tierFor(corruption);
+        if (tier > 0) {
+            graphics.drawString(font, Component.translatable(KEY + "hand." + tier), panelX + RIGHT_X,
+                    panelY + CONTROL_Y + 5, HINT_INK, false);
+        }
 
         graphics.pose().popMatrix();
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     /**
-     * The newest lines that fit between {@code top} and {@code bottom}, oldest at the top, each wrapped to the page.
+     * The newest exchanges that fit above the writing line, oldest at the top, each answer level with what it answers.
      * On the writer's page each older line is paler: the ink sinks.
      */
-    private void renderPage(GuiGraphics graphics, List<Line> lines, int x, int top, int bottom, boolean sinks) {
-        int maxRows = (bottom - top) / LINE_H;
-        List<FormattedCharSequence> rows = new ArrayList<>();
-        List<Integer> colours = new ArrayList<>();
-        for (int i = lines.size() - 1; i >= 0 && rows.size() < maxRows; i--) {
-            Line line = lines.get(i);
-            int age = lines.size() - 1 - i;
-            int colour = sinks ? blend(PAGE, line.colour(), Math.max(SINK_FLOOR, 1.0f - SINK_STEP * age))
-                    : line.colour();
-            List<FormattedCharSequence> split = font.split(line.text(), TEXT_W);
-            for (int j = split.size() - 1; j >= 0 && rows.size() < maxRows; j--) {
-                rows.add(split.get(j));
-                colours.add(colour);
+    private void renderTalk(GuiGraphics graphics) {
+        int room = CONTROL_Y - 6 - TALK_Y;
+        int from = talk.size();
+        int used = 0;
+        while (from > 0) {
+            int height = heightOf(talk.get(from - 1)) + (used > 0 ? EXCHANGE_GAP : 0);
+            if (used > 0 && used + height > room) {
+                break;
             }
+            used += height;
+            from--;
         }
-        int y = top;
-        for (int k = rows.size() - 1; k >= 0; k--) {
-            graphics.drawString(font, rows.get(k), x, y, colours.get(k), false);
+        int y = panelY + TALK_Y;
+        for (int i = from; i < talk.size(); i++) {
+            Exchange exchange = talk.get(i);
+            int age = talk.size() - 1 - i;
+            int ink = blend(PAGE, WRITER_INK, Math.max(SINK_FLOOR, 1.0f - SINK_STEP * age));
+            lines(graphics, exchange.written, panelX + LEFT_X, y, ink);
+            lines(graphics, exchange.answer, panelX + RIGHT_X, y, REPLY_INK[exchange.tier]);
+            y += heightOf(exchange) + EXCHANGE_GAP;
+        }
+    }
+
+    private int heightOf(Exchange exchange) {
+        return LINE_H * Math.max(1, Math.max(font.split(exchange.written, TEXT_W).size(),
+                font.split(exchange.answer, TEXT_W).size()));
+    }
+
+    private void lines(GuiGraphics graphics, Component text, int x, int y, int colour) {
+        for (FormattedCharSequence line : font.split(text, TEXT_W)) {
+            graphics.drawString(font, line, x, y, colour, false);
             y += LINE_H;
+        }
+    }
+
+    private static float corruption() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        AttributeInstance corruption = player == null ? null : player.getAttribute(ModAttributes.DARK_CORRUPTION);
+        return corruption == null ? 0.0f : (float) corruption.getValue();
+    }
+
+    /** Ink running in from the corner, a drop more for every few points of corruption. */
+    private static void renderBlot(GuiGraphics graphics, int right, int bottom, float corruption) {
+        int drops = Math.min(DROPS.length, (int) (corruption / DiaryService.POSSESS_THRESHOLD * DROPS.length));
+        for (int i = 0; i < drops; i++) {
+            int[] drop = DROPS[i];
+            int cx = right - drop[0];
+            int cy = bottom - drop[1];
+            int r = drop[2];
+            for (int dy = -r; dy <= r; dy++) {
+                int half = (int) Math.sqrt(r * r + r - dy * dy);
+                graphics.fill(Math.max(cx - half, right - PAGE_W), cy + dy, Math.min(cx + half + 1, right - 1),
+                        Math.min(cy + dy + 1, bottom - 1), BLOT);
+            }
         }
     }
 

@@ -149,19 +149,22 @@ public final class UiScreenCapture {
     }
 
     /** Sixteen memorised places, the most a seasoned Apparator keeps: enough to make the list scroll. */
-    /** The diary mid-conversation: four lines of yours sinking on the left, Riddle's four tiers on the right. */
+    /** The diary mid-conversation: four lines of yours sinking, each with his answer beside it. */
     private static void openFilledDiary() {
         open(new at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen());
-        for (String line : new String[] {"Hello? Is anyone there?", "Who are you?", "Where is the Chamber?",
-                "I found your diary in the library. Can you hear me?"}) {
-            at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.writeForPreview(line);
-        }
-        at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.appendReply("My name is Tom Riddle.", 0);
-        at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.appendReply("How did you come by my diary?", 0);
-        at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.appendReply("I can show you, if you like.", 1);
-        at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.appendReply(
-                "The Chamber was opened fifty years ago. I know who did it.", 2);
-        at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.appendReply("Let me take you back.", 3);
+        String key = "diary.wizards_and_beasts.";
+        diaryLine("My name is Alex.", net.minecraft.network.chat.Component.translatable(key + "name", "Alex"), 0);
+        diaryLine("Steve gave it to me. Who are you?",
+                net.minecraft.network.chat.Component.translatable(key + "person.1", "Steve", "Alex"), 1);
+        diaryLine("What do you know about the Chamber?",
+                net.minecraft.network.chat.Component.translatable(key + "chamber", "Alex"), 2);
+        diaryLine("Where is it?", net.minecraft.network.chat.Component.translatable(key + "chamber_where.below",
+                net.minecraft.network.chat.Component.translatable(key + "way.n")), 3);
+    }
+
+    private static void diaryLine(String written, net.minecraft.network.chat.Component answer, int tier) {
+        at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.writeForPreview(written);
+        at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen.appendReply(answer, tier);
     }
 
     private static void openApparition() {
@@ -300,7 +303,7 @@ public final class UiScreenCapture {
                 Step.client("diary_write", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.DiaryWriteScreen())),
                 Step.client("diary_write_filled", UiScreenCapture::openFilledDiary),
                 Step.client("diary_possession", () -> open(new at.koopro.wizardsandbeasts.client.trinket.gui.DiaryPossessionScreen(
-                        "Let me tell you about the Chamber."))),
+                        net.minecraft.network.chat.Component.translatable("diary.wizards_and_beasts.other.3.0")))),
                 Step.client("config", () -> open(new at.koopro.wizardsandbeasts.client.gui.config.WizardsConfigScreen(null))),
                 Step.client("config_heritage", () -> open(
                         at.koopro.wizardsandbeasts.client.gui.config.WizardsConfigScreen.chapter(null, "Heritage"))),

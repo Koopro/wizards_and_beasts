@@ -15,7 +15,11 @@ import at.koopro.wizardsandbeasts.registry.DarkArtefactItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import at.koopro.wizardsandbeasts.registry.TrinketItemRegistry;
+import at.koopro.wizardsandbeasts.artefact.diary.DiaryMemory;
+import at.koopro.wizardsandbeasts.artefact.diary.DiaryService;
+import at.koopro.wizardsandbeasts.artefact.diary.DiaryTalk;
 import at.koopro.wizardsandbeasts.artefact.timeturner.TimeTurnerRules;
+import at.koopro.wizardsandbeasts.corruption.DarkCorruptionService;
 import at.koopro.wizardsandbeasts.artefact.timeturner.TimeTurnerService;
 import at.koopro.wizardsandbeasts.artefact.timeturner.TimeTurnerTrail;
 import net.minecraft.core.BlockPos;
@@ -61,6 +65,41 @@ public final class ArtefactTests {
                         + "one happy memory counts twice, nothing happens without a Pensieve, and a memory vial "
                         + "carries a memory to a friend, who can look at it but gains nothing from it",
                 ArtefactTests::pensieveTakesPainAndFillsVials);
+        tests.add("artefact_riddles_diary_listens",
+                "artefact: Riddle's diary keeps the writer's name and what they asked, refuses the way to the Chamber to "
+                        + "someone it hardly knows at no extra price, and starts from nothing for another hand",
+                ArtefactTests::riddlesDiaryListens);
+    }
+
+    private static void riddlesDiaryListens(GameTestHelper helper) {
+        ServerPlayer writer = player(helper, "DiaryWriter", GameType.SURVIVAL);
+        ServerPlayer other = player(helper, "DiaryOther", GameType.SURVIVAL);
+        try {
+            ItemStack diary = new ItemStack(DarkArtefactItemRegistry.RIDDLES_DIARY.get());
+            writer.setItemInHand(InteractionHand.MAIN_HAND, diary);
+            DiaryService.onWrite(writer, "My name is Ginny.");
+            float oneLine = DarkCorruptionService.get(writer);
+            check(helper, oneLine > 0f, () -> "writing cost nothing");
+            DiaryService.onWrite(writer, "What is the Chamber of Secrets?");
+            DiaryService.onWrite(writer, "Where is it?");
+            DiaryMemory memory = diary.getOrDefault(ModDataComponents.DIARY_MEMORY.get(), DiaryMemory.NOBODY);
+            check(helper, memory.name().equals("Ginny") && memory.lines() == 3, () -> "he remembers " + memory);
+            check(helper, memory.last() == DiaryTalk.Topic.CHAMBER_WHERE && memory.knows(DiaryTalk.Topic.CHAMBER)
+                    && !memory.knows(DiaryTalk.Topic.CHAMBER_WHERE), () -> "he remembers the talk wrongly: " + memory);
+            check(helper, Math.abs(DarkCorruptionService.get(writer) - 3 * oneLine) < 0.01f,
+                    () -> "a refusal was charged for: " + DarkCorruptionService.get(writer));
+
+            writer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            other.setItemInHand(InteractionHand.MAIN_HAND, diary);
+            DiaryService.onWrite(other, "It rained.");
+            DiaryMemory theirs = diary.getOrDefault(ModDataComponents.DIARY_MEMORY.get(), DiaryMemory.NOBODY);
+            check(helper, theirs.name().isEmpty() && theirs.topics().isEmpty() && theirs.lines() == 1,
+                    () -> "he took one writer for another: " + theirs);
+            helper.succeed();
+        } finally {
+            WizardTestSupport.retire(helper, writer);
+            WizardTestSupport.retire(helper, other);
+        }
     }
 
     private static void pensieveTakesPainAndFillsVials(GameTestHelper helper) {
