@@ -74,6 +74,9 @@ All notable changes to this project are documented in this file.
 - **Added:** three outfits can be put by on the wardrobe's rail and put on with a click. The real pieces move between
   wardrobe and inventory; a missing piece is named, a cursed one stays on.
 - **Changed:** the figure in the wardrobe's mirror looks at you instead of turning after the pointer.
+- **Changed:** the Creatures page shows each companion with its likeness, what it is doing and where, and what it
+  likes; the Field Journal is one bar, with the three pages nearest to their next depth and what they still need.
+  Orders and letting go are on the companions board only, a click away.
 - **Fixed:** a companion that trusts you but is not bonded yet took the order to follow and then stayed where it was.
   It follows now once it is told to; bonded ones follow unasked, as before.
 - **Fixed:** "in a any cauldron" in recipe tooltips and the Brewing Log.

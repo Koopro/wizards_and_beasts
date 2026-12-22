@@ -9,7 +9,6 @@ import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiTooltips;
-import at.koopro.wizardsandbeasts.client.gui.util.Whereabouts;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedTextField;
 import at.koopro.wizardsandbeasts.creature.companion.CompanionCommand;
 import at.koopro.wizardsandbeasts.creature.companion.CompanionRoster;
@@ -19,30 +18,22 @@ import at.koopro.wizardsandbeasts.creature.companion.PersonalityTrait;
 import at.koopro.wizardsandbeasts.network.companion.CompanionActionC2SPayload;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -80,8 +71,6 @@ public final class MenagerieScreen extends Screen {
     private static final int VALUE_X = 48;
     private static final int ROW = 11;
     private static final int BUTTON_H = 12;
-    /** How much of its frame a creature's hitbox fills; models outgrow it a little. */
-    private static final float PORTRAIT_FILL = 0.75f;
 
     private static final Identifier FRAME = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID,
             "textures/gui/container/wardrobe/frame.png");
@@ -99,7 +88,7 @@ public final class MenagerieScreen extends Screen {
     }
 
     private final List<Hit> hits = new ArrayList<>();
-    private final Map<Identifier, @Nullable LivingEntity> models = new HashMap<>();
+    private final CompanionPortraits portraits = new CompanionPortraits();
     private final ConfirmDialog confirm = new ConfirmDialog();
     private @Nullable UUID selected;
     /** The companion being named, while the name field is open. */
@@ -108,6 +97,12 @@ public final class MenagerieScreen extends Screen {
     private int scroll;
     private int left;
     private int top;
+
+    /** The board with this companion's sheet up. */
+    public MenagerieScreen(UUID companion) {
+        this();
+        this.selected = companion;
+    }
 
     public MenagerieScreen() {
         super(Component.translatable(KEY + "title"));
@@ -201,14 +196,14 @@ public final class MenagerieScreen extends Screen {
             } else if (card.contains(mouseX, mouseY)) {
                 g.fill(x + 1, y + 1, x + CARD_W - 1, y + CARD_H - 1, S.hoverWash());
             }
-            portrait(g, new Ui.Rect(x + 4, y + 4, CARD_PORTRAIT, CARD_PORTRAIT), e, mouseX, mouseY);
+            portraits.draw(g, S, new Ui.Rect(x + 4, y + 4, CARD_PORTRAIT, CARD_PORTRAIT), e, mouseX, mouseY);
             int tx = x + CARD_PORTRAIT + 9;
             int tw = CARD_W - CARD_PORTRAIT - 14;
             boolean named = !e.name().isEmpty();
             Component name = named ? Component.literal(e.name()) : Component.translatable(KEY + "unnamed");
             boolean cut = UiText.drawFit(g, font, S, name, tx, y + 5, tw, named && e.alive() ? S.ink() : S.ink3());
             UiTooltips.ifTruncated(g, font, cut && named, name, card, mouseX, mouseY);
-            UiText.drawFit(g, font, S, stageOf(e), tx, y + 16, tw, stageColour(e));
+            UiText.drawFit(g, font, S, CompanionText.stage(e), tx, y + 16, tw, stageColour(e));
             if (e.alive()) {
                 bar(g, tx, y + 28, tw, e.bond() / (float) Math.max(1, e.maxBond()), WizardsPalette.PAGE_RUBRIC);
             }
@@ -230,7 +225,7 @@ public final class MenagerieScreen extends Screen {
         int x = left + SHEET_X + PAD;
         int y = top + TOP_Y + 8;
         int w = SHEET_W - 2 * PAD;
-        portrait(g, new Ui.Rect(x, y, PORTRAIT, PORTRAIT), e, mouseX, mouseY);
+        portraits.draw(g, S, new Ui.Rect(x, y, PORTRAIT, PORTRAIT), e, mouseX, mouseY);
         int sx = x + PORTRAIT + 6;
         int sw = w - PORTRAIT - 6;
         drawTitle(g, id, e, sx, y, sw, mouseX, mouseY);
@@ -245,22 +240,23 @@ public final class MenagerieScreen extends Screen {
             UiText.drawFit(g, font, S, Component.translatable(KEY + "health", Mth.ceil(e.health()),
                     Mth.ceil(e.maxHealth())), sx, y + 49, sw, S.ink2());
         } else {
-            UiText.drawFit(g, font, S, stageOf(e), sx, y + 15, sw, S.ink3());
+            UiText.drawFit(g, font, S, CompanionText.stage(e), sx, y + 15, sw, S.ink3());
         }
 
         y += PORTRAIT + 5;
         if (!e.name().isEmpty()) {
-            y = row(g, x, y, w, Component.translatable(KEY + "kind"), speciesOf(e), mouseX, mouseY);
+            y = row(g, x, y, w, Component.translatable(KEY + "kind"), CompanionText.species(e), mouseX, mouseY);
         }
         if (e.alive() && !e.likes().isEmpty()) {
-            y = row(g, x, y, w, Component.translatable(KEY + "likes"), likes(e), mouseX, mouseY);
+            y = row(g, x, y, w, Component.translatable(KEY + "likes"), CompanionText.likes(e, 4), mouseX, mouseY);
         }
         if (!e.traits().isEmpty()) {
             String traits = String.join(", ", e.traits().stream()
                     .map(t -> Component.translatable(PersonalityTrait.key(t)).getString().toLowerCase(Locale.ROOT)).toList());
             y = row(g, x, y, w, Component.translatable(KEY + "nature"), Component.literal(traits), mouseX, mouseY);
         }
-        y = row(g, x, y, w, Component.translatable(KEY + (e.alive() ? "where" : "rests")), whereabouts(e), mouseX, mouseY);
+        y = row(g, x, y, w, Component.translatable(KEY + (e.alive() ? "where" : "rests")),
+                CompanionText.whereabouts(e, minecraft == null ? null : minecraft.player), mouseX, mouseY);
         if (!e.alive()) {
             return;
         }
@@ -292,7 +288,7 @@ public final class MenagerieScreen extends Screen {
             nameField.setWidth(titleW);
             return;
         }
-        Component title = nameOf(e);
+        Component title = CompanionText.name(e);
         boolean cut = UiText.drawFit(g, font, S, title, x, y + 1, titleW, S.heading());
         UiTooltips.ifTruncated(g, font, cut, title, new Ui.Rect(x, y, titleW, ROW), mouseX, mouseY);
     }
@@ -300,7 +296,7 @@ public final class MenagerieScreen extends Screen {
     private void drawOrders(GuiGraphics g, UUID id, CompanionRoster.Entry e, int x, int y, int w, int mouseX, int mouseY) {
         Component heading = Component.translatable(SHEET_KEY + "orders");
         g.drawString(font, heading, x, y, S.heading(), false);
-        Component now = e.told() ? Component.translatable(KEY + "now", lower(Component.translatable(e.mode().key())))
+        Component now = e.told() ? Component.translatable(KEY + "now", CompanionText.lower(Component.translatable(e.mode().key())))
                 : Component.translatable(KEY + "now.free");
         if (!e.usable().isEmpty()) {
             UiText.drawRight(g, font, S, now, x + w, y, S.ink2());
@@ -330,12 +326,12 @@ public final class MenagerieScreen extends Screen {
         g.renderOutline(rx, bottom, rw, BUTTON_H, WizardsPalette.PAGE_BAD);
         g.drawString(font, release, rx + 3, bottom + 2, WizardsPalette.PAGE_BAD, false);
         hits.add(new Hit(rx, bottom, rw, BUTTON_H, () -> confirm.open(
-                Component.translatable(KEY + "release.title", nameOf(e)), Component.translatable(KEY + "release.body"),
+                Component.translatable(KEY + "release.title", CompanionText.name(e)), Component.translatable(KEY + "release.body"),
                 release, Component.translatable("gui.cancel"), McStylePanel.ButtonTone.DANGER,
                 () -> send(id, CompanionActionC2SPayload.Action.RELEASE, CompanionCommand.FOLLOW))));
 
         List<String> locked = e.commands().stream().filter(c -> !e.usable().contains(c))
-                .map(c -> lower(Component.translatable(c.key()))).toList();
+                .map(c -> CompanionText.lower(Component.translatable(c.key()))).toList();
         if (e.usable().isEmpty()) {
             UiText.drawFit(g, font, S, Component.translatable(KEY + "no_orders"), x, y + 2, w, S.ink3());
         }
@@ -363,31 +359,6 @@ public final class MenagerieScreen extends Screen {
                     : step.training() == 0 ? Component.translatable(KEY + "next.mastered_bond")
                     : Component.translatable(KEY + "next.mastered_both", step.training(), step.bond());
         };
-    }
-
-    private static Component likes(CompanionRoster.Entry e) {
-        List<String> names = new ArrayList<>();
-        for (String id : e.likes()) {
-            Identifier item = Identifier.tryParse(id);
-            if (item != null && BuiltInRegistries.ITEM.containsKey(item)) {
-                names.add(lower(Component.translatable(BuiltInRegistries.ITEM.getValue(item).getDescriptionId())));
-            }
-        }
-        return Component.literal(String.join(", ", names));
-    }
-
-    /** Distance and direction in this world; elsewhere, the name of the world it is in. */
-    private Component whereabouts(CompanionRoster.Entry e) {
-        if (minecraft != null && minecraft.player != null
-                && minecraft.player.level().dimension().identifier().toString().equals(e.dimension())) {
-            return Whereabouts.of(minecraft.player.position(), new Vec3(e.x() + 0.5, e.y(), e.z() + 0.5));
-        }
-        String path = e.dimension().substring(e.dimension().indexOf(':') + 1);
-        return Component.literal(path.replace('_', ' ').replace('/', ' '));
-    }
-
-    private static String lower(Component text) {
-        return text.getString().toLowerCase(Locale.ROOT);
     }
 
     private void openNameField(UUID id, String current) {
@@ -429,45 +400,6 @@ public final class MenagerieScreen extends Screen {
     private static void bar(GuiGraphics g, int x, int y, int w, float f, int colour) {
         g.fill(x, y, x + w, y + 3, WizardsPalette.PAGE_SHADE);
         g.fill(x, y, x + Math.round(Mth.clamp(f, 0f, 1f) * w), y + 3, colour);
-    }
-
-    /** The creature in its frame, as large as the frame allows; an empty frame for one that is gone. */
-    private void portrait(GuiGraphics g, Ui.Rect frame, CompanionRoster.Entry e, int mouseX, int mouseY) {
-        Ui.inset(g, S, frame.x(), frame.y(), frame.w(), frame.h());
-        LivingEntity model = e.alive() ? model(e.species()) : null;
-        if (model == null) {
-            return;
-        }
-        int x = frame.x() + 1;
-        int y = frame.y() + 1;
-        int size = frame.w() - 2;
-        float reach = Math.max(0.5f, Math.max(model.getBbHeight(), model.getBbWidth()));
-        g.enableScissor(x, y, x + size, y + size);
-        InventoryScreen.renderEntityInInventoryFollowsMouse(g, x, y, x + size, y + size,
-                Math.max(4, Math.round(PORTRAIT_FILL * size / reach)), 0.0625f, mouseX, mouseY, model);
-        g.disableScissor();
-    }
-
-    private @Nullable LivingEntity model(Identifier species) {
-        return models.computeIfAbsent(species, id -> {
-            if (minecraft == null || minecraft.level == null) {
-                return null;
-            }
-            Entity entity = BuiltInRegistries.ENTITY_TYPE.getValue(id).create(minecraft.level, EntitySpawnReason.LOAD);
-            return entity instanceof LivingEntity living ? living : null;
-        });
-    }
-
-    private static Component speciesOf(CompanionRoster.Entry e) {
-        return Component.translatable(BuiltInRegistries.ENTITY_TYPE.getValue(e.species()).getDescriptionId());
-    }
-
-    private static Component nameOf(CompanionRoster.Entry e) {
-        return e.name().isEmpty() ? speciesOf(e) : Component.literal(e.name());
-    }
-
-    private static Component stageOf(CompanionRoster.Entry e) {
-        return Component.translatable(e.alive() ? e.stage().key() : "companion.wizards_and_beasts.memorial");
     }
 
     private static int stageColour(CompanionRoster.Entry e) {
@@ -535,7 +467,7 @@ public final class MenagerieScreen extends Screen {
 
     @Override
     public void removed() {
-        models.clear();
+        portraits.clear();
         super.removed();
     }
 }

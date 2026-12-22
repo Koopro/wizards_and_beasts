@@ -1,9 +1,23 @@
 package at.koopro.wizardsandbeasts.client.gui.character.tab;
 
-import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
-import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
+import at.koopro.wizardsandbeasts.bestiary.BestiaryEntry;
+import at.koopro.wizardsandbeasts.bestiary.BestiaryEntryRegistry;
+import at.koopro.wizardsandbeasts.bestiary.CreatureProfile;
+import at.koopro.wizardsandbeasts.bestiary.DiscoveryTier;
+import at.koopro.wizardsandbeasts.bestiary.EncounterRule;
+import at.koopro.wizardsandbeasts.bestiary.data.PlayerBestiaryData;
+import at.koopro.wizardsandbeasts.bestiary.journal.NextPage;
+import at.koopro.wizardsandbeasts.client.bestiary.ClientBestiaryCache;
+import at.koopro.wizardsandbeasts.client.bestiary.gui.BestiaryScreen;
 import at.koopro.wizardsandbeasts.client.companion.ClientCompanionState;
+import at.koopro.wizardsandbeasts.client.companion.gui.CompanionPortraits;
+import at.koopro.wizardsandbeasts.client.companion.gui.CompanionText;
+import at.koopro.wizardsandbeasts.client.companion.gui.MenagerieScreen;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
+import at.koopro.wizardsandbeasts.client.gui.character.widget.SheetDraw;
+import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.creature.companion.CompanionCommand;
 import at.koopro.wizardsandbeasts.creature.companion.CompanionMemory;
 import at.koopro.wizardsandbeasts.creature.companion.CompanionRoster;
@@ -13,60 +27,47 @@ import at.koopro.wizardsandbeasts.network.companion.CompanionActionC2SPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * Beasts tab: every companion the player owns — nearby, far away or remembered — and, for the one selected,
- * its bond, personality, training, abilities, family, story and the orders it takes.
+ * The Creatures page: the companions and how each of them is, then the Field Journal and the pages nearest to their
+ * next depth. A companion opens the board, where it is named and takes its orders; a journal line opens its page.
  *
- * <p>Reads {@link ClientCompanionState}, which is the owner's roster as the server last sent it; every number
- * is the server's. Order buttons send intents; the server finds the creature and decides whether it obeys.
+ * <p>Reads {@link ClientCompanionState} and {@link ClientBestiaryCache}, both as the server last sent them; the page
+ * asks for both again when it is opened.
  */
-public final class BeastsTab implements CharacterTab {
+@NullMarked
+public final class BeastsTab extends ScrollingTab {
 
+    private static final UiSurface S = UiSurface.PAGE;
     private static final String KEY = "gui.wizards_and_beasts.character_sheet.beasts.";
 
-    private static final int COLOR_SECTION = WizardsPalette.PAGE_RUBRIC;
-    private static final int COLOR_LABEL = WizardsPalette.PAGE_INK_2;
-    private static final int COLOR_VALUE = WizardsPalette.PAGE_INK;
-    private static final int COLOR_MUTED = WizardsPalette.PAGE_INK_3;
-    private static final int COLOR_GOOD = WizardsPalette.PAGE_GOOD;
-    private static final int COLOR_TRACK = WizardsPalette.PAGE_SHADE;
-    private static final int COLOR_FILL = WizardsPalette.GILT_DARK;
-    private static final int COLOR_SELECTED = 0x33A06A2C;
-    private static final int COLOR_BUTTON = WizardsPalette.PAGE_SHADE;
-    private static final int COLOR_BUTTON_HOVER = WizardsPalette.GILT;
-    private static final int COLOR_BUTTON_OFF = WizardsPalette.PAGE_INK_3;
+    private static final int PORTRAIT = 30;
+    private static final int ROW_H = 35;
+    private static final int LINE = 12;
+    private static final int SEGMENT_GAP = 4;
+    private static final int NEARLY = 3;
+    private static final int STORY_SHOWN = 4;
+    /** Frames between looks at the journal: a few a second, for data that changes with a packet. */
+    private static final int REBUILD_FRAMES = 20;
 
-    private static final int ROW_H = 9;
-    private static final int BAR_H = 3;
-    private static final int BUTTON_H = 11;
-    private static final int HISTORY_SHOWN = 6;
+    /** One "Nearly there" line. */
+    private record Nearly(Identifier entry, Component name, NextPage page) {}
 
-    private record Hit(int x, int y, int w, int h, Runnable action) {
-        boolean contains(double mx, double my) {
-            return mx >= x && mx < x + w && my >= y && my < y + h;
-        }
-    }
-
-    private final List<Hit> hits = new ArrayList<>();
-    private @Nullable UUID selected;
-    private @Nullable UUID releaseArmed;
-    private float scrollOffset;
-    private int lastTotalH;
-    private int clipTop;
-    private int clipBottom;
+    private final CompanionPortraits portraits = new CompanionPortraits();
+    private List<Nearly> nearly = List.of();
+    private int framesSinceBuild = REBUILD_FRAMES;
 
     @Override
     public String translationKey() {
@@ -75,172 +76,130 @@ public final class BeastsTab implements CharacterTab {
 
     @Override
     public void onShown() {
-        scrollOffset = 0f;
-        releaseArmed = null;
-        send(new UUID(0, 0), CompanionActionC2SPayload.Action.REFRESH, CompanionCommand.FOLLOW);
+        resetScroll();
+        framesSinceBuild = REBUILD_FRAMES;
+        if (Minecraft.getInstance().getConnection() != null) {
+            ClientPacketDistributor.sendToServer(new CompanionActionC2SPayload(new UUID(0, 0),
+                    CompanionActionC2SPayload.Action.REFRESH, CompanionCommand.FOLLOW));
+        }
     }
 
     @Override
-    public void render(@NonNull GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY, float partialTick) {
-        Font font = Minecraft.getInstance().font;
-        hits.clear();
-        clipTop = y;
-        clipBottom = y + h;
-        scrollOffset = Mth.clamp(scrollOffset, 0f, Math.max(0, lastTotalH - h));
-        g.enableScissor(x, y, x + w, y + h);
-        int cx = x + 2;
-        int cy = y + 2 - (int) scrollOffset;
-        int top = cy;
-        int innerW = w - 4 - TabScrollbar.WIDTH;
+    protected int drawContent(GuiGraphics g, Font font, int x, int y, int w, int mouseX, int mouseY) {
+        if (++framesSinceBuild >= REBUILD_FRAMES) {
+            framesSinceBuild = 0;
+            nearly = nearlyThere();
+        }
+        y = companions(g, font, x, y, w, mouseX, mouseY);
+        return journal(g, font, x, y + 2, w, mouseX, mouseY);
+    }
 
-        cy = journal(g, font, cx, cy, innerW);
+    // ── companions ────────────────────────────────────────────────────────
 
+    private int companions(GuiGraphics g, Font font, int x, int y, int w, int mouseX, int mouseY) {
         CompanionRoster roster = ClientCompanionState.get();
+        int living = 0;
+        int bonded = 0;
+        for (CompanionRoster.Entry e : roster.entries().values()) {
+            if (e.alive()) {
+                living++;
+                bonded += e.stage().atLeast(CompanionStage.BONDED) ? 1 : 0;
+            }
+        }
+        if (hovered(x, y, w, SheetDraw.HEAD_H, mouseX, mouseY)) {
+            tooltip(trust(roster));
+        }
+        y = SheetDraw.head(g, font, x, y, w, Component.translatable(KEY + "with_you"),
+                living == 0 ? null : Component.translatable(KEY + "answer_you", bonded, living), S.ink2());
         if (roster.entries().isEmpty()) {
-            cy = paragraph(g, font, cx, cy, innerW, Component.translatable(KEY + "none"), COLOR_VALUE);
-            cy = paragraph(g, font, cx, cy + 2, innerW, Component.translatable(KEY + "none_hint"), COLOR_MUTED);
-        } else {
-            if (selected == null || !roster.entries().containsKey(selected)) {
-                selected = roster.entries().keySet().iterator().next();
-            }
-            for (Map.Entry<UUID, CompanionRoster.Entry> e : roster.entries().entrySet()) {
-                cy = row(g, font, cx, cy, innerW, e.getKey(), e.getValue(), mouseX, mouseY);
-            }
-            cy += 4;
-            CompanionRoster.Entry entry = roster.entries().get(selected);
-            if (entry != null) {
-                cy = detail(g, font, cx, cy, innerW, selected, entry, mouseX, mouseY);
-            }
-            cy = trustLists(g, font, cx, cy + 4, innerW, roster);
+            UiText.drawFit(g, font, S, Component.translatable(KEY + "none"), x, y, w, S.ink());
+            return UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, Component.translatable(KEY + "none_hint"),
+                    x, y + LINE, w, 4) + 4;
         }
-
-        g.disableScissor();
-        lastTotalH = cy - top + 4;
-        TabScrollbar.draw(g, x, y, w, h, scrollOffset, lastTotalH);
-    }
-
-    /**
-     * The field journal in one line: how many creatures' pages stand at each depth. The journal is the other half of
-     * a wizard's life with beasts — the ones they know, not only the ones that follow them — and it is synced at
-     * login, so the line needs no request.
-     */
-    private static int journal(GuiGraphics g, Font font, int x, int y, int w) {
-        java.util.Map<at.koopro.wizardsandbeasts.bestiary.DiscoveryTier, Integer> counts =
-                new java.util.EnumMap<>(at.koopro.wizardsandbeasts.bestiary.DiscoveryTier.class);
-        for (at.koopro.wizardsandbeasts.bestiary.DiscoveryTier tier
-                : at.koopro.wizardsandbeasts.client.bestiary.ClientBestiaryCache.get().tiers().values()) {
-            counts.merge(tier, 1, Integer::sum);
-        }
-        Ui.rubric(g, font, Component.translatable(KEY + "journal").getString(), x, y);
-        y += ROW_H + 1;
-        y = paragraph(g, font, x, y, w, Component.translatable(KEY + "journal.tiers",
-                counts.getOrDefault(at.koopro.wizardsandbeasts.bestiary.DiscoveryTier.KNOWN, 0),
-                counts.getOrDefault(at.koopro.wizardsandbeasts.bestiary.DiscoveryTier.STUDIED, 0),
-                counts.getOrDefault(at.koopro.wizardsandbeasts.bestiary.DiscoveryTier.OBSERVED, 0),
-                counts.getOrDefault(at.koopro.wizardsandbeasts.bestiary.DiscoveryTier.ENCOUNTERED, 0)), COLOR_LABEL);
-        Ui.rubric(g, font, Component.translatable(KEY + "companions").getString(), x, y + 3);
-        return y + ROW_H + 4;
-    }
-
-    private static Component nameOf(CompanionRoster.Entry entry) {
-        Component species = Component.translatable(BuiltInRegistries.ENTITY_TYPE.getValue(entry.species()).getDescriptionId());
-        return entry.name().isEmpty() ? species : Component.literal(entry.name());
-    }
-
-    private int row(GuiGraphics g, Font font, int x, int y, int w, UUID id, CompanionRoster.Entry entry, int mx, int my) {
-        int h = ROW_H * 2;
-        if (id.equals(selected)) {
-            g.fill(x - 1, y - 1, x + w + 1, y + h, COLOR_SELECTED);
-        }
-        String stage = Component.translatable(entry.alive() ? entry.stage().key()
-                : "companion.wizards_and_beasts.memorial").getString();
-        g.drawString(font, UiText.fit(font, nameOf(entry).getString(), w - font.width(stage) - 4), x, y,
-                entry.alive() ? COLOR_VALUE : COLOR_MUTED, false);
-        g.drawString(font, stage, x + w - font.width(stage), y, entry.alive() ? stageColour(entry.stage()) : COLOR_MUTED,
-                false);
-        bar(g, x, y + ROW_H + 1, w, entry.bond() / (float) Math.max(1, entry.maxBond()));
-        if (y >= clipTop && y + h <= clipBottom) {
-            hits.add(new Hit(x, y, w, h, () -> {
-                selected = id;
-                releaseArmed = null;
-            }));
-        }
-        return y + h + 3;
-    }
-
-    private int detail(GuiGraphics g, Font font, int x, int y, int w, UUID id, CompanionRoster.Entry entry, int mx, int my) {
-        g.drawString(font, UiText.fit(font, nameOf(entry).getString(), w), x, y, COLOR_SECTION, false);
-        y += ROW_H + 1;
-        y = kv(g, font, x, y, w, "bond", entry.bond() + " / " + entry.maxBond());
-        if (entry.alive()) {
-            y = kv(g, font, x, y, w, "health", String.format(java.util.Locale.ROOT, "%.0f / %.0f",
-                    entry.health(), entry.maxHealth()));
-            y = kv(g, font, x, y, w, "mode", Component.translatable(entry.mode().key()).getString());
-        }
-        int target = entry.stage().atLeast(CompanionStage.TRAINED) ? entry.masteredAt() : entry.trainedAt();
-        y = kv(g, font, x, y, w, "training", entry.training() + " / " + target);
-        bar(g, x, y, w, entry.training() / (float) Math.max(1, target));
-        y += BAR_H + 3;
-
-        y = list(g, font, x, y, w, "personality", entry.traits().stream()
-                .map(t -> Component.translatable(PersonalityTrait.key(t)).getString()).toList());
-        y = list(g, font, x, y, w, "abilities", entry.abilities().stream()
-                .map(a -> Component.translatable(a).getString()).toList());
-
-        String where = entry.dimension().replace("minecraft:", "") + "  " + entry.x() + ", " + entry.y() + ", " + entry.z();
-        y = kv(g, font, x, y, w, entry.alive() ? "last_seen" : "rests_at", where);
-        if (entry.generation() > 0) {
-            y = kv(g, font, x, y, w, "lineage", Component.translatable(KEY + "generation", entry.generation(),
-                    String.join(" & ", entry.parents())).getString());
-        }
-
-        if (entry.alive() && !entry.commands().isEmpty()) {
-            g.drawString(font, Component.translatable(KEY + "orders").getString(), x, y, COLOR_LABEL, false);
-            y += ROW_H + 1;
-            int bx = x;
-            for (CompanionCommand command : entry.commands()) {
-                Component label = Component.translatable(command.key());
-                int bw = font.width(label) + 8;
-                if (bx + bw > x + w) {
-                    bx = x;
-                    y += BUTTON_H + 2;
-                }
-                boolean usable = entry.usable().contains(command);
-                boolean current = command == entry.mode();
-                bx = button(g, font, bx, y, label, usable, current, mx, my,
-                        () -> send(id, CompanionActionC2SPayload.Action.COMMAND, command)) + 3;
-            }
-            y += BUTTON_H + 3;
-            if (entry.usable().size() < entry.commands().size()) {
-                y = paragraph(g, font, x, y, w, Component.translatable(KEY + "orders_hint"), COLOR_MUTED);
-            }
-            boolean armed = id.equals(releaseArmed);
-            button(g, font, x, y + 1, Component.translatable(KEY + (armed ? "release_confirm" : "release")), true, armed,
-                    mx, my, () -> {
-                        if (id.equals(releaseArmed)) {
-                            send(id, CompanionActionC2SPayload.Action.RELEASE, CompanionCommand.FOLLOW);
-                            releaseArmed = null;
-                        } else {
-                            releaseArmed = id;
-                        }
-                    });
-            y += BUTTON_H + 5;
-        }
-
-        if (!entry.history().isEmpty()) {
-            g.drawString(font, Component.translatable(KEY + "history").getString(), x, y, COLOR_LABEL, false);
+        for (Map.Entry<UUID, CompanionRoster.Entry> each : roster.entries().entrySet()) {
+            companion(g, font, x, y, w, each.getKey(), each.getValue(), mouseX, mouseY);
             y += ROW_H;
-            List<CompanionMemory.HistoryEntry> history = entry.history();
-            for (int i = history.size() - 1; i >= Math.max(0, history.size() - HISTORY_SHOWN); i--) {
-                CompanionMemory.HistoryEntry note = history.get(i);
-                Component arg = note.key().endsWith(".stage")
-                        ? Component.translatable(stageKey(note.arg())) : Component.literal(note.arg());
-                Component line = Component.translatable(KEY + "day", note.day())
-                        .append(" · ").append(Component.translatable(note.key(), arg));
-                y = paragraph(g, font, x + 2, y, w - 2, line, COLOR_MUTED);
-            }
         }
         return y;
+    }
+
+    private void companion(GuiGraphics g, Font font, int x, int y, int w, UUID id, CompanionRoster.Entry e,
+                           int mouseX, int mouseY) {
+        if (hovered(x, y, w, PORTRAIT, mouseX, mouseY)) {
+            g.fill(x, y, x + w, y + PORTRAIT, S.hoverWash());
+            tooltip(more(e));
+        }
+        clickable(x, y, w, PORTRAIT, () -> Minecraft.getInstance().setScreen(new MenagerieScreen(id)));
+        portraits.draw(g, S, new Ui.Rect(x, y, PORTRAIT, PORTRAIT), e, mouseX, mouseY);
+
+        int tx = x + PORTRAIT + 6;
+        int tw = w - PORTRAIT - 6;
+        boolean named = !e.name().isEmpty();
+        pair(g, font, tx, y + 1, tw, named ? Component.literal(e.name()) : Component.translatable(CompanionText.KEY + "unnamed"),
+                named && e.alive() ? S.ink() : S.ink3(), CompanionText.species(e), S.ink3());
+        boolean hurt = e.alive() && e.health() < e.maxHealth() * 0.5f;
+        Component aside = !e.alive() ? Component.empty() : hurt ? Component.translatable(KEY + "hurt")
+                : e.likes().isEmpty() ? Component.empty()
+                : Component.translatable(KEY + "likes", CompanionText.likes(e, 1));
+        pair(g, font, tx, y + 12, tw, CompanionText.doing(e, Minecraft.getInstance().player), S.ink2(),
+                aside, hurt ? S.bad() : S.ink2());
+        if (e.alive()) {
+            SheetDraw.bar(g, tx, y + 24, tw, e.bond() / (float) Math.max(1, e.maxBond()), WizardsPalette.PAGE_RUBRIC);
+        }
+    }
+
+    /** Two texts on one line. The left one, which says more, keeps its room; the right one gives way. */
+    private static void pair(GuiGraphics g, Font font, int x, int y, int w, Component left, int leftInk,
+                             Component right, int rightInk) {
+        UiText.drawFit(g, font, S, left, x, y, w, leftInk);
+        int room = w - font.width(left) - 6;
+        if (room > 20) {
+            String shown = UiText.fit(font, right.getString(), room);
+            g.drawString(font, shown, x + w - font.width(shown), y, rightInk, false);
+        }
+    }
+
+    /** The hover card: what the row has no room for. */
+    private static List<Component> more(CompanionRoster.Entry e) {
+        List<Component> out = new ArrayList<>();
+        out.add(CompanionText.name(e));
+        out.add(CompanionText.stage(e));
+        if (!e.traits().isEmpty()) {
+            out.add(line("personality", e.traits().stream().map(t -> Component.translatable(PersonalityTrait.key(t)).getString())
+                    .toList()));
+        }
+        if (!e.abilities().isEmpty()) {
+            out.add(line("abilities", e.abilities().stream().map(a -> Component.translatable(a).getString()).toList()));
+        }
+        if (e.generation() > 0) {
+            out.add(line("lineage", List.of(Component.translatable(KEY + "generation", e.generation(),
+                    String.join(" & ", e.parents())).getString())));
+        }
+        List<CompanionMemory.HistoryEntry> story = e.history();
+        for (int i = story.size() - 1; i >= Math.max(0, story.size() - STORY_SHOWN); i--) {
+            CompanionMemory.HistoryEntry note = story.get(i);
+            Component arg = note.key().endsWith(".stage") ? Component.translatable(stageKey(note.arg()))
+                    : Component.literal(note.arg());
+            out.add(Component.translatable(KEY + "day", note.day()).append(" · ")
+                    .append(Component.translatable(note.key(), arg)));
+        }
+        out.add(Component.translatable(KEY + "open_board"));
+        return out;
+    }
+
+    /** Whom the companions trust and fight, and how that is changed. */
+    private static List<Component> trust(CompanionRoster roster) {
+        List<Component> out = new ArrayList<>();
+        out.add(Component.translatable(KEY + "companions"));
+        out.add(line("trusted", roster.trusted().stream().map(id -> roster.names().getOrDefault(id, "?")).toList()));
+        out.add(line("hostile", roster.hostile().stream().map(id -> roster.names().getOrDefault(id, "?")).toList()));
+        out.add(Component.translatable(KEY + "trust_hint"));
+        return out;
+    }
+
+    private static Component line(String key, List<String> items) {
+        return Component.translatable(KEY + key).append(": ").append(items.isEmpty()
+                ? Component.translatable(KEY + "nothing") : Component.literal(String.join(", ", items)));
     }
 
     private static String stageKey(String name) {
@@ -251,91 +210,102 @@ public final class BeastsTab implements CharacterTab {
         }
     }
 
-    private int trustLists(GuiGraphics g, Font font, int x, int y, int w, CompanionRoster roster) {
-        y = list(g, font, x, y, w, "trusted", roster.trusted().stream()
-                .map(id -> roster.names().getOrDefault(id, "?")).toList());
-        y = list(g, font, x, y, w, "hostile", roster.hostile().stream()
-                .map(id -> roster.names().getOrDefault(id, "?")).toList());
-        return paragraph(g, font, x, y, w, Component.translatable(KEY + "trust_hint"), COLOR_MUTED);
-    }
+    // ── the Field Journal ─────────────────────────────────────────────────
 
-    private static int kv(GuiGraphics g, Font font, int x, int y, int w, String key, String value) {
-        String label = Component.translatable(KEY + key).getString() + ": ";
-        g.drawString(font, label, x, y, COLOR_LABEL, false);
-        g.drawString(font, UiText.fit(font, value, w - font.width(label)), x + font.width(label), y, COLOR_VALUE,
-                false);
-        return y + ROW_H;
-    }
-
-    private static int list(GuiGraphics g, Font font, int x, int y, int w, String key, List<String> items) {
-        Component line = Component.translatable(KEY + key).append(": ").append(items.isEmpty()
-                ? Component.translatable(KEY + "nothing") : Component.literal(String.join(", ", items)));
-        return paragraph(g, font, x, y, w, line, COLOR_LABEL);
-    }
-
-    private int button(GuiGraphics g, Font font, int x, int y, Component label, boolean enabled, boolean current,
-                       int mx, int my, Runnable action) {
-        int w = font.width(label) + 8;
-        boolean hover = enabled && mx >= x && mx < x + w && my >= y && my < y + BUTTON_H;
-        g.fill(x, y, x + w, y + BUTTON_H, hover || current ? COLOR_BUTTON_HOVER : COLOR_BUTTON);
-        g.renderOutline(x, y, w, BUTTON_H, enabled ? COLOR_LABEL : COLOR_BUTTON_OFF);
-        g.drawString(font, label.getString(), x + 4, y + 2, enabled ? COLOR_VALUE : COLOR_BUTTON_OFF, false);
-        if (enabled && y >= clipTop && y + BUTTON_H <= clipBottom) {
-            hits.add(new Hit(x, y, w, BUTTON_H, action));
+    private int journal(GuiGraphics g, Font font, int x, int y, int w, int mouseX, int mouseY) {
+        Map<DiscoveryTier, Integer> counts = new EnumMap<>(DiscoveryTier.class);
+        for (DiscoveryTier tier : ClientBestiaryCache.get().tiers().values()) {
+            if (tier != DiscoveryTier.UNKNOWN) {
+                counts.merge(tier, 1, Integer::sum);
+            }
         }
-        return x + w;
-    }
+        int met = counts.values().stream().mapToInt(Integer::intValue).sum();
+        int all = Math.max(met, BestiaryEntryRegistry.clientGetAll().size());
+        int top = y;
+        y = SheetDraw.head(g, font, x, y, w, Component.translatable(KEY + "journal"),
+                Component.translatable(KEY + "journal.met", met, all), S.ink2());
+        if (met == 0) {
+            return UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, Component.translatable(KEY + "journal.none"),
+                    x, y, w, 3) + 4;
+        }
+        segments(g, font, x, y, w, counts, met);
+        y += 22;
+        if (hovered(x, top, w, y - top, mouseX, mouseY)) {
+            tooltip(List.of(Component.translatable(KEY + "journal"), Component.translatable(KEY + "journal.open")));
+        }
+        clickable(x, top, w, y - top, () -> Minecraft.getInstance().setScreen(new BestiaryScreen()));
 
-    private static int stageColour(CompanionStage stage) {
-        return switch (stage) {
-            case WILD, CURIOUS -> COLOR_MUTED;
-            case TRUSTING, BONDED -> COLOR_VALUE;
-            case TRAINED, MASTERED -> COLOR_GOOD;
-        };
-    }
-
-    private static int paragraph(GuiGraphics g, Font font, int x, int y, int w, Component text, int colour) {
-        for (FormattedCharSequence line : font.split(text, Math.max(20, w))) {
-            g.drawString(font, line, x, y, colour, false);
-            y += ROW_H;
+        if (!nearly.isEmpty()) {
+            g.drawString(font, Component.translatable(KEY + "nearly"), x, y, S.heading(), false);
+            y += LINE;
+            for (Nearly each : nearly) {
+                if (hovered(x, y - 2, w, LINE, mouseX, mouseY)) {
+                    g.fill(x, y - 2, x + w, y - 2 + LINE, S.hoverWash());
+                }
+                Component how = how(each.page());
+                int howW = font.width(how);
+                UiText.drawFit(g, font, S, each.name(), x, y, w - howW - 6, S.ink());
+                g.drawString(font, how, x + w - howW, y, S.ink2(), false);
+                clickable(x, y - 2, w, LINE, () -> Minecraft.getInstance().setScreen(BestiaryScreen.openAt(each.entry())));
+                y += LINE;
+            }
         }
         return y;
     }
 
-    private static void bar(GuiGraphics g, int x, int y, int w, float fraction) {
-        g.fill(x, y, x + w, y + BAR_H, COLOR_TRACK);
-        int filled = Math.round(Mth.clamp(fraction, 0f, 1f) * w);
-        if (filled > 0) {
-            g.fill(x, y, x + filled, y + BAR_H, COLOR_FILL);
-        }
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) {
-            return false;
-        }
-        for (Hit hit : hits) {
-            if (hit.contains(mouseX, mouseY)) {
-                hit.action().run();
-                Minecraft.getInstance().getSoundManager().play(
-                        net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                                net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 0.6f));
-                return true;
+    /** One bar in four inks, deepest first: each part as long as its share, but never shorter than its label. */
+    private static void segments(GuiGraphics g, Font font, int x, int y, int w, Map<DiscoveryTier, Integer> counts, int met) {
+        DiscoveryTier[] order = {DiscoveryTier.KNOWN, DiscoveryTier.STUDIED, DiscoveryTier.OBSERVED, DiscoveryTier.ENCOUNTERED};
+        int[] inks = {WizardsPalette.GILT_DARK, S.good(), S.ink2(), S.ink3()};
+        List<DiscoveryTier> shown = new ArrayList<>();
+        int spare = w;
+        for (DiscoveryTier tier : order) {
+            if (counts.getOrDefault(tier, 0) > 0) {
+                shown.add(tier);
+                spare -= font.width(count(tier, counts)) + (shown.size() > 1 ? SEGMENT_GAP : 0);
             }
         }
-        return false;
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        scrollOffset -= (float) (delta * 10.0);
-        return true;
-    }
-
-    private static void send(UUID id, CompanionActionC2SPayload.Action action, CompanionCommand command) {
-        if (Minecraft.getInstance().getConnection() != null) {
-            ClientPacketDistributor.sendToServer(new CompanionActionC2SPayload(id, action, command));
+        spare = Math.max(0, spare);
+        for (DiscoveryTier tier : shown) {
+            Component label = count(tier, counts);
+            int width = font.width(label) + spare * counts.get(tier) / met;
+            int ink = inks[List.of(order).indexOf(tier)];
+            g.fill(x, y, x + width, y + 6, ink);
+            g.drawString(font, label, x, y + 9, ink, false);
+            x += width + SEGMENT_GAP;
         }
+    }
+
+    private static Component count(DiscoveryTier tier, Map<DiscoveryTier, Integer> counts) {
+        return Component.translatable(KEY + "journal.count." + tier.name().toLowerCase(Locale.ROOT), counts.get(tier));
+    }
+
+    private static Component how(NextPage page) {
+        Component next = page.next().displayName();
+        String to = next.getString().toLowerCase(Locale.ROOT);
+        return switch (page.need()) {
+            case WATCH -> page.ticksLeft() <= 1200
+                    ? Component.translatable(KEY + "nearly.seconds", (page.ticksLeft() + 19) / 20, to)
+                    : Component.translatable(KEY + "nearly.minutes", (page.ticksLeft() + 1199) / 1200, to);
+            case ACT -> Component.translatable(KEY + "nearly." + page.act().getSerializedName(), to);
+            case SIGNATURE -> Component.translatable(KEY + "nearly.signature", to);
+        };
+    }
+
+    private static List<Nearly> nearlyThere() {
+        PlayerBestiaryData data = ClientBestiaryCache.get();
+        List<Nearly> out = new ArrayList<>();
+        data.tiers().forEach((id, tier) -> {
+            BestiaryEntry entry = BestiaryEntryRegistry.clientGet(id);
+            if (entry == null || !EncounterRule.automatic(entry.encounterTrigger())) {
+                return;
+            }
+            CreatureProfile profile = entry.profile().orElse(null);
+            NextPage.of(tier, data.observedTicks(id), profile == null ? List.of() : profile.study(),
+                    profile != null && profile.hasSignature())
+                    .ifPresent(page -> out.add(new Nearly(id, entry.displayName(), page)));
+        });
+        out.sort(Comparator.comparingDouble((Nearly n) -> -n.page().progress()).thenComparing(n -> n.entry().toString()));
+        return List.copyOf(out.subList(0, Math.min(NEARLY, out.size())));
     }
 }

@@ -91,6 +91,8 @@ public record CompanionActionC2SPayload(UUID companion, Action action, Companion
             }
             if (payload.action() == Action.REFRESH) {
                 CompanionRosterS2CPayload.send(player);
+                // The Creatures page also says how much watching a page still needs, which is not synced as it grows.
+                at.koopro.wizardsandbeasts.network.bestiary.BestiaryDataSyncPayload.syncToPlayer(player);
                 return;
             }
             BondableBeast beast = Companions.find(player, payload.companion());
