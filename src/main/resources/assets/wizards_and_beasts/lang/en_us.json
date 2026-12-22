@@ -9036,7 +9036,7 @@
   "gui.wizards_and_beasts.character_sheet.build.capstone.held": "Mastery: %s",
   "gui.wizards_and_beasts.character_sheet.build.capstone.open": "Capstone open: %s",
   "gui.wizards_and_beasts.character_sheet.build.capstone.shallow": "Capstone %s: %s more advanced node(s)",
-  "gui.wizards_and_beasts.character_sheet.build.capstone.taken": "%s: closed, you have a mastery",
+  "gui.wizards_and_beasts.character_sheet.build.capstone.taken": "%s: you have a mastery",
   "gui.wizards_and_beasts.character_sheet.build.capstone.sealed": "Capstone %s: sealed (module off)",
   "gui.wizards_and_beasts.character_sheet.build.next": "Next: %s",
   "wandcraft.wand.repair.wandkeeper": "Your hands find the grain, and the wand is whole again.",

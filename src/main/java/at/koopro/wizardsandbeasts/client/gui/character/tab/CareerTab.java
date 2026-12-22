@@ -114,10 +114,10 @@ public final class CareerTab extends ScrollingTab {
         return y;
     }
 
-    /** What is asked for, on two lines where one cuts off which brew or creature it is. Returns the y below it. */
+    /** What is asked for, on up to three lines where one cuts off which brew or creature it is. Returns the y below it. */
     private static int asked(GuiGraphics g, Font font, Component text, int x, int y, int w, int ink) {
         List<FormattedCharSequence> lines = font.split(text, w);
-        if (lines.size() > 2) {
+        if (lines.size() > 3) {
             UiText.drawFit(g, font, S, text, x, y, w, ink);
             return y + LINE;
         }

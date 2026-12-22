@@ -135,8 +135,15 @@ public final class BeastsTab extends ScrollingTab {
         int tx = x + PORTRAIT + 6;
         int tw = w - PORTRAIT - 6;
         boolean named = !e.name().isEmpty();
-        pair(g, font, tx, y + 1, tw, named ? Component.literal(e.name()) : Component.translatable(CompanionText.KEY + "unnamed"),
-                named && e.alive() ? S.ink() : S.ink3(), CompanionText.species(e), S.ink3());
+        Component species = CompanionText.species(e);
+        Component unnamed = Component.translatable(CompanionText.KEY + "unnamed");
+        if (named || font.width(unnamed) + 6 + font.width(species) <= tw) {
+            pair(g, font, tx, y + 1, tw, named ? Component.literal(e.name()) : unnamed,
+                    named && e.alive() ? S.ink() : S.ink3(), species, S.ink3());
+        } else {
+            // Without a name, what it is says more than that it has none.
+            UiText.drawFit(g, font, S, species, tx, y + 1, tw, S.ink3());
+        }
         boolean hurt = e.alive() && e.health() < e.maxHealth() * 0.5f;
         Component aside = !e.alive() ? Component.empty() : hurt ? Component.translatable(KEY + "hurt")
                 : e.likes().isEmpty() ? Component.empty()

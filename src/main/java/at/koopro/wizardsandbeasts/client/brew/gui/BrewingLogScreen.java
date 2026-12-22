@@ -67,6 +67,8 @@ public final class BrewingLogScreen extends Screen {
     private static final int LIST_TOP = 32;
     private static final int FOOT_H = 14;
     private static final int ING_H = 16;
+    /** A row whose name takes two lines. */
+    private static final int ING_H_LONG = 23;
     private static final int NUMBER_W = 14;
     private static final int REFRESH_TICKS = 10;
 
@@ -312,10 +314,11 @@ public final class BrewingLogScreen extends Screen {
                 g.renderItem(icon, x - 1, y);
             }
             Component name = BrewStepText.itemName(need.item());
-            UiText.drawFit(g, font, S, need.count() == 1 ? name : Component.translatable(KEY + "count", need.count(), name),
-                    x + 18, y + 4, w - 30, S.ink());
+            Component line = need.count() == 1 ? name : Component.translatable(KEY + "count", need.count(), name);
+            boolean two = font.width(line) > w - 30;
+            UiText.drawWrapped(g, font, S, UiText.Role.BODY, line, x + 18, y + (two ? 0 : 4), w - 30, 2);
             tickBox(g, x + w - 9, y + 4, e.met().get(i));
-            y += ING_H;
+            y += two ? ING_H_LONG : ING_H;
         }
         Ui.hairline(g, S, x, y + 2, w);
         y += 7;
