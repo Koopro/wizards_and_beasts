@@ -189,7 +189,7 @@ class ApprenticePathTest {
             }
         }
         String identity = "gui.wizards_and_beasts.character_sheet.identity.path.";
-        for (String state : List.of("done", "now", "later", "callout")) {
+        for (String state : List.of("done", "now", "later", "next", "step")) {
             if (!keys.contains(identity + state)) {
                 missing.add(identity + state);
             }
