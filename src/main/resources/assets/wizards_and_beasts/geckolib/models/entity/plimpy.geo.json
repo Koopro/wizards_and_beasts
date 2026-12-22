@@ -30,7 +30,16 @@
       9.92,
       0.0
      ],
-     "parent": "root",
+     "parent": "root"
+    },
+    {
+     "name": "head",
+     "pivot": [
+      0.0,
+      9.92,
+      0.0
+     ],
+     "parent": "body",
      "cubes": [
       {
        "origin": [
@@ -356,7 +365,7 @@
     },
     {
      "name": "eyelid_left",
-     "parent": "body",
+     "parent": "head",
      "pivot": [
       4.25,
       14,
@@ -383,7 +392,7 @@
     },
     {
      "name": "eyelid_right",
-     "parent": "body",
+     "parent": "head",
      "pivot": [
       -4.25,
       14,
