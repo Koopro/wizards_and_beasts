@@ -165,13 +165,13 @@ public final class WardrobeLook {
 
     /** Where outfit chip {@code i} sits on screen. */
     public static Ui.Rect chip(int x, int y, int i) {
-        return new Ui.Rect(x + CHIPS_X + i * (CHIP_W + CHIP_GAP), y + WardrobeLayout.RAIL_Y + 2, CHIP_W, CHIP_H);
+        return new Ui.Rect(x + CHIPS_X + i * (CHIP_W + CHIP_GAP), y + WardrobeLayout.RAIL_Y + 1, CHIP_W, CHIP_H);
     }
 
     /** The word at the rail's right end: Keep, or Save while a name is being written. */
     public static Ui.Rect keep(Font font, Component label, int x, int y) {
         int w = font.width(label) + 4;
-        return new Ui.Rect(x + W - 4 - w, y + WardrobeLayout.RAIL_Y + 2, w, CHIP_H);
+        return new Ui.Rect(x + W - 4 - w, y + WardrobeLayout.RAIL_Y + 1, w, CHIP_H);
     }
 
     /** The name field lies over the chips. */
@@ -185,7 +185,7 @@ public final class WardrobeLook {
         int top = y + WardrobeLayout.RAIL_Y;
         g.fill(x, top, x + W, top + WardrobeLayout.RAIL_H, WELL_LIP);
         g.fill(x + 1, top + 1, x + W - 1, top + WardrobeLayout.RAIL_H - 1, RAIL_WOOD);
-        g.drawString(font, Component.translatable("gui.wizards_and_beasts.wardrobe.outfits"), x + 6, top + 4,
+        g.drawString(font, Component.translatable("gui.wizards_and_beasts.wardrobe.outfits"), x + 6, top + 3,
                 WizardsPalette.PAGE_SHADE, false);
         Ui.Rect keep = keep(font, keepLabel, x, y);
         g.drawString(font, keepLabel, keep.x() + 2, keep.y() + 2, keepHovered ? WizardsPalette.PAGE_LIGHT : BRASS, false);
