@@ -177,7 +177,8 @@ public final class ThemedButton extends AbstractButton {
         int iconSpan = icon == null ? 0 : icon.w() + (label.isEmpty() ? 0 : ICON_GAP);
         // The room a label actually has, once the frame and any icon have taken theirs.
         int room = getWidth() - 2 * EDGE_PAD - iconSpan;
-        int textW = Math.min(font.width(label), room);
+        // Never negative: on a small icon-only button the room is, and that pushed the icon off centre.
+        int textW = Math.max(0, Math.min(font.width(label), room));
         // Icon and label are centred as one group, so a button reads as balanced whether or not it
         // carries an icon and whichever language the label is in.
         int groupX = getX() + (getWidth() - (iconSpan + textW)) / 2;
