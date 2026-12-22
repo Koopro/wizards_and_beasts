@@ -187,6 +187,10 @@ All notable changes to this project are documented in this file.
 - **Changed:** the Zouwu (golden, striped, red mane and a long ruffled rose tail, as in the films) and the Werewolf (gaunt,
   long-limbed, short snout, in all four coats and for transformed players) are rebuilt the same way; all animations are kept.
 - **Added:** players in werewolf, centaur or merperson shape blink like the creatures do.
+- **Fixed:** wings, necks, legs and feather tips no longer flicker or show pale seams and loose slivers, on the rebuilt
+  creatures and on older ones (winged horses, Hippogriff, Kelpie, dragons, cats). Closed eyelids cover the whole eye, the
+  Toad stands on its front feet, the Nundu's howl opens its jaw above the swollen throat, the
+  Wampus Cat's ear tips touch the ears, and the Kelpie's tail has no holes.
 - **Changed:** Gringotts white marble shows single veins that no longer repeat block after block, Diagon Alley street
   stone is laid as worn setts, and Knockturn slate splits in flat ledges.
 - **Changed:** the Bestiary's small portraits show the rebuilt creatures and dragons instead of their old models.

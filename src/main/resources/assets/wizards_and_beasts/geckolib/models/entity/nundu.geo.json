@@ -938,8 +938,8 @@
      "name": "throat",
      "pivot": [
       0.0,
-      30.86,
-      -35.2
+      32.0,
+      -47.0
      ],
      "parent": "head",
      "cubes": [
