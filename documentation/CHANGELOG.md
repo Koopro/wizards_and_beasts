@@ -169,6 +169,9 @@ All notable changes to this project are documented in this file.
   spots), the Ramora (silver, with a sucker on its head) and the Plimpy (round and mottled, on two legs) are rebuilt the
   same way.
 - **Fixed:** a dying Kappa falls over whole; its legs used to stay standing.
+- **Changed:** the Ghoul (slimy grey-green, buck teeth, ragged cloth), the Imp (grey, big ears, black claws), the Gnome (a
+  potato head on short legs) and the Pukwudgie (grey skin, vest and quiver) are rebuilt the same way; all animations are
+  kept.
 - **Changed:** Gringotts white marble shows single veins that no longer repeat block after block, Diagon Alley street
   stone is laid as worn setts, and Knockturn slate splits in flat ledges.
 - **Changed:** the Bestiary's small portraits show the rebuilt creatures and dragons instead of their old models.
