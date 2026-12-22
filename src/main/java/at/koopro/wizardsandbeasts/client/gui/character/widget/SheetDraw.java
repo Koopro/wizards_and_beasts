@@ -29,6 +29,7 @@ public final class SheetDraw {
     /** One counted square and the step to the next. */
     public static final int PIP = 6;
     public static final int PIP_STEP = 8;
+    public static final int TICK = 9;
     public static final int BUTTON_H = 11;
     private static final int BUTTON_PAD = 4;
 
@@ -69,6 +70,17 @@ public final class SheetDraw {
         for (int i = 0; i < size; i++) {
             int px = x + i * PIP_STEP;
             g.fill(px, y, px + PIP, y + PIP, i < count ? WizardsPalette.GILT_DARK : WizardsPalette.PAGE_SHADE);
+        }
+    }
+
+    /** A small box to tick, {@link #TICK} square. */
+    public static void tick(GuiGraphics g, int x, int y, boolean done) {
+        g.renderOutline(x, y, TICK, TICK, S.ink2());
+        if (done) {
+            for (int i = 0; i < 5; i++) {
+                int top = y + (i < 2 ? 3 + i : 6 - i);
+                g.fill(x + 2 + i, top, x + 3 + i, top + 2, S.good());
+            }
         }
     }
 

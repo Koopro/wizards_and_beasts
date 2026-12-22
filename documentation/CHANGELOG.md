@@ -80,6 +80,11 @@ All notable changes to this project are documented in this file.
 - **Fixed:** a companion that trusts you but is not bonded yet took the order to follow and then stayed where it was.
   It follows now once it is told to; bonded ones follow unasked, as before.
 - **Fixed:** "in a any cauldron" in recipe tooltips and the Brewing Log.
+- **Changed:** the sheet's Education page shows every examined subject on one scale from Troll to Outstanding with the
+  pass line drawn through it, says when the next sitting is and how many you would pass today, and explains what counts
+  for the subject you point at. A second, thinner line is the N.E.W.T. once the seat is earned.
+- **Changed:** the sheet's Profession page has rank and wage on a slip, the next rank as a list to tick off (career
+  experience is one of its lines), and today's offers as one line each. The letter and the terms are on the hover card.
 
 ### Spells sound like spells (2026-12-16)
 

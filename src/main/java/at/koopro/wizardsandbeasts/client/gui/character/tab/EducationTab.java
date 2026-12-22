@@ -1,26 +1,26 @@
 package at.koopro.wizardsandbeasts.client.gui.character.tab;
 
-import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
-import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
+import at.koopro.wizardsandbeasts.career.Profession;
+import at.koopro.wizardsandbeasts.career.ProfessionEligibility;
 import at.koopro.wizardsandbeasts.client.education.ClientEducationState;
-import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.education.ClientOWLCache;
+import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
+import at.koopro.wizardsandbeasts.client.gui.character.widget.SheetDraw;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.education.EducationView;
-import at.koopro.wizardsandbeasts.network.education.EducationActionC2SPayload;
+import at.koopro.wizardsandbeasts.education.exam.GradeScale;
 import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
 import at.koopro.wizardsandbeasts.education.exam.OWLGradeRules;
 import at.koopro.wizardsandbeasts.education.exam.OWLSubject;
-import at.koopro.wizardsandbeasts.career.Profession;
-import at.koopro.wizardsandbeasts.career.ProfessionEligibility;
 import at.koopro.wizardsandbeasts.education.exam.Qualification;
+import at.koopro.wizardsandbeasts.network.education.EducationActionC2SPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -28,36 +28,33 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Education tab: qualifications sat, every examined subject's coursework against its next grade, the latest
- * sitting's marks, the chosen career's requirements and what to do next.
+ * The Education page: when the examiners next sit and what they would mark today, then every examined subject on one
+ * scale from Troll to Outstanding with the pass line drawn through it, and what counts for the subject pointed at.
  *
- * <p>A readout. Everything drawn comes from {@link ClientEducationState} — the view the server built — plus the
- * synced grade sheets the career requirements are checked against with the same rule the server uses
- * ({@link ProfessionEligibility}). Sittings are opened at an examination desk, not here. Hovering a subject says what
- * counts for it and what its practical is.
+ * <p>A readout. Everything drawn comes from {@link ClientEducationState}, the view the server built, plus the synced
+ * grade sheets the career requirements are checked against with the rule the server uses
+ * ({@link ProfessionEligibility}). Sittings are opened at an examination desk, not here.
  */
-public final class EducationTab implements CharacterTab {
+@NullMarked
+public final class EducationTab extends ScrollingTab {
 
+    private static final UiSurface S = UiSurface.PAGE;
     private static final String KEY = "gui.wizards_and_beasts.character_sheet.education.";
 
-    private static final int COLOR_SECTION = WizardsPalette.PAGE_RUBRIC;
-    private static final int COLOR_LABEL = WizardsPalette.PAGE_INK_2;
-    private static final int COLOR_VALUE = WizardsPalette.PAGE_INK;
-    private static final int COLOR_MUTED = WizardsPalette.PAGE_INK_3;
-    private static final int COLOR_GOOD = WizardsPalette.PAGE_GOOD;
-    private static final int COLOR_BAR_TRACK = WizardsPalette.PAGE_SHADE;
-    private static final int COLOR_BAR_FILL = WizardsPalette.GILT_DARK;
+    private static final int CARD_H = 38;
+    private static final int ROW_H = 14;
+    private static final int LINE = 12;
+    /** Where the scale begins, the step from one grade to the next, and how wide each is inked. */
+    private static final int SCALE_X = 122;
+    private static final int GRADE_STEP = 13;
+    private static final int GRADE_W = 12;
+    private static final int COLOR_PASSING = WizardsPalette.GILT_DARK;
+    private static final int COLOR_FAILING = 0xFFB08A5A;
+    /** Troll to Outstanding, left to right. */
+    private static final OWLGrade[] SCALE = {OWLGrade.T, OWLGrade.D, OWLGrade.P, OWLGrade.A, OWLGrade.E, OWLGrade.O};
 
-    private static final int ROW_H = 9;
-    private static final int BAR_H = 3;
-
-    /** A subject's rows this frame, for the hover card. */
-    private record Hover(int y0, int y1, OWLSubject subject, String practical) {}
-
-    private final List<Hover> hovers = new ArrayList<>();
-    private @Nullable List<Component> tooltip;
-    private float scrollOffset = 0f;
-    private int lastTotalH = 0;
+    /** The subject last pointed at; what counts for it stays on the page after the pointer has left. */
+    private @Nullable OWLSubject chosen;
 
     @Override
     public String translationKey() {
@@ -66,225 +63,246 @@ public final class EducationTab implements CharacterTab {
 
     @Override
     public void onShown() {
-        scrollOffset = 0f;
+        resetScroll();
         if (Minecraft.getInstance().getConnection() != null) {
             ClientPacketDistributor.sendToServer(EducationActionC2SPayload.of(EducationActionC2SPayload.Action.VIEW));
         }
     }
 
     @Override
-    public void render(@NonNull GuiGraphics g, int x, int y, int w, int h, int mouseX, int mouseY, float partialTick) {
-        Font font = Minecraft.getInstance().font;
-        hovers.clear();
-        tooltip = null;
-        float maxScroll = Math.max(0, lastTotalH - h);
-        scrollOffset = Mth.clamp(scrollOffset, 0f, maxScroll);
-
-        g.enableScissor(x, y, x + w, y + h);
-        int cx = x + 2;
-        int cy = y + 2 - (int) scrollOffset;
-        int top = cy;
-        int innerW = w - 4 - TabScrollbar.WIDTH;
-
+    protected int drawContent(GuiGraphics g, Font font, int x, int y, int w, int mouseX, int mouseY) {
         EducationView view = ClientEducationState.get();
         if (!view.enabled()) {
-            cy = paragraph(g, font, cx, cy, innerW, Component.translatable(KEY + "off"), COLOR_MUTED);
-        } else {
-            // What to do next leads: it was last, below every subject, where a new wizard never scrolled to it.
-            if (!view.next().isEmpty()) {
-                cy = next(g, font, cx, cy, innerW, view) + 4;
-            }
-            cy = summary(g, font, cx, cy, innerW, view);
-            cy = subjects(g, font, cx, cy + 4, innerW, view);
-            cy = results(g, font, cx, cy + 4, innerW, view);
-            cy = career(g, font, cx, cy + 4, innerW);
+            return UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, Component.translatable(KEY + "off"), x, y, w, 3);
         }
-
-        g.disableScissor();
-        lastTotalH = cy - top + 4;
-        TabScrollbar.draw(g, x, y, w, h, scrollOffset, lastTotalH);
-
-        if (mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h) {
-            for (Hover hover : hovers) {
-                if (mouseY >= hover.y0() && mouseY < hover.y1()) {
-                    String id = hover.subject().name().toLowerCase(Locale.ROOT);
-                    tooltip = List.of(Component.translatable(hover.subject().translationKey()),
-                            Component.translatable(KEY + "counts." + id),
-                            Component.translatable(KEY + "practical", Component.translatable(hover.practical())));
-                    break;
-                }
-            }
-        }
+        y = sitting(g, font, x, y, w, view, mouseX, mouseY) + 7;
+        y = subjects(g, font, x, y, w, view, mouseX, mouseY);
+        y = results(g, font, x, y + 4, w, view);
+        y = career(g, font, x, y, w);
+        return UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, Component.translatable(KEY + "not_examined"), x, y, w, 2);
     }
 
-    private int summary(GuiGraphics g, Font font, int x, int y, int w, EducationView view) {
-        Ui.rubric(g, font, Component.translatable(KEY + "title").getString(), x, y);
-        y += ROW_H + 1;
+    // ── the slip: when, and what it would come to ─────────────────────────
+
+    private static int passes(EducationView view) {
+        return (int) view.subjects().stream().filter(line -> line.projected().passing).count();
+    }
+
+    private int sitting(GuiGraphics g, Font font, int x, int y, int w, EducationView view, int mouseX, int mouseY) {
         long now = gameTime();
-        y = row(g, font, x, y, w, Component.translatable(KEY + "sat", Component.translatable(Qualification.OWL.translationKey())),
-                Component.literal(String.valueOf(view.owlSittings())), COLOR_VALUE);
-        y = row(g, font, x, y, w, Component.translatable(KEY + "sat", Component.translatable(Qualification.NEWT.translationKey())),
-                Component.literal(String.valueOf(view.newtSittings())), COLOR_VALUE);
-        if (view.sitting() != null) {
-            EducationView.SittingView s = view.sitting();
-            long done = s.papers().stream().filter(EducationView.PaperLine::done).count();
-            y = paragraph(g, font, x, y + 1, w, Component.translatable(KEY + "sitting",
-                    Component.translatable(s.level().translationKey()), clock(s.deadline() - now), done, s.papers().size()),
-                    COLOR_GOOD);
+        long seats = view.subjects().stream().filter(EducationView.SubjectLine::newtSeat).count();
+        Component head;
+        Component where;
+        EducationView.SittingView open = view.sitting();
+        if (open != null) {
+            long done = open.papers().stream().filter(EducationView.PaperLine::done).count();
+            head = Component.translatable(KEY + "sitting", Component.translatable(open.level().translationKey()),
+                    clock(open.deadline() - now));
+            where = Component.translatable(KEY + "papers", done, open.papers().size());
         } else {
-            y = row(g, font, x, y, w, Component.translatable(KEY + "next_owl"), when(view.maySitOwl(), view.owlNext(), now),
-                    view.maySitOwl() ? COLOR_GOOD : COLOR_LABEL);
-            long seats = view.subjects().stream().filter(EducationView.SubjectLine::newtSeat).count();
-            Component newtWhen = seats == 0 ? Component.translatable(KEY + "no_seats")
-                    : when(view.maySitNewt(), view.newtNext(), now);
-            y = row(g, font, x, y, w, Component.translatable(KEY + "next_newt", seats), newtWhen,
-                    view.maySitNewt() ? COLOR_GOOD : COLOR_LABEL);
+            head = when("owl", view.maySitOwl(), view.owlNext(), now);
+            where = seats > 0 ? when("newt", view.maySitNewt(), view.newtNext(), now)
+                    : Component.translatable(KEY + "where");
         }
-        return y;
+        SheetDraw.card(g, x, y, w, CARD_H);
+        UiText.drawFit(g, font, S, head, x + 7, y + 4, w - 14, S.heading());
+        UiText.drawFit(g, font, S, where, x + 7, y + 15, w - 14, S.ink());
+        UiText.drawFit(g, font, S, Component.translatable(KEY + "today", passes(view), view.subjects().size()),
+                x + 7, y + 26, w - 14, S.ink2());
+        if (hovered(x, y, w, CARD_H, mouseX, mouseY)) {
+            List<Component> more = new ArrayList<>();
+            more.add(Component.translatable(KEY + "sat", view.owlSittings(), view.newtSittings()));
+            if (seats > 0) {
+                more.add(Component.translatable(KEY + "seats", seats));
+            }
+            more.addAll(view.next());
+            tooltip(more);
+        }
+        return y + CARD_H;
     }
 
-    private int subjects(GuiGraphics g, Font font, int x, int y, int w, EducationView view) {
-        Ui.rubric(g, font, Component.translatable(KEY + "subjects").getString(), x, y);
-        y += ROW_H + 1;
+    /** "O.W.L. sitting open now", "… tomorrow", "… in 3 days". */
+    private static Component when(String level, boolean open, long nextTick, long now) {
+        if (open) {
+            return Component.translatable(KEY + level + ".now");
+        }
+        long days = Math.max(1L, (nextTick - now + 23_999L) / 24_000L);
+        return days == 1 ? Component.translatable(KEY + level + ".tomorrow")
+                : Component.translatable(KEY + level + ".in_days", days);
+    }
+
+    // ── the subjects ──────────────────────────────────────────────────────
+
+    private int subjects(GuiGraphics g, Font font, int x, int y, int w, EducationView view, int mouseX, int mouseY) {
+        g.drawString(font, Component.translatable(KEY + "subject"), x, y, S.ink3(), false);
+        for (int i = 0; i < SCALE.length; i++) {
+            UiText.drawCentered(g, font, S, Component.literal(SCALE[i].name()), x + SCALE_X + i * GRADE_STEP + 6, y,
+                    SCALE[i].passing ? S.ink2() : S.ink3());
+        }
+        UiText.drawRight(g, font, S, Component.translatable(Qualification.OWL.translationKey()), x + w, y, S.ink3());
+        g.fill(x, y + 10, x + w, y + 11, WizardsPalette.PAGE_DEEP);
+        y += SheetDraw.HEAD_H;
+
         for (EducationView.SubjectLine line : view.subjects()) {
-            int y0 = y;
-            String record = gradeText(Qualification.OWL, line.owlRecord());
-            if (line.newtRecord() != null) {
-                record += "  " + gradeText(Qualification.NEWT, line.newtRecord());
+            if (hovered(x, y - 3, w, ROW_H, mouseX, mouseY)) {
+                chosen = line.subject();
+                tooltip(more(line));
             }
-            g.drawString(font, fit(font, Component.translatable(line.subject().translationKey()).getString(),
-                    w - font.width(record) - 6), x, y, COLOR_VALUE, false);
-            g.drawString(font, record, x + w - font.width(record), y,
-                    line.owlRecord() != null && line.owlRecord().passing ? COLOR_GOOD : COLOR_MUTED, false);
+        }
+        EducationView.SubjectLine shown = shown(view);
+        for (EducationView.SubjectLine line : view.subjects()) {
+            if (line == shown) {
+                g.fill(x, y - 3, x + w, y - 3 + ROW_H, S.hoverWash());
+            }
+            subject(g, font, x, y, w, line);
             y += ROW_H;
-            y = progress(g, font, x + 4, y, w - 4, Qualification.OWL, line.score(), line.owl(), line.projected(), line.lessons());
-            if (line.newtSeat() && line.hasNewt() && line.newtProjected() != null) {
-                y = progress(g, font, x + 4, y, w - 4, Qualification.NEWT, line.newtScore(), line.newt(),
-                        line.newtProjected(), 0);
-            } else if (line.hasNewt() && line.owlRecord() != null) {
-                g.drawString(font, fit(font, Component.translatable(KEY + "seat_needs", OWLGrade.E.name()).getString(),
-                        w - 4), x + 4, y, COLOR_MUTED, false);
-                y += ROW_H;
-            }
-            hovers.add(new Hover(y0, y, line.subject(), line.practical()));
-            y += 2;
         }
-        g.drawString(font, UiText.fit(font, Component.translatable(KEY + "not_examined").getString(), w),
-                x, y, COLOR_MUTED, false);
-        return y + ROW_H;
+        g.fill(x, y, x + w, y + 1, WizardsPalette.PAGE_DEEP);
+        y += 5;
+        return shown == null ? y : counts(g, font, x, y, w, shown);
     }
 
-    /** "Coursework A · 9/16 to O" over a thin bar. */
-    private int progress(GuiGraphics g, Font font, int x, int y, int w, Qualification level, int score, int[] ladder,
-                         OWLGrade projected, int lessons) {
-        int target = 0;
-        OWLGrade targetGrade = null;
-        OWLGrade[] steps = {OWLGrade.A, OWLGrade.E, OWLGrade.O};
-        for (int i = 0; i < 3; i++) {
-            if (score < ladder[i]) {
-                target = ladder[i];
-                targetGrade = steps[i];
-                break;
-            }
+    private void subject(GuiGraphics g, Font font, int x, int y, int w, EducationView.SubjectLine line) {
+        UiText.drawFit(g, font, S, Component.translatable(KEY + "row." + id(line.subject())), x, y, SCALE_X - 6, S.ink());
+        int sx = x + SCALE_X;
+        boolean both = line.newtSeat() && line.hasNewt();
+        float at = GradeScale.position(line.score(), line.owl());
+        scale(g, sx, y + 1, both ? 4 : 6, at, line.projected().passing ? COLOR_PASSING : COLOR_FAILING);
+        if (both) {
+            // The seat is earned: the thinner line under it is the same scale for the N.E.W.T.
+            scale(g, sx, y + 6, 2, GradeScale.position(line.newtScore(), line.newt()), S.ink2());
         }
-        String left = Component.translatable(KEY + (level == Qualification.OWL ? "coursework" : "coursework_newt"),
-                Component.translatable(projected.translationKey())).getString();
-        String right = targetGrade == null ? Component.translatable(KEY + "top").getString()
-                : Component.translatable(KEY + "to", score, target, targetGrade.name()).getString();
-        if (lessons > 0) {
-            right = Component.translatable(KEY + "lessons", lessons, OWLGradeRules.LESSONS_TO_A).getString() + " · " + right;
-        }
-        g.drawString(font, UiText.fit(font, left, w - font.width(right) - 4), x, y, COLOR_LABEL, false);
-        g.drawString(font, right, x + w - font.width(right), y, targetGrade == null ? COLOR_GOOD : COLOR_MUTED, false);
-        y += ROW_H;
-        bar(g, x, y, w, target <= 0 ? 1f : score / (float) target);
-        return y + BAR_H + 1;
+        int pass = sx + GradeScale.PASS * GRADE_STEP - 1;
+        g.fill(pass, y - 1, pass + 1, y + 9, S.heading());
+
+        String record = grade(line.owlRecord()) + (line.newtRecord() == null ? "" : " " + grade(line.newtRecord()));
+        g.drawString(font, record, x + w - font.width(record) - (line.newtRecord() == null ? 9 : 0), y,
+                line.owlRecord() != null && line.owlRecord().passing ? S.good() : S.ink3(), false);
     }
 
-    private int results(GuiGraphics g, Font font, int x, int y, int w, EducationView view) {
+    private static void scale(GuiGraphics g, int x, int y, int h, float at, int ink) {
+        for (int i = 0; i < GradeScale.STEPS; i++) {
+            int sx = x + i * GRADE_STEP;
+            g.fill(sx, y, sx + GRADE_W, y + h, WizardsPalette.PAGE_SHADE);
+            int filled = (int) (GRADE_W * Math.max(0f, Math.min(1f, at - i)));
+            if (filled > 0) {
+                g.fill(sx, y, sx + filled, y + h, ink);
+            }
+        }
+    }
+
+    /** The subject last pointed at, else the first that would fail today, else the first. */
+    private EducationView.@Nullable SubjectLine shown(EducationView view) {
+        EducationView.SubjectLine failing = null;
+        for (EducationView.SubjectLine line : view.subjects()) {
+            if (line.subject() == chosen) {
+                return line;
+            }
+            if (failing == null && !line.projected().passing) {
+                failing = line;
+            }
+        }
+        return failing != null || view.subjects().isEmpty() ? failing : view.subjects().getFirst();
+    }
+
+    private static int counts(GuiGraphics g, Font font, int x, int y, int w, EducationView.SubjectLine line) {
+        Component to = toNext(line.score(), line.owl());
+        int toW = font.width(to);
+        UiText.drawFit(g, font, S, Component.translatable(KEY + "counts",
+                Component.translatable(KEY + "row." + id(line.subject()))), x, y, w - toW - 6, S.heading());
+        UiText.drawRight(g, font, S, to, x + w, y, S.ink2());
+        // Always room for two lines, so what follows does not jump as the pointer moves down the list.
+        UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, Component.translatable(KEY + "counts." + id(line.subject())),
+                x, y + 11, w, 2);
+        return y + 11 + 2 * 10;
+    }
+
+    /** "9 of 16 for an O", or that there is nothing above. */
+    private static Component toNext(int score, int[] ladder) {
+        int mark = GradeScale.nextMark(score, ladder);
+        if (mark == 0) {
+            return Component.translatable(KEY + "top");
+        }
+        // Where two grades share a mark, the better one is what the score earns.
+        OWLGrade next = mark == ladder[2] ? OWLGrade.O : mark == ladder[1] ? OWLGrade.E : OWLGrade.A;
+        return Component.translatable(KEY + "to", score, mark, next.name());
+    }
+
+    /** The hover card: what a row has no room for. */
+    private static List<Component> more(EducationView.SubjectLine line) {
+        List<Component> out = new ArrayList<>();
+        out.add(Component.translatable(line.subject().translationKey()));
+        out.add(Component.translatable(KEY + "coursework", Component.translatable(line.projected().translationKey())));
+        if (OWLGradeRules.teachable(line.subject())) {
+            out.add(Component.translatable(KEY + "lessons", Math.min(line.lessons(), OWLGradeRules.LESSONS_TO_A),
+                    OWLGradeRules.LESSONS_TO_A));
+        }
+        out.add(Component.translatable(KEY + "practical", Component.translatable(line.practical())));
+        if (line.hasNewt()) {
+            if (line.newtSeat() && line.newtProjected() != null) {
+                out.add(Component.translatable(KEY + "coursework_newt",
+                        Component.translatable(line.newtProjected().translationKey()), toNext(line.newtScore(), line.newt())));
+            } else {
+                out.add(Component.translatable(KEY + "seat_needs", OWLGrade.E.name()));
+            }
+        }
+        return out;
+    }
+
+    // ── the latest marks, and the career's demands ────────────────────────
+
+    private static int results(GuiGraphics g, Font font, int x, int y, int w, EducationView view) {
         if (view.lastResults().isEmpty()) {
             return y;
         }
-        g.drawString(font, Component.translatable(KEY + "last_sitting",
-                Component.translatable(view.lastResults().getFirst().level().translationKey())).getString(),
-                x, y, COLOR_SECTION, false);
-        y += ROW_H + 1;
+        long passed = view.lastResults().stream().filter(r -> r.result().passing).count();
+        y = SheetDraw.head(g, font, x, y, w, Component.translatable(KEY + "last_sitting",
+                        Component.translatable(view.lastResults().getFirst().level().translationKey())),
+                Component.translatable(KEY + "passed", passed, view.lastResults().size()), S.ink2());
         for (EducationView.ResultView r : view.lastResults()) {
-            String mark = r.lifted()
-                    ? r.coursework().name() + " → " + r.result().name()
-                    : r.result().name();
-            g.drawString(font, fit(font, Component.translatable(r.subject().translationKey()).getString(),
-                    w - font.width(mark) - 6), x + 2, y, COLOR_VALUE, false);
-            g.drawString(font, mark, x + w - font.width(mark), y, r.result().passing ? COLOR_GOOD : COLOR_MUTED, false);
-            y += ROW_H;
+            Component mark = r.lifted() ? Component.translatable(KEY + "lifted", r.result().name(), r.coursework().name())
+                    : Component.literal(r.result().name());
+            int markW = font.width(mark);
+            UiText.drawFit(g, font, S, Component.translatable(r.subject().translationKey()), x, y, w - markW - 6, S.ink());
+            UiText.drawRight(g, font, S, mark, x + w, y, r.result().passing ? S.good() : S.ink3());
+            y += LINE;
         }
-        return y;
+        return y + 4;
     }
 
-    /** The chosen career's requirements, met or not — the same rule the server checks with. */
-    private int career(GuiGraphics g, Font font, int x, int y, int w) {
+    /** The chosen career's requirements, met or not: the rule the server checks with. */
+    private static int career(GuiGraphics g, Font font, int x, int y, int w) {
         Profession profession = ClientOWLCache.getProfession();
         if (profession == null) {
             return y;
         }
-        g.drawString(font, UiText.fit(font, Component.translatable(KEY + "career",
-                Component.translatable(profession.translationKey())).getString(), w), x, y, COLOR_SECTION, false);
-        y += ROW_H + 1;
-        List<ProfessionEligibility.Requirement> reqs = ProfessionEligibility.requirements(profession, ClientOWLCache.isGoblin());
-        if (reqs.isEmpty()) {
-            return paragraph(g, font, x + 2, y, w - 2, Component.translatable(KEY + "career_open"), COLOR_MUTED);
+        List<ProfessionEligibility.Requirement> asked =
+                ProfessionEligibility.requirements(profession, ClientOWLCache.isGoblin());
+        y = SheetDraw.head(g, font, x, y, w, Component.translatable(KEY + "career",
+                Component.translatable(profession.translationKey())));
+        if (asked.isEmpty()) {
+            return UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, Component.translatable(KEY + "career_open"),
+                    x, y, w, 2) + 4;
         }
-        for (ProfessionEligibility.Requirement r : reqs) {
+        for (ProfessionEligibility.Requirement r : asked) {
             boolean met = r.metBy(ClientOWLCache.getGrades(), ClientOWLCache.getNewtGrades());
-            String text = (met ? "✔ " : "• ") + Component.translatable(KEY + "requirement",
+            SheetDraw.tick(g, x, y - 1, met);
+            UiText.drawFit(g, font, S, Component.translatable(KEY + "requirement",
                     Component.translatable(r.level().translationKey()), Component.translatable(r.subject().translationKey()),
-                    Component.translatable(r.minGrade().translationKey())).getString();
-            g.drawString(font, UiText.fit(font, text, w - 2), x + 2, y, met ? COLOR_GOOD : COLOR_VALUE, false);
-            y += ROW_H;
+                    Component.translatable(r.minGrade().translationKey())), x + 13, y, w - 13, met ? S.ink3() : S.ink());
+            y += LINE;
         }
-        return y;
+        return y + 4;
     }
 
-    private int next(GuiGraphics g, Font font, int x, int y, int w, EducationView view) {
-        if (view.next().isEmpty()) {
-            return y;
-        }
-        Ui.rubric(g, font, Component.translatable(KEY + "next").getString(), x, y);
-        y += ROW_H + 1;
-        for (Component line : view.next()) {
-            y = paragraph(g, font, x + 2, y, w - 2, Component.literal("• ").append(line), COLOR_VALUE);
-        }
-        return y;
+    // ── helpers ───────────────────────────────────────────────────────────
+
+    private static String id(OWLSubject subject) {
+        return subject.name().toLowerCase(Locale.ROOT);
     }
 
-    // -- helpers ---------------------------------------------------------------------------------------
-
-    private static String gradeText(Qualification level, @Nullable OWLGrade grade) {
-        String name = Component.translatable(level.translationKey() + ".short").getString();
-        return name + " " + (grade == null ? "—" : grade.name());
-    }
-
-    /** The text cut to {@code w} with an ellipsis, so a cut name never reads as a grade ("…Dark A"). */
-    private static String fit(Font font, String text, int w) {
-        if (font.width(text) <= w) {
-            return text;
-        }
-        return font.plainSubstrByWidth(text, Math.max(0, w - font.width("…"))) + "…";
-    }
-
-    private static int row(GuiGraphics g, Font font, int x, int y, int w, Component label, Component value, int colour) {
-        String v = value.getString();
-        g.drawString(font, fit(font, label.getString(), w - font.width(v) - 6), x, y, COLOR_LABEL, false);
-        g.drawString(font, v, x + w - font.width(v), y, colour, false);
-        return y + ROW_H;
-    }
-
-    private static Component when(boolean now, long nextTick, long gameTime) {
-        if (now) {
-            return Component.translatable(KEY + "now");
-        }
-        long days = Math.max(1L, (nextTick - gameTime + 23_999L) / 24_000L);
-        return Component.translatable(KEY + "in_days", days);
+    private static String grade(@Nullable OWLGrade grade) {
+        return grade == null ? "–" : grade.name();
     }
 
     /** "7:42" from ticks left. */
@@ -296,34 +314,5 @@ public final class EducationTab implements CharacterTab {
     private static long gameTime() {
         Minecraft mc = Minecraft.getInstance();
         return mc.level == null ? 0L : mc.level.getGameTime();
-    }
-
-    private static int paragraph(GuiGraphics g, Font font, int x, int y, int w, Component text, int colour) {
-        for (FormattedCharSequence line : font.split(text, Math.max(20, w))) {
-            g.drawString(font, line, x, y, colour, false);
-            y += ROW_H;
-        }
-        return y;
-    }
-
-    private static void bar(GuiGraphics g, int x, int y, int w, float fraction) {
-        g.fill(x, y, x + w, y + BAR_H, COLOR_BAR_TRACK);
-        int filled = Math.round(Mth.clamp(fraction, 0f, 1f) * w);
-        if (filled > 0) {
-            g.fill(x, y, x + filled, y + BAR_H, COLOR_BAR_FILL);
-        }
-    }
-
-    @Override
-    public @Nullable List<Component> consumeTooltip() {
-        List<Component> out = tooltip;
-        tooltip = null;
-        return out;
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        scrollOffset -= (float) (delta * 10.0);
-        return true;
     }
 }
