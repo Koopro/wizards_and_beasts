@@ -13,6 +13,7 @@ import at.koopro.wizardsandbeasts.brew.process.PrepForm;
 import at.koopro.wizardsandbeasts.client.brew.ClientBrewData;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.ui.BookChrome;
+import at.koopro.wizardsandbeasts.client.gui.ui.BookScroll;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
@@ -75,13 +76,12 @@ public final class BrewingLogScreen extends Screen {
                          boolean ready) {
     }
 
+    private final BookScroll page = new BookScroll();
     private boolean showKnown = true;
     private @Nullable String selected;
     private List<Entry> entries = List.of();
     private int knownCount;
     private int scroll;
-    private int detailScroll;
-    private int detailOverflow;
     private int age;
     private int left;
     private int top;
@@ -102,7 +102,7 @@ public final class BrewingLogScreen extends Screen {
                 showKnown = known;
                 selected = null;
                 scroll = 0;
-                detailScroll = 0;
+                page.reset();
                 refresh();
             }, () -> showKnown == known));
             cx += w + 3;
@@ -138,7 +138,7 @@ public final class BrewingLogScreen extends Screen {
         entries = List.copyOf(out);
         if (indexOfSelected() < 0) {
             selected = entries.isEmpty() ? null : entries.getFirst().line().recipe();
-            detailScroll = 0;
+            page.reset();
         }
     }
 
@@ -219,14 +219,6 @@ public final class BrewingLogScreen extends Screen {
         return BookChrome.pageW(W) - PAD - BookChrome.RIBBON_INSET - 4;
     }
 
-    private int detailTop() {
-        return top + BookChrome.BORDER + 4;
-    }
-
-    private int detailBottom() {
-        return top + H - BookChrome.BORDER - 4;
-    }
-
     // -- drawing ---------------------------------------------------------------------------------
 
     @Override
@@ -236,12 +228,9 @@ public final class BrewingLogScreen extends Screen {
         drawList(g, mouseX, mouseY);
         int i = indexOfSelected();
         if (i >= 0) {
-            g.enableScissor(detailX() - 1, detailTop(), detailX() + detailW() + 1, detailBottom());
-            int end = drawDetail(g, entries.get(i), detailTop() - detailScroll);
-            g.disableScissor();
-            detailOverflow = Math.max(0, end + detailScroll - detailBottom());
-            detailScroll = Mth.clamp(detailScroll, 0, detailOverflow);
-            drawScrollMark(g);
+            Entry entry = entries.get(i);
+            page.draw(g, S, detailX(), top + BookChrome.BORDER + 4, detailW(), top + H - BookChrome.BORDER - 4,
+                    y -> drawDetail(g, entry, y));
         }
     }
 
@@ -354,18 +343,6 @@ public final class BrewingLogScreen extends Screen {
         }
     }
 
-    /** A thin rule in the margin that shows how far down a long recipe is; nothing when all of it fits. */
-    private void drawScrollMark(GuiGraphics g) {
-        if (detailOverflow <= 0) {
-            return;
-        }
-        int x = detailX() + detailW() + 2;
-        int h = detailBottom() - detailTop();
-        int mark = Math.max(12, h * h / (h + detailOverflow));
-        int y = detailTop() + (h - mark) * detailScroll / detailOverflow;
-        g.fill(x, y, x + 1, y + mark, S.ink3());
-    }
-
     // -- input -----------------------------------------------------------------------------------
 
     private int rowAt(double mouseX, double mouseY) {
@@ -384,7 +361,7 @@ public final class BrewingLogScreen extends Screen {
             return;
         }
         selected = entries.get(i).line().recipe();
-        detailScroll = 0;
+        page.reset();
         if (i < scroll) {
             scroll = i;
         } else if (i >= scroll + visibleRows()) {
@@ -417,7 +394,7 @@ public final class BrewingLogScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (mouseX >= BookChrome.rightPageX(left, W)) {
-            detailScroll = Mth.clamp(detailScroll - (int) Math.signum(scrollY) * 12, 0, detailOverflow);
+            page.scroll(scrollY);
         } else {
             scroll -= (int) Math.signum(scrollY);
         }

@@ -322,8 +322,8 @@ public final class UiScreenCapture {
         all.add(Step.client("menagerie", UiScreenCapture::openMenagerieStocked));
         all.add(Step.client("brewing_log", () -> open(new at.koopro.wizardsandbeasts.client.brew.gui.BrewingLogScreen())));
         all.add(Step.client("journal", () -> open(new at.koopro.wizardsandbeasts.client.journey.gui.QuestJournalScreen())));
-        all.add(Step.client("journal_errands", () -> open(new at.koopro.wizardsandbeasts.client.journey.gui.QuestJournalScreen(
-                at.koopro.wizardsandbeasts.client.journey.gui.QuestJournal.Section.ERRANDS))));
+        all.add(Step.client("journal_done", () -> open(
+                new at.koopro.wizardsandbeasts.client.journey.gui.QuestJournalScreen(true))));
         // Curios' own key, pressed as a player would: the wardrobe must be what opens (Curios' screen is redirected).
         all.add(Step.client("wardrobe_via_curios_key", UiScreenCapture::pressCuriosKey));
         all.add(Step.client("stat_hud", () -> {

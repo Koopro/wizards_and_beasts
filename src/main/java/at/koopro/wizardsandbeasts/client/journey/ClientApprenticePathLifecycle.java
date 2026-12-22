@@ -7,7 +7,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import org.jspecify.annotations.NullMarked;
 
-/** One world's path must not show in the next: the copy is dropped on leaving. */
+/** One world's path and pinned task must not show in the next: the copies are dropped on leaving. */
 @NullMarked
 @EventBusSubscriber(modid = WizardsAndBeastsMod.MODID, value = Dist.CLIENT)
 public final class ClientApprenticePathLifecycle {
@@ -17,5 +17,6 @@ public final class ClientApprenticePathLifecycle {
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientApprenticePathState.clear();
+        PlannerPin.forget();
     }
 }

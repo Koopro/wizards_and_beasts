@@ -65,6 +65,10 @@ All notable changes to this project are documented in this file.
 - **Changed:** the Brewing Log says what you can brew now and how many things are missing, ticks what you carry, and
   lists the steps in order as the board has them. It counts your good batches and names a grade you still lack for an
   advanced brew before you spend the ingredients.
+- **Changed:** the Homework Planner is one list in the order things are due: the next step of your path, exam week,
+  contracts and the next rank, with what each pays and how far it is. Finished steps have their own tab, and the
+  planner nags in rhyme (OotP ch. 23).
+- **Added:** one task can be pinned to the screen as a small paper note, remembered for each world.
 - **Fixed:** "in a any cauldron" in recipe tooltips and the Brewing Log.
 
 ### Spells sound like spells (2026-12-16)

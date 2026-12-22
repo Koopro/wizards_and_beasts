@@ -1,156 +1,232 @@
 package at.koopro.wizardsandbeasts.client.journey.gui;
 
+import at.koopro.wizardsandbeasts.career.track.CareerView;
 import at.koopro.wizardsandbeasts.chamber.ChamberStage;
 import at.koopro.wizardsandbeasts.client.career.ClientCareerState;
+import at.koopro.wizardsandbeasts.client.education.ClientEducationState;
+import at.koopro.wizardsandbeasts.client.gui.character.SheetCaches;
 import at.koopro.wizardsandbeasts.client.journey.ClientApprenticePathState;
+import at.koopro.wizardsandbeasts.client.spell.state.ClientSpellDataState;
 import at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper;
+import at.koopro.wizardsandbeasts.education.EducationView;
+import at.koopro.wizardsandbeasts.journey.PathReward;
 import at.koopro.wizardsandbeasts.journey.PathStep;
 import at.koopro.wizardsandbeasts.journey.PathText;
-import at.koopro.wizardsandbeasts.career.track.CareerView;
+import at.koopro.wizardsandbeasts.module.Module;
+import at.koopro.wizardsandbeasts.module.ModuleManager;
+import at.koopro.wizardsandbeasts.spell.core.Proficiency;
+import at.koopro.wizardsandbeasts.spell.proficiency.SpellPractice;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * What the quest journal lists (UI renaissance P6, 2026-11-19), built from state the server already syncs: the
- * Apprentice's Path and the Chamber of Secrets after it, the career's contracts in hand and on offer, and what the
- * next rank asks for. Read-only: nothing here asks the server for anything, so the journal adds no new door.
+ * What the Homework Planner lists, built from state the server already syncs: the next step of the Apprentice's Path
+ * (and the Chamber of Secrets after it), the next exam week, the contracts in hand and on offer, and what the next
+ * rank asks. One list in the order things are due ({@link PlannerOrder}), and one of what is done. Read-only.
  */
 @NullMarked
 public final class QuestJournal {
 
     private static final String KEY = "gui.wizards_and_beasts.journal.";
+    private static final long DAY = 24000L;
+    /** An exam week further off than this is not homework yet. */
+    private static final int EXAM_HORIZON_DAYS = 7;
 
-    public enum Section {
-        PATH("path"), ERRANDS("errands"), GOALS("goals");
+    /** How a line's status reads: plain, good news, coming up, or due today. */
+    public enum Tone { PLAIN, GOOD, SOON, URGENT }
 
-        private final String id;
-
-        Section(String id) {
-            this.id = id;
+    /** One measure of a task: "Expelliarmus, 44 of 50". */
+    public record Bar(Component label, int progress, int target) {
+        public float fraction() {
+            return target <= 0 ? 0f : Math.clamp(progress / (float) target, 0f, 1f);
         }
 
-        public Component title() {
-            return Component.translatable(KEY + "section." + id);
+        public Component value() {
+            return Component.translatable(KEY + "of", Math.min(progress, target), target);
         }
     }
 
-    /** DONE ticked, CURRENT the quill, OPEN an empty box (later), OFFERED a coin (not taken up). */
-    public enum State { DONE, CURRENT, OPEN, OFFERED }
-
     /**
-     * One line of the journal.
+     * One line of the planner.
      *
-     * @param target 0 when the entry has no progress to show
+     * @param id     what a pin remembers; stable while the task lasts
+     * @param icon   an item's id
+     * @param status the line under the title
+     * @param days   days until it is due, 0 today, or {@link PlannerOrder#NO_DATE}
      */
-    public record Entry(Section section, Component title, Component body, State state, int progress, int target,
-                        @Nullable Component reward, @Nullable Component note) {}
+    public record Entry(String id, String icon, Component title, Component status, Tone tone, Component body,
+                        List<Bar> bars, @Nullable Component reward, int days, long key) {
+    }
 
     private QuestJournal() {}
 
-    public static List<Entry> entries(Section section) {
-        return switch (section) {
-            case PATH -> path();
-            case ERRANDS -> errands();
-            case GOALS -> goals();
+    /** The day the sky shows, as the Daily Prophet dates it. */
+    public static long day() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level == null ? 0L : Math.floorDiv(mc.level.getDayTime(), DAY);
+    }
+
+    /** What there is to do, the most pressing first. */
+    public static List<Entry> todo() {
+        List<Entry> out = new ArrayList<>();
+        PathStep step = ClientApprenticePathState.current();
+        if (step != null) {
+            out.add(path(step));
+        }
+        ChamberStage stage = ClientApprenticePathState.walked() ? ClientApprenticePathState.chamberNext() : null;
+        if (stage != null) {
+            out.add(new Entry("chamber", "riddles_diary", Component.translatable("chamber.wizards_and_beasts.title"),
+                    Component.translatable(KEY + "status.next"), Tone.PLAIN, Component.translatable(stage.hintKey()),
+                    List.of(), null, PlannerOrder.NO_DATE,
+                    PlannerOrder.key(PlannerOrder.Rank.PATH, false, PlannerOrder.NO_DATE)));
+        }
+        Entry exam = exam();
+        if (exam != null) {
+            out.add(exam);
+        }
+        CareerView career = ClientCareerState.get();
+        career.active().forEach(line -> out.add(contract(line, false)));
+        career.offers().forEach(line -> out.add(contract(line, true)));
+        if (career.state() == CareerView.TRACK && (career.nextXp() > 0 || !career.goals().isEmpty())) {
+            out.add(rank(career));
+        }
+        out.sort(Comparator.comparingLong(Entry::key));
+        return List.copyOf(out);
+    }
+
+    /** The steps already behind this wizard. Contracts leave no trace once paid. */
+    public static List<Entry> done() {
+        List<Entry> out = new ArrayList<>();
+        for (ClientApprenticePathState.Line line : ClientApprenticePathState.lines()) {
+            if (line.done()) {
+                out.add(new Entry("path:" + line.step().id(), icon(line.step()), PathText.title(line.step()),
+                        Component.translatable(KEY + "status.done"), Tone.GOOD, PathText.hint(line.step()), List.of(),
+                        null, PlannerOrder.NO_DATE, 0L));
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    /** The rhyme at the foot of the page. */
+    public static Component rhyme(List<Entry> todo) {
+        PlannerOrder.Mood mood = PlannerOrder.mood(todo.stream().map(Entry::days).toList());
+        return Component.translatable(KEY + "rhyme." + mood.name().toLowerCase(Locale.ROOT) + "."
+                + PlannerOrder.rhyme(mood, day()));
+    }
+
+    // -- the lines -------------------------------------------------------------------------------
+
+    private static Entry path(PathStep step) {
+        List<Bar> bars = new ArrayList<>();
+        Component status = Component.translatable(KEY + "status.next");
+        if (step == PathStep.PRACTICE) {
+            SheetCaches.KnownSpell spell = SheetCaches.spellbook().closestToNextTier();
+            if (spell != null) {
+                int today = ClientSpellDataState.practiceToday(spell.spell().getId());
+                bars.add(new Bar(Component.literal(spell.name()), spell.hits(), Proficiency.PROFICIENT.getCastsRequired()));
+                bars.add(new Bar(Component.translatable(KEY + "today"), today, SpellPractice.DAILY_PRACTICE));
+                status = Component.translatable(KEY + "status.today", today, SpellPractice.DAILY_PRACTICE);
+            }
+        }
+        return new Entry("path:" + step.id(), icon(step), PathText.title(step), status, Tone.PLAIN, PathText.hint(step),
+                List.copyOf(bars), pays(step), PlannerOrder.NO_DATE,
+                PlannerOrder.key(PlannerOrder.Rank.PATH, false, PlannerOrder.NO_DATE));
+    }
+
+    /** What the step pays with the systems this server has on, as the toast will name it. */
+    private static @Nullable Component pays(PathStep step) {
+        List<PathReward> parts = PathReward.of(step, new PathReward.Systems(ModuleManager.isEnabled(Module.HANDBOOK),
+                ModuleManager.isEnabled(Module.SKILL_TREES), ModuleManager.isEnabled(Module.GRINGOTTS)));
+        if (parts.isEmpty()) {
+            return null;
+        }
+        MutableComponent out = Component.empty();
+        for (int i = 0; i < parts.size(); i++) {
+            if (i > 0) {
+                out.append(Component.translatable("journey.wizards_and_beasts.reward.separator"));
+            }
+            out.append(Component.translatable(parts.get(i).translationKey()));
+        }
+        return out;
+    }
+
+    private static String icon(PathStep step) {
+        return switch (step) {
+            case ARRIVE -> "sorting_hat";
+            case WAND -> "wand";
+            case FIRST_LIGHT, OWN_SPELL, PRACTICE -> "standard_book_of_spells";
+            case FIELD_STUDY -> "monster_book_of_monsters";
         };
     }
 
-    /** Entries done and in total, for a section chip. */
-    public static int[] tally(List<Entry> entries) {
-        int done = 0;
-        for (Entry e : entries) {
-            if (e.state() == State.DONE) {
-                done++;
-            }
+    /** The next exam week, once it is near: the N.E.W.T.s for a wizard with a seat, the O.W.L.s until then. */
+    private static @Nullable Entry exam() {
+        EducationView view = ClientEducationState.get();
+        if (!view.enabled() || view.sitting() != null) {
+            return null; // the clock on the screen speaks for a sitting in progress
         }
-        return new int[]{done, entries.size()};
+        boolean newt = view.subjects().stream().anyMatch(EducationView.SubjectLine::newtSeat);
+        boolean open = newt ? view.maySitNewt() : view.maySitOwl();
+        long next = newt ? view.newtNext() : view.owlNext();
+        int days = open ? 0 : (int) Math.max(1, Math.floorDiv(next, DAY) - day());
+        if (days > EXAM_HORIZON_DAYS) {
+            return null;
+        }
+        Component level = Component.translatable(newt ? "education.level.newt" : "education.level.owl");
+        Component status = open ? Component.translatable(KEY + "status.desk_open")
+                : days == 1 ? Component.translatable(KEY + "status.tomorrow")
+                : Component.translatable(KEY + "status.in_days", days);
+        return new Entry("exam", "enchanted_quill", Component.translatable(KEY + "exam", level), status, Tone.SOON,
+                Component.translatable(KEY + "exam.body", level), List.of(), null, days,
+                PlannerOrder.key(PlannerOrder.Rank.HELD, false, days));
     }
 
-    private static List<Entry> path() {
-        List<Entry> out = new ArrayList<>();
-        PathStep current = ClientApprenticePathState.current();
-        for (ClientApprenticePathState.Line line : ClientApprenticePathState.lines()) {
-            State state = line.done() ? State.DONE : line.step() == current ? State.CURRENT : State.OPEN;
-            out.add(new Entry(Section.PATH, PathText.title(line.step()), PathText.hint(line.step()), state, 0, 0,
-                    null, null));
+    private static Entry contract(CareerView.ContractLine line, boolean offer) {
+        int days = offer || line.daysLeft() < 0 ? PlannerOrder.NO_DATE : Math.max(0, line.daysLeft() - 1);
+        Component status;
+        Tone tone = Tone.PLAIN;
+        if (offer) {
+            status = Component.translatable(KEY + "status.offered");
+        } else if (line.ready()) {
+            status = Component.translatable(KEY + "status.ready");
+            tone = Tone.GOOD;
+        } else if (days == 0) {
+            status = Component.translatable(KEY + "status.due_today");
+            tone = Tone.URGENT;
+        } else if (days == PlannerOrder.NO_DATE) {
+            status = Component.translatable(KEY + "of", line.progress(), line.target());
+        } else {
+            status = Component.translatable(KEY + "status.days_left", line.daysLeft());
         }
-        ChamberStage next = ClientApprenticePathState.walked() ? ClientApprenticePathState.chamberNext() : null;
-        if (next != null) {
-            out.add(new Entry(Section.PATH, Component.translatable("chamber.wizards_and_beasts.title"),
-                    Component.translatable(next.hintKey()), State.CURRENT, 0, 0, null, null));
-        }
-        return out;
-    }
-
-    private static List<Entry> errands() {
-        CareerView view = ClientCareerState.get();
-        List<Entry> out = new ArrayList<>();
-        for (CareerView.ContractLine line : view.active()) {
-            out.add(contract(line, line.ready() ? State.DONE : State.CURRENT));
-        }
-        for (CareerView.ContractLine line : view.offers()) {
-            out.add(contract(line, State.OFFERED));
-        }
-        return out;
-    }
-
-    private static Entry contract(CareerView.ContractLine line, State state) {
-        Component body = Component.empty().append(line.brief()).append("\n\n").append(line.objective());
+        Component body = Component.empty().append(line.brief()).append("\n").append(line.objective());
+        List<Bar> bars = offer || line.target() <= 0 ? List.of()
+                : List.of(new Bar(Component.translatable(KEY + "progress"), line.progress(), line.target()));
         Component reward = Component.translatable(KEY + "reward",
                 CurrencyHelper.formatFromKnuts(line.knuts()), line.xp());
-        Component note = line.ready() ? Component.translatable(KEY + "ready")
-                : state == State.OFFERED ? Component.translatable(KEY + "offered")
-                : line.daysLeft() >= 0 ? Component.translatable(KEY + "days_left", line.daysLeft()) : null;
-        return new Entry(Section.ERRANDS, line.title(), body, state, line.progress(), line.target(), reward, note);
+        return new Entry("contract:" + line.id(), "parchment", line.title(), status, tone, body, bars, reward,
+                line.ready() ? PlannerOrder.NO_DATE : days,
+                PlannerOrder.key(offer ? PlannerOrder.Rank.OFFER : PlannerOrder.Rank.HELD, line.ready(), days));
     }
 
-    private static List<Entry> goals() {
-        CareerView view = ClientCareerState.get();
-        List<Entry> out = new ArrayList<>();
-        if (view.state() == CareerView.NO_CAREER) {
-            return out;
+    /** What the next rank asks, one line with a bar for each demand. */
+    private static Entry rank(CareerView view) {
+        List<Bar> bars = new ArrayList<>();
+        if (view.nextXp() > 0) {
+            bars.add(new Bar(Component.translatable(KEY + "career_xp"), view.xp(), view.nextXp()));
         }
-        for (CareerView.GoalLine goal : view.goals()) {
-            boolean met = goal.target() > 0 && goal.progress() >= goal.target();
-            out.add(new Entry(Section.GOALS, goal.text(),
-                    Component.translatable(KEY + "goal.body", view.nextRank(), view.profession()),
-                    met ? State.DONE : State.CURRENT, goal.progress(), goal.target(), null, null));
-        }
-        return out;
-    }
-
-    /** One line on how a section stands: steps done, errands in hand and on offer, goals met. */
-    public static Component caption(Section section, List<Entry> entries) {
-        int done = 0;
-        int offered = 0;
-        for (Entry e : entries) {
-            if (e.state() == State.DONE) {
-                done++;
-            } else if (e.state() == State.OFFERED) {
-                offered++;
-            }
-        }
-        return switch (section) {
-            case PATH -> Component.translatable(KEY + "caption.path", done, entries.size());
-            case ERRANDS -> Component.translatable(KEY + "caption.errands", entries.size() - offered, offered);
-            case GOALS -> Component.translatable(KEY + "caption.goals", done, entries.size());
-        };
-    }
-
-    /** The empty page's title and hint for a section with nothing in it. */
-    public static Component emptyTitle(Section section) {
-        return Component.translatable(KEY + "empty." + section.name().toLowerCase(java.util.Locale.ROOT));
-    }
-
-    public static Component emptyHint(Section section) {
-        return Component.translatable(KEY + "empty." + section.name().toLowerCase(java.util.Locale.ROOT) + ".hint");
-    }
-
-    public static Component stateLabel(State state) {
-        return Component.translatable(KEY + "state." + state.name().toLowerCase(java.util.Locale.ROOT));
+        view.goals().forEach(goal -> bars.add(new Bar(goal.text(), goal.progress(), goal.target())));
+        long met = bars.stream().filter(b -> b.progress() >= b.target()).count();
+        return new Entry("rank", "galleon", view.nextRank(), Component.translatable(KEY + "status.met", met, bars.size()),
+                Tone.PLAIN, Component.translatable(KEY + "goal.body", view.nextRank(), view.profession()),
+                List.copyOf(bars), null, PlannerOrder.NO_DATE,
+                PlannerOrder.key(PlannerOrder.Rank.HELD, false, PlannerOrder.NO_DATE));
     }
 }

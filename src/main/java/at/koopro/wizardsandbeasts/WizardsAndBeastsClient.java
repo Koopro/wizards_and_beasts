@@ -243,6 +243,8 @@ public class WizardsAndBeastsClient {
         event.registerAboveAll(at.koopro.wizardsandbeasts.client.floo.FlooTransitOverlay.ID,
                 at.koopro.wizardsandbeasts.client.floo.FlooTransitOverlay::render);
         event.registerAboveAll(StatHudOverlay.ID, StatHudOverlay::render);
+        event.registerAboveAll(at.koopro.wizardsandbeasts.client.journey.PlannerPin.ID,
+                at.koopro.wizardsandbeasts.client.journey.PlannerPin::render);
         event.registerAboveAll(SneakoscopeAlarmOverlay.ID, SneakoscopeAlarmOverlay::render);
         event.registerAboveAll(at.koopro.wizardsandbeasts.client.hud.ExamSittingOverlay.ID,
                 at.koopro.wizardsandbeasts.client.hud.ExamSittingOverlay::render);
