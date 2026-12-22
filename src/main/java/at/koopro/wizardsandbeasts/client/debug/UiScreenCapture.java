@@ -593,7 +593,8 @@ public final class UiScreenCapture {
                     var owl = player.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.OWL_DATA.get());
                     player.setData(at.koopro.wizardsandbeasts.registry.ModAttachments.OWL_DATA.get(),
                             new at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData(owl.grades(), owl.examTaken(),
-                                    owl.sittings(), 0L, owl.newtGrades(), owl.newtSittings(), owl.newtLastSatTick()));
+                                    owl.sittings(), at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData.NEVER,
+                                    owl.newtGrades(), owl.newtSittings(), owl.newtLastSatDay()));
                     at.koopro.wizardsandbeasts.education.ExamSittings.begin(player,
                             at.koopro.wizardsandbeasts.education.exam.Qualification.OWL, false);
                     at.koopro.wizardsandbeasts.education.ExamSittings.onWork(player,
