@@ -190,7 +190,7 @@ public final class SpellMenuRenderHelper {
         }
         Ui.arrow(g, slot, r.x() + 2, r.y() + (r.h() - Ui.ARROW) / 2, S.ink2());
         int textY = r.y() + (r.h() - font.lineHeight) / 2 + 1;
-        int x = r.x() + 2 + Ui.ARROW + 4;
+        int x = r.x() + 2 + Ui.ARROW + 2;
         g.drawString(font, Component.translatable("gui.wizards_and_beasts.spell_menu.slot." + SpellMenuScreen.SLOT_KEYS[slot]),
                 x, textY, S.ink3(), S.shadow());
         x += DIRECTION_W;
@@ -338,7 +338,7 @@ public final class SpellMenuRenderHelper {
             return y;
         }
         boolean met = req.isMet(data);
-        UiText.draw(g, font, S, UiText.Role.LABEL, text("stat.requires"), x, y);
+        UiText.draw(g, font, S, UiText.Role.LABEL, text(met ? "stat.requires" : "stat.requires.unmet"), x, y);
         y += WizardsMetrics.LINE_BODY;
         // The glyph says met or not; the colour only repeats it.
         for (FormattedCharSequence line : font.split(Component.literal(met ? "✔ " : "✕ ").append(req.describe()), w)) {

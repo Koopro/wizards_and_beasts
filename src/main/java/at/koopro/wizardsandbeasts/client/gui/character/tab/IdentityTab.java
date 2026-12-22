@@ -53,6 +53,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -266,7 +267,7 @@ public final class IdentityTab extends ScrollingTab {
         Component value = points > 0 ? Component.translatable(CARD + "build.free", points)
                 : profile.current() == null
                 ? Component.translatable("gui.wizards_and_beasts.character_sheet.build.status.undecided")
-                : Component.translatable(profile.current().nameKey());
+                : shortName(profile.current().nameKey());
         int colour = points > 0 ? S.good() : profile.current() == null ? S.ink2() : S.ink();
         List<Component> tip = new ArrayList<>();
         tip.add(title);
@@ -299,6 +300,12 @@ public final class IdentityTab extends ScrollingTab {
         tip.add(open(tab));
         tip.add(1, detail);
         return new ProgressCard.Content(tab, title, value, colour, detail, size == 0 ? -1.0f : held / (float) size, tip);
+    }
+
+    /** A vocation's name as a card has room for it: its short form where it has one. */
+    private static Component shortName(String nameKey) {
+        String shortKey = nameKey + ".short";
+        return Component.translatable(I18n.exists(shortKey) ? shortKey : nameKey);
     }
 
     private static Component points(int points) {
@@ -473,8 +480,7 @@ public final class IdentityTab extends ScrollingTab {
                 }
             }
             if (strongest != null && best > 0.0f) {
-                detail = strongest.displayName().copy().append(": ")
-                        .append(strongest.bandName(ClientStandingState.bandOf(strongest)));
+                detail = strongest.bandName(ClientStandingState.bandOf(strongest)); // its axis is in the hover card
             }
         }
         int known = 0;

@@ -50,7 +50,7 @@ public final class SpellsTab extends ScrollingTab {
     private static final int NEARLY = 5;
     private static final int NEARLY_H = 20;
     /** Room for "40 / 40" at the right of a row. */
-    private static final int TODAY_W = 48;
+    private static final int TODAY_W = 38;
     private static final int TILE_H = 26;
     private static final int GAP = 3;
     private static final String[] SLOTS = {"up", "right", "down", "left"};
@@ -119,7 +119,7 @@ public final class SpellsTab extends ScrollingTab {
             int tx = x + ICON + 5;
             int today = ClientSpellDataState.practiceToday(spell.spell().getId());
             boolean spent = !SpellPractice.counts(today);
-            UiText.drawRight(g, font, S, Component.literal(today + " / " + SpellPractice.DAILY_PRACTICE), x + w, y,
+            UiText.drawRight(g, font, S, Component.literal(today + "/" + SpellPractice.DAILY_PRACTICE), x + w, y,
                     spent ? S.heading() : S.ink2());
             Component left = Component.translatable(KEY + "left", spell.left(), tierName(spell.nextTier()));
             int leftX = x + w - TODAY_W - font.width(left);
