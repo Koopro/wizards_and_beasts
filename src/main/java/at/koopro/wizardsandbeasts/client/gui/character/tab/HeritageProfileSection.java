@@ -29,13 +29,13 @@ final class HeritageProfileSection {
     /** Frames between refreshes: two seconds at 60 fps, throttled again by the server. */
     private static final int REFRESH_FRAMES = 120;
 
-    private static final int COLOR_TITLE   = WizardsPalette.PAGE_INK;
-    private static final int COLOR_SECTION = WizardsPalette.PAGE_RUBRIC;
-    private static final int COLOR_DETAIL  = WizardsPalette.PAGE_INK_3;
-    private static final int COLOR_GOOD    = WizardsPalette.PAGE_GOOD;
-    private static final int COLOR_BAD     = WizardsPalette.PAGE_BAD;
-    private static final int COLOR_MIXED   = WizardsPalette.GILT_DARK;
-    private static final int COLOR_NEUTRAL = WizardsPalette.PAGE_INK_2;
+    private static final int COLOR_TITLE   = WizardsPalette.BOARD_INK;
+    private static final int COLOR_SECTION = WizardsPalette.BOARD_RUBRIC;
+    private static final int COLOR_DETAIL  = WizardsPalette.BOARD_INK_3;
+    private static final int COLOR_GOOD    = WizardsPalette.BOARD_GOOD;
+    private static final int COLOR_BAD     = WizardsPalette.BOARD_BAD;
+    private static final int COLOR_MIXED   = WizardsPalette.BOARD_BRASS;
+    private static final int COLOR_NEUTRAL = WizardsPalette.BOARD_INK_2;
 
     private static final int LINE_H = 9;
 

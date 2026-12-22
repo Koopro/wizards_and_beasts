@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.client.wand.gui;
 
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiText;
 import at.koopro.wizardsandbeasts.wand.bench.BenchRole;
 import at.koopro.wizardsandbeasts.wand.bench.BenchTool;
@@ -49,7 +50,7 @@ public class WandRefineScreen extends AbstractContainerScreen<WandRefineMenu> {
         this.imageWidth = WandmakersBenchMenu.GUI_W;
         this.imageHeight = WandmakersBenchMenu.GUI_H;
         this.titleLabelX = PLATE_X + 5;
-        this.titleLabelY = PLATE_Y + 3;
+        this.titleLabelY = PLATE_Y + 7;
         this.inventoryLabelX = WandmakersBenchMenu.INV_X;
         this.inventoryLabelY = WandmakersBenchMenu.INV_Y - 11;
     }
@@ -71,13 +72,13 @@ public class WandRefineScreen extends AbstractContainerScreen<WandRefineMenu> {
         }
         renderRule(g, x, y, mouseX, mouseY);
         if (WandRefineMenu.isFinishedWand(menu.getCarried())) {
-            Ui.slotTarget(g, x + BLANK_X, y + BLANK_Y, 0, WizardsPalette.GILT_LIGHT);
+            Ui.slotTarget(g, x + BLANK_X, y + BLANK_Y, 0, WizardsPalette.BOARD_BRASS_LIGHT);
         } else if (!menu.getCarried().isEmpty()) {
-            Ui.slotTarget(g, x + CORE_X, y + CORE_Y, 0, WizardsPalette.GILT_LIGHT);
+            Ui.slotTarget(g, x + CORE_X, y + CORE_Y, 0, WizardsPalette.BOARD_BRASS_LIGHT);
         }
     }
 
-    /** The five works on the rule: the chosen one burnt and ringed in brass, the one under the mouse lifted. */
+    /** The five works on the rule: the chosen one lit and ringed in brass, the one under the mouse lifted. */
     private void renderRule(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
         Action[] actions = Action.values();
         int seg = (RULE_X1 - RULE_X0) / actions.length;
@@ -87,14 +88,14 @@ public class WandRefineScreen extends AbstractContainerScreen<WandRefineMenu> {
             int sx = x + RULE_X0 + i * seg;
             boolean on = actions[i] == chosen;
             if (on) {
-                g.fill(sx + 2, y + RULE_Y0 + 3, sx + seg - 1, y + RULE_Y1 - 1, 0xB04A2E16);
-                outline(g, sx + 1, y + RULE_Y0 + 1, seg - 1, RULE_Y1 - RULE_Y0 - 1, WizardsPalette.GILT);
+                g.fill(sx + 2, y + RULE_Y0 + 3, sx + seg - 1, y + RULE_Y1 - 1, WizardsPalette.BOARD_SELECT);
+                outline(g, sx + 1, y + RULE_Y0 + 1, seg - 1, RULE_Y1 - RULE_Y0 - 1, WizardsPalette.BOARD_BRASS);
             } else if (i == hover) {
-                g.fill(sx + 2, y + RULE_Y0 + 3, sx + seg - 1, y + RULE_Y1 - 1, 0x40FFF0C0);
+                g.fill(sx + 2, y + RULE_Y0 + 3, sx + seg - 1, y + RULE_Y1 - 1, WizardsPalette.BOARD_SHADE);
             }
             Component label = Component.translatable(actions[i].key() + ".short");
             int lx = sx + (seg - font.width(label)) / 2 + 1;
-            g.drawString(font, label, lx, y + RULE_Y0 + 3, on ? WizardsPalette.PAGE_LIGHT : WizardsPalette.PAGE_INK_2, false);
+            g.drawString(font, label, lx, y + RULE_Y0 + 3, on ? WizardsPalette.BOARD_INK : WizardsPalette.BOARD_INK_2, false);
         }
     }
 
@@ -110,7 +111,7 @@ public class WandRefineScreen extends AbstractContainerScreen<WandRefineMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, title, titleLabelX, titleLabelY, WizardsPalette.PAGE_INK, false);
+        UiText.heading(g, font, title, titleLabelX, titleLabelY, 200, WizardsPalette.BOARD_INK);
         BenchChrome.tagLabels(g, font, imageWidth, BenchRole.MEND);
         renderNote(g);
     }
@@ -121,13 +122,13 @@ public class WandRefineScreen extends AbstractContainerScreen<WandRefineMenu> {
         int x = NOTE_X0 + NOTE_PAD;
         int w = NOTE_X1 - NOTE_X0 - 2 * NOTE_PAD;
         GuiText.drawFitted(g, font, Component.translatable(action.key()).getString(), x, NOTE_Y0 + 5, w,
-                WizardsPalette.PAGE_RUBRIC);
+                WizardsPalette.BOARD_RUBRIC);
         Component pays = Component.translatable(KEY + "pays",
                 Component.translatable(KEY + "material." + action.name().toLowerCase(Locale.ROOT)));
-        GuiText.drawFitted(g, font, pays.getString(), x, NOTE_Y0 + 16, w, WizardsPalette.PAGE_INK_2);
+        GuiText.drawFitted(g, font, pays.getString(), x, NOTE_Y0 + 16, w, WizardsPalette.BOARD_INK_2);
         Status status = menu.status();
         // Green when the work is ready to take, red for what is missing; two lines, so a sentence is read, not cut.
-        int colour = status == Status.READY ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_BAD;
+        int colour = status == Status.READY ? WizardsPalette.BOARD_GOOD : WizardsPalette.BOARD_BAD;
         int y = NOTE_Y0 + 28;
         for (var line : font.split(statusMessage(status, action), w).stream().limit(2).toList()) {
             g.drawString(font, line, x, y, colour, false);

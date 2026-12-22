@@ -9,8 +9,8 @@ import org.jspecify.annotations.NonNull;
 public final class VitalsBarWidget {
 
     private static final int BAR_H          = 5;
-    private static final int COLOR_LABEL    = WizardsPalette.PAGE_INK_2;
-    private static final int COLOR_TRACK    = WizardsPalette.PAGE_SHADE;
+    private static final int COLOR_LABEL    = WizardsPalette.BOARD_INK_2;
+    private static final int COLOR_TRACK    = WizardsPalette.BOARD_SHADE;
     private static final int COLOR_BAR_RED  = 0xFFB0302A;
     private static final int COLOR_BAR_XP   = 0xFF4E8A2A;
 

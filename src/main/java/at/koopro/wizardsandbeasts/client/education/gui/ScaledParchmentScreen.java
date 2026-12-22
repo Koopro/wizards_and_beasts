@@ -10,7 +10,7 @@ import org.jspecify.annotations.NullMarked;
 /**
  * A screen laid out in fixed design-space pixels and scaled to fit whatever window it lands in.
  *
- * <p>All three OWL screens are drawn on the same parchment panel at a fixed size, then scaled up or
+ * <p>The examination papers are drawn on the same printed form at a fixed size, then scaled up or
  * down as one. Each carried its own copy of the five layout fields, the three coordinate mappers,
  * and the push/translate/scale that opens a frame — around forty lines apiece, differing only in the
  * panel's dimensions.
@@ -81,11 +81,11 @@ public abstract class ScaledParchmentScreen extends Screen {
     }
 
     /**
-     * The parchment panel itself, centred in design space: the shared sheet, torn edge and double
-     * ink rule. That rule sits 4 and 6px in, so text on it starts at least 10 down and 12 in.
+     * The printed form itself, centred in design space. Its ornaments repeat every eight pixels, so both sides should
+     * be multiples of eight, and text starts at least {@link McStylePanel#FORM_BORDER} and a little air inside.
      */
-    protected void drawParchment(GuiGraphics graphics, int bgWidth, int bgHeight) {
-        McStylePanel.drawThemedPanel(graphics, width / 2 - bgWidth / 2, height / 2 - bgHeight / 2,
+    protected void drawForm(GuiGraphics graphics, int bgWidth, int bgHeight) {
+        McStylePanel.drawPaperForm(graphics, width / 2 - bgWidth / 2, height / 2 - bgHeight / 2,
                 bgWidth, bgHeight);
     }
 

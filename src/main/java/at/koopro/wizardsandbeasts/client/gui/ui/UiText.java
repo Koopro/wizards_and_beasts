@@ -3,17 +3,21 @@ package at.koopro.wizardsandbeasts.client.gui.ui;
 import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
 
 /**
- * The type hierarchy: five roles, one font, no scaling.
+ * The type hierarchy: five roles, two hands, no scaling.
  *
- * <p>Minecraft has one typeface at one size, so hierarchy is colour, case, position and space, never
- * size. Text is <b>never shrunk</b> to fit on a player-facing screen -- at GUI scale 4 a 0.7x glyph is
+ * <p>Titles and headings are set in an old printing type (IM Fell English small caps, baked to pixels at three sizes);
+ * everything else is Minecraft's own font. All of them share a baseline, seven below the {@code y} they are drawn at, so
+ * a heading's capitals stand up to eleven pixels above it and need that room. Text is <b>never shrunk</b> to fit on a player-facing screen -- at GUI scale 4 a 0.7x glyph is
  * four screen pixels tall and unreadable. What does not fit is shortened with an ellipsis
  * ({@link #fit}) and the full text goes in a tooltip.
  *
@@ -59,11 +63,68 @@ public final class UiText {
 
     public static final String ELLIPSIS = "…";
 
+    private static final FontDescription SMALL = face("heading_small");
+    private static final FontDescription TITLE = face("heading");
+    private static final FontDescription LARGE = face("heading_large");
+
     private UiText() {}
+
+    private static FontDescription face(String name) {
+        return new FontDescription.Resource(Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, name));
+    }
+
+    /** The heading hand for a section: capitals eleven pixels high. */
+    public static Component small(Component text) {
+        return text.copy().withStyle(style -> style.withFont(SMALL));
+    }
+
+    /** The heading hand for a page or a name: capitals fourteen pixels high. */
+    public static Component title(Component text) {
+        return text.copy().withStyle(style -> style.withFont(TITLE));
+    }
+
+    /** The heading hand for a menu's title: capitals eighteen pixels high. */
+    public static Component large(Component text) {
+        return text.copy().withStyle(style -> style.withFont(LARGE));
+    }
+
+    /**
+     * A section heading in the small hand. One too long for {@code maxW} falls back to Minecraft's narrower font, and
+     * is shortened only if that does not fit either.
+     */
+    public static void heading(GuiGraphics g, Font font, Component text, int x, int y, int maxW, int colour) {
+        Component shown = small(text);
+        if (font.width(shown) <= maxW) {
+            g.drawString(font, shown, x, y, colour, false);
+        } else {
+            g.drawString(font, fit(font, text.getString(), maxW), x, y, colour, false);
+        }
+    }
+
+    /** A headline centred on {@code cx}, in the largest heading hand that fits {@code maxW}. */
+    public static void headline(GuiGraphics g, Font font, Component text, int cx, int y, int maxW, int colour) {
+        Component shown = large(text);
+        if (font.width(shown) > maxW) {
+            shown = title(text);
+        }
+        if (font.width(shown) > maxW) {
+            shown = small(text);
+        }
+        if (font.width(shown) > maxW) {
+            shown = Component.literal(fit(font, text.getString(), maxW));
+        }
+        g.drawString(font, shown, cx - font.width(shown) / 2, y, colour, false);
+    }
 
     /** Draws one line in a role's colour, left-aligned. Returns the y of the next line. */
     public static int draw(GuiGraphics g, Font font, UiSurface surface, Role role, Component text, int x, int y) {
-        g.drawString(font, text, x, y, role.colour(surface), surface.shadow());
+        Component shown = switch (role) {
+            case TITLE -> title(text);
+            case HEADING -> small(text);
+            default -> text;
+        };
+        boolean set = shown == text;
+        g.drawString(font, shown, x, y, role.colour(surface), set && surface.shadow());
         return y + role.step();
     }
 

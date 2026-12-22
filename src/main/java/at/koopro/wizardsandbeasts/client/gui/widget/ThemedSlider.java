@@ -38,18 +38,18 @@ public abstract class ThemedSlider extends AbstractSliderButton {
 
         int handleX = x + (int) (value * (w - HANDLE_W));
         if (active && handleX > x + 2) {
-            g.fill(x + 2, y + 2, handleX, y + h - 2, WizardsPalette.PAGE_SELECT);
+            g.fill(x + 2, y + 2, handleX, y + h - 2, WizardsPalette.BOARD_SELECT);
         }
 
         boolean lit = active && (isHovered() || isFocused());
-        int face = !active ? WizardsPalette.PAGE_SHADE : lit ? WizardsPalette.GILT_LIGHT : WizardsPalette.GILT;
-        int edge = active ? WizardsPalette.GILT_DARK : WizardsPalette.PAGE_INK_3;
+        int face = !active ? WizardsPalette.BOARD_SHADE : lit ? WizardsPalette.BOARD_BRASS_LIGHT : WizardsPalette.BOARD_BRASS;
+        int edge = active ? WizardsPalette.BOARD : WizardsPalette.BOARD_INK_3;
         g.fill(handleX, y, handleX + HANDLE_W, y + h, edge);
         g.fill(handleX + 1, y + 1, handleX + HANDLE_W - 1, y + h - 1, face);
         // Lit from the top-left, like every raised thing in the kit.
-        g.fill(handleX + 1, y + 1, handleX + HANDLE_W - 1, y + 2, WizardsPalette.GILT_LIGHT);
+        g.fill(handleX + 1, y + 1, handleX + HANDLE_W - 1, y + 2, WizardsPalette.BOARD_BRASS_LIGHT);
 
-        int ink = active ? WizardsPalette.PAGE_INK : WizardsPalette.PAGE_INK_3;
+        int ink = active ? WizardsPalette.BOARD_INK : WizardsPalette.BOARD_INK_3;
         GuiText.drawFittedCentered(g, Minecraft.getInstance().font, getMessage().getString(),
                 x + LABEL_PAD, y + (h - GLYPH_H) / 2, w - 2 * LABEL_PAD, ink);
     }

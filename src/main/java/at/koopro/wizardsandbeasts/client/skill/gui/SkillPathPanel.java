@@ -4,6 +4,7 @@ import at.koopro.wizardsandbeasts.career.Profession;
 import at.koopro.wizardsandbeasts.client.education.ClientOWLCache;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
@@ -40,9 +41,9 @@ final class SkillPathPanel {
     private static final GuiSkin SKIN = GuiSkin.STAR_CHART;
     private static final int LINE = 10;
     private static final int FAINT = SkillTreeChartTextures.CHART_INK_FAINT;
-    static final int TRACK = 0xFFB4BBC4;
-    static final int SELECTED = 0xFFC4CAC6;
-    static final int GOLD = 0xFF8A6A20;
+    static final int TRACK = 0xFF3A3534;
+    static final int SELECTED = 0xFF39332F;
+    static final int GOLD = 0xFFD4A84A;
     private static final String L = "screen.wizards_and_beasts.skill_tree.path.";
     private static final String GIFT = "vocation.wizards_and_beasts.gift.";
 
@@ -82,7 +83,7 @@ final class SkillPathPanel {
             if (roomy || layout.rowH() >= 16) {
                 g.fill(x, barY, x + barW, barY + barH, TRACK);
                 if (done > 0 && all > 0) {
-                    g.fill(x, barY, x + Math.max(1, barW * done / all), barY + barH, SKIN.ink());
+                    g.fill(x, barY, x + Math.max(1, barW * done / all), barY + barH, GOLD);
                 }
             }
         }
@@ -120,7 +121,7 @@ final class SkillPathPanel {
         if (vocation != null && !vocation.grantedAbilities().isEmpty()) {
             pen.heading(Component.translatable(L + (mine ? "gifts_now" : "gifts_later")));
             for (String gift : vocation.grantedAbilities()) {
-                pen.bullet(Component.translatable(GIFT + gift), mine ? WizardsPalette.PAGE_GOOD : FAINT);
+                pen.bullet(Component.translatable(GIFT + gift), mine ? WizardsPalette.BOARD_GOOD : FAINT);
             }
             pen.y += 2;
         }
@@ -152,7 +153,7 @@ final class SkillPathPanel {
             int thumb = Math.max(12, box.h() * box.h() / written);
             int top = box.y() + (box.h() - thumb) * scroll / (written - box.h());
             g.fill(box.right() + 2, box.y(), box.right() + 4, box.bottom(), TRACK);
-            g.fill(box.right() + 2, top, box.right() + 4, top + thumb, SKIN.ink());
+            g.fill(box.right() + 2, top, box.right() + 4, top + thumb, SKIN.frame());
         }
         return written;
     }
@@ -170,10 +171,10 @@ final class SkillPathPanel {
             pen.text(owlShort
                             ? Component.translatable(L + "owl_short", subject, gate.grade().name(), yours)
                             : Component.translatable(L + "owl_met", subject, yours),
-                    owlShort ? WizardsPalette.PAGE_BAD : WizardsPalette.PAGE_GOOD);
+                    owlShort ? WizardsPalette.BOARD_BAD : WizardsPalette.BOARD_GOOD);
         }
         if (mine) {
-            pen.text(Component.translatable(L + "vocation"), WizardsPalette.PAGE_GOOD);
+            pen.text(Component.translatable(L + "vocation"), WizardsPalette.BOARD_GOOD);
             return;
         }
         boolean started = BuildRules.allocatedIn(path, BuildTier.MID, allocated)
@@ -189,7 +190,7 @@ final class SkillPathPanel {
     /** What stands between the player and the capstone. */
     private static void renderMasteryStep(Pen pen, Archetype path, Map<String, Integer> allocated) {
         if (allocated.getOrDefault(path.capstone(), 0) > 0) {
-            pen.text(Component.translatable(L + "mastery.held"), WizardsPalette.PAGE_GOOD);
+            pen.text(Component.translatable(L + "mastery.held"), WizardsPalette.BOARD_GOOD);
             return;
         }
         String refusal = BuildRules.capstoneRefusal(path.capstone(), allocated, Builds.all(), ModuleManager::isEnabled);
@@ -197,9 +198,9 @@ final class SkillPathPanel {
             int missing = path.pathway().capstoneDepth() - BuildRules.allocatedIn(path, BuildTier.ADVANCED, allocated);
             pen.text(Component.translatable(L + (missing == 1 ? "mastery.one" : "mastery.more"), missing), SKIN.ink());
         } else if (BuildRules.CAPSTONE_TAKEN.equals(refusal)) {
-            pen.text(Component.translatable(L + "mastery.other"), WizardsPalette.PAGE_BAD);
+            pen.text(Component.translatable(L + "mastery.other"), WizardsPalette.BOARD_BAD);
         } else if (refusal == null) {
-            pen.text(Component.translatable(L + "mastery.open"), WizardsPalette.PAGE_GOOD);
+            pen.text(Component.translatable(L + "mastery.open"), WizardsPalette.BOARD_GOOD);
         }
     }
 
@@ -237,27 +238,20 @@ final class SkillPathPanel {
             }
         }
 
-        /** Twice the size where the name fits, the plain size where it does not. */
+        /** The path's name in the large heading hand, or a smaller one where that does not fit. */
         void title(Component text) {
-            if (font.width(text) * 2 > w) {
-                y += 2;
-                text(text, SKIN.ink());
-                y += 2;
-                return;
+            Component shown = UiText.large(text);
+            if (font.width(shown) > w) {
+                UiText.heading(g, font, text, x, y + 8, w, SKIN.ink());
+            } else {
+                g.drawString(font, shown, x, y + 8, SKIN.ink(), false);
             }
-            var pose = g.pose();
-            pose.pushMatrix();
-            pose.translate(x, y);
-            pose.scale(2f, 2f);
-            g.drawString(font, text, 0, 0, SKIN.ink(), false);
-            pose.popMatrix();
-            y += 20;
+            y += 24;
         }
 
         void heading(Component text) {
-            g.drawString(font, text, x, y, WizardsPalette.PAGE_RUBRIC, false);
-            g.fill(x, y + 10, x + w, y + 11, FAINT);
-            y += 15;
+            UiText.heading(g, font, text, x, y + 4, w, WizardsPalette.BOARD_RUBRIC);
+            y += 16;
         }
 
         void bullet(Component text, int mark) {

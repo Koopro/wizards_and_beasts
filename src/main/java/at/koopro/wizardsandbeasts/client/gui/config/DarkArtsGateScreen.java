@@ -1,7 +1,6 @@
 package at.koopro.wizardsandbeasts.client.gui.config;
 
 import java.util.function.Supplier;
-import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
@@ -13,7 +12,6 @@ import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.RandomSource;
@@ -33,13 +31,11 @@ public class DarkArtsGateScreen extends Screen {
     private static final int MODAL_WIDTH = 248;
     /** Room for the button to clear the frame's double rule at 4 and 6 from the bottom edge. */
     private static final int MODAL_HEIGHT = 136;
-    private static final Identifier GATE_PANEL = Identifier.fromNamespaceAndPath(
-            WizardsAndBeastsMod.MODID, "textures/gui/config/gate_panel.png");
     private static final int DIM = 0xAA000000;
-    private static final int TITLE_TEXT = WizardsPalette.PAGE_RUBRIC;
+    private static final int TITLE_TEXT = WizardsPalette.BOARD_RUBRIC;
     /** The soot stock's own ink, one shade blacker than the default page ink. */
     private static final int BODY_TEXT = WizardsPalette.GuiSkin.HEARTH.ink();
-    private static final int ERROR_TEXT = WizardsPalette.PAGE_BAD;
+    private static final int ERROR_TEXT = WizardsPalette.BOARD_BAD;
     /** Blood from the quill. Semantic, not a page colour: the splatter is the failure. */
     private static final int SPLAT_DARK = 0xCC8B0000;
     private static final int SPLAT_LIGHT = 0xCCB01010;
@@ -106,17 +102,14 @@ public class DarkArtsGateScreen extends Screen {
         int boxY = layout.panelY();
         int cx = boxX + MODAL_WIDTH / 2;
 
-        McStylePanel.drawNineSliceTiled(graphics, GATE_PANEL, boxX, boxY, MODAL_WIDTH, MODAL_HEIGHT,
-                WizardsMetrics.PANEL_SPRITE_SIZE, WizardsMetrics.PANEL_SPRITE_BORDER);
+        McStylePanel.drawSkinPanel(graphics, WizardsPalette.GuiSkin.HEARTH, boxX, boxY, MODAL_WIDTH, MODAL_HEIGHT);
 
-        ConfigWidgets.drawCenteredNoShadow(graphics, font,
-                UiText.fit(font, title.getString().toUpperCase(java.util.Locale.ROOT), MODAL_WIDTH - 2 * WizardsMetrics.SPACE_L),
-                cx, boxY + 12, TITLE_TEXT);
+        Component heading = UiText.title(title);
+        graphics.drawString(font, heading, cx - font.width(heading) / 2, boxY + 15, TITLE_TEXT, false);
         McStylePanel.drawSkinDivider(graphics, WizardsPalette.GuiSkin.HEARTH,
-                boxX + WizardsMetrics.SPACE_L, boxY + 20, MODAL_WIDTH - 2 * WizardsMetrics.SPACE_L);
-        // Wrapped: the first line is wider than the modal, and on a sheet with a torn edge it would
-        // run off the paper instead of merely off a dark box.
-        int textY = boxY + 32;
+                boxX + WizardsMetrics.SPACE_L, boxY + 24, MODAL_WIDTH - 2 * WizardsMetrics.SPACE_L);
+        // Wrapped: the first line is wider than the modal.
+        int textY = boxY + 36;
         for (String key : new String[] {"gate.oath", "gate.notified"}) {
             for (FormattedCharSequence line : font.split(Component.translatable(ConfigWidgets.KEY + key),
                     MODAL_WIDTH - 2 * WizardsMetrics.SPACE_L)) {

@@ -47,7 +47,7 @@ import java.util.UUID;
 @NullMarked
 public final class WandTab extends ScrollingTab {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final String KEY = "gui.wizards_and_beasts.character_sheet.wand.";
     /** Short names for the bond states, for headlines; the tooltip keeps the sentences. */
     static final String STATE = KEY + "state.";
@@ -178,8 +178,8 @@ public final class WandTab extends ScrollingTab {
         for (int i = 0; i < n; i++) {
             int sx = x + i * (each + STEP_JOINT);
             float part = Math.clamp((score - from) / (STEP_ENDS[i] - from), 0.0f, 1.0f);
-            g.fill(sx, y, sx + each, y + STEP_BAR_H, WizardsPalette.PAGE_SHADE);
-            g.fill(sx, y, sx + Math.round(each * part), y + STEP_BAR_H, WizardsPalette.GILT_DARK);
+            g.fill(sx, y, sx + each, y + STEP_BAR_H, WizardsPalette.BOARD_SHADE);
+            g.fill(sx, y, sx + Math.round(each * part), y + STEP_BAR_H, WizardsPalette.BOARD_BRASS);
             from = STEP_ENDS[i];
         }
     }

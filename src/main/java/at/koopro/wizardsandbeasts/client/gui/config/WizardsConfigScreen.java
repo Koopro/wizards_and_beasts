@@ -6,6 +6,7 @@ import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.ui.ConfirmDialog;
+import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiText;
@@ -46,7 +47,7 @@ import org.slf4j.Logger;
 public class WizardsConfigScreen extends ScaledParchmentScreen {
 
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final String KEY = ConfigWidgets.KEY;
 
     private static final int W = 520;
@@ -314,12 +315,13 @@ public class WizardsConfigScreen extends ScaledParchmentScreen {
         }
 
         beginScaledPass(g);
-        drawParchment(g, W, H);
-        drawCentred(g, Component.translatable(KEY + "header"), left() + W / 2, top() + 15, S.ink());
-        g.fill(left() + EDGE, top() + 27, right(), top() + 28, S.ink());
+        Ui.panel(g, S, left(), top(), W, H);
+        Component header = UiText.title(Component.translatable(KEY + "header"));
+        g.drawString(font, header, left() + (W - font.width(header)) / 2, top() + 15, S.ink(), false);
+        Ui.diamondRule(g, S, left() + EDGE, top() + 28, right() - left() - EDGE);
         word(g, done, S.ink2());
         drawChapters(g);
-        g.fill(left() + PAGE_X - 10, top() + 34, left() + PAGE_X - 9, top() + H - 14, S.ink3());
+        g.fill(left() + PAGE_X - 10, top() + 34, left() + PAGE_X - 9, top() + H - 14, S.edge());
         drawPageHead(g);
         for (int i = list.firstVisible(); i < list.lastVisibleExclusive(); i++) {
             drawRow(g, rows.get(i), list.rowTop(i));
@@ -361,7 +363,7 @@ public class WizardsConfigScreen extends ScaledParchmentScreen {
             int y = top() + CHAPTER_Y + each.getKey().ordinal() * CHAPTER_STEP;
             if (each.getKey() == chapter && !searching()) {
                 g.fill(x, y, x + LEFT_W, y + CHAPTER_H, S.selectWash());
-                g.fill(x, y, x + 3, y + CHAPTER_H, WizardsPalette.PAGE_RUBRIC);
+                g.fill(x, y, x + 2, y + CHAPTER_H, WizardsPalette.BOARD_RUBRIC);
             } else if (each.getValue().isHoveredOrFocused()) {
                 g.fill(x, y, x + LEFT_W, y + CHAPTER_H, S.hoverWash());
             }
@@ -372,7 +374,7 @@ public class WizardsConfigScreen extends ScaledParchmentScreen {
     private void drawPageHead(GuiGraphics g) {
         Component head = searching() ? Component.translatable(KEY + "found", rows.size())
                 : Component.translatable(chapter.nameKey());
-        g.drawString(font, head, left() + PAGE_X, top() + 37, WizardsPalette.PAGE_RUBRIC, false);
+        UiText.heading(g, font, head, left() + PAGE_X, top() + 39, W - PAGE_X - EDGE - 60, WizardsPalette.BOARD_RUBRIC);
         word(g, resetPage, S.ink2());
     }
 
@@ -405,7 +407,7 @@ public class WizardsConfigScreen extends ScaledParchmentScreen {
         for (int i = 0; i < Math.min(listed ? 1 : 2, lines.size()); i++) {
             g.drawString(font, lines.get(i), x, y + 15 + i * 9, S.ink2(), false);
         }
-        g.fill(x, y + ROW_H - 3, r, y + ROW_H - 2, WizardsPalette.PAGE_SHADE);
+        g.fill(x, y + ROW_H - 3, r, y + ROW_H - 2, WizardsPalette.BOARD_SHADE);
         drawControl(g, row, y, r);
         if (row.reset().visible) {
             Component reset = row.reset().getMessage();
@@ -430,10 +432,10 @@ public class WizardsConfigScreen extends ScaledParchmentScreen {
         } else if (w instanceof ConfigWidgets.Dial dial && now instanceof Number number) {
             int x = r - CONTROL_W;
             int mid = cy + CONTROL_H / 2;
-            g.fill(x, mid - 1, x + DIAL_W, mid + 1, S.ink2());
+            g.fill(x, mid - 1, x + DIAL_W, mid + 1, S.edge());
             int tab = x + (int) Math.round(dial.position() * (DIAL_W - TAB_W));
             g.fill(tab, mid - 6, tab + TAB_W, mid + 6,
-                    dial.isHoveredOrFocused() ? WizardsPalette.GILT : WizardsPalette.GILT_DARK);
+                    dial.isHoveredOrFocused() ? WizardsPalette.BOARD_BRASS_LIGHT : WizardsPalette.BOARD_BRASS);
             Component text = ConfigWidgets.amount(row.entry().unit(), number);
             GuiText.drawFitted(g, font, text.getString(), Math.max(x + DIAL_W + 4, r - font.width(text)), cy + 4,
                     CONTROL_W - DIAL_W - 4, S.ink());
@@ -453,7 +455,8 @@ public class WizardsConfigScreen extends ScaledParchmentScreen {
     private void button(GuiGraphics g, AbstractWidget w, int x, int y, int across, Component text, McStylePanel.ButtonTone tone) {
         McStylePanel.drawThemedButton(g, x, y, across, CONTROL_H, tone,
                 McStylePanel.ControlState.of(true, w.isHoveredOrFocused()));
-        GuiText.drawFittedCentered(g, font, text.getString(), x + 3, y + 4, across - 6, S.ink());
+        GuiText.drawFittedCentered(g, font, text.getString(), x + 3, y + 4, across - 6,
+                McStylePanel.labelColour(tone, true, false));
     }
 
     // ── input ─────────────────────────────────────────────────────────────

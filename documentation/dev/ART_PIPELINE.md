@@ -189,7 +189,8 @@ that are not creatures, are:
 | `particle_sprites.py` | 33 particle sprites and the particle JSON |
 | `effect_sprites.py --write`, `effect_icons.py` | 38 + 2 mob-effect icons. `effect_sprites` took `mandrake_restoration` from `effect_icons` and ten hand-made icons on 2026-11-03, and draws the six registered effects that had none |
 | `ability_icons.py` | 16 ability icons `textures/ability/<id>.png` (16 px octagon, rim metal = kind, dark field for the night wheel), named by `data/.../abilities/<id>.json` `icon`. Reuses `spell_glyphs`' ramp, keyline and two spell glyphs. `--sheet OUT.png` writes nothing live |
-| `gui_parchment.py` | the parchment kit: `gui/theme`, eight skins in `gui/sprites/<skin>`, controls atlas. **Protected owner.** |
+| `gui_board.py` | the look of every menu since 2026-12-23: the dark board and its controls in `gui/theme`, paper pieces in `gui/theme/paper`, the skins, the heading fonts, arch portrait, bench tops. **Protected owner.** |
+| `gui_parchment.py` | superseded by `gui_board.py`; running it puts the old parchment back. Do not run. |
 | `gui_chrome.py` | per-screen GUI (bestiary, wandmaker's bench, Hermione's bag, creative tabs). **Protected owner.** |
 | `config_textures.py`, `skill_chart_textures.py`, `stat_icons.py`, `hud_blood_icons.py` | config screens, skill chart (35), stat glyphs, blood meter |
 | `spell_sigils.py` | 159 spell icons `gui/sprites/wand_hud/spells` (92 px), drawn by the HUD diamond and the spell wheel only. **Protected owner.** The HUD and wheel are frozen by the user (2026-10-21, 2026-11-03): do not redraw. |

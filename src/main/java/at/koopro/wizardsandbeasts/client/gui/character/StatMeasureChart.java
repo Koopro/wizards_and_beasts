@@ -19,10 +19,10 @@ public final class StatMeasureChart {
 
     /** Guide ring fractions. */
     private static final float[] RINGS = {0.25f, 0.5f, 0.75f, 1f};
-    private static final int GUIDE = (0x70 << 24) | (WizardsPalette.PAGE_DEEP & 0xFFFFFF);
-    private static final int SPOKE = (0x50 << 24) | (WizardsPalette.PAGE_DEEP & 0xFFFFFF);
-    private static final int SHAPE_FILL = (0x40 << 24) | (WizardsPalette.GILT & 0xFFFFFF);
-    private static final int SHAPE_LINE = WizardsPalette.PAGE_INK_2;
+    private static final int GUIDE = (0xC0 << 24) | (WizardsPalette.BOARD_DEEP & 0xFFFFFF);
+    private static final int SPOKE = (0x80 << 24) | (WizardsPalette.BOARD_DEEP & 0xFFFFFF);
+    private static final int SHAPE_FILL = (0x40 << 24) | (WizardsPalette.BOARD_BRASS & 0xFFFFFF);
+    private static final int SHAPE_LINE = WizardsPalette.BOARD_INK_2;
 
     private StatMeasureChart() {}
 

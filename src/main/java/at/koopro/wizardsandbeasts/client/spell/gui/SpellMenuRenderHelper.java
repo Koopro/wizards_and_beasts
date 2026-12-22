@@ -44,7 +44,7 @@ import java.util.Locale;
  */
 public final class SpellMenuRenderHelper {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
 
     /** Alpha a placeholder spell's icon is drawn at -- present, legible, obviously not available. */
     private static final float ALPHA_COMING_SOON = 0.35f;
@@ -57,8 +57,6 @@ public final class SpellMenuRenderHelper {
     private static final int PIP = 2;
     /** Width of the direction word on a bound-spell row ("Right" is the widest in English). */
     private static final int DIRECTION_W = 28;
-    /** The index card's red rule under its heading. */
-    private static final int CARD_RULE = 0xFFD07A7A;
 
     private SpellMenuRenderHelper() {}
 
@@ -68,8 +66,8 @@ public final class SpellMenuRenderHelper {
     }
 
     /**
-     * A category's hue made legible in the parchment well. The hues were picked for a dark ground --
-     * utility's green is 1.4 : 1 on paper; clamped, the hue keeps its meaning and gains the depth to be seen.
+     * A category's hue made legible in the board's well: clamped, the hue keeps its meaning and gains what light
+     * it needs to be read.
      */
     static int hue(SpellCategory category) {
         return UiContrast.readableOn(category.getColor(), S.well(), UiContrast.AA_TEXT);
@@ -106,7 +104,7 @@ public final class SpellMenuRenderHelper {
                              @Nullable Component note) {
         if (selected || dragSource) {
             g.fill(r.x(), r.y(), r.right(), r.bottom(), S.selectWash());
-            g.fill(r.x(), r.y(), r.x() + 2, r.bottom(), WizardsPalette.GILT_DARK);
+            g.fill(r.x(), r.y(), r.x() + 2, r.bottom(), WizardsPalette.BOARD_BRASS);
         } else if (hovered) {
             g.fill(r.x(), r.y(), r.right(), r.bottom(), S.hoverWash());
         }
@@ -172,7 +170,7 @@ public final class SpellMenuRenderHelper {
     static void pips(GuiGraphics g, int x, int y, int filled) {
         for (int i = 0; i < 3; i++) {
             int px = x + i * (PIP + 1);
-            g.fill(px, y, px + PIP, y + PIP, i < filled ? WizardsPalette.GILT_DARK : WizardsPalette.PAGE_DEEP);
+            g.fill(px, y, px + PIP, y + PIP, i < filled ? WizardsPalette.BOARD_BRASS : WizardsPalette.BOARD_DEEP);
         }
     }
 
@@ -267,25 +265,16 @@ public final class SpellMenuRenderHelper {
         return y;
     }
 
-    /** The index card's heading: the icon and the name written large when it fits, then the card's red rule. */
+    /** The card's heading: the icon and the name in the heading hand, then a rule. */
     private static int heading(GuiGraphics g, Font font, Spell spell, Rect area, int y) {
         int x = area.x();
         int hue = hue(spell.getCategory());
         icon(g, spell, x, y);
         String name = GuiText.resolve(spell.getDisplayName());
         int nameX = x + ICON + 4;
-        if (font.width(name) * 2 <= area.right() - nameX) {
-            var pose = g.pose();
-            pose.pushMatrix();
-            pose.translate(nameX, y);
-            pose.scale(2f, 2f);
-            g.drawString(font, name, 0, 0, hue, false);
-            pose.popMatrix();
-        } else {
-            UiText.drawFit(g, font, S, Component.literal(name), nameX, y + 4, area.right() - nameX, hue);
-        }
+        UiText.heading(g, font, Component.literal(name), nameX, y + 5, area.right() - nameX, hue);
         y += 19;
-        g.fill(area.x() - 3, y, area.right() + 3, y + 1, CARD_RULE);
+        g.fill(area.x() - 3, y, area.right() + 3, y + 1, S.edge());
         return y + 5;
     }
 
@@ -360,7 +349,7 @@ public final class SpellMenuRenderHelper {
         Ui.statRow(g, font, S, tx, y, x + w - tx, tierName(tier), count);
         float fraction = next == null ? 1.0f
                 : (casts - tier.getCastsRequired()) / (float) (next.getCastsRequired() - tier.getCastsRequired());
-        SheetDraw.bar(g, tx, y + 11, x + w - tx, fraction, WizardsPalette.GILT_DARK);
+        SheetDraw.bar(g, tx, y + 11, x + w - tx, fraction, WizardsPalette.BOARD_BRASS);
         y += FamilyIcons.SIZE + WizardsMetrics.SPACE_S;
         if (next == null) {
             return y;

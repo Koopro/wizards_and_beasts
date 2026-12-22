@@ -1,8 +1,9 @@
 package at.koopro.wizardsandbeasts.client.floo.gui;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
+import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.widget.ScrollList;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
@@ -44,37 +45,24 @@ import java.util.Locale;
 public class FlooNetworkScreen extends Screen {
 
     private static final int PANEL_W = 320;
-    private static final int PANEL_H = 228;
-    /** Width of the brickwork left and right of the opening. */
-    private static final int BRICK = 12;
+    private static final int PANEL_H = 236;
+    /** The board's double line, which the fire burns inside of. */
+    private static final int EDGE = 7;
     private static final int LEFT = 24;
     private static final int CONTENT_W = PANEL_W - 2 * LEFT;
-    private static final int FIELD_Y = 37;
-    private static final int LIST_Y = 72;
+    private static final int FIELD_Y = 46;
+    private static final int LIST_Y = 78;
     private static final int ROW_H = 19;
     private static final int ROWS = 6;
-    private static final int BUTTON_Y = 190;
+    private static final int BUTTON_Y = 194;
     /** Right edge of the column that says whose grate it is, measured from a row's right end. */
     private static final int KIND_RIGHT = 70;
 
     /** Matches {@code FlooAddress.MAX_LENGTH}; the server validates regardless. */
     private static final int ADDRESS_MAX_LENGTH = 48;
 
-    private static final Identifier HEARTH = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID,
-            "textures/gui/artefact/floo/hearth.png");
     private static final GuiSkin SKIN = GuiSkin.FLOO;
-
-    // Lettering on the soot of the opening, and the enamel plates of the grates.
-    private static final int MANTEL_TEXT = 0xFFF0E0B8;
-    private static final int SOOT_TEXT = 0xFFDCE8D0;
-    private static final int SOOT_HINT = 0xFF7AA486;
-    private static final int FIELD_EDGE = 0xFF2C6A44;
-    private static final int FIELD_FACE = 0xFF0E2418;
-    private static final int PLATE = 0xFFD9CBA0;
-    private static final int PLATE_HOVER = 0xFFE8DDB8;
-    private static final int PLATE_EDGE = 0xFF3A3028;
-    private static final int PLATE_SEALED = 0xFF8A8270;
-    private static final int PLATE_SEALED_TEXT = 0xFF3E382C;
+    private static final UiSurface S = UiSurface.of(SKIN);
 
     private final List<FlooDestinationDto> all;
     /** The rows on show: those that fit what is being said, or all of them. */
@@ -106,7 +94,7 @@ public class FlooNetworkScreen extends Screen {
 
         field = new ThemedTextField(font, px + LEFT, py + FIELD_Y, CONTENT_W, 18,
                 Component.translatable("floo.wizards_and_beasts.gui.speak.prompt"))
-                .bare(SOOT_TEXT, SOOT_HINT, FIELD_EDGE)
+                .skin(SKIN)
                 .inkHint(Component.translatable("floo.wizards_and_beasts.gui.speak.hint"));
         field.setMaxLength(ADDRESS_MAX_LENGTH);
         field.setValue(said);
@@ -169,21 +157,18 @@ public class FlooNetworkScreen extends Screen {
     @Override
     public void render(@NonNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderMenuBackground(graphics);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, HEARTH, px, py, 0.0F, 0.0F, PANEL_W, PANEL_H, PANEL_W, PANEL_H);
+        Ui.panel(graphics, S, px, py, PANEL_W, PANEL_H);
         drawFloorFire(graphics);
 
         Component heading = originAddress.isBlank() ? this.title
                 : Component.translatable("floo.wizards_and_beasts.gui.heading", this.title, originAddress);
-        String fitted = UiText.fit(font, heading.getString(), PANEL_W - 24);
-        graphics.drawString(font, fitted, px + (PANEL_W - font.width(fitted)) / 2, py + 8, MANTEL_TEXT, false);
+        Ui.banner(graphics, font, S, heading, px + LEFT, py, CONTENT_W);
 
         graphics.drawString(font, Component.translatable("floo.wizards_and_beasts.gui.speak.prompt"),
-                px + LEFT, py + 26, SOOT_TEXT, false);
-        graphics.fill(px + LEFT, py + FIELD_Y, px + LEFT + CONTENT_W, py + FIELD_Y + 18, FIELD_EDGE);
-        graphics.fill(px + LEFT + 1, py + FIELD_Y + 1, px + LEFT + CONTENT_W - 1, py + FIELD_Y + 17, FIELD_FACE);
+                px + LEFT, py + 35, S.ink2(), false);
         graphics.drawString(font, UiText.fit(font,
                 Component.translatable("floo.wizards_and_beasts.gui.speak.warning").getString(), CONTENT_W),
-                px + LEFT, py + 59, SOOT_HINT, false);
+                px + LEFT, py + 67, S.ink3(), false);
 
         if (shown.isEmpty()) {
             renderNothing(graphics);
@@ -201,7 +186,7 @@ public class FlooNetworkScreen extends Screen {
         int y = py + LIST_Y + 24;
         for (String key : keys) {
             for (var line : font.split(Component.translatable(key), CONTENT_W)) {
-                graphics.drawString(font, line, px + LEFT, y, SOOT_HINT, false);
+                graphics.drawString(font, line, px + LEFT, y, S.ink3(), false);
                 y += font.lineHeight + 2;
             }
         }
@@ -215,18 +200,16 @@ public class FlooNetworkScreen extends Screen {
             int x = list.rowLeft();
             int y = list.rowTop(i);
             boolean open = row.isEnabled();
-            graphics.fill(x, y, x + rowW, y + ROW_H - 2, i == selected ? WizardsPalette.GILT_LIGHT : PLATE_EDGE);
-            graphics.fill(x + 1, y + 1, x + rowW - 1, y + ROW_H - 3, !open ? PLATE_SEALED
-                    : i == selected || hover != null && hover == i ? PLATE_HOVER : PLATE);
+            Ui.row(graphics, S, x, y, rowW, ROW_H - 2, i == selected, open && hover != null && hover == i);
 
-            int text = open ? WizardsPalette.PAGE_INK : PLATE_SEALED_TEXT;
-            int quiet = open ? WizardsPalette.PAGE_INK_2 : PLATE_SEALED_TEXT;
+            int text = open ? S.ink() : S.ink3();
+            int quiet = open ? S.ink2() : S.ink3();
             Component toll = !open ? Component.translatable("floo.wizards_and_beasts.gui.closed")
                     : row.tollKnuts() > 0 ? Component.literal(CurrencyHelper.formatFromKnuts(row.tollKnuts()))
                     : Component.translatable("floo.wizards_and_beasts.gui.free");
             int right = x + rowW - 6;
             graphics.drawString(font, toll, right - font.width(toll), y + 5,
-                    open && row.tollKnuts() <= 0 ? WizardsPalette.PAGE_GOOD : quiet, false);
+                    open && row.tollKnuts() <= 0 ? S.good() : quiet, false);
 
             Component kind = Component.translatable("floo.wizards_and_beasts.gui.mark."
                     + (row.has(FlooDestinationDto.MINE) ? "mine" : row.has(FlooDestinationDto.PUBLIC) ? "public" : "friend"));
@@ -263,9 +246,9 @@ public class FlooNetworkScreen extends Screen {
     private void drawFloorFire(GuiGraphics graphics) {
         long tick = System.currentTimeMillis() / 50L;
         int tile = 16;
-        int floor = py + PANEL_H;
-        int left = px + BRICK;
-        int right = px + PANEL_W - BRICK;
+        int floor = py + PANEL_H - EDGE;
+        int left = px + EDGE;
+        int right = px + PANEL_W - EDGE;
         graphics.enableScissor(left, floor - tile, right, floor);
         for (int x = left, i = 0; x < right; x += tile, i++) {
             int frame = (int) Math.floorMod(tick + i * 7L, FIRE_FRAMES);

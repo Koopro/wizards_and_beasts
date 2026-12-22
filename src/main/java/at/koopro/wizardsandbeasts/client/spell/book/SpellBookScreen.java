@@ -124,7 +124,7 @@ public final class SpellBookScreen extends Screen {
         int x = rightPageX() + PAGE_PAD;
         int w = pageW() - PAGE_PAD - BookChrome.RIBBON_INSET - 4;
         study = new ThemedButton(x, top + H - BookChrome.BORDER - PAGE_PAD - 16, w, 16,
-                Component.translatable(KEY + "study"), this::studySelected);
+                Component.translatable(KEY + "study"), this::studySelected).paper();
         addRenderableWidget(study);
     }
 

@@ -26,11 +26,11 @@ import java.util.List;
  */
 public final class ActiveEffectsWidget {
 
-    private static final int COLOR_TEXT = WizardsPalette.PAGE_INK;
-    private static final int COLOR_MORE = WizardsPalette.PAGE_INK_2;
+    private static final int COLOR_TEXT = WizardsPalette.BOARD_INK;
+    private static final int COLOR_MORE = WizardsPalette.BOARD_INK_2;
     /** Kept off pure red/green: these are inks, not status LEDs. */
-    private static final int COLOR_GOOD = WizardsPalette.PAGE_GOOD;
-    private static final int COLOR_BAD = WizardsPalette.PAGE_BAD;
+    private static final int COLOR_GOOD = WizardsPalette.BOARD_GOOD;
+    private static final int COLOR_BAD = WizardsPalette.BOARD_BAD;
     private static final int MAX_SHOWN = 6;
     private static final int ROW_H = WizardsMetrics.LINE_BODY;
 

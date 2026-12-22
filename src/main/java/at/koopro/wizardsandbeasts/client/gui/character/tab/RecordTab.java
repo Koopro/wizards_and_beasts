@@ -46,12 +46,12 @@ public final class RecordTab extends ScrollingTab {
 
     private static final String KEY = "gui.wizards_and_beasts.character_sheet.";
 
-    private static final int COLOR_LABEL   = WizardsPalette.PAGE_INK_2;
-    private static final int COLOR_VALUE   = WizardsPalette.PAGE_INK;
-    private static final int COLOR_MUTED   = WizardsPalette.PAGE_INK_3;
-    private static final int COLOR_FINE    = WizardsPalette.GILT_DARK;
-    private static final int COLOR_BAR_TRACK = WizardsPalette.PAGE_SHADE;
-    private static final int COLOR_BAR_FILL  = WizardsPalette.GILT_DARK;
+    private static final int COLOR_LABEL   = WizardsPalette.BOARD_INK_2;
+    private static final int COLOR_VALUE   = WizardsPalette.BOARD_INK;
+    private static final int COLOR_MUTED   = WizardsPalette.BOARD_INK_3;
+    private static final int COLOR_FINE    = WizardsPalette.BOARD_BRASS;
+    private static final int COLOR_BAR_TRACK = WizardsPalette.BOARD_SHADE;
+    private static final int COLOR_BAR_FILL  = WizardsPalette.BOARD_BRASS;
 
     private static final int ROW_H = 9;
     private static final int BAR_H = 4;
@@ -60,7 +60,7 @@ public final class RecordTab extends ScrollingTab {
     /** One axis: name, meter, poles, what it does. */
     private static final int AXIS_ROW_H = 41;
     /** Centre tick: where an axis reads as genuinely uncommitted. */
-    private static final int COLOR_AXIS_CENTRE = WizardsPalette.PAGE_INK_2;
+    private static final int COLOR_AXIS_CENTRE = WizardsPalette.BOARD_INK_2;
 
     /** Points a Patronus loses per point of corruption ({@code ExpectoPatronum#patronusPower}). */
     private static final float PATRONUS_LOSS = 0.3f;
@@ -117,12 +117,12 @@ public final class RecordTab extends ScrollingTab {
         }
         if (ClientMinistryRecordState.wandHeld()) {
             g.drawString(font, Component.translatable(KEY + "record.wand_held").getString(),
-                    x, y, WizardsPalette.PAGE_BAD, false);
+                    x, y, WizardsPalette.BOARD_BAD, false);
             y += ROW_H;
         }
         if (record.fugitive()) {
             g.drawString(font, Component.translatable(KEY + "record.fugitive").getString(),
-                    x, y, WizardsPalette.PAGE_BAD, false);
+                    x, y, WizardsPalette.BOARD_BAD, false);
             y += ROW_H;
         }
         y += 4;
@@ -191,7 +191,7 @@ public final class RecordTab extends ScrollingTab {
                 continue;
             }
             StandingBand band = ClientStandingState.bandOf(axis);
-            int ink = UiContrast.readableOn(axis.color(), WizardsPalette.PAGE);
+            int ink = UiContrast.readableOn(axis.color(), WizardsPalette.BOARD);
             String bandName = axis.bandName(band).getString();
             g.drawString(font, UiText.fit(font, axis.displayName().getString(), w - font.width(bandName) - 6),
                     x, y, COLOR_VALUE, false);
@@ -290,16 +290,16 @@ public final class RecordTab extends ScrollingTab {
 
     /**
      * The band's own colour, restated as ink. {@link WantedLevel#color()} is picked for chat on black and
-     * is far too light for the page, so the tones are restated here: the same hue ladder, green through
-     * ochre to red, each dark enough to clear AA on the sheet.
+     * is not tuned to the board, so the tones are restated here: the same hue ladder, green through
+     * ochre to red, each clearing AA on the sheet.
      */
     static int bandColor(WantedLevel level) {
         return switch (level) {
-            case CLEAR -> WizardsPalette.PAGE_GOOD;
-            case OF_INTEREST -> 0xFF5E4A0E;
-            case WANTED -> 0xFF7A4210;
-            case DANGEROUS -> WizardsPalette.PAGE_RUBRIC;
-            case UNDESIRABLE -> WizardsPalette.PAGE_BAD;
+            case CLEAR -> WizardsPalette.BOARD_GOOD;
+            case OF_INTEREST -> 0xFFE0BC74;
+            case WANTED -> 0xFFE59A5C;
+            case DANGEROUS -> 0xFFE8845A;
+            case UNDESIRABLE -> WizardsPalette.BOARD_BAD;
         };
     }
 }

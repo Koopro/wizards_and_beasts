@@ -34,7 +34,7 @@ import java.util.List;
 @NullMarked
 public final class CareerTab extends ScrollingTab {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final String KEY = "gui.wizards_and_beasts.character_sheet.career.";
 
     private static final int CARD_H = 30;
@@ -153,7 +153,7 @@ public final class CareerTab extends ScrollingTab {
         UiText.drawRight(g, font, S, count, x + w, y, line.ready() ? S.good() : S.ink2());
         y = asked(g, font, line.objective(), x, y, w - font.width(count) - 6, S.ink2()) + 1;
         SheetDraw.bar(g, x, y, w, line.progress() / (float) Math.max(1, line.target()),
-                line.ready() ? S.good() : WizardsPalette.GILT_DARK);
+                line.ready() ? S.good() : WizardsPalette.BOARD_BRASS);
         y += 6;
         int left = button(g, font, x + w, y, Component.translatable(KEY + "abandon"),
                 CareerActionC2SPayload.Action.ABANDON, line.id(), mouseX, mouseY);

@@ -62,28 +62,27 @@ public final class SkillTreeChartTextures {
 
     // ── Palette: the star_chart material ───────────────────────────────────
 
-    /** Indigo ink: body text, taken stars, taken lines. */
+    /** Cream: body text, taken stars, taken lines. */
     public static final int CHART_INK = GuiSkin.STAR_CHART.ink();
     /**
-     * Faint ink: empty squares, rules and level pips only, never text (under AA on the vellum).
-     * The skin generator's {@code ink_3}, which {@link GuiSkin} carries no accessor for.
+     * Faint ink: empty squares, rules and level pips only, never text (under AA on the board).
      */
-    public static final int CHART_INK_FAINT = 0xFF7C85A6;
+    public static final int CHART_INK_FAINT = 0xFF6A6560;
     private static final Map<SkillTreeId, Integer> REGION_TINT = new EnumMap<>(SkillTreeId.class);
     private static final Map<SkillTreeId, Identifier> REGION_GLYPH = new EnumMap<>(SkillTreeId.class);
 
     static {
         // Each region's own ink, for its glyph and its name. Text in these still goes through UiContrast,
         // since a hue is only a hue.
-        REGION_TINT.put(SkillTreeId.HERBOLOGY, 0xFF2F6B3A);
-        REGION_TINT.put(SkillTreeId.MAGIZOOLOGY, 0xFF2C5A8A);
-        REGION_TINT.put(SkillTreeId.SPELL_MASTERY, 0xFF7A5A14);
-        REGION_TINT.put(SkillTreeId.DARK_ARTS, 0xFF7A1F2E);
-        REGION_TINT.put(SkillTreeId.ALCHEMY, 0xFF1F6A64);
-        REGION_TINT.put(SkillTreeId.WANDLORE, 0xFF7A4A22);
+        REGION_TINT.put(SkillTreeId.HERBOLOGY, 0xFF86B98F);
+        REGION_TINT.put(SkillTreeId.MAGIZOOLOGY, 0xFF82ACD8);
+        REGION_TINT.put(SkillTreeId.SPELL_MASTERY, 0xFFD9B45A);
+        REGION_TINT.put(SkillTreeId.DARK_ARTS, 0xFFDB7A82);
+        REGION_TINT.put(SkillTreeId.ALCHEMY, 0xFF74C2B8);
+        REGION_TINT.put(SkillTreeId.WANDLORE, 0xFFD09C6E);
         // Goblin/elf webs: same skin, their own inks (no special-case rendering).
-        REGION_TINT.put(SkillTreeId.GOBLIN_CRAFT, 0xFF5A5640);
-        REGION_TINT.put(SkillTreeId.ELF_BOND, 0xFF5A3F80);
+        REGION_TINT.put(SkillTreeId.GOBLIN_CRAFT, 0xFFB8B08A);
+        REGION_TINT.put(SkillTreeId.ELF_BOND, 0xFFBC9FE0);
 
         // One asterism per region, keyed off the enum's own serialized id so the generator's file
         // names and this map cannot drift.
@@ -96,7 +95,7 @@ public final class SkillTreeChartTextures {
         return REGION_TINT.getOrDefault(tree, GuiSkin.STAR_CHART.muted());
     }
 
-    /** The region's ink as text on the vellum: its hue, darkened as far as AA contrast needs. */
+    /** The region's ink as text on the board: its hue, lifted as far as AA contrast needs. */
     public static int regionTextInk(SkillTreeId tree) {
         return UiContrast.readableOn(regionTint(tree), GuiSkin.STAR_CHART.base());
     }

@@ -97,14 +97,14 @@ public final class QuestJournalScreen extends Screen {
                 scroll = 0;
                 page.reset();
                 refresh();
-            }, () -> showDone == done));
+            }, () -> showDone == done).paper());
             cx += w + 3;
         }
         Component up = Component.translatable(KEY + "pin");
         Component down = Component.translatable(KEY + "unpin");
         int w = Math.max(font.width(up), font.width(down)) + 12;
         pin = addRenderableWidget(new ThemedButton(detailX() + detailW() - w, detailBottom() - BUTTON_H, w, BUTTON_H, up,
-                this::togglePin));
+                this::togglePin).paper());
         refresh();
     }
 

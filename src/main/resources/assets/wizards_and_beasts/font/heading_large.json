@@ -1,0 +1,29 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        " ": 6
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "wizards_and_beasts:font/heading_large.png",
+      "height": 30,
+      "ascent": 23,
+      "chars": [
+        "ABCDEFGHIJKLMNOP",
+        "QRSTUVWXYZabcdef",
+        "ghijklmnopqrstuv",
+        "wxyz0123456789.,",
+        ":;!?'\"()-&/+%#*_",
+        "ÄÖÜäöüßÉÈÀÇéèêàç",
+        "âáíóúñôîûëï’‘“”–"
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

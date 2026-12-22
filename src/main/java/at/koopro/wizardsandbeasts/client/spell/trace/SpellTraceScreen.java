@@ -44,9 +44,9 @@ import java.util.List;
 final class SpellTraceScreen extends Screen {
 
     private static final String KEY = "spell.wizards_and_beasts.trace.";
-    private static final UiSurface S = UiSurface.NIGHT;
+    private static final UiSurface S = UiSurface.BOARD;
 
-    private static final int CORRIDOR = 0xFF2B2436;
+    private static final int CORRIDOR = 0xFF332B25;
     private static final int EDGE = 0xFFE8D9A8;
     private static final int EDGE_DARK = 0xFFE05A5A;
     private static final int PROGRESS = 0xFFFFD86B;

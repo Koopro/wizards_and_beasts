@@ -45,11 +45,11 @@ public final class HeritageDossierRenderer {
     /** How far a trait's sentence stands in under its name. */
     private static final int TRAIT_INDENT = 5;
     /** Ribbon for a heritage that cannot yet be chosen: a strip of sealing wax, lettered in paper. */
-    private static final int LOCKED_RIBBON = WizardsPalette.WAX;
-    private static final int LOCKED_RIBBON_EDGE = WizardsPalette.PAGE_BAD;
-    private static final int LOCKED_RIBBON_TEXT = WizardsPalette.PAGE_LIGHT;
+    private static final int LOCKED_RIBBON = WizardsPalette.BOARD_BRASS;
+    private static final int LOCKED_RIBBON_EDGE = WizardsPalette.BOARD_BAD;
+    private static final int LOCKED_RIBBON_TEXT = WizardsPalette.BOARD_LIGHT;
     /** The dossier's field: the inset is the page one shade down, which PAGE_SHADE stands in for. */
-    private static final int DOSSIER_GROUND = WizardsPalette.PAGE_SHADE;
+    private static final int DOSSIER_GROUND = WizardsPalette.BOARD_SHADE;
     private HeritageDossierRenderer() {}
 
     // ── Centre column: the dossier ───────────────────────────────────────────
@@ -81,7 +81,7 @@ public final class HeritageDossierRenderer {
         cursorY += font.lineHeight + 2;
 
         if (variant != null) {
-            g.drawString(font, variant.getDisplayName(), tx, cursorY, WizardsPalette.PAGE_INK_2, false);
+            g.drawString(font, variant.getDisplayName(), tx, cursorY, WizardsPalette.BOARD_INK_2, false);
             cursorY += font.lineHeight + 3;
         }
 
@@ -98,7 +98,7 @@ public final class HeritageDossierRenderer {
                         Component.translatable("heritage.wizards_and_beasts." + heritage.getId() + ".trait")),
                 innerW);
         for (FormattedCharSequence line : signature) {
-            g.drawString(font, line, tx, cursorY, WizardsPalette.PAGE_RUBRIC, false);
+            g.drawString(font, line, tx, cursorY, WizardsPalette.BOARD_RUBRIC, false);
             cursorY += font.lineHeight;
         }
         cursorY += 4;
@@ -117,14 +117,14 @@ public final class HeritageDossierRenderer {
         List<FormattedCharSequence> lore = font.split(
                 Component.translatable("heritage.wizards_and_beasts." + heritage.getId() + ".lore"), innerW);
         for (int i = 0; i < Math.min(maxLines, lore.size()); i++) {
-            g.drawString(font, lore.get(i), tx, cursorY, WizardsPalette.PAGE_INK, false);
+            g.drawString(font, lore.get(i), tx, cursorY, WizardsPalette.BOARD_INK, false);
             cursorY += font.lineHeight;
         }
 
         if (flavourLines > 0) {
             McStylePanel.drawDivider(g, tx, footerY - WizardsMetrics.DIVIDER_H - 1, innerW);
             for (int i = 0; i < flavourLines; i++) {
-                g.drawString(font, flavour.get(i), tx, footerY, WizardsPalette.PAGE_INK_2, false);
+                g.drawString(font, flavour.get(i), tx, footerY, WizardsPalette.BOARD_INK_2, false);
                 footerY += font.lineHeight;
             }
         }
@@ -234,7 +234,7 @@ public final class HeritageDossierRenderer {
     public static void drawTraits(@NonNull GuiGraphics g, @NonNull Font font,
                                   int x, int y, int w,
                                   @NonNull Heritage heritage, @Nullable HeritageVariant variant) {
-        drawTraits(g, font, UiSurface.PAGE, x, y, w, heritage, variant);
+        drawTraits(g, font, UiSurface.BOARD, x, y, w, heritage, variant);
     }
 
     /**

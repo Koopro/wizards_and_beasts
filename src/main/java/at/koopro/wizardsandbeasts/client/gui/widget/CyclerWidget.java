@@ -133,7 +133,7 @@ public final class CyclerWidget<T> {
         g.drawString(font, label,
                 panelX + (panelW - font.width(label)) / 2,
                 y + (h - font.lineHeight) / 2,
-                skin == null ? WizardsPalette.PAGE_INK : skin.ink(), false);
+                skin == null ? WizardsPalette.BOARD_INK : skin.ink(), false);
     }
 
     private static String trim(Font font, String text, int maxWidth) {

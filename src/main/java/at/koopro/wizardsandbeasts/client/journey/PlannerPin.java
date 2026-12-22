@@ -96,7 +96,7 @@ public final class PlannerPin {
                 .append(entry.bars().getFirst().label()).append(" ").append(entry.bars().getFirst().value());
         String status = UiText.fit(mc.font, line.getString(), MAX_TEXT);
         int w = Math.max(mc.font.width(title), mc.font.width(status)) + 2 * PAD;
-        McStylePanel.drawThemedSlip(g, 4, 4, w, 2 * PAD + 19);
+        McStylePanel.drawPaperSlip(g, 4, 4, w, 2 * PAD + 19);
         g.drawString(mc.font, title, 4 + PAD, 4 + PAD, WizardsPalette.PAGE_INK, false);
         g.drawString(mc.font, status, 4 + PAD, 4 + PAD + 11,
                 entry.tone() == QuestJournal.Tone.URGENT ? WizardsPalette.PAGE_RUBRIC : WizardsPalette.PAGE_INK_2, false);

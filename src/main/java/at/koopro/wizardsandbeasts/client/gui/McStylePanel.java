@@ -168,9 +168,18 @@ public final class McStylePanel {
 
     public static final Identifier THEME_PANEL = theme("panel.png");
     public static final Identifier THEME_PANEL_INSET = theme("panel_inset.png");
-    /** The same torn paper with one faint rule: for cards too short for the page border. */
+    /** The board with a single brass line: for cards too short for the double border. */
     public static final Identifier THEME_SLIP = theme("slip.png");
     public static final Identifier THEME_DIVIDER = theme("divider.png");
+    private static final Identifier PAPER_PANEL = theme("paper/panel.png");
+    private static final Identifier PAPER_INSET = theme("paper/panel_inset.png");
+    private static final Identifier PAPER_SLIP = theme("paper/slip.png");
+    private static final Identifier PAPER_FORM = theme("paper/form.png");
+    private static final Identifier PAPER_DIVIDER = theme("paper/divider.png");
+    private static final Identifier PAPER_SCROLL_TRACK = theme("paper/scrollbar_track.png");
+    private static final Identifier PAPER_SCROLL_THUMB = theme("paper/scrollbar_thumb.png");
+    /** How deep {@link #drawPaperForm}'s printed border reaches in. */
+    public static final int FORM_BORDER = 16;
     public static final Identifier THEME_SCROLL_TRACK = theme("scrollbar_track.png");
     public static final Identifier THEME_SCROLL_THUMB = theme("scrollbar_thumb.png");
 
@@ -191,6 +200,8 @@ public final class McStylePanel {
     //     (0,96) randomise 12x12 | arrows right at x=16,28,40 | arrows left at x=52,64,76
 
     public static final Identifier THEME_CONTROLS = theme("controls.png");
+    /** The same cells for a control lying on paper. */
+    public static final Identifier PAPER_CONTROLS = theme("paper/controls.png");
     private static final int ATLAS_W = 160;
     private static final int ATLAS_H = 112;
     private static final int ATLAS_ICON_Y = 96;
@@ -269,12 +280,12 @@ public final class McStylePanel {
      * Cancel/Yes pair inside the overlay — so on the first screen of a new character the one
      * irreversible action looked exactly like the one that backs out of it.
      *
-     * <p>Tones move only the button's field colour; the leather frame is shared, so a tone reads as
-     * this chrome carrying a meaning rather than as a button borrowed from another widget set.
-     * {@code tools/gui_chrome.py} derives all four from one colour each — see {@code TONE_FIELDS}.
+     * <p>One face for all of them: CONFIRM is filled with brass and takes dark lettering, SELECT is the
+     * lighter field with a bright line, DANGER keeps the field and turns line and lettering red. The
+     * lettering comes from {@link #labelColour}, so nobody writes cream on brass.
      */
     public enum ButtonTone {
-        /** The leather default. Anything that neither commits nor destroys. */
+        /** The default. Anything that neither commits nor destroys. */
         NEUTRAL(0),
         /** Commits something the player cannot take back. */
         CONFIRM(1),
@@ -293,6 +304,22 @@ public final class McStylePanel {
         }
     }
 
+    /** The lettering that reads on a button of this tone, on the board or on paper. */
+    public static int labelColour(ButtonTone tone, boolean active, boolean paper) {
+        if (paper) {
+            return !active ? WizardsPalette.PAGE_INK_3 : tone == ButtonTone.DANGER ? WizardsPalette.PAGE_BAD
+                    : WizardsPalette.PAGE_INK;
+        }
+        if (!active) {
+            return WizardsPalette.BOARD_INK_3;
+        }
+        return switch (tone) {
+            case CONFIRM -> WizardsPalette.BOARD;
+            case DANGER -> WizardsPalette.BOARD_BAD;
+            default -> WizardsPalette.BOARD_INK;
+        };
+    }
+
     /** Draws a themed button face: a 32px cell cut on 4 — see {@link WizardsMetrics#BUTTON_SPRITE_BORDER}. */
     public static void drawThemedButton(GuiGraphics g, int x, int y, int w, int h, ControlState state) {
         drawThemedButton(g, x, y, w, h, ButtonTone.NEUTRAL, state);
@@ -307,8 +334,13 @@ public final class McStylePanel {
     /** One face of the controls atlas under an ARGB tint: how a hover face is faded in over the resting one. */
     public static void drawThemedButton(GuiGraphics g, int x, int y, int w, int h,
                                         ButtonTone tone, ControlState state, int color) {
+        drawControl(g, THEME_CONTROLS, x, y, w, h, tone, state, color);
+    }
+
+    private static void drawControl(GuiGraphics g, Identifier sheet, int x, int y, int w, int h,
+                                    ButtonTone tone, ControlState state, int color) {
         int ts = WizardsMetrics.BUTTON_SPRITE_SIZE;
-        drawNineSlice(g, THEME_CONTROLS, x, y, w, h,
+        drawNineSlice(g, sheet, x, y, w, h,
                 tone.col * ts, state.row * ts,
                 ts, WizardsMetrics.BUTTON_SPRITE_BORDER, ATLAS_W, ATLAS_H, color);
     }
@@ -319,25 +351,82 @@ public final class McStylePanel {
      */
     public static void drawThemedButtonEased(GuiGraphics g, int x, int y, int w, int h,
                                              ButtonTone tone, boolean active, float hover) {
+        drawEased(g, THEME_CONTROLS, x, y, w, h, tone, active, hover);
+    }
+
+    private static void drawEased(GuiGraphics g, Identifier sheet, int x, int y, int w, int h,
+                                  ButtonTone tone, boolean active, float hover) {
         if (!active) {
-            drawThemedButton(g, x, y, w, h, tone, ControlState.DISABLED);
+            drawControl(g, sheet, x, y, w, h, tone, ControlState.DISABLED, -1);
             return;
         }
-        drawThemedButton(g, x, y, w, h, tone, ControlState.NORMAL);
+        drawControl(g, sheet, x, y, w, h, tone, ControlState.NORMAL, -1);
         if (hover > 0.01f) {
-            drawThemedButton(g, x, y, w, h, tone, ControlState.HOVER,
+            drawControl(g, sheet, x, y, w, h, tone, ControlState.HOVER,
                     at.koopro.wizardsandbeasts.client.gui.ui.UiMotion.alpha(hover));
         }
     }
 
-    /** The default sheet: parchment, torn edge, double ink rule, gilt corner studs. */
+    /** The default board: dark, a thin double brass line, cut corners. */
     public static void drawThemedPanel(GuiGraphics g, int x, int y, int w, int h) {
         drawNineSliceTiled(g, THEME_PANEL, x, y, w, h,
                 WizardsMetrics.PANEL_SPRITE_SIZE, WizardsMetrics.PANEL_SPRITE_BORDER);
     }
 
+    // ── Paper ──────────────────────────────────────────────────────────────
+
+    /** A straight-cut sheet with one rule inside its edge. */
+    public static void drawPaperPanel(GuiGraphics g, int x, int y, int w, int h) {
+        drawNineSliceTiled(g, PAPER_PANEL, x, y, w, h,
+                WizardsMetrics.PANEL_SPRITE_SIZE, WizardsMetrics.PANEL_SPRITE_BORDER);
+    }
+
+    /** A small sheet: the edge alone. */
+    public static void drawPaperSlip(GuiGraphics g, int x, int y, int w, int h) {
+        drawNineSliceTiled(g, PAPER_SLIP, x, y, w, h,
+                WizardsMetrics.PANEL_SPRITE_SIZE, WizardsMetrics.PANEL_SPRITE_BORDER);
+    }
+
+    public static void drawPaperInset(GuiGraphics g, int x, int y, int w, int h) {
+        drawNineSliceTiled(g, PAPER_INSET, x, y, w, h,
+                WizardsMetrics.PANEL_SPRITE_SIZE, WizardsMetrics.PANEL_SPRITE_BORDER);
+    }
+
     /**
-     * A paper slip — the panel's torn sheet with one faint rule and no studs.
+     * A printed form: two rules with a row of leaf ornaments between them, {@link #FORM_BORDER} deep. The ornaments
+     * repeat every eight pixels, so a width and height that are multiples of eight end on a whole one.
+     */
+    public static void drawPaperForm(GuiGraphics g, int x, int y, int w, int h) {
+        drawNineSliceTiled(g, PAPER_FORM, x, y, w, h, WizardsMetrics.PANEL_SPRITE_SIZE, FORM_BORDER);
+    }
+
+    public static void drawPaperDivider(GuiGraphics g, int x, int y, int w) {
+        drawTexture(g, PAPER_DIVIDER, x, y, w, WizardsMetrics.DIVIDER_H,
+                WizardsMetrics.BAR_SPRITE_LENGTH, WizardsMetrics.DIVIDER_H);
+    }
+
+    public static void drawPaperScrollbar(GuiGraphics g, int x, int y, int trackH, int thumbY, int thumbH) {
+        int w = WizardsMetrics.SCROLLBAR_W;
+        drawTexture(g, PAPER_SCROLL_TRACK, x, y, w, trackH, w, WizardsMetrics.BAR_SPRITE_LENGTH);
+        if (thumbH > 0) {
+            drawTexture(g, PAPER_SCROLL_THUMB, x, thumbY, w, thumbH, w, WizardsMetrics.BAR_SPRITE_LENGTH);
+        }
+    }
+
+    /** {@link #drawThemedButton} for a control lying on paper. */
+    public static void drawPaperButton(GuiGraphics g, int x, int y, int w, int h,
+                                       ButtonTone tone, ControlState state) {
+        drawControl(g, PAPER_CONTROLS, x, y, w, h, tone, state, -1);
+    }
+
+    /** {@link #drawThemedButtonEased} for a control lying on paper. */
+    public static void drawPaperButtonEased(GuiGraphics g, int x, int y, int w, int h,
+                                            ButtonTone tone, boolean active, float hover) {
+        drawEased(g, PAPER_CONTROLS, x, y, w, h, tone, active, hover);
+    }
+
+    /**
+     * A slip of the board with a single brass line and no cut corners.
      *
      * <p>For cards too short to carry the page border: at 32px (a toast slot) the double rule's
      * bottom pair lands at y 25 and 27, straight through a second line of text.
@@ -394,7 +483,7 @@ public final class McStylePanel {
      */
     public static void drawRow(GuiGraphics g, int x, int y, int w, int h, boolean selected) {
         if (selected) {
-            g.fill(x, y, x + w, y + h, WizardsPalette.PAGE_SELECT);
+            g.fill(x, y, x + w, y + h, WizardsPalette.BOARD_SELECT);
         }
     }
 

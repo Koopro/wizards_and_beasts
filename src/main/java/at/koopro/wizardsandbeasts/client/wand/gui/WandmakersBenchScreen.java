@@ -49,7 +49,7 @@ import static at.koopro.wizardsandbeasts.wand.gui.WandmakersBenchMenu.TOP_H;
  */
 public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBenchMenu> {
 
-    private static final UiSurface PAGE = UiSurface.PAGE;
+    private static final UiSurface PAGE = UiSurface.BOARD;
 
     // Mirrored from tools/bench_screen.py.
     private static final int PLATE_X = 6, PLATE_Y = 4;
@@ -71,7 +71,7 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
         this.imageWidth = WandmakersBenchMenu.GUI_W;
         this.imageHeight = WandmakersBenchMenu.GUI_H;
         this.titleLabelX = PLATE_X + 5;
-        this.titleLabelY = PLATE_Y + 3;
+        this.titleLabelY = PLATE_Y + 7;
         this.inventoryLabelX = WandmakersBenchMenu.INV_X;
         this.inventoryLabelY = WandmakersBenchMenu.INV_Y - 11;
     }
@@ -139,7 +139,7 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
     }
 
     /**
-     * The boxwood rule: one mark per stage. A stage the making has passed is burnt dark; the one the next act reaches
+     * The boxwood rule: one mark per stage. A stage the making has passed is lettered in brass; the one the next act reaches
      * is lit and ringed in brass.
      */
     private void renderRule(GuiGraphics g, int x, int y) {
@@ -150,16 +150,16 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
             int sx = x + RULE_X0 + i * seg;
             boolean burnt = i < reached;
             if (burnt) {
-                g.fill(sx + 2, y + RULE_Y0 + 3, sx + seg - 1, y + RULE_Y1 - 1, 0xB04A2E16);
+                g.fill(sx + 2, y + RULE_Y0 + 3, sx + seg - 1, y + RULE_Y1 - 1, WizardsPalette.BOARD_SHADE);
             }
             if (i == next) {
-                g.fill(sx + 2, y + RULE_Y0 + 2, sx + seg - 1, y + RULE_Y1 - 1, 0xFFF0DCA8);
-                outline(g, sx + 1, y + RULE_Y0 + 1, seg - 1, RULE_Y1 - RULE_Y0 - 1, WizardsPalette.GILT);
+                g.fill(sx + 2, y + RULE_Y0 + 2, sx + seg - 1, y + RULE_Y1 - 1, WizardsPalette.BOARD_SELECT);
+                outline(g, sx + 1, y + RULE_Y0 + 1, seg - 1, RULE_Y1 - RULE_Y0 - 1, WizardsPalette.BOARD_BRASS);
             }
             Component label = Component.translatable("wandcraft.bench.stage." + RULE_KEYS[i]);
             int lx = sx + (seg - font.width(label)) / 2 + 1;
-            g.drawString(font, label, lx, y + RULE_Y0 + 3, burnt ? WizardsPalette.PAGE_LIGHT
-                    : i == next ? WizardsPalette.PAGE_INK : WizardsPalette.PAGE_INK_2, false);
+            g.drawString(font, label, lx, y + RULE_Y0 + 3, burnt ? WizardsPalette.BOARD_BRASS_LIGHT
+                    : i == next ? WizardsPalette.BOARD_INK : WizardsPalette.BOARD_INK_3, false);
         }
     }
 
@@ -167,16 +167,16 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
     private void renderCarriedTarget(GuiGraphics g, int x, int y) {
         ItemStack carried = menu.getCarried();
         if (carried.getItem() instanceof WandBlankItem) {
-            Ui.slotTarget(g, x + BLANK_X, y + BLANK_Y, 0, WizardsPalette.GILT_LIGHT);
+            Ui.slotTarget(g, x + BLANK_X, y + BLANK_Y, 0, WizardsPalette.BOARD_BRASS_LIGHT);
         } else if (WandCoreMaterialItem.isBenchCore(carried)) {
-            Ui.slotTarget(g, x + CORE_X, y + CORE_Y, 0, WizardsPalette.GILT_LIGHT);
+            Ui.slotTarget(g, x + CORE_X, y + CORE_Y, 0, WizardsPalette.BOARD_BRASS_LIGHT);
         }
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        // Engraved on the brass plate, and the inventory caption on the strip.
-        g.drawString(font, title, titleLabelX, titleLabelY, WizardsPalette.PAGE_INK, false);
+        // The title, and the bench's own words.
+        UiText.heading(g, font, title, titleLabelX, titleLabelY, 200, WizardsPalette.BOARD_INK);
         BenchChrome.tagLabels(g, font, imageWidth, BenchRole.MAKE);
         renderNote(g);
         g.drawString(font, Component.translatable("wandcraft.bench.bend"), BEND_X, FOOT_Y + 5, WizardsPalette.TEXT, false);
@@ -195,13 +195,13 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
             Component odds = odds(act);
             headingW = w - font.width(odds) - 6;
             UiText.drawRight(g, font, PAGE, odds, x + w, NOTE_Y0 + 4,
-                    act.risk() == BenchCraft.Risk.NONE ? WizardsPalette.PAGE_INK_2 : WizardsPalette.PAGE_BAD);
+                    act.risk() == BenchCraft.Risk.NONE ? WizardsPalette.BOARD_INK_2 : WizardsPalette.BOARD_BAD);
         }
-        UiText.drawFit(g, font, PAGE, heading, x, NOTE_Y0 + 4, headingW, WizardsPalette.PAGE_RUBRIC);
+        UiText.drawFit(g, font, PAGE, heading, x, NOTE_Y0 + 4, headingW, WizardsPalette.BOARD_RUBRIC);
         Component how = ready ? Component.translatable(act.key() + ".how") : Component.translatable(status.key());
         int y = NOTE_Y0 + 14;
         for (var line : font.split(how, w).stream().limit(2).toList()) {
-            g.drawString(font, line, x, y, WizardsPalette.PAGE_INK, false);
+            g.drawString(font, line, x, y, WizardsPalette.BOARD_INK, false);
             y += 9;
         }
     }

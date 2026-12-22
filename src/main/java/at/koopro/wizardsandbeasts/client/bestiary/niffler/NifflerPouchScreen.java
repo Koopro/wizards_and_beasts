@@ -73,7 +73,7 @@ public class NifflerPouchScreen extends AbstractContainerScreen<NifflerPouchMenu
 
         // The parchment strip first: the pouch's fur hangs over its top edge.
         int stripTop = furBottom - 8;
-        Ui.panel(g, UiSurface.PAGE, x, y + stripTop, imageWidth, imageHeight - stripTop);
+        Ui.panel(g, UiSurface.BOARD, x, y + stripTop, imageWidth, imageHeight - stripTop);
         McStylePanel.drawNineSliceTiled(g, FUR, x, y + FUR_TOP, imageWidth, furBottom - FUR_TOP,
                 WizardsMetrics.PANEL_SPRITE_SIZE, WizardsMetrics.PANEL_SPRITE_BORDER);
         McStylePanel.drawNineSliceTiled(g, LINING, x + NifflerPouchMenu.POUCH_X - 3, y + NifflerPouchMenu.POUCH_Y - 3,
@@ -99,7 +99,7 @@ public class NifflerPouchScreen extends AbstractContainerScreen<NifflerPouchMenu
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, this.title, this.titleLabelX, this.titleLabelY, TAG_INK, false);
         g.drawString(font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY,
-                WizardsPalette.PAGE_INK_2, false);
+                WizardsPalette.BOARD_INK_2, false);
     }
 
     @Override

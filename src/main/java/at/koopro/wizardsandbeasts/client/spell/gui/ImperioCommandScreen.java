@@ -37,7 +37,7 @@ import java.util.UUID;
 public class ImperioCommandScreen extends Screen {
 
     private static final String KEY = "gui." + WizardsAndBeastsMod.MODID + ".imperio.";
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     /** Clearance from the sheet's edge: its double rule runs 4-6px in. */
     private static final int EDGE = WizardsMetrics.SPACE_L;
     private static final int PANEL_W = 330;
@@ -51,11 +51,7 @@ public class ImperioCommandScreen extends Screen {
     private static final int BUTTON_W = 80;
     private static final int BUTTON_H = 18;
 
-    private static final int CARD = WizardsPalette.PAGE_SHADE;
-    private static final int CARD_EDGE = WizardsPalette.PAGE_DEEP;
-    private static final int CARD_HOT = 0xFFF3DAD2;
-    private static final int CARD_HOT_EDGE = 0xFFB24A44;
-    private static final int THREAD = WizardsPalette.GILT;
+    private static final int THREAD = WizardsPalette.BOARD_BRASS;
 
     private final Component victimLine;
     private int panelX;
@@ -131,18 +127,13 @@ public class ImperioCommandScreen extends Screen {
         // No renderBackground() here: Screen.renderWithTooltipAndSubtitles already ran it for
         // this frame, and a second call blurs twice ("Can only blur once per frame").
         Ui.panel(graphics, S, panelX, panelY, PANEL_W, panelH);
-        // A rubric double rule inside the sheet's own: the order is written on a restricted page.
-        graphics.renderOutline(panelX + 4, panelY + 4, PANEL_W - 8, panelH - 8, S.bad());
-        graphics.renderOutline(panelX + 6, panelY + 6, PANEL_W - 12, panelH - 12, 0xFFC9837F);
+        // A red rule inside the board's own: this one is Unforgivable.
+        graphics.renderOutline(panelX + 7, panelY + 7, PANEL_W - 14, panelH - 14, S.bad());
 
         int cx = panelX + PANEL_W / 2;
         int w = PANEL_W - 2 * EDGE;
-        var pose = graphics.pose();
-        pose.pushMatrix();
-        pose.translate(cx - font.width(title), panelY + EDGE);
-        pose.scale(2.0f, 2.0f);
-        graphics.drawString(font, title, 0, 0, S.bad(), false);
-        pose.popMatrix();
+        Component heading = UiText.large(title);
+        graphics.drawString(font, heading, cx - font.width(heading) / 2, panelY + EDGE + 8, S.bad(), false);
         int y = panelY + EDGE + 20;
         centred(graphics, Component.translatable(KEY + "rubric").getString().toUpperCase(java.util.Locale.ROOT), cx, y, w, S.ink2());
         centred(graphics, Component.translatable(KEY + "azkaban").getString(), cx, y + 11, w, S.ink3());
@@ -165,15 +156,14 @@ public class ImperioCommandScreen extends Screen {
         int x = panelX + CARD_X;
         int y = cardY(index);
         int right = panelX + PANEL_W - EDGE;
-        graphics.fill(x, y, right, y + CARD_H, isHot ? CARD_HOT_EDGE : CARD_EDGE);
-        graphics.fill(x + 1, y + 1, right - 1, y + CARD_H - 1, isHot ? CARD_HOT : CARD);
+        Ui.row(graphics, S, x, y, right - x, CARD_H, false, isHot);
         // The knot on the thread, with the order's key in it, tied to the card by a short strand.
         int kx = panelX + THREAD_X;
         int ky = y + CARD_H / 2;
         graphics.fill(kx, ky, x, ky + 1, THREAD);
         disc(graphics, kx, ky, KNOT_R, isHot ? S.bad() : S.ink2());
         String key = Integer.toString(index + 1);
-        graphics.drawString(font, key, kx - font.width(key) / 2 + 1, ky - 3, WizardsPalette.PAGE_LIGHT, false);
+        graphics.drawString(font, key, kx - font.width(key) / 2 + 1, ky - 3, WizardsPalette.BOARD, false);
 
         int tw = right - x - 12;
         UiText.drawFit(graphics, font, S, Component.translatable(KEY + "command." + id), x + 7, y + 3, tw,

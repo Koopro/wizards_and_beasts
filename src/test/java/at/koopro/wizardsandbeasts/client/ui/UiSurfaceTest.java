@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class UiSurfaceTest {
 
     private static List<UiSurface> surfaces() {
-        List<UiSurface> all = new ArrayList<>(List.of(UiSurface.PAGE, UiSurface.NIGHT));
+        List<UiSurface> all = new ArrayList<>(List.of(UiSurface.PAGE, UiSurface.BOARD, UiSurface.NIGHT));
         for (GuiSkin skin : GuiSkin.values()) {
             all.add(UiSurface.of(skin));
         }
@@ -31,7 +31,7 @@ class UiSurfaceTest {
     }
 
     private static String name(UiSurface s) {
-        return s == UiSurface.PAGE ? "PAGE" : s == UiSurface.NIGHT ? "NIGHT" : String.valueOf(s.skin());
+        return s == UiSurface.PAGE ? "PAGE" : s == UiSurface.BOARD ? "BOARD" : s == UiSurface.NIGHT ? "NIGHT" : String.valueOf(s.skin());
     }
 
     private static void atLeast(UiSurface s, String role, int ink, double floor) {

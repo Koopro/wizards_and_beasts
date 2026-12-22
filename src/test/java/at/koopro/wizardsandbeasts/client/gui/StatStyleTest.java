@@ -12,18 +12,18 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Each stat's ink is its name colour on the parchment sheet, so it has to read as text there. */
+/** Each stat's ink is its name colour on the board, so it has to read as text there. */
 class StatStyleTest {
 
     @Test
     void everyStatInkReadsOnTheSheet() {
         for (PlayerStat stat : PlayerStat.values()) {
             int ink = StatStyle.ink(stat);
-            assertTrue(UiContrast.ratio(ink, WizardsPalette.PAGE) >= UiContrast.AA_TEXT,
-                    () -> stat + " ink is under AA on PAGE");
-            // A card's wash sits between PAGE and PAGE_SHADE; the shade is the darker bound.
-            assertTrue(UiContrast.ratio(ink, WizardsPalette.PAGE_SHADE) >= 4.0,
-                    () -> stat + " ink is under 4:1 on PAGE_SHADE");
+            assertTrue(UiContrast.ratio(ink, WizardsPalette.BOARD) >= UiContrast.AA_TEXT,
+                    () -> stat + " ink is under AA on BOARD");
+            // A card's wash sits between BOARD and BOARD_LIGHT; the lighter field is the harder bound.
+            assertTrue(UiContrast.ratio(ink, WizardsPalette.BOARD_LIGHT) >= 4.0,
+                    () -> stat + " ink is under 4:1 on BOARD_LIGHT");
         }
     }
 
@@ -33,8 +33,8 @@ class StatStyleTest {
         for (PlayerStat stat : PlayerStat.values()) {
             int ink = StatStyle.ink(stat);
             assertTrue(seen.add(ink), () -> stat + " shares an ink");
-            assertTrue(ink != WizardsPalette.PAGE_RUBRIC && ink != WizardsPalette.PAGE_GOOD
-                    && ink != WizardsPalette.PAGE_BAD, () -> stat + " reuses a page meaning colour");
+            assertTrue(ink != WizardsPalette.BOARD_RUBRIC && ink != WizardsPalette.BOARD_GOOD
+                    && ink != WizardsPalette.BOARD_BAD, () -> stat + " reuses a page meaning colour");
         }
     }
 

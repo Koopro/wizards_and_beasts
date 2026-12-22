@@ -39,8 +39,6 @@ import java.util.List;
 @NullMarked
 public class PensieveScreen extends ScaledParchmentScreen {
 
-    private static final Identifier WOOD =
-            Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "textures/gui/spell_menu/desk.png");
     private static final Identifier MEMORY =
             Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "textures/gui/artefact/pensieve/memory.png");
     private static final String KEY = "gui.wizards_and_beasts.pensieve.";
@@ -70,8 +68,6 @@ public class PensieveScreen extends ScaledParchmentScreen {
     private static final int BUTTON_STEP = 20;
     private static final int FOOT_Y = 211;
 
-    private static final int CAB_EDGE = 0xFF2E1B10;
-    private static final int BOARD = 0xFF6E4630;
     private static final int CORK = 0xFF8A5E38;
     private static final int GLASS = 0xFF6A6E70;
     private static final int GLASS_EDGE = 0xFFDDE6EA;
@@ -275,26 +271,23 @@ public class PensieveScreen extends ScaledParchmentScreen {
     private void renderShelves(GuiGraphics g, @Nullable MemoryEntry hovered) {
         int x = designLeft;
         int y = designTop;
-        g.fill(x, y, x + CAB_W, y + H, CAB_EDGE);
-        McStylePanel.drawTiled(g, WOOD, x + 2, y + 2, CAB_W - 4, H - 4, 32);
-        g.fill(x + 2, y + 2, x + CAB_W - 2, y + H - 2, 0x90000000);
+        McStylePanel.drawSkinPanel(g, WizardsPalette.GuiSkin.PENSIEVE, x, y, CAB_W, H);
         for (Shelf shelf : Shelf.values()) {
             int sy = y + SHELF_TOP + shelf.ordinal() * SHELF_H;
             List<MemoryEntry> row = on(shelf);
             Component label = Component.translatable(KEY + "shelf." + shelf.name().toLowerCase(java.util.Locale.ROOT));
-            g.fill(x + 7, sy, x + 15 + font.width(label), sy + 13, WizardsPalette.GILT);
-            g.drawString(font, label, x + 11, sy + 3, OUTLINE, false);
+            UiText.heading(g, font, label, x + 11, sy + 4, CAB_W / 2, WizardsPalette.BOARD_INK);
             int from = first[shelf.ordinal()];
             if (row.size() > PER_SHELF) {
                 Component range = Component.translatable(KEY + "range", from + 1,
                         Math.min(row.size(), from + PER_SHELF), row.size());
-                g.drawString(font, range, x + CAB_W - 9 - font.width(range), sy + 3, WizardsPalette.GILT_LIGHT, false);
+                g.drawString(font, range, x + CAB_W - 11 - font.width(range), sy + 4, WizardsPalette.BOARD_INK_2, false);
             }
-            g.fill(x + 6, sy + BOARD_Y, x + CAB_W - 6, sy + BOARD_Y + 3, BOARD);
-            g.fill(x + 6, sy + BOARD_Y + 3, x + CAB_W - 6, sy + BOARD_Y + 4, CAB_EDGE);
+            g.fill(x + 10, sy + BOARD_Y, x + CAB_W - 10, sy + BOARD_Y + 1, WizardsPalette.GuiSkin.PENSIEVE.frame());
+            g.fill(x + 10, sy + BOARD_Y + 1, x + CAB_W - 10, sy + BOARD_Y + 3, WizardsPalette.BOARD_SHADE);
             if (row.isEmpty()) {
                 g.drawString(font, Component.translatable(KEY + "shelf.empty"), x + SLOT_X, sy + PHIAL_Y + 14,
-                        WizardsPalette.GILT_DARK, false);
+                        WizardsPalette.BOARD_INK_3, false);
             }
             for (int i = 0; i < PER_SHELF && from + i < row.size(); i++) {
                 MemoryEntry memory = row.get(from + i);
@@ -306,18 +299,18 @@ public class PensieveScreen extends ScaledParchmentScreen {
     private void renderPhial(GuiGraphics g, int x, int y, MemoryEntry memory, boolean isHovered) {
         boolean isSelected = memory.key().equals(selected);
         if (isSelected || isHovered) {
-            int frame = isSelected ? WizardsPalette.GILT_LIGHT : WizardsPalette.GILT_DARK;
+            int frame = isSelected ? WizardsPalette.BOARD_BRASS_LIGHT : WizardsPalette.BOARD_BRASS;
             g.renderOutline(x - 4, y - 4, PHIAL_W + 8, PHIAL_H + 4, frame);
         }
         g.fill(x + 4, y, x + 10, y + 4, CORK);
         g.fill(x + 5, y + 4, x + 9, y + 8, GLASS_NECK);
         if (isForPatronus(memory)) {
             // A thread of gold round the neck: the one held on to.
-            g.fill(x + 4, y + 5, x + 10, y + 7, WizardsPalette.GILT_LIGHT);
-            g.fill(x + 10, y + 6, x + 12, y + 11, WizardsPalette.GILT_LIGHT);
+            g.fill(x + 4, y + 5, x + 10, y + 7, WizardsPalette.BOARD_BRASS_LIGHT);
+            g.fill(x + 10, y + 6, x + 12, y + 11, WizardsPalette.BOARD_BRASS_LIGHT);
         } else if (memory.borrowed()) {
             // A paper label: somebody else's.
-            g.fill(x + 10, y + 5, x + 17, y + 10, WizardsPalette.PAGE_INK_3);
+            g.fill(x + 10, y + 5, x + 17, y + 10, WizardsPalette.BOARD_INK_3);
             g.fill(x + 11, y + 6, x + 16, y + 9, 0xFFF0E4C4);
         }
         int top = y + 8;
@@ -344,7 +337,7 @@ public class PensieveScreen extends ScaledParchmentScreen {
     private void renderCard(GuiGraphics g) {
         int x = designLeft + CARD_X;
         int y = designTop;
-        McStylePanel.drawThemedPanel(g, x, y, CARD_W, H);
+        McStylePanel.drawSkinPanel(g, WizardsPalette.GuiSkin.PENSIEVE, x, y, CARD_W, H);
         MemoryEntry memory = selected();
         renderBasin(g, x + CARD_W / 2, y + BASIN_Y, memory);
         int tx = x + 13;
@@ -352,9 +345,9 @@ public class PensieveScreen extends ScaledParchmentScreen {
         if (memory == null) {
             paragraph(g, Component.translatable(KEY + "empty"), tx, y + NAME_Y + 4, tw, 5);
         } else {
-            int ink = memory.type() == MemoryType.PAINFUL ? WizardsPalette.PAGE_RUBRIC : WizardsPalette.GILT_DARK;
-            g.drawString(font, UiText.fit(font, MemoryText.name(memory).getString(), tw), tx, y + NAME_Y, ink, false);
-            g.fill(tx, y + NAME_Y + 11, tx + tw, y + NAME_Y + 12, WizardsPalette.PAGE_INK_3);
+            int ink = memory.type() == MemoryType.PAINFUL ? WizardsPalette.BOARD_RUBRIC : WizardsPalette.BOARD_BRASS;
+            UiText.heading(g, font, MemoryText.name(memory), tx, y + NAME_Y, tw, ink);
+            g.fill(tx, y + NAME_Y + 11, tx + tw, y + NAME_Y + 12, WizardsPalette.BOARD_DEEP);
             if (looking) {
                 paragraph(g, MemoryText.scene(memory), tx, y + ROWS_Y, tw, 4);
             } else {
@@ -366,17 +359,17 @@ public class PensieveScreen extends ScaledParchmentScreen {
 
     private void renderRows(GuiGraphics g, MemoryEntry memory, int x, int y, int w) {
         row(g, x, y, w, "where", memory.place().isEmpty() ? Component.translatable(KEY + "row.where.unknown")
-                : Component.translatable(memory.place()), WizardsPalette.PAGE_INK);
-        row(g, x, y + ROW_H, w, "when", MemoryText.when(memory), WizardsPalette.PAGE_INK);
+                : Component.translatable(memory.place()), WizardsPalette.BOARD_INK);
+        row(g, x, y + ROW_H, w, "when", MemoryText.when(memory), WizardsPalette.BOARD_INK);
         row(g, x, y + 2 * ROW_H, w, "who", memory.witnesses().isEmpty() ? Component.translatable(KEY + "row.who.nobody")
-                : Component.literal(String.join(", ", memory.witnesses())), WizardsPalette.PAGE_INK);
+                : Component.literal(String.join(", ", memory.witnesses())), WizardsPalette.BOARD_INK);
         if (memory.borrowed()) {
-            row(g, x, y + 3 * ROW_H, w, "from", Component.literal(memory.from()), WizardsPalette.PAGE_INK);
+            row(g, x, y + 3 * ROW_H, w, "from", Component.literal(memory.from()), WizardsPalette.BOARD_INK);
             return;
         }
         int gives = patronusValue(memory);
-        row(g, x, y + 3 * ROW_H, w, "patronus", Component.literal(signed(gives)), gives > 0 ? WizardsPalette.PAGE_GOOD
-                : gives < 0 ? WizardsPalette.PAGE_RUBRIC : WizardsPalette.PAGE_INK);
+        row(g, x, y + 3 * ROW_H, w, "patronus", Component.literal(signed(gives)), gives > 0 ? WizardsPalette.BOARD_GOOD
+                : gives < 0 ? WizardsPalette.BOARD_RUBRIC : WizardsPalette.BOARD_INK);
     }
 
     /** What this memory alone does for the Patronus, before the caps. */
@@ -397,7 +390,7 @@ public class PensieveScreen extends ScaledParchmentScreen {
     }
 
     private void renderSum(GuiGraphics g, int x, int y, int w) {
-        g.fill(x, y, x + w, y + 1, WizardsPalette.PAGE_INK_3);
+        g.fill(x, y, x + w, y + 1, WizardsPalette.BOARD_DEEP);
         float happy = 0;
         float painful = 0;
         for (MemoryEntry m : view.memories()) {
@@ -412,17 +405,17 @@ public class PensieveScreen extends ScaledParchmentScreen {
         Component joyText = Component.translatable(KEY + "joy", signed(joy));
         Component painText = Component.translatable(KEY + "pain", signed(-pain));
         Component sum = Component.translatable(KEY + "patronus", signed(joy - pain));
-        g.drawString(font, joyText, x, y + 5, WizardsPalette.PAGE_GOOD, false);
-        g.drawString(font, painText, x + font.width(joyText) + 14, y + 5, WizardsPalette.PAGE_RUBRIC, false);
-        g.drawString(font, sum, x + w - font.width(sum), y + 5, WizardsPalette.PAGE_INK, false);
+        g.drawString(font, joyText, x, y + 5, WizardsPalette.BOARD_GOOD, false);
+        g.drawString(font, painText, x + font.width(joyText) + 14, y + 5, WizardsPalette.BOARD_RUBRIC, false);
+        g.drawString(font, sum, x + w - font.width(sum), y + 5, WizardsPalette.BOARD_INK, false);
         g.drawString(font, UiText.fit(font, Component.translatable(KEY + "foot").getString(), w), x, y + 17,
-                WizardsPalette.PAGE_INK_2, false);
+                WizardsPalette.BOARD_INK_2, false);
     }
 
     private void paragraph(GuiGraphics g, Component text, int x, int y, int w, int most) {
         List<FormattedCharSequence> lines = font.split(text, w);
         for (int i = 0; i < Math.min(most, lines.size()); i++) {
-            g.drawString(font, lines.get(i), x, y + i * ROW_H, WizardsPalette.PAGE_INK_2, false);
+            g.drawString(font, lines.get(i), x, y + i * ROW_H, WizardsPalette.BOARD_INK_2, false);
         }
     }
 
@@ -431,10 +424,10 @@ public class PensieveScreen extends ScaledParchmentScreen {
         int lw = font.width(label);
         String shown = UiText.fit(font, value.getString(), w - lw - 10);
         int vx = x + w - font.width(shown);
-        g.drawString(font, label, x, y, WizardsPalette.PAGE_INK_2, false);
+        g.drawString(font, label, x, y, WizardsPalette.BOARD_INK_2, false);
         g.drawString(font, shown, vx, y, ink, false);
         for (int dx = x + lw + 3; dx < vx - 3; dx += 3) {
-            g.fill(dx, y + 6, dx + 1, y + 7, WizardsPalette.PAGE_INK_3);
+            g.fill(dx, y + 6, dx + 1, y + 7, WizardsPalette.BOARD_INK_3);
         }
     }
 

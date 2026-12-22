@@ -38,7 +38,7 @@ import java.util.Locale;
 @NullMarked
 public final class EducationTab extends ScrollingTab {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final String KEY = "gui.wizards_and_beasts.character_sheet.education.";
 
     private static final int CARD_H = 38;
@@ -48,8 +48,8 @@ public final class EducationTab extends ScrollingTab {
     private static final int SCALE_X = 122;
     private static final int GRADE_STEP = 13;
     private static final int GRADE_W = 12;
-    private static final int COLOR_PASSING = WizardsPalette.GILT_DARK;
-    private static final int COLOR_FAILING = 0xFFB08A5A;
+    private static final int COLOR_PASSING = WizardsPalette.BOARD_BRASS;
+    private static final int COLOR_FAILING = 0xFF7A6448;
     /** Troll to Outstanding, left to right. */
     private static final OWLGrade[] SCALE = {OWLGrade.T, OWLGrade.D, OWLGrade.P, OWLGrade.A, OWLGrade.E, OWLGrade.O};
 
@@ -140,8 +140,8 @@ public final class EducationTab extends ScrollingTab {
                     SCALE[i].passing ? S.ink2() : S.ink3());
         }
         UiText.drawRight(g, font, S, Component.translatable(Qualification.OWL.translationKey()), x + w, y, S.ink3());
-        g.fill(x, y + 10, x + w, y + 11, WizardsPalette.PAGE_DEEP);
-        y += SheetDraw.HEAD_H;
+        g.fill(x, y + 10, x + w, y + 11, WizardsPalette.BOARD_DEEP);
+        y += 15;
 
         for (EducationView.SubjectLine line : view.subjects()) {
             if (hovered(x, y - 3, w, ROW_H, mouseX, mouseY)) {
@@ -157,7 +157,7 @@ public final class EducationTab extends ScrollingTab {
             subject(g, font, x, y, w, line);
             y += ROW_H;
         }
-        g.fill(x, y, x + w, y + 1, WizardsPalette.PAGE_DEEP);
+        g.fill(x, y, x + w, y + 1, WizardsPalette.BOARD_DEEP);
         y += 5;
         return shown == null ? y : counts(g, font, x, y, w, shown);
     }
@@ -183,7 +183,7 @@ public final class EducationTab extends ScrollingTab {
     private static void scale(GuiGraphics g, int x, int y, int h, float at, int ink) {
         for (int i = 0; i < GradeScale.STEPS; i++) {
             int sx = x + i * GRADE_STEP;
-            g.fill(sx, y, sx + GRADE_W, y + h, WizardsPalette.PAGE_SHADE);
+            g.fill(sx, y, sx + GRADE_W, y + h, WizardsPalette.BOARD_SHADE);
             int filled = (int) (GRADE_W * Math.max(0f, Math.min(1f, at - i)));
             if (filled > 0) {
                 g.fill(sx, y, sx + filled, y + h, ink);

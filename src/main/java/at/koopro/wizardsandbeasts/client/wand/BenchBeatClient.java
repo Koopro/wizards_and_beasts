@@ -207,7 +207,7 @@ public final class BenchBeatClient {
             return;
         }
         Font font = mc.font;
-        UiSurface s = UiSurface.PAGE;
+        UiSurface s = UiSurface.BOARD;
         int x = (g.guiWidth() - W) / 2;
         int y = g.guiHeight() - 64 - H;
         Ui.panel(g, s, x, y, W, H);
@@ -219,17 +219,17 @@ public final class BenchBeatClient {
             Component risk = Component.translatable("wandcraft.bench.beat.risk." + odds.act().risk().name().toLowerCase(Locale.ROOT),
                     String.format(Locale.ROOT, "%.0f", odds.risk() * 100f));
             riskW = font.width(risk) + 6;
-            g.drawString(font, risk, x + W - 10 - font.width(risk), y + 9, WizardsPalette.PAGE_RUBRIC, false);
+            g.drawString(font, risk, x + W - 10 - font.width(risk), y + 9, WizardsPalette.BOARD_RUBRIC, false);
         }
         GuiText.drawFitted(g, font, Component.translatable(odds.act().key()).getString(), x + 10, y + 9,
-                W - 20 - riskW, WizardsPalette.PAGE_INK);
+                W - 20 - riskW, WizardsPalette.BOARD_INK);
 
         float now = p == play ? tick + delta.getGameTimeDeltaPartialTick(false) : p.beat.duration();
         int laneX = x + 10;
         int laneY = y + 21;
         int laneW = W - 20;
         int laneH = 12;
-        g.fill(laneX, laneY, laneX + laneW, laneY + laneH, WizardsPalette.PAGE_SHADE);
+        g.fill(laneX, laneY, laneX + laneW, laneY + laneH, WizardsPalette.BOARD_SHADE);
         if (odds.act().kind() == BenchCraft.Kind.HOLD) {
             drawBore(g, p, now, laneX, laneY, laneW, laneH);
         } else {
@@ -246,15 +246,15 @@ public final class BenchBeatClient {
                     ? "wandcraft.bench.beat.hint_hold" : "wandcraft.bench.beat.hint_tap",
                     mc.options.keyUse.getTranslatedKeyMessage());
         }
-        GuiText.drawFitted(g, font, foot.getString(), x + 10, y + H - 17, W - 20, WizardsPalette.PAGE_INK_2);
+        GuiText.drawFitted(g, font, foot.getString(), x + 10, y + H - 17, W - 20, WizardsPalette.BOARD_INK_2);
     }
 
     /** Beats slide in from the right to the mark; a beat turns green once a tap has caught it, red once missed. */
     private static void drawTaps(GuiGraphics g, Play p, float now, int lx, int ly, int lw, int lh) {
         int mark = lx + 28;
         int half = Math.round(p.odds.window() * PX_PER_TICK);
-        g.fill(mark - half, ly, mark + half + 1, ly + lh, WizardsPalette.PAGE_SELECT);
-        g.fill(mark, ly - 2, mark + 1, ly + lh + 2, WizardsPalette.GILT_DARK);
+        g.fill(mark - half, ly, mark + half + 1, ly + lh, WizardsPalette.BOARD_SELECT);
+        g.fill(mark, ly - 2, mark + 1, ly + lh + 2, WizardsPalette.BOARD_BRASS);
         boolean[] caught = caught(p);
         int[] beats = p.beat.beats();
         for (int i = 0; i < beats.length; i++) {
@@ -263,7 +263,7 @@ public final class BenchBeatClient {
                 continue;
             }
             boolean past = beats[i] + p.odds.window() < now;
-            int colour = caught[i] ? WizardsPalette.PAGE_GOOD : past ? WizardsPalette.PAGE_BAD : WizardsPalette.PAGE_INK;
+            int colour = caught[i] ? WizardsPalette.BOARD_GOOD : past ? WizardsPalette.BOARD_BAD : WizardsPalette.BOARD_INK;
             int cx = Math.round(bx);
             g.fill(cx - 1, ly + 2, cx + 2, ly + lh - 2, colour);
         }
@@ -292,12 +292,12 @@ public final class BenchBeatClient {
         BenchCraft.BoreFrame frame = BenchCraft.bore(p.odds, p.seed, p.held)[i];
         int bandFrom = lx + Math.round((frame.center() - p.odds.band()) * lw);
         int bandTo = lx + Math.round((frame.center() + p.odds.band()) * lw);
-        g.fill(Math.max(lx, bandFrom), ly, Math.min(lx + lw, bandTo), ly + lh, WizardsPalette.PAGE_SELECT);
+        g.fill(Math.max(lx, bandFrom), ly, Math.min(lx + lw, bandTo), ly + lh, WizardsPalette.BOARD_SELECT);
         int mx = lx + Math.round(frame.marker() * (lw - 3));
-        g.fill(mx, ly - 2, mx + 3, ly + lh + 2, frame.inside() ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_BAD);
+        g.fill(mx, ly - 2, mx + 3, ly + lh + 2, frame.inside() ? WizardsPalette.BOARD_GOOD : WizardsPalette.BOARD_BAD);
         if (now >= BenchCraft.LEAD) {
             float left = 1f - Math.min(1f, (now - BenchCraft.LEAD) / BenchCraft.BORE_TICKS);
-            g.fill(lx, ly + lh + 1, lx + Math.round(lw * left), ly + lh + 2, WizardsPalette.GILT_DARK);
+            g.fill(lx, ly + lh + 1, lx + Math.round(lw * left), ly + lh + 2, WizardsPalette.BOARD_BRASS);
         }
     }
 }

@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class HeritageNameContrastTest {
 
     /** The dossier panel's field colour — what {@code McStylePanel.drawThemedPanel} resolves to. */
-    private static final int GROUND = WizardsPalette.PLATE;
+    private static final int GROUND = WizardsPalette.BOARD;
 
     @Test
     void atLeastOneHeritageColourNeedsTheLift() {

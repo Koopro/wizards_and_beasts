@@ -4,6 +4,7 @@ import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import at.koopro.wizardsandbeasts.client.gui.WizardsAndBeastsUiTokens;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedTextField;
 import at.koopro.wizardsandbeasts.client.heritage.state.ClientHeritageDataState;
@@ -42,7 +43,7 @@ import java.util.Set;
 /**
  * The skill web: every path on the left, the chart in the middle, the chosen path's card on the right.
  *
- * <p>The chart is a flat sheet of vellum. A taken star is a full disc of ink and an untaken one an open ring; the
+ * <p>The chart is a night-dark plate set into the board. A taken star is a full disc of ink and an untaken one an open ring; the
  * chosen path is drawn in gold and its stars carry their names, everything else stays faint until it is looked for.
  * Drag to pan, scroll to zoom toward the cursor, type to find a star by name. Clicking a star sends
  * {@link SkillUnlockC2SPayload} and the server's sync paints the answer.
@@ -68,13 +69,13 @@ public class SkillTreeScreen extends Screen {
     private static final int[] SURVEY_RINGS = {120, 200, 280};
 
     private static final GuiSkin SKIN = GuiSkin.STAR_CHART;
-    /** The chart's own sheet, a shade under the paper it lies on. */
-    private static final int CHART_PAPER = 0xFFC9CFCC;
-    private static final int RING_INK = 0xFFB4BBC4;
-    private static final int LINE_FAINT = 0xFFAAB1C2;
-    private static final int STAR_FAINT = 0xFF8E96B2;
-    /** Names of the chosen path's untaken stars: the gold, dark enough to read. */
-    private static final int GOLD_TEXT = 0xFF6A4F12;
+    /** The chart's own sheet, a shade darker than the board it is set in. */
+    private static final int CHART_PAPER = 0xFF131113;
+    private static final int RING_INK = 0xFF2C2929;
+    private static final int LINE_FAINT = 0xFF4B4745;
+    private static final int STAR_FAINT = 0xFF6E6964;
+    /** Names of the chosen path's untaken stars. */
+    private static final int GOLD_TEXT = 0xFFE0BC74;
 
     private static final String L = "screen.wizards_and_beasts.skill_tree.";
 
@@ -610,32 +611,30 @@ public class SkillTreeScreen extends Screen {
                 : new SkillWebLayout.Rect(card.x() + 6, card.y() + 4, card.w() - 16, card.h() - 8);
     }
 
-    /** One flat sheet of vellum with a double border, and the chart's frame on it. */
+    /** The board, and the chart's frame on it. */
     private void drawSheet(GuiGraphics g) {
         SkillWebLayout.Rect p = layout.panel();
-        g.fill(p.x(), p.y(), p.right(), p.bottom(), SKIN.ink());
-        g.fill(p.x() + 1, p.y() + 1, p.right() - 1, p.bottom() - 1, SKIN.base());
-        McStylePanel.drawBorder(g, p.x() + 2, p.y() + 2, p.w() - 4, p.h() - 4, SKIN.ink(), SKIN.ink());
-        McStylePanel.drawBorder(g, chartX - 1, chartY - 1, chartW + 2, chartH + 2, SKIN.ink(), SKIN.ink());
+        McStylePanel.drawSkinPanel(g, SKIN, p.x(), p.y(), p.w(), p.h());
+        g.renderOutline(chartX - 1, chartY - 1, chartW + 2, chartH + 2, SKIN.frame());
     }
 
     /** The paths, and under them what there is to spend. */
     private void drawColumn(GuiGraphics g, PlayerSkillData data, int mouseX, int mouseY) {
         SkillWebLayout.Rect column = layout.paths();
-        g.drawString(font, Component.translatable(L + (paths.isEmpty() ? "title" : "paths")), column.x(),
-                layout.headerY() + 4, SKIN.ink(), false);
+        UiText.heading(g, font, Component.translatable(L + (paths.isEmpty() ? "title" : "paths")), column.x(),
+                layout.headerY() + 7, column.w(), SKIN.ink());
         g.fill(column.x(), layout.headerY() + SkillWebLayout.HEADER_H, column.right(),
-                layout.headerY() + SkillWebLayout.HEADER_H + 1, SKIN.ink());
+                layout.headerY() + SkillWebLayout.HEADER_H + 1, SKIN.frame());
         SkillPathPanel.renderList(g, font, layout, paths, chosen, data.getUnlockedSkills(), mouseX, mouseY);
 
         int y = layout.pointsY();
         if (!paths.isEmpty()) {
-            g.fill(column.x(), y - 3, column.right(), y - 2, SKIN.ink());
+            g.fill(column.x(), y - 3, column.right(), y - 2, SKIN.frame());
         }
         int points = data.getSkillPoints();
         Component spend = points == 1 ? Component.translatable(L + "points.one") : Component.translatable(L + "points.spend", points);
         for (FormattedCharSequence line : font.split(spend, column.w())) {
-            g.drawString(font, line, column.x(), y + 2, points > 0 ? WizardsPalette.PAGE_GOOD : SKIN.muted(), false);
+            g.drawString(font, line, column.x(), y + 2, points > 0 ? WizardsPalette.BOARD_GOOD : SKIN.muted(), false);
             y += 10;
         }
         int cap = SkillSystemAPI.pointCapFor(audience == null ? SkillTreeId.Audience.WIZARD : audience);
@@ -739,7 +738,7 @@ public class SkillTreeScreen extends Screen {
 
             if (hit || found.contains(node)) {
                 // A second ring around the star: thin ink under the cursor, red for what the search found.
-                int ring = found.contains(node) ? WizardsPalette.PAGE_RUBRIC : SKIN.ink();
+                int ring = found.contains(node) ? WizardsPalette.BOARD_RUBRIC : SKIN.ink();
                 disc(g, cx, cy, size + 7, ring);
                 disc(g, cx, cy, size + 5, CHART_PAPER);
             }
@@ -826,7 +825,7 @@ public class SkillTreeScreen extends Screen {
             if (spot == null) {
                 continue;
             }
-            int ink = found.contains(node) ? WizardsPalette.PAGE_RUBRIC
+            int ink = found.contains(node) ? WizardsPalette.BOARD_RUBRIC
                     : data.getSkillLevel(node.getId()) >= 1 ? SKIN.ink()
                     : chosenNodes.contains(node.getId()) ? GOLD_TEXT : SKIN.muted();
             // Paper under the name, so a line never runs through it.
@@ -879,7 +878,7 @@ public class SkillTreeScreen extends Screen {
                         Component.translatable(tags.get(i).getKey().nameKey()),
                         Component.translatable(tags.get(i).getValue().translationKey())));
             }
-            notes.add(new SkillTreeRenderHelper.Note(line, at.koopro.wizardsandbeasts.client.gui.WizardsPalette.PAGE_RUBRIC));
+            notes.add(new SkillTreeRenderHelper.Note(line, at.koopro.wizardsandbeasts.client.gui.WizardsPalette.BOARD_RUBRIC));
         }
 
         var archetypes = at.koopro.wizardsandbeasts.skill.build.Builds.all();
@@ -900,12 +899,12 @@ public class SkillTreeScreen extends Screen {
                                 .map(a -> (Component) Component.translatable(a.nameKey())).orElse(Component.empty()));
                 default -> Component.translatable("skill.wizards_and_beasts.build.capstone.sealed");
             };
-            notes.add(new SkillTreeRenderHelper.Note(detail, at.koopro.wizardsandbeasts.client.gui.WizardsPalette.PAGE_BAD));
+            notes.add(new SkillTreeRenderHelper.Note(detail, at.koopro.wizardsandbeasts.client.gui.WizardsPalette.BOARD_BAD));
         } else if (at.koopro.wizardsandbeasts.skill.build.BuildRules.capstoneOwner(node.getId(), archetypes).isPresent()
                 && data.getSkillLevel(node.getId()) <= 0) {
             notes.add(new SkillTreeRenderHelper.Note(
                     Component.translatable("skill.wizards_and_beasts.build.capstone.one_mastery"),
-                    at.koopro.wizardsandbeasts.client.gui.WizardsPalette.PAGE_RUBRIC));
+                    at.koopro.wizardsandbeasts.client.gui.WizardsPalette.BOARD_RUBRIC));
         }
 
         if (data.getSkillLevel(node.getId()) > 0) {

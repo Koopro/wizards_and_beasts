@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.client.gui.widget;
 
 import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
+import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import net.minecraft.client.Minecraft;
@@ -63,13 +64,14 @@ public final class ThemedToggle extends AbstractButton {
         boolean hot = active && (isHovered() || isFocused());
         int tx = getX() + getWidth() - TRACK_W;
         int ty = getY() + (getHeight() - TRACK_H) / 2;
-        int trackFill = !active ? surface.disabled() : on ? surface.good() : surface.ink3();
-        g.fill(tx + 1, ty, tx + TRACK_W - 1, ty + TRACK_H, surface.edge());
-        g.fill(tx, ty + 1, tx + TRACK_W, ty + TRACK_H - 1, surface.edge());
-        g.fill(tx + 1, ty + 1, tx + TRACK_W - 1, ty + TRACK_H - 1, (0xA0 << 24) | (trackFill & 0xFFFFFF));
-        int studX = on ? tx + TRACK_W - TRACK_H : tx;
-        g.fill(studX + 1, ty + 1, studX + TRACK_H - 1, ty + TRACK_H - 1, hot ? WizardsPalette.GILT_LIGHT : WizardsPalette.PAGE_LIGHT);
-        g.fill(studX + 1, ty + TRACK_H - 2, studX + TRACK_H - 1, ty + TRACK_H - 1, WizardsPalette.PAGE_DEEP);
+        // Filled with brass when on, hollow when off; the diamond says it again without the colour.
+        int line = on && active ? surface.accent() : surface.edge();
+        g.fill(tx, ty, tx + TRACK_W, ty + TRACK_H, line);
+        if (!on || !active) {
+            g.fill(tx + 1, ty + 1, tx + TRACK_W - 1, ty + TRACK_H - 1, surface.field());
+        }
+        int stud = !active ? surface.disabled() : hot ? WizardsPalette.GILT_LIGHT : on ? WizardsPalette.PAGE_LIGHT : surface.ink2();
+        Ui.diamond(g, on ? tx + TRACK_W - 5 : tx + 4, ty + TRACK_H / 2, 3, stud, on ? WizardsPalette.BOARD : stud);
         int colour = !active ? surface.disabled() : hot ? surface.ink() : surface.ink2();
         UiText.drawFit(g, font, surface, getMessage(), getX(), getY() + (getHeight() - font.lineHeight) / 2 + 1,
                 getWidth() - TRACK_W - WizardsMetrics.SPACE_M, colour);

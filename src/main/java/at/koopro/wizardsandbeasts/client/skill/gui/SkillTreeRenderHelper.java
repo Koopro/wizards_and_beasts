@@ -23,7 +23,7 @@ public final class SkillTreeRenderHelper {
     private SkillTreeRenderHelper() {
     }
 
-    /** The material the whole screen is cut from — blue-grey vellum, indigo ink, silver leaf. */
+    /** The material the whole screen is cut from — the dark board with silver lines. */
     private static final GuiSkin SKIN = GuiSkin.STAR_CHART;
 
     /**
@@ -195,7 +195,7 @@ public final class SkillTreeRenderHelper {
             String header = maxed || !started
                     ? I18n.get("screen.wizards_and_beasts.skill_tree.effects")
                     : I18n.get("screen.wizards_and_beasts.skill_tree.next_level");
-            graphics.drawString(font, header, textX, y, WizardsPalette.PAGE_RUBRIC, false);
+            graphics.drawString(font, header, textX, y, WizardsPalette.BOARD_RUBRIC, false);
             y += LINE;
             for (Component effect : effects) {
                 graphics.drawString(font, effect, textX + 4, y, EFFECT_TEXT, false);
@@ -224,7 +224,7 @@ public final class SkillTreeRenderHelper {
         }
 
         for (String line : prereqLines) {
-            graphics.drawString(font, line, textX, y, WizardsPalette.PAGE_BAD, false);
+            graphics.drawString(font, line, textX, y, WizardsPalette.BOARD_BAD, false);
             y += LINE;
         }
 
@@ -239,7 +239,7 @@ public final class SkillTreeRenderHelper {
             // Sealed region: capability tag denies this whole region. Distinct from adjacency-locked
             // only in wording.
             actionLine = I18n.exists(SEALED_TOOLTIP_KEY) ? I18n.get(SEALED_TOOLTIP_KEY) : "Sealed";
-            actionColor = WizardsPalette.PAGE_BAD;
+            actionColor = WizardsPalette.BOARD_BAD;
         } else if (maxed) {
             actionLine = I18n.get("screen.wizards_and_beasts.skill_tree.maxed");
             actionColor = SKIN.muted();
@@ -248,15 +248,15 @@ public final class SkillTreeRenderHelper {
                 actionLine = I18n.get(started
                         ? "screen.wizards_and_beasts.skill_tree.level_up"
                         : "screen.wizards_and_beasts.skill_tree.allocate");
-                actionColor = WizardsPalette.PAGE_GOOD;
+                actionColor = WizardsPalette.BOARD_GOOD;
             } else {
                 actionLine = I18n.get("screen.wizards_and_beasts.skill_tree.need_points",
                         skill.getPointCost() - points);
-                actionColor = WizardsPalette.PAGE_BAD;
+                actionColor = WizardsPalette.BOARD_BAD;
             }
         } else {
             actionLine = I18n.get("screen.wizards_and_beasts.skill_tree.locked");
-            actionColor = WizardsPalette.PAGE_BAD;
+            actionColor = WizardsPalette.BOARD_BAD;
         }
         graphics.drawString(font, actionLine, textX, tooltipY + h - 18, actionColor, false);
     }

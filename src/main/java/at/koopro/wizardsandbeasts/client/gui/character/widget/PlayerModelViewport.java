@@ -48,7 +48,7 @@ public final class PlayerModelViewport {
      */
     public void render(@NonNull GuiGraphics g, int x, int y, int w, int h,
                        float partialTick, @NonNull LocalPlayer player, float mouseX, float mouseY) {
-        render(g, UiSurface.PAGE, x, y, w, h, partialTick, player, mouseX, mouseY);
+        render(g, UiSurface.BOARD, x, y, w, h, partialTick, player, mouseX, mouseY);
     }
 
     /** The same viewport recessed into {@code surface}'s well -- the night sheet's, or parchment's. */

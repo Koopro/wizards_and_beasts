@@ -29,9 +29,9 @@ import org.jspecify.annotations.NullMarked;
 public final class SpellSigilRenderer {
 
     /** The engraved groove every channel, socket and the hub is cut into. */
-    private static final int GROOVE = WizardsPalette.PAGE_SHADE;
+    private static final int GROOVE = WizardsPalette.BOARD_SHADE;
     /** An unlit channel, an empty socket's ring and the hub's ring: ink laid thin. */
-    private static final int ENGRAVING = WizardsPalette.PAGE_INK_2;
+    private static final int ENGRAVING = WizardsPalette.BOARD_INK_2;
 
     /** How far the idle shimmer moves the gilt, as a fraction. Small on purpose — it is engraving. */
     private static final float PULSE_DEPTH = 0.18f;
@@ -68,7 +68,7 @@ public final class SpellSigilRenderer {
     public static void leyLine(GuiGraphics g, int hubX, int hubY, int socketCx, int socketCy,
                                boolean lit, int accent, float ageInTicks) {
         int seat = GROOVE;
-        int live = lit ? pulse(accent, ageInTicks) : WizardsPalette.PAGE_DEEP;
+        int live = lit ? pulse(accent, ageInTicks) : WizardsPalette.BOARD_DEEP;
         int half = 1;
 
         if (hubY == socketCy) {
@@ -92,7 +92,7 @@ public final class SpellSigilRenderer {
         ring(g, cx - radius, cy - radius, radius * 2, 1, ENGRAVING);
         int inner = Math.max(1, radius / 2);
         g.fill(cx - inner, cy - inner, cx + inner, cy + inner,
-                pulse(WizardsPalette.GILT, ageInTicks));
+                pulse(WizardsPalette.BOARD_BRASS, ageInTicks));
     }
 
     /**
@@ -109,7 +109,7 @@ public final class SpellSigilRenderer {
         int py = y + size + 1;
         for (int i = 0; i < 3; i++) {
             g.fill(px + i * gap, py, px + i * gap + pip, py + pip,
-                    i < filled ? WizardsPalette.GILT_DARK : WizardsPalette.PAGE_DEEP);
+                    i < filled ? WizardsPalette.BOARD_BRASS : WizardsPalette.BOARD_DEEP);
         }
     }
 
@@ -124,9 +124,9 @@ public final class SpellSigilRenderer {
 
         int ringColour = filled ? accent : ENGRAVING;
         if (dropTarget) {
-            ringColour = WizardsPalette.GILT;
+            ringColour = WizardsPalette.BOARD_BRASS;
         } else if (hovered) {
-            ringColour = WizardsPalette.GILT_DARK;
+            ringColour = WizardsPalette.BOARD_BRASS;
         }
         ring(g, x, y, size, 2, ringColour);
 
@@ -138,7 +138,7 @@ public final class SpellSigilRenderer {
         // says "something seats here" and which way, where a gilt stud only said the first.
         if (dropTarget) {
             // Flare outward, so the target is obvious while something is over it.
-            ring(g, x - 2, y - 2, size + 4, 1, WizardsPalette.GILT_DARK);
+            ring(g, x - 2, y - 2, size + 4, 1, WizardsPalette.BOARD_BRASS);
         }
     }
 

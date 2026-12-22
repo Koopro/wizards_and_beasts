@@ -106,7 +106,7 @@ public final class BrewingLogScreen extends Screen {
                 scroll = 0;
                 page.reset();
                 refresh();
-            }, () -> showKnown == known));
+            }, () -> showKnown == known).paper());
             cx += w + 3;
         }
         refresh();

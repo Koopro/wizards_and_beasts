@@ -41,7 +41,7 @@ import java.util.Map;
 @NullMarked
 public final class SkillsTab extends ScrollingTab {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final String B = "gui.wizards_and_beasts.character_sheet.build.";
     private static final String K = "gui.wizards_and_beasts.character_sheet.skills.";
     /** Pathways shown at most; past three a sheet is a list, not a portrait. */

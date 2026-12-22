@@ -7,7 +7,6 @@ import at.koopro.wizardsandbeasts.client.education.ClientEducationState;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.character.tab.EducationTab;
-import at.koopro.wizardsandbeasts.client.gui.util.GuiText;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
 import at.koopro.wizardsandbeasts.client.education.ClientOWLCache;
 import at.koopro.wizardsandbeasts.education.EducationView;
@@ -41,14 +40,14 @@ import java.util.Map;
  */
 public class OWLExamScreen extends ScaledParchmentScreen {
 
-    private static final int BG_WIDTH = 320;
-    private static final int BG_HEIGHT = 248;
+    private static final int BG_WIDTH = 336;
+    private static final int BG_HEIGHT = 264;
     /** One paper's two lines in the sitting view. */
     private static final int PAPER_H = 22;
 
     /** The sheet's height this layout: the sitting grows to hold every paper (an O.W.L. sets nine). */
     private int bgHeight = BG_HEIGHT;
-    private static final int PAD = 14;
+    private static final int PAD = 22;
     private static final int BUTTON_H = 20;
     private static final String KEY = "education.desk.";
 
@@ -80,8 +79,9 @@ public class OWLExamScreen extends ScaledParchmentScreen {
         EducationView.SittingView sitting = view().sitting();
         boolean showsPapers = sitting != null && !(answering && !sitting.answered() && !sitting.questions().isEmpty());
         // Title, the papers, the three-line brief and the button row.
-        bgHeight = showsPapers ? Math.max(BG_HEIGHT, 30 + sitting.papers().size() * PAPER_H + 44 + BUTTON_H + PAD)
+        bgHeight = showsPapers ? Math.max(BG_HEIGHT, 46 + sitting.papers().size() * PAPER_H + 44 + BUTTON_H + PAD)
                 : sitting == null ? BG_HEIGHT + lastResultsH() : BG_HEIGHT;
+        bgHeight = (bgHeight + 7) / 8 * 8;
         layout(BG_WIDTH, bgHeight);
         if (sitting == null) {
             answering = false;
@@ -108,7 +108,7 @@ public class OWLExamScreen extends ScaledParchmentScreen {
     // body whose examiners set the O.W.L.s, OotP ch.31). One card per level says when it may be sat and, when it
     // may not, why; the sit button lives on its card and says the same thing instead of greying out mutely.
 
-    private static final int CARD_Y = 64;
+    private static final int CARD_Y = 70;
     private static final int CARD_W = 142;
     private static final int CARD_H = 136;
     private static final int DESK_BUTTON_H = 18;
@@ -176,12 +176,12 @@ public class OWLExamScreen extends ScaledParchmentScreen {
         int right = left() + BG_WIDTH - PAD;
         int top = top();
         int cx = width / 2;
-        ExamInk.seal(g, cx - ExamInk.SEAL_SIZE / 2, top + 9);
-        drawCentred(g, Component.translatable(KEY + "authority"), cx, top + 32, WizardsPalette.PAGE_RUBRIC);
+        ExamInk.seal(g, cx - ExamInk.SEAL_SIZE / 2, top + 18);
+        UiText.headline(g, font, Component.translatable(KEY + "authority"), cx, top + 45, right - x, WizardsPalette.PAGE_INK);
         String name = minecraft == null || minecraft.player == null ? "" : minecraft.player.getName().getString();
-        drawCentred(g, Component.translatable(KEY + "candidate", name), cx, top + 43, WizardsPalette.PAGE_INK_2);
-        g.fill(x, top + 54, right, top + 55, WizardsPalette.PAGE_INK);
-        g.fill(x, top + 56, right, top + 57, WizardsPalette.PAGE_SHADE);
+        drawCentred(g, Component.translatable(KEY + "candidate", name), cx, top + 54, WizardsPalette.PAGE_INK_2);
+        g.fill(x, top + 64, right, top + 66, WizardsPalette.PAGE_INK);
+        g.fill(x, top + 67, right, top + 68, WizardsPalette.PAGE_INK);
 
         long today = today();
         long seats = newtSeats(view);
@@ -296,7 +296,7 @@ public class OWLExamScreen extends ScaledParchmentScreen {
         int y = top() + CARD_Y;
         int right = x + CARD_W - 8;
         ExamInk.card(g, x, y, CARD_W, CARD_H);
-        ExamInk.big(g, font, Component.translatable(level.translationKey()), x + 8, y + 7, 2, WizardsPalette.PAGE_INK);
+        UiText.heading(g, font, Component.translatable(level.translationKey()), x + 8, y + 12, CARD_W - 16, WizardsPalette.PAGE_INK);
         if (stamp != null) {
             ExamInk.stamp(g, font, stamp, right + 2, y + 8, open ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_RUBRIC);
         }
@@ -369,7 +369,7 @@ public class OWLExamScreen extends ScaledParchmentScreen {
     private void renderSitting(GuiGraphics g, EducationView.SittingView sitting) {
         int x = left() + PAD;
         int w = BG_WIDTH - PAD * 2;
-        int y = top() + 12;
+        int y = top() + 21;
         drawCentred(g, Component.translatable(KEY + "sitting_title", Component.translatable(sitting.level().translationKey()),
                 EducationTab.clock(sitting.deadline() - now())), width / 2, y, WizardsPalette.PAGE_RUBRIC);
         y += 16;
@@ -425,7 +425,7 @@ public class OWLExamScreen extends ScaledParchmentScreen {
         EducationView.QuestionLine question = sitting.questions().get(index);
         int x = left() + PAD;
         int w = BG_WIDTH - PAD * 2;
-        int y = top() + 12;
+        int y = top() + 21;
         drawCentred(g, Component.translatable(KEY + "question", index + 1, sitting.questions().size(),
                 Component.translatable(question.subject().translationKey())), width / 2, y, WizardsPalette.PAGE_RUBRIC);
         y += 18;
@@ -438,7 +438,7 @@ public class OWLExamScreen extends ScaledParchmentScreen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         // No renderBackground() here: the screen framework already ran it for this frame.
         beginScaledPass(graphics);
-        drawParchment(graphics, BG_WIDTH, bgHeight);
+        drawForm(graphics, BG_WIDTH, bgHeight);
         EducationView.SittingView sitting = view().sitting();
         if (sitting == null) {
             renderDesk(graphics, mouseX, mouseY);
@@ -456,7 +456,7 @@ public class OWLExamScreen extends ScaledParchmentScreen {
     }
 
     private ThemedButton button(int designX, int designY, int designW, int designH, Component label, Runnable action) {
-        return addRenderableWidget(new ThemedButton(sx(designX), sy(designY), sw(designW), sw(designH), label, action));
+        return addRenderableWidget(new ThemedButton(sx(designX), sy(designY), sw(designW), sw(designH), label, action).paper());
     }
 
     /**

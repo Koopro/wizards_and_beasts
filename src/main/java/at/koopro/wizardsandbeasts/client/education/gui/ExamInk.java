@@ -26,9 +26,9 @@ public final class ExamInk {
     public static final int LETTER_SEAL_W = 28;
     public static final int LETTER_SEAL_H = 36;
 
-    /** A card lying on the sheet: one shade darker than the paper, with a pressed edge. */
-    public static final int CARD = 0xFFE6D6AE;
-    public static final int CARD_EDGE = 0xFFC9B284;
+    /** A box printed on the form: one shade darker than the paper, ruled in ink. */
+    public static final int CARD = WizardsPalette.PAGE_SHADE;
+    public static final int CARD_EDGE = WizardsPalette.PAGE_INK;
     public static final int LEADER = 0xFFB99B63;
 
     private ExamInk() {}
@@ -78,15 +78,5 @@ public final class ExamInk {
         g.fill(x, y + h - 1, x + w, y + h, colour);
         g.fill(x, y, x + 1, y + h, colour);
         g.fill(x + w - 1, y, x + w, y + h, colour);
-    }
-
-    /** Text drawn at a whole-number scale, top-left at (x, y). */
-    public static void big(GuiGraphics g, Font font, Component text, int x, int y, int scale, int colour) {
-        var pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(x, y);
-        pose.scale(scale, scale);
-        g.drawString(font, text, 0, 0, colour, false);
-        pose.popMatrix();
     }
 }

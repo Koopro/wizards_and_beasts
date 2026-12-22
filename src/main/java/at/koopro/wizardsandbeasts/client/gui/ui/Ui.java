@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * {@link ConfirmDialog}. Every call here returns the y below what it drew, so a column is a chain of
  * calls and never a column of hand-added offsets. See {@code documentation/dev/GUI_COMPONENTS.md}.
  *
- * <p>Corners: paper panels carry their deckle and studs in the sprite; procedural pieces (bars, chips,
+ * <p>Corners: the board's cut corners are in the sprite; procedural pieces (bars, chips,
  * cards) cut their corner texel, which at GUI scale reads as the same soft corner. Nothing here is
  * rounded more than one texel and nothing is drawn without its 1px edge.
  */
@@ -57,10 +57,12 @@ public final class Ui {
     public static void panel(GuiGraphics g, UiSurface s, int x, int y, int w, int h) {
         if (s.skin() != null) {
             McStylePanel.drawSkinPanel(g, s.skin(), x, y, w, h);
+        } else if (s.board()) {
+            McStylePanel.drawThemedPanel(g, x, y, w, h);
         } else if (s.dark()) {
             nightCard(g, x, y, w, h);
         } else {
-            McStylePanel.drawThemedPanel(g, x, y, w, h);
+            McStylePanel.drawPaperPanel(g, x, y, w, h);
         }
     }
 
@@ -68,6 +70,8 @@ public final class Ui {
     public static void inset(GuiGraphics g, UiSurface s, int x, int y, int w, int h) {
         if (s.skin() != null) {
             McStylePanel.drawSkinInset(g, s.skin(), x, y, w, h);
+        } else if (s.board()) {
+            McStylePanel.drawThemedInset(g, x, y, w, h);
         } else if (s.dark()) {
             g.fill(x, y, x + w, y + h, s.well());
             // Inverted bevel: shadow top-left, a faint light bottom-right.
@@ -76,7 +80,7 @@ public final class Ui {
             g.fill(x, y + h - 1, x + w, y + h, 0x30FFFFFF);
             g.fill(x + w - 1, y, x + w, y + h, 0x30FFFFFF);
         } else {
-            McStylePanel.drawThemedInset(g, x, y, w, h);
+            McStylePanel.drawPaperInset(g, x, y, w, h);
         }
     }
 
@@ -107,11 +111,13 @@ public final class Ui {
     public static int divider(GuiGraphics g, UiSurface s, int x, int y, int w) {
         if (s.skin() != null) {
             McStylePanel.drawSkinDivider(g, s.skin(), x, y, w);
+        } else if (s.board()) {
+            McStylePanel.drawDivider(g, x, y, w);
         } else if (s.dark()) {
             g.fill(x, y + 3, x + w, y + 4, WizardsPalette.GILT_DARK);
             g.fill(x, y + 4, x + w, y + 5, 0x60000000);
         } else {
-            McStylePanel.drawDivider(g, x, y, w);
+            McStylePanel.drawPaperDivider(g, x, y, w);
         }
         return y + WizardsMetrics.DIVIDER_H;
     }
@@ -136,7 +142,7 @@ public final class Ui {
      * pointer is elsewhere, so a mouse user never sees two highlights on one button.
      */
     public static void focusRing(GuiGraphics g, int x, int y, int w, int h) {
-        g.renderOutline(x - 1, y - 1, w + 2, h + 2, WizardsPalette.GILT_DARK);
+        g.renderOutline(x - 1, y - 1, w + 2, h + 2, WizardsPalette.BOARD_BRASS_LIGHT);
     }
 
     // ── text blocks ───────────────────────────────────────────────────────────
@@ -144,11 +150,11 @@ public final class Ui {
     /** The screen's title, left-aligned, with the divider under it. Returns the y where content starts. */
     public static int title(GuiGraphics g, Font font, UiSurface s, Component title, int x, int y, int w,
                             @Nullable Component trailing) {
-        UiText.draw(g, font, s, UiText.Role.TITLE, title, x, y);
+        UiText.draw(g, font, s, UiText.Role.TITLE, title, x, y + 3);
         if (trailing != null) {
-            UiText.drawRight(g, font, s, trailing, x + w, y, s.ink2());
+            UiText.drawRight(g, font, s, trailing, x + w, y + 3, s.ink2());
         }
-        return divider(g, s, x, y + font.lineHeight + 1, w) + WizardsMetrics.SPACE_XS;
+        return divider(g, s, x, y + font.lineHeight + 2, w) + WizardsMetrics.SPACE_XS;
     }
 
     /**
@@ -157,7 +163,7 @@ public final class Ui {
      */
     public static int sectionHeader(GuiGraphics g, Font font, UiSurface s, int x, int y, int w,
                                     Component heading, @Nullable Component caption) {
-        UiText.drawFit(g, font, s, heading, x, y, w, s.heading());
+        UiText.heading(g, font, heading, x, y, w, s.heading());
         int ry = y + font.lineHeight + 1;
         if (caption != null) {
             UiText.drawFit(g, font, s, caption, x, ry, w, s.ink3());
@@ -167,20 +173,56 @@ public final class Ui {
         return ry + WizardsMetrics.SPACE_S;
     }
 
-    /**
-     * A page heading in the rubric ink with a short underline beneath it, the way a hand-kept ledger marks a new
-     * section (UI renaissance P5): the character sheet's pages used bare red words, which read as body text.
-     * The underline sits on the row under the glyphs, so callers keep their own spacing.
-     */
-    public static void rubric(GuiGraphics g, Font font, String text, int x, int y) {
-        g.drawString(font, text, x, y, WizardsPalette.PAGE_RUBRIC, false);
-        int w = font.width(text);
-        g.fill(x, y + font.lineHeight, x + w + 3, y + font.lineHeight + 1,
-                (0x90 << 24) | (WizardsPalette.PAGE_RUBRIC & 0xFFFFFF));
+    /** A page heading in the surface's heading colour and the heading hand. */
+    public static void rubric(GuiGraphics g, Font font, UiSurface s, Component text, int x, int y) {
+        g.drawString(font, UiText.small(text), x, y, s.heading(), false);
     }
 
-    public static void rubric(GuiGraphics g, Font font, Component text, int x, int y) {
-        rubric(g, font, text.getString(), x, y);
+    /**
+     * The title of a menu: the large hand in the middle, a rule under it broken by a diamond. {@code y} is the top of
+     * a {@link #BANNER_H} band; returns the y where content starts.
+     */
+    public static int banner(GuiGraphics g, Font font, UiSurface s, Component title, int x, int y, int w) {
+        Component shown = UiText.large(title);
+        if (font.width(shown) > w) {
+            shown = UiText.title(title);
+        }
+        int mid = x + w / 2;
+        g.drawString(font, shown, mid - font.width(shown) / 2, y + 12, s.ink(), false);
+        diamondRule(g, s, x, y + 26, w);
+        return y + BANNER_H;
+    }
+
+    public static final int BANNER_H = 36;
+
+    /** A one-pixel rule with a small diamond in its middle. */
+    public static void diamondRule(GuiGraphics g, UiSurface s, int x, int y, int w) {
+        int mid = x + w / 2;
+        g.fill(x, y, mid - 6, y + 1, s.accent());
+        g.fill(mid + 7, y, x + w, y + 1, s.accent());
+        diamond(g, mid, y, 3, s.heading(), s.heading());
+    }
+
+    /** A diamond of {@code r} pixels from its middle to a point: a tick, a rank, the handle of a switch. */
+    public static void diamond(GuiGraphics g, int cx, int cy, int r, int fill, int edge) {
+        for (int dy = -r; dy <= r; dy++) {
+            int half = r - Math.abs(dy);
+            g.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, edge);
+            if (half > 0 && fill != edge) {
+                g.fill(cx - half + 1, cy + dy, cx + half, cy + dy + 1, fill);
+            }
+        }
+    }
+
+    /** A row or a card: the lighter field with a thin line, brass when it is the chosen one. */
+    public static void row(GuiGraphics g, UiSurface s, int x, int y, int w, int h, boolean selected, boolean hovered) {
+        if (s.dark()) {
+            g.fill(x, y, x + w, y + h, selected ? WizardsPalette.BOARD_SELECT : WizardsPalette.BOARD_LIGHT);
+            g.renderOutline(x, y, w, h, selected ? s.accent() : hovered ? s.heading() : s.edge());
+        } else {
+            g.fill(x, y, x + w, y + h, selected ? WizardsPalette.PAGE_SELECT : WizardsPalette.PAGE_SHADE);
+            g.renderOutline(x, y, w, h, selected || hovered ? s.ink2() : s.edge());
+        }
     }
 
     /**
@@ -217,7 +259,7 @@ public final class Ui {
                            float fraction, int fill, float marker) {
         int x2 = x + w;
         int y2 = y + h;
-        g.fill(x, y, x2, y2, s.dark() ? s.well() : WizardsPalette.PAGE_DEEP);
+        g.fill(x, y, x2, y2, s.board() ? s.edge() : s.dark() ? s.well() : WizardsPalette.PAGE_DEEP);
         g.fill(x + 1, y + 1, x2 - 1, y2 - 1, s.dark() ? 0xFF0C0A0F : WizardsPalette.PAGE_SHADE);
         float f = Math.max(0.0f, Math.min(1.0f, fraction));
         int fw = Math.round((w - 2) * f);
@@ -411,10 +453,12 @@ public final class Ui {
         McStylePanel.ButtonTone tone = active ? McStylePanel.ButtonTone.SELECT : McStylePanel.ButtonTone.NEUTRAL;
         if (s.skin() != null) {
             McStylePanel.drawSkinButton(g, s.skin(), r.x(), r.y(), r.w(), r.h(), state);
-        } else {
+        } else if (s.dark()) {
             McStylePanel.drawThemedButton(g, r.x(), r.y(), r.w(), r.h(), tone, state);
+        } else {
+            McStylePanel.drawPaperButton(g, r.x(), r.y(), r.w(), r.h(), tone, state);
         }
-        int colour = !enabled ? WizardsPalette.PAGE_INK_3 : (s.skin() != null ? s.ink() : WizardsPalette.PAGE_INK);
+        int colour = enabled ? s.ink() : s.disabled();
         String text = UiText.fit(font, label.getString(), r.w() - 2 * WizardsMetrics.SPACE_S);
         g.drawString(font, text, r.x() + (r.w() - font.width(text)) / 2,
                 r.y() + (r.h() - font.lineHeight) / 2 + 1, colour, false);
@@ -443,7 +487,7 @@ public final class Ui {
      */
     public static void slot(GuiGraphics g, int itemX, int itemY) {
         slotWell(g, itemX - 1, itemY - 1, SLOT, SLOT,
-                WizardsPalette.PAGE_SHADE, WizardsPalette.PAGE_DEEP, WizardsPalette.PAGE_LIGHT);
+                WizardsPalette.BOARD_WELL, WizardsPalette.BOARD_DEEP, WizardsPalette.BOARD_DEEP);
     }
 
     /**
@@ -462,10 +506,8 @@ public final class Ui {
         int x = itemX - 1 - pad;
         int y = itemY - 1 - pad;
         int size = SLOT + 2 * pad;
-        g.fill(x - 1, y - 1, x + size + 1, y + size + 1, WizardsPalette.GILT_DARK);
-        g.fill(x - 1, y - 1, x + size, y, WizardsPalette.GILT);
-        g.fill(x - 1, y - 1, x, y + size, WizardsPalette.GILT);
-        slotWell(g, x, y, size, size, WizardsPalette.PAGE_SHADE, WizardsPalette.PAGE_DEEP, WizardsPalette.PAGE_LIGHT);
+        g.fill(x - 1, y - 1, x + size + 1, y + size + 1, WizardsPalette.BOARD_BRASS);
+        slotWell(g, x, y, size, size, WizardsPalette.BOARD_WELL, WizardsPalette.BOARD_DEEP, WizardsPalette.BOARD_DEEP);
     }
 
     /**

@@ -34,7 +34,7 @@ import java.util.List;
 @NullMarked
 public final class TravelTab extends ScrollingTab {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final String KEY = "gui.wizards_and_beasts.travel_tab.";
     /** Frame-counted like the Heritage page: a few requests a minute at most, throttled again by the server. */
     private static final int REFRESH_FRAMES = 120;
@@ -173,12 +173,12 @@ public final class TravelTab extends ScrollingTab {
                 int fittingsX = pipsX - GAP - font.width(fittings);
                 int barX = x + font.width(speed) + GAP;
                 UiText.draw(g, font, S, speed, x, y, S.ink3());
-                SheetDraw.bar(g, barX, y + 3, Math.max(10, fittingsX - 2 * GAP - barX), line.bar(), WizardsPalette.GILT_DARK);
+                SheetDraw.bar(g, barX, y + 3, Math.max(10, fittingsX - 2 * GAP - barX), line.bar(), WizardsPalette.BOARD_BRASS);
                 UiText.draw(g, font, S, fittings, fittingsX, y, S.ink3());
                 SheetDraw.pips(g, pipsX, y + 1, line.filled(), line.slots());
                 y += LINE_H;
             } else {
-                SheetDraw.bar(g, x, y, w, line.bar(), WizardsPalette.GILT_DARK);
+                SheetDraw.bar(g, x, y, w, line.bar(), WizardsPalette.BOARD_BRASS);
                 y += SheetDraw.BAR_H + 3;
             }
         }

@@ -87,7 +87,7 @@ public final class LocationScreen extends Screen {
                 return UiSurface.of(skin);
             }
         }
-        return UiSurface.PAGE;
+        return UiSurface.BOARD;
     }
 
     @Override
@@ -146,7 +146,7 @@ public final class LocationScreen extends Screen {
                        boolean enabled, int mx, int my) {
         boolean hover = enabled && mx >= x && mx < x + w && my >= y && my < y + BUTTON_H
                 && my >= clipTop && my < clipBottom;
-        g.fill(x, y, x + w, y + BUTTON_H, hover ? s.hoverWash() | 0xFF000000 : s.well());
+        g.fill(x, y, x + w, y + BUTTON_H, hover ? s.edge() : s.well());
         g.renderOutline(x, y, w, BUTTON_H, enabled ? s.accent() : s.disabled());
         draw(g, label, x + 4, y + 2, w - 8, enabled ? s.ink() : s.disabled());
         if (enabled && y >= clipTop && y + BUTTON_H <= clipBottom) {
@@ -351,7 +351,7 @@ public final class LocationScreen extends Screen {
         int w = font.width(label) + 8;
         boolean hover = enabled && mx >= x && mx < x + w && my >= y && my < y + BUTTON_H
                 && my >= clipTop && my < clipBottom;
-        g.fill(x, y, x + w, y + BUTTON_H, hover ? s.hoverWash() | 0xFF000000 : s.well());
+        g.fill(x, y, x + w, y + BUTTON_H, hover ? s.edge() : s.well());
         g.renderOutline(x, y, w, BUTTON_H, enabled ? s.accent() : s.disabled());
         g.drawString(font, label, x + 4, y + 2, enabled ? s.ink() : s.disabled(), false);
         if (enabled && y >= clipTop && y + BUTTON_H <= clipBottom) {

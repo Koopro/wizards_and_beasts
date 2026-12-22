@@ -1,7 +1,6 @@
 package at.koopro.wizardsandbeasts.client.spell.gui;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
-import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.character.SheetCaches;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
@@ -67,18 +66,8 @@ import java.util.Locale;
  */
 public class SpellMenuScreen extends Screen {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
 
-    private static final Identifier DESK = tex("desk.png");
-    private static final Identifier PAGE = tex("page.png");
-    private static final Identifier VELVET = tex("velvet.png");
-    private static final Identifier CARD = tex("card.png");
-    /** Writing on the dark desk: the title, and the hint line under the three pieces. */
-    private static final int DESK_INK = 0xFFE9DCC0;
-    private static final int DESK_INK_2 = 0xFFC8B89A;
-    private static final int DESK_RULE = 0xFF5A4030;
-    private static final int DESK_EDGE = 0xFF1C1410;
-    private static final int DESK_SHADOW = 0x66000000;
 
     private static Identifier tex(String name) {
         return Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "textures/gui/spell_menu/" + name);
@@ -656,51 +645,27 @@ public class SpellMenuScreen extends Screen {
     }
 
     /**
-     * The desk and the three things lying on it (GUI redesign A, 2026-12-15): the book page the known spells are
-     * written on, the open wand box with the sockets seated in its velvet, and the picked spell's index card. The
-     * layout is {@link SpellMenuLayout}'s, unchanged; only the material each region is drawn in is.
+     * The board and what is set into it: the list of known spells, the wand's diamond with the bound spells under it,
+     * and the picked spell's card. The layout is {@link SpellMenuLayout}'s.
      */
     private void renderFrame(GuiGraphics g) {
         Rect p = layout.panel();
-        McStylePanel.drawTiled(g, DESK, p.x(), p.y(), p.w(), p.h(), 32);
-        g.fill(p.x(), p.y(), p.right(), p.y() + 1, DESK_EDGE);
-        g.fill(p.x(), p.bottom() - 1, p.right(), p.bottom(), DESK_EDGE);
-        g.fill(p.x(), p.y(), p.x() + 1, p.bottom(), DESK_EDGE);
-        g.fill(p.right() - 1, p.y(), p.right(), p.bottom(), DESK_EDGE);
+        Ui.panel(g, S, p.x(), p.y(), p.w(), p.h());
         Rect t = layout.title();
-        GuiText.drawFitted(g, font, title.getString().toUpperCase(Locale.ROOT), t.x(), t.y() + 3, t.w(), DESK_INK);
+        UiText.heading(g, font, title, t.x(), t.y() + 5, t.w(), S.ink());
         Rect c = layout.content();
-        g.fill(c.x(), layout.ruleY(), c.right(), layout.ruleY() + 1, DESK_RULE);
+        Ui.diamondRule(g, S, c.x(), layout.ruleY() + 2, c.w());
 
         Rect lib = layout.library();
-        g.fill(lib.x() + 2, lib.y() + 2, lib.right() + 2, lib.bottom() + 2, DESK_SHADOW);
-        McStylePanel.drawNineSlice(g, PAGE, lib.x(), lib.y(), lib.w(), lib.h(), 32, 5);
-
-        Rect box = velvetBox();
-        McStylePanel.drawNineSlice(g, VELVET, box.x(), box.y(), box.w(), box.h(), 32, 6);
+        Ui.inset(g, S, lib.x(), lib.y(), lib.w(), lib.h());
         if (!layout.bindings().isEmpty()) {
             Rect first = layout.bindings().get(0);
             Rect last = layout.bindings().get(layout.bindings().size() - 1);
-            McStylePanel.drawThemedSlip(g, first.x() - 2, first.y() - 3, first.w() + 4, last.bottom() - first.y() + 6);
+            Ui.row(g, S, first.x() - 2, first.y() - 3, first.w() + 4, last.bottom() - first.y() + 6, false, false);
         }
 
         Rect d = layout.detail();
-        g.fill(d.x() + 2, d.y() + 2, d.right() + 2, d.bottom() + 2, DESK_SHADOW);
-        McStylePanel.drawNineSlice(g, CARD, d.x(), d.y(), d.w(), d.h(), 32, 6);
-    }
-
-    /** The open wand box: the diamond and its pips, with a rim around them, inside the wand column. */
-    private Rect velvetBox() {
-        Rect w = layout.wand();
-        Rect up = layout.sockets().get(0);
-        Rect down = layout.sockets().get(2);
-        Rect right = layout.sockets().get(1);
-        int top = Math.max(w.y(), up.y() - 12);
-        // Down to just under the bottom socket's pips; the bound-spell slip starts there in the wide arrangement.
-        int bottom = Math.min(w.bottom(), down.bottom() + 11);
-        // Wide: the whole column. Stacked: only the diamond, since the bound-spell rows sit beside it.
-        int x1 = layout.mode() == SpellMenuLayout.Mode.WIDE ? w.right() : Math.min(w.right(), right.right() + 6);
-        return new Rect(w.x(), top, x1 - w.x(), bottom - top);
+        Ui.row(g, S, d.x(), d.y(), d.w(), d.h(), false, false);
     }
 
     /** Returns whether the hovered row's name was shortened, for its tooltip. */
@@ -752,17 +717,17 @@ public class SpellMenuScreen extends Screen {
         return truncatedUnderMouse;
     }
 
-    /** A groove in the well with the wax ribbon, only when the list is longer than its well. */
+    /** A thin groove in the well, only when the list is longer than its well. */
     private void renderScrollbar(GuiGraphics g) {
         int max = maxScroll();
         if (max <= 0) {
             return;
         }
         Rect bar = layout.scrollbar();
-        g.fill(bar.x() + 1, bar.y(), bar.right() - 1, bar.bottom(), WizardsPalette.PAGE_DEEP);
+        g.fill(bar.x() + 1, bar.y(), bar.right() - 1, bar.bottom(), WizardsPalette.BOARD_DEEP);
         int thumbH = Math.max(10, bar.h() * layout.visibleRows() / Math.max(1, spellEntries.size()));
         int thumbY = bar.y() + (bar.h() - thumbH) * scrollOffset / max;
-        g.fill(bar.x() + 1, thumbY, bar.right() - 1, thumbY + thumbH, WizardsPalette.WAX);
+        g.fill(bar.x() + 1, thumbY, bar.right() - 1, thumbY + thumbH, WizardsPalette.BOARD_BRASS);
     }
 
     /**
@@ -798,7 +763,7 @@ public class SpellMenuScreen extends Screen {
                         SpellMenuRenderHelper.proficiencyPips(spellId));
             } else {
                 Ui.arrow(g, i, s.x() + (s.w() - Ui.ARROW) / 2, s.y() + (s.h() - Ui.ARROW) / 2,
-                        WizardsPalette.PAGE_INK_2);
+                        WizardsPalette.BOARD_INK_2);
             }
         }
 
@@ -811,13 +776,13 @@ public class SpellMenuScreen extends Screen {
     }
 
     /**
-     * A filled socket is read by hue. The category hues were picked for a dark plate and several all but
-     * vanish on paper, so the hue is clamped to the 3 : 1 a ring or a line needs against the page.
+     * A filled socket is read by hue. The hue is clamped to the 3 : 1 a ring
+     * or a line needs against the board.
      */
     private static int accentOf(@Nullable String spellId) {
         Spell spell = spellId == null ? null : Spells.byId(spellId);
-        return spell == null ? WizardsPalette.PAGE_INK_2
-                : UiContrast.readableOn(spell.getCategory().getColor(), WizardsPalette.PAGE, UiContrast.AA_LARGE);
+        return spell == null ? WizardsPalette.BOARD_INK_2
+                : UiContrast.readableOn(spell.getCategory().getColor(), WizardsPalette.BOARD, UiContrast.AA_LARGE);
     }
 
     /**
@@ -848,10 +813,10 @@ public class SpellMenuScreen extends Screen {
             // A hairline track on the card's right edge: there is more below, and roughly how much.
             int x = layout.detail().right() - 3;
             int trackTop = area.y();
-            g.fill(x, trackTop, x + 1, area.bottom(), WizardsPalette.PAGE_DEEP);
+            g.fill(x, trackTop, x + 1, area.bottom(), WizardsPalette.BOARD_DEEP);
             int thumbH = Math.max(8, area.h() * area.h() / detailContentH);
             int thumbY = trackTop + (area.h() - thumbH) * detailScroll / Math.max(1, detailContentH - area.h());
-            g.fill(x, thumbY, x + 1, thumbY + thumbH, WizardsPalette.WAX);
+            g.fill(x, thumbY, x + 1, thumbY + thumbH, WizardsPalette.BOARD_BRASS);
         }
     }
 
@@ -878,7 +843,7 @@ public class SpellMenuScreen extends Screen {
         }
         Rect r = layout.hint();
         String text = UiText.fit(font, hint.getString(), r.w());
-        g.drawString(font, text, r.x() + (r.w() - font.width(text)) / 2, r.y(), DESK_INK_2, false);
+        g.drawString(font, text, r.x() + (r.w() - font.width(text)) / 2, r.y(), S.ink3(), false);
     }
 
     private void renderTooltips(GuiGraphics g, int mouseX, int mouseY, boolean nameTruncated) {

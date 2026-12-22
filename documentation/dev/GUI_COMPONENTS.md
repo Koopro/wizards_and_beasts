@@ -1,6 +1,6 @@
 # GUI components — usage guide
 
-> **Status:** Reference · last changed 2026-10-21. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2026-12-23. Describes the system as designed; where it disagrees with the code, the code wins.
 
 How to build a screen in Wizards & Beasts so it looks like the rest of the game. Read this before
 writing a `Screen`. The rules behind it (sizes, type, colour) are in `GUI_DESIGN_SYSTEM.md`; the
@@ -18,16 +18,26 @@ every ink on it, including whether text gets a shadow.
 
 | Surface | Looks like | Use it for |
 |---|---|---|
-| `UiSurface.PAGE` | the parchment sheet (`gui/theme/`) | any player screen without its own material |
+| `UiSurface.BOARD` | a dark board with a thin double brass line, cream ink (`gui/theme/`) | every menu: the character sheet, companions, wardrobe, spells, skills, Floo, benches, settings |
+| `UiSurface.PAGE` | clean paper, black ink, no flecks and no torn edge (`gui/theme/paper/`) | only what is paper in the world: forms, certificates, letters, books |
 | `UiSurface.NIGHT` | soot-violet card, gilt edge, cream ink | things floating over the world: radial wheels, tooltip cards, dropdown lists, HUD-adjacent overlays |
 | `UiSurface.of(GuiSkin.X)` | one of the eight materials (star chart, workbench, ledger, field notebook, ministry memo, Marauder's map, Pensieve, hearth) | a screen with a strong identity of its own |
 
-A screen picks **one** surface for its body. A NIGHT card may float over a PAGE screen (a tooltip, a
+A screen picks **one** surface for its body. A NIGHT card may float over any screen (a tooltip, a
 dropdown, a confirmation scrim); two paper materials side by side may not.
 
 ```java
-private static final UiSurface S = UiSurface.of(GuiSkin.WORKBENCH);
+private static final UiSurface S = UiSurface.BOARD;
 ```
+
+Paper comes in three kinds, and a screen is one of them:
+
+- **A printed form** (O.W.L. results, licences, Floo registration): `McStylePanel.drawPaperForm`, a headline in
+  `UiText.headline`, a double rule under it. Width and height are multiples of eight, so the border ends on a whole ornament.
+- **A book** (journal, brewing log, spell book): `BookChrome`.
+- **The thing itself** (diary, Howler, leaflets on a desk): its own art, no panel round it.
+
+Controls lying on paper are the same widgets with `.paper()`: `ThemedButton`, `ThemedChip`, `ThemedTextField`.
 
 ## 2. Lay out a column
 
@@ -52,9 +62,11 @@ Gaps come from `WizardsMetrics.SPACE_*` (2, 4, **8**, 12, 16, 24). Never a liter
 | Need | Call |
 |---|---|
 | Raised panel | `Ui.panel(g, S, x, y, w, h)` |
+| A menu's title over its diamond rule | `Ui.banner(g, font, S, title, x, y, w)`, `Ui.BANNER_H` tall |
+| A list row or card | `Ui.row(g, S, x, y, w, h, selected, hovered)` |
 | Recessed well (list, viewport, track) | `Ui.inset(g, S, x, y, w, h)` |
 | Dark magical card | `Ui.nightCard(g, x, y, w, h)` (same as `Ui.panel` with `NIGHT`) |
-| Section break | `Ui.divider(g, S, x, y, w)` — 8px sprite on paper, advance by its return |
+| Section break | `Ui.divider(g, S, x, y, w)` — 8px sprite, advance by its return |
 | Row separator | `Ui.hairline(g, S, x, y, w)` |
 | Modal dim | `Ui.scrim(g, screenW, screenH)` |
 
@@ -63,12 +75,16 @@ that fits; scale it with `GuiScaleHelper.Layout.panel(...)`.
 
 ### Text
 
-`UiText` — five roles, one font, **never scaled**:
+Titles and section headings use the heading hand (IM Fell English SC, baked in three sizes): `UiText.heading` for a
+section, `UiText.headline` for a centred title. Both fall back to a smaller hand or Minecraft's font where the text
+would not fit. Everything a player reads to act stays in Minecraft's font.
+
+`UiText` — five roles, **never scaled**:
 
 | Role | Colour | Step | For |
 |---|---|---|---|
 | `TITLE` | ink | 20 | one per screen |
-| `HEADING` | heading (rubric on paper, gilt at night) | 16 | a section |
+| `HEADING` | heading (rubric on paper, gilt on dark) | 16 | a section |
 | `BODY` | ink | 12 | values, prose, list entries |
 | `LABEL` | ink2 | 12 | the name half of name/value |
 | `CAPTION` | ink3 | 10 | hints, placeholders, footnotes |
@@ -173,7 +189,7 @@ Enter. Escape always cancels.
 ### Toasts
 
 `WizardsToasts` (`client/gui/toast`) for things that happened while the player was doing something
-else (a spell learned, a page written). Short title, one line of body, drawn on the paper slip. Do not
+else (a spell learned, a page written). Short title, one line of body, drawn on a slip of the board. Do not
 send chat for these, and do not toast what the screen the player is looking at already shows.
 
 ## 4. States every control has

@@ -128,7 +128,7 @@ public class HermionesBagScreen extends AbstractContainerScreen<HermionesBagMenu
                 continue;
             }
             if (answers(slot.getItem())) {
-                Ui.slotTarget(g, leftPos + slot.x, topPos + slot.y, 0, WizardsPalette.GILT_LIGHT);
+                Ui.slotTarget(g, leftPos + slot.x, topPos + slot.y, 0, WizardsPalette.BOARD_BRASS_LIGHT);
             } else {
                 int x = leftPos + slot.x;
                 int y = topPos + slot.y;
@@ -173,7 +173,7 @@ public class HermionesBagScreen extends AbstractContainerScreen<HermionesBagMenu
         int y = topPos;
 
         // The parchment strip first: the bag hangs over its top edge.
-        Ui.panel(g, UiSurface.PAGE, x, y + STRIP_TOP, imageWidth, imageHeight - STRIP_TOP);
+        Ui.panel(g, UiSurface.BOARD, x, y + STRIP_TOP, imageWidth, imageHeight - STRIP_TOP);
 
         McStylePanel.drawNineSliceTiled(g, FABRIC, x, y + BAG_TOP, imageWidth, BAG_BOTTOM - BAG_TOP,
                 WizardsMetrics.PANEL_SPRITE_SIZE, WizardsMetrics.PANEL_SPRITE_BORDER);
@@ -190,10 +190,10 @@ public class HermionesBagScreen extends AbstractContainerScreen<HermionesBagMenu
 
         int tagW = font.width(title) + 8;
         g.fill(x + TAG_X, y + TAG_Y, x + TAG_X + tagW, y + TAG_Y + TAG_H, TAG_FIELD);
-        outline(g, x + TAG_X, y + TAG_Y, tagW, TAG_H, WizardsPalette.GILT_DARK);
+        outline(g, x + TAG_X, y + TAG_Y, tagW, TAG_H, WizardsPalette.BOARD_BRASS);
         int callX = x + imageWidth - CALL_INSET - CALL_W;
         g.fill(callX, y + TAG_Y, callX + CALL_W, y + TAG_Y + TAG_H, CALL_FIELD);
-        outline(g, callX, y + TAG_Y, CALL_W, TAG_H, called.isBlank() ? WizardsPalette.GILT_DARK : BEAD);
+        outline(g, callX, y + TAG_Y, CALL_W, TAG_H, called.isBlank() ? WizardsPalette.BOARD_BRASS : BEAD);
 
         List<int[]> origins = HermionesBagMenu.slotOrigins();
         for (int i = 0; i < origins.size(); i++) {
@@ -240,7 +240,7 @@ public class HermionesBagScreen extends AbstractContainerScreen<HermionesBagMenu
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, this.title, this.titleLabelX, this.titleLabelY, WizardsPalette.TEXT, true);
         g.drawString(font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY,
-                WizardsPalette.PAGE_INK_2, false);
+                WizardsPalette.BOARD_INK_2, false);
         g.drawString(font, Component.translatable(ACCIO), imageWidth - CALL_INSET - CALL_W + 4, TAG_Y + 2, BEAD, false);
     }
 

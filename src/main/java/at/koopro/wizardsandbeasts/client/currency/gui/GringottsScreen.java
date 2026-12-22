@@ -4,7 +4,6 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.currency.state.ClientDragotQuoteState;
 import at.koopro.wizardsandbeasts.client.currency.state.ClientVaultDataState;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
-import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui.Rect;
@@ -54,8 +53,7 @@ import java.util.regex.Pattern;
  *
  * <p>Every rectangle comes from {@link GringottsLayout}, in native pixels; below 360px of content the two
  * pages become tabs. Controls that cannot do anything right now are greyed from the synced vault and the
- * player's inventory -- the server still checks every action itself. Art from {@code tools/gui_chrome.py}
- * ({@code artefact/gringotts/}, {@code sprites/gringotts/}).
+ * player's inventory -- the server still checks every action itself.
  *
  * <p>Replaced 2026-10-22: a scaled 400x256 ledger sheet with fifteen buttons in fixed design widths, whose
  * labels and arrows no longer fitted at 720p, and which was rebuilt from scratch on every vault sync.
@@ -63,31 +61,14 @@ import java.util.regex.Pattern;
  */
 public class GringottsScreen extends Screen {
 
-    /** Inks and seal of the goblins' ledger; the page material is this screen's own. */
+    /** The board with goblin gold. */
     private static final GuiSkin SKIN = GuiSkin.GOBLIN_LEDGER;
     private static final UiSurface S = UiSurface.of(SKIN);
-    private static final String BUTTONS = "gringotts";
     private static final String KEY = "gui.wizards_and_beasts.gringotts.";
-    private static final Identifier MARBLE = art("marble");
-    private static final Identifier LEDGER = art("ledger");
 
-    /** The ledger stock, for clamping inks onto it (gui_chrome.py LEDGER). */
-    private static final int PAPER = 0xFFEFE4C6;
-    private static final int INK = SKIN.ink();
-    private static final int INK_2 = SKIN.muted();
-    private static final int HEADING = UiContrast.readableOn(0x6A1E1A, PAPER, UiContrast.AA_TEXT);
-    /** The bronze lintel the bank's name is set in, and its gilt lettering. */
-    private static final int BRONZE = 0xFF8C5A2B;
-    private static final int BRONZE_LIGHT = 0xFFC08A4A;
-    private static final int BRONZE_DARK = 0xFF5A3818;
-    private static final int GILT = 0xFFEBC874;
-    /** The account book's red margin rule, and the counter's slab of grey-veined marble over its page. */
-    private static final int MARGIN = 0xFFC86A6A;
-    private static final int SLAB = 0x38766E5E;
-    /** The ledger's blue ruling, under each coin row. */
-    private static final int RULING = 0x709FB2C4;
-    private static final int BUTTON_INK = 0xFF2A1512;
-    private static final int BUTTON_INK_OFF = 0xFF7A6A55;
+    private static final int INK = S.ink();
+    private static final int INK_2 = S.ink2();
+    private static final int HEADING = S.heading();
     private static final int MAX_AMOUNT = VaultActionC2SPayload.MAX_TRANSACTION_AMOUNT;
     private static final Pattern DIGITS = Pattern.compile("\\d*");
 
@@ -103,7 +84,7 @@ public class GringottsScreen extends Screen {
 
         Coin(String key, int hue, Action deposit, Action withdraw) {
             this.key = key;
-            this.ink = UiContrast.readableOn(hue, PAPER, UiContrast.AA_TEXT);
+            this.ink = UiContrast.readableOn(hue, SKIN.base(), UiContrast.AA_TEXT);
             this.deposit = deposit;
             this.withdraw = withdraw;
         }
@@ -148,10 +129,6 @@ public class GringottsScreen extends Screen {
         super(Component.translatable(KEY + "title"));
     }
 
-    private static Identifier art(String name) {
-        return Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "textures/gui/artefact/gringotts/" + name + ".png");
-    }
-
     // ── widgets ───────────────────────────────────────────────────────────
 
     @Override
@@ -171,10 +148,10 @@ public class GringottsScreen extends Screen {
         if (layout.mode() == GringottsLayout.Mode.TABBED) {
             Rect a = layout.tabs().get(0);
             Rect b = layout.tabs().get(1);
-            addRenderableWidget(ThemedChip.skinned(a.x(), a.y(), a.w(), a.h(), Component.translatable(KEY + "tab.vault"),
-                    () -> setTab(false), () -> !counterTab, BUTTONS, BUTTON_INK, BUTTON_INK_OFF));
-            addRenderableWidget(ThemedChip.skinned(b.x(), b.y(), b.w(), b.h(), Component.translatable(KEY + "tab.counter"),
-                    () -> setTab(true), () -> counterTab, BUTTONS, BUTTON_INK, BUTTON_INK_OFF));
+            addRenderableWidget(new ThemedChip(a.x(), a.y(), a.w(), a.h(), Component.translatable(KEY + "tab.vault"),
+                    () -> setTab(false), () -> !counterTab));
+            addRenderableWidget(new ThemedChip(b.x(), b.y(), b.w(), b.h(), Component.translatable(KEY + "tab.counter"),
+                    () -> setTab(true), () -> counterTab));
         }
 
         GringottsLayout.Vault v = layout.vault();
@@ -184,8 +161,8 @@ public class GringottsScreen extends Screen {
         for (Coin c : Coin.values()) {
             Rect r = v.coins().get(c.ordinal());
             // The coin itself is painted over the chip; its name is the tooltip, which is also narrated.
-            ThemedChip chip = ThemedChip.skinned(r.x(), r.y(), r.w(), r.h(), Component.empty(),
-                    () -> pick(c), () -> coin == c, BUTTONS, BUTTON_INK, BUTTON_INK_OFF);
+            ThemedChip chip = new ThemedChip(r.x(), r.y(), r.w(), r.h(), Component.empty(),
+                    () -> pick(c), () -> coin == c);
             chip.setTooltip(Tooltip.create(c.plural()));
             vaultWidgets.add(addRenderableWidget(chip));
         }
@@ -222,8 +199,7 @@ public class GringottsScreen extends Screen {
     }
 
     private ThemedButton button(Rect r, Component label, Runnable action) {
-        return addRenderableWidget(ThemedButton.skinned(r.x(), r.y(), r.w(), r.h(), label, action, BUTTONS, null, 0,
-                BUTTON_INK, BUTTON_INK_OFF));
+        return addRenderableWidget(new ThemedButton(r.x(), r.y(), r.w(), r.h(), label, action));
     }
 
     private ThemedButton vault(ThemedButton b) {
@@ -363,8 +339,7 @@ public class GringottsScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderMenuBackground(g);
         Rect p = layout.panel();
-        McStylePanel.drawNineSliceTiled(g, MARBLE, p.x(), p.y(), p.w(), p.h(),
-                WizardsMetrics.PANEL_SPRITE_SIZE, WizardsMetrics.PANEL_SPRITE_BORDER);
+        Ui.panel(g, S, p.x(), p.y(), p.w(), p.h());
         renderTitle(g);
 
         boolean tabbed = layout.mode() == GringottsLayout.Mode.TABBED;
@@ -375,8 +350,6 @@ public class GringottsScreen extends Screen {
         if (!tabbed || counterTab) {
             if (!tabbed) {
                 page(g, layout.counterPage());
-                Rect cp = layout.counterPage().inset(3);
-                g.fill(cp.x(), cp.y(), cp.right(), cp.bottom(), SLAB);
             }
             renderCounter(g);
         }
@@ -389,25 +362,17 @@ public class GringottsScreen extends Screen {
         }
     }
 
-    /**
-     * The bank's name in gilt on a burnished bronze lintel (GUI redesign C, 2026-12-15), after the bank's
-     * "burnished bronze" doors (CANON, PS ch.5); the goblins' seal at its end.
-     */
+    /** The bank's name, and the goblins' seal at the end of its line. */
     private void renderTitle(GuiGraphics g) {
         Rect c = layout.content();
-        int top = layout.titleY() - 5;
-        int bottom = layout.ruleY() + 3;
-        g.fill(c.x(), top, c.right(), bottom, BRONZE);
-        g.fill(c.x(), top, c.right(), top + 1, BRONZE_LIGHT);
-        g.fill(c.x(), bottom - 1, c.right(), bottom, BRONZE_DARK);
-        UiText.drawCentered(g, font, S, Component.literal(title.getString().toUpperCase(Locale.ROOT)),
-                c.x() + c.w() / 2, layout.titleY() + 1, GILT);
-        McStylePanel.drawSkinSeal(g, SKIN, c.right() - McStylePanel.SEAL_SIZE - 2, layout.titleY() - 4);
+        Component name = UiText.title(title);
+        g.drawString(font, name, c.x() + (c.w() - font.width(name)) / 2, layout.titleY() + 1, S.ink(), false);
+        Ui.diamondRule(g, S, c.x(), layout.ruleY(), c.w());
+        McStylePanel.drawSkinSeal(g, SKIN, c.right() - McStylePanel.SEAL_SIZE - 2, layout.titleY() - 6);
     }
 
     private static void page(GuiGraphics g, Rect r) {
-        McStylePanel.drawNineSliceTiled(g, LEDGER, r.x(), r.y(), r.w(), r.h(),
-                WizardsMetrics.PANEL_SPRITE_SIZE, WizardsMetrics.PANEL_SPRITE_BORDER);
+        Ui.row(g, S, r.x(), r.y(), r.w(), r.h(), false, false);
     }
 
     private void renderVault(GuiGraphics g, int mouseX, int mouseY) {
@@ -415,12 +380,7 @@ public class GringottsScreen extends Screen {
         PlayerVaultData vault = ClientVaultDataState.get();
         Rect first = v.rows().get(0);
 
-        g.drawString(font, Component.translatable(KEY + "vault_no", vaultNumber()), first.x(), v.headingY(), HEADING, false);
-        // The account book's double red margin, between the coins' icons and their names.
-        int marginX = v.nameX() - 4;
-        Rect lastRow = v.rows().get(v.rows().size() - 1);
-        g.fill(marginX, first.y() - 2, marginX + 1, lastRow.bottom(), MARGIN);
-        g.fill(marginX + 2, first.y() - 2, marginX + 3, lastRow.bottom(), MARGIN);
+        UiText.heading(g, font, Component.translatable(KEY + "vault_no", vaultNumber()), first.x(), v.headingY() + 1, first.w(), HEADING);
         UiText.drawRight(g, font, S, Component.translatable(KEY + "vault"), v.vaultRight(), v.columnHeadY(), HEADING);
         UiText.drawRight(g, font, S, Component.translatable(KEY + "wallet"), v.walletRight(), v.columnHeadY(), HEADING);
 
@@ -429,7 +389,7 @@ public class GringottsScreen extends Screen {
             Coin c = coins[i];
             Rect row = v.rows().get(i);
             int textY = row.y() + (row.h() - font.lineHeight) / 2 + 1;
-            g.fill(row.x(), row.bottom() - 1, row.right(), row.bottom(), RULING);
+            g.fill(row.x(), row.bottom() - 1, row.right(), row.bottom(), S.edge());
             g.renderItem(new ItemStack(c.item()), v.iconX(), row.y() + (row.h() - 16) / 2);
 
             int nameRoom = v.nameRight() - v.nameX();
@@ -461,7 +421,7 @@ public class GringottsScreen extends Screen {
         totalTip(g, v.walletRight(), v.columnHeadY(), Component.translatable(KEY + "wallet"),
                 CurrencyHelper.formatCurrency(wg, ws, wk), CurrencyHelper.toKnuts(wg, ws, wk), mouseX, mouseY);
 
-        g.drawString(font, Component.translatable(KEY + "amount.head"), first.x(), v.amountHeadY(), HEADING, false);
+        UiText.heading(g, font, Component.translatable(KEY + "amount.head"), first.x(), v.amountHeadY(), first.w(), HEADING);
         if (number(amountText) > 0) {
             boolean withdrawing = withdraw != null && withdraw.isHoveredOrFocused()
                     || deposit != null && !deposit.active && withdraw != null && withdraw.active;
@@ -483,11 +443,11 @@ public class GringottsScreen extends Screen {
     private void renderCounter(GuiGraphics g) {
         GringottsLayout.Counter c = layout.counter();
         Rect in = layout.counterPage().inset(7);
-        g.drawString(font, Component.translatable(KEY + "exchange_head"), in.x(), c.exchangeHeadY(), HEADING, false);
+        UiText.heading(g, font, Component.translatable(KEY + "exchange_head"), in.x(), c.exchangeHeadY() + 1, in.w(), HEADING);
 
-        g.fill(in.x(), c.ruleY(), in.right(), c.ruleY() + 1, INK_2);
+        g.fill(in.x(), c.ruleY(), in.right(), c.ruleY() + 1, S.edge());
         g.renderItem(new ItemStack(CurrencyItemRegistry.DRAGOT.get()), in.x(), c.dragotHeadY() - 4);
-        g.drawString(font, Component.translatable(KEY + "dragot.head"), in.x() + 20, c.dragotHeadY(), HEADING, false);
+        UiText.heading(g, font, Component.translatable(KEY + "dragot.head"), in.x() + 20, c.dragotHeadY(), in.w() / 2, HEADING);
         if (!ClientDragotQuoteState.hasQuote()) {
             UiText.drawWrapped(g, font, S, UiText.Role.LABEL, Component.translatable(KEY + "dragot.none"),
                     in.x(), c.boardY(), in.w(), 2);

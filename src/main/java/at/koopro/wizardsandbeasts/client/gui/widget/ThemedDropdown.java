@@ -77,7 +77,7 @@ public final class ThemedDropdown<T> extends AbstractWidget {
         McStylePanel.drawThemedButton(g, getX(), getY(), getWidth(), getHeight(),
                 open ? McStylePanel.ButtonTone.SELECT : McStylePanel.ButtonTone.NEUTRAL,
                 McStylePanel.ControlState.of(active, isHovered() || isFocused()));
-        int ink = active ? UiSurface.PAGE.ink() : UiSurface.PAGE.disabled();
+        int ink = active ? UiSurface.BOARD.ink() : UiSurface.BOARD.disabled();
         int textY = getY() + (getHeight() - font.lineHeight) / 2 + 1;
         g.drawString(font, UiText.fit(font, label.apply(selected).getString(), getWidth() - 20),
                 getX() + WizardsMetrics.SPACE_S + 2, textY, ink, false);
@@ -87,19 +87,19 @@ public final class ThemedDropdown<T> extends AbstractWidget {
         }
         g.nextStratum();
         Ui.Rect list = listRect();
-        Ui.panel(g, UiSurface.NIGHT, list.x(), list.y(), list.w(), list.h());
+        McStylePanel.drawThemedSlip(g, list.x(), list.y(), list.w(), list.h());
         for (int i = 0; i < rows(); i++) {
             T option = options.get(i + scroll);
             int ry = list.y() + 1 + i * ROW;
             Ui.Rect row = new Ui.Rect(list.x() + 1, ry, list.w() - 2, ROW);
             if (option.equals(selected)) {
-                g.fill(row.x(), row.y(), row.right(), row.bottom(), UiSurface.NIGHT.selectWash());
+                g.fill(row.x(), row.y(), row.right(), row.bottom(), UiSurface.BOARD.selectWash());
             } else if (row.contains(mouseX, mouseY)) {
-                g.fill(row.x(), row.y(), row.right(), row.bottom(), UiSurface.NIGHT.hoverWash());
+                g.fill(row.x(), row.y(), row.right(), row.bottom(), UiSurface.BOARD.hoverWash());
             }
             g.drawString(font, UiText.fit(font, label.apply(option).getString(), row.w() - 8),
                     row.x() + WizardsMetrics.SPACE_S, ry + (ROW - font.lineHeight) / 2 + 1,
-                    option.equals(selected) ? UiSurface.NIGHT.heading() : UiSurface.NIGHT.ink(), true);
+                    option.equals(selected) ? UiSurface.BOARD.heading() : UiSurface.BOARD.ink(), true);
         }
     }
 

@@ -54,26 +54,55 @@ public final class WizardsPalette {
     public static final int PIP_ON = 0xFFF5E4B0;
     public static final int PIP_OFF = 0xFF5E3A2E;
 
+    // ── The board ──────────────────────────────────────────────────────────
+    //
+    // Every menu since 2026-12-23: a dark board with thin brass lines, cream lettering, brass headings. The names
+    // mirror the page's below role for role, so a screen that changes material changes a prefix and nothing else.
+    // Letters, forms and books are still paper and take PAGE.
+
+    /** The board itself. Backgrounds, and the lettering on a brass button. */
+    public static final int BOARD = 0xFF211A16;
+    /** One step up: rows, buttons, slips. */
+    public static final int BOARD_LIGHT = 0xFF2E251E;
+    /** Bar tracks and pips not yet earned. */
+    public static final int BOARD_SHADE = 0xFF47382A;
+    /** Recessed: item slots, text fields. */
+    public static final int BOARD_WELL = 0xFF15100D;
+    /** Thin lines between rows and round resting controls. */
+    public static final int BOARD_DEEP = 0xFF6B5230;
+    /** A selected row. */
+    public static final int BOARD_SELECT = 0xFF47382A;
+    /** Body text on the board. */
+    public static final int BOARD_INK = 0xFFEBDDBE;
+    /** Secondary text: labels, units, hints. */
+    public static final int BOARD_INK_2 = 0xFFB3A386;
+    /** Disabled and faint text. */
+    public static final int BOARD_INK_3 = 0xFF8F8068;
+    /** Headings, in brass. */
+    public static final int BOARD_RUBRIC = 0xFFE0BC74;
+    public static final int BOARD_GOOD = 0xFF9BC07A;
+    public static final int BOARD_BAD = 0xFFE07A6A;
+    /** The brass line: frames, bars, the chosen thing's edge. */
+    public static final int BOARD_BRASS = 0xFFB08A4A;
+    /** Brass where the light catches it. */
+    public static final int BOARD_BRASS_LIGHT = 0xFFE0BC74;
+
     // ── The page ───────────────────────────────────────────────────────────
     //
-    // Screens are parchment and ink (2026-09-23): the {@code gui/theme/} kit that
-    // {@code tools/gui_parchment.py} generates is an aged sheet with a double iron-gall rule. The
-    // leather above is not retired — it is what draws <em>over the world</em>: the spell and
-    // ability wheels, the HUD, chat accents ({@code ChatPalette}). A light sheet over a bright
-    // daytime sky is unreadable, so overlays keep the dark material and full screens take this one.
-    //
-    // Mirrors {@code gui_parchment.py}'s {@code DEFAULT}; same names, spelled out on both sides.
+    // What is made of paper in the world is paper on the screen: certificates, forms, letters, books. The sprites
+    // are {@code gui/theme/paper/}, a straight-cut sheet. The leather above draws <em>over the world</em>: the spell
+    // and ability wheels, the HUD, chat accents ({@code ChatPalette}).
 
     /** The sheet itself. Backgrounds only. */
-    public static final int PAGE = 0xFFE4D2A6;
+    public static final int PAGE = 0xFFE9DDBB;
     /** The paper one step lighter: raised chips, buttons. */
-    public static final int PAGE_LIGHT = 0xFFEEE1BC;
+    public static final int PAGE_LIGHT = 0xFFF3EAD0;
     /** The paper one step darker: bar tracks, recessed wells drawn with {@code fill}. */
-    public static final int PAGE_SHADE = 0xFFD5BE8C;
+    public static final int PAGE_SHADE = 0xFFDCCEA6;
     /** Deepest paper tone: rules between rows, empty pips. */
-    public static final int PAGE_DEEP = 0xFFB99B63;
+    public static final int PAGE_DEEP = 0xFFB7A271;
     /** A selected row: the sheet washed with gilt. */
-    public static final int PAGE_SELECT = 0xFFDFC381;
+    public static final int PAGE_SELECT = 0xFFCDBB88;
     /** Body text on the page. Iron-gall brown-black, never pure black. 11:1 on {@link #PAGE}. */
     public static final int PAGE_INK = 0xFF2E1F16;
     /** Secondary text: labels, units, hints. 6:1 on {@link #PAGE}. */
@@ -130,38 +159,34 @@ public final class WizardsPalette {
      * {@link #ink()} retyped — which is exactly the drift the rest of this file exists to stop, one
      * level down.
      *
-     * <p>It is load-bearing rather than tidy. Every material is <em>light</em>, and the leather
+     * <p>It is load-bearing rather than tidy. The paper materials are <em>light</em>, and the leather
      * colours above assume a dark panel: {@link #TEXT} on {@link #WORKBENCH}'s face is 1.4 : 1, and
      * the wand trial once drew its labels in {@link #BRASS_HI} at 1.35 : 1. A screen that
      * takes a skin must take that skin's {@link #ink()} with it, and before this there was nothing
      * to take. {@code UiContrast.readableOn} is the escape hatch for a colour that carries meaning
      * and so cannot simply be replaced — a coin's gold, a spell family's hue.
      *
-     * <p>Since 2026-09-23 every material is a <em>paper</em>: the construction (torn edge, double
-     * ink rule, gilt, wax seal) is shared and a skin changes only stock, ink, gilt and wax, so
-     * {@link #ink()} is dark on every one of them.
-     *
-     * <p>Keep in step with {@code gui_parchment.py}'s {@code SKINS}: base = its {@code paper},
-     * frame and ink = its {@code ink}, accent = its {@code gilt}, muted = its {@code ink_2}. Both
-     * spell the values out rather than deriving them from the other, so the two can be diffed by eye.
+     * <p>Two families since 2026-12-23. The menus' materials are dark boards with a metal line, cream
+     * {@link #ink()} on them; what is really paper or cloth (field notes, Ministry memos, the map, the Howler, the
+     * hat) keeps dark ink on a light face. {@code UiSurface.of} tells the two apart by the face's own lightness.
      */
     public enum GuiSkin {
         /** Scamander's case notes: kraft notebook paper, graphite, a leather strap. */
         FIELD_NOTEBOOK("field_notebook", 0xFFCDBC95, 0xFF2B2B2B, 0xFF2B2B2B, 0xFFC9973A, 0xFF555350),
         /** Ministry memo stock, the emblem's purple ink ({@link #MINISTRY}'s family), gold. */
         MINISTRY_MEMO("ministry", 0xFFEAE1C6, 0xFF2A1433, 0xFF2A1433, 0xFFC9973A, 0xFF4E3558),
-        /** An engraved celestial atlas: blue-grey vellum, indigo ink, silver leaf. */
-        STAR_CHART("star_chart", 0xFFD2D5D0, 0xFF18204A, 0xFF18204A, 0xFFA4AEBE, 0xFF3A4677),
-        /** Goblin ledger: ruled ledger paper, oxblood ink, gold. */
-        GOBLIN_LEDGER("goblin_ledger", 0xFFE4D2A6, 0xFF2A1512, 0xFF2A1512, 0xFFD4AF37, 0xFF5A2A22),
-        /** Ollivander's pattern paper: pale and shaving-coloured, brown ink, brass. */
-        WORKBENCH("workbench", 0xFFE0CFA9, 0xFF2E2012, 0xFF2E2012, 0xFFC9973A, 0xFF5E4526),
+        /** The skill web: a night board engraved in silver. */
+        STAR_CHART("star_chart", 0xFF1D1B1C, 0xFF9AA2B0, 0xFFE4E2DC, 0xFFB4BCCA, 0xFFA3A3A8),
+        /** Gringotts: the board with goblin gold. */
+        GOBLIN_LEDGER("goblin_ledger", 0xFF231A14, 0xFFB08A4A, 0xFFEBDDBE, 0xFFD4AF37, 0xFFB3A386),
+        /** Ollivander's workshop: the board, warmer, with brass. */
+        WORKBENCH("workbench", 0xFF241C15, 0xFFB08A4A, 0xFFEBDDBE, 0xFFC9973A, 0xFFB3A386),
         /** The Marauder's Map: old, dirty, much-folded parchment, drawn by hand. */
         MARAUDERS_MAP("marauders_map", 0xFFDAC291, 0xFF3A2414, 0xFF3A2414, 0xFFC9973A, 0xFF6A4A2E),
-        /** The Pensieve: silvered vellum, aubergine ink, the silver-blue light of a memory. */
-        PENSIEVE("pensieve", 0xFFD8D6DE, 0xFF261C36, 0xFF261C36, 0xFFA8B6D6, 0xFF4A3F5E),
+        /** The Pensieve: the board with silver, and the silver-blue of a memory. */
+        PENSIEVE("pensieve", 0xFF1F1B1F, 0xFF9AA2B0, 0xFFE6E2E6, 0xFFA8B6D6, 0xFFA9A2AC),
         /**
-         * The Floo grate: a soot-stained sheet, soot ink, green fire.
+         * The Floo grate: a soot-dark board, green fire.
          *
          * <p>The accent is {@code FlooCues.EMERALD} to the byte. It is not <em>read</em> from there
          * — that constant is common code and this is a client palette, and the rule in this file is
@@ -169,13 +194,11 @@ public final class WizardsPalette {
          * the tie is deliberate: on the Floo screen the green is the one colour carrying meaning
          * rather than theme, so the material is built around it instead of beside it.
          */
-        HEARTH("hearth", 0xFFC6B99C, 0xFF1E1A18, 0xFF1E1A18, 0xFF21B342, 0xFF3E3830),
+        HEARTH("hearth", 0xFF1E1916, 0xFFB08A4A, 0xFFEBDDBE, 0xFF21B342, 0xFFB3A386),
         /**
-         * The Floo screen as the fireplace itself (Floo remake P5, 2026-11-26): a sooty brick surround round
-         * hearthstone flags, the blackened firebox for the list, brass name plates for the rows, the mantel beam
-         * as the divider. Text stays soot ink on stone and brass (dark-on-light, as the owner keeps choosing).
+         * The Floo screen: the board round the fireplace, brass lines, green fire.
          */
-        FLOO("floo", 0xFFB9AF9B, 0xFF1E1A18, 0xFF1E1A18, 0xFF21B342, 0xFF4A4238),
+        FLOO("floo", 0xFF1D1A17, 0xFFB08A4A, 0xFFEBDDBE, 0xFF21B342, 0xFFB3A386),
         /** The Howler's red envelope, a black-red wax seal (the films' scarlet letter). */
         HOWLER("howler", 0xFFD25A48, 0xFF1C0606, 0xFF1C0606, 0xFFC9973A, 0xFF3E100C),
         /** Godric's hat: old tan leather, patched, frayed and stitched. */

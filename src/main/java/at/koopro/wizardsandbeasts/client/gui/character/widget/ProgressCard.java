@@ -22,7 +22,7 @@ import java.util.List;
 @NullMarked
 public final class ProgressCard {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     public static final int HEIGHT = 34;
     private static final int TEXT_X = SheetIcons.SIZE + 7;
 
@@ -51,7 +51,7 @@ public final class ProgressCard {
         UiText.drawFit(g, font, S, card.title(), tx, y + 4, room, S.heading());
         UiText.drawFit(g, font, S, card.value(), tx, y + 14, room, card.valueColour());
         if (card.fraction() >= 0.0f) {
-            SheetDraw.bar(g, tx, y + 26, room, card.fraction(), WizardsPalette.GILT_DARK);
+            SheetDraw.bar(g, tx, y + 26, room, card.fraction(), WizardsPalette.BOARD_BRASS);
         } else {
             UiText.drawFit(g, font, S, card.hint(), tx, y + 24, room, S.ink3());
         }

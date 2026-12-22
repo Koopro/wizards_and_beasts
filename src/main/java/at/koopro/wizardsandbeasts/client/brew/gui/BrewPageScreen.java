@@ -106,7 +106,7 @@ public final class BrewPageScreen extends Screen {
         left = (width - W) / 2;
         top = (height - H) / 2;
         brewThis = new ThemedButton(rx(), top + H - BookChrome.BORDER - PAD - 16, rw(), 16,
-                Component.translatable(KEY + "brew_this"), this::chooseSelected);
+                Component.translatable(KEY + "brew_this"), this::chooseSelected).paper();
         addRenderableWidget(brewThis);
     }
 

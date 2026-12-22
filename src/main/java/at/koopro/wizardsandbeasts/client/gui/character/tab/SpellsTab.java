@@ -43,7 +43,7 @@ import java.util.Locale;
 @NullMarked
 public final class SpellsTab extends ScrollingTab {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final String KEY = "gui.wizards_and_beasts.character_sheet.magic.";
     private static final int ICON = 16;
     /** Spells listed under "Nearly there". */
@@ -125,7 +125,7 @@ public final class SpellsTab extends ScrollingTab {
             int leftX = x + w - TODAY_W - font.width(left);
             g.drawString(font, left, leftX, y, S.ink2(), false);
             UiText.drawFit(g, font, S, Component.literal(spell.name()), tx, y, leftX - 5 - tx, S.ink());
-            SheetDraw.bar(g, tx, y + 11, x + w - tx, spell.tierProgress(), WizardsPalette.GILT_DARK);
+            SheetDraw.bar(g, tx, y + 11, x + w - tx, spell.tierProgress(), WizardsPalette.BOARD_BRASS);
             opensMenu(x, y - 2, w, NEARLY_H, spell.spell().getId());
             y += NEARLY_H;
         }
@@ -156,7 +156,7 @@ public final class SpellsTab extends ScrollingTab {
                 for (int p = 0; p < Proficiency.values().length; p++) {
                     int px = textX + p * 6;
                     g.fill(px, y + 15, px + 4, y + 18,
-                            p <= tier.ordinal() ? WizardsPalette.GILT_DARK : WizardsPalette.PAGE_SHADE);
+                            p <= tier.ordinal() ? WizardsPalette.BOARD_BRASS : WizardsPalette.BOARD_SHADE);
                 }
                 if (over) {
                     tooltip(List.of(Component.literal(GuiText.resolve(spell.getDisplayName())), tierName(tier)));
@@ -202,9 +202,9 @@ public final class SpellsTab extends ScrollingTab {
     /** A tier's label ink beside its icon: the earned tiers in the page's good and gilt inks, novice quiet. */
     private static int tierInk(Proficiency tier) {
         return switch (tier) {
-            case MASTERED -> WizardsPalette.GILT_DARK;
-            case PROFICIENT -> WizardsPalette.PAGE_GOOD;
-            case NOVICE -> WizardsPalette.PAGE_INK_2;
+            case MASTERED -> WizardsPalette.BOARD_BRASS_LIGHT;
+            case PROFICIENT -> WizardsPalette.BOARD_GOOD;
+            case NOVICE -> WizardsPalette.BOARD_INK_2;
         };
     }
 }

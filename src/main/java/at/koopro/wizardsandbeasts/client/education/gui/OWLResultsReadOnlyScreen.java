@@ -34,13 +34,12 @@ import java.util.Map;
  */
 public class OWLResultsReadOnlyScreen extends ScaledParchmentScreen {
 
-    private static final int W = 256;
-    private static final int PAD = 14;
-    /** A row a subject: the 16px grade letter and two pixels of paper, so the letters never touch. */
-    private static final int ROW_H = 18;
+    private static final int W = 272;
+    private static final int PAD = 22;
+    private static final int ROW_H = 17;
     private static final int BUTTON_H = 16;
     /** Heading, rule, the grade key and the "has achieved" line: where the first subject row starts. */
-    private static final int ROWS_TOP = 92;
+    private static final int ROWS_TOP = 109;
     private static final String KEY = "owls.letter.";
 
     private final Map<OWLSubject, OWLGrade> grades;
@@ -66,19 +65,20 @@ public class OWLResultsReadOnlyScreen extends ScaledParchmentScreen {
         super.init();
         h = ROWS_TOP + examined.size() * ROW_H + 8 + (notSat.isEmpty() ? 0 : 24) + footLines() * 10 + 8
                 + BUTTON_H + PAD;
+        h = (h + 7) / 8 * 8;
         layout(W, h);
         int left = width / 2 - W / 2 + PAD;
         int by = height / 2 + h / 2 - PAD - BUTTON_H + 4;
         int x = left;
         addRenderableWidget(new ThemedButton(sx(x), sy(by), sw(76), sw(BUTTON_H),
-                Component.translatable(KEY + "fold"), this::onClose));
+                Component.translatable(KEY + "fold"), this::onClose).paper());
         x += 80;
         if (ClientOWLCache.isCareerOpen()) {
             addRenderableWidget(new ThemedButton(sx(x), sy(by), sw(96), sw(BUTTON_H),
                     Component.translatable("education.desk.leaflets"), () -> {
                         assert minecraft != null;
                         minecraft.setScreen(new ProfessionSelectionScreen(grades));
-                    }).tone(McStylePanel.ButtonTone.CONFIRM));
+                    }).paper().tone(McStylePanel.ButtonTone.CONFIRM));
         }
     }
 
@@ -99,14 +99,16 @@ public class OWLResultsReadOnlyScreen extends ScaledParchmentScreen {
         int x = left + PAD;
         int right = left + W - PAD;
         beginScaledPass(g);
-        drawParchment(g, W, h);
+        drawForm(g, W, h);
 
         Component heading = Component.translatable(KEY + "heading");
-        drawCentred(g, heading, width / 2, top + 12, WizardsPalette.PAGE_INK);
-        g.fill(x, top + 23, right, top + 24, WizardsPalette.PAGE_INK);
+        drawCentred(g, Component.translatable("education.desk.authority"), width / 2, top + 20, WizardsPalette.PAGE_INK_2);
+        UiText.headline(g, font, heading, width / 2, top + 34, right - x + 4, WizardsPalette.PAGE_INK);
+        g.fill(x, top + 45, right, top + 47, WizardsPalette.PAGE_INK);
+        g.fill(x, top + 48, right, top + 49, WizardsPalette.PAGE_INK);
 
         // The key, as printed on every results letter.
-        int ky = top + 30;
+        int ky = top + 53;
         int failX = x + (right - x) * 5 / 8;
         g.drawString(font, Component.translatable(KEY + "pass_grades"), x, ky, WizardsPalette.PAGE_GOOD, false);
         g.drawString(font, Component.translatable(KEY + "fail_grades"), failX, ky, WizardsPalette.PAGE_RUBRIC, false);
@@ -115,10 +117,10 @@ public class OWLResultsReadOnlyScreen extends ScaledParchmentScreen {
             keyLine(g, all[i], x + 4, ky + 10 + i * 9, failX - x - 8);
             keyLine(g, all[i + 3], failX + 4, ky + 10 + i * 9, right - failX - 4);
         }
-        g.fill(x, top + 70, right, top + 71, WizardsPalette.PAGE_SHADE);
+        g.fill(x, top + 91, right, top + 92, WizardsPalette.PAGE_INK);
 
         String name = minecraft == null || minecraft.player == null ? "" : minecraft.player.getName().getString();
-        g.drawString(font, Component.translatable(KEY + "achieved", name.toUpperCase(Locale.ROOT)), x, top + 77,
+        g.drawString(font, Component.translatable(KEY + "achieved", name.toUpperCase(Locale.ROOT)), x, top + 95,
                 WizardsPalette.PAGE_INK, false);
 
         int y = top + ROWS_TOP;
@@ -131,8 +133,8 @@ public class OWLResultsReadOnlyScreen extends ScaledParchmentScreen {
             String shown = UiText.fit(font, subjectName.getString(), letterX - x - 14);
             g.drawString(font, shown, x + 6, y, WizardsPalette.PAGE_INK, false);
             ExamInk.leader(g, x + 8 + font.width(shown), letterX - 4, y);
-            ExamInk.big(g, font, Component.literal(grade.name()), letterX, y - 4, 2,
-                    grade.passing ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_RUBRIC);
+            g.drawString(font, UiText.title(Component.literal(grade.name())), letterX, y,
+                    grade.passing ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_RUBRIC, false);
             y += ROW_H;
         }
         y += 2;
@@ -157,7 +159,7 @@ public class OWLResultsReadOnlyScreen extends ScaledParchmentScreen {
             g.drawString(font, Component.translatable("owls.screen.profession_chosen",
                     Component.translatable(profession.translationKey())), x, y, WizardsPalette.PAGE_RUBRIC, false);
         }
-        ExamInk.letterSeal(g, right - ExamInk.LETTER_SEAL_W + 2, top + h - PAD - ExamInk.LETTER_SEAL_H + 6);
+        ExamInk.letterSeal(g, right - ExamInk.LETTER_SEAL_W + 2, top + h - PAD - ExamInk.LETTER_SEAL_H + 2);
 
         g.pose().popMatrix();
         super.render(g, mouseX, mouseY, partialTick);

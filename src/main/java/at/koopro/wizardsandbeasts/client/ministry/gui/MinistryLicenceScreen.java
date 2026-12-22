@@ -3,7 +3,9 @@ package at.koopro.wizardsandbeasts.client.ministry.gui;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
-import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
+import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiScaleHelper;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiText;
 import at.koopro.wizardsandbeasts.ministry.licence.LicenceUpgrade;
@@ -40,6 +42,10 @@ public class MinistryLicenceScreen extends Screen {
 
     private static final int PANEL_W = 300;
     private static final int PANEL_H = 196;
+    /** The printed border round it, whose ornaments repeat every eight pixels. */
+    private static final int FRAME = 10;
+    private static final int FORM_W = PANEL_W + 2 * FRAME;
+    private static final int FORM_H = PANEL_H + 2 * FRAME;
 
     /** Seal centre, in design space, relative to the panel corner: above the signature, right of the fields. */
     private static final int SEAL_CX = PANEL_W - 54;
@@ -57,9 +63,7 @@ public class MinistryLicenceScreen extends Screen {
     private static final int FIELD_W = 112;
     private static final int REVOKED_SEAL = 0xFF12090F;
 
-    /** Cream memo stock and the Ministry's purple-black ink: the licence is a Ministry document. */
-    private static final GuiSkin SKIN = GuiSkin.MINISTRY_MEMO;
-    /** Content inset from the card's edge: clear of its double ink rule, 4 and 6px in. */
+    /** Content inset from the card's edge. */
     private static final int PAD = 12;
 
     private final boolean offHand;
@@ -75,9 +79,9 @@ public class MinistryLicenceScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        layout = GuiScaleHelper.Layout.fit(width, height, PANEL_W, PANEL_H);
-        panelX = layout.panelX();
-        panelY = layout.panelY();
+        layout = GuiScaleHelper.Layout.fit(width, height, FORM_W, FORM_H);
+        panelX = layout.panelX() + FRAME;
+        panelY = layout.panelY() + FRAME;
     }
 
     /** The scroll this screen was opened on, re-read every frame rather than captured. */
@@ -104,9 +108,9 @@ public class MinistryLicenceScreen extends Screen {
             // A blank form carries no stamp, so its text has the whole card.
             int left = panelX + PAD;
             int right = panelX + PANEL_W - PAD;
-            at.koopro.wizardsandbeasts.client.gui.ui.Ui.emptyState(graphics, font,
-                    at.koopro.wizardsandbeasts.client.gui.ui.UiSurface.of(SKIN),
-                    new at.koopro.wizardsandbeasts.client.gui.ui.Ui.Rect(left, panelY + 50, right - left, PANEL_H - 50 - PAD),
+            Ui.emptyState(graphics, font,
+                    UiSurface.PAGE,
+                    new Ui.Rect(left, panelY + 50, right - left, PANEL_H - 50 - PAD),
                     Component.translatable("gui.wizards_and_beasts.licence.blank"),
                     Component.translatable("gui.wizards_and_beasts.licence.blank_hint"));
             graphics.pose().popMatrix();
@@ -122,42 +126,31 @@ public class MinistryLicenceScreen extends Screen {
     }
 
     /**
-     * The card (GUI redesign C, 2026-12-15): a Ministry document rather than a memo. A dotted rule inside the
-     * frame, the Ministry's emblem with the department that issues this kind of licence, a rule, and the
-     * licence's name written large. A revoked licence's lettering goes black with its seal.
+     * The card: a printed Ministry form with the emblem, the department that issues this kind of licence, a double
+     * rule, and the licence's name as its headline. A revoked licence's lettering goes black with its seal.
      */
     private void drawCard(GuiGraphics graphics, @Nullable LicenseData data, boolean revoked) {
-        McStylePanel.drawSkinPanel(graphics, SKIN, panelX, panelY, PANEL_W, PANEL_H);
-        int ink = revoked ? REVOKED_SEAL : WizardsPalette.MINISTRY;
-        for (int x = panelX + 10; x < panelX + PANEL_W - 10; x += 6) {
-            graphics.fill(x, panelY + 8, x + 1, panelY + 9, WizardsPalette.MINISTRY_LIGHT);
-            graphics.fill(x + 3, panelY + PANEL_H - 9, x + 4, panelY + PANEL_H - 8, WizardsPalette.MINISTRY_LIGHT);
-        }
+        McStylePanel.drawPaperForm(graphics, panelX - FRAME, panelY - FRAME, FORM_W, FORM_H);
+        int ink = revoked ? REVOKED_SEAL : WizardsPalette.PAGE_INK;
         graphics.blit(RenderPipelines.GUI_TEXTURED, EMBLEM, panelX + PAD + 2, panelY + 13, 0, 0,
                 EMBLEM_SIZE, EMBLEM_SIZE, EMBLEM_SIZE, EMBLEM_SIZE);
         int tx = panelX + PAD + EMBLEM_SIZE + 8;
-        graphics.drawString(font, Component.translatable("gui.wizards_and_beasts.licence.ministry"), tx, panelY + 15, ink, false);
+        UiText.heading(graphics, font, Component.translatable("gui.wizards_and_beasts.licence.ministry"), tx, panelY + 16,
+                PANEL_W - PAD - (tx - panelX), ink);
         Component dept = data == null ? Component.translatable("gui.wizards_and_beasts.licence.blank_form")
                 : Component.translatable("gui.wizards_and_beasts.licence.department." + data.type().getSerializedName());
-        GuiText.drawFitted(graphics, font, dept.getString(), tx, panelY + 26, PANEL_W - PAD - (tx - panelX), SKIN.muted());
-        graphics.fill(panelX + PAD + 2, panelY + 42, panelX + PANEL_W - PAD - 2, panelY + 43, ink);
+        GuiText.drawFitted(graphics, font, dept.getString(), tx, panelY + 26, PANEL_W - PAD - (tx - panelX), WizardsPalette.PAGE_INK_2);
+        graphics.fill(panelX + PAD + 2, panelY + 40, panelX + PANEL_W - PAD - 2, panelY + 42, ink);
+        graphics.fill(panelX + PAD + 2, panelY + 43, panelX + PANEL_W - PAD - 2, panelY + 44, ink);
         if (data == null) {
             return;
         }
-        // The licence's name, twice the size where it fits.
-        String name = Component.translatable("gui.wizards_and_beasts.licence.title_of", data.type().displayName())
-                .getString().toUpperCase(Locale.ROOT);
-        int big = font.width(name) * 2 <= PANEL_W - 2 * PAD ? 2 : 1;
-        var pose = graphics.pose();
-        pose.pushMatrix();
-        pose.translate(panelX + PANEL_W / 2f - font.width(name) * big / 2f, panelY + 49);
-        pose.scale(big, big);
-        graphics.drawString(font, name, 0, 0, revoked ? REVOKED_SEAL : SKIN.ink(), false);
-        pose.popMatrix();
-        int cy = panelY + 49 + 8 * big + 4;
+        UiText.headline(graphics, font, Component.translatable("gui.wizards_and_beasts.licence.title_of", data.type().displayName()),
+                panelX + PANEL_W / 2, panelY + 59, PANEL_W - 2 * PAD, ink);
+        int cy = panelY + 73;
         for (FormattedCharSequence seq : font.split(Component.translatable("gui.wizards_and_beasts.licence.certify"),
                 PANEL_W - 2 * PAD - 16)) {
-            graphics.drawString(font, seq, panelX + (PANEL_W - font.width(seq)) / 2, cy, SKIN.muted(), false);
+            graphics.drawString(font, seq, panelX + (PANEL_W - font.width(seq)) / 2, cy, WizardsPalette.PAGE_INK_2, false);
             cy += 10;
         }
     }
@@ -200,13 +193,13 @@ public class MinistryLicenceScreen extends Screen {
                 graphics.fill(x0 + k, py, x0 + k + 1, py + 1, revoked ? REVOKED_SEAL : HAND);
             }
         }
-        graphics.fill(sx, sy + 3, sx + 64, sy + 4, SKIN.muted());
+        graphics.fill(sx, sy + 3, sx + 64, sy + 4, WizardsPalette.PAGE_INK_2);
         Component forMinister = Component.translatable("gui.wizards_and_beasts.licence.for_minister");
-        graphics.drawString(font, forMinister, sx + 32 - font.width(forMinister) / 2, sy + 6, SKIN.muted(), false);
+        graphics.drawString(font, forMinister, sx + 32 - font.width(forMinister) / 2, sy + 6, WizardsPalette.PAGE_INK_2, false);
         String number = String.format(Locale.ROOT, "No. %04d-%s",
                 Math.floorMod(data.issuedTo().hashCode() * 31 + data.type().ordinal(), 10_000),
                 data.type().getSerializedName().substring(0, 2).toUpperCase(Locale.ROOT));
-        graphics.drawString(font, number, panelX + (PANEL_W - font.width(number)) / 2, panelY + PANEL_H - 20, SKIN.muted(), false);
+        graphics.drawString(font, number, panelX + (PANEL_W - font.width(number)) / 2, panelY + PANEL_H - 20, WizardsPalette.PAGE_INK_2, false);
 
         if (revoked) {
             // Stamped on the card in red ink, boxed to the words, under the fields.
@@ -226,7 +219,7 @@ public class MinistryLicenceScreen extends Screen {
         // Kept to the fields' column: the signature's "for the Minister" overhangs the seal column to its left.
         int signatureLeft = sx + 32 - font.width(Component.translatable("gui.wizards_and_beasts.licence.for_minister")) / 2;
         for (FormattedCharSequence seq : font.split(next, Math.min(sx, signatureLeft) - 8 - x)) {
-            graphics.drawString(font, seq, x, y, SKIN.muted(), false);
+            graphics.drawString(font, seq, x, y, WizardsPalette.PAGE_INK_2, false);
             y += 10;
         }
     }
@@ -257,7 +250,7 @@ public class MinistryLicenceScreen extends Screen {
 
     /** A field on the form: its label in the sheet's thin ink, the value in the examiner's hand on a dotted line. */
     private void line(GuiGraphics graphics, int x, int y, String labelKey, Component value) {
-        graphics.drawString(font, Component.translatable(labelKey), x, y, SKIN.muted(), false);
+        graphics.drawString(font, Component.translatable(labelKey), x, y, WizardsPalette.PAGE_INK_2, false);
         for (int dx = x + FIELD_X - 2; dx < x + FIELD_X + FIELD_W; dx += 3) {
             graphics.fill(dx, y + 8, dx + 1, y + 9, WizardsPalette.MINISTRY_LIGHT);
         }

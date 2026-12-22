@@ -49,12 +49,12 @@ public final class AnimagusHud {
         int x = 6;
         int y = 6;
         // A slim parchment slip, not the dialog frame: the frame's border is thicker than the chip's padding.
-        g.fill(x, y, x + w, y + h, WizardsPalette.PAGE_INK_3);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, WizardsPalette.PAGE);
-        g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, WizardsPalette.PAGE_SHADE);
+        g.fill(x, y, x + w, y + h, WizardsPalette.BOARD_INK_3);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, WizardsPalette.BOARD);
+        g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, WizardsPalette.BOARD_SHADE);
         int ty = y + PAD;
         for (int i = 0; i < lines.length; i++) {
-            g.drawString(font, lines[i], x + PAD, ty, i == 0 ? WizardsPalette.PAGE_INK : WizardsPalette.PAGE_INK_2,
+            g.drawString(font, lines[i], x + PAD, ty, i == 0 ? WizardsPalette.BOARD_INK : WizardsPalette.BOARD_INK_2,
                     false);
             ty += font.lineHeight + 1;
         }

@@ -22,7 +22,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A button wearing this mod's parchment-and-ink chrome instead of vanilla's grey stone.
+ * A button wearing this mod's dark-and-brass chrome instead of vanilla's grey stone.
  *
  * <p>The screens that most need it are the ones a player meets first — the heritage gate is the
  * very first screen of a new character, and it was drawing a hand-built dossier panel with vanilla
@@ -45,12 +45,11 @@ public final class ThemedButton extends AbstractButton {
      */
     private final @Nullable Sprite icon;
     /**
-     * Which material the face is cut from: {@code null} is the shared parchment
+     * Which material the face is cut from: {@code null} is the shared
      * {@code gui/theme/}, a name is one of the {@code gui/sprites/<skin>/} sets.
      *
      * <p>A skinned screen with a default button on it is the same mismatch this widget exists to
-     * fix, one level down — the skill web is blue-grey vellum and indigo ink, and a warm parchment
-     * button reads as borrowed from another screen.
+     * fix, one level down: it reads as borrowed from another screen.
      */
     private final @Nullable String skin;
     /** Label colour, so each skin's face gets its own ink. */
@@ -61,6 +60,8 @@ public final class ThemedButton extends AbstractButton {
      * tinting one screen's material by meaning would put two colour systems on one button.
      */
     private ButtonTone tone = ButtonTone.NEUTRAL;
+    /** Whether the button lies on paper: a form's, a letter's, a book's. */
+    private boolean paper;
     /** The hover face fading in and out (parchment faces only; a skin is a file per state). */
     private final UiMotion hover = new UiMotion();
     /** When the button was last pressed, for the one-pixel press nudge; -1 before the first press. */
@@ -73,7 +74,7 @@ public final class ThemedButton extends AbstractButton {
     public ThemedButton(int x, int y, int w, int h, @NonNull Component label, @NonNull Runnable action,
                         @Nullable Sprite icon) {
         this(x, y, w, h, label, action, icon, null,
-                WizardsPalette.PAGE_INK, WizardsPalette.PAGE_INK_3);
+                WizardsPalette.BOARD_INK, WizardsPalette.BOARD_INK_3);
     }
 
     /**
@@ -113,6 +114,12 @@ public final class ThemedButton extends AbstractButton {
     /** Sets what pressing this button means. Chainable, so it reads at the call site. */
     public ThemedButton tone(@NonNull ButtonTone tone) {
         this.tone = tone;
+        return this;
+    }
+
+    /** The same button printed on paper, for a form, a letter or a book. */
+    public ThemedButton paper() {
+        this.paper = true;
         return this;
     }
 
@@ -159,7 +166,9 @@ public final class ThemedButton extends AbstractButton {
         boolean lit = isHovered() || isFocused();
         McStylePanel.ControlState state = McStylePanel.ControlState.of(active, lit);
         float wash = hover.eased(active && lit, UiMotion.HOVER_MS);
-        if (skin == null) {
+        if (paper) {
+            McStylePanel.drawPaperButtonEased(g, getX(), getY(), getWidth(), getHeight(), tone, active, wash);
+        } else if (skin == null) {
             McStylePanel.drawThemedButtonEased(g, getX(), getY(), getWidth(), getHeight(), tone, active, wash);
         } else {
             McStylePanel.drawSkinButton(g, skin, getX(), getY(), getWidth(), getHeight(), state);
@@ -191,7 +200,7 @@ public final class ThemedButton extends AbstractButton {
         // frame run straight out the side: Gringotts' "Withdraw all" and "1S -> 29K" both did, and
         // a translated label on a fixed-width button is the same bug in every other locale.
         GuiText.drawFitted(g, font, label, Math.max(getX() + EDGE_PAD, groupX + iconSpan), textY,
-                room, active ? textColor : textColorOff);
+                room, skin == null ? McStylePanel.labelColour(tone, active, paper) : active ? textColor : textColorOff);
     }
 
     @Override

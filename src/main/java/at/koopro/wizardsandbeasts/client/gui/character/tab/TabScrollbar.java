@@ -17,10 +17,13 @@ public final class TabScrollbar {
     /** Column reserved on the right edge of a scrollable tab's content area. */
     public static final int WIDTH = 4;
 
-    private static final int COLOR_TRACK = WizardsPalette.PAGE_SHADE;
-    private static final int COLOR_THUMB = WizardsPalette.WAX;
+    private static final int COLOR_TRACK = WizardsPalette.BOARD_DEEP;
+    private static final int COLOR_THUMB = WizardsPalette.BOARD_BRASS;
     /** Floor on the thumb so a very long list still leaves something grabbable to look at. */
     private static final int MIN_THUMB_H = 8;
+
+    /** Height of the fade over the last line in view. */
+    private static final int FADE = 14;
 
     private TabScrollbar() {}
 
@@ -38,11 +41,19 @@ public final class TabScrollbar {
                             float scrollOffset, int totalH) {
         if (totalH <= h) return;
 
+        // What runs on under the edge fades out, so a line cut in half reads as more to come and not as a fault.
+        if (scrollOffset < totalH - h - 1) {
+            g.fillGradient(x, y + h - FADE, x + w - WIDTH, y + h, WizardsPalette.BOARD & 0xFFFFFF, WizardsPalette.BOARD);
+        }
+        if (scrollOffset > 1) {
+            g.fillGradient(x, y, x + w - WIDTH, y + FADE, WizardsPalette.BOARD, WizardsPalette.BOARD & 0xFFFFFF);
+        }
+
         int sbX = x + w - WIDTH;
-        g.fill(sbX, y, sbX + WIDTH, y + h, COLOR_TRACK);
+        g.fill(sbX + 2, y, sbX + 3, y + h, COLOR_TRACK);
 
         int thumbH = Math.max(MIN_THUMB_H, (int) ((long) h * h / totalH));
         int thumbY = y + (int) ((scrollOffset / Math.max(1f, totalH - h)) * (h - thumbH));
-        g.fill(sbX, thumbY, sbX + WIDTH, thumbY + thumbH, COLOR_THUMB);
+        g.fill(sbX + 1, thumbY, sbX + WIDTH, thumbY + thumbH, COLOR_THUMB);
     }
 }

@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class HeritageBlockWidget {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final int LINE_H = WizardsMetrics.LINE_TIGHT;
     private static final String NONE = "—";
     private static final String KEY = "gui.wizards_and_beasts.character_sheet.identity.";

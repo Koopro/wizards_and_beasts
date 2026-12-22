@@ -11,7 +11,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A text field pressed into the parchment: the kit's inset well, ink text, no shadows.
+ * A text field pressed into the board, or into a sheet of paper: the kit's inset well, no shadows.
  *
  * <p>Vanilla's {@link EditBox} cannot be themed from outside. Its border is a stone sprite, and its
  * hint is drawn with a shadow whatever {@link EditBox#setTextShadow} says — a grey smudge on paper.
@@ -33,6 +33,8 @@ public class ThemedTextField extends EditBox {
     private @Nullable Component inkHint;
     /** The material the well is pressed into; {@code null} is the default page. */
     private @Nullable GuiSkin skin;
+    /** Whether the well is printed on paper: a form's field. */
+    private boolean paper;
     /** Bare: no well of its own, drawn straight onto what the screen put behind it (glass, a page). */
     private boolean bare;
     private int hintColour;
@@ -41,8 +43,8 @@ public class ThemedTextField extends EditBox {
     public ThemedTextField(@NonNull Font font, int x, int y, int w, int h, @NonNull Component narration) {
         super(font, x, y, w, h, narration);
         this.font = font;
-        setTextColor(WizardsPalette.PAGE_INK);
-        setTextColorUneditable(WizardsPalette.PAGE_INK_3);
+        setTextColor(WizardsPalette.BOARD_INK);
+        setTextColorUneditable(WizardsPalette.BOARD_INK_3);
         setTextShadow(false);
     }
 
@@ -63,6 +65,14 @@ public class ThemedTextField extends EditBox {
         this.skin = skin;
         setTextColor(skin.ink());
         setTextColorUneditable(skin.muted());
+        return this;
+    }
+
+    /** The same field printed on paper, for a form or a book. */
+    public ThemedTextField paper() {
+        this.paper = true;
+        setTextColor(WizardsPalette.PAGE_INK);
+        setTextColorUneditable(WizardsPalette.PAGE_INK_3);
         return this;
     }
 
@@ -99,6 +109,8 @@ public class ThemedTextField extends EditBox {
             if (isFocused()) {
                 g.fill(getX() + 2, getY() + getHeight() - 2, getX() + getWidth() - 2, getY() + getHeight() - 1, focusColour);
             }
+        } else if (paper) {
+            McStylePanel.drawPaperInset(g, getX(), getY(), getWidth(), getHeight());
         } else if (skin == null) {
             McStylePanel.drawThemedInset(g, getX(), getY(), getWidth(), getHeight());
         } else {
@@ -106,13 +118,13 @@ public class ThemedTextField extends EditBox {
         }
         if (isFocused() && !bare) {
             // Gilt rather than a brighter ink: focus is furniture, and the well's own ink line stays.
-            int gilt = skin == null ? WizardsPalette.GILT : skin.accent();
+            int gilt = paper ? WizardsPalette.PAGE_INK : skin == null ? WizardsPalette.BOARD_BRASS_LIGHT : skin.accent();
             McStylePanel.drawBorder(g, getX() + 1, getY() + 1, getWidth() - 2, getHeight() - 2, gilt, gilt);
         }
         super.renderWidget(g, mouseX, mouseY, partialTick);
         if (inkHint != null && getValue().isEmpty() && !isFocused()) {
             g.drawString(font, inkHint, getX() + TEXT_INSET, getY() + (getHeight() - GLYPH_H) / 2,
-                    bare ? hintColour : skin == null ? WizardsPalette.PAGE_INK_3 : skin.muted(), false);
+                    bare ? hintColour : paper ? WizardsPalette.PAGE_INK_3 : skin == null ? WizardsPalette.BOARD_INK_3 : skin.muted(), false);
         }
     }
 }

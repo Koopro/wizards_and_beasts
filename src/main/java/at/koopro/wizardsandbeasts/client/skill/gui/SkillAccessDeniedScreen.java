@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 /** The skill web will not open: one card with the reason and a way out. */
 public class SkillAccessDeniedScreen extends Screen {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final int PANEL_W = 250;
     private static final int PAD = 14;
     private static final int BUTTON_W = 96;
@@ -41,7 +41,7 @@ public class SkillAccessDeniedScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         this.renderMenuBackground(g);
         Ui.panel(g, S, px, py, PANEL_W, panelH);
-        UiText.draw(g, font, S, this.title, px + PAD, py + PAD, S.heading());
+        UiText.heading(g, font, this.title, px + PAD, py + PAD + 1, PANEL_W - 2 * PAD, S.heading());
         UiText.drawWrapped(g, font, S, UiText.Role.BODY, detail, px + PAD, py + PAD + 13, PANEL_W - 2 * PAD, 8);
         super.render(g, mouseX, mouseY, partialTick);
     }

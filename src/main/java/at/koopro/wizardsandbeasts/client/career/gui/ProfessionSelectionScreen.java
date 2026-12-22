@@ -152,7 +152,7 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
         int x1 = boardX() + W - 18;
         int y = boardY() + H - 10 - BUTTON_H - 8;
         ThemedButton take = addRenderableWidget(new ThemedButton(sx(x0), sy(y), sw(x1 - x0), sw(BUTTON_H),
-                Component.translatable("owls.leaflet.take"), () -> confirmChoose(picked)));
+                Component.translatable("owls.leaflet.take"), () -> confirmChoose(picked)).paper());
         take.tone(McStylePanel.ButtonTone.CONFIRM);
         take.active = isClientEligible(picked);
     }
@@ -271,7 +271,7 @@ public class ProfessionSelectionScreen extends ScaledParchmentScreen {
         int x = x0 + 8;
         int w = x1 - x0 - 16;
         g.fill(x0 + 3, y0 + 3, x1 + 3, y1 + 3, SHADOW);
-        McStylePanel.drawThemedPanel(g, x0, y0, x1 - x0, y1 - y0);
+        McStylePanel.drawPaperPanel(g, x0, y0, x1 - x0, y1 - y0);
         g.fill(x0 + 6, y0 + 6, x1 - 6, y0 + 30, BAND);
         String[] headline = Component.translatable("profession." + picked.name().toLowerCase(Locale.ROOT) + ".leaflet")
                 .getString().split("\\|", 2);

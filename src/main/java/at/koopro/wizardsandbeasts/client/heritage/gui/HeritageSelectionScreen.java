@@ -60,7 +60,7 @@ import java.util.Optional;
  */
 public class HeritageSelectionScreen extends Screen {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final int DOSSIER_PAD = 6;
     private static final int SCROLL_STEP = 10;
     /** Randomise's dice icon, its gap and the button's padding, on top of the label's width. */
@@ -418,7 +418,7 @@ public class HeritageSelectionScreen extends Screen {
         Rect p = layout.panel();
         Ui.panel(g, S, p.x(), p.y(), p.w(), p.h());
         Rect t = layout.title();
-        UiText.drawFit(g, font, S, getTitle(), t.x(), t.y() + 3, t.w(), S.ink());
+        UiText.heading(g, font, getTitle(), t.x(), t.y() + 4, t.w(), S.ink());
         Rect c = layout.content();
         Ui.divider(g, S, c.x(), layout.ruleY(), c.w());
 
@@ -454,7 +454,7 @@ public class HeritageSelectionScreen extends Screen {
             boolean selected = h == selectedHeritage;
             if (selected) {
                 g.fill(r.x(), r.y(), r.right(), r.bottom(), S.selectWash());
-                g.fill(r.x(), r.y(), r.x() + 2, r.bottom(), WizardsPalette.GILT_DARK);
+                g.fill(r.x(), r.y(), r.x() + 2, r.bottom(), WizardsPalette.BOARD_BRASS);
             } else if (i == hovered) {
                 g.fill(r.x(), r.y(), r.right(), r.bottom(), S.hoverWash());
             }
@@ -604,7 +604,7 @@ public class HeritageSelectionScreen extends Screen {
             at.koopro.wizardsandbeasts.client.form.PeopleBodyRenderer.preview(uuid, null);
         }
         if (caption != null) {
-            g.drawString(font, caption, pv.x() + 4, pv.bottom() - font.lineHeight - 3, WizardsPalette.PAGE_INK_3,
+            g.drawString(font, caption, pv.x() + 4, pv.bottom() - font.lineHeight - 3, WizardsPalette.BOARD_INK_3,
                     false);
         }
     }
@@ -615,10 +615,10 @@ public class HeritageSelectionScreen extends Screen {
             return;
         }
         int x = well.right() - 2;
-        g.fill(x, area.y(), x + 1, area.bottom(), WizardsPalette.PAGE_DEEP);
+        g.fill(x, area.y(), x + 1, area.bottom(), WizardsPalette.BOARD_DEEP);
         int thumbH = Math.max(8, area.h() * area.h() / contentH);
         int thumbY = area.y() + (area.h() - thumbH) * scroll / Math.max(1, contentH - area.h());
-        g.fill(x, thumbY, x + 1, thumbY + thumbH, WizardsPalette.WAX);
+        g.fill(x, thumbY, x + 1, thumbY + thumbH, WizardsPalette.BOARD_BRASS);
     }
 
     /** Why a heritage is locked (on its row, and on the greyed Confirm). */

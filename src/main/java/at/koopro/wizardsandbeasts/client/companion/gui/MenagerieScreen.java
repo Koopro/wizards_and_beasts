@@ -1,6 +1,5 @@
 package at.koopro.wizardsandbeasts.client.companion.gui;
 
-import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.companion.ClientCompanionState;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
@@ -20,10 +19,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -51,16 +48,16 @@ public final class MenagerieScreen extends Screen {
 
     private static final String SHEET_KEY = "gui.wizards_and_beasts.character_sheet.beasts.";
     private static final String KEY = "gui.wizards_and_beasts.menagerie.";
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
 
     static final int W = 320;
-    static final int H = 220;
+    static final int H = 230;
     private static final int BORDER = 8;
-    private static final int CARD_X = 16;
+    private static final int CARD_X = 15;
     private static final int CARD_W = 100;
     private static final int CARD_H = 36;
-    private static final int CARD_STEP = 42;
-    private static final int TOP_Y = 22;
+    private static final int CARD_STEP = 39;
+    private static final int TOP_Y = 41;
     private static final int CARD_PORTRAIT = 28;
     private static final int SHEET_X = 126;
     private static final int SHEET_W = 176;
@@ -71,15 +68,6 @@ public final class MenagerieScreen extends Screen {
     private static final int VALUE_X = 48;
     private static final int ROW = 11;
     private static final int BUTTON_H = 12;
-
-    private static final Identifier FRAME = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID,
-            "textures/gui/container/wardrobe/frame.png");
-    private static final Identifier CORK = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID,
-            "textures/gui/menagerie/cork.png");
-    private static final Identifier PIN = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID,
-            "textures/gui/menagerie/pin.png");
-    private static final int BRASS = 0xFFD4A84A;
-    private static final int BRASS_DARK = 0xFF7A5418;
 
     private record Hit(int x, int y, int w, int h, Runnable action) {
         boolean contains(double mx, double my) {
@@ -134,7 +122,7 @@ public final class MenagerieScreen extends Screen {
             closeNameField();
         }
         if (ids.isEmpty()) {
-            paper(g, left + SHEET_X, top + TOP_Y, SHEET_W, SHEET_H);
+            Ui.row(g, S, left + SHEET_X, top + TOP_Y, SHEET_W, SHEET_H, false, false);
             Ui.emptyState(g, font, S, new Ui.Rect(left + SHEET_X + PAD, top + TOP_Y + PAD, SHEET_W - 2 * PAD,
                     SHEET_H - 2 * PAD), Component.translatable(SHEET_KEY + "none"),
                     Component.translatable(SHEET_KEY + "none_hint"));
@@ -154,23 +142,8 @@ public final class MenagerieScreen extends Screen {
     }
 
     private void drawBoard(GuiGraphics g) {
-        McStylePanel.drawNineSliceTiled(g, FRAME, left, top, W, H, 32, BORDER);
-        McStylePanel.drawNineSliceTiled(g, CORK, left + BORDER, top + BORDER, W - 2 * BORDER, H - 2 * BORDER, 32, 0);
-        // inner shadow where the cork meets the frame
-        g.fill(left + BORDER, top + BORDER, left + W - BORDER, top + BORDER + 2, 0x50000000);
-        g.fill(left + BORDER, top + BORDER, left + BORDER + 2, top + H - BORDER, 0x50000000);
-        int plateW = font.width(title) + 10;
-        int px = left + (W - plateW) / 2;
-        g.fill(px, top + 1, px + plateW, top + 11, BRASS_DARK);
-        g.fill(px + 1, top + 2, px + plateW - 1, top + 10, BRASS);
-        g.drawString(font, title, px + 5, top + 2, 0xFF3A2808, false);
-    }
-
-    /** A sheet of paper pinned to the cork. */
-    private static void paper(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(x + 2, y + 2, x + w + 2, y + h + 2, 0x40000000);
-        McStylePanel.drawThemedSlip(g, x, y, w, h);
-        g.blit(RenderPipelines.GUI_TEXTURED, PIN, x + w / 2 - 3, y - 3, 0f, 0f, 7, 7, 7, 7);
+        Ui.panel(g, S, left, top, W, H);
+        Ui.banner(g, font, S, title, left + CARD_X, top + 5, W - 2 * CARD_X);
     }
 
     private static int visibleCards() {
@@ -190,12 +163,7 @@ public final class MenagerieScreen extends Screen {
             int y = top + TOP_Y + r * CARD_STEP;
             boolean chosen = id.equals(selected);
             Ui.Rect card = new Ui.Rect(x, y, CARD_W, CARD_H);
-            paper(g, x, y, CARD_W, CARD_H);
-            if (chosen) {
-                g.renderOutline(x, y, CARD_W, CARD_H, WizardsPalette.PAGE_RUBRIC);
-            } else if (card.contains(mouseX, mouseY)) {
-                g.fill(x + 1, y + 1, x + CARD_W - 1, y + CARD_H - 1, S.hoverWash());
-            }
+            Ui.row(g, S, x, y, CARD_W, CARD_H, chosen, card.contains(mouseX, mouseY));
             portraits.draw(g, S, new Ui.Rect(x + 4, y + 4, CARD_PORTRAIT, CARD_PORTRAIT), e, mouseX, mouseY);
             int tx = x + CARD_PORTRAIT + 9;
             int tw = CARD_W - CARD_PORTRAIT - 14;
@@ -205,13 +173,13 @@ public final class MenagerieScreen extends Screen {
             UiTooltips.ifTruncated(g, font, cut && named, name, card, mouseX, mouseY);
             UiText.drawFit(g, font, S, CompanionText.stage(e), tx, y + 16, tw, stageColour(e));
             if (e.alive()) {
-                bar(g, tx, y + 28, tw, e.bond() / (float) Math.max(1, e.maxBond()), WizardsPalette.PAGE_RUBRIC);
+                bar(g, tx, y + 28, tw, e.bond() / (float) Math.max(1, e.maxBond()), WizardsPalette.BOARD_RUBRIC);
             }
             hits.add(new Hit(x, y, CARD_W, CARD_H, () -> choose(id)));
         }
         if (ids.size() > rows) {
             String more = (scroll + 1) + "-" + (scroll + rows) + " / " + ids.size();
-            g.drawString(font, more, left + CARD_X + CARD_W - font.width(more), top + H - 24, 0xFFF0E0C0, true);
+            g.drawString(font, more, left + CARD_X, top + 16, S.ink3(), false);
         }
     }
 
@@ -221,7 +189,7 @@ public final class MenagerieScreen extends Screen {
     }
 
     private void drawSheet(GuiGraphics g, UUID id, CompanionRoster.Entry e, int mouseX, int mouseY) {
-        paper(g, left + SHEET_X, top + TOP_Y, SHEET_W, SHEET_H);
+        Ui.row(g, S, left + SHEET_X, top + TOP_Y, SHEET_W, SHEET_H, false, false);
         int x = left + SHEET_X + PAD;
         int y = top + TOP_Y + 8;
         int w = SHEET_W - 2 * PAD;
@@ -232,11 +200,11 @@ public final class MenagerieScreen extends Screen {
         if (e.alive()) {
             Ui.statRow(g, font, S, sx, y + 15, sw, Component.translatable(SHEET_KEY + "bond"),
                     Component.literal(Integer.toString(e.bond())));
-            bar(g, sx, y + 25, sw, e.bond() / (float) Math.max(1, e.maxBond()), WizardsPalette.PAGE_RUBRIC);
+            bar(g, sx, y + 25, sw, e.bond() / (float) Math.max(1, e.maxBond()), WizardsPalette.BOARD_RUBRIC);
             int goal = Math.max(1, e.stage().atLeast(CompanionStage.TRAINED) ? e.masteredAt() : e.trainedAt());
             Ui.statRow(g, font, S, sx, y + 32, sw, Component.translatable(SHEET_KEY + "training"),
                     Component.literal(Integer.toString(e.training())));
-            bar(g, sx, y + 42, sw, e.training() / (float) goal, WizardsPalette.GILT_DARK);
+            bar(g, sx, y + 42, sw, e.training() / (float) goal, WizardsPalette.BOARD_BRASS);
             UiText.drawFit(g, font, S, Component.translatable(KEY + "health", Mth.ceil(e.health()),
                     Mth.ceil(e.maxHealth())), sx, y + 49, sw, S.ink2());
         } else {
@@ -289,19 +257,19 @@ public final class MenagerieScreen extends Screen {
             return;
         }
         Component title = CompanionText.name(e);
-        boolean cut = UiText.drawFit(g, font, S, title, x, y + 1, titleW, S.heading());
-        UiTooltips.ifTruncated(g, font, cut, title, new Ui.Rect(x, y, titleW, ROW), mouseX, mouseY);
+        UiText.heading(g, font, title, x, y + 3, titleW, S.heading());
+        UiTooltips.ifTruncated(g, font, font.width(title) > titleW, title, new Ui.Rect(x, y, titleW, ROW), mouseX, mouseY);
     }
 
     private void drawOrders(GuiGraphics g, UUID id, CompanionRoster.Entry e, int x, int y, int w, int mouseX, int mouseY) {
         Component heading = Component.translatable(SHEET_KEY + "orders");
-        g.drawString(font, heading, x, y, S.heading(), false);
+        UiText.heading(g, font, heading, x, y + 1, w / 2, S.heading());
         Component now = e.told() ? Component.translatable(KEY + "now", CompanionText.lower(Component.translatable(e.mode().key())))
                 : Component.translatable(KEY + "now.free");
         if (!e.usable().isEmpty()) {
             UiText.drawRight(g, font, S, now, x + w, y, S.ink2());
         }
-        y += 10;
+        y += 12;
         // Letting it go keeps the bottom line to itself; the orders flow above it.
         int bottom = top + TOP_Y + SHEET_H - BUTTON_H - 4;
         int bx = x;
@@ -323,8 +291,8 @@ public final class MenagerieScreen extends Screen {
         if (over) {
             g.fill(rx, bottom, rx + rw, bottom + BUTTON_H, S.hoverWash());
         }
-        g.renderOutline(rx, bottom, rw, BUTTON_H, WizardsPalette.PAGE_BAD);
-        g.drawString(font, release, rx + 3, bottom + 2, WizardsPalette.PAGE_BAD, false);
+        g.renderOutline(rx, bottom, rw, BUTTON_H, WizardsPalette.BOARD_BAD);
+        g.drawString(font, release, rx + 3, bottom + 2, WizardsPalette.BOARD_BAD, false);
         hits.add(new Hit(rx, bottom, rw, BUTTON_H, () -> confirm.open(
                 Component.translatable(KEY + "release.title", CompanionText.name(e)), Component.translatable(KEY + "release.body"),
                 release, Component.translatable("gui.cancel"), McStylePanel.ButtonTone.DANGER,
@@ -398,7 +366,7 @@ public final class MenagerieScreen extends Screen {
     }
 
     private static void bar(GuiGraphics g, int x, int y, int w, float f, int colour) {
-        g.fill(x, y, x + w, y + 3, WizardsPalette.PAGE_SHADE);
+        g.fill(x, y, x + w, y + 3, WizardsPalette.BOARD_SHADE);
         g.fill(x, y, x + Math.round(Mth.clamp(f, 0f, 1f) * w), y + 3, colour);
     }
 
@@ -409,7 +377,7 @@ public final class MenagerieScreen extends Screen {
         return switch (e.stage()) {
             case WILD, CURIOUS -> S.ink3();
             case TRUSTING, BONDED -> S.ink2();
-            case TRAINED, MASTERED -> WizardsPalette.PAGE_GOOD;
+            case TRAINED, MASTERED -> WizardsPalette.BOARD_GOOD;
         };
     }
 

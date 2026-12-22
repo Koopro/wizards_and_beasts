@@ -18,8 +18,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 /**
- * What the three bench screens share (P5, owner 2026-11-26 "i like it very much"): the bench top seen from above
- * ({@code tools/bench_screen.py}), the parchment inventory strip under its front edge, and the leather tags over its
+ * What the three bench screens share (P5, owner 2026-11-26 "i like it very much"): one board with the bench's fittings set
+ * into it (the overlay textures), the player's inventory in its lower part, and the tags over its
  * back edge, one per {@link BenchRole}. The open role's tag hangs in front of the edge; pressing another opens that role.
  */
 @NullMarked
@@ -31,8 +31,6 @@ final class BenchChrome {
     private static final Identifier TAG = art("tag");
 
     private static final int TAG_W = 46, TAG_H = 16, TAG_STEP = 48, TAG_Y_OPEN = -12, TAG_Y_SHUT = -10;
-    /** The strip begins under the front edge, as the bag hangs over its strip. */
-    private static final int STRIP_OVERLAP = 6;
 
     private BenchChrome() {}
 
@@ -46,18 +44,18 @@ final class BenchChrome {
     }
 
     /**
-     * The strip, the shut tags, the bench top, the open tag, and the player's inventory wells. Ends in a fresh stratum,
+     * The shut tags, the board, its fittings, the open tag, and the player's inventory wells. Ends in a fresh stratum,
      * so what the screen draws next lies on the bench rather than under it.
      */
     static void back(GuiGraphics g, int x, int y, int w, int topH, int imageH, Identifier top, BenchRole open,
                      List<int[]> inventoryOrigins) {
-        Ui.panel(g, UiSurface.PAGE, x, y + topH - STRIP_OVERLAP, w, imageH - topH + STRIP_OVERLAP);
         for (BenchRole role : BenchRole.values()) {
             if (role != open) {
                 g.blit(RenderPipelines.GUI_TEXTURED, TAG, x + tagX(w, role), y + TAG_Y_SHUT, 0f, 0f, TAG_W, TAG_H, TAG_W, TAG_H);
             }
         }
         g.nextStratum();
+        Ui.panel(g, UiSurface.BOARD, x, y, w, imageH);
         g.blit(RenderPipelines.GUI_TEXTURED, top, x, y, 0f, 0f, w, topH, w, topH);
         g.blit(RenderPipelines.GUI_TEXTURED, TAG, x + tagX(w, open), y + TAG_Y_OPEN, 0f, 0f, TAG_W, TAG_H, TAG_W, TAG_H);
         g.nextStratum();
@@ -74,9 +72,9 @@ final class BenchChrome {
             int ty = isOpen ? TAG_Y_OPEN : TAG_Y_SHUT;
             Component name = Component.translatable(role.key());
             g.drawString(font, name, tx + 4 + (TAG_W - 4 - font.width(name)) / 2, ty + 3,
-                    isOpen ? WizardsPalette.BRASS_HI : WizardsPalette.TEXT_DIM, isOpen);
+                    isOpen ? WizardsPalette.BOARD_BRASS_LIGHT : WizardsPalette.BOARD_INK_3, false);
             if (isOpen) {
-                g.fill(tx + 6, ty + 12, tx + TAG_W - 4, ty + 13, WizardsPalette.GILT);
+                g.fill(tx + 6, ty + 12, tx + TAG_W - 4, ty + 13, WizardsPalette.BOARD_BRASS);
             }
         }
     }

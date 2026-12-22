@@ -15,6 +15,9 @@ import at.koopro.wizardsandbeasts.client.gui.character.tab.WandTab;
 import at.koopro.wizardsandbeasts.client.gui.character.widget.HeritageBlockWidget;
 import at.koopro.wizardsandbeasts.client.gui.character.widget.PlayerModelViewport;
 import at.koopro.wizardsandbeasts.client.gui.character.widget.SheetDraw;
+import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiScaleHelper;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiText;
 import at.koopro.wizardsandbeasts.client.heritage.state.ClientHeritageDataState;
@@ -44,26 +47,23 @@ import java.util.Map;
 /**
  * The Character Sheet: the one place a player reads who their wizard is and what they are becoming.
  *
- * <p>A portrait portfolio since 2026-12-15 (GUI redesign A), laid out by {@link SheetLayout} ({@value SheetLayout#W}
- * x {@value SheetLayout#H} design space):
+ * <p>One dark board since 2026-12-23, laid out by {@link SheetLayout} ({@value SheetLayout#W} x
+ * {@value SheetLayout#H} design space):
  * <pre>
- *  ┌ leather ─────────────────────────────────────────────────────┐
- *  │ ┌ wall ──────────┐ ┌ page ──────────────────────────────┐┌┐  │
- *  │ │  ╔══════════╗  │ │ IDENTITY                  [Planner]│├┤  │
- *  │ │  ║ portrait ║  │ │ ────────────────────────────────── │├┤  │
- *  │ │  ║ (figure) ║  │ │ the open page                      │├┤  │
- *  │ │  ╚══════════╝  │ │                                    │├┤  │
- *  │ │  [ Name     ]  │ │                                    │├┤  │
- *  │ │  health, level │ │                                    │└┘  │
- *  │ │  house, Patr.  │ │                                    │    │
- *  │ └────────────────┘ └────────────────────────────────────┘    │
- *  └──────────────────────────────────────────────────────────────┘
+ *    (o)  (o)  (o)  (o)  (o)  (O)  (o)  (o)  (o)  (o)
+ *  ┌──────────────────────────────────────────────────────┐
+ *  │    _____           Creatures           [Companions]  │
+ *  │   /     \      ─────────────◆─────────────────────   │
+ *  │  | figure |                                          │
+ *  │  |________|     the open page                        │
+ *  │     Name                                             │
+ *  │  health, level                                       │
+ *  │  house, Patronus                                     │
+ *  └──────────────────────────────────────────────────────┘
  * </pre>
  *
- * <p>Wizarding portraits move and watch the room, so the figure is one: it follows the cursor inside a gilt frame,
- * with a brass plaque for the name. The pages are register tabs off the page's edge (icon on the tab, the name as the
- * page's heading and on hover), which gave the page the width a column of labelled buttons used to take: 234px of
- * text instead of 184.
+ * <p>The figure stands in an arched window and follows the cursor. The pages are medallions along the top edge (icon on
+ * the medallion, the name as the page's title and on hover).
  *
  * <p>Read-only by design except where a page sends an intent (contract buttons, companion orders, travel actions):
  * every number on every page is synced or server-built state, and the sheet never edits its own copy.
@@ -72,19 +72,10 @@ public final class CharacterSheetScreen extends Screen {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private static final int COLOR_HEADING = WizardsPalette.PAGE_RUBRIC;
-    /** Plaque lettering: engraved dark brown on brass. */
-    private static final int COLOR_PLAQUE = 0xFF2E1F16;
-    private static final int COLOR_PLAQUE_SUB = 0xFF5A3A12;
-    /** Writing on the green wall: warm off-white, and a darker shade when the fallback panel replaces the wall. */
-    private static final int COLOR_WALL_TEXT = 0xFFE9DCC0;
-    private static final int COLOR_WALL_QUIET = 0xFFA9A78C;
-    private static final int COLOR_HEALTH_TRACK = 0xFF5E1414;
-    private static final int COLOR_HEALTH = 0xFFB8302C;
-    private static final int COLOR_XP_TRACK = 0xFF1D3A1C;
-    private static final int COLOR_XP = 0xFF5FA33C;
+    private static final int COLOR_HEALTH = 0xFFA6342C;
+    private static final int COLOR_XP = 0xFF7E9A4A;
     /** Corner mark on a tab whose page is fed by a PREVIEW module. Amber: a caution, not an error. */
-    private static final int COLOR_PREVIEW_DOT = WizardsPalette.GILT;
+    private static final int COLOR_PREVIEW_DOT = WizardsPalette.BOARD_BRASS;
 
     private SheetTab activeTab = SheetTab.IDENTITY;
     /** The hovered tab's card this frame, or null. */
@@ -163,7 +154,7 @@ public final class CharacterSheetScreen extends Screen {
         bgY = layout.panelY();
 
         // Probe the bespoke tab art once per open rather than every frame. A pack that overrides this namespace
-        // without shipping panel.png would otherwise paint the rail in the missing-texture checkerboard.
+        // without shipping the medallions would otherwise paint them in the missing-texture checkerboard.
         CharacterSheetTextures.refresh();
 
         if (!opened) {
@@ -212,7 +203,7 @@ public final class CharacterSheetScreen extends Screen {
         pose.translate(bgX * (1.0f - guiScale), bgY * (1.0f - guiScale));
         pose.scale(guiScale, guiScale);
 
-        CharacterSheetTextures.drawPortfolio(g, bgX, bgY);
+        CharacterSheetTextures.drawBoard(g, bgX, bgY);
 
         float designX = (float) toDesignX(mouseX);
         float designY = (float) toDesignY(mouseY);
@@ -261,9 +252,17 @@ public final class CharacterSheetScreen extends Screen {
             SheetDraw.button(g, font, x + SheetLayout.CONTENT_W, bgY + SheetLayout.WINDOW_Y, SheetLayout.WINDOW_H, label,
                     overWindowButton(mouseX, mouseY, buttonW));
         }
-        String heading = activeTab.label().getString().toUpperCase(java.util.Locale.ROOT);
-        GuiText.drawFitted(g, font, heading, x, bgY + SheetLayout.HEADING_Y, SheetLayout.CONTENT_W - buttonW - 8,
-                COLOR_HEADING);
+        int middle = x + SheetLayout.CONTENT_W / 2;
+        Component title = UiText.title(activeTab.label());
+        int room = SheetLayout.CONTENT_W - 2 * (buttonW + (buttonW > 0 ? 6 : 0));
+        if (font.width(title) > room) {
+            title = UiText.small(activeTab.label());
+        }
+        int titleW = font.width(title);
+        // Centred over its diamond; a long title beside a button gives way to the left rather than running under it.
+        int titleX = titleW <= room ? middle - titleW / 2 : Math.max(x, x + SheetLayout.CONTENT_W - buttonW - 6 - titleW);
+        g.drawString(font, title, titleX, bgY + SheetLayout.HEADING_Y, WizardsPalette.BOARD_INK, false);
+        Ui.diamondRule(g, UiSurface.BOARD, x, bgY + SheetLayout.RULE_Y, SheetLayout.CONTENT_W);
     }
 
     /** Whether a point in design space is on the window button, {@code w} wide and flush with the page's right. */
@@ -274,65 +273,70 @@ public final class CharacterSheetScreen extends Screen {
     }
 
     /**
-     * The figure as a portrait in its frame, the name on the plaque, and the two readouts of its condition right now.
-     * Vitals live here rather than on a page: health and level are things about the body in the frame, and they
-     * change while you watch.
+     * The figure in its window, the name under it, and the two readouts of its condition right now. Vitals live here
+     * rather than on a page: health and level are things about the body in the window, and they change while you watch.
      */
     private void renderPortrait(@NonNull GuiGraphics g, float partialTick, float mouseX, float mouseY) {
         if (!(minecraft.player instanceof LocalPlayer lp)) return;
         Font font = minecraft.font;
         viewport.renderFigure(g, bgX + SheetLayout.CANVAS_X, bgY + SheetLayout.CANVAS_Y + 2,
                 SheetLayout.CANVAS_W, SheetLayout.CANVAS_H - 2, partialTick, lp, mouseX, mouseY);
+        g.nextStratum();
+        CharacterSheetTextures.drawArch(g, bgX, bgY);
 
-        int px = bgX + SheetLayout.PLAQUE_X + 4;
-        int pw = SheetLayout.PLAQUE_W - 8;
-        int py = bgY + SheetLayout.PLAQUE_Y;
-        GuiText.drawFittedCentered(g, font, lp.getName().getString(), px, py + 4, pw, COLOR_PLAQUE);
-        GuiText.drawFittedCentered(g, font, plaqueLine(), px, py + 14, pw, COLOR_PLAQUE_SUB);
-
-        boolean onWall = CharacterSheetTextures.portfolioPresent();
-        int text = onWall ? COLOR_WALL_TEXT : WizardsPalette.PAGE_INK;
         int x = bgX + SheetLayout.VITALS_X;
-        int y = bgY + SheetLayout.VITALS_Y;
         int w = SheetLayout.VITALS_W;
+        int middle = x + w / 2;
+        Component name = UiText.title(lp.getName());
+        if (font.width(name) > w + 8) {
+            name = UiText.small(lp.getName());
+        }
+        if (font.width(name) > w + 8) {
+            GuiText.drawFittedCentered(g, font, lp.getName().getString(), x, bgY + SheetLayout.NAME_Y, w, WizardsPalette.BOARD_INK);
+        } else {
+            g.drawString(font, name, middle - font.width(name) / 2, bgY + SheetLayout.NAME_Y, WizardsPalette.BOARD_INK, false);
+        }
+        GuiText.drawFittedCentered(g, font, plaqueLine(), x, bgY + SheetLayout.UNDER_NAME_Y, w, WizardsPalette.BOARD_INK_2);
+
+        int y = bgY + SheetLayout.VITALS_Y;
         float hp = lp.getHealth();
         float maxHp = Math.max(1f, lp.getMaxHealth());
         ribbon(g, font, x, y, w, Component.translatable("gui.wizards_and_beasts.character_sheet.health").getString(),
-                Math.round(hp) + " / " + Math.round(maxHp), hp / maxHp, COLOR_HEALTH_TRACK, COLOR_HEALTH, text);
+                Math.round(hp) + " / " + Math.round(maxHp), hp / maxHp, COLOR_HEALTH);
         ribbon(g, font, x, y + SheetLayout.VITALS_STEP, w,
                 Component.translatable("gui.wizards_and_beasts.character_sheet.level", lp.experienceLevel).getString(),
-                Math.round(lp.experienceProgress * 100) + "%", lp.experienceProgress, COLOR_XP_TRACK, COLOR_XP, text);
-        int quiet = onWall ? COLOR_WALL_QUIET : WizardsPalette.PAGE_INK_3;
-        fact(g, font, x, bgY + SheetLayout.FACTS_Y, w, "house", HeritageBlockWidget.houseName(), text, quiet);
+                Math.round(lp.experienceProgress * 100) + "%", lp.experienceProgress, COLOR_XP);
+        fact(g, font, x, bgY + SheetLayout.FACTS_Y, w, "house", HeritageBlockWidget.houseName());
         fact(g, font, x, bgY + SheetLayout.FACTS_Y + SheetLayout.FACTS_STEP, w, "patronus",
-                HeritageBlockWidget.patronusName(), text, quiet);
+                HeritageBlockWidget.patronusName());
     }
 
-    /** One fact about the wizard on the wall: its name, and what it is or that it has not happened yet. */
+    /** One fact about the wizard: its name, and what it is or that it has not happened yet. */
     private static void fact(@NonNull GuiGraphics g, @NonNull Font font, int x, int y, int w, @NonNull String key,
-                             @Nullable String value, int text, int quiet) {
+                             @Nullable String value) {
         String label = Component.translatable("gui.wizards_and_beasts.character_sheet.identity." + key).getString();
         String shown = value != null ? value
                 : Component.translatable("gui.wizards_and_beasts.character_sheet.identity." + key + ".none").getString();
         int room = w - font.width(label) - 6;
         int valueW = Math.min(room, font.width(shown));
-        g.drawString(font, label, x, y, text, false);
-        GuiText.drawFitted(g, font, shown, x + w - valueW, y, valueW, value != null ? text : quiet);
+        g.drawString(font, label, x, y, WizardsPalette.BOARD_INK_2, false);
+        GuiText.drawFitted(g, font, shown, x + w - valueW, y, valueW,
+                value != null ? WizardsPalette.BOARD_INK : WizardsPalette.BOARD_INK_3);
     }
 
-    /** A label and a value on one line, the bar under them: a ribbon pinned to the wall. */
+    /** A label and a value on one line, the bar under them. */
     private static void ribbon(@NonNull GuiGraphics g, @NonNull Font font, int x, int y, int w, @NonNull String label,
-                               @NonNull String value, float fraction, int track, int fill, int text) {
-        g.drawString(font, label, x, y, text, false);
-        g.drawString(font, value, x + w - font.width(value), y, text, false);
-        g.fill(x, y + 9, x + w, y + 12, track);
+                               @NonNull String value, float fraction, int fill) {
+        g.drawString(font, label, x, y, WizardsPalette.BOARD_INK_2, false);
+        g.drawString(font, value, x + w - font.width(value), y, WizardsPalette.BOARD_INK, false);
+        g.fill(x, y + 9, x + w, y + 11, WizardsPalette.BOARD_SHADE);
         int filled = Math.round(w * Math.max(0f, Math.min(1f, fraction)));
         if (filled > 0) {
             g.fill(x, y + 9, x + filled, y + 11, fill);
         }
     }
 
-    /** The plaque's second line: the lineage when one is chosen, else the heritage, else nothing. */
+    /** The line under the name: the lineage when one is chosen, else the heritage, else nothing. */
     @NonNull
     private static String plaqueLine() {
         PlayerHeritageData data = ClientHeritageDataState.get();
@@ -343,7 +347,7 @@ public final class CharacterSheetScreen extends Screen {
     }
 
     /**
-     * The register tabs: one per page, the open one joined to the page. Hovering a tab names the page and says what
+     * The medallions: one per page, the open one larger and brighter. Hovering one names the page and says what
      * it holds, so a player can find "where do I see my wand's bond" without opening every page.
      */
     private void renderTabs(@NonNull GuiGraphics g, int mouseX, int mouseY) {
@@ -352,15 +356,16 @@ public final class CharacterSheetScreen extends Screen {
         int hovered = SheetLayout.tabAt(mouseX - bgX, mouseY - bgY, tabs.length);
         for (int i = 0; i < tabs.length; i++) {
             SheetTab tab = tabs[i];
-            int x = bgX + SheetLayout.TAB_X;
-            int y = bgY + SheetLayout.tabY(i);
+            int x = bgX + SheetLayout.tabX(i);
+            int y = bgY + SheetLayout.TAB_Y;
             int state = tab == activeTab ? 2 : i == hovered ? 1 : 0;
             CharacterSheetTextures.drawTab(g, x, y, state);
-            SheetIcons.draw(g, tab, x + 4, y + (SheetLayout.TAB_H - SheetIcons.SIZE) / 2);
+            int in = (SheetLayout.TAB_SIZE - SheetIcons.SIZE) / 2;
+            SheetIcons.draw(g, tab, x + in, y + in);
             // A page whose data comes from a PREVIEW module is marked, so a player reading half-finished numbers
             // knows they are half-finished rather than wrong.
             if (tab.previewSourced()) {
-                g.fill(x + SheetLayout.TAB_W - 4, y + 2, x + SheetLayout.TAB_W - 2, y + 4, COLOR_PREVIEW_DOT);
+                g.fill(x + SheetLayout.TAB_SIZE - 6, y + 4, x + SheetLayout.TAB_SIZE - 4, y + 6, COLOR_PREVIEW_DOT);
             }
             if (i == hovered) {
                 railTooltip = List.of(tab.label(), tab.description());
@@ -398,7 +403,7 @@ public final class CharacterSheetScreen extends Screen {
     }
 
     /**
-     * Up and down step through the pages, so the sheet can be read without the mouse. Closes on the inventory key
+     * The arrow keys step through the pages, so the sheet can be read without the mouse. Closes on the inventory key
      * as well as Escape, mirroring {@code AbstractContainerScreen#keyPressed}: reached from the inventory, {@code E}
      * hands you back to it rather than closing out to the world.
      */
@@ -406,9 +411,10 @@ public final class CharacterSheetScreen extends Screen {
     public boolean keyPressed(@NonNull KeyEvent event) {
         // The page first: while a name is being written on it, Escape and E belong to the name.
         if (page().keyPressed(event) || super.keyPressed(event)) return true;
-        if (event.key() == GLFW.GLFW_KEY_DOWN || event.key() == GLFW.GLFW_KEY_UP) {
+        boolean on = event.key() == GLFW.GLFW_KEY_RIGHT || event.key() == GLFW.GLFW_KEY_DOWN;
+        if (on || event.key() == GLFW.GLFW_KEY_LEFT || event.key() == GLFW.GLFW_KEY_UP) {
             SheetTab[] tabs = SheetTab.values();
-            int step = event.key() == GLFW.GLFW_KEY_DOWN ? 1 : tabs.length - 1;
+            int step = on ? 1 : tabs.length - 1;
             select(tabs[(activeTab.ordinal() + step) % tabs.length]);
             return true;
         }
@@ -444,7 +450,7 @@ public final class CharacterSheetScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // Deliberately no blur pass: the parchment sheet reads better over a crisp world. Dim overlay only. (In
+        // Deliberately no blur pass: the board reads well over a crisp world. Dim overlay only. (In
         // 1.21.11 the framework calls this before render(), and blurring twice a frame throws — see lessons.md.)
         renderMenuBackground(g);
     }

@@ -40,10 +40,12 @@ public final class ThemedChip extends AbstractButton {
     private final @Nullable String skin;
     private final int ink;
     private final int inkOff;
+    /** Whether the chip lies on paper. */
+    private boolean paper;
 
     public ThemedChip(int x, int y, int w, int h, @NonNull Component label,
                       @NonNull Runnable action, @NonNull BooleanSupplier selected) {
-        this(x, y, w, h, label, action, selected, null, WizardsPalette.PAGE_INK, WizardsPalette.PAGE_INK_3);
+        this(x, y, w, h, label, action, selected, null, WizardsPalette.BOARD_INK, WizardsPalette.BOARD_INK_3);
     }
 
     private ThemedChip(int x, int y, int w, int h, Component label, Runnable action, BooleanSupplier selected,
@@ -71,6 +73,12 @@ public final class ThemedChip extends AbstractButton {
         return font.width(label) + 2 * EDGE_PAD + 2;
     }
 
+    /** The same chip printed on paper. */
+    public ThemedChip paper() {
+        this.paper = true;
+        return this;
+    }
+
     @Override
     public void onPress(@NonNull InputWithModifiers input) {
         action.run();
@@ -86,9 +94,14 @@ public final class ThemedChip extends AbstractButton {
             // reads as the wash settling into the selection rather than a swap.
             float wash = hover.eased(active && lit && !on, UiMotion.HOVER_MS);
             float pick = select.eased(on, UiMotion.HOVER_MS);
-            McStylePanel.drawThemedButtonEased(g, getX(), getY(), getWidth(), getHeight(),
-                    McStylePanel.ButtonTone.NEUTRAL, active, wash);
-            if (pick > 0.01f) {
+            if (paper) {
+                McStylePanel.drawPaperButtonEased(g, getX(), getY(), getWidth(), getHeight(),
+                        on ? McStylePanel.ButtonTone.SELECT : McStylePanel.ButtonTone.NEUTRAL, active, wash);
+            } else {
+                McStylePanel.drawThemedButtonEased(g, getX(), getY(), getWidth(), getHeight(),
+                        McStylePanel.ButtonTone.NEUTRAL, active, wash);
+            }
+            if (!paper && pick > 0.01f) {
                 McStylePanel.drawThemedButton(g, getX(), getY(), getWidth(), getHeight(),
                         McStylePanel.ButtonTone.SELECT, state, UiMotion.alpha(pick));
             }
@@ -105,7 +118,7 @@ public final class ThemedChip extends AbstractButton {
         String text = UiText.fit(font, getMessage().getString(), getWidth() - 2 * EDGE_PAD);
         g.drawString(font, text, getX() + (getWidth() - font.width(text)) / 2,
                 getY() + (getHeight() - font.lineHeight) / 2 + 1,
-                active ? ink : inkOff, false);
+                paper ? active ? WizardsPalette.PAGE_INK : WizardsPalette.PAGE_INK_3 : active ? ink : inkOff, false);
     }
 
     @Override

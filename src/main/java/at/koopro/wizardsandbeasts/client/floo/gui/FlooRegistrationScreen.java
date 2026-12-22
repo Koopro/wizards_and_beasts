@@ -2,7 +2,8 @@ package at.koopro.wizardsandbeasts.client.floo.gui;
 
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
-import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
+import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.util.GuiScaleHelper;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedTextField;
@@ -32,7 +33,11 @@ import org.lwjgl.glfw.GLFW;
 public class FlooRegistrationScreen extends Screen {
 
     private static final int PANEL_W = 280;
-    private static final int PANEL_H = 172;
+    private static final int PANEL_H = 176;
+    /** The printed border round it, whose ornaments repeat every eight pixels. */
+    private static final int FRAME = 12;
+    private static final int FORM_W = PANEL_W + 2 * FRAME;
+    private static final int FORM_H = PANEL_H + 2 * FRAME;
     /** The Authority's letterhead band across the top: soot green with the green fire of the Floo along its foot. */
     private static final int BAND_H = 34;
     private static final int BAND = 0xFF1C4A24;
@@ -48,11 +53,6 @@ public class FlooRegistrationScreen extends Screen {
     private static final int CHOICE_W = 170;
     private static final int CHOICE_H = 22;
 
-    /**
-     * Ministry memo stock: this is a form filed with the Floo Network Authority, not the grate
-     * itself, so it is cut from the Ministry's paper rather than the hearth's soot.
-     */
-    private static final GuiSkin SKIN = GuiSkin.MINISTRY_MEMO;
     /** Smallest a nine-sliced control can be drawn: two 8px borders plus a pixel of face. */
     private static final int MIN_SKINNED = 2 * WizardsMetrics.PANEL_SPRITE_BORDER + 2;
 
@@ -75,14 +75,23 @@ public class FlooRegistrationScreen extends Screen {
         this.feeKnuts = feeKnuts;
     }
 
+    /** Where the form's own space begins, inside its border. */
+    private int left() {
+        return layout.panelX() + layout.s(FRAME);
+    }
+
+    private int top() {
+        return layout.panelY() + layout.s(FRAME);
+    }
+
     @Override
     protected void init() {
         super.init();
-        layout = GuiScaleHelper.Layout.panel(width, height, PANEL_W, PANEL_H);
-        int px = layout.panelX();
-        int py = layout.panelY();
-        int panelW = layout.panelW();
-        int panelH = layout.panelH();
+        layout = GuiScaleHelper.Layout.panel(width, height, FORM_W, FORM_H);
+        int px = left();
+        int py = top();
+        int panelW = layout.s(PANEL_W);
+        int panelH = layout.s(PANEL_H);
 
         // A well pressed into the form, in the memo's ink: vanilla's field is a black box with
         // white text, which cannot sit on a sheet of paper.
@@ -90,7 +99,7 @@ public class FlooRegistrationScreen extends Screen {
                 panelW - layout.s(24), Math.max(MIN_SKINNED, layout.s(18)),
                 Component.translatable("floo.wizards_and_beasts.gui.register.field"))
                 .inkHint(Component.translatable("floo.wizards_and_beasts.gui.register.field"))
-                .skin(SKIN);
+                .paper();
         addressField.setMaxLength(ADDRESS_MAX_LENGTH);
         addressField.setValue(initialAddress);
         addressField.setResponder(text -> refreshSubmit());
@@ -101,15 +110,15 @@ public class FlooRegistrationScreen extends Screen {
         int btnH = Math.max(MIN_SKINNED, layout.s(18));
         int btnW = layout.s(124);
         int btnY = py + panelH - layout.s(12) - btnH;
-        submitButton = addRenderableWidget(ThemedButton.skinned(
+        submitButton = addRenderableWidget(new ThemedButton(
                 px + panelW / 2 - btnW - layout.s(4), btnY, btnW, btnH,
                 Component.translatable("floo.wizards_and_beasts.gui.register.submit"),
-                this::onSubmit, SKIN));
+                this::onSubmit).paper().tone(McStylePanel.ButtonTone.CONFIRM));
 
-        addRenderableWidget(ThemedButton.skinned(
+        addRenderableWidget(new ThemedButton(
                 px + panelW / 2 + layout.s(4), btnY, btnW, btnH,
                 Component.translatable("floo.wizards_and_beasts.gui.button.cancel"),
-                this::onClose, SKIN));
+                this::onClose).paper());
 
         refreshSubmit();
     }
@@ -136,11 +145,11 @@ public class FlooRegistrationScreen extends Screen {
     @Override
     public void render(@NonNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderMenuBackground(graphics);
-        int px = layout.panelX();
-        int py = layout.panelY();
-        int panelW = layout.panelW();
+        int px = left();
+        int py = top();
+        int panelW = layout.s(PANEL_W);
 
-        McStylePanel.drawSkinPanel(graphics, SKIN, px, py, panelW, layout.panelH());
+        McStylePanel.drawPaperForm(graphics, layout.panelX(), layout.panelY(), layout.panelW(), layout.panelH());
         int bandBottom = py + layout.s(BAND_H);
         graphics.fill(px + layout.s(6), py + layout.s(6), px + panelW - layout.s(6), bandBottom, BAND);
         // Tongues of green fire along the band's foot, of a few fixed heights so they never read as a pattern.
@@ -150,14 +159,14 @@ public class FlooRegistrationScreen extends Screen {
             graphics.fill(x, bandBottom - h, x + layout.s(4), bandBottom, FIRE);
             graphics.fill(x + layout.s(1), bandBottom - h + layout.s(2), x + layout.s(3), bandBottom, FIRE_LIGHT);
         }
-        graphics.drawString(font, Component.translatable("floo.wizards_and_beasts.gui.register.authority"),
-                px + layout.s(12), py + layout.s(10), BAND_INK, false);
-        graphics.drawString(font, this.title, px + layout.s(12), py + layout.s(20), BAND_INK_2, false);
+        UiText.heading(graphics, font, Component.translatable("floo.wizards_and_beasts.gui.register.authority"),
+                px + layout.s(12), py + layout.s(11), panelW - layout.s(24), BAND_INK);
+        graphics.drawString(font, this.title, px + layout.s(12), py + layout.s(20) + 1, BAND_INK_2, false);
 
         graphics.drawString(font, Component.translatable("floo.wizards_and_beasts.gui.register.prompt"),
-                px + layout.s(12), py + layout.s(40), SKIN.muted(), false);
+                px + layout.s(12), py + layout.s(40), WizardsPalette.PAGE_INK_2, false);
         graphics.drawString(font, Component.translatable("floo.wizards_and_beasts.gui.register.who"),
-                px + layout.s(12), py + layout.s(74), SKIN.muted(), false);
+                px + layout.s(12), py + layout.s(74), WizardsPalette.PAGE_INK_2, false);
         tickBox(graphics, px, py, PRIVATE_Y, !isPublic, "private", mouseX, mouseY);
         tickBox(graphics, px, py, PUBLIC_Y, isPublic, "public", mouseX, mouseY);
 
@@ -185,19 +194,19 @@ public class FlooRegistrationScreen extends Screen {
         int y = py + layout.s(rowY);
         int box = layout.s(9);
         boolean hovered = inChoice(rowY, mouseX, mouseY);
-        graphics.renderOutline(x, y, box, box, hovered ? FIRE : SKIN.ink());
+        graphics.renderOutline(x, y, box, box, hovered ? FIRE : WizardsPalette.PAGE_INK);
         if (ticked) {
             graphics.drawString(font, "✔", x + 1, y, FIRE, false);
         }
         graphics.drawString(font, Component.translatable("floo.wizards_and_beasts.gui.register." + which),
-                x + layout.s(14), y + 1, SKIN.ink(), false);
+                x + layout.s(14), y + 1, WizardsPalette.PAGE_INK, false);
         graphics.drawString(font, Component.translatable("floo.wizards_and_beasts.gui.register." + which + ".note"),
-                x + layout.s(14), y + layout.s(11), SKIN.muted(), false);
+                x + layout.s(14), y + layout.s(11), WizardsPalette.PAGE_INK_2, false);
     }
 
     private boolean inChoice(int rowY, double mouseX, double mouseY) {
-        int x = layout.panelX() + layout.s(CHOICE_X);
-        int y = layout.panelY() + layout.s(rowY);
+        int x = left() + layout.s(CHOICE_X);
+        int y = top() + layout.s(rowY);
         return mouseX >= x && mouseX < x + layout.s(CHOICE_W) && mouseY >= y && mouseY < y + layout.s(CHOICE_H);
     }
 

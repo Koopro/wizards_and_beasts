@@ -37,9 +37,9 @@ public final class StatHudOverlay {
      * 2026-11-18: a parchment slip, each stat in its {@link StatStyle} ink with a swatch, as on the sheet's Measure.
      * The old panel was a translucent black box with grey text and only Power coloured (lilac).
      */
-    private static final int PRODIGY_COLOR = WizardsPalette.GILT_DARK;
+    private static final int PRODIGY_COLOR = WizardsPalette.BOARD_BRASS;
     /** Training percentage: dimmer than the stat, which is the number that actually matters. */
-    private static final int TRAINING_COLOR = WizardsPalette.PAGE_INK_3;
+    private static final int TRAINING_COLOR = WizardsPalette.BOARD_INK_3;
     /** Inside the slip's torn edge. */
     private static final int PADDING = 7;
     private static final int ROW_HEIGHT = 10;

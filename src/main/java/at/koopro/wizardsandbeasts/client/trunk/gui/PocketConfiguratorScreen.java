@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.client.trunk.gui;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.widget.CyclerWidget;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
 import at.koopro.wizardsandbeasts.network.trunk.PocketConfigC2SPayload;
@@ -151,20 +152,20 @@ public class PocketConfiguratorScreen extends AbstractContainerScreen<PocketConf
         int contentX = leftPos + WizardsMetrics.SPACE_XL;
         int inner = imageWidth - 2 * WizardsMetrics.SPACE_XL;
 
-        // Written on the sheet, unshadowed: a shadow on paper reads as a smudge.
-        Component title = Component.translatable("gui.wizards_and_beasts.pocket_configurator.title");
+        // Written on the board, unshadowed.
+        Component title = UiText.small(Component.translatable("gui.wizards_and_beasts.pocket_configurator.title"));
         g.drawString(font, title, leftPos + (imageWidth - font.width(title)) / 2, topPos + TITLE_Y,
-                WizardsPalette.PAGE_INK, false);
+                WizardsPalette.BOARD_INK, false);
 
         int radiusY = topPos + radiusRowY();
         g.drawString(font, Component.translatable("gui.wizards_and_beasts.pocket_configurator.size"),
-                contentX, radiusY - WizardsMetrics.LINE_BODY, WizardsPalette.PAGE_INK_2, false);
+                contentX, radiusY - WizardsMetrics.LINE_BODY, WizardsPalette.BOARD_INK_2, false);
         renderRadiusTrack(g, contentX + STEP_W + WizardsMetrics.SPACE_M, radiusY,
                 inner - 2 * (STEP_W + WizardsMetrics.SPACE_M));
 
         int biomeY = topPos + biomeRowY();
         g.drawString(font, Component.translatable("gui.wizards_and_beasts.pocket_configurator.biome"),
-                contentX, biomeY - WizardsMetrics.LINE_BODY, WizardsPalette.PAGE_INK_2, false);
+                contentX, biomeY - WizardsMetrics.LINE_BODY, WizardsPalette.BOARD_INK_2, false);
         // The cycler draws only its label panel; its two arrows are registered widgets and have
         // already been drawn by super.render above.
         biomeCycler.renderLabel(g);
@@ -185,12 +186,12 @@ public class PocketConfiguratorScreen extends AbstractContainerScreen<PocketConf
         if (fillW > 0) {
             g.fill(x + WizardsMetrics.SPACE_S, y + WizardsMetrics.SPACE_S,
                     x + WizardsMetrics.SPACE_S + fillW, y + ROW_H - WizardsMetrics.SPACE_S,
-                    WizardsPalette.GILT);
+                    WizardsPalette.BOARD_BRASS);
         }
         Component value = Component.translatable(
                 "gui.wizards_and_beasts.pocket_configurator.radius", localRadius);
         g.drawString(font, value, x + (w - font.width(value)) / 2,
-                y + (ROW_H - font.lineHeight) / 2 + 1, WizardsPalette.PAGE_INK, false);
+                y + (ROW_H - font.lineHeight) / 2 + 1, WizardsPalette.BOARD_INK, false);
     }
 
     /** Vanilla's two labels are wrong here: there is no inventory, and the title is drawn centred. */

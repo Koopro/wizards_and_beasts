@@ -82,7 +82,7 @@ public final class ConfirmDialog {
                 + bodyLines * WizardsMetrics.LINE_BODY + WizardsMetrics.SPACE_L + BUTTON_H + pad;
         int x = (screenW - w) / 2;
         int y = (screenH - h) / 2 + Math.round((1f - t) * RISE);
-        UiSurface s = UiSurface.PAGE;
+        UiSurface s = UiSurface.BOARD;
         Ui.panel(g, s, x, y, w, h);
         int cy = Ui.title(g, font, s, title, x + pad, y + pad, textW, null);
         cy = UiText.drawWrapped(g, font, s, UiText.Role.BODY, body, x + pad, cy, textW, 6);
@@ -101,7 +101,7 @@ public final class ConfirmDialog {
         McStylePanel.drawThemedButtonEased(g, r.x(), r.y(), r.w(), r.h(), tone, true, hover);
         String text = UiText.fit(font, label.getString(), r.w() - 2 * WizardsMetrics.SPACE_S);
         g.drawString(font, text, r.x() + (r.w() - font.width(text)) / 2, r.y() + (r.h() - font.lineHeight) / 2 + 1,
-                UiSurface.PAGE.ink(), false);
+                McStylePanel.labelColour(tone, true, false), false);
     }
 
     /** Returns true while open: a modal swallows every click, inside it or not. */

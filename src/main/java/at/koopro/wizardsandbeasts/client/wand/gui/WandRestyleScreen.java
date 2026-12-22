@@ -36,7 +36,7 @@ import java.util.stream.IntStream;
 @NullMarked
 public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final GuiSkin SKIN = GuiSkin.WORKBENCH;
     private static final String KEY = "gui.wizards_and_beasts.wand_restyle.";
 
@@ -63,7 +63,7 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
         this.imageHeight = WandRestyleMenu.GUI_H;
         // Engraved on the brass plate (tools/bench_screen.py).
         this.titleLabelX = 11;
-        this.titleLabelY = 7;
+        this.titleLabelY = 11;
     }
 
     @Override
@@ -114,8 +114,8 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        // The restyle bench (tools/bench_screen.py): the wand turns on the baize, the choices are on the slip, the
-        // wand goes in on the pad and comes out in the box.
+        // The restyle bench (tools/bench_screen.py): the wand turns in its window, the choices are on the card, the
+        // wand goes in on the left and comes out on the right.
         java.util.List<int[]> inventory = new ArrayList<>();
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -128,13 +128,13 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
         BenchChrome.back(g, x, y, imageWidth, WandRestyleMenu.TOP_H, imageHeight, BenchChrome.TOP_RESTYLE,
                 BenchRole.RESTYLE, inventory);
         if (menu.status() == WandRestyleMenu.Status.READY) {
-            Ui.slotTarget(g, x + WandRestyleMenu.RESULT_X, y + WandRestyleMenu.STATION_Y, 0, WizardsPalette.GILT_LIGHT);
+            Ui.slotTarget(g, x + WandRestyleMenu.RESULT_X, y + WandRestyleMenu.STATION_Y, 0, WizardsPalette.BOARD_BRASS_LIGHT);
         }
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, title, titleLabelX, titleLabelY, WizardsPalette.PAGE_INK, false);
+        UiText.heading(g, font, title, titleLabelX, titleLabelY, 150, WizardsPalette.BOARD_INK);
         BenchChrome.tagLabels(g, font, imageWidth, BenchRole.RESTYLE);
         int[] pick = menu.selection();
         for (Aspect aspect : Aspect.values()) {
@@ -164,7 +164,7 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
         int x = leftPos + PREVIEW_X;
         int y = topPos + PREVIEW_Y;
         if (wand.isEmpty()) {
-            wrapped(g, Component.translatable(KEY + "empty"), x + 6, y + PREVIEW_H / 2 - 14, PREVIEW_W - 12, 0xFFEDE4D2);
+            wrapped(g, Component.translatable(KEY + "empty"), x + 6, y + PREVIEW_H / 2 - 14, PREVIEW_W - 12, WizardsPalette.BOARD_INK);
             return;
         }
         if (minecraft == null || minecraft.level == null) {
@@ -178,10 +178,10 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
                 look.elder() ? 0 : look.glint() & 0xFFFFFF, tip,
                 x, y, x + PREVIEW_W, y + PREVIEW_H, null));
         if (WandRestyle.changes(menu.selection())) {
-            g.drawString(font, Component.translatable(KEY + "now"), x + 3, y + 3, 0xFFEDE4D2, false);
+            g.drawString(font, Component.translatable(KEY + "now"), x + 3, y + 3, WizardsPalette.BOARD_INK, false);
             drawScaled(g, wand, x + 3, y + 12, 1.5f);
         }
-        g.drawString(font, Component.translatable(KEY + "drag"), x + 3, y + PREVIEW_H - 11, 0xFFD6CCB8, false);
+        g.drawString(font, Component.translatable(KEY + "drag"), x + 3, y + PREVIEW_H - 11, WizardsPalette.BOARD_INK_2, false);
     }
 
     // ── turning the wand ─────────────────────────────────────────────────
@@ -291,9 +291,9 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
             boolean have = free || WandRestyle.held(items, cost) >= cost.count();
             int lineX = x + (i / perColumn) * column;
             int lineY = y + (i % perColumn) * 9;
-            g.drawString(font, have ? "✔" : "✖", lineX, lineY, have ? 0xFF3E7A3A : 0xFFA03228, false);
+            g.drawString(font, have ? "✔" : "✖", lineX, lineY, have ? S.good() : S.bad(), false);
             GuiText.drawFitted(g, font, cost.label().getString(), lineX + 9, lineY, column - 11,
-                    have ? S.ink() : 0xFFA03228);
+                    have ? S.ink() : S.bad());
         }
     }
 }

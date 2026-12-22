@@ -1,10 +1,25 @@
 # Changelog
 
-> **Status:** Live, updated as work lands · last changed 2026-12-22.
+> **Status:** Live, updated as work lands · last changed 2026-12-23.
 
 All notable changes to this project are documented in this file.
 
 ## [Unreleased]
+
+### Screens, one look (2026-12-23)
+
+- **Changed:** every menu is one dark board with thin brass lines, headings in an old book hand and one kind of button.
+  Before, there were four kinds of button, frames inside frames and a torn paper edge that repeated.
+- **Changed:** the Character Sheet has its ten pages as round medallions along the top and your portrait under a pointed
+  arch. The left and right arrow keys turn the pages too.
+- **Changed:** what is paper in the world looks printed or written: O.W.L. results, licences and the Floo registration are
+  Ministry forms with an ornamented border; journal, brewing log and spell book stay books; diary and Howler stay
+  themselves.
+- **Changed:** on the Marauder's Map animals on another floor are left out, so cave bats no longer stand all over a
+  village. People on another floor are still drawn, pale. A sheep on the hill counts as above ground.
+- **Changed:** names on the map are never written over a dot, and a herd shares one name.
+- **Fixed:** the Marauder's Map opened on "Upper floors" and showed no land when opened in the air or on a fence.
+- **Changed:** career tasks with a long list of potions or spells say it in three words ("Healing potions brewed").
 
 ### Fluffy, the Giant Squid, house-elves and Peeves (2026-12-22)
 

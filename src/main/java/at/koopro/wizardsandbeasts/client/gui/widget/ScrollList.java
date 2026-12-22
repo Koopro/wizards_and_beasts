@@ -198,8 +198,13 @@ public final class ScrollList {
             renderScrollbar(graphics, surface.skin());
             return;
         }
-        if (!surface.dark()) {
+        if (surface.board()) {
             renderScrollbar(graphics);
+            return;
+        }
+        if (!surface.dark()) {
+            McStylePanel.drawPaperScrollbar(graphics, x + width - WizardsMetrics.SCROLLBAR_W, y, height,
+                    scrollable() ? thumbTop() : y, scrollable() ? thumbHeight() : 0);
             return;
         }
         int left = x + width - WizardsMetrics.SCROLLBAR_W + 2;

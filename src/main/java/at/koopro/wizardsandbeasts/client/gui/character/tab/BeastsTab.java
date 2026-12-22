@@ -50,7 +50,7 @@ import java.util.UUID;
 @NullMarked
 public final class BeastsTab extends ScrollingTab {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final String KEY = "gui.wizards_and_beasts.character_sheet.beasts.";
 
     private static final int PORTRAIT = 30;
@@ -157,7 +157,7 @@ public final class BeastsTab extends ScrollingTab {
         pair(g, font, tx, y + 12, tw, doing, S.ink2(),
                 aside, hurt ? S.bad() : S.ink2());
         if (e.alive()) {
-            SheetDraw.bar(g, tx, y + 24, tw, e.bond() / (float) Math.max(1, e.maxBond()), WizardsPalette.PAGE_RUBRIC);
+            SheetDraw.bar(g, tx, y + 24, tw, e.bond() / (float) Math.max(1, e.maxBond()), WizardsPalette.BOARD_BRASS);
         }
     }
 
@@ -272,7 +272,7 @@ public final class BeastsTab extends ScrollingTab {
     /** One bar in four inks, deepest first: each part as long as its share, but never shorter than its label. */
     private static void segments(GuiGraphics g, Font font, int x, int y, int w, Map<DiscoveryTier, Integer> counts, int met) {
         DiscoveryTier[] order = {DiscoveryTier.KNOWN, DiscoveryTier.STUDIED, DiscoveryTier.OBSERVED, DiscoveryTier.ENCOUNTERED};
-        int[] inks = {WizardsPalette.GILT_DARK, S.good(), S.ink2(), S.ink3()};
+        int[] inks = {WizardsPalette.BOARD_BRASS, S.good(), S.ink2(), S.ink3()};
         List<DiscoveryTier> shown = new ArrayList<>();
         int spare = w;
         for (DiscoveryTier tier : order) {

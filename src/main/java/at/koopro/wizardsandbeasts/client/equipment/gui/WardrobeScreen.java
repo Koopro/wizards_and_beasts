@@ -28,7 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The wardrobe (UI renaissance P6): the player's Curios slots as an open armoire. All item moves go through
+ * The wardrobe (UI renaissance P6): the player's Curios slots round a mirror. All item moves go through
  * {@link WardrobeMenu}'s Curios slots on the server; the only extra input is the eye on each look slot, which asks the server
  * to flip Curios' render flag for that slot, and the rail at the bottom, where three outfits can be put by: a click puts
  * one on, Keep writes what hangs in the wardrobe now over the chosen place.
@@ -90,8 +90,8 @@ public final class WardrobeScreen extends AbstractContainerScreen<WardrobeMenu> 
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        // The title is on the brass plate (drawn with the background); only the inventory's label here.
-        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, WizardsPalette.PAGE_INK_2, false);
+        // The title is drawn with the background; only the inventory's label here.
+        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, WizardsPalette.BOARD_INK_2, false);
     }
 
     @Override

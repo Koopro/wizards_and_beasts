@@ -1,6 +1,5 @@
 package at.koopro.wizardsandbeasts.client.wand.gui;
 
-import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
@@ -18,10 +17,8 @@ import at.koopro.wizardsandbeasts.wand.cast.WandStatsResolver;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
@@ -39,10 +36,8 @@ import java.util.Locale;
  */
 public class OllivanderTrialScreen extends AbstractContainerScreen<OllivanderTrialMenu> {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final String KEY = "wandcraft.trial.";
-    private static final Identifier COUNTER = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID,
-            "textures/gui/artefact/ollivander/counter.png");
 
     /** How many wands Ollivander lays out. Fixed by {@link OllivanderTrialMenu}. */
     private static final int TRIALS = 3;
@@ -139,12 +134,12 @@ public class OllivanderTrialScreen extends AbstractContainerScreen<OllivanderTri
 
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        g.blit(RenderPipelines.GUI_TEXTURED, COUNTER, leftPos, topPos, 0f, 0f, GUI_W, GUI_H, GUI_W, GUI_H);
-        UiText.drawFit(g, font, S, title, leftPos + 14, topPos + 11, 126, WizardsPalette.PAGE_INK);
+        Ui.panel(g, S, leftPos, topPos, GUI_W, GUI_H);
+        UiText.heading(g, font, title, leftPos + BOX_X + 2, topPos + 14, BOX_W, WizardsPalette.BOARD_INK);
         for (int i = 0; i < TRIALS; i++) {
             renderBox(g, i, boxAt(mouseX, mouseY) == i);
         }
-        Ui.panel(g, S, leftPos + CARD_X, topPos + CARD_Y, CARD_W, CARD_H);
+        Ui.row(g, S, leftPos + CARD_X, topPos + CARD_Y, CARD_W, CARD_H, false, false);
         renderCard(g);
     }
 
@@ -153,7 +148,7 @@ public class OllivanderTrialScreen extends AbstractContainerScreen<OllivanderTri
         int y = topPos + BOX_Y + index * BOX_STEP;
         boolean selected = menu.getSelectedIndex() == index;
         if (selected || hovered) {
-            g.renderOutline(x - 2, y - 2, BOX_W + 4, BOX_H + 4, selected ? WizardsPalette.GILT_LIGHT : WizardsPalette.GILT_DARK);
+            g.renderOutline(x - 2, y - 2, BOX_W + 4, BOX_H + 4, selected ? WizardsPalette.BOARD_BRASS_LIGHT : WizardsPalette.BOARD_BRASS);
         }
         g.fill(x, y, x + BOX_W, y + BOX_H, BOX_LID);
         g.fill(x + 2, y + 2, x + BOX_W - 2, y + 26, BOX_RIM);
@@ -163,7 +158,7 @@ public class OllivanderTrialScreen extends AbstractContainerScreen<OllivanderTri
         // A wand taken up lies a pixel higher in its box.
         WandSilhouette.draw(g, x + 14, y + (selected ? 13 : 14), ROD_L, tint);
 
-        g.fill(x + 2, y + 28, x + BOX_W - 2, y + BOX_H - 2, WizardsPalette.PAGE);
+        g.fill(x + 2, y + 28, x + BOX_W - 2, y + BOX_H - 2, WizardsPalette.BOARD);
         OllivanderPoolEntry entry = menu.getTrials().get(index);
         Component wood = WandLoreNames.wood(registries(), entry.woodKey());
         int answerW = 0;

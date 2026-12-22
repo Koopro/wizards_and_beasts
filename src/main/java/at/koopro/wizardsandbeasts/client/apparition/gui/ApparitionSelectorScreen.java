@@ -55,7 +55,7 @@ public final class ApparitionSelectorScreen extends Screen {
     private static final int SIDE_W = RIGHT - SIDE_X;
     private static final int BUTTON_Y = 184;
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
 
     private final List<String> dangers;
     private final int margin;
@@ -124,11 +124,11 @@ public final class ApparitionSelectorScreen extends Screen {
         refresh();
         this.renderMenuBackground(g);
         Ui.panel(g, S, px, py, PANEL_W, PANEL_H);
-        UiText.draw(g, font, S, this.title, px + LEFT, py + 11, S.heading());
+        UiText.heading(g, font, this.title, px + LEFT, py + 12, LIST_W, S.ink());
         if (dangers.contains(UNLICENSED)) {
             UiText.drawRight(g, font, S, Component.translatable(KEY + "no_licence"), px + RIGHT, py + 11, S.warn());
         }
-        Ui.hairline(g, S, px + LEFT, py + 22, RIGHT - LEFT);
+        Ui.diamondRule(g, S, px + LEFT, py + 24, RIGHT - LEFT);
         g.fill(px + SIDE_X - 7, py + CONTENT_Y, px + SIDE_X - 6, py + CONTENT_Y + ROWS * ROW_H,
                 (0x80 << 24) | (S.edge() & 0xFFFFFF));
 
@@ -176,7 +176,7 @@ public final class ApparitionSelectorScreen extends Screen {
     private void renderThreeDs(GuiGraphics g) {
         int x = px + SIDE_X;
         int y = py + CONTENT_Y;
-        UiText.drawFit(g, font, S, Component.translatable(KEY + "three_ds"), x, y, SIDE_W, S.heading());
+        UiText.heading(g, font, Component.translatable(KEY + "three_ds"), x, y + 2, SIDE_W, S.heading());
         ApparitionPoint point = chosen();
         boolean ok = point != null && reachable(point);
         String destination = point == null ? "destination.none" : ok ? "destination.known" : "destination.other_world";
@@ -197,7 +197,7 @@ public final class ApparitionSelectorScreen extends Screen {
         int x = px + SIDE_X;
         int y = py + 113;
         Ui.hairline(g, S, x, y, SIDE_W);
-        UiText.drawFit(g, font, S, Component.translatable(KEY + "you_are_now"), x, y + 5, SIDE_W, S.heading());
+        UiText.heading(g, font, Component.translatable(KEY + "you_are_now"), x, y + 6, SIDE_W, S.heading());
         y += 17;
         boolean fit = true;
         for (String danger : dangers) {

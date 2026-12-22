@@ -41,20 +41,20 @@ public final class AttributesTab implements CharacterTab {
 
     private static final String KEY = "gui.wizards_and_beasts.character_sheet.";
 
-    private static final int COLOR_SECTION  = WizardsPalette.PAGE_RUBRIC;
-    private static final int COLOR_LABEL    = WizardsPalette.PAGE_INK_2;
-    private static final int COLOR_VALUE    = WizardsPalette.PAGE_INK;
+    private static final int COLOR_SECTION  = WizardsPalette.BOARD_RUBRIC;
+    private static final int COLOR_LABEL    = WizardsPalette.BOARD_INK_2;
+    private static final int COLOR_VALUE    = WizardsPalette.BOARD_INK;
     /** Empty-bar track. Was {@code 0xFF0D0905}, near-black on the tile these rows replaced — an
      *  attribute sitting at zero looked like a row with no bar at all rather than an empty one,
      *  which is why Armor / Wand Affinity / Beast Resistance read as unfinished. */
-    private static final int COLOR_BAR_TRACK = WizardsPalette.PAGE_SHADE;
-    private static final int COLOR_BAR_FILL  = WizardsPalette.GILT_DARK;
-    private static final int COLOR_PRODIGY   = WizardsPalette.PAGE_RUBRIC;
+    private static final int COLOR_BAR_TRACK = WizardsPalette.BOARD_SHADE;
+    private static final int COLOR_BAR_FILL  = WizardsPalette.BOARD_BRASS;
+    private static final int COLOR_PRODIGY   = WizardsPalette.BOARD_RUBRIC;
     /** The heritage ceiling, marked across the Power spoke of the Measure. */
-    private static final int COLOR_CAP_TICK   = WizardsPalette.PAGE_INK_2;
+    private static final int COLOR_CAP_TICK   = WizardsPalette.BOARD_INK_2;
     /** Effect-line tones. Off pure red/green to match the effects column: parchment ink, not an LED. */
-    private static final int COLOR_EFFECT_GOOD = WizardsPalette.PAGE_GOOD;
-    private static final int COLOR_EFFECT_BAD  = WizardsPalette.PAGE_BAD;
+    private static final int COLOR_EFFECT_GOOD = WizardsPalette.BOARD_GOOD;
+    private static final int COLOR_EFFECT_BAD  = WizardsPalette.BOARD_BAD;
     /** Clear space kept between a truncated label and its right-aligned value. */
     private static final int LABEL_VALUE_GAP = 4;
 
@@ -63,7 +63,7 @@ public final class AttributesTab implements CharacterTab {
 
     /** One stat: two lines of text and the thin line of its training. */
     private static final int STAT_ROW_H = 24;
-    private static final int COLOR_HOW = WizardsPalette.PAGE_INK_3;
+    private static final int COLOR_HOW = WizardsPalette.BOARD_INK_3;
 
     /** A stat line's wash under the pointer: a tint of the page in the stat's ink, never a coloured block. */
     private static final int LINE_WASH_HOVER = 0x2C;
@@ -134,7 +134,7 @@ public final class AttributesTab implements CharacterTab {
             } else {
                 // Before the first sync the five stats used to be simply absent, and the page read as if the
                 // character had none. Say it is on its way instead, in the space the section will take.
-                Ui.loadingState(g, font, UiSurface.PAGE, new Ui.Rect(cx, cy, innerW, MEASURE_LOADING_H),
+                Ui.loadingState(g, font, UiSurface.BOARD, new Ui.Rect(cx, cy, innerW, MEASURE_LOADING_H),
                         Component.translatable(KEY + "stats.loading"));
                 cy += MEASURE_LOADING_H + 4;
             }
@@ -142,7 +142,7 @@ public final class AttributesTab implements CharacterTab {
 
         // ── Attributes: the sum of everything currently modifying the character ──
         section(g, font, cx, cy, "attributes");
-        cy += 10;
+        cy += 16;
 
         drawAttributeRows(g, player, cx, cy, innerW, mouseX, mouseY);
         cy += 6 * ATTR_ROW_H + 2;
@@ -187,7 +187,7 @@ public final class AttributesTab implements CharacterTab {
         if (stats == null) return y;
 
         section(g, font, x, y, "stats");
-        y += 10;
+        y += 14;
 
         int powerCap = powerCap();
 
@@ -263,7 +263,7 @@ public final class AttributesTab implements CharacterTab {
             float flash = ClientStatLevelUps.flashStrength(stat);
             if (flash > 0f) {
                 g.fill(x - 2, y - 1, x + w + 2, y + STAT_ROW_H - 2,
-                        ((int) (flash * 64f) << 24) | (WizardsPalette.GILT & 0x00FFFFFF));
+                        ((int) (flash * 64f) << 24) | (WizardsPalette.BOARD_BRASS & 0x00FFFFFF));
             }
             if (hovered(x - 2, y - 1, w + 4, STAT_ROW_H - 1, mouseX, mouseY)) {
                 g.fill(x - 2, y - 1, x + w + 2, y + STAT_ROW_H - 2, StatStyle.wash(stat, LINE_WASH_HOVER));
@@ -389,7 +389,7 @@ public final class AttributesTab implements CharacterTab {
 
     private static void section(@NonNull GuiGraphics g, @NonNull Font font, int x, int y,
                                 @NonNull String id) {
-        Ui.rubric(g, font, Component.translatable(KEY + "section." + id).getString(), x, y);
+        Ui.rubric(g, font, UiSurface.BOARD, Component.translatable(KEY + "section." + id), x, y + 3);
     }
 
     /**

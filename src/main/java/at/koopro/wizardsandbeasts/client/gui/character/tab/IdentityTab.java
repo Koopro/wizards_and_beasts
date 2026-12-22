@@ -88,7 +88,7 @@ import java.util.function.Consumer;
 @NullMarked
 public final class IdentityTab extends ScrollingTab {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final String KEY = "gui.wizards_and_beasts.character_sheet.identity.";
     private static final String CARD = KEY + "card.";
     /** Frames between card rebuilds: about six a second, which is faster than any of their sources changes. */
@@ -212,8 +212,8 @@ public final class IdentityTab extends ScrollingTab {
         int textW = w - 12;
         List<FormattedCharSequence> rows = font.split(how, textW);
         int h = 15 + rows.size() * WizardsMetrics.LINE_TIGHT + 3;
-        g.fill(x, y, x + w, y + h, WizardsPalette.PAGE_LIGHT);
-        g.fill(x, y, x + 2, y + h, WizardsPalette.GILT_DARK);
+        g.fill(x, y, x + w, y + h, WizardsPalette.BOARD_LIGHT);
+        g.fill(x, y, x + 2, y + h, WizardsPalette.BOARD_BRASS);
         int noteW = font.width(note);
         UiText.drawFit(g, font, S, title, x + 7, y + 4, textW - noteW - 6, S.heading());
         UiText.drawRight(g, font, S, note, x + w - 5, y + 4, S.ink2());

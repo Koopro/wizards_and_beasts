@@ -28,7 +28,7 @@ import java.util.List;
 @NullMarked
 final class PlacesSection {
 
-    private static final UiSurface S = UiSurface.PAGE;
+    private static final UiSurface S = UiSurface.BOARD;
     private static final String KEY = "gui.wizards_and_beasts.character_sheet.record.places.";
 
     private static final int COLUMN_GAP = 6;
