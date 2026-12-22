@@ -25,7 +25,6 @@ import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
 import at.koopro.wizardsandbeasts.visual.beam.BeamFadeCycle;
 import at.koopro.wizardsandbeasts.visual.beam.BeamPreset;
-import at.koopro.wizardsandbeasts.visual.beam.BeamShapeKind;
 import at.koopro.wizardsandbeasts.visual.beam.BeamVisual;
 import at.koopro.wizardsandbeasts.visual.beam.BeamVisualDefaults;
 import at.koopro.wizardsandbeasts.visual.beam.BeamVisualProperty;
@@ -76,7 +75,11 @@ final class BeamBrowserPanel extends AdminBrowserPanel<BeamSummary> {
             BeamVisualProperty.ENABLED, BeamVisualProperty.SHAPE, BeamVisualProperty.CORE_COLOR,
             BeamVisualProperty.GLOW_COLOR, BeamVisualProperty.CORE_WIDTH, BeamVisualProperty.CORE_HEIGHT,
             BeamVisualProperty.CORE_BRIGHTNESS, BeamVisualProperty.GLOW_BRIGHTNESS, BeamVisualProperty.GLOW_SHELLS,
-            BeamVisualProperty.SPARK_DENSITY, BeamVisualProperty.SPIN, BeamVisualProperty.ADDITIVE);
+            BeamVisualProperty.SPARK_DENSITY, BeamVisualProperty.SPIN, BeamVisualProperty.ADDITIVE,
+            BeamVisualProperty.CORE_ADDITIVE);
+    private static final List<BeamVisualProperty> MOTION = List.of(
+            BeamVisualProperty.PULSE, BeamVisualProperty.PULSE_TICKS, BeamVisualProperty.FLARE_SIZE,
+            BeamVisualProperty.END_SPARKS);
     private static final List<BeamVisualProperty> LIGHTNING = List.of(
             BeamVisualProperty.SEGMENTS, BeamVisualProperty.JITTER, BeamVisualProperty.CRACKLE_TICKS);
     private static final List<BeamVisualProperty> FADE = List.of(
@@ -247,6 +250,11 @@ final class BeamBrowserPanel extends AdminBrowserPanel<BeamSummary> {
 
         doc = header(doc + 4, Component.translatable(KEY + "look"));
         for (BeamVisualProperty property : LOOK) {
+            doc = row(host, font, BeamVisualSettingProvider.id(entry.spell(), property), doc, rowW);
+        }
+        doc = header(doc + 4, Component.translatable(KEY + "motion"));
+        doc = wrap(font, doc, rowW, Component.translatable(KEY + "motion_note"), AdminTheme.INK_3);
+        for (BeamVisualProperty property : MOTION) {
             doc = row(host, font, BeamVisualSettingProvider.id(entry.spell(), property), doc, rowW);
         }
         doc = header(doc + 4, Component.translatable(KEY + "lightning"));
@@ -496,7 +504,11 @@ final class BeamBrowserPanel extends AdminBrowserPanel<BeamSummary> {
         float alpha = BeamFadeCycle.alpha(clock + partial, visual.fadeInTicks(), visual.fadeOutTicks());
         BeamPreviewViewport.draw(g, visual, alpha, clock, partial, detailX + 1, vy + 1, detailX + width - 1, vy + VIEW_H - 1);
         g.drawString(font, label, detailX + 4, vy + 3, AdminTheme.FRAME_TEXT, false);
-        String shape = visual.shape() == BeamShapeKind.LIGHTNING ? "ϟ" : "—";
+        String shape = switch (visual.shape()) {
+            case LIGHTNING -> "ϟ";
+            case TETHER -> "◡";
+            case LASER -> "—";
+        };
         g.drawString(font, shape + String.format(Locale.ROOT, " %d×%d px", visual.coreWidth(), visual.coreHeight()),
                 detailX + width - 4 - font.width(shape + " 00×00 px"), vy + 3, AdminTheme.FRAME_TEXT_DIM, false);
     }

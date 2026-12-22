@@ -7,7 +7,7 @@ import org.jspecify.annotations.NullMarked;
  *
  * <p>Backed by {@code VfxBudget} (config {@code vfxQuality}); overridden for the session by {@code /wandb debug beam preset low|medium|high} (relayed by {@code BeamPresetS2CPayload}) and by the
  * Visuals → Debug tab. It used to land only in the legacy {@code client.wand.BeamSettings}, which the live renderer
- * never reads, so the command changed nothing on screen. {@code LOW} drops the sparks, keeps one glow shell and caps a
+ * never reads, so the command changed nothing on screen. {@code LOW} drops the sparks (along the rod and at its end), keeps two glow shells and caps a
  * bolt at four segments; {@code MEDIUM} and {@code HIGH} both draw the full look — this renderer has nothing beyond it.
  *
  * <p>Applied to beams in the world only; the Control Center's preview always shows the look as authored.
@@ -18,6 +18,8 @@ public final class BeamQuality {
     public enum Level { LOW, MEDIUM, HIGH }
 
     private static final int LOW_MAX_SEGMENTS = 4;
+    /** LOW keeps the two inner shells, so a six-shell beam still reads as a lit rod and not a bare line. */
+    private static final int LOW_MAX_SHELLS = 2;
 
     private BeamQuality() {}
 
@@ -36,8 +38,7 @@ public final class BeamQuality {
         if (level() != Level.LOW) {
             return style;
         }
-        return new BeamStyle(style.width(), style.height(), style.coreColor(), style.glowColor(), style.coreOpacity(),
-                style.glowOpacity(), Math.min(1, style.bloomLayers()), style.spin(), style.additive(), 0f);
+        return style.capped(LOW_MAX_SHELLS, 0f, 0f);
     }
 
     public static BeamShape apply(BeamShape shape) {

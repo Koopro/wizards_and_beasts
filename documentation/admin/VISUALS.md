@@ -1,6 +1,6 @@
 # Visuals administration and the beam editor
 
-> **Status:** Reference · last changed 2026-10-21. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2026-12-22. Describes the system as designed; where it disagrees with the code, the code wins.
 
 Phase 7 of the Control Center, built on `ADMIN_FRAMEWORK.md` and following the patterns of `ADMIN_WANDS_BROOMS.md`.
 It adds the **Visuals** section with seven tabs:
@@ -21,8 +21,8 @@ production renderer a render state.
 
 | Piece | Where | Notes |
 |---|---|---|
-| Beam renderer | `client.beam`: `BeamEntity` (client-only, one per caster), `BeamEntityRenderer`, `Laser` / `Lightning`, `BeamGeometry`, `BeamRenderTypes` | whole-pixel boxes, ≤2 glow shells, sparks, additive or alpha blend |
-| Per-spell look | `BeamAppearance` (hard-coded table) | crucio bolt, avada 3px jet, aguamenti laser, leviosa draws nothing |
+| Beam renderer | `client.beam`: `BeamEntity` (client-only, one per caster, or a short flash), `BeamEntityRenderer`, `Laser` / `Lightning` / `Tether`, `BeamGeometry`, `BeamRenderTypes` | whole-pixel boxes, ≤6 glow shells, pulse, wand flare, sparks along and at the end, additive or alpha glow, core blended apart when it must stay solid |
+| Per-spell look | `BeamVisualDefaults` (in code), translated by `BeamAppearance` | since 2026-12-22 in the Palladium-like look: crucio 3px crimson bolt, avada 4px white core in six green shells, aguamenti 4px water jet, leviosa a faint tether; flashes: accio tether to what it pulls, the Patronus's silver stream |
 | Beam channel | `WandBeamChannelLogic` → `BeamChannelS2CPayload` (who channels what, re-announced on an interval) | the client re-traces origin/target every frame |
 | Debug editor | `BeamStyleEditor` + `BeamStyleScreen` (`/wandb debug beam edit`) | a global override of every beam on one client |
 | Quality preset | `/wandb debug beam preset low|medium|high` → `BeamPresetS2CPayload` | **dead end**: fed `client.wand.BeamSettings`, which the live renderer never reads |
@@ -48,23 +48,28 @@ camera kick riding on it), never whether or how the beam acts.
 
 ## 3. What is editable
 
-Settings `wizards_and_beasts:beam/<spell>/<property>` (section Visuals, capability `admin.visual`), for the four beam
-spells (`crucio`, `avada_kedavra`, `aguamenti`, `wingardium_leviosa`):
+Settings `wizards_and_beasts:beam/<spell>/<property>` (section Visuals, capability `admin.visual`), for the four held
+beam spells (`crucio`, `avada_kedavra`, `aguamenti`, `wingardium_leviosa`) and the two flashes drawn for a moment at the
+cast (`accio`, `expecto_patronum`; `impact_intensity` does nothing for those):
 
 | Property | Type | Renderer |
 |---|---|---|
-| `enabled` | bool | beam drawn at all (Leviosa ships off) |
-| `shape` | LASER / LIGHTNING | `Laser` / `Lightning` |
+| `enabled` | bool | beam drawn at all |
+| `shape` | LASER / LIGHTNING / TETHER | `Laser` / `Lightning` / `Tether` (a line sagging between wand and load) |
 | `core_color`, `glow_color` | `#RRGGBB` | rod colour; shells + sparks |
 | `core_width`, `core_height` | int 1–12 px | whole pixels, as `BeamGeometry` rounds |
 | `core_brightness`, `glow_brightness` | 0–1 | opacities (brightness under additive blend) |
-| `glow_shells` | int 0–2 | `BeamGeometry` draws at most two |
+| `glow_shells` | int 0–6 | whole-pixel shells; one or two keep the old stepped pair, more ramp from 0.9 to 0.12 opacity |
 | `spark_density` | 0–1 | share of spark candidates lit (was the constant 96/256 = 0.375) |
 | `spin` | −20–20 °/tick | rod rotation |
 | `additive` | bool | additive vs alpha pipeline |
 | `segments`, `jitter`, `crackle_ticks` | 1–32, 0–24 px, 1–40 | lightning only |
 | `fade_in_ticks`, `fade_out_ticks` | 0–40 | alpha only; a fading beam's reach is frozen, nothing acts |
 | `impact_intensity` | 0–2 | server-side scale of the beam's impact bursts |
+| `core_additive` | bool | off draws a solid rod inside an additive glow (two draws); ignored under an alpha glow |
+| `pulse`, `pulse_ticks` | 0–1, 2–80 | the glow breathes between 1 − pulse and full; the outer shell hardest |
+| `flare_size` | int 0–8 px | a knot of the core's light at the wand tip, in up to two shells |
+| `end_sparks` | 0–1 | share of 16 whole-pixel sparks lit around the beam's end |
 
 **Deliberately not offered** (the renderer has no such thing): length (gameplay), trail, trail length, taper (the
 style guide keeps beams on whole-pixel boxes), a beam sound (beam casts play none), impact effect type (the burst's

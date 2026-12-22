@@ -62,7 +62,15 @@ public class BeamEntityRenderer extends EntityRenderer<BeamEntity, BeamRenderSta
         state.progress = beam.getProgress(partialTick);
 
         Entity caster = beam.level().getEntity(beam.getCasterId());
-        if (caster instanceof Player player) {
+        Entity anchor = beam.getAnchorId() == -1 ? null : beam.level().getEntity(beam.getAnchorId());
+        if (caster instanceof LivingEntity living && anchor != null) {
+            // A tether: from the wand tip to the middle of what it holds, wherever that has got to this frame.
+            Vec3 reference = beam.getPosition(partialTick);
+            state.origin = WandTipTracker.resolve(living, partialTick).subtract(reference);
+            state.target = anchor.getPosition(partialTick).add(0.0, anchor.getBbHeight() * 0.5, 0.0)
+                    .subtract(reference);
+            state.valid = true;
+        } else if (caster instanceof Player player) {
             // Same resolver the server aims with, ramped the same way, so the drawn end and the
             // point where damage resolves cannot drift apart. The start is still the wand tip —
             // the ray is eye-anchored, the optics are not.

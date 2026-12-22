@@ -18,7 +18,7 @@ public record Laser() implements BeamShape {
     @Override
     public void render(BeamStyle style, Vec3 origin, Vec3 target, float progress, int seed,
                        PoseStack poseStack, SubmitNodeCollector collector, int ticks, float partialTick) {
-        collector.submitCustomGeometry(poseStack, BeamRenderTypes.forStyle(style), (pose, consumer) ->
-                BeamGeometry.segment(style, origin, target, progress, pose.pose(), consumer, ticks, partialTick));
+        BeamGeometry.submitPath(style, new Vec3[] {origin, target}, progress, seed, poseStack, collector, ticks,
+                partialTick);
     }
 }

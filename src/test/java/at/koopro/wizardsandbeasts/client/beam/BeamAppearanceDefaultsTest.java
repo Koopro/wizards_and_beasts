@@ -11,82 +11,78 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The default beams must look exactly as they did before the Visuals section existed. The expected values are the
- * table {@code BeamAppearance} carried (copied here, glow curve included), compared as the renderer draws them: glow
- * shells capped at two (what {@code BeamGeometry} ever drew), sparks at 96/256, no fades.
+ * The authored beams as the renderer receives them. Redrawn 2026-12-22 after the owner asked for beams like the
+ * Palladium mod's: thick rods in up to six whole-pixel shells, a pulse, a flare at the wand, sparks at the end. The
+ * colours that must stay themselves by day (Avada green, Crucio red, Aguamenti water) stay alpha-blended.
  */
 class BeamAppearanceDefaultsTest {
 
-    private static final int RED = 0xFFC03030;
+    private static final int RED = 0xFFFF0044;
     private static final int GREEN = 0xFF00FF00;
-    private static final int BLUE = 0xFF3070E0;
-
-    /** The glow curve BeamAppearance shipped with, verbatim. */
-    private static int oldGlowFor(int color) {
-        float r = ((color >> 16) & 0xFF) / 255f;
-        float g = ((color >> 8) & 0xFF) / 255f;
-        float b = (color & 0xFF) / 255f;
-        return ((int) (brighten(r) * 255f) << 16) | ((int) (brighten(g) * 255f) << 8) | (int) (brighten(b) * 255f);
-    }
-
-    private static float brighten(float channel) {
-        final float amount = 0.32f;
-        return Math.min(1f, channel + (1f - channel) * amount * channel + amount * 0.15f);
-    }
-
-    private static void assertDrawsLike(BeamStyle expected, BeamStyle actual) {
-        assertEquals(Math.round(expected.width()), Math.round(actual.width()), "width");
-        assertEquals(Math.round(expected.height()), Math.round(actual.height()), "height");
-        assertEquals(expected.coreColor() & 0xFFFFFF, actual.coreColor() & 0xFFFFFF, "core colour");
-        assertEquals(expected.glowColor() & 0xFFFFFF, actual.glowColor() & 0xFFFFFF, "glow colour");
-        assertEquals(expected.coreOpacity(), actual.coreOpacity(), 1e-6, "core opacity");
-        assertEquals(expected.glowOpacity(), actual.glowOpacity(), 1e-6, "glow opacity");
-        assertEquals(Math.min(2, expected.bloomLayers()), Math.min(2, actual.bloomLayers()), "shells drawn");
-        assertEquals(expected.spin(), actual.spin(), 1e-6, "spin");
-        assertEquals(expected.additive(), actual.additive(), "blend");
-        assertEquals(96, Math.round(actual.sparkDensity() * 256f), "spark share");
-    }
+    private static final int BLUE = 0xFF33AAFF;
+    private static final int PALE_BLUE = 0xFF88CCFF;
 
     private static BeamAppearance.Appearance of(String spell, int color) {
         BeamVisual visual = BeamVisualDefaults.forSpell(spell, color);
         assertNotNull(visual, spell);
-        BeamAppearance.Appearance look = BeamAppearance.of(visual);
-        assertEquals(0, look.fadeInTicks());
-        assertEquals(0, look.fadeOutTicks());
-        return look;
+        assertTrue(visual.enabled(), spell + " ships switched off");
+        return BeamAppearance.of(visual);
     }
 
+    /** Film: a crackling red stream. A bolt with a three-pixel rod in five shells of the spell's own red. */
     @Test
-    void crucioIsTheSameBolt() {
-        BeamAppearance.Appearance look = of(BeamVisualDefaults.CRUCIO, RED);
-        assertDrawsLike(BeamStyle.lightning(oldGlowFor(RED)), look.style());
-        assertEquals(new Lightning(6, 4f, 2), look.shape());
+    void crucioIsAThickRedBolt() {
+        BeamStyle style = of(BeamVisualDefaults.CRUCIO, RED).style();
+        assertEquals(new Lightning(7, 5f, 2), of(BeamVisualDefaults.CRUCIO, RED).shape());
+        assertEquals(3, Math.round(style.width()));
+        assertEquals(5, style.bloomLayers());
+        assertEquals(0xFF0044, style.glowColor() & 0xFFFFFF, "the glow is the spell's colour, not a pink lift of it");
+        assertFalse(style.additive(), "an additive red reads pink against the sky");
+        assertTrue(style.flareSize() > 0 && style.endSparks() > 0f);
     }
 
-    /**
-     * Redrawn 2026-11-13 (alpha-blended, so the curse stays green against the sky), then 2026-11-17 (owner: "white
-     * core for the beams"): a white-hot core in green shells.
-     */
+    /** "A jet of green light" (GoF 1): a white-hot rod four pixels thick in six green shells, alpha-blended. */
     @Test
-    void avadaIsAWhiteCoreInGreen() {
+    void avadaIsAThickWhiteCoreInGreen() {
         BeamAppearance.Appearance look = of(BeamVisualDefaults.AVADA, GREEN);
-        assertDrawsLike(new BeamStyle(2.0f, 2.0f, 0xEAFFEF, 0x3CFF6A, 1.0f, 0.85f, 2, 0f, false), look.style());
+        BeamStyle style = look.style();
         assertInstanceOf(Laser.class, look.shape());
+        assertEquals(4, Math.round(style.width()));
+        assertEquals(BeamStyle.MAX_SHELLS, style.bloomLayers());
+        assertEquals(0xEEFFF2, style.coreColor() & 0xFFFFFF);
+        assertEquals(0x2EE85C, style.glowColor() & 0xFFFFFF);
+        assertFalse(style.additive(), "an additive green reads cyan against the sky");
+        assertTrue(style.pulse() > 0f, "the curse breathes");
     }
 
-    /** Redrawn 2026-11-13 (spell pass): water blue, alpha-blended; it was a white laser that read as light. */
+    /** HBP 26-27: a jet of water, alpha-blended so it reads as water and not as light. */
     @Test
-    void aguamentiIsAJetOfWater() {
+    void aguamentiIsAThickJetOfWater() {
         BeamAppearance.Appearance look = of(BeamVisualDefaults.AGUAMENTI, BLUE);
-        assertDrawsLike(new BeamStyle(2.0f, 2.0f, 0x3A8CFF, 0x9ADCFF, 0.95f, 0.6f, 2, 0f, false), look.style());
         assertInstanceOf(Laser.class, look.shape());
+        assertEquals(4, look.style().bloomLayers());
+        assertFalse(look.style().additive());
+    }
+
+    /** Owner's choice 2026-12-22: Leviosa now hangs a faint tether on what it lifts. */
+    @Test
+    void leviosaHangsAThinTether() {
+        BeamAppearance.Appearance look = of(BeamVisualDefaults.LEVIOSA, PALE_BLUE);
+        assertInstanceOf(Tether.class, look.shape());
+        assertEquals(1, Math.round(look.style().width()));
+        assertTrue(look.style().glowOpacity() < 0.7f, "a lift must not read as an attack");
     }
 
     @Test
-    void leviosaStillDrawsNothingByDefault() {
-        BeamVisual leviosa = BeamVisualDefaults.forSpell(BeamVisualDefaults.LEVIOSA, BLUE);
-        assertNotNull(leviosa);
-        assertFalse(leviosa.enabled());
+    void theFlashesDrawATetherAndAStream() {
+        BeamAppearance.Appearance accio = of(BeamVisualDefaults.ACCIO, 0xFF9A6BFF);
+        assertInstanceOf(Tether.class, accio.shape());
+        assertTrue(accio.fadeOutTicks() > 0, "the line lets go softly");
+        BeamAppearance.Appearance patronus = of(BeamVisualDefaults.PATRONUS, 0xFFCCDDFF);
+        assertInstanceOf(Laser.class, patronus.shape());
+        assertTrue(patronus.style().splitPasses(), "a solid white rod in an additive silver glow");
+        assertTrue(BeamVisualDefaults.isFlash("wizards_and_beasts:expecto_patronum"));
+        assertFalse(BeamVisualDefaults.isFlash("crucio"));
     }
 
     @Test
@@ -98,12 +94,26 @@ class BeamAppearanceDefaultsTest {
     }
 
     @Test
-    void opacityScaleDimsWithoutChangingShape() {
-        BeamStyle full = BeamStyle.laser(0x44CCFF);
+    void opacityScaleDimsWithoutChangingShapeOrLife() {
+        BeamStyle full = BeamAppearance.of(BeamVisualDefaults.forSpell(BeamVisualDefaults.AVADA, GREEN)).style();
         BeamStyle half = full.withOpacityScale(0.5f);
         assertEquals(full.coreOpacity() * 0.5f, half.coreOpacity(), 1e-6);
         assertEquals(full.glowOpacity() * 0.5f, half.glowOpacity(), 1e-6);
         assertEquals(full.width(), half.width());
+        assertEquals(full.pulse(), half.pulse());
+        assertEquals(full.flareSize(), half.flareSize());
+        assertEquals(full.endSparks(), half.endSparks());
         assertTrue(full == full.withOpacityScale(1f), "a full-brightness scale allocates nothing");
+    }
+
+    /** The old ten-field constructor keeps drawing what it always drew: core blended like the glow, no extras. */
+    @Test
+    void theOldConstructorKeepsTheOldLook() {
+        BeamStyle old = new BeamStyle(2f, 2f, 0xFFFFFF, 0x44CCFF, 1f, 0.55f, 2, 0f, true, 0.375f);
+        assertTrue(old.coreAdditive());
+        assertFalse(old.splitPasses());
+        assertEquals(0f, old.pulse());
+        assertEquals(0, old.flareSize());
+        assertEquals(0f, old.endSparks());
     }
 }

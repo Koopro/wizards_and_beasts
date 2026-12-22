@@ -44,13 +44,14 @@ final class SpellParticles {
     /**
      * A cone or targeted cast's line from the wand: one cue, and each client draws the spell's own line and what
      * happens where it ends (a pull for Accio, frost for Glacius, a glint on a lock for Alohomora). Unknown spells
-     * get the plain tinted line they always had.
+     * get the plain tinted line they always had. {@code reachedEntityId} names what the line reached, or -1; Accio's
+     * tether fastens to it.
      */
-    static void spawnBeam(ServerLevel level, Spell spell, Vec3 from, Vec3 to) {
+    static void spawnBeam(ServerLevel level, Spell spell, Vec3 from, Vec3 to, int reachedEntityId) {
         if (from.distanceToSqr(to) <= 0.0025) return;
         at.koopro.wizardsandbeasts.network.spell.SpellCueS2CPayload.send(level, spell.getId(),
                 at.koopro.wizardsandbeasts.network.spell.SpellCueS2CPayload.Stage.LINE, from, to.subtract(from),
-                1f, spell.getColor(), -1);
+                1f, spell.getColor(), reachedEntityId);
     }
 
     static void spawnBeam(ServerLevel level, Vec3 from, Vec3 to, int argbColor) {

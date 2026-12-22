@@ -1,7 +1,6 @@
 package at.koopro.wizardsandbeasts.client.beam;
 
 import at.koopro.wizardsandbeasts.spell.core.Spell;
-import at.koopro.wizardsandbeasts.visual.beam.BeamShapeKind;
 import at.koopro.wizardsandbeasts.visual.beam.BeamVisual;
 
 import java.util.Optional;
@@ -40,10 +39,13 @@ public final class BeamAppearance {
     public static Appearance of(BeamVisual visual) {
         BeamStyle style = new BeamStyle(visual.coreWidth(), visual.coreHeight(), visual.coreColor(), visual.glowColor(),
                 (float) visual.coreBrightness(), (float) visual.glowBrightness(), visual.glowShells(),
-                (float) visual.spin(), visual.additive(), (float) visual.sparkDensity());
-        BeamShape shape = visual.shape() == BeamShapeKind.LIGHTNING
-                ? new Lightning(visual.segments(), (float) visual.jitter(), visual.crackleTicks())
-                : new Laser();
+                (float) visual.spin(), visual.additive(), (float) visual.sparkDensity(), visual.coreAdditive(),
+                (float) visual.pulse(), visual.pulseTicks(), visual.flareSize(), (float) visual.endSparks());
+        BeamShape shape = switch (visual.shape()) {
+            case LIGHTNING -> new Lightning(visual.segments(), (float) visual.jitter(), visual.crackleTicks());
+            case TETHER -> new Tether(visual.segments(), (float) visual.jitter(), visual.crackleTicks());
+            case LASER -> new Laser();
+        };
         return new Appearance(style, shape, visual.fadeInTicks(), visual.fadeOutTicks());
     }
 }

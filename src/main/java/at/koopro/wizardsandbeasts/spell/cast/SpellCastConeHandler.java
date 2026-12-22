@@ -189,6 +189,7 @@ final class SpellCastConeHandler {
                 .thenComparingDouble(e -> e.distanceToSqr(caster)));
 
         boolean successful = false;
+        Entity firstPulled = null;
         for (Entity entity : entities) {
             Vec3 targetCenter = entity.getBoundingBox().getCenter();
             BlockHitResult los = level.clip(new ClipContext(
@@ -216,9 +217,14 @@ final class SpellCastConeHandler {
             entity.hurtMarked = true;
             entity.fallDistance = 0.0f;
             successful = true;
+            if (firstPulled == null) {
+                firstPulled = entity;
+            }
         }
 
-        SpellHelper.spawnBeam(level, spell, casterEye, casterEye.add(caster.getLookAngle().scale(effectiveRange * 0.65)));
+        // The cue names the first thing pulled (items come first), so each client can hang the tether on it.
+        SpellHelper.spawnBeam(level, spell, casterEye, casterEye.add(caster.getLookAngle().scale(effectiveRange * 0.65)),
+                firstPulled == null ? -1 : firstPulled.getId());
         return successful;
     }
 }

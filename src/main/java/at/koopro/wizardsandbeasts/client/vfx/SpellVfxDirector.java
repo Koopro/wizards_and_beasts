@@ -66,7 +66,12 @@ public final class SpellVfxDirector {
         }
         switch (stage) {
             case HIT_ENTITY, HIT_BLOCK -> hit(id, pos, normal, colour, stage == Stage.HIT_BLOCK);
-            case LINE -> line(id, spell, pos, pos.add(normal), colour);
+            case LINE -> {
+                line(id, spell, pos, pos.add(normal), colour);
+                if (id.equals("accio") && entity != -1) {
+                    accioTether(spellId, pos, entity);
+                }
+            }
             case CHANNEL -> channel(id, pos, colour, entity);
             case RAISE -> {
                 if (id.equals("protego")) {
@@ -347,6 +352,23 @@ public final class SpellVfxDirector {
 
     // ── a cone or targeted cast reaches out ────────────────────────────────────────────────────
 
+    /**
+     * Interp. (Hogwarts Legacy): a thin line from the wand to the first thing Accio pulls, hanging on it while it flies
+     * in and let go when it arrives. The cue carries the pulled entity; the caster is the player whose eye the line
+     * starts at.
+     */
+    static void accioTether(String spellId, Vec3 eye, int pulledId) {
+        net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        net.minecraft.world.entity.player.Player caster = level.getNearestPlayer(eye.x, eye.y - 1.62, eye.z, 1.5, false);
+        if (caster != null) {
+            at.koopro.wizardsandbeasts.client.beam.BeamChannelClient.flash(caster.getId(), spellId, pulledId, 32f,
+                    at.koopro.wizardsandbeasts.visual.beam.BeamVisualDefaults.ACCIO_FLASH_TICKS);
+        }
+    }
+
     static void line(String id, @Nullable Spell spell, Vec3 from, Vec3 to, int c) {
         Vec3 dir = unit(to.subtract(from));
         switch (id) {
@@ -543,8 +565,11 @@ public final class SpellVfxDirector {
                     VfxKit.thinRing(ground, VfxKit.UP, c, 0.4f, 2.2f, 8, 0);
                 }
             }
-            // Film (Prisoner of Azkaban, the lake): a wave of silver light rolls out and drives the dark back.
+            // Film (Prisoner of Azkaban, the lake): a wave of silver light rolls out and drives the dark back. PoA 12:
+            // silver vapour from the wand first; drawn as a short silver stream along the aim before the shape comes.
             case "expecto_patronum" -> {
+                at.koopro.wizardsandbeasts.client.beam.BeamChannelClient.flash(cid, "expecto_patronum", -1, 6f,
+                        at.koopro.wizardsandbeasts.visual.beam.BeamVisualDefaults.PATRONUS_FLASH_TICKS);
                 Vec3 ground = VfxKit.groundBelow(caster.position().add(0, 0.2, 0), 2);
                 Vec3 point = ground != null ? ground : caster.position();
                 VfxKit.shockwave(point.add(0, 0.6, 0), VfxKit.UP, SILVER, 1.0f, 12.0f, 16, 2);

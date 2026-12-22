@@ -18,8 +18,8 @@ import java.util.regex.Pattern;
  *
  * <p>Text is the one representation shared by the admin setting, world storage and the sync payload, so there is one
  * parser: {@link #with} refuses anything malformed or out of bounds rather than clamping it — a refused override is
- * dropped, never bent into a value nobody asked for. The bounds are the renderer's: {@link #GLOW_SHELLS} stops at two
- * because {@code BeamGeometry} draws two, widths are whole pixels because it rounds to them.
+ * dropped, never bent into a value nobody asked for. The bounds are the renderer's: {@link #GLOW_SHELLS} stops at six
+ * because {@code BeamGeometry} draws six, widths are whole pixels because it rounds to them.
  */
 @NullMarked
 public enum BeamVisualProperty {
@@ -33,7 +33,7 @@ public enum BeamVisualProperty {
             (b, t) -> b.coreBrightness = (Double) t),
     GLOW_BRIGHTNESS("glow_brightness", Kind.DECIMAL, 0, 1, 0.05, v -> v.glowBrightness(),
             (b, t) -> b.glowBrightness = (Double) t),
-    GLOW_SHELLS("glow_shells", Kind.INT, 0, 2, 1, v -> v.glowShells(), (b, t) -> b.glowShells = (Integer) t),
+    GLOW_SHELLS("glow_shells", Kind.INT, 0, 6, 1, v -> v.glowShells(), (b, t) -> b.glowShells = (Integer) t),
     SPARK_DENSITY("spark_density", Kind.DECIMAL, 0, 1, 0.05, v -> v.sparkDensity(),
             (b, t) -> b.sparkDensity = (Double) t),
     SPIN("spin", Kind.DECIMAL, -20, 20, 0.5, v -> v.spin(), (b, t) -> b.spin = (Double) t),
@@ -44,7 +44,12 @@ public enum BeamVisualProperty {
     FADE_IN_TICKS("fade_in_ticks", Kind.INT, 0, 40, 1, v -> v.fadeInTicks(), (b, t) -> b.fadeInTicks = (Integer) t),
     FADE_OUT_TICKS("fade_out_ticks", Kind.INT, 0, 40, 1, v -> v.fadeOutTicks(), (b, t) -> b.fadeOutTicks = (Integer) t),
     IMPACT_INTENSITY("impact_intensity", Kind.DECIMAL, 0, 2, 0.05, v -> v.impactIntensity(),
-            (b, t) -> b.impactIntensity = (Double) t);
+            (b, t) -> b.impactIntensity = (Double) t),
+    CORE_ADDITIVE("core_additive", Kind.BOOL, 0, 1, 1, v -> v.coreAdditive(), (b, t) -> b.coreAdditive = (Boolean) t),
+    PULSE("pulse", Kind.DECIMAL, 0, 1, 0.05, v -> v.pulse(), (b, t) -> b.pulse = (Double) t),
+    PULSE_TICKS("pulse_ticks", Kind.INT, 2, 80, 1, v -> v.pulseTicks(), (b, t) -> b.pulseTicks = (Integer) t),
+    FLARE_SIZE("flare_size", Kind.INT, 0, 8, 1, v -> v.flareSize(), (b, t) -> b.flareSize = (Integer) t),
+    END_SPARKS("end_sparks", Kind.DECIMAL, 0, 1, 0.05, v -> v.endSparks(), (b, t) -> b.endSparks = (Double) t);
 
     /** How a property's text is read. */
     public enum Kind { BOOL, INT, DECIMAL, CHOICE, COLOR }

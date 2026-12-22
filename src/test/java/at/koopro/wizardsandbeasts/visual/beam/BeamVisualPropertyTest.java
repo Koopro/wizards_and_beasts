@@ -42,11 +42,12 @@ class BeamVisualPropertyTest {
     void invalidValuesAreRefused() {
         String[][] cases = {
                 {"core_width", "0"}, {"core_width", "13"}, {"core_width", "2.5"}, {"core_width", "wide"},
-                {"glow_shells", "3"}, {"core_brightness", "1.01"}, {"core_brightness", "-0.1"},
+                {"glow_shells", "7"}, {"core_brightness", "1.01"}, {"core_brightness", "-0.1"},
                 {"core_brightness", "NaN"}, {"spark_density", "Infinity"}, {"spin", "20.5"},
                 {"core_color", "#GG0000"}, {"core_color", "#12345"}, {"core_color", "red"}, {"core_color", "0x112233"},
                 {"shape", "SPIRAL"}, {"enabled", "yes"}, {"crackle_ticks", "0"}, {"fade_out_ticks", "41"},
-                {"impact_intensity", "2.5"}, {"segments", ""},
+                {"impact_intensity", "2.5"}, {"segments", ""}, {"pulse", "1.5"}, {"pulse_ticks", "1"},
+                {"pulse_ticks", "81"}, {"flare_size", "9"}, {"end_sparks", "-0.1"}, {"core_additive", "sometimes"},
         };
         for (String[] c : cases) {
             BeamVisualProperty property = BeamVisualProperty.byId(c[0]);
@@ -64,6 +65,8 @@ class BeamVisualPropertyTest {
         assertEquals("0.5", BeamVisualProperty.GLOW_BRIGHTNESS.canonical("0.50"));
         assertEquals("1", BeamVisualProperty.IMPACT_INTENSITY.canonical("1.0"));
         assertEquals("true", BeamVisualProperty.ADDITIVE.canonical("TRUE"));
+        assertEquals("TETHER", BeamVisualProperty.SHAPE.canonical("tether"));
+        assertEquals("6", BeamVisualProperty.GLOW_SHELLS.canonical("6"));
     }
 
     @Test

@@ -7,7 +7,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 
 /**
  * A jagged bolt: {@code segments} straight pieces whose interior joints are jittered off the
@@ -36,30 +35,12 @@ public record Lightning(int segments, float spread, int frequency) implements Be
     @Override
     public void render(BeamStyle style, Vec3 origin, Vec3 target, float progress, int seed,
                        PoseStack poseStack, SubmitNodeCollector collector, int ticks, float partialTick) {
-        collector.submitCustomGeometry(poseStack, BeamRenderTypes.forStyle(style), (pose, consumer) -> {
-            Matrix4f base = pose.pose();
-
-            // Deterministic seed with integer division: re-rolling every frame would be unusable noise
-            // at 120fps. The division freezes the shape for `frequency` ticks — it holds still, then
-            // snaps to a new shape. Because the seed is only caster-id + tick, every client draws the
-            // same bolt with zero network traffic.
-            Vec3[] path = joints(origin, target, seed, ticks);
-
-            for (int i = 0; i < segments; i++) {
-                float segStart = (float) i / segments;
-                float segEnd = (float) (i + 1) / segments;
-                // Spread `progress` across the segments so the bolt grows piece-by-piece rather than
-                // scaling uniformly.
-                float segProgress = progress <= segStart ? 0f
-                        : progress >= segEnd ? 1f
-                        : (progress - segStart) / (segEnd - segStart);
-                if (segProgress <= 0f) {
-                    break;
-                }
-
-                BeamGeometry.segment(style, path[i], path[i + 1], segProgress, base, consumer, ticks, partialTick);
-            }
-        });
+        // Deterministic seed with integer division: re-rolling every frame would be unusable noise at 120fps. The
+        // division freezes the shape for `frequency` ticks — it holds still, then snaps to a new shape. Because the
+        // seed is only caster-id + tick, every client draws the same bolt with zero network traffic. Progress is
+        // spread across the segments, so the bolt grows piece by piece rather than scaling uniformly.
+        BeamGeometry.submitPath(style, joints(origin, target, seed, ticks), progress, seed, poseStack, collector,
+                ticks, partialTick);
     }
 
     /**

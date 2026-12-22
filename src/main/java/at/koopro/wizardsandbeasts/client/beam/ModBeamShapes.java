@@ -43,6 +43,9 @@ public final class ModBeamShapes {
     public static final DeferredHolder<MapCodec<? extends BeamShape>, MapCodec<Lightning>> LIGHTNING =
             SHAPES.register("lightning", () -> Lightning.CODEC);
 
+    public static final DeferredHolder<MapCodec<? extends BeamShape>, MapCodec<Tether>> TETHER =
+            SHAPES.register("tether", () -> Tether.CODEC);
+
     private ModBeamShapes() {}
 
     /** Call from the client mod-bus constructor. Registers the registry, then its contents. */

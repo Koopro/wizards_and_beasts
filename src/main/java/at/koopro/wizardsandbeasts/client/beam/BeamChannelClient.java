@@ -22,6 +22,9 @@ public final class BeamChannelClient {
     /** Caster entity id -> its beam. */
     private static final Map<Integer, BeamEntity> BEAMS = new ConcurrentHashMap<>();
 
+    /** Flash beams (a cast's moment of light), kept apart so a channel packet never evicts one. */
+    private static final java.util.Set<BeamEntity> FLASHES = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     /** The editor's stand-in beam, kept out of {@link #BEAMS} so no channel packet can evict it. */
     private static BeamEntity PREVIEW;
 
@@ -69,6 +72,39 @@ public final class BeamChannelClient {
         beam.setRange(range);
         mc.level.addEntity(beam);
         BEAMS.put(casterId, beam);
+    }
+
+    /**
+     * Draws a spell's beam for a moment at its cast: Accio's line to what it summons, the Patronus's silver stream.
+     * Client-only and cue-driven, like the rest of the spell look; nothing here touches gameplay. Fastened to
+     * {@code anchorId} when that is an entity (the line follows the summoned thing in), else it goes where the caster
+     * aims, {@code range} blocks at most. It holds {@code holdTicks}, then fades by the look's fade-out.
+     *
+     * @return whether a beam was drawn (the spell has a look and it is switched on)
+     */
+    public static boolean flash(int casterId, String spellId, int anchorId, float range, int holdTicks) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return false;
+        }
+        Entity caster = mc.level.getEntity(casterId);
+        Optional<BeamAppearance.Appearance> look = BeamAppearance.forSpell(Spells.byId(spellId));
+        if (caster == null || look.isEmpty()) {
+            return false;
+        }
+        FLASHES.removeIf(BeamEntity::isRemoved);
+        BeamEntity beam = new BeamEntity(ModEntities.BEAM.get(), mc.level);
+        beam.setId(BeamEntity.nextClientId());
+        beam.setPos(caster.getX(), caster.getY(), caster.getZ());
+        beam.configure(casterId, look.get().style(), look.get().shape(), 0f);
+        beam.restyle(look.get());
+        beam.setSpellId(spellId);
+        beam.setRange(range);
+        beam.setAnchorId(anchorId);
+        beam.holdFor(holdTicks);
+        mc.level.addEntity(beam);
+        FLASHES.add(beam);
+        return true;
     }
 
     /**
@@ -180,6 +216,8 @@ public final class BeamChannelClient {
     public static void clear() {
         BEAMS.values().forEach(BeamEntity::discard);
         BEAMS.clear();
+        FLASHES.forEach(BeamEntity::discard);
+        FLASHES.clear();
         stopPreview();
     }
 }

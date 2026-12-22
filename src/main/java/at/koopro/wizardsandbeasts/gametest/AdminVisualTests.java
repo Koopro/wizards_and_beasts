@@ -140,7 +140,7 @@ public final class AdminVisualTests {
             record Case(BeamVisualProperty property, String text) {}
             List<Case> cases = List.of(
                     new Case(BeamVisualProperty.CORE_WIDTH, "13"), new Case(BeamVisualProperty.CORE_WIDTH, "0"),
-                    new Case(BeamVisualProperty.CORE_WIDTH, "wide"), new Case(BeamVisualProperty.GLOW_SHELLS, "3"),
+                    new Case(BeamVisualProperty.CORE_WIDTH, "wide"), new Case(BeamVisualProperty.GLOW_SHELLS, "7"),
                     new Case(BeamVisualProperty.CORE_BRIGHTNESS, "NaN"), new Case(BeamVisualProperty.CORE_BRIGHTNESS, "1.5"),
                     new Case(BeamVisualProperty.CORE_COLOR, "#GG0000"), new Case(BeamVisualProperty.CORE_COLOR, "red"),
                     new Case(BeamVisualProperty.SHAPE, "SPIRAL"), new Case(BeamVisualProperty.ENABLED, "maybe"),

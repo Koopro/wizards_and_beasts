@@ -6,6 +6,18 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Spell beams like the Palladium mod's (2026-12-22)
+
+- **Changed:** Avada Kedavra, Crucio and Aguamenti draw thick beams: a rod three or four pixels across in up to six
+  whole-pixel glow shells, breathing, with a flare at the wand and sparks where the beam pours in. Crucio is crimson
+  instead of pink. Only the look is taken from Palladium (GPL-3.0); no code or values.
+- **Changed:** two spells locked in a duel push thick streams of their own colours at each other.
+- **Added:** Wingardium Leviosa hangs a faint line from the wand to what it lifts; Accio throws one to the first thing it
+  pulls and lets go when it arrives (interpretation, after Hogwarts Legacy).
+- **Added:** Expecto Patronum sends a short silver stream from the wand before the guardian comes (PoA ch. 12, the films).
+- **Added:** the beam editor (Visuals → Beams) has the new properties: up to six shells, core blend, pulse, wand flare,
+  end sparks, and the TETHER shape; Accio and the Patronus are in its list.
+
 ### Screens, one look (2026-12-23)
 
 - **Changed:** every menu is one dark board with thin brass lines, headings in an old book hand and one kind of button.

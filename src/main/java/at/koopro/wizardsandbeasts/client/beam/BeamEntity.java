@@ -61,6 +61,10 @@ public class BeamEntity extends Entity {
     private @Nullable Supplier<BeamAppearance.Appearance> liveLook;
     /** A preview beam discards itself at this tick unless kept alive; -1 = no limit (channel beams). */
     private int expiresAt = -1;
+    /** A flash beam ends (and fades) at this tick of its own; -1 = held until the channel says so. */
+    private int holdUntil = -1;
+    /** The entity the beam is fastened to (a tether's load); -1 = it goes where the caster aims. */
+    private int anchorId = -1;
 
     public BeamEntity(EntityType<? extends BeamEntity> type, Level level) {
         super(type, level);
@@ -85,6 +89,15 @@ public class BeamEntity extends Entity {
         if (expiresAt >= 0 && tickCount >= expiresAt) {
             discard();
             return;
+        }
+        if (active && holdUntil >= 0 && tickCount >= holdUntil) {
+            setActive(false);
+        }
+        if (active && anchorId != -1) {
+            Entity anchor = level().getEntity(anchorId);
+            if (anchor == null || anchor.isRemoved()) {
+                setActive(false); // the summoned thing arrived (an item picked up) or went: let the line go
+            }
         }
 
         progressPrev = progress;
@@ -163,6 +176,20 @@ public class BeamEntity extends Entity {
 
     public BeamAppearance.@Nullable Appearance liveLook() {
         return liveLook == null ? null : liveLook.get();
+    }
+
+    /** Ends this beam by itself after {@code ticks} ticks, then fades as a channel beam does. */
+    public void holdFor(int ticks) {
+        holdUntil = tickCount + Math.max(1, ticks);
+    }
+
+    /** Fastens the beam's end to an entity instead of the caster's aim. */
+    public void setAnchorId(int anchorId) {
+        this.anchorId = anchorId;
+    }
+
+    public int getAnchorId() {
+        return anchorId;
     }
 
     /** Keeps a preview beam for {@code ticks} more ticks. */

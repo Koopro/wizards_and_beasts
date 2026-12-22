@@ -117,7 +117,9 @@ public class SpellClashRenderer extends EntityRenderer<SpellClashEntity, SpellCl
 
     private static void drawBeam(ClashState state, Vec3 tip, int color, int side,
                                  PoseStack poseStack, SubmitNodeCollector collector) {
-        BEAM.render(BeamStyle.laser(color), tip, Vec3.ZERO, 1.0f, state.seed + side,
+        // The stream itself in the duelling look (thick rod, five shells of the spell's colour, breathing); the thin
+        // strain bolt crawls over it so the stream visibly fights.
+        BEAM.render(BeamStyle.duel(color), tip, Vec3.ZERO, 1.0f, state.seed + side,
                 poseStack, collector, state.ticks, state.partialTick);
         STRAIN.render(BeamStyle.lightning(color), tip, Vec3.ZERO, 1.0f, state.seed * 7 + side,
                 poseStack, collector, state.ticks, state.partialTick);

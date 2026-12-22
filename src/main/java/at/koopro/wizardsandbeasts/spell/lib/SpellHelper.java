@@ -403,7 +403,12 @@ public final class SpellHelper {
     // ── Particles ───────────────────────────────────────────────────────
 
     public static void spawnBeam(ServerLevel level, Spell spell, Vec3 from, Vec3 to) {
-        SpellParticles.spawnBeam(level, spell, from, to);
+        SpellParticles.spawnBeam(level, spell, from, to, -1);
+    }
+
+    /** A spell's line from the wand that names the entity it reached (Accio: the first thing it pulls). */
+    public static void spawnBeam(ServerLevel level, Spell spell, Vec3 from, Vec3 to, int reachedEntityId) {
+        SpellParticles.spawnBeam(level, spell, from, to, reachedEntityId);
     }
 
     /**
