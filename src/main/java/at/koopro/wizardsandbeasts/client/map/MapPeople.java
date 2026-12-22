@@ -8,21 +8,31 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /**
  * Everybody the map senses: a dot of ink, the footprints behind it and the name beside it.
  *
- * <p>Whoever is on another floor than the one being read is drawn pale. The map is flat, and paling them is the
- * honest way to say "not in this room".
+ * <p>A person on another floor than the one being read is drawn pale: the map is flat, and paling them is the honest
+ * way to say "not in this room". Beasts on another floor are left out.
  */
 final class MapPeople {
 
     /** Share of the way a dot closes to its last known place each frame at sixty frames a second. */
     private static final double CLOSING = 0.18;
 
+    /** Pixels within which animals of one kind share a name. */
+    private static final int HERD = 40;
+
+    /** A dot on the page whose name is still to be written. */
+    private record Mark(int x, int y, String name, int ink, boolean person) {
+    }
+
+    private final List<Mark> marks = new ArrayList<>();
     private final Map<UUID, double[]> shown = new HashMap<>();
     private long lastFrame;
 
@@ -33,8 +43,8 @@ final class MapPeople {
         lastFrame = now;
         MapTrails.step(holder.getUUID(), holder.getX(), holder.getZ(), now);
 
-        boolean here = view.isCountry() || ClientMapAtlas.storeyOf(holder.getY()) == storey;
-        mark(g, font, view, lettering, holder.getUUID(), holder.getX(), holder.getZ(),
+        boolean here = view.isCountry() || ClientMapAtlas.holderStorey() == storey;
+        mark(g, view, lettering, holder.getUUID(), holder.getX(), holder.getZ(),
                 holder.getName().getString(), MapInk.RED, !here, true, now);
 
         // People before beasts, so that where names crowd it is the beast that goes without.
@@ -44,10 +54,11 @@ final class MapPeople {
                 if (person != (pass == 0) || entry.uuid().equals(holder.getUUID())) {
                     continue;
                 }
+                boolean elsewhere = !view.isCountry() && entry.storey() != storey;
                 boolean wanted = switch (entry.category()) {
                     case TrackedEntityEntry.PLAYER -> people;
-                    case TrackedEntityEntry.HOSTILE -> foes && !view.isCountry();
-                    default -> beasts && !view.isCountry();
+                    case TrackedEntityEntry.HOSTILE -> foes && !elsewhere && !view.isCountry();
+                    default -> beasts && !elsewhere && !view.isCountry();
                 };
                 if (!wanted) {
                     continue;
@@ -59,18 +70,19 @@ final class MapPeople {
                 }
                 at[0] += (entry.x() - at[0]) * closing;
                 at[1] += (entry.z() - at[1]) * closing;
-                boolean pale = !view.isCountry() && ClientMapAtlas.storeyOf(entry.y()) != storey;
-                mark(g, font, view, lettering, entry.uuid(), at[0], at[1], entry.displayName(), MapInk.INK, pale,
+                mark(g, view, lettering, entry.uuid(), at[0], at[1], entry.displayName(), MapInk.INK, elsewhere,
                         person, now);
             }
         }
+        names(g, font, view, lettering);
         if (shown.size() > 512) {
             shown.clear();
         }
     }
 
-    private static void mark(GuiGraphics g, Font font, MapView view, MapLettering lettering, UUID who, double worldX,
-                             double worldZ, String name, int colour, boolean pale, boolean mustName, long now) {
+    /** The footprints and the dot. Its name waits until every dot is down, so that none is written over one. */
+    private void mark(GuiGraphics g, MapView view, MapLettering lettering, UUID who, double worldX, double worldZ,
+                      String name, int colour, boolean pale, boolean person, long now) {
         int ink = pale ? MapInk.THIN : colour;
         steps(g, view, who, ink, pale, now);
         int x = view.pageX(worldX);
@@ -81,21 +93,41 @@ final class MapPeople {
         g.fill(x - 1, y - 2, x + 2, y + 3, ink);
         g.fill(x - 2, y - 1, x + 3, y + 2, ink);
         lettering.keep(x - 3, y - 3, 7, 7);
+        marks.add(new Mark(x, y, name, ink, person));
+    }
 
-        Component text = Component.literal(name);
+    /** One name beside each dot. In a herd one name stands for all of its kind close by. */
+    private void names(GuiGraphics g, Font font, MapView view, MapLettering lettering) {
+        List<Mark> named = new ArrayList<>();
+        for (Mark mark : marks) {
+            if (mark.person() || named.stream().noneMatch(other -> other.name().equals(mark.name())
+                    && Math.abs(other.x() - mark.x()) + Math.abs(other.y() - mark.y()) < HERD)) {
+                if (name(g, font, view, lettering, mark)) {
+                    named.add(mark);
+                }
+            }
+        }
+        marks.clear();
+    }
+
+    private static boolean name(GuiGraphics g, Font font, MapView view, MapLettering lettering, Mark mark) {
+        Component text = Component.literal(mark.name());
+        int x = mark.x();
+        int y = mark.y();
         int w = font.width(text);
         int[][] beside = {{x + 6, y - 3}, {x - 6 - w, y - 3}, {x - w / 2, y - 13}, {x - w / 2, y + 6}};
         for (int[] at : beside) {
             if (lettering.take(at[0] - 1, at[1] - 1, w + 2, 10)) {
-                FoldedSheet.writeClear(g, font, text, at[0], at[1] + 7, ink);
-                return;
+                FoldedSheet.writeClear(g, font, text, at[0], at[1] + 7, mark.ink());
+                return true;
             }
         }
-        if (mustName) {
+        if (mark.person()) {
             int at = x + 6 + w < view.x() + view.w() ? beside[0][0] : beside[1][0];
-            FoldedSheet.writeClear(g, font, text, at, y + 4, ink);
+            FoldedSheet.writeClear(g, font, text, at, y + 4, mark.ink());
             lettering.keep(at - 1, y - 4, w + 2, 10);
         }
+        return mark.person();
     }
 
     private static void steps(GuiGraphics g, MapView view, UUID who, int ink, boolean pale, long now) {

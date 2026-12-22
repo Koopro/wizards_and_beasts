@@ -107,11 +107,12 @@ final class MapCaptureScene {
                     entry(who[2], 8 + walked / 2, 22, 0, "Bowtruckle", TrackedEntityEntry.PASSIVE));
             MapTrails.record(entries);
         }
-        ClientMapAtlas.acceptEntities(entries, middle.getY());
+        ClientMapAtlas.acceptEntities(entries, MapStorey.GROUND);
     }
 
     private TrackedEntityEntry entry(UUID who, double dx, double dz, double up, String name, byte category) {
-        return new TrackedEntityEntry(who, middle.getX() + dx, middle.getY() + up, middle.getZ() + dz, 0, name, category);
+        return new TrackedEntityEntry(who, middle.getX() + dx, middle.getY() + up, middle.getZ() + dz, 0, name, category,
+                MapStorey.of(middle.getY() + (int) up, middle.getY()));
     }
 
     // -- Rooms

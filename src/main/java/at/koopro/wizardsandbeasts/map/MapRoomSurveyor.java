@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -57,6 +58,8 @@ public final class MapRoomSurveyor {
     private static final int SIGN_REACH = 4;
     private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
     private static final int[][] CORNERS = {{1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
+    /** Blocks over a roof from which on somebody flies above the place instead of jumping on it. */
+    private static final int HANGS_IN_AIR = 4;
     /** How far the ground reference holds after the holder last stood under the sky. */
     private static final int REFERENCE_REACH = 64;
 
@@ -101,15 +104,58 @@ public final class MapRoomSurveyor {
         if (walk.underSky != null && walk.underSky.distManhattan(pos.atY(walk.underSky.getY())) <= REFERENCE_REACH) {
             return walk.groundY;
         }
-        return lowGround(new MapReach(level), pos);
+        return lowGround(new MapReach(level), pos, 2);
+    }
+
+    /** The floor the holder is on: the one the map opens on. */
+    public static MapStorey storeyOfHolder(ServerPlayer player, ServerLevel level) {
+        if (level.dimensionType().hasCeiling() || inTheOpen(new MapReach(level), player)) {
+            return MapStorey.GROUND;
+        }
+        return MapStorey.of(player.getBlockY(), groundY(player, level));
+    }
+
+    /** {@link #storeyOf(MapReach, Entity)} for a single creature. */
+    public static MapStorey storeyOf(ServerLevel level, Entity entity) {
+        return storeyOf(new MapReach(level), entity);
+    }
+
+    /** The floor a creature is on, counted from the ground where it is itself. */
+    static MapStorey storeyOf(MapReach reach, Entity entity) {
+        if (entity.level().dimensionType().hasCeiling() || inTheOpen(reach, entity)) {
+            return MapStorey.GROUND;
+        }
+        BlockPos pos = entity.blockPosition();
+        return MapStorey.of(pos.getY(), lowGround(reach, pos, 1));
+    }
+
+    /**
+     * Whether somebody is out in the country, at whatever height it lies: on natural ground or a fence on it, in the
+     * air above, or in open water. A roof or a tower under the same sky is a floor.
+     */
+    private static boolean inTheOpen(MapReach reach, Entity entity) {
+        BlockPos pos = entity.blockPosition();
+        int x = pos.getX();
+        int z = pos.getZ();
+        int top = reach.top(x, z);
+        if (top == Integer.MIN_VALUE) {
+            return false;
+        }
+        if (!reach.openSky(x, pos.getY(), z)) {
+            // Standing on farmland, a path or snow the feet are inside the topmost block.
+            return pos.getY() == top && reach.natural(x, top, z)
+                    || entity.isInWater() && !reach.state(x, top, z).getFluidState().isEmpty();
+        }
+        return pos.getY() - top > HANGS_IN_AIR || reach.natural(x, top, z) || reach.natural(x, top - 1, z)
+                || !reach.state(x, top, z).getFluidState().isEmpty();
     }
 
     /** A low height among those around: roofs and hilltops are the exception, the street is what is left. */
-    private static int lowGround(MapReach reach, BlockPos pos) {
-        int[] tops = new int[25];
+    private static int lowGround(MapReach reach, BlockPos pos, int rings) {
+        int[] tops = new int[(2 * rings + 1) * (2 * rings + 1)];
         int count = 0;
-        for (int dz = -2; dz <= 2; dz++) {
-            for (int dx = -2; dx <= 2; dx++) {
+        for (int dz = -rings; dz <= rings; dz++) {
+            for (int dx = -rings; dx <= rings; dx++) {
                 int top = reach.top(pos.getX() + dx * 12, pos.getZ() + dz * 12);
                 if (top != Integer.MIN_VALUE) {
                     tops[count++] = top + 1;
@@ -133,7 +179,7 @@ public final class MapRoomSurveyor {
         boolean sky = reach.openSky(feet.getX(), feet.getY(), feet.getZ());
         boolean onNature = reach.natural(feet.getX(), feet.getY() - 1, feet.getZ())
                 || reach.natural(feet.getX(), feet.getY(), feet.getZ());
-        if (sky && (onNature || feet.getY() <= lowGround(reach, feet) + 6)) {
+        if (sky && (onNature || feet.getY() <= lowGround(reach, feet, 2) + 6)) {
             walk.underSky = feet;
             walk.groundY = feet.getY();
         }

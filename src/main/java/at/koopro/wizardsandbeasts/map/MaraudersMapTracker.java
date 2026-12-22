@@ -107,7 +107,7 @@ public final class MaraudersMapTracker {
             List<TrackedEntityEntry> entities = gatherEntities(
                     level, player, MapSession.SENSE_RADIUS, perViewerCap);
             PacketDistributor.sendToPlayer(player, new MapSyncS2CPayload(
-                    entities, MapRoomSurveyor.groundY(player, level)));
+                    entities, MapRoomSurveyor.storeyOfHolder(player, level)));
         }
     }
 
@@ -120,6 +120,7 @@ public final class MaraudersMapTracker {
                 holder.getX() - radius, level.getMinY(), holder.getZ() - radius,
                 holder.getX() + radius, level.getMaxY(), holder.getZ() + radius);
 
+        MapReach reach = new MapReach(level);
         for (Entity entity : level.getEntitiesOfClass(LivingEntity.class, area)) {
             byte category;
             String name;
@@ -150,7 +151,8 @@ public final class MaraudersMapTracker {
                     entity.getZ(),
                     entity.getYRot(),
                     name,
-                    category));
+                    category,
+                    MapRoomSurveyor.storeyOf(reach, entity)));
 
             if (entries.size() >= cap) break;
         }

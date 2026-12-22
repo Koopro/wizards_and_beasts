@@ -170,7 +170,7 @@ public class MaraudersMapScreen extends ScaledParchmentScreen {
         LocalPlayer holder = holder();
         if (holder != null) {
             // Going up a stair turns the page with the holder, unless they are reading another floor on purpose.
-            MapStorey now = ClientMapAtlas.storeyOf(holder.getY());
+            MapStorey now = ClientMapAtlas.holderStorey();
             if (now != holderStorey) {
                 if (storey == holderStorey) {
                     storey = now;

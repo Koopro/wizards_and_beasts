@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.network.map;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.map.TrackedEntityEntry;
+import at.koopro.wizardsandbeasts.map.chart.MapStorey;
 import at.koopro.wizardsandbeasts.network.PacketCodecUtils;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -20,8 +21,8 @@ import java.util.UUID;
  */
 public record MapSyncS2CPayload(
         List<TrackedEntityEntry> entries,
-        /** Height of the ground floor where the holder is, which upper floors and cellars are counted from. */
-        int groundY
+        /** The floor the holder is on. */
+        MapStorey holderStorey
 ) implements CustomPacketPayload {
 
     public static final Type<MapSyncS2CPayload> TYPE = new Type<>(
@@ -40,9 +41,10 @@ public record MapSyncS2CPayload(
                 float yaw = buf.readFloat();
                 String name = PacketCodecUtils.readString(buf);
                 byte category = buf.readByte();
-                entries.add(new TrackedEntityEntry(uuid, x, y, z, yaw, name, category));
+                entries.add(new TrackedEntityEntry(uuid, x, y, z, yaw, name, category,
+                        MapStorey.byId(buf.readByte())));
             }
-            return new MapSyncS2CPayload(entries, buf.readInt());
+            return new MapSyncS2CPayload(entries, MapStorey.byId(buf.readByte()));
         }
 
         @Override
@@ -64,8 +66,9 @@ public record MapSyncS2CPayload(
                 buf.writeFloat(e.yaw());
                 PacketCodecUtils.writeString(buf, e.displayName());
                 buf.writeByte(e.category());
+                buf.writeByte(e.storey().ordinal());
             }
-            buf.writeInt(pkt.groundY);
+            buf.writeByte(pkt.holderStorey.ordinal());
         }
     };
 

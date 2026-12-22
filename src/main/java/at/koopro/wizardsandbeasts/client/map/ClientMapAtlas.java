@@ -51,7 +51,7 @@ public final class ClientMapAtlas {
     private static List<TrackedEntityEntry> entities = List.of();
     private static final Map<Long, MapSheet> SHEETS = new HashMap<>();
     private static int sheetsVersion;
-    private static int groundY = Integer.MIN_VALUE;
+    private static MapStorey holderStorey = MapStorey.GROUND;
 
     /** The close view as the painter reads it. */
     static final DetailSource DETAIL = new DetailSource() {
@@ -111,7 +111,7 @@ public final class ClientMapAtlas {
             REGIONS.clear();
             SHEETS.clear();
             sheetsVersion++;
-            groundY = Integer.MIN_VALUE;
+            holderStorey = MapStorey.GROUND;
             MapPages.clear();
             markers = List.of();
             entities = List.of();
@@ -123,7 +123,7 @@ public final class ClientMapAtlas {
         REGIONS.clear();
         SHEETS.clear();
         sheetsVersion++;
-        groundY = Integer.MIN_VALUE;
+        holderStorey = MapStorey.GROUND;
         MapPages.clear();
         palette = List.of();
         markers = List.of();
@@ -206,14 +206,14 @@ public final class ClientMapAtlas {
         MapPages.countryChanged();
     }
 
-    public static void acceptEntities(List<TrackedEntityEntry> incoming, int holderGroundY) {
+    public static void acceptEntities(List<TrackedEntityEntry> incoming, MapStorey storeyOfHolder) {
         entities = List.copyOf(incoming);
-        groundY = holderGroundY;
+        holderStorey = storeyOfHolder;
     }
 
-    /** The floor something at this height is on, counted from the ground where the holder is. */
-    public static MapStorey storeyOf(double y) {
-        return groundY == Integer.MIN_VALUE ? MapStorey.GROUND : MapStorey.of((int) Math.floor(y), groundY);
+    /** The floor the holder is on. */
+    public static MapStorey holderStorey() {
+        return holderStorey;
     }
 
     public static List<MapMarker> markers() {

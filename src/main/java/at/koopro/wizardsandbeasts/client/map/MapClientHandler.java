@@ -46,7 +46,7 @@ public class MapClientHandler {
 
     public static void handleMapSync(MapSyncS2CPayload pkt, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            ClientMapAtlas.acceptEntities(pkt.entries(), pkt.groundY());
+            ClientMapAtlas.acceptEntities(pkt.entries(), pkt.holderStorey());
             MapTrails.record(pkt.entries());
         });
     }

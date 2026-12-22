@@ -14,6 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -42,6 +44,9 @@ final class MapSurveyTests {
         tests.addAlone("map_draws_water_and_roofs_from_above",
                 "map: from above a pond is water and a house is a roof, and nothing under the roof is given away",
                 MapSurveyTests::surface);
+        tests.addAlone("map_tells_the_hill_from_the_cave",
+                "map: a sheep on a hill is above ground, one in a cave under it is below, one on a roof is upstairs",
+                MapSurveyTests::storeys);
     }
 
     private static byte plan(GameTestHelper helper, MapAtlas atlas, Identifier dimension, MapStorey storey, BlockPos at) {
@@ -156,5 +161,39 @@ final class MapSurveyTests {
             retire(helper, holder);
         }
         helper.succeed();
+    }
+
+    private static void storeys(GameTestHelper helper) {
+        WizardTestSupport.forceChunks(helper, new BlockPos(-16, 0, -16), new BlockPos(32, 24, 32));
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+        // High over everything the other tests build, with ground all round as far as the reference height is taken.
+        BlockPos hill = new BlockPos(origin.getX(), level.getMaxY() - 24, origin.getZ());
+        for (BlockPos at : BlockPos.betweenClosed(hill.offset(-14, 0, -14), hill.offset(14, 0, 14))) {
+            level.setBlock(at, Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        for (BlockPos at : BlockPos.betweenClosed(hill.offset(4, 8, 4), hill.offset(6, 8, 6))) {
+            level.setBlock(at, Blocks.OAK_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        try {
+            check(helper, storeyAt(helper, hill.above()) == MapStorey.GROUND, () -> "the hill is not above ground");
+            check(helper, storeyAt(helper, hill.below(12)) == MapStorey.BELOW, () -> "the cave is not below");
+            check(helper, storeyAt(helper, hill.offset(5, 9, 5)) == MapStorey.UPPER, () -> "the roof is not upstairs");
+            check(helper, storeyAt(helper, hill.offset(5, 1, 5)) == MapStorey.GROUND,
+                    () -> "the room under the roof is not on the ground floor");
+            check(helper, storeyAt(helper, hill.offset(-5, 12, -5)) == MapStorey.GROUND,
+                    () -> "whoever flies over the hill is not above ground");
+        } finally {
+            for (BlockPos at : BlockPos.betweenClosed(hill.offset(-14, 0, -14), hill.offset(14, 8, 14))) {
+                level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        helper.succeed();
+    }
+
+    private static MapStorey storeyAt(GameTestHelper helper, BlockPos at) {
+        Sheep sheep = new Sheep(EntityType.SHEEP, helper.getLevel());
+        sheep.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        return MapRoomSurveyor.storeyOf(helper.getLevel(), sheep);
     }
 }
