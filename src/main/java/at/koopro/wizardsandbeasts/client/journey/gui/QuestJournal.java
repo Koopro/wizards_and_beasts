@@ -176,7 +176,7 @@ public final class QuestJournal {
         boolean newt = view.subjects().stream().anyMatch(EducationView.SubjectLine::newtSeat);
         boolean open = newt ? view.maySitNewt() : view.maySitOwl();
         long next = newt ? view.newtNext() : view.owlNext();
-        int days = open ? 0 : (int) Math.max(1, Math.floorDiv(next, DAY) - day());
+        int days = open ? 0 : (int) Math.max(1, next - day());
         if (days > EXAM_HORIZON_DAYS) {
             return null;
         }

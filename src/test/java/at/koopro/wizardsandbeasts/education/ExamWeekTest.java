@@ -9,26 +9,44 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** D2: the exam-week calendar. Notice first, then the window, every cycle. */
 class ExamWeekTest {
 
-    private static final ExamWeek.Rules FORTNIGHT = ExamWeek.Rules.DEFAULT;
+    private static final ExamWeek.Rules WEEK = ExamWeek.Rules.DEFAULT;
 
     @Test
     void theWindowFollowsTheNotice() {
-        assertEquals(14, FORTNIGHT.cycleDays());
-        for (long day = 0; day < 3; day++) {
-            assertFalse(ExamWeek.isOpen(FORTNIGHT, day), "open during the notice, day " + day);
+        assertEquals(7, WEEK.cycleDays());
+        for (long day = 0; day < 14; day++) {
+            long inWeek = day % 7;
+            assertEquals(inWeek >= 2 && inWeek < 5, ExamWeek.isOpen(WEEK, day), "day " + day);
         }
-        for (long day = 3; day < 6; day++) {
-            assertTrue(ExamWeek.isOpen(FORTNIGHT, day), "shut in the window, day " + day);
-        }
-        assertFalse(ExamWeek.isOpen(FORTNIGHT, 6));
-        assertTrue(ExamWeek.isOpen(FORTNIGHT, 17), "the next fortnight's window");
     }
 
     @Test
     void theNextOpeningIsAlwaysAhead() {
-        assertEquals(3, ExamWeek.nextOpening(FORTNIGHT, 0));
-        assertEquals(17, ExamWeek.nextOpening(FORTNIGHT, 3), "on the first open day, the next is a cycle on");
-        assertEquals(17, ExamWeek.nextOpening(FORTNIGHT, 10));
+        assertEquals(2, ExamWeek.nextOpening(WEEK, 0));
+        assertEquals(9, ExamWeek.nextOpening(WEEK, 2), "on the first open day, the next is a cycle on");
+        assertEquals(9, ExamWeek.nextOpening(WEEK, 6));
+    }
+
+    @Test
+    void aWizardSitsOncePerExamWeek() {
+        assertEquals(2, ExamWeek.nextSittingDay(WEEK, -1, 0));
+        assertEquals(3, ExamWeek.nextSittingDay(WEEK, -1, 3), "open and never sat: today");
+        assertEquals(9, ExamWeek.nextSittingDay(WEEK, 3, 3), "sat today: the next week");
+        assertEquals(9, ExamWeek.nextSittingDay(WEEK, 4, 7), "however late it was sat, the next week is open");
+        assertEquals(9, ExamWeek.nextSittingDay(WEEK, 4, 9));
+        assertEquals(9, ExamWeek.nextSittingDay(WEEK, 1, 1), "an operator's early sitting is this week's");
+        // Sleeping moves the day on; a clock set back to before the last sitting must not lock anyone out.
+        assertEquals(2, ExamWeek.nextSittingDay(WEEK, 30, 1));
+    }
+
+    @Test
+    void theOwlFliesOnceFromTheDayBefore() {
+        assertFalse(ExamWeek.reminderDue(WEEK, 0, -1));
+        assertTrue(ExamWeek.reminderDue(WEEK, 1, -1));
+        assertTrue(ExamWeek.reminderDue(WEEK, 4, -1), "a wizard who joins late still hears of it");
+        assertFalse(ExamWeek.reminderDue(WEEK, 5, -1), "the examiners have left");
+        assertFalse(ExamWeek.reminderDue(WEEK, 3, 1));
+        assertTrue(ExamWeek.reminderDue(WEEK, 8, 1));
     }
 
     @Test

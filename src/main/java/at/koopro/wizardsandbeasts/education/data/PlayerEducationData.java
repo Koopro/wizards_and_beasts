@@ -21,12 +21,13 @@ import java.util.Optional;
  * @param lastObservedNight the night index last charted; one observation a night. -1 when never
  * @param lessons           lessons taken with a keeper, per subject
  * @param lastLessonDay     the day index of the last lesson; one lesson a day. -1 when never
+ * @param lastRemindedDay   the day an owl last reminded of an exam week; one owl a week. -1 when never
  * @param sitting           the sitting in progress, if any
  * @param lastResults       the marked papers of the most recent sitting, for the sheet and the desk
  */
 @NullMarked
 public record PlayerEducationData(int moonPhases, int constellations, long lastObservedNight,
-                                  Map<OWLSubject, Integer> lessons, long lastLessonDay,
+                                  Map<OWLSubject, Integer> lessons, long lastLessonDay, long lastRemindedDay,
                                   Optional<ExamSitting> sitting, List<ResultLine> lastResults) {
 
     public static final Codec<PlayerEducationData> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -36,12 +37,13 @@ public record PlayerEducationData(int moonPhases, int constellations, long lastO
             Codec.unboundedMap(OWLSubject.CODEC, Codec.INT).optionalFieldOf("lessons", Map.of())
                     .forGetter(PlayerEducationData::lessons),
             Codec.LONG.optionalFieldOf("lastLessonDay", -1L).forGetter(PlayerEducationData::lastLessonDay),
+            Codec.LONG.optionalFieldOf("lastRemindedDay", -1L).forGetter(PlayerEducationData::lastRemindedDay),
             ExamSitting.CODEC.optionalFieldOf("sitting").forGetter(PlayerEducationData::sitting),
             ResultLine.CODEC.listOf().optionalFieldOf("lastResults", List.of()).forGetter(PlayerEducationData::lastResults)
     ).apply(i, PlayerEducationData::new));
 
     public static final PlayerEducationData EMPTY =
-            new PlayerEducationData(0, 0, -1L, Map.of(), -1L, Optional.empty(), List.of());
+            new PlayerEducationData(0, 0, -1L, Map.of(), -1L, -1L, Optional.empty(), List.of());
 
     public PlayerEducationData {
         lessons = lessons.isEmpty() ? Map.of() : Collections.unmodifiableMap(new EnumMap<>(lessons));
@@ -54,25 +56,31 @@ public record PlayerEducationData(int moonPhases, int constellations, long lastO
 
     public PlayerEducationData withObservation(int phaseBit, int constellationBit, long night) {
         return new PlayerEducationData(moonPhases | phaseBit, constellations | constellationBit, night, lessons,
-                lastLessonDay, sitting, lastResults);
+                lastLessonDay, lastRemindedDay, sitting, lastResults);
     }
 
     public PlayerEducationData withLesson(OWLSubject subject, long day) {
         EnumMap<OWLSubject, Integer> next = new EnumMap<>(OWLSubject.class);
         next.putAll(lessons);
         next.merge(subject, 1, Integer::sum);
-        return new PlayerEducationData(moonPhases, constellations, lastObservedNight, next, day, sitting, lastResults);
+        return new PlayerEducationData(moonPhases, constellations, lastObservedNight, next, day, lastRemindedDay, sitting,
+                lastResults);
     }
 
     public PlayerEducationData withSitting(Optional<ExamSitting> next) {
-        return new PlayerEducationData(moonPhases, constellations, lastObservedNight, lessons, lastLessonDay, next,
-                lastResults);
+        return new PlayerEducationData(moonPhases, constellations, lastObservedNight, lessons, lastLessonDay,
+                lastRemindedDay, next, lastResults);
+    }
+
+    public PlayerEducationData withReminder(long day) {
+        return new PlayerEducationData(moonPhases, constellations, lastObservedNight, lessons, lastLessonDay, day,
+                sitting, lastResults);
     }
 
     /** The sitting closed and its marks kept for display. */
     public PlayerEducationData marked(List<ResultLine> results) {
         return new PlayerEducationData(moonPhases, constellations, lastObservedNight, lessons, lastLessonDay,
-                Optional.empty(), results);
+                lastRemindedDay, Optional.empty(), results);
     }
 
     /**

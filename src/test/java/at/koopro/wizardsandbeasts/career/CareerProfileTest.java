@@ -70,7 +70,7 @@ class CareerProfileTest {
         PlayerOWLData owl = PlayerOWLData.CODEC.parse(JsonOps.INSTANCE,
                 JsonParser.parseString("{\"grades\":{\"CHARMS\":\"O\"},\"examTaken\":true}")).getOrThrow();
         assertEquals(1, owl.sittings());
-        assertEquals(0L, owl.lastSatTick());
+        assertEquals(PlayerOWLData.NEVER, owl.lastSatDay());
         assertTrue(OWLExaminationHandler.maySit(owl, 1L), "an old sheet marked by the old rules may be resat");
 
         PlayerProfessionData career = PlayerProfessionData.CODEC.parse(JsonOps.INSTANCE,
@@ -85,14 +85,14 @@ class CareerProfileTest {
     }
 
     @Test
-    void aResitWaitsAWeekAndReopensTheCareer() {
-        PlayerOWLData sat = PlayerOWLData.DEFAULT.afterSitting(Map.of(), 1_000L);
-        assertFalse(OWLExaminationHandler.maySit(sat, 1_000L + OWLExaminationHandler.RESIT_INTERVAL_TICKS - 1));
-        assertTrue(OWLExaminationHandler.maySit(sat, 1_000L + OWLExaminationHandler.RESIT_INTERVAL_TICKS));
+    void aResitWaitsForTheNextExamWeekAndReopensTheCareer() {
+        PlayerOWLData sat = PlayerOWLData.DEFAULT.afterSitting(Map.of(), 3L);
+        assertFalse(OWLExaminationHandler.maySit(sat, 6L));
+        assertTrue(OWLExaminationHandler.maySit(sat, 7L));
 
         PlayerProfessionData chosen = PlayerProfessionData.chosen(Profession.HEALER, sat.sittings());
         assertFalse(OWLExaminationHandler.careerOpen(sat, chosen), "career open again without a sitting");
-        PlayerOWLData resat = sat.afterSitting(Map.of(), 1_000L + OWLExaminationHandler.RESIT_INTERVAL_TICKS);
+        PlayerOWLData resat = sat.afterSitting(Map.of(), 9L);
         assertTrue(OWLExaminationHandler.careerOpen(resat, chosen), "a resit did not reopen the career");
     }
 }

@@ -151,6 +151,21 @@ final class EducationTests {
                     at.koopro.wizardsandbeasts.education.ExamWeek.Rules.ALWAYS);
             check(helper, ExamSittings.begin(player, Qualification.OWL, true) == null,
                     () -> "the desk refused a candidate in exam week");
+            player.setData(ModAttachments.EDUCATION_DATA.get(), PlayerEducationData.EMPTY);
+
+            check(helper, !at.koopro.wizardsandbeasts.education.ExamWeek.remind(player, day),
+                    () -> "an owl came for a candidate who would pass nothing");
+            var spells = player.getData(ModAttachments.SPELL_DATA.get());
+            for (String id : new String[] {"lumos", "reparo", "alohomora"}) {
+                String spell = at.koopro.wizardsandbeasts.spell.core.Spells.byId(id).getId();
+                spells.learnSpell(spell);
+                spells.setSuccessfulHits(spell,
+                        at.koopro.wizardsandbeasts.spell.core.Proficiency.PROFICIENT.getCastsRequired());
+            }
+            check(helper, at.koopro.wizardsandbeasts.education.ExamWeek.remind(player, day),
+                    () -> "no owl for a candidate who would pass Charms");
+            check(helper, !at.koopro.wizardsandbeasts.education.ExamWeek.remind(player, day),
+                    () -> "a second owl in one exam week");
             helper.succeed();
         } finally {
             at.koopro.wizardsandbeasts.education.ExamWeek.setRules(
@@ -262,17 +277,16 @@ final class EducationTests {
             desk(helper);
             Map<OWLSubject, OWLGrade> first = new EnumMap<>(OWLSubject.class);
             first.put(OWLSubject.CHARMS, OWLGrade.O);
-            long now = player.level().getGameTime();
-            player.setData(ModAttachments.OWL_DATA.get(), new PlayerOWLData(first, true, 1, Math.max(1L, now)));
+            long today = at.koopro.wizardsandbeasts.prophet.DailyProphet.day(helper.getLevel().getServer());
+            player.setData(ModAttachments.OWL_DATA.get(), new PlayerOWLData(first, true, 1, today));
             check(helper, ExamSittings.begin(player, Qualification.OWL, true) == ExamSittings.Refusal.TOO_SOON,
-                    () -> "a resit opened inside the week");
+                    () -> "a second sitting opened in one exam week");
 
-            // The week is over (a test world's clock is younger than a week, so the last sitting is written as
-            // "long ago", tick 0): the resit opens, and a blank candidate's paper does not cost the Charms O.
-            check(helper, !ExamRules.maySit(Qualification.OWL, record(player), now + ExamRules.RESIT_INTERVAL_TICKS - 1)
-                    && ExamRules.maySit(Qualification.OWL, record(player), Math.max(1L, now) + ExamRules.RESIT_INTERVAL_TICKS),
-                    () -> "the resit wait is not one week");
-            player.setData(ModAttachments.OWL_DATA.get(), new PlayerOWLData(first, true, 1, 0L));
+            // The next exam week (every day is one here): the resit opens, and a blank candidate's paper does not cost
+            // the Charms O.
+            check(helper, ExamRules.maySit(Qualification.OWL, record(player), today + 1),
+                    () -> "the resit does not open in the next exam week");
+            player.setData(ModAttachments.OWL_DATA.get(), new PlayerOWLData(first, true, 1, PlayerOWLData.NEVER));
             check(helper, ExamSittings.begin(player, Qualification.OWL, true) == null, () -> "the resit did not open");
             check(helper, ExamSittings.begin(player, Qualification.OWL, true) == ExamSittings.Refusal.IN_PROGRESS,
                     () -> "a second sitting opened over the first");

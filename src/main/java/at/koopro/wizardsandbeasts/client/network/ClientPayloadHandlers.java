@@ -496,7 +496,7 @@ public final class ClientPayloadHandlers {
 
     public static void handleOWLDataSync(OWLDataSyncPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> ClientOWLCache.setOWLData(payload.grades(), payload.examTaken(),
-                payload.nextSittingTick(), payload.careerOpen(), payload.newtGrades(), payload.goblin()));
+                payload.nextSittingDay(), payload.careerOpen(), payload.newtGrades(), payload.goblin()));
     }
 
     public static void handleProfessionSync(ProfessionSyncPayload payload, IPayloadContext context) {

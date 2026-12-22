@@ -48,7 +48,7 @@ class EducationViewTest {
                 List.of(new EducationView.PaperLine(OWLSubject.CHARMS, "k", false, true)),
                 List.of(new EducationView.QuestionLine(OWLSubject.HISTORY_OF_MAGIC, Component.translatable("q"),
                         List.of(Component.translatable("a"), Component.translatable("b")))), false);
-        EducationView view = new EducationView(true, 1, 0, 9_000L, 0L, false, true, true, List.of(charms), sitting,
+        EducationView view = new EducationView(true, 1, 0, new EducationView.Week(7, 2, 3), 9L, 0L, false, true, true, List.of(charms), sitting,
                 List.of(new EducationView.ResultView(Qualification.OWL, OWLSubject.CHARMS, OWLGrade.A, OWLGrade.E, true)),
                 List.of(Component.translatable("education.next.first_newt", 1)));
 
@@ -57,6 +57,8 @@ class EducationViewTest {
         EducationView back = EducationView.STREAM_CODEC.decode(buf);
         assertEquals(0, buf.readableBytes(), "bytes left over");
         assertEquals(1, back.owlSittings());
+        assertEquals(new EducationView.Week(7, 2, 3), back.week());
+        assertEquals(9L, back.owlNext());
         assertTrue(back.maySitNewt() && back.careerOpen() && !back.maySitOwl());
         EducationView.SubjectLine line = back.subjects().getFirst();
         assertEquals(OWLGrade.E, line.projected());
@@ -84,9 +86,9 @@ class EducationViewTest {
         owl.put(OWLSubject.DEFENCE_AGAINST_DARK_ARTS, OWLGrade.E);
         owl.put(OWLSubject.CHARMS, OWLGrade.E);
         owl.put(OWLSubject.POTIONS, OWLGrade.A);
-        PlayerOWLData record = new PlayerOWLData(owl, true, 1, 100L);
+        PlayerOWLData record = new PlayerOWLData(owl, true, 1, 3L);
         List<String> next = keys(EducationService.nextSteps(record, owl, Profession.JOURNALIST, false, null,
-                100L + ExamRules.RESIT_INTERVAL_TICKS, true));
+                9L, true));
         assertTrue(next.contains("education.next.first_newt"), next.toString());
         assertTrue(next.contains("education.next.seat"), "Potions A is one step from a seat: " + next);
         assertTrue(next.size() <= EducationService.MAX_NEXT);
@@ -104,13 +106,33 @@ class EducationViewTest {
     @Test
     void aResitIsSuggestedOnlyWhenTheWorkWouldMarkHigher() {
         Map<OWLSubject, OWLGrade> held = Map.of(OWLSubject.CHARMS, OWLGrade.A);
-        PlayerOWLData record = new PlayerOWLData(held, true, 1, 100L);
-        long later = 100L + ExamRules.RESIT_INTERVAL_TICKS;
+        PlayerOWLData record = new PlayerOWLData(held, true, 1, 3L);
+        long later = 9L;
         assertFalse(keys(EducationService.nextSteps(record, held, null, false, null, later, false))
                 .contains("education.next.resit_owl"));
         assertTrue(keys(EducationService.nextSteps(record, Map.of(OWLSubject.CHARMS, OWLGrade.E), null, false, null,
                 later, false)).contains("education.next.resit_owl"));
         assertTrue(keys(EducationService.nextSteps(record, Map.of(OWLSubject.CHARMS, OWLGrade.E), null, false, null,
-                200L, false)).contains("education.next.resit_owl_later"));
+                4L, false)).contains("education.next.resit_owl_later"));
+    }
+
+    private static EducationView.SubjectLine line(OWLGrade projected, OWLGrade held, OWLGrade newt) {
+        return new EducationView.SubjectLine(OWLSubject.CHARMS, 0, new int[] {3, 9, 16}, projected, held,
+                newt != null, 0, new int[] {16, 22, 28}, newt, null, 0, "k");
+    }
+
+    private static EducationView view(long owlNext, long newtNext, EducationView.SubjectLine line) {
+        return new EducationView(true, 0, 0, new EducationView.Week(7, 2, 3), owlNext, newtNext, false, false, false,
+                List.of(line), null, List.of(), List.of());
+    }
+
+    @Test
+    void anOwlComesOnlyForASittingThatWouldDoSomeGood() {
+        assertEquals(Qualification.OWL, view(2, 2, line(OWLGrade.A, null, null)).worthSitting(1));
+        assertNull(view(2, 2, line(OWLGrade.P, null, null)).worthSitting(1), "a first sheet without one pass");
+        assertNull(view(2, 2, line(OWLGrade.A, OWLGrade.A, null)).worthSitting(1), "no better than the record");
+        assertNull(view(9, 9, line(OWLGrade.A, null, null)).worthSitting(3), "sat already this week");
+        assertEquals(Qualification.NEWT, view(2, 2, line(OWLGrade.O, OWLGrade.E, OWLGrade.A)).worthSitting(1));
+        assertEquals(Qualification.OWL, view(2, 9, line(OWLGrade.O, OWLGrade.E, OWLGrade.A)).worthSitting(1));
     }
 }

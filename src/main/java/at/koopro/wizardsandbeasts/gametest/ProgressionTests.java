@@ -137,8 +137,8 @@ public final class ProgressionTests {
             WizardTestSupport.check(helper, !owl.grades().containsKey(OWLSubject.ARITHMANCY),
                     () -> "Arithmancy was graded though nothing in the game examines it");
             WizardTestSupport.check(helper, owl.sittings() == 1, () -> "sittings " + owl.sittings());
-            long now = wizard.level().getGameTime();
-            WizardTestSupport.check(helper, !OWLExaminationHandler.maySit(owl, now),
+            long today = at.koopro.wizardsandbeasts.prophet.DailyProphet.day(helper.getLevel().getServer());
+            WizardTestSupport.check(helper, !OWLExaminationHandler.maySit(owl, today),
                     () -> "the exam could be resat the moment it was sat");
             helper.succeed();
         } finally {

@@ -28,24 +28,17 @@ import java.util.Map;
  * <p><b>Resits.</b> The exam used to be one sitting for life: a wizard who sat it in their first hour
  * kept a sheet of Trolls forever, and the career it opened (or failed to) was final. Canon has resits
  * too — the N.E.W.T. years exist because the O.W.L. is not the end of an education. A candidate may now
- * sit again once {@link #RESIT_INTERVAL_TICKS} have passed; every subject keeps the better of the two
+ * sit again in the next exam week ({@code education.ExamWeek}); every subject keeps the better of the two
  * papers ({@link OWLGradeRules#best}), so a resit never costs a grade, and the career choice reopens
  * after each sitting, O.W.L. or N.E.W.T.
  */
 public final class OWLExaminationHandler {
 
-    /** Seven in-game days between sittings: long enough that a resit marks a week of real progress. */
-    public static final long RESIT_INTERVAL_TICKS = ExamRules.RESIT_INTERVAL_TICKS;
-
     private OWLExaminationHandler() {}
 
-    /** Game time from which this record may sit the O.W.L. again; 0 when it may sit now. */
-    public static long nextSittingTick(@NonNull PlayerOWLData data) {
-        return ExamRules.nextSittingTick(Qualification.OWL, data);
-    }
-
-    public static boolean maySit(@NonNull PlayerOWLData data, long now) {
-        return ExamRules.maySit(Qualification.OWL, data, now);
+    /** Whether this record allows an O.W.L. sitting on {@code today}: once per exam week. */
+    public static boolean maySit(@NonNull PlayerOWLData data, long today) {
+        return ExamRules.maySit(Qualification.OWL, data, today);
     }
 
     /** Every sitting at either level: a N.E.W.T. reopens the career choice as an O.W.L. resit does. */
@@ -65,7 +58,7 @@ public final class OWLExaminationHandler {
                 OWLGradeCalculator.calculateAll(player));
         at.koopro.wizardsandbeasts.house.HousePointRules.forExam(player, previous.grades(), merged);
         player.setData(ModAttachments.OWL_DATA.get(),
-                previous.afterSitting(merged, player.level().getGameTime()));
+                previous.afterSitting(merged, today(player)));
         syncToPlayer(player);
         at.koopro.wizardsandbeasts.skill.vocation.VocationManager.follow(player);
         at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledgeS2CPayload.sendTo(player); // a grade opens brews
@@ -106,11 +99,15 @@ public final class OWLExaminationHandler {
         at.koopro.wizardsandbeasts.education.EducationService.sync(player);
     }
 
+    private static long today(ServerPlayer player) {
+        return at.koopro.wizardsandbeasts.prophet.DailyProphet.day(player.level().getServer());
+    }
+
     public static void syncToPlayer(@NonNull ServerPlayer player) {
         PlayerOWLData owlData = player.getData(ModAttachments.OWL_DATA.get());
         PlayerProfessionData profData = player.getData(ModAttachments.PROFESSION_DATA.get());
         PacketDistributor.sendToPlayer(player, new OWLDataSyncPayload(owlData.grades(), owlData.examTaken(),
-                nextSittingTick(owlData), careerOpen(owlData, profData), owlData.newtGrades(),
+                ExamRules.nextSittingDay(Qualification.OWL, owlData, today(player)), careerOpen(owlData, profData), owlData.newtGrades(),
                 ProfessionEligibility.isGoblin(player)));
         PacketDistributor.sendToPlayer(player, new ProfessionSyncPayload(profData.profession()));
     }

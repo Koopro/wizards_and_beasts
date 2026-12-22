@@ -18,21 +18,23 @@ import java.util.Map;
  * @param examTaken       at least one O.W.L. sitting
  * @param sittings        how many times the O.W.L. has been sat. A save from before resits that says
  *                        {@code examTaken} loads as one sitting.
- * @param lastSatTick     overworld game time of the last O.W.L. sitting; 0 when never, or in a save from before
- *                        resits, which therefore may sit again at once under the current marking
+ * @param lastSatDay      overworld day of the last O.W.L. sitting; {@link #NEVER} when never, or in a save that kept
+ *                        only its game time, which may therefore sit once more in the exam week it is loaded in
  * @param newtGrades      best N.E.W.T. grade per subject sat at that level; empty in a save from before N.E.W.T.s
  * @param newtSittings    N.E.W.T. sittings
- * @param newtLastSatTick game time of the last N.E.W.T. sitting; 0 when never
+ * @param newtLastSatDay  overworld day of the last N.E.W.T. sitting; {@link #NEVER} when never
  */
 public record PlayerOWLData(
         @NonNull Map<OWLSubject, OWLGrade> grades,
         boolean examTaken,
         int sittings,
-        long lastSatTick,
+        long lastSatDay,
         @NonNull Map<OWLSubject, OWLGrade> newtGrades,
         int newtSittings,
-        long newtLastSatTick
+        long newtLastSatDay
 ) {
+    public static final long NEVER = -1L;
+
     private static final Codec<OWLSubject> SUBJECT_CODEC = Codec.STRING.xmap(
             s -> OWLSubject.valueOf(s.toUpperCase()),
             OWLSubject::name);
@@ -51,22 +53,22 @@ public record PlayerOWLData(
                     .forGetter(PlayerOWLData::examTaken),
             Codec.INT.optionalFieldOf("sittings", 0)
                     .forGetter(PlayerOWLData::sittings),
-            Codec.LONG.optionalFieldOf("lastSatTick", 0L)
-                    .forGetter(PlayerOWLData::lastSatTick),
+            Codec.LONG.optionalFieldOf("lastSatDay", NEVER)
+                    .forGetter(PlayerOWLData::lastSatDay),
             GRADES_CODEC.optionalFieldOf("newtGrades", Map.of())
                     .forGetter(PlayerOWLData::newtGrades),
             Codec.INT.optionalFieldOf("newtSittings", 0)
                     .forGetter(PlayerOWLData::newtSittings),
-            Codec.LONG.optionalFieldOf("newtLastSatTick", 0L)
-                    .forGetter(PlayerOWLData::newtLastSatTick)
+            Codec.LONG.optionalFieldOf("newtLastSatDay", NEVER)
+                    .forGetter(PlayerOWLData::newtLastSatDay)
     ).apply(instance, (g, t, sittings, last, newt, newtSittings, newtLast) -> new PlayerOWLData(
             frozen(g), t, t ? Math.max(1, sittings) : sittings, last, frozen(newt), newtSittings, newtLast)));
 
-    public static final PlayerOWLData DEFAULT = new PlayerOWLData(Map.of(), false, 0, 0L);
+    public static final PlayerOWLData DEFAULT = new PlayerOWLData(Map.of(), false, 0, NEVER);
 
     /** An O.W.L.-only record (no N.E.W.T. sat). */
-    public PlayerOWLData(@NonNull Map<OWLSubject, OWLGrade> grades, boolean examTaken, int sittings, long lastSatTick) {
-        this(grades, examTaken, sittings, lastSatTick, Map.of(), 0, 0L);
+    public PlayerOWLData(@NonNull Map<OWLSubject, OWLGrade> grades, boolean examTaken, int sittings, long lastSatDay) {
+        this(grades, examTaken, sittings, lastSatDay, Map.of(), 0, NEVER);
     }
 
     private static Map<OWLSubject, OWLGrade> frozen(Map<OWLSubject, OWLGrade> grades) {
@@ -83,30 +85,30 @@ public record PlayerOWLData(
         return level == Qualification.OWL ? sittings : newtSittings;
     }
 
-    /** Game time of the last sitting at {@code level}; 0 when never. */
-    public long lastSatAt(Qualification level) {
-        return level == Qualification.OWL ? lastSatTick : newtLastSatTick;
+    /** Overworld day of the last sitting at {@code level}; {@link #NEVER} when never. */
+    public long lastSatDayAt(Qualification level) {
+        return level == Qualification.OWL ? lastSatDay : newtLastSatDay;
     }
 
-    /** The record after one more O.W.L. sitting at {@code tick}, with these (already merged) grades. */
-    public PlayerOWLData afterSitting(Map<OWLSubject, OWLGrade> merged, long tick) {
-        return afterSitting(Qualification.OWL, merged, tick);
+    /** The record after one more O.W.L. sitting on {@code day}, with these (already merged) grades. */
+    public PlayerOWLData afterSitting(Map<OWLSubject, OWLGrade> merged, long day) {
+        return afterSitting(Qualification.OWL, merged, day);
     }
 
     /** The record after one more sitting at {@code level}, with these (already merged) grades. */
-    public PlayerOWLData afterSitting(Qualification level, Map<OWLSubject, OWLGrade> merged, long tick) {
+    public PlayerOWLData afterSitting(Qualification level, Map<OWLSubject, OWLGrade> merged, long day) {
         return level == Qualification.OWL
-                ? new PlayerOWLData(merged, true, sittings + 1, tick, newtGrades, newtSittings, newtLastSatTick)
-                : new PlayerOWLData(grades, examTaken, sittings, lastSatTick, merged, newtSittings + 1, tick);
+                ? new PlayerOWLData(merged, true, sittings + 1, day, newtGrades, newtSittings, newtLastSatDay)
+                : new PlayerOWLData(grades, examTaken, sittings, lastSatDay, merged, newtSittings + 1, day);
     }
 
     /** The same record with its O.W.L. grades replaced (admin). */
     public PlayerOWLData withGrades(Map<OWLSubject, OWLGrade> newGrades) {
-        return new PlayerOWLData(newGrades, examTaken, sittings, lastSatTick, newtGrades, newtSittings, newtLastSatTick);
+        return new PlayerOWLData(newGrades, examTaken, sittings, lastSatDay, newtGrades, newtSittings, newtLastSatDay);
     }
 
     /** The same record with its N.E.W.T. grades replaced (admin). */
     public PlayerOWLData withNewtGrades(Map<OWLSubject, OWLGrade> newGrades) {
-        return new PlayerOWLData(grades, examTaken, sittings, lastSatTick, newGrades, newtSittings, newtLastSatTick);
+        return new PlayerOWLData(grades, examTaken, sittings, lastSatDay, newGrades, newtSittings, newtLastSatDay);
     }
 }

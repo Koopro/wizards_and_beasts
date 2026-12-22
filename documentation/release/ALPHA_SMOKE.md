@@ -482,7 +482,8 @@ Survival world, two players for steps 4, 11 and 13. Work through it in order: th
 5. **House Cup.** Earn and lose house points. After the 7-day cycle the Cup is settled: a
    toast, a chat line, the feast sound and a Daily Prophet story. A tie gives no Cup.
 6. **Exam week.** Outside exam week the O.W.L. desk refuses ("not exam week"). The Prophet announces the sitting
-   3 days ahead; for 3 days the desk seats you. Sit one subject. Results still come at once.
+   2 days ahead; for 3 days of every 7 the desk seats you, once. Sit one subject. Results still come at once.
+   With work that would pass, an owl reminds you the day before.
 7. **Vocation.** Try to commit to a vocation without its O.W.L. (Duelist: DADA; Scholar: Potions; Herbologist:
    Herbology; Magizoologist: Care of Magical Creatures; Wandlore: Charms; Explorer: Transfiguration): refused.
    Earn the grade, commit again: accepted. Try its own mechanic (Wandmaker mends another player's wand; Healer

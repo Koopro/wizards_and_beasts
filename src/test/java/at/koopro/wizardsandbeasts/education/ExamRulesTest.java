@@ -120,28 +120,27 @@ class ExamRulesTest {
         grades.put(OWLSubject.POTIONS, OWLGrade.E);
         grades.put(OWLSubject.CHARMS, OWLGrade.A);
         grades.put(OWLSubject.HISTORY_OF_MAGIC, OWLGrade.O); // no N.E.W.T. in History
-        PlayerOWLData sat = new PlayerOWLData(grades, true, 1, 1000L);
+        PlayerOWLData sat = new PlayerOWLData(grades, true, 1, 10L);
         assertEquals(List.of(OWLSubject.POTIONS), ExamRules.papers(Qualification.NEWT, sat));
         assertTrue(ExamRules.newtSeat(OWLSubject.POTIONS, grades));
         assertFalse(ExamRules.newtSeat(OWLSubject.CHARMS, grades), "an Acceptable earned a seat");
     }
 
     @Test
-    void sittingsWaitAWeekPerLevelAndANewtNeedsASeat() {
-        long week = ExamRules.RESIT_INTERVAL_TICKS;
+    void eachLevelIsSatOncePerExamWeekAndANewtNeedsASeat() {
         assertTrue(ExamRules.maySit(Qualification.OWL, PlayerOWLData.DEFAULT, 0L));
         assertFalse(ExamRules.maySit(Qualification.NEWT, PlayerOWLData.DEFAULT, 0L), "a N.E.W.T. before any O.W.L.");
 
-        PlayerOWLData sat = PlayerOWLData.DEFAULT.afterSitting(Qualification.OWL, Map.of(OWLSubject.POTIONS, OWLGrade.O), 1000L);
-        assertFalse(ExamRules.maySit(Qualification.OWL, sat, 1000L + week - 1));
-        assertTrue(ExamRules.maySit(Qualification.OWL, sat, 1000L + week));
-        assertTrue(ExamRules.maySit(Qualification.NEWT, sat, 1001L), "the N.E.W.T. waits on its own clock");
+        PlayerOWLData sat = PlayerOWLData.DEFAULT.afterSitting(Qualification.OWL, Map.of(OWLSubject.POTIONS, OWLGrade.O), 3L);
+        assertFalse(ExamRules.maySit(Qualification.OWL, sat, 6L));
+        assertTrue(ExamRules.maySit(Qualification.OWL, sat, 7L));
+        assertTrue(ExamRules.maySit(Qualification.NEWT, sat, 3L), "the N.E.W.T. is its own sitting");
 
-        PlayerOWLData newt = sat.afterSitting(Qualification.NEWT, Map.of(OWLSubject.POTIONS, OWLGrade.A), 2000L);
+        PlayerOWLData newt = sat.afterSitting(Qualification.NEWT, Map.of(OWLSubject.POTIONS, OWLGrade.A), 4L);
         assertEquals(1, newt.newtSittings());
         assertEquals(1, newt.sittings(), "a N.E.W.T. counted as an O.W.L. sitting");
-        assertFalse(ExamRules.maySit(Qualification.NEWT, newt, 2000L + week - 1));
-        assertTrue(ExamRules.maySit(Qualification.NEWT, newt, 2000L + week));
+        assertFalse(ExamRules.maySit(Qualification.NEWT, newt, 6L));
+        assertTrue(ExamRules.maySit(Qualification.NEWT, newt, 7L));
         assertNotNull(newt.newtGrades().get(OWLSubject.POTIONS));
     }
 }

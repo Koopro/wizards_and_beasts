@@ -19,6 +19,7 @@ import at.koopro.wizardsandbeasts.career.ProfessionEligibility;
 import at.koopro.wizardsandbeasts.education.exam.Qualification;
 import at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
+import at.koopro.wizardsandbeasts.prophet.DailyProphet;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.NullMarked;
@@ -49,7 +50,7 @@ public final class EducationService {
         PlayerEducationData education = player.getData(ModAttachments.EDUCATION_DATA.get());
         PlayerProfessionData career = player.getData(ModAttachments.PROFESSION_DATA.get());
         OWLGradeRules.Evidence evidence = OWLGradeCalculator.evidence(player);
-        long now = player.level().getGameTime();
+        long today = DailyProphet.day(player.level().getServer());
 
         List<EducationView.SubjectLine> subjects = new ArrayList<>();
         for (OWLSubject subject : OWLSubject.values()) {
@@ -72,19 +73,19 @@ public final class EducationService {
         Map<OWLSubject, OWLGrade> projected = OWLGradeRules.gradeAll(Qualification.OWL, evidence);
         List<Component> next = enabled
                 ? nextSteps(record, projected, career.profession(), ProfessionEligibility.isGoblin(player),
-                education.sitting().orElse(null), now, OWLExaminationHandler.careerOpen(record, career))
+                education.sitting().orElse(null), today, OWLExaminationHandler.careerOpen(record, career))
                 : List.of();
         next = withPathLead(next, ApprenticePathService.current(player));
 
-        // Exam week (D2): outside the window nobody sits, and the next sitting is the later of the resit wait and the
-        // window's opening.
-        boolean weekOpen = ExamWeek.isOpen(player.level().getServer());
-        long opening = ExamWeek.nextOpeningTick(player.level().getServer());
+        // Exam week (D2): outside the window nobody sits, and each level is sat once in it.
+        boolean seating = enabled && ExamWeek.isOpen(today) && education.sitting().isEmpty();
+        ExamWeek.Rules week = ExamWeek.rules();
         return new EducationView(enabled, record.sittings(), record.newtSittings(),
-                Math.max(opening, ExamRules.nextSittingTick(Qualification.OWL, record)),
-                Math.max(opening, ExamRules.nextSittingTick(Qualification.NEWT, record)),
-                enabled && weekOpen && education.sitting().isEmpty() && ExamRules.maySit(Qualification.OWL, record, now),
-                enabled && weekOpen && education.sitting().isEmpty() && ExamRules.maySit(Qualification.NEWT, record, now),
+                new EducationView.Week(week.cycleDays(), week.noticeDays(), week.windowDays()),
+                ExamRules.nextSittingDay(Qualification.OWL, record, today),
+                ExamRules.nextSittingDay(Qualification.NEWT, record, today),
+                seating && ExamRules.maySit(Qualification.OWL, record, today),
+                seating && ExamRules.maySit(Qualification.NEWT, record, today),
                 OWLExaminationHandler.careerOpen(record, career), subjects, sitting, results, next);
     }
 
@@ -129,7 +130,7 @@ public final class EducationService {
      */
     public static List<Component> nextSteps(PlayerOWLData record, Map<OWLSubject, OWLGrade> projected,
                                             @Nullable Profession career, boolean goblin, @Nullable ExamSitting sitting,
-                                            long now, boolean careerOpen) {
+                                            long today, boolean careerOpen) {
         List<Component> out = new ArrayList<>();
         if (sitting != null) {
             out.add(Component.translatable("education.next.sitting", Component.translatable(sitting.level().translationKey())));
@@ -143,12 +144,12 @@ public final class EducationService {
                 if (held == null || e.getValue().value > held.value) better++;
             }
             if (better > 0) {
-                out.add(ExamRules.maySit(Qualification.OWL, record, now)
+                out.add(ExamRules.maySit(Qualification.OWL, record, today)
                         ? Component.translatable("education.next.resit_owl", better)
                         : Component.translatable("education.next.resit_owl_later", better));
             }
             List<OWLSubject> seats = ExamRules.papers(Qualification.NEWT, record);
-            if (!seats.isEmpty() && ExamRules.maySit(Qualification.NEWT, record, now)) {
+            if (!seats.isEmpty() && ExamRules.maySit(Qualification.NEWT, record, today)) {
                 out.add(Component.translatable(record.newtSittings() == 0 ? "education.next.first_newt"
                         : "education.next.resit_newt", seats.size()));
             }

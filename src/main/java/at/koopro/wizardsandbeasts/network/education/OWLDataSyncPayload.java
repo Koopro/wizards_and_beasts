@@ -15,7 +15,7 @@ import java.util.Map;
 /**
  * S→C: syncs the player's O.W.L. and N.E.W.T. sheets and exam state to the client.
  *
- * @param nextSittingTick game time from which the candidate may sit the O.W.L. (again); 0 when they may sit now
+ * @param nextSittingDay overworld day the candidate may next sit the O.W.L.; today's when they may sit now
  * @param careerOpen      whether a career may be chosen now
  * @param newtGrades      best N.E.W.T. grades
  * @param goblin          whether the candidate is a goblin — the one heritage a career's requirements depend on,
@@ -24,7 +24,7 @@ import java.util.Map;
 public record OWLDataSyncPayload(
         @NonNull Map<OWLSubject, OWLGrade> grades,
         boolean examTaken,
-        long nextSittingTick,
+        long nextSittingDay,
         boolean careerOpen,
         @NonNull Map<OWLSubject, OWLGrade> newtGrades,
         boolean goblin
@@ -37,18 +37,18 @@ public record OWLDataSyncPayload(
         @Override
         public OWLDataSyncPayload decode(ByteBuf buf) {
             boolean examTaken = buf.readBoolean();
-            long nextSittingTick = buf.readLong();
+            long nextSittingDay = buf.readLong();
             boolean careerOpen = buf.readBoolean();
             boolean goblin = buf.readBoolean();
             Map<OWLSubject, OWLGrade> grades = readGrades(buf);
             Map<OWLSubject, OWLGrade> newt = readGrades(buf);
-            return new OWLDataSyncPayload(grades, examTaken, nextSittingTick, careerOpen, newt, goblin);
+            return new OWLDataSyncPayload(grades, examTaken, nextSittingDay, careerOpen, newt, goblin);
         }
 
         @Override
         public void encode(ByteBuf buf, OWLDataSyncPayload payload) {
             buf.writeBoolean(payload.examTaken());
-            buf.writeLong(payload.nextSittingTick());
+            buf.writeLong(payload.nextSittingDay());
             buf.writeBoolean(payload.careerOpen());
             buf.writeBoolean(payload.goblin());
             writeGrades(buf, payload.grades());

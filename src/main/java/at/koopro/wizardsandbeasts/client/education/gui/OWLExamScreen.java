@@ -13,6 +13,7 @@ import at.koopro.wizardsandbeasts.client.education.ClientOWLCache;
 import at.koopro.wizardsandbeasts.education.EducationView;
 import at.koopro.wizardsandbeasts.network.education.EducationActionC2SPayload;
 import at.koopro.wizardsandbeasts.network.education.EducationActionC2SPayload.Action;
+import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
 import at.koopro.wizardsandbeasts.education.exam.Qualification;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -21,7 +22,9 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The examination desk, on the Wizarding Examinations Authority's paper.
@@ -109,6 +112,13 @@ public class OWLExamScreen extends ScaledParchmentScreen {
     private static final int CARD_W = 142;
     private static final int CARD_H = 136;
     private static final int DESK_BUTTON_H = 18;
+    /** Where a card's last block begins: what today would bring, or how a seat is earned. */
+    private static final int FORECAST_Y = 74;
+    private static final int DAY_BOX = 14;
+    private static final int DAY_STEP = 13;
+    /** A datapack's longer cycle is written out instead. */
+    private static final int MAX_DAY_BOXES = 9;
+    private static final int COLOR_OPEN_DAY = 0xFFC9D3A0;
 
     private int owlCardX() {
         return left() + PAD;
@@ -126,11 +136,11 @@ public class OWLExamScreen extends ScaledParchmentScreen {
 
     private void initDesk() {
         EducationView view = view();
-        long now = now();
+        long today = today();
         int cardBottom = top() + CARD_Y + CARD_H;
         ThemedButton owl = button(owlCardX() + 8, cardBottom - DESK_BUTTON_H - 6, CARD_W - 16, DESK_BUTTON_H,
                 view.maySitOwl() ? Component.translatable(KEY + "begin", Component.translatable(Qualification.OWL.translationKey()))
-                        : Component.translatable(KEY + "opens_in", dayCount(view.owlNext(), now)),
+                        : opens(view.owlNext(), today),
                 () -> send(Action.BEGIN_OWL));
         owl.tone(McStylePanel.ButtonTone.CONFIRM);
         owl.active = view.maySitOwl();
@@ -138,7 +148,7 @@ public class OWLExamScreen extends ScaledParchmentScreen {
         Component newtLabel = view.maySitNewt()
                 ? Component.translatable(KEY + "begin", Component.translatable(Qualification.NEWT.translationKey()))
                 : seats == 0 ? Component.translatable(KEY + "no_seat")
-                : Component.translatable(KEY + "opens_in", dayCount(view.newtNext(), now));
+                : opens(view.newtNext(), today);
         ThemedButton newt = button(newtCardX() + 8, cardBottom - DESK_BUTTON_H - 6, CARD_W - 16, DESK_BUTTON_H, newtLabel,
                 () -> send(Action.BEGIN_NEWT));
         newt.tone(McStylePanel.ButtonTone.CONFIRM);
@@ -173,20 +183,21 @@ public class OWLExamScreen extends ScaledParchmentScreen {
         g.fill(x, top + 54, right, top + 55, WizardsPalette.PAGE_INK);
         g.fill(x, top + 56, right, top + 57, WizardsPalette.PAGE_SHADE);
 
-        long now = now();
+        long today = today();
         long seats = newtSeats(view);
         long owlPassed = ClientOWLCache.getGrades().values().stream().filter(gr -> gr.passing).count();
         renderCard(g, owlCardX(), Qualification.OWL, KEY + "owl_full",
                 Component.translatable(KEY + "times", view.owlSittings()),
                 Component.translatable(KEY + "best"), view.owlSittings() == 0 ? Component.translatable(KEY + "none_yet")
                         : Component.translatable(KEY + "passed", owlPassed),
-                view.maySitOwl() ? Component.translatable(KEY + "stamp_open") : stampDays(view.owlNext(), now),
-                view.maySitOwl(), Component.translatable(KEY + "owl_note"));
+                view.maySitOwl() ? Component.translatable(KEY + "stamp_open") : stampDays(view.owlNext(), today),
+                view.maySitOwl(), null, forecast(view, Qualification.OWL));
         renderCard(g, newtCardX(), Qualification.NEWT, KEY + "newt_full",
                 Component.translatable(KEY + "times", view.newtSittings()),
                 Component.translatable(KEY + "seats"), Component.translatable(KEY + "seats_value", seats),
-                seats == 0 ? null : view.maySitNewt() ? Component.translatable(KEY + "stamp_open") : stampDays(view.newtNext(), now),
-                view.maySitNewt(), Component.translatable(KEY + "newt_note"));
+                seats == 0 ? null : view.maySitNewt() ? Component.translatable(KEY + "stamp_open") : stampDays(view.newtNext(), today),
+                view.maySitNewt(), seats == 0 ? Component.translatable(KEY + "newt_note") : null,
+                forecast(view, Qualification.NEWT));
 
         int y = top + CARD_Y + CARD_H + 6;
         if (!view.lastResults().isEmpty()) {
@@ -209,18 +220,79 @@ public class OWLExamScreen extends ScaledParchmentScreen {
                 }
             }
         }
-        // How grades are made, one line on the sheet and the whole brief under the cursor.
-        Component hint = Component.translatable(KEY + "hint");
-        int hy = top + bgHeight - PAD - DESK_BUTTON_H - 12;
-        g.drawString(font, hint, x, hy, WizardsPalette.PAGE_INK_3, false);
-        if (designMouseOver(mouseX, mouseY, x, hy - 1, font.width(hint), 10)) {
+        int wy = top + bgHeight - PAD - DESK_BUTTON_H - 15;
+        week(g, view, x, wy, right - x, today);
+        // How grades are made: under the cursor over the week and over what today would bring.
+        if (designMouseOver(mouseX, mouseY, x, wy, right - x, DAY_BOX)
+                || designMouseOver(mouseX, mouseY, owlCardX(), top + CARD_Y + FORECAST_Y, CARD_W, 28)) {
             g.setTooltipForNextFrame(font, font.split(Component.translatable(KEY + "brief"), 220), mouseX, mouseY);
+        }
+    }
+
+    /** The exam week day by day: today inked red, the days the examiners sit in green, and what that comes to. */
+    private void week(GuiGraphics g, EducationView view, int x, int y, int w, long today) {
+        EducationView.Week week = view.week();
+        int first = week.notice() + 1;
+        int last = week.notice() + week.window();
+        int tx = x;
+        if (week.cycle() <= MAX_DAY_BOXES) {
+            int now = (int) Math.floorMod(today, (long) week.cycle());
+            for (int day = 0; day < week.cycle(); day++) {
+                int dx = x + day * DAY_STEP;
+                boolean open = week.open(day);
+                g.fill(dx, y, dx + DAY_BOX - 1, y + DAY_BOX - 1, WizardsPalette.GILT_DARK);
+                g.fill(dx + 1, y + 1, dx + DAY_BOX - 2, y + DAY_BOX - 2, open ? COLOR_OPEN_DAY : WizardsPalette.PAGE_LIGHT);
+                if (day == now) {
+                    g.fill(dx + 3, y + 3, dx + DAY_BOX - 4, y + DAY_BOX - 4, WizardsPalette.PAGE_RUBRIC);
+                } else {
+                    String number = String.valueOf(day + 1);
+                    g.drawString(font, number, dx + 7 - (font.width(number) + 1) / 2, y + 2,
+                            open ? WizardsPalette.PAGE_INK : WizardsPalette.PAGE_INK_3, false);
+                }
+            }
+            tx += week.cycle() * DAY_STEP + 7;
+        }
+        Component when = first == last ? Component.translatable(KEY + "week.day", first, week.cycle())
+                : Component.translatable(KEY + "week.days", first, last, week.cycle());
+        // Promised only to a wizard the owl would really come to.
+        if (view.wouldRise(Qualification.OWL) > 0 || view.wouldRise(Qualification.NEWT) > 0) {
+            when = when.copy().append(" ").append(Component.translatable(KEY + "week.owl"));
+        }
+        g.drawString(font, UiText.fit(font, when.getString(), x + w - tx), tx, y + 3, WizardsPalette.PAGE_INK_2, false);
+    }
+
+    /** How many papers would come back with each grade today, best grade first; {@code null} with no paper to sit. */
+    private static @Nullable Map<OWLGrade, Integer> forecast(EducationView view, Qualification level) {
+        Map<OWLGrade, Integer> out = new EnumMap<>(OWLGrade.class);
+        for (EducationView.SubjectLine line : view.subjects()) {
+            OWLGrade grade = level == Qualification.OWL ? line.projected() : line.newtSeat() ? line.newtProjected() : null;
+            if (grade != null) {
+                out.merge(grade, 1, Integer::sum);
+            }
+        }
+        return out.isEmpty() ? null : out;
+    }
+
+    private void forecast(GuiGraphics g, Map<OWLGrade, Integer> grades, int x, int y) {
+        g.drawString(font, Component.translatable(KEY + "forecast"), x, y, WizardsPalette.PAGE_INK_2, false);
+        // Six grades at most, on a card 126 wide inside.
+        int step = grades.size() > 5 ? 21 : 26;
+        for (Map.Entry<OWLGrade, Integer> each : grades.entrySet()) {
+            g.fill(x, y + 11, x + step - 2, y + 26, WizardsPalette.PAGE_DEEP);
+            g.fill(x + 1, y + 12, x + step - 3, y + 25, WizardsPalette.PAGE_LIGHT);
+            String count = String.valueOf(each.getValue());
+            String grade = each.getKey().name();
+            int tx = x + (step - 2 - font.width(count) - 3 - font.width(grade)) / 2 + 1;
+            g.drawString(font, count, tx, y + 15, WizardsPalette.PAGE_INK, false);
+            g.drawString(font, grade, tx + font.width(count) + 3, y + 15,
+                    each.getKey().passing ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_RUBRIC, false);
+            x += step;
         }
     }
 
     private void renderCard(GuiGraphics g, int x, Qualification level, String fullKey, Component sat,
                             Component secondLabel, Component secondValue, @Nullable Component stamp, boolean open,
-                            Component note) {
+                            @Nullable Component note, @Nullable Map<OWLGrade, Integer> forecast) {
         int y = top() + CARD_Y;
         int right = x + CARD_W - 8;
         ExamInk.card(g, x, y, CARD_W, CARD_H);
@@ -237,7 +309,13 @@ public class OWLExamScreen extends ScaledParchmentScreen {
         }
         ExamInk.ledger(g, font, Component.translatable(KEY + "sat"), sat, x + 8, right, y + 50);
         ExamInk.ledger(g, font, secondLabel, secondValue, x + 8, right, y + 61);
-        int ny = y + 74;
+        if (forecast != null) {
+            forecast(g, forecast, x + 8, y + FORECAST_Y);
+        }
+        if (note == null) {
+            return;
+        }
+        int ny = y + FORECAST_Y;
         for (FormattedCharSequence seq : font.split(note, CARD_W - 16)) {
             if (ny > y + CARD_H - DESK_BUTTON_H - 16) break;
             g.drawString(font, seq, x + 8, ny, WizardsPalette.PAGE_INK_3, false);
@@ -249,12 +327,18 @@ public class OWLExamScreen extends ScaledParchmentScreen {
         return view.subjects().stream().filter(EducationView.SubjectLine::newtSeat).count();
     }
 
-    private static long dayCount(long next, long now) {
-        return Math.max(1L, (next - now + 23_999L) / 24_000L);
+    private static long dayCount(long next, long today) {
+        return Math.max(1L, next - today);
     }
 
-    private static Component stampDays(long next, long now) {
-        return Component.translatable(KEY + "stamp_in", dayCount(next, now));
+    private static Component opens(long next, long today) {
+        long days = dayCount(next, today);
+        return days == 1 ? Component.translatable(KEY + "opens_tomorrow") : Component.translatable(KEY + "opens_in", days);
+    }
+
+    private static Component stampDays(long next, long today) {
+        long days = dayCount(next, today);
+        return days == 1 ? Component.translatable(KEY + "stamp_tomorrow") : Component.translatable(KEY + "stamp_in", days);
     }
 
     /** Whether the cursor (screen space) is over a design-space rectangle. */
@@ -403,6 +487,10 @@ public class OWLExamScreen extends ScaledParchmentScreen {
             y += 10;
         }
         return y;
+    }
+
+    private long today() {
+        return minecraft == null || minecraft.level == null ? 0L : minecraft.level.getDayTime() / 24_000L;
     }
 
     private long now() {

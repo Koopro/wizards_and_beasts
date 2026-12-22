@@ -20,6 +20,7 @@ import at.koopro.wizardsandbeasts.career.CareerPapers;
 import at.koopro.wizardsandbeasts.career.CareerWork;
 import at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
+import at.koopro.wizardsandbeasts.prophet.DailyProphet;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -84,8 +85,9 @@ public final class ExamSittings {
         List<OWLSubject> papers = ExamRules.papers(level, record);
         if (level == Qualification.NEWT && (!record.examTaken() || papers.isEmpty())) return Refusal.NO_SEAT;
         // The calendar binds candidates at the desk; an operator's command may still open a sitting at any time.
-        if (atDesk && !ExamWeek.isOpen(player.level().getServer())) return Refusal.NOT_EXAM_WEEK;
-        if (!ExamRules.maySit(level, record, now)) return Refusal.TOO_SOON;
+        long today = DailyProphet.day(player.level().getServer());
+        if (atDesk && !ExamWeek.isOpen(today)) return Refusal.NOT_EXAM_WEEK;
+        if (!ExamRules.maySit(level, record, today)) return Refusal.TOO_SOON;
 
         Set<String> tomes = player.getData(ModAttachments.SKILL_DATA.get()).getLoreEntriesRead();
         ExamSitting sitting = new ExamSitting(level, now, now + ExamRules.SITTING_TICKS, papers, Set.of(),
@@ -173,7 +175,7 @@ public final class ExamSittings {
 
         PlayerOWLData record = player.getData(ModAttachments.OWL_DATA.get());
         Map<OWLSubject, OWLGrade> merged = OWLGradeRules.best(level, record.gradesAt(level), fresh);
-        PlayerOWLData next = record.afterSitting(level, merged, player.level().getGameTime());
+        PlayerOWLData next = record.afterSitting(level, merged, DailyProphet.day(player.level().getServer()));
         player.setData(ModAttachments.OWL_DATA.get(), next);
 
         List<ResultLine> results = new ArrayList<>();

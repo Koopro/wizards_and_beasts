@@ -15,7 +15,7 @@ public final class ClientOWLCache {
 
     private static Map<OWLSubject, OWLGrade> grades = Map.of();
     private static boolean examTaken = false;
-    private static long nextSittingTick = 0L;
+    private static long nextSittingDay = 0L;
     private static boolean careerOpen = false;
     private static Map<OWLSubject, OWLGrade> newtGrades = Map.of();
     private static boolean goblin = false;
@@ -35,7 +35,7 @@ public final class ClientOWLCache {
         newtGrades = Collections.unmodifiableMap(newt);
         goblin = isGoblin;
         examTaken = taken;
-        nextSittingTick = nextSitting;
+        nextSittingDay = nextSitting;
         careerOpen = careerChoiceOpen;
     }
 
@@ -56,9 +56,9 @@ public final class ClientOWLCache {
         return goblin;
     }
 
-    /** Game time from which the exam may be sat (again); 0 when it may be sat now. */
-    public static long getNextSittingTick() {
-        return nextSittingTick;
+    /** Overworld day the O.W.L. may next be sat. */
+    public static long getNextSittingDay() {
+        return nextSittingDay;
     }
 
     /** Whether the server will accept a career choice now. */

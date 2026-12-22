@@ -32,9 +32,10 @@ class EducationPersistenceTest {
         PlayerEducationData data = PlayerEducationData.EMPTY
                 .withObservation(Astronomy.phaseBit(4), Astronomy.Constellation.LYRA.bit(), 33L)
                 .withLesson(OWLSubject.CHARMS, 7L)
+                .withReminder(8L)
                 .withSitting(Optional.of(sitting));
         data = new PlayerEducationData(data.moonPhases(), data.constellations(), data.lastObservedNight(), data.lessons(),
-                data.lastLessonDay(), data.sitting(), List.of(new PlayerEducationData.ResultLine(Qualification.OWL,
+                data.lastLessonDay(), data.lastRemindedDay(), data.sitting(), List.of(new PlayerEducationData.ResultLine(Qualification.OWL,
                 OWLSubject.CHARMS, OWLGrade.A, OWLGrade.E, true)));
 
         JsonElement saved = PlayerEducationData.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow();
@@ -61,17 +62,18 @@ class EducationPersistenceTest {
         assertEquals(0, owl.newtSittings());
         assertEquals(2, owl.sittings());
         assertTrue(ExamRules.maySit(Qualification.NEWT, owl, 0L), "an old Potions E should open a seat at once");
+        assertTrue(ExamRules.maySit(Qualification.OWL, owl, 0L), "a save that kept only the game time may sit once more");
     }
 
     @Test
     void newtGradesRoundTrip() {
         PlayerOWLData owl = PlayerOWLData.DEFAULT
-                .afterSitting(Qualification.OWL, Map.of(OWLSubject.CHARMS, OWLGrade.O), 100L)
-                .afterSitting(Qualification.NEWT, Map.of(OWLSubject.CHARMS, OWLGrade.E), 200L);
+                .afterSitting(Qualification.OWL, Map.of(OWLSubject.CHARMS, OWLGrade.O), 3L)
+                .afterSitting(Qualification.NEWT, Map.of(OWLSubject.CHARMS, OWLGrade.E), 4L);
         PlayerOWLData loaded = PlayerOWLData.CODEC.parse(JsonOps.INSTANCE,
                 PlayerOWLData.CODEC.encodeStart(JsonOps.INSTANCE, owl).getOrThrow()).getOrThrow();
         assertEquals(owl, loaded);
         assertEquals(OWLGrade.E, loaded.gradesAt(Qualification.NEWT).get(OWLSubject.CHARMS));
-        assertEquals(200L, loaded.lastSatAt(Qualification.NEWT));
+        assertEquals(4L, loaded.lastSatDayAt(Qualification.NEWT));
     }
 }

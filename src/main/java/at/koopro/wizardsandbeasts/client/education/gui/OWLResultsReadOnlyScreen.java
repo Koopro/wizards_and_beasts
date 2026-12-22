@@ -87,9 +87,8 @@ public class OWLResultsReadOnlyScreen extends ScaledParchmentScreen {
     }
 
     private long resitDays() {
-        long now = minecraft == null || minecraft.level == null ? 0L : minecraft.level.getGameTime();
-        long wait = ClientOWLCache.getNextSittingTick() - now;
-        return wait > 0 ? (wait + 23_999L) / 24_000L : 0;
+        long today = minecraft == null || minecraft.level == null ? 0L : minecraft.level.getDayTime() / 24_000L;
+        return Math.max(0L, ClientOWLCache.getNextSittingDay() - today);
     }
 
     @Override

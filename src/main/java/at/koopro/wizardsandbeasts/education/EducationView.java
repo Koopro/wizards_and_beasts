@@ -25,10 +25,11 @@ import java.util.function.Function;
  * @param enabled      the O.W.L. module is on
  * @param owlSittings  O.W.L. sittings so far
  * @param newtSittings N.E.W.T. sittings so far
- * @param owlNext      game time the O.W.L. may next be sat; 0 when now
- * @param newtNext     game time the N.E.W.T. may next be sat; 0 when now
+ * @param week         the calendar the examiners keep
+ * @param owlNext      overworld day the O.W.L. may next be sat
+ * @param newtNext     overworld day the N.E.W.T. may next be sat
  * @param maySitOwl    an O.W.L. sitting may open now
- * @param maySitNewt   a N.E.W.T. sitting may open now (an O.W.L. sat, a seat earned, the resit wait over)
+ * @param maySitNewt   a N.E.W.T. sitting may open now (an O.W.L. sat, a seat earned, not sat yet this exam week)
  * @param careerOpen   a career may be chosen now
  * @param subjects     one line per examined subject
  * @param sitting      the sitting in progress, if any
@@ -36,16 +37,55 @@ import java.util.function.Function;
  * @param next         what to do next, worded, at most a handful
  */
 @NullMarked
-public record EducationView(boolean enabled, int owlSittings, int newtSittings, long owlNext, long newtNext,
-                            boolean maySitOwl, boolean maySitNewt, boolean careerOpen, List<SubjectLine> subjects,
-                            @Nullable SittingView sitting, List<ResultView> lastResults, List<Component> next) {
+public record EducationView(boolean enabled, int owlSittings, int newtSittings, Week week, long owlNext,
+                            long newtNext, boolean maySitOwl, boolean maySitNewt, boolean careerOpen,
+                            List<SubjectLine> subjects, @Nullable SittingView sitting, List<ResultView> lastResults, List<Component> next) {
 
-    public static final EducationView NONE = new EducationView(false, 0, 0, 0L, 0L, false, false, false,
+    public static final EducationView NONE = new EducationView(false, 0, 0, new Week(7, 2, 3), 0L, 0L, false, false, false,
             List.of(), null, List.of(), List.of());
 
     private static final StreamCodec<ByteBuf, Component> TEXT = ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC;
     /** Lists are bounded: a malformed packet cannot make the client allocate without limit. */
     private static final int MAX_LINES = 32;
+
+    /** Exam week as the desk shows it: days in the cycle, those before the examiners come, and those they stay. */
+    public record Week(int cycle, int notice, int window) {
+
+        public boolean open(int dayInCycle) {
+            return dayInCycle >= notice && dayInCycle < notice + window;
+        }
+    }
+
+    /** How many papers at {@code level} would mark higher today than what is on record. */
+    public int wouldRise(Qualification level) {
+        int rising = 0;
+        for (SubjectLine line : subjects) {
+            OWLGrade today = level == Qualification.OWL ? line.projected() : line.newtSeat() ? line.newtProjected() : null;
+            OWLGrade held = level == Qualification.OWL ? line.owlRecord() : line.newtRecord();
+            // A first paper is worth sitting for a pass, not for a sheet of Trolls.
+            if (today != null && (held == null ? today.passing : today.value > held.value)) {
+                rising++;
+            }
+        }
+        return rising;
+    }
+
+    /**
+     * The level a sitting in the coming or current exam week would do some good at, the higher first; {@code null} when
+     * the work would mark no better than the record, or the week was sat already.
+     *
+     * @param today the overworld day
+     */
+    public @Nullable Qualification worthSitting(long today) {
+        if (thisWeek(newtNext, today) && wouldRise(Qualification.NEWT) > 0) {
+            return Qualification.NEWT;
+        }
+        return thisWeek(owlNext, today) && wouldRise(Qualification.OWL) > 0 ? Qualification.OWL : null;
+    }
+
+    private boolean thisWeek(long day, long today) {
+        return Math.floorDiv(day, (long) week.cycle()) == Math.floorDiv(today, (long) week.cycle());
+    }
 
     /**
      * One subject.
@@ -157,6 +197,8 @@ public record EducationView(boolean enabled, int owlSittings, int newtSittings, 
             boolean enabled = buf.readBoolean();
             int owlSittings = ByteBufCodecs.VAR_INT.decode(buf);
             int newtSittings = ByteBufCodecs.VAR_INT.decode(buf);
+            Week week = new Week(Math.max(1, ByteBufCodecs.VAR_INT.decode(buf)), ByteBufCodecs.VAR_INT.decode(buf),
+                    ByteBufCodecs.VAR_INT.decode(buf));
             long owlNext = buf.readLong();
             long newtNext = buf.readLong();
             boolean maySitOwl = buf.readBoolean();
@@ -168,8 +210,8 @@ public record EducationView(boolean enabled, int owlSittings, int newtSittings, 
                     Qualification.values()[Math.floorMod(b.readByte(), Qualification.values().length)],
                     readSubject(b), readGrade(b), readGrade(b), b.readBoolean()));
             List<Component> next = list(buf, TEXT::decode);
-            return new EducationView(enabled, owlSittings, newtSittings, owlNext, newtNext, maySitOwl, maySitNewt,
-                    careerOpen, subjects, sitting, results, next);
+            return new EducationView(enabled, owlSittings, newtSittings, week, owlNext, newtNext, maySitOwl,
+                    maySitNewt, careerOpen, subjects, sitting, results, next);
         }
 
         @Override
@@ -177,6 +219,9 @@ public record EducationView(boolean enabled, int owlSittings, int newtSittings, 
             buf.writeBoolean(view.enabled());
             ByteBufCodecs.VAR_INT.encode(buf, view.owlSittings());
             ByteBufCodecs.VAR_INT.encode(buf, view.newtSittings());
+            ByteBufCodecs.VAR_INT.encode(buf, view.week().cycle());
+            ByteBufCodecs.VAR_INT.encode(buf, view.week().notice());
+            ByteBufCodecs.VAR_INT.encode(buf, view.week().window());
             buf.writeLong(view.owlNext());
             buf.writeLong(view.newtNext());
             buf.writeBoolean(view.maySitOwl());

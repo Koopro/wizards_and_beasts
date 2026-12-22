@@ -85,6 +85,11 @@ All notable changes to this project are documented in this file.
   for the subject you point at. A second, thinner line is the N.E.W.T. once the seat is earned.
 - **Changed:** the sheet's Profession page has rank and wage on a slip, the next rank as a list to tick off (career
   experience is one of its lines), and today's offers as one line each. The letter and the terms are on the hover card.
+- **Changed:** exam week comes every 7 days instead of every 14: announced two days ahead, open for three. Each level
+  is sat once per exam week. Before, the wait between sittings ran on another clock than the calendar, so a wizard who
+  slept through the nights found the desk open and was still turned away.
+- **Added:** the examination desk shows the week day by day and what a sitting would bring today, grade by grade. The day
+  before the examiners come, an owl reminds a wizard whose work would mark higher than their sheet.
 
 ### Spells sound like spells (2026-12-16)
 

@@ -100,9 +100,10 @@ public final class EducationTab extends ScrollingTab {
                     clock(open.deadline() - now));
             where = Component.translatable(KEY + "papers", done, open.papers().size());
         } else {
-            head = when("owl", view.maySitOwl(), view.owlNext(), now);
-            where = seats > 0 ? when("newt", view.maySitNewt(), view.newtNext(), now)
-                    : Component.translatable(KEY + "where");
+            long today = today();
+            head = when("owl", view.maySitOwl(), view.owlNext() - today);
+            where = seats > 0 ? when("newt", view.maySitNewt(), view.newtNext() - today)
+                    : Component.translatable(KEY + (!view.maySitOwl() && (view.wouldRise(Qualification.OWL) > 0) ? "owl_reminds" : "where"));
         }
         SheetDraw.card(g, x, y, w, CARD_H);
         UiText.drawFit(g, font, S, head, x + 7, y + 4, w - 14, S.heading());
@@ -122,12 +123,11 @@ public final class EducationTab extends ScrollingTab {
     }
 
     /** "O.W.L. sitting open now", "… tomorrow", "… in 3 days". */
-    private static Component when(String level, boolean open, long nextTick, long now) {
+    private static Component when(String level, boolean open, long days) {
         if (open) {
             return Component.translatable(KEY + level + ".now");
         }
-        long days = Math.max(1L, (nextTick - now + 23_999L) / 24_000L);
-        return days == 1 ? Component.translatable(KEY + level + ".tomorrow")
+        return days <= 1 ? Component.translatable(KEY + level + ".tomorrow")
                 : Component.translatable(KEY + level + ".in_days", days);
     }
 
@@ -309,6 +309,11 @@ public final class EducationTab extends ScrollingTab {
     public static String clock(long ticksLeft) {
         long seconds = Math.max(0L, ticksLeft) / 20L;
         return String.format(Locale.ROOT, "%d:%02d", seconds / 60L, seconds % 60L);
+    }
+
+    private static long today() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level == null ? 0L : mc.level.getDayTime() / 24_000L;
     }
 
     private static long gameTime() {

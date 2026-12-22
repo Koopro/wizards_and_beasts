@@ -29,16 +29,14 @@ import java.util.Set;
  * half right, is raised one grade. A Troll is never raised: an examiner cannot pass work that was never done.
  *
  * <p>N.E.W.T. seats are per subject and need an O.W.L. of Exceeds Expectations or better in it (canon: Snape takes
- * only Outstanding, most masters take E). Resits wait {@link #RESIT_INTERVAL_TICKS} per level; the best paper per
- * subject is always kept.
+ * only Outstanding, most masters take E). Each level may be sat once per exam week ({@link ExamWeek}); the best paper
+ * per subject is always kept.
  */
 @NullMarked
 public final class ExamRules {
 
     /** Ten minutes: long enough to cast, brew a short draught or walk to a pen, short enough to feel the clock. */
     public static final long SITTING_TICKS = 10L * 60L * 20L;
-    /** Seven in-game days between sittings at the same level: long enough that a resit marks a week of real progress. */
-    public static final long RESIT_INTERVAL_TICKS = 7L * 24000L;
     /** The O.W.L. grade a N.E.W.T. seat asks for. */
     public static final OWLGrade NEWT_SEAT = OWLGrade.E;
     /** Questions per written section at most: a check that the reading happened, not a quiz. */
@@ -115,19 +113,20 @@ public final class ExamRules {
         return Collections.unmodifiableList(out);
     }
 
-    /** Game time from which {@code level} may be sat (again); 0 when it may be sat now. */
-    public static long nextSittingTick(Qualification level, PlayerOWLData record) {
-        long last = record.lastSatAt(level);
-        if (record.sittingsAt(level) <= 0 || last <= 0) return 0L;
-        return last + RESIT_INTERVAL_TICKS;
+    /** The day {@code level} is next sat: {@code today} when it may be sat now. */
+    public static long nextSittingDay(Qualification level, PlayerOWLData record, long today) {
+        return ExamWeek.nextSittingDay(ExamWeek.rules(), record.lastSatDayAt(level), today);
     }
 
-    /** Whether a sitting at {@code level} may open now. A N.E.W.T. needs an O.W.L. sat and at least one seat. */
-    public static boolean maySit(Qualification level, PlayerOWLData record, long now) {
+    /**
+     * Whether this candidate's record allows a sitting at {@code level} on {@code today}: once per exam week, and a
+     * N.E.W.T. needs an O.W.L. sat and at least one seat. Whether the examiners are there is {@link ExamWeek#isOpen}.
+     */
+    public static boolean maySit(Qualification level, PlayerOWLData record, long today) {
         if (level == Qualification.NEWT && (!record.examTaken() || papers(level, record).isEmpty())) {
             return false;
         }
-        return now >= nextSittingTick(level, record);
+        return !ExamWeek.sameWeek(ExamWeek.rules(), record.lastSatDayAt(level), today);
     }
 
     /** One grade up, never above O, and never from Troll. */

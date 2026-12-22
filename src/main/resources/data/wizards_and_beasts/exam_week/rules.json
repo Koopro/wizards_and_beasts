@@ -1,5 +1,5 @@
 {
-  "cycle_days": 14,
+  "cycle_days": 7,
   "window_days": 3,
-  "notice_days": 3
+  "notice_days": 2
 }
