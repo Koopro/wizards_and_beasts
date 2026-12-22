@@ -2,6 +2,8 @@ package at.koopro.wizardsandbeasts.client.spell.gui;
 
 import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
+import at.koopro.wizardsandbeasts.client.gui.character.widget.SheetDraw;
+import at.koopro.wizardsandbeasts.client.gui.ui.FamilyIcons;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui.Rect;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
@@ -11,17 +13,25 @@ import at.koopro.wizardsandbeasts.client.gui.util.UiContrast;
 import at.koopro.wizardsandbeasts.client.hud.WandHudSprites;
 import at.koopro.wizardsandbeasts.client.spell.state.ClientSpellDataState;
 import at.koopro.wizardsandbeasts.client.spell.ui.SpellPowerTooltip;
+import at.koopro.wizardsandbeasts.module.Module;
+import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.spell.core.Proficiency;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.SpellCategory;
+import at.koopro.wizardsandbeasts.spell.core.SpellProperties;
 import at.koopro.wizardsandbeasts.spell.core.SpellRequirement;
 import at.koopro.wizardsandbeasts.spell.data.PlayerSpellData;
+import at.koopro.wizardsandbeasts.spell.proficiency.ProficiencyScaler;
+import at.koopro.wizardsandbeasts.spell.proficiency.SpellPractice;
+import at.koopro.wizardsandbeasts.spell.proficiency.SpellScalingProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -40,6 +50,9 @@ public final class SpellMenuRenderHelper {
     private static final float ALPHA_COMING_SOON = 0.35f;
     /** The 16 px menu icons, drawn 1:1; a row is exactly one icon tall. */
     private static final int ICON = 16;
+    /** A related spell on the card, one icon tall. */
+    private static final int ROW_H = ICON;
+    private static final int SECTION_GAP = 5;
     /** Proficiency pips: three 2px squares, so the count reads without colour. */
     private static final int PIP = 2;
     /** Width of the direction word on a bound-spell row ("Right" is the widest in English). */
@@ -74,8 +87,8 @@ public final class SpellMenuRenderHelper {
     static void renderHeader(GuiGraphics g, Font font, SpellCategory category, Rect r) {
         int hue = hue(category);
         // The category's engraved icon (UI renaissance P4), then its name beside it.
-        at.koopro.wizardsandbeasts.client.gui.ui.FamilyIcons.spellCategory(g, category, r.x() + 1, r.y());
-        g.drawString(font, categoryName(category), r.x() + 1 + at.koopro.wizardsandbeasts.client.gui.ui.FamilyIcons.SIZE + 3,
+        FamilyIcons.spellCategory(g, category, r.x() + 1, r.y());
+        g.drawString(font, categoryName(category), r.x() + 1 + FamilyIcons.SIZE + 3,
                 r.y() + 5, hue, S.shadow());
         g.fill(r.x(), r.bottom() - 2, r.right(), r.bottom() - 1, (0x70 << 24) | (hue & 0xFFFFFF));
     }
@@ -86,9 +99,11 @@ public final class SpellMenuRenderHelper {
      * running under them. Returns whether the name had to be shortened, so the screen can tooltip it.
      *
      * @param boundSlot the first socket holding this spell, or -1
+     * @param note      said in the tier sign's place ("6 to go"), or null for the sign
      */
     static boolean renderRow(GuiGraphics g, Font font, Spell spell, Rect r,
-                             boolean hovered, boolean selected, boolean dragSource, int boundSlot) {
+                             boolean hovered, boolean selected, boolean dragSource, int boundSlot,
+                             @Nullable Component note) {
         if (selected || dragSource) {
             g.fill(r.x(), r.y(), r.right(), r.bottom(), S.selectWash());
             g.fill(r.x(), r.y(), r.x() + 2, r.bottom(), WizardsPalette.GILT_DARK);
@@ -107,13 +122,18 @@ public final class SpellMenuRenderHelper {
             right -= Ui.chipWidth(font, soon);
             Ui.chip(g, font, S, right, r.y() + (r.h() - Ui.CHIP_H) / 2, soon, Ui.Tone.MUTED);
         } else {
-            // The tier as its progression icon (UI renaissance P4): sprout, bloom, crown. Most known spells are
-            // novice, so the sprout is drawn at half strength and the two earned tiers stand out from it.
-            Proficiency tier = Proficiency.fromCastCount(ClientSpellDataState.get().getSuccessfulHits(spell.getId()));
-            right -= at.koopro.wizardsandbeasts.client.gui.ui.FamilyIcons.SIZE;
-            at.koopro.wizardsandbeasts.client.gui.ui.FamilyIcons.proficiency(g, tier, right,
-                    r.y() + (r.h() - at.koopro.wizardsandbeasts.client.gui.ui.FamilyIcons.SIZE) / 2,
-                    tier == Proficiency.NOVICE ? 0.5f : 1f);
+            if (note != null) {
+                right -= font.width(note);
+                g.drawString(font, note, right, textY, S.ink2(), S.shadow());
+            } else {
+                // The tier as its progression icon (UI renaissance P4): sprout, bloom, crown. Most known spells are
+                // novice, so the sprout is drawn at half strength and the two earned tiers stand out from it.
+                Proficiency tier = Proficiency.fromCastCount(ClientSpellDataState.get().getSuccessfulHits(spell.getId()));
+                right -= FamilyIcons.SIZE;
+                FamilyIcons.proficiency(g, tier, right,
+                        r.y() + (r.h() - FamilyIcons.SIZE) / 2,
+                        tier == Proficiency.NOVICE ? 0.5f : 1f);
+            }
             if (boundSlot >= 0) {
                 right -= Ui.ARROW + 3;
                 Ui.arrow(g, boundSlot, right, r.y() + (r.h() - Ui.ARROW) / 2, S.ink2());
@@ -192,40 +212,88 @@ public final class SpellMenuRenderHelper {
         return String.format(Locale.ROOT, "%.1fs", sec);
     }
 
+    /** A related spell named on the card, and where: a click there opens it. */
+    record Link(Rect at, String spellId) {}
+
     /**
-     * The details card's contents for {@code spell}, from {@code top} down, inside {@code area}'s width.
-     * Only what the spell has: no damage row for a spell that deals none, no description where the
-     * language file has none. Returns the y below the last thing drawn, so the screen can scroll it.
+     * The details card's contents for {@code spell}, from {@code top} down, inside {@code area}'s width: what it does,
+     * how well this wizard knows it, what the next tier will give, and the spells it goes with. Only what the spell
+     * has: no damage row for a spell that deals none. Returns the y below the last thing drawn, so the screen can
+     * scroll it.
      *
      * @param bound the sockets this spell sits in, in loadout order
+     * @param related the spells it goes with ({@link SpellRelations})
+     * @param links filled with the related spells drawn, for the screen's hit test
      */
-    static int renderDetail(GuiGraphics g, Font font, Spell spell, Rect area, int top, List<Integer> bound) {
+    static int renderDetail(GuiGraphics g, Font font, Spell spell, Rect area, int top, List<Integer> bound,
+                            List<Spell> related, List<Link> links, int mouseX, int mouseY) {
         PlayerSpellData data = ClientSpellDataState.get();
         int x = area.x();
         int w = area.w();
-        int y = top;
+        int y = heading(g, font, spell, area, top);
+        y = chips(g, font, spell, x, y, w, bound) + WizardsMetrics.SPACE_S;
 
-        // The index card's heading: the icon and the name written large when it fits, then the card's red rule.
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, WandHudSprites.menuIcon(spell.getId()), x, y, ICON, ICON,
-                spell.isImplemented() ? 1.0f : ALPHA_COMING_SOON);
+        String descKey = descriptionKey(spell);
+        if (I18n.exists(descKey)) {
+            y = UiText.drawWrapped(g, font, S, UiText.Role.BODY, Component.translatable(descKey), x, y, w,
+                    Integer.MAX_VALUE) + WizardsMetrics.SPACE_S;
+        }
+        if (spell.isImplemented()) {
+            y = Ui.statRow(g, font, S, x, y, w, text("stat.cooldown"),
+                    text("value.seconds", decimal(spell.getBaseCooldownTicks() / 20.0f)));
+            if (spell.getBaseDamage() > 0) {
+                y = Ui.statRow(g, font, S, x, y, w, text("stat.damage"),
+                        Component.literal(decimal(spell.getBaseDamage())));
+            }
+            SpellProperties props = spell.getProperties();
+            if (props != null && props.getRange() > 0) {
+                y = Ui.statRow(g, font, S, x, y, w, text("stat.range"),
+                        text("value.blocks", Math.round(props.getRange())));
+            }
+        }
+        y = requirement(g, font, spell, data, x, y, w) + SECTION_GAP;
+
+        if (spell.isImplemented()) {
+            y = howWellKnown(g, font, spell, data, x, y, w) + SECTION_GAP;
+            y = nextTier(g, font, spell, data, x, y, w);
+        }
+        y = related(g, font, related, data, x, y, w, links, mouseX, mouseY);
+
+        // What the spell will actually hit for, from the class the server casts with -- the damage row
+        // above is the number in the JSON; this is the one the player gets.
+        for (Component line : SpellPowerTooltip.lines(spell)) {
+            y = UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, line, x, y, w, 4);
+        }
+        return y;
+    }
+
+    /** The index card's heading: the icon and the name written large when it fits, then the card's red rule. */
+    private static int heading(GuiGraphics g, Font font, Spell spell, Rect area, int y) {
+        int x = area.x();
+        int hue = hue(spell.getCategory());
+        icon(g, spell, x, y);
         String name = GuiText.resolve(spell.getDisplayName());
         int nameX = x + ICON + 4;
-        if (font.width(name) * 2 <= x + w - nameX) {
+        if (font.width(name) * 2 <= area.right() - nameX) {
             var pose = g.pose();
             pose.pushMatrix();
             pose.translate(nameX, y);
             pose.scale(2f, 2f);
-            g.drawString(font, name, 0, 0, hue(spell.getCategory()), false);
+            g.drawString(font, name, 0, 0, hue, false);
             pose.popMatrix();
         } else {
-            UiText.drawFit(g, font, S, Component.literal(name), nameX, y + 4, x + w - nameX, hue(spell.getCategory()));
+            UiText.drawFit(g, font, S, Component.literal(name), nameX, y + 4, area.right() - nameX, hue);
         }
         y += 19;
         g.fill(area.x() - 3, y, area.right() + 3, y + 1, CARD_RULE);
-        y += 5;
+        return y + 5;
+    }
 
-        // Status chips: what the spell is, where it is, whether it can be cast now. Each says it in
-        // words; the tone only repeats it.
+    /**
+     * Status chips: what the spell is, where it is, whether it can be cast now. Each says it in words; the tone only
+     * repeats it.
+     */
+    private static int chips(GuiGraphics g, Font font, Spell spell, int x, int y, int w, List<Integer> bound) {
         List<Component> chips = new ArrayList<>();
         List<Ui.Tone> tones = new ArrayList<>();
         chips.add(categoryName(spell.getCategory()));
@@ -234,23 +302,22 @@ public final class SpellMenuRenderHelper {
             chips.add(Component.translatable("gui.wizards_and_beasts.spell.coming_soon_short"));
             tones.add(Ui.Tone.MUTED);
         } else if (bound.isEmpty()) {
-            chips.add(Component.translatable("gui.wizards_and_beasts.spell_menu.unbound"));
+            chips.add(text("unbound"));
             tones.add(Ui.Tone.MUTED);
         } else {
-            Component where = Component.empty();
+            MutableComponent where = Component.empty();
             for (int i = 0; i < bound.size(); i++) {
                 if (i > 0) {
-                    where = where.copy().append(", ");
+                    where.append(", ");
                 }
-                where = where.copy().append(Component.translatable(
-                        "gui.wizards_and_beasts.spell_menu.slot." + SpellMenuScreen.SLOT_KEYS[bound.get(i)]));
+                where.append(text("slot." + SpellMenuScreen.SLOT_KEYS[bound.get(i)]));
             }
-            chips.add(Component.translatable("gui.wizards_and_beasts.spell_menu.bound", where));
+            chips.add(text("bound", where));
             tones.add(Ui.Tone.GOOD);
         }
         String recharge = cooldownSeconds(spell);
         if (recharge != null) {
-            chips.add(Component.translatable("gui.wizards_and_beasts.spell_menu.recharging_chip", recharge));
+            chips.add(text("recharging_chip", recharge));
             tones.add(Ui.Tone.WARN);
         }
         int cx = x;
@@ -262,66 +329,139 @@ public final class SpellMenuRenderHelper {
             }
             cx += Ui.chip(g, font, S, cx, y, chips.get(i), tones.get(i)) + 3;
         }
-        y += Ui.CHIP_H + WizardsMetrics.SPACE_S;
-        Ui.hairline(g, S, x, y, w);
-        y += WizardsMetrics.SPACE_S + 1;
+        return y + Ui.CHIP_H + WizardsMetrics.SPACE_XS;
+    }
 
-        String descKey = "spell.wizards_and_beasts." + spell.getId() + ".description";
-        if (I18n.exists(descKey)) {
-            Component desc = Component.translatable(descKey);
-            y = UiText.drawWrapped(g, font, S, UiText.Role.LABEL, desc, x, y, w, Integer.MAX_VALUE)
-                    + WizardsMetrics.SPACE_S;
-        }
-
-        y = Ui.statRow(g, font, S, x, y, w, Component.translatable("gui.wizards_and_beasts.spell_menu.stat.cooldown"),
-                Component.translatable("gui.wizards_and_beasts.spell_menu.value.seconds",
-                        String.format(Locale.ROOT, "%.1f", spell.getBaseCooldownTicks() / 20.0f)));
-        if (spell.getBaseDamage() > 0) {
-            y = Ui.statRow(g, font, S, x, y, w, Component.translatable("gui.wizards_and_beasts.spell_menu.stat.damage"),
-                    Component.literal(String.format(Locale.ROOT, "%.1f", spell.getBaseDamage())));
-        }
-
-        int casts = data.getSuccessfulHits(spell.getId());
-        Proficiency prof = Proficiency.fromCastCount(casts);
-        Component profName = Component.translatable("gui.wizards_and_beasts.spell_menu.prof."
-                + prof.name().toLowerCase(Locale.ROOT));
-        float fraction;
-        Component profValue;
-        if (prof == Proficiency.MASTERED) {
-            fraction = 1.0f;
-            profValue = Component.translatable("gui.wizards_and_beasts.spell_menu.prof_casts", profName, casts);
-        } else {
-            int from = prof == Proficiency.NOVICE ? 0 : Proficiency.PROFICIENT.getCastsRequired();
-            int to = prof == Proficiency.NOVICE ? Proficiency.PROFICIENT.getCastsRequired()
-                    : Proficiency.MASTERED.getCastsRequired();
-            fraction = (casts - from) / (float) Math.max(1, to - from);
-            profValue = Component.translatable("gui.wizards_and_beasts.spell_menu.prof_progress", profName, casts, to);
-        }
-        y = Ui.labelledBar(g, font, S, x, y + 2, w,
-                Component.translatable("gui.wizards_and_beasts.spell_menu.stat.proficiency"), profValue,
-                fraction, WizardsPalette.GILT);
-
+    private static int requirement(GuiGraphics g, Font font, Spell spell, PlayerSpellData data, int x, int y, int w) {
         SpellRequirement req = spell.getRequirement();
-        if (req != null && req != SpellRequirement.NONE) {
-            boolean met = req.isMet(data);
-            UiText.draw(g, font, S, UiText.Role.LABEL,
-                    Component.translatable("gui.wizards_and_beasts.spell_menu.stat.requires"), x, y);
-            y += WizardsMetrics.LINE_BODY;
-            // The glyph says met or not; the colour only repeats it.
-            Component line = Component.literal(met ? "✔ " : "✕ ").append(req.describe());
-            List<net.minecraft.util.FormattedCharSequence> lines = font.split(line, w);
-            for (var l : lines) {
-                g.drawString(font, l, x, y, met ? S.good() : S.bad(), S.shadow());
-                y += WizardsMetrics.LINE_BODY;
-            }
-            y += WizardsMetrics.SPACE_XS;
+        if (req == SpellRequirement.NONE) {
+            return y;
         }
-
-        // What the spell will actually hit for, from the class the server casts with -- the damage row
-        // above is the number in the JSON; this is the one the player gets.
-        for (Component line : SpellPowerTooltip.lines(spell)) {
-            y = UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, line, x, y, w, 4);
+        boolean met = req.isMet(data);
+        UiText.draw(g, font, S, UiText.Role.LABEL, text("stat.requires"), x, y);
+        y += WizardsMetrics.LINE_BODY;
+        // The glyph says met or not; the colour only repeats it.
+        for (FormattedCharSequence line : font.split(Component.literal(met ? "✔ " : "✕ ").append(req.describe()), w)) {
+            g.drawString(font, line, x, y, met ? S.good() : S.bad(), S.shadow());
+            y += WizardsMetrics.LINE_BODY;
         }
         return y;
+    }
+
+    /** The tier with its sign, the good casts on their way to the next, and how much of today's practice is spent. */
+    private static int howWellKnown(GuiGraphics g, Font font, Spell spell, PlayerSpellData data, int x, int y, int w) {
+        y = SheetDraw.head(g, font, x, y, w, text("known.title"));
+        int casts = data.getSuccessfulHits(spell.getId());
+        Proficiency tier = Proficiency.fromCastCount(casts);
+        Proficiency next = next(tier);
+        FamilyIcons.proficiency(g, tier, x, y - 1, 1f);
+        int tx = x + FamilyIcons.SIZE + 4;
+        Component count = next == null ? text("known.casts", casts) : text("known.count", casts, next.getCastsRequired());
+        Ui.statRow(g, font, S, tx, y, x + w - tx, tierName(tier), count);
+        float fraction = next == null ? 1.0f
+                : (casts - tier.getCastsRequired()) / (float) (next.getCastsRequired() - tier.getCastsRequired());
+        SheetDraw.bar(g, tx, y + 11, x + w - tx, fraction, WizardsPalette.GILT_DARK);
+        y += FamilyIcons.SIZE + WizardsMetrics.SPACE_S;
+        if (next == null) {
+            return y;
+        }
+        y = Ui.statRow(g, font, S, x, y, w, text("known.until", tierName(next)),
+                text("known.until_value", next.getCastsRequired() - casts));
+        int today = ClientSpellDataState.practiceToday(spell.getId());
+        boolean spent = !SpellPractice.counts(today);
+        return Ui.statRow(g, font, S, x, y, w, text("known.today"),
+                text(spent ? "known.today_spent" : "known.today_value", today, SpellPractice.DAILY_PRACTICE),
+                spent ? S.heading() : S.ink());
+    }
+
+    /**
+     * What reaching the next tier changes against how the spell casts today, read off the curve the server casts with
+     * ({@link ProficiencyScaler}). Nothing for a mastered spell, or while practice does not count on this server.
+     */
+    private static int nextTier(GuiGraphics g, Font font, Spell spell, PlayerSpellData data, int x, int y, int w) {
+        int casts = data.getSuccessfulHits(spell.getId());
+        Proficiency next = next(Proficiency.fromCastCount(casts));
+        if (next == null || !ModuleManager.isEnabled(Module.PROFICIENCY)) {
+            return y;
+        }
+        float now = SpellPractice.effective(data.getSpellProficiency(spell.getId()), casts);
+        float then = Math.max(now, SpellPractice.curve(next.getCastsRequired()));
+        SpellScalingProfile from = ProficiencyScaler.computeProfile(now);
+        SpellScalingProfile to = ProficiencyScaler.computeProfile(then);
+        y = SheetDraw.head(g, font, x, y, w, text("next.title", tierName(next)));
+        y = UiText.drawWrapped(g, font, S, UiText.Role.LABEL,
+                text("next." + next.name().toLowerCase(Locale.ROOT)), x, y, w, 3);
+        if (spell.getBaseDamage() > 0) {
+            y = change(g, font, x, y, w, "next.damage", from.damageMult(), to.damageMult());
+        }
+        y = change(g, font, x, y, w, "next.cooldown", from.cooldownMult(), to.cooldownMult());
+        y = change(g, font, x, y, w, "next.lasts", from.durationMult(), to.durationMult());
+        return y + SECTION_GAP;
+    }
+
+    /** One line of what changes, in percent of today; left out when it would say nothing. */
+    private static int change(GuiGraphics g, Font font, int x, int y, int w, String key, float from, float to) {
+        int percent = Math.round((to / from - 1.0f) * 100.0f);
+        if (percent == 0) {
+            return y;
+        }
+        return Ui.statRow(g, font, S, x, y, w, text(key),
+                text("next.percent", (percent > 0 ? "+" : "") + percent), S.good());
+    }
+
+    /** The spells this one belongs with ({@link SpellRelations}), each a way to its own card. */
+    private static int related(GuiGraphics g, Font font, List<Spell> spells, PlayerSpellData data, int x, int y, int w,
+                               List<Link> links, int mouseX, int mouseY) {
+        if (spells.isEmpty()) {
+            return y;
+        }
+        y = SheetDraw.head(g, font, x, y, w, text("related.title"));
+        for (Spell other : spells) {
+            Rect at = new Rect(x, y, w, ROW_H);
+            if (at.contains(mouseX, mouseY)) {
+                g.fill(at.x(), at.y(), at.right(), at.bottom(), S.hoverWash());
+            }
+            icon(g, other, x, y);
+            boolean known = data.knowsSpell(other.getId());
+            Component name = Component.literal(GuiText.resolve(other.getDisplayName()));
+            UiText.drawFit(g, font, S, known ? name : text("related.unknown", name), x + ICON + 4, y + 4,
+                    w - ICON - 4, known ? S.ink() : S.ink3());
+            links.add(new Link(at, other.getId()));
+            y += ROW_H + 1;
+        }
+        return y + SECTION_GAP;
+    }
+
+    private static void icon(GuiGraphics g, Spell spell, int x, int y) {
+        g.blitSprite(RenderPipelines.GUI_TEXTURED, WandHudSprites.menuIcon(spell.getId()), x, y, ICON, ICON,
+                spell.isImplemented() ? 1.0f : ALPHA_COMING_SOON);
+    }
+
+    /**
+     * The language key of a spell's one-line description. Keys are written without a namespace; a datapack spell's id
+     * carries one, and with it in the key the card never found a single description.
+     */
+    private static String descriptionKey(Spell spell) {
+        return "spell.wizards_and_beasts." + ProficiencyScaler.spellKey(spell.getId()).getPath() + ".description";
+    }
+
+    private static @Nullable Proficiency next(Proficiency tier) {
+        return switch (tier) {
+            case NOVICE -> Proficiency.PROFICIENT;
+            case PROFICIENT -> Proficiency.MASTERED;
+            case MASTERED -> null;
+        };
+    }
+
+    private static Component tierName(Proficiency tier) {
+        return text("prof." + tier.name().toLowerCase(Locale.ROOT));
+    }
+
+    private static String decimal(float value) {
+        return String.format(Locale.ROOT, "%.1f", value);
+    }
+
+    private static Component text(String key, Object... args) {
+        return Component.translatable("gui.wizards_and_beasts.spell_menu." + key, args);
     }
 }

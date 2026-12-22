@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.client.spell.gui;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
+import at.koopro.wizardsandbeasts.client.gui.character.SheetCaches;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui.Rect;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
@@ -51,8 +52,9 @@ import java.util.Locale;
  *
  * <h2>Direct manipulation, and the paths around it</h2>
  *
- * <p>Drag a spell onto a socket; right-click a socket to empty it. Click a spell and then a socket
- * still works, and so does the keyboard: up/down walks the list, 1-4 binds the picked spell to
+ * <p>The menu opens on the spell the wand is set to. Drag a spell onto a socket; right-click a socket to empty it.
+ * Click a spell in the list and then a socket still works; a click on a socket with nothing taken from the list only
+ * opens that spell's card. The keyboard does it too: up/down walks the list, 1-4 binds the picked spell to
  * up/right/down/left, and typing a letter anywhere starts a search. A socket's row under the diamond
  * is the same target as the socket, only bigger.
  *
@@ -90,14 +92,29 @@ public class SpellMenuScreen extends Screen {
      * selects, which keeps the two-click flow alive.
      */
     private static final double DRAG_THRESHOLD_PX = 4.0;
+    /** "Nearly there" stands beside "All": at the end it asked for a third row of chips in the smallest windows. */
+    private static final int NEARLY_CHIP = 1;
     private static final int DETAIL_PAD = 6;
     private static final int DETAIL_SCROLL_STEP = 10;
 
+    /** The spell whose card is open. On opening, the one the wand is set to. */
     @Nullable
     private String selectedSpellId = null;
+    /**
+     * Whether that spell was taken from the list, so that the next click on a place puts it there. A spell only being
+     * read -- the one the menu opened on, one looked up on the wand -- is not in hand, and a click on the wand then
+     * reads that place instead of overwriting it.
+     */
+    private boolean inHand = false;
+    /** The spells that go with the picked one, worked out when it is picked or the spells change. */
+    private List<Spell> related = List.of();
+    /** Where the card drew the spells that go with the picked one, for the hit test. */
+    private final List<SpellMenuRenderHelper.Link> links = new ArrayList<>();
     /** The category filter; null shows every category under its own heading. */
     @Nullable
     private SpellCategory filter = null;
+    /** Shows only the spells already on their way to a next tier, the closest first. */
+    private boolean nearlyThere = false;
     private final List<SpellEntry> spellEntries = new ArrayList<>();
     private int scrollOffset = 0;
     private String searchText = "";
@@ -146,7 +163,7 @@ public class SpellMenuScreen extends Screen {
         List<@Nullable SpellCategory> filters = new ArrayList<>();
         filters.add(null);
         filters.addAll(List.of(SpellCategory.values()));
-        int[] widths = new int[filters.size()];
+        int[] widths = new int[filters.size() + 1];
         List<Component> labels = new ArrayList<>(filters.size());
         for (int i = 0; i < filters.size(); i++) {
             SpellCategory c = filters.get(i);
@@ -154,10 +171,18 @@ public class SpellMenuScreen extends Screen {
                     ? Component.translatable("gui.wizards_and_beasts.spell_menu.filter.all")
                     : SpellMenuRenderHelper.categoryName(c);
             labels.add(label);
-            widths[i] = ThemedChip.widthFor(font, label);
+            widths[chipPlace(i)] = ThemedChip.widthFor(font, label);
         }
+        Component nearlyLabel = Component.translatable("gui.wizards_and_beasts.spell_menu.filter.nearly");
+        widths[NEARLY_CHIP] = ThemedChip.widthFor(font, nearlyLabel);
         layout = SpellMenuLayout.of(width, height, widths);
+        if (selectedSpellId == null) {
+            PlayerSpellData data = ClientSpellDataState.get();
+            selectedSpellId = data.getLoadoutSpell(data.getActiveSlot());
+        }
         rebuildSpellList();
+        reveal();
+        findRelated();
 
         // Built once, at the layout's rectangles. Nothing below rebuilds widgets -- see the class doc.
         Rect s = layout.search();
@@ -176,13 +201,16 @@ public class SpellMenuScreen extends Screen {
         chipCategories.clear();
         for (int i = 0; i < filters.size(); i++) {
             SpellCategory c = filters.get(i);
-            Rect r = layout.chips().get(i);
+            Rect r = layout.chips().get(chipPlace(i));
             ThemedChip chip = new ThemedChip(r.x(), r.y(), r.w(), r.h(), labels.get(i),
-                    () -> setFilter(c), () -> filter == c);
+                    () -> setFilter(c, false), () -> !nearlyThere && filter == c);
             chips.add(chip);
             chipCategories.add(c);
             addRenderableWidget(chip);
         }
+        Rect n = layout.chips().get(NEARLY_CHIP);
+        addRenderableWidget(new ThemedChip(n.x(), n.y(), n.w(), n.h(), nearlyLabel,
+                () -> setFilter(null, true), () -> nearlyThere));
         judgeChips();
         seenVersion = ClientSpellDataState.version();
 
@@ -213,7 +241,13 @@ public class SpellMenuScreen extends Screen {
             seenVersion = ClientSpellDataState.version();
             judgeChips();
             rebuildSpellList();
+            findRelated();
         }
+    }
+
+    /** Where filter {@code i} (all, then the categories) stands among the chips, leaving room for "Nearly there". */
+    private static int chipPlace(int i) {
+        return i < NEARLY_CHIP ? i : i + 1;
     }
 
     /** A category the player knows nothing in cannot be picked: it would only show an empty list. */
@@ -247,8 +281,9 @@ public class SpellMenuScreen extends Screen {
         return n;
     }
 
-    private void setFilter(@Nullable SpellCategory category) {
+    private void setFilter(@Nullable SpellCategory category, boolean nearly) {
         filter = category;
+        nearlyThere = nearly;
         scrollOffset = 0;
         rebuildSpellList();
     }
@@ -264,6 +299,16 @@ public class SpellMenuScreen extends Screen {
         PlayerSpellData data = ClientSpellDataState.get();
         String q = searchText.toLowerCase(Locale.ROOT).trim();
         boolean searching = !q.isEmpty();
+        if (nearlyThere) {
+            for (SheetCaches.KnownSpell known : SheetCaches.spellbook().nearlyThere()) {
+                Spell spell = known.spell();
+                if (known.tierProgress() > 0 && spell.isImplemented() && listed(spell, data) && matches(spell, q)) {
+                    spellEntries.add(new SpellEntry(spell, spell.getCategory(), 0, known.left()));
+                }
+            }
+            scrollOffset = MathUtils.clampInt(scrollOffset, 0, maxScroll());
+            return;
+        }
         List<SpellEntry> unwritten = new ArrayList<>();
         for (SpellCategory category : SpellCategory.values()) {
             if (filter != null && category != filter) {
@@ -274,31 +319,35 @@ public class SpellMenuScreen extends Screen {
                 if (spell.getCategory() != category || !listed(spell, data)) {
                     continue;
                 }
-                boolean matches = !searching
-                        || GuiText.resolve(spell.getDisplayName()).toLowerCase(Locale.ROOT).contains(q)
-                        || spell.getId().toLowerCase(Locale.ROOT).contains(q);
-                if (!matches) {
+                if (!matches(spell, q)) {
                     continue;
                 }
                 if (!spell.isImplemented() && !searching) {
-                    unwritten.add(new SpellEntry(spell, category, 0));
+                    unwritten.add(new SpellEntry(spell, category, 0, -1));
                     continue;
                 }
                 // Headings only when every category is shown: under a filter the chip already says it.
                 if (!headed && filter == null) {
-                    spellEntries.add(new SpellEntry(null, category, 0));
+                    spellEntries.add(new SpellEntry(null, category, 0, -1));
                 }
                 headed = true;
-                spellEntries.add(new SpellEntry(spell, category, 0));
+                spellEntries.add(new SpellEntry(spell, category, 0, -1));
             }
         }
         if (!unwritten.isEmpty()) {
-            spellEntries.add(new SpellEntry(null, unwritten.get(0).category(), unwritten.size()));
+            spellEntries.add(new SpellEntry(null, unwritten.get(0).category(), unwritten.size(), -1));
             if (showUnwritten) {
                 spellEntries.addAll(unwritten);
             }
         }
         scrollOffset = MathUtils.clampInt(scrollOffset, 0, maxScroll());
+    }
+
+    /** Whether the search finds this spell, by its name or its id; an empty search finds every spell. */
+    private static boolean matches(Spell spell, String query) {
+        return query.isEmpty()
+                || GuiText.resolve(spell.getDisplayName()).toLowerCase(Locale.ROOT).contains(query)
+                || spell.getId().toLowerCase(Locale.ROOT).contains(query);
     }
 
     /** Index into {@link #spellEntries} of the folded-placeholders line under the cursor, or -1. */
@@ -311,11 +360,46 @@ public class SpellMenuScreen extends Screen {
         return idx < spellEntries.size() && spellEntries.get(idx).folded() > 0 ? idx : -1;
     }
 
-    private void select(@Nullable String spellId) {
+    /**
+     * Opens a spell's card.
+     *
+     * @param take whether it is also taken in hand, to be put on the wand with the next click there
+     */
+    private void select(@Nullable String spellId, boolean take) {
         if (spellId != null && !spellId.equals(selectedSpellId)) {
             detailScroll = 0;
         }
         selectedSpellId = spellId;
+        inHand = take && spellId != null;
+        findRelated();
+    }
+
+    private void findRelated() {
+        Spell spell = selectedSpellId == null ? null : Spells.byId(selectedSpellId);
+        related = spell == null ? List.of() : SpellRelations.of(spell);
+    }
+
+    /** Scrolls the list to the picked spell's row, when the list has it and does not show it. */
+    private void reveal() {
+        for (int i = 0; i < spellEntries.size(); i++) {
+            Spell spell = spellEntries.get(i).spell();
+            if (spell != null && spell.getId().equals(selectedSpellId)) {
+                scrollTo(i);
+                return;
+            }
+        }
+    }
+
+    /** Brings list line {@code idx} into view. */
+    private void scrollTo(int idx) {
+        int visible = layout.visibleRows();
+        if (idx < scrollOffset) {
+            // One row more when a heading sits right above, so the pick keeps its category in view.
+            scrollOffset = idx > 0 && spellEntries.get(idx - 1).spell() == null ? idx - 1 : idx;
+        } else if (idx >= scrollOffset + visible) {
+            scrollOffset = idx - visible + 1;
+        }
+        scrollOffset = MathUtils.clampInt(scrollOffset, 0, maxScroll());
     }
 
     private void assign(int slot, @Nullable String spellId) {
@@ -345,6 +429,19 @@ public class SpellMenuScreen extends Screen {
         }
         int idx = scrollOffset + row;
         return idx < spellEntries.size() && spellEntries.get(idx).spell() != null ? idx : -1;
+    }
+
+    /** The related spell under the cursor on the card, or null. Only what the card's window shows can be clicked. */
+    private @Nullable String linkAt(double mouseX, double mouseY) {
+        if (!layout.detail().inset(DETAIL_PAD).contains(mouseX, mouseY)) {
+            return null;
+        }
+        for (SpellMenuRenderHelper.Link link : links) {
+            if (link.at().contains(mouseX, mouseY)) {
+                return link.spellId();
+            }
+        }
+        return null;
     }
 
     /** The first socket holding {@code spellId}, or -1. */
@@ -384,11 +481,13 @@ public class SpellMenuScreen extends Screen {
                 return true;
             }
             if (button == 0) {
-                if (selectedSpellId != null) {
+                String there = ClientSpellDataState.get().getLoadoutSpell(slot);
+                if (inHand) {
                     assign(slot, selectedSpellId);
-                } else {
-                    // Nothing picked: a click on a filled socket opens its spell's details instead.
-                    select(ClientSpellDataState.get().getLoadoutSpell(slot));
+                    inHand = false;
+                } else if (there != null) {
+                    select(there, false);
+                    reveal();
                 }
                 return true;
             }
@@ -406,7 +505,7 @@ public class SpellMenuScreen extends Screen {
             if (idx >= 0) {
                 setFocused(null);
                 Spell spell = spellEntries.get(idx).spell();
-                select(spell.getId());
+                select(spell.getId(), spell.isImplemented());
                 if (spell.isImplemented()) {
                     // Placeholder spells are selectable so their details can be read, but never
                     // draggable: a ghost that can only be dropped onto a refusal is worse than none.
@@ -418,9 +517,16 @@ public class SpellMenuScreen extends Screen {
                 }
                 return true;
             }
+            String link = linkAt(mouseX, mouseY);
+            if (link != null) {
+                setFocused(null);
+                select(link, false);
+                reveal();
+                return true;
+            }
             if (maxScroll() > 0 && layout.scrollbar().contains(mouseX, mouseY)) {
                 draggingScrollbar = true;
-                scrollTo(mouseY);
+                dragScrollbar(mouseY);
                 return true;
             }
         }
@@ -432,7 +538,7 @@ public class SpellMenuScreen extends Screen {
         double mouseX = event.x();
         double mouseY = event.y();
         if (draggingScrollbar) {
-            scrollTo(mouseY);
+            dragScrollbar(mouseY);
             return true;
         }
         if (pressedSpellId != null && draggingSpellId == null) {
@@ -476,7 +582,7 @@ public class SpellMenuScreen extends Screen {
         return true;
     }
 
-    private void scrollTo(double mouseY) {
+    private void dragScrollbar(double mouseY) {
         Rect bar = layout.scrollbar();
         double fraction = (mouseY - bar.y()) / Math.max(1, bar.h());
         scrollOffset = MathUtils.clampInt((int) Math.round(fraction * maxScroll()), 0, maxScroll());
@@ -492,6 +598,7 @@ public class SpellMenuScreen extends Screen {
         boolean typing = searchBox != null && searchBox.isFocused();
         if (!typing && key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_4 && selectedSpellId != null) {
             assign(key - GLFW.GLFW_KEY_1, selectedSpellId);
+            inHand = false;
             return true;
         }
         return super.keyPressed(event);
@@ -526,15 +633,8 @@ public class SpellMenuScreen extends Screen {
         int next = current < 0 ? (delta > 0 ? 0 : spellRows.size() - 1)
                 : MathUtils.clampInt(current + delta, 0, spellRows.size() - 1);
         int idx = spellRows.get(next);
-        select(spellEntries.get(idx).spell().getId());
-        int visible = layout.visibleRows();
-        if (idx < scrollOffset) {
-            // One row more when a heading sits right above, so the pick keeps its category in view.
-            scrollOffset = idx > 0 && spellEntries.get(idx - 1).spell() == null ? idx - 1 : idx;
-        } else if (idx >= scrollOffset + visible) {
-            scrollOffset = idx - visible + 1;
-        }
-        scrollOffset = MathUtils.clampInt(scrollOffset, 0, maxScroll());
+        select(spellEntries.get(idx).spell().getId(), true);
+        scrollTo(idx);
     }
 
     // ── painting ─────────────────────────────────────────────────────────────
@@ -546,7 +646,7 @@ public class SpellMenuScreen extends Screen {
         boolean nameTruncated = renderList(graphics, mouseX, mouseY);
         renderScrollbar(graphics);
         renderWand(graphics, mouseX, mouseY);
-        renderDetail(graphics);
+        renderDetail(graphics, mouseX, mouseY);
         renderHint(graphics, mouseX, mouseY);
 
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -608,6 +708,12 @@ public class SpellMenuScreen extends Screen {
         Rect list = layout.list();
         if (spellEntries.isEmpty()) {
             boolean searching = !searchText.isBlank();
+            if (nearlyThere && !searching) {
+                Ui.emptyState(g, font, S, list,
+                        Component.translatable("gui.wizards_and_beasts.spell_menu.empty_nearly"),
+                        Component.translatable("gui.wizards_and_beasts.spell_menu.empty_nearly_hint"));
+                return false;
+            }
             Ui.emptyState(g, font, S, list,
                     Component.translatable(searching ? "gui.wizards_and_beasts.spell_menu.empty"
                             : "gui.wizards_and_beasts.spell_menu.empty_none"),
@@ -635,7 +741,9 @@ public class SpellMenuScreen extends Screen {
             }
             String id = entry.spell().getId();
             boolean truncated = SpellMenuRenderHelper.renderRow(g, font, entry.spell(), r, idx == hovered,
-                    id.equals(selectedSpellId), id.equals(draggingSpellId), boundSlot(id));
+                    id.equals(selectedSpellId), id.equals(draggingSpellId), boundSlot(id),
+                    entry.left() < 0 ? null
+                            : Component.translatable("gui.wizards_and_beasts.spell_menu.to_go", entry.left()));
             if (idx == hovered) {
                 truncatedUnderMouse = truncated;
             }
@@ -716,7 +824,8 @@ public class SpellMenuScreen extends Screen {
      * The details card, clipped to its well and scrolled by the wheel when it is taller. Empty until a
      * spell is picked, and then it says what it will show.
      */
-    private void renderDetail(GuiGraphics g) {
+    private void renderDetail(GuiGraphics g, int mouseX, int mouseY) {
+        links.clear();
         Rect area = layout.detail().inset(DETAIL_PAD);
         Spell spell = selectedSpellId == null ? null : Spells.byId(selectedSpellId);
         if (spell == null) {
@@ -730,7 +839,8 @@ public class SpellMenuScreen extends Screen {
         detailScroll = MathUtils.clampInt(detailScroll, 0, max);
         g.enableScissor(area.x(), area.y(), area.right(), area.bottom());
         int top = area.y() - detailScroll;
-        int bottom = SpellMenuRenderHelper.renderDetail(g, font, spell, area, top, boundSlots(spell.getId()));
+        int bottom = SpellMenuRenderHelper.renderDetail(g, font, spell, area, top, boundSlots(spell.getId()),
+                related, links, mouseX, mouseY);
         g.disableScissor();
         detailContentH = bottom - top;
 
@@ -761,6 +871,7 @@ public class SpellMenuScreen extends Screen {
             Spell spell = Spells.byId(selectedSpellId);
             hint = Component.translatable(spell != null && !spell.isImplemented()
                     ? "gui.wizards_and_beasts.spell_menu.hint_unavailable"
+                    : inHand ? "gui.wizards_and_beasts.spell_menu.hint_picked"
                     : "gui.wizards_and_beasts.spell_menu.hint_assign");
         } else {
             hint = Component.translatable("gui.wizards_and_beasts.spell_menu.hint_pick");
@@ -822,7 +933,9 @@ public class SpellMenuScreen extends Screen {
     /**
      * A list line: a spell, a category heading ({@code spell} null), or the fold over the spells not castable yet
      * ({@code spell} null, {@code folded} their count).
+     *
+     * @param left good casts to the next tier, said on the row under "Nearly there"; -1 elsewhere
      */
-    public record SpellEntry(@Nullable Spell spell, SpellCategory category, int folded) {
+    public record SpellEntry(@Nullable Spell spell, SpellCategory category, int folded, int left) {
     }
 }

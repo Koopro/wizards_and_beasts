@@ -49,6 +49,13 @@ All notable changes to this project are documented in this file.
   ceiling stands.
 - **Added:** Tradition has an effect: Knockturn Alley asks up to a tenth less of traditionalists and more of reformers,
   other shops the other way round.
+- **Changed:** the spell menu opens on the spell your wand is set to. A click on the wand only reads what is there, unless
+  you took a spell from the list first, so nothing is overwritten by accident.
+- **Added:** "Nearly there" in the spell menu lists the spells on their way to a next tier, the closest first.
+- **Added:** a spell's card says how many good casts are missing, how much of today's practice is used, what the next
+  tier changes in percent, and which spells it goes with; a click on one opens its card.
+- **Added:** all 159 spells have a line that says what they do. 154 had none, and the few that existed were never shown,
+  because the card looked for them under the wrong key.
 
 ### Spells sound like spells (2026-12-16)
 

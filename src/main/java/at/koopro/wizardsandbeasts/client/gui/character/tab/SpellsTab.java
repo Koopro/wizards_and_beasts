@@ -148,7 +148,7 @@ public final class SpellsTab extends ScrollingTab {
             boolean over = hovered(tx, y, tileW, TILE_H - 2, mouseX, mouseY);
             if (spell == null) {
                 if (over) {
-                    tooltip(List.of(place, Component.translatable("gui.wizards_and_beasts.spell_menu.unbound")));
+                    tooltip(List.of(place, Component.translatable("gui.wizards_and_beasts.spell_menu.slot_empty")));
                 }
             } else {
                 icon(g, spell, tx + 3, y + 4);

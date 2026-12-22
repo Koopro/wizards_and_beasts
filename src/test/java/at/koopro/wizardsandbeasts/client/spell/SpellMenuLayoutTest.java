@@ -22,8 +22,8 @@ class SpellMenuLayoutTest {
 
     private static final int[][] SCREENS = {
             {960, 540}, {640, 360}, {480, 270}, {455, 256}, {427, 240}, {320, 240}};
-    /** Roughly "All", "Combat", "Utility", "Defence", "Dark Arts" in the vanilla font, plus padding. */
-    private static final int[] CHIPS = {23, 45, 45, 49, 55};
+    /** Roughly "All", "Nearly there", "Combat", "Utility", "Defence", "Dark Arts" in the vanilla font, plus padding. */
+    private static final int[] CHIPS = {23, 73, 45, 45, 49, 55};
 
     private static SpellMenuLayout at(int[] s) {
         return SpellMenuLayout.of(s[0], s[1], CHIPS);
@@ -96,7 +96,8 @@ class SpellMenuLayoutTest {
         for (int[] s : SCREENS) {
             SpellMenuLayout l = at(s);
             String at = s[0] + "x" + s[1];
-            assertTrue(l.visibleRows() >= 6, at + " only " + l.visibleRows() + " rows");
+            // The narrowest window needs three rows of chips, which costs the list one of its six.
+            assertTrue(l.visibleRows() >= (s[0] == 320 ? 5 : 6), at + " only " + l.visibleRows() + " rows");
             assertTrue(l.detail().w() >= 120, at + " details " + l.detail().w() + "px wide");
             assertTrue(l.detail().h() >= 48, at + " details " + l.detail().h() + "px tall");
         }
