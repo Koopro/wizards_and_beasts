@@ -25,6 +25,13 @@ All notable changes to this project are documented in this file.
 - **Fixed:** the Howler named a command that does not exist (`/post send`).
 - **Changed:** the Sorting Hat names what you have really done (steps in the skill web, dark corruption, a bonded
   creature) before it says where it leans.
+- **Changed:** the Floo opens on the name to say; the grates that fit stand under it as you write. Pointing at one still
+  works and still can go astray. The two tabs and four shelves are gone.
+- **Changed:** at Ollivander's the wands lie in their boxes and answer the hand: dead, a little warm, or red and gold
+  sparks. The resonance number is gone, the price is on the card.
+- **Changed:** the wandmaker's bench has a note across its whole width that says what to do and what can go wrong, the
+  step to do now is lit, and a plain button begins it. Hints on the mending and restyling sides are no longer cut.
+- **Added:** write a word after "Accio:" in the beaded bag and only what answers to it stays lit.
 
 ### Spells sound like spells (2026-12-16)
 

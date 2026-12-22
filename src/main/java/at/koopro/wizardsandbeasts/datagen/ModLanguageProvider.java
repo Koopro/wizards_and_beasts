@@ -270,8 +270,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add("skilltree.region.goblin_craft.constellation", "Fornix");
         add("skilltree.region.elf_bond.constellation", "Vinculum");
         add("skilltree.region.sealed.tooltip", "Sealed — this constellation does not answer to your blood.");
-        add("screen.wizards_and_beasts.skill_access_denied.title", "Skill Access Denied");
-        add("screen.wizards_and_beasts.skill_access_denied.hint", "This path is not available for your lineage.");
+        add("screen.wizards_and_beasts.skill_access_denied.title", "This path is closed to you");
+        add("screen.wizards_and_beasts.skill_access_denied.ok", "All right");
         add("screen.wizards_and_beasts.skill_access_denied.no_type", "Choose your type first.");
         add("screen.wizards_and_beasts.skill_access_denied.muggle_like", "Muggles and non-wand users cannot open this skill tree.");
         add("screen.wizards_and_beasts.skill_access_denied.generic_error", "Unable to open this screen for your current state.");

@@ -1,127 +1,134 @@
 package at.koopro.wizardsandbeasts.client.wand.gui;
 
-import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
-import at.koopro.wizardsandbeasts.client.gui.WizardsMetrics;
+import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
-import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
-import at.koopro.wizardsandbeasts.client.gui.util.GuiText;
-import at.koopro.wizardsandbeasts.client.gui.util.UiContrast;
+import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
+import at.koopro.wizardsandbeasts.client.wand.WandLookCache;
+import at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper;
 import at.koopro.wizardsandbeasts.network.wand.ChooseTrialWandPayload;
 import at.koopro.wizardsandbeasts.network.wand.SelectTrialWandPayload;
 import at.koopro.wizardsandbeasts.wand.WandCastLines;
 import at.koopro.wizardsandbeasts.wand.WandLoreNames;
-import at.koopro.wizardsandbeasts.wand.cast.WandStatsResolver;
 import at.koopro.wizardsandbeasts.wand.gui.OllivanderTrialMenu;
 import at.koopro.wizardsandbeasts.wand.ollivander.OllivanderPoolEntry;
+import at.koopro.wizardsandbeasts.wand.stat.WandStatsResolver;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Ollivander's: three wands on a tray, and what each of them would do.
+ * Ollivander's counter: three wands in their narrow boxes, tried one after the other (<i>Philosopher's Stone</i> ch. 5).
  *
- * <p>Cut on the {@code workbench} material — Ollivander's pattern paper, brown ink and brass —
- * which was generated for this screen and had no consumer until now.
- *
- * <h2>What was wrong with the old one</h2>
- *
- * <p><strong>The click target was split by a line nobody could see.</strong> Each 70×120 card handled
- * its own mouse events, and {@code mouseY < cy + 58} meant "select"; anything below meant "accept
- * this wand, permanently". One rectangle, two outcomes, no visible boundary, on a screen a player
- * meets once. A row selects now, and taking the wand is a button.
- *
- * <p><strong>The comparison was in a tooltip.</strong> This is the one screen in the mod where a
- * wizard chooses between wands, and the only thing on it was a resonance bar — which answers "will
- * this wand have me" and nothing else. Two wands can answer equally well and cast nothing alike;
- * that is the entire point of ten woods and ten cores. Those numbers are on the panel now.
- *
- * <p><strong>Three cards, 62 usable pixels each.</strong> Wood, core, flexibility, a score, a bar and
- * a two-line refusal, in a column narrower than the word "Thunderbird". The tray is a list and the
- * detail is a pane, so each gets the width its content needs.
- *
- * <h2>Colour</h2>
- *
- * <p>Nothing here is drawn in {@code WizardsPalette}'s leather inks. This material's face is light
- * paper, and the leather palette is built for the dark HUD: {@code BRASS_HI}, which the old screen
- * used for every label, is 1.35 : 1 on it. Body text is {@link GuiSkin#ink()}, and the cast contributions — whose
- * tooltip vocabulary is {@code GREEN} at 1.58 : 1 and {@code DARK_RED} at 2.40 : 1 — go through
- * {@link UiContrast}, which keeps the hue and moves only the luminance, so good still reads green.
+ * <p>Taking a wand up is a click on its box, and the wand answers for itself: it lies dead, it is a little warm, or it
+ * throws red and gold sparks. What it would do to a spell stands on the card beside it, and only the button takes it.
+ * The number behind the answer is not shown; the answer is the score's, by the threshold the server judges with.
  */
 public class OllivanderTrialScreen extends AbstractContainerScreen<OllivanderTrialMenu> {
 
-    private static final GuiSkin SKIN = GuiSkin.WORKBENCH;
+    private static final UiSurface S = UiSurface.PAGE;
+    private static final String KEY = "wandcraft.trial.";
+    private static final Identifier COUNTER = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID,
+            "textures/gui/artefact/ollivander/counter.png");
 
-    /** How many wands Ollivander puts on the tray. Fixed by {@link OllivanderTrialMenu}. */
+    /** How many wands Ollivander lays out. Fixed by {@link OllivanderTrialMenu}. */
     private static final int TRIALS = 3;
+    private static final int GUI_W = 318;
+    private static final int GUI_H = 200;
 
-    private static final int FRAME = WizardsMetrics.PANEL_SPRITE_BORDER;
-    private static final int PAD = WizardsMetrics.SPACE_M;
-    /** Clearance for the rules that span the sheet: its own double rule runs 4-6px in. */
-    private static final int RULE_INSET = WizardsMetrics.SPACE_L;
-    /** Title baseline row, clear of the frame's rules at 4 and 6. */
-    private static final int TITLE_Y = 10;
+    private static final int BOX_X = 10;
+    private static final int BOX_Y = 30;
+    private static final int BOX_W = 160;
+    private static final int BOX_H = 46;
+    private static final int BOX_STEP = 54;
+    private static final int ROD_L = 128;
+    private static final int GRIP_L = 24;
 
-    private static final int HEADER_H = 44;
-    /**
-     * The footer band.
-     *
-     * <p>40, not 30. The button sits at {@code imageHeight - FRAME - PAD - TAKE_H} = 206 and a
-     * 30px footer puts the divider at 210 — through the middle of it. Anything here must clear the
-     * control it belongs to.
-     */
-    private static final int FOOTER_H = 40;
-    private static final int TRAY_W = 136;
-    private static final int GUTTER = WizardsMetrics.SPACE_L;
+    private static final int CARD_X = 178;
+    private static final int CARD_Y = 8;
+    private static final int CARD_W = 130;
+    private static final int CARD_H = 158;
+    private static final int CARD_PAD = 10;
+    private static final int BUTTON_Y = 172;
 
-    private static final int ROW_H = 42;
-    private static final int ROW_GAP = WizardsMetrics.SPACE_M;
-    private static final int BAR_H = 6;
+    private static final int BOX_LID = 0xFF5A1E22;
+    private static final int BOX_RIM = 0xFF3A1216;
+    private static final int BOX_LINING = 0xFFC9BEA6;
+    private static final int BOX_SHADE = 0xFFA99E86;
+    private static final int SPARK_RED = 0xFFC83A28;
+    private static final int SPARK_GOLD = 0xFFE8A020;
 
-    private static final int TAKE_W = 120;
-    private static final int TAKE_H = 18;
+    /** How a wand answers the hand that lifts it. */
+    private enum Answer {
+        DEAD, WARM, SPARKS;
 
-    /** Beneficial and harmful cast contributions, lifted onto this screen's own ground. */
-    private final int goodInk;
-    private final int badInk;
+        /** Warm from this share of the needed score upwards. */
+        private static final float WARM_FROM = 0.6f;
 
-    private ThemedButton takeButton;
+        static Answer of(float score, float needed) {
+            return score >= needed ? SPARKS : score >= needed * WARM_FROM ? WARM : DEAD;
+        }
+
+        String key() {
+            return KEY + "answer." + name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    private final boolean[] tried = new boolean[TRIALS];
+    private @Nullable ThemedButton take;
 
     public OllivanderTrialScreen(OllivanderTrialMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
-        this.imageWidth = WizardsMetrics.PANEL_STANDARD_W;
-        this.imageHeight = WizardsMetrics.PANEL_STANDARD_H;
-        this.goodInk = UiContrast.readableOn(0x55FF55, SKIN.base(), UiContrast.AA_TEXT);
-        this.badInk = UiContrast.readableOn(0xAA0000, SKIN.base(), UiContrast.AA_TEXT);
+        this.imageWidth = GUI_W;
+        this.imageHeight = GUI_H;
     }
 
     @Override
     protected void init() {
         super.init();
-        takeButton = ThemedButton.skinned(
-                leftPos + (imageWidth - TAKE_W) / 2,
-                topPos + imageHeight - FRAME - PAD - TAKE_H,
-                TAKE_W, TAKE_H,
-                Component.translatable("wandcraft.gui.choose_wand"),
-                this::takeSelected, SKIN);
-        addRenderableWidget(takeButton);
+        take = addRenderableWidget(new ThemedButton(leftPos + CARD_X, topPos + BUTTON_Y, CARD_W, 18,
+                Component.translatable("wandcraft.gui.choose_wand"), this::takeSelected));
+        refresh();
     }
 
-    /**
-     * Sends the acceptance the button stands for.
-     *
-     * <p>Guarded again here rather than relying on {@code active}: the button's enabled state is
-     * refreshed once a frame from a score the server owns, and a click landing in the same tick as a
-     * score change would otherwise send an acceptance the bench has already stopped offering. The
-     * server re-checks regardless — this only avoids a pointless round trip.
-     */
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        refresh();
+    }
+
+    /** The server owns the selection and the scores and can change both between frames. */
+    private void refresh() {
+        int index = menu.getSelectedIndex();
+        if (index >= 0 && index < TRIALS) {
+            tried[index] = true;
+        }
+        if (take != null) {
+            take.active = answers(index);
+        }
+    }
+
+    private boolean answers(int index) {
+        return index >= 0 && index < TRIALS && answer(index) == Answer.SPARKS;
+    }
+
+    private Answer answer(int index) {
+        return Answer.of(menu.getResonanceScore(index), menu.getMatchThreshold());
+    }
+
     private void takeSelected() {
         int index = menu.getSelectedIndex();
         if (answers(index)) {
@@ -129,255 +136,163 @@ public class OllivanderTrialScreen extends AbstractContainerScreen<OllivanderTri
         }
     }
 
-    /** Whether trial {@code index} resonates enough to be taken. */
-    private boolean answers(int index) {
-        return index >= 0 && index < TRIALS
-                && menu.getResonanceScore(index) >= menu.getMatchThreshold();
-    }
+    // ── painting ─────────────────────────────────────────────────────────────
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        McStylePanel.drawSkinPanel(graphics, SKIN, leftPos, topPos, imageWidth, imageHeight);
-        McStylePanel.drawSkinSeal(graphics, SKIN,
-                leftPos + imageWidth - FRAME - McStylePanel.SEAL_SIZE, topPos + FRAME);
-        McStylePanel.drawSkinDivider(graphics, SKIN, leftPos + RULE_INSET,
-                topPos + HEADER_H - WizardsMetrics.DIVIDER_H, imageWidth - 2 * RULE_INSET);
-        McStylePanel.drawSkinDivider(graphics, SKIN, leftPos + RULE_INSET,
-                topPos + imageHeight - FOOTER_H, imageWidth - 2 * RULE_INSET);
-
-        McStylePanel.drawSkinInset(graphics, SKIN, detailX(), bodyTop(), detailW(), bodyH());
-    }
-
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // The button's availability follows the selection, which the server owns and can change
-        // between frames. Set before super.render so the frame that draws it agrees with it.
-        takeButton.active = answers(menu.getSelectedIndex());
-
-        super.render(graphics, mouseX, mouseY, partialTick);
-
-        graphics.drawString(font, this.title, leftPos + FRAME + PAD, topPos + TITLE_Y,
-                SKIN.ink(), false);
-        graphics.drawString(font, Component.translatable("wandcraft.gui.trial_epigraph"),
-                leftPos + FRAME + PAD, topPos + TITLE_Y + WizardsMetrics.LINE_SECTION,
-                SKIN.muted(), false);
-
-        renderTray(graphics);
-        renderDetail(graphics);
-    }
-
-    /** The three wands, as rows. */
-    private void renderTray(GuiGraphics graphics) {
-        HolderLookup.@Nullable Provider registries = registries();
-        List<OllivanderPoolEntry> trials = menu.getTrials();
-        float threshold = menu.getMatchThreshold();
-
+    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+        g.blit(RenderPipelines.GUI_TEXTURED, COUNTER, leftPos, topPos, 0f, 0f, GUI_W, GUI_H, GUI_W, GUI_H);
+        UiText.drawFit(g, font, S, title, leftPos + 14, topPos + 11, 126, WizardsPalette.PAGE_INK);
         for (int i = 0; i < TRIALS; i++) {
-            int rx = trayX();
-            int ry = rowTop(i);
-            boolean selected = menu.getSelectedIndex() == i;
+            renderBox(g, i, boxAt(mouseX, mouseY) == i);
+        }
+        Ui.panel(g, S, leftPos + CARD_X, topPos + CARD_Y, CARD_W, CARD_H);
+        renderCard(g);
+    }
 
-            McStylePanel.drawSkinInset(graphics, SKIN, rx, ry, TRAY_W, ROW_H);
-            McStylePanel.drawSkinRow(graphics, SKIN, rx + 2, ry + 2, TRAY_W - 4, ROW_H - 4, selected);
+    private void renderBox(GuiGraphics g, int index, boolean hovered) {
+        int x = leftPos + BOX_X;
+        int y = topPos + BOX_Y + index * BOX_STEP;
+        boolean selected = menu.getSelectedIndex() == index;
+        if (selected || hovered) {
+            g.renderOutline(x - 2, y - 2, BOX_W + 4, BOX_H + 4, selected ? WizardsPalette.GILT_LIGHT : WizardsPalette.GILT_DARK);
+        }
+        g.fill(x, y, x + BOX_W, y + BOX_H, BOX_LID);
+        g.fill(x + 2, y + 2, x + BOX_W - 2, y + 26, BOX_RIM);
+        g.fill(x + 4, y + 4, x + BOX_W - 4, y + 24, BOX_LINING);
+        g.fill(x + 4, y + 4, x + BOX_W - 4, y + 6, BOX_SHADE);
+        int tint = WandLookCache.look(registries(), menu.createTrialStack(index, false)).tint();
+        // A wand taken up lies a pixel higher in its box.
+        renderRod(g, x + 14, y + (selected ? 13 : 14), tint);
 
-            OllivanderPoolEntry entry = trials.get(i);
-            int tx = rx + WizardsMetrics.SPACE_M;
-            int textW = TRAY_W - 2 * WizardsMetrics.SPACE_M;
+        g.fill(x + 2, y + 28, x + BOX_W - 2, y + BOX_H - 2, WizardsPalette.PAGE);
+        OllivanderPoolEntry entry = menu.getTrials().get(index);
+        Component wood = WandLoreNames.wood(registries(), entry.woodKey());
+        int answerW = 0;
+        if (tried[index]) {
+            Answer answer = answer(index);
+            Component words = Component.translatable(answer.key());
+            answerW = font.width(words) + 6;
+            UiText.drawRight(g, font, S, words, x + BOX_W - 6, y + 32, answer == Answer.SPARKS ? S.good() : S.ink2());
+            if (answer == Answer.SPARKS && selected) {
+                renderSparks(g, x + 14 + ROD_L, y + 13);
+            }
+        }
+        UiText.drawFit(g, font, S, wood, x + 6, y + 32, BOX_W - 12 - answerW, S.ink());
+    }
 
-            // Fitted rather than clipped: "Thunderbird Tail Feather" and "Yew" want very different
-            // amounts of room, and the old screen cut both at twelve characters.
-            GuiText.drawFitted(graphics, font,
-                    WandLoreNames.wood(registries, entry.woodKey()).getString(),
-                    tx, ry + WizardsMetrics.SPACE_S, textW, SKIN.ink());
-            GuiText.drawFitted(graphics, font,
-                    WandLoreNames.core(registries, entry.coreKey()).getString(),
-                    tx, ry + WizardsMetrics.SPACE_S + WizardsMetrics.LINE_TIGHT, textW, SKIN.muted());
+    /** The wand from the side in its wood's colour: a turned grip with a ring, then a shaft that thins to the point. */
+    private static void renderRod(GuiGraphics g, int x, int y, int tint) {
+        int light = shade(tint, 1.25f);
+        int mid = shade(tint, 1.0f);
+        int dark = shade(tint, 0.65f);
+        section(g, x, y, GRIP_L, 3, light, mid, dark);
+        section(g, x, y, 2, 4, light, mid, dark);
+        section(g, x + GRIP_L, y, 2, 4, light, mid, dark);
+        section(g, x + GRIP_L + 2, y, 56, 2, light, mid, dark);
+        section(g, x + GRIP_L + 58, y, ROD_L - GRIP_L - 58, 1, light, mid, dark);
+    }
 
-            renderResonanceBar(graphics, tx, ry + ROW_H - WizardsMetrics.SPACE_S - BAR_H, textW,
-                    menu.getResonanceScore(i), threshold);
+    private static void section(GuiGraphics g, int x, int y, int length, int half, int light, int mid, int dark) {
+        g.fill(x, y - half, x + length, y + half, mid);
+        g.fill(x, y - half, x + length, y - half + 1, light);
+        g.fill(x, y + half - 1, x + length, y + half, dark);
+    }
+
+    private static int shade(int argb, float by) {
+        int r = Math.min(255, Math.round(((argb >> 16) & 0xFF) * by));
+        int gr = Math.min(255, Math.round(((argb >> 8) & 0xFF) * by));
+        int b = Math.min(255, Math.round((argb & 0xFF) * by));
+        return 0xFF000000 | r << 16 | gr << 8 | b;
+    }
+
+    /** "A stream of red and gold sparks shot from the end like a firework": a few, falling from the point. */
+    private static void renderSparks(GuiGraphics g, int x, int y) {
+        long now = Util.getMillis();
+        for (int i = 0; i < 9; i++) {
+            float t = ((now + i * 137L) % 1000L) / 1000f;
+            int sx = x + Math.round((i % 5 - 1) * 4 * t);
+            int sy = y + Math.round((i % 3 - 1) * 5 * t + 9 * t * t - 3 * t);
+            int size = t < 0.5f ? 2 : 1;
+            g.fill(sx, sy, sx + size, sy + 1, (i & 1) == 0 ? SPARK_RED : SPARK_GOLD);
         }
     }
 
-    /**
-     * How far this wand has come towards answering, and where the threshold sits.
-     *
-     * <p>The notch is the point. A bare fill says "this much"; it does not say whether this much is
-     * enough, and enough is the only question the bar is being asked. Below the mark the fill stays
-     * in the material's muted tone and only a wand that answers gets the brass.
-     *
-     * <p>The track is recessed paper, as every bar on the sheet is; it used to be filled solid in the
-     * frame ink, which on paper reads as a black bar rather than an empty one.
-     */
-    private void renderResonanceBar(GuiGraphics graphics, int x, int y, int w,
-                                    float score, float threshold) {
-        graphics.fill(x, y, x + w, y + BAR_H, WizardsPalette.PAGE_SHADE);
-        int fill = (int) ((w - 2) * Math.min(1.0f, Math.max(0.0f, score)));
-        boolean answers = score >= threshold;
-        graphics.fill(x + 1, y + 1, x + 1 + fill, y + BAR_H - 1,
-                answers ? SKIN.accent() : SKIN.muted());
-
-        int notch = x + 1 + (int) ((w - 2) * Math.min(1.0f, Math.max(0.0f, threshold)));
-        graphics.fill(notch, y - 1, notch + 1, y + BAR_H + 1, SKIN.ink());
-    }
-
-    /** Everything about the selected wand that a bar cannot say. */
-    private void renderDetail(GuiGraphics graphics) {
+    /** The wand in the hand: what it is made of, what Ollivander says, and what it does to a spell. */
+    private void renderCard(GuiGraphics g) {
+        int x = leftPos + CARD_X + CARD_PAD;
+        int y = topPos + CARD_Y + CARD_PAD;
+        int w = CARD_W - 2 * CARD_PAD;
         int index = menu.getSelectedIndex();
-        int x = detailX() + WizardsMetrics.SPACE_M;
-        int w = detailW() - 2 * WizardsMetrics.SPACE_M;
-        int y = bodyTop() + WizardsMetrics.SPACE_M;
-
         if (index < 0 || index >= TRIALS) {
-            // Nothing chosen yet. Saying so beats an empty pane that reads as a screen still loading.
-            for (var line : font.split(
-                    Component.translatable("wandcraft.gui.trial_pick_one"), w)) {
-                graphics.drawString(font, line, x, y, SKIN.muted(), false);
-                y += WizardsMetrics.LINE_TIGHT;
-            }
+            UiText.drawWrapped(g, font, S, UiText.Role.BODY, Component.translatable("wandcraft.gui.trial_pick_one"), x, y, w, 6);
             return;
         }
-
         HolderLookup.@Nullable Provider registries = registries();
         OllivanderPoolEntry entry = menu.getTrials().get(index);
-
-        GuiText.drawFitted(graphics, font,
-                WandLoreNames.wood(registries, entry.woodKey()).getString(), x, y, w, SKIN.ink());
-        y += WizardsMetrics.LINE_BODY;
-        GuiText.drawFitted(graphics, font,
-                WandLoreNames.core(registries, entry.coreKey()).getString(), x, y, w, SKIN.ink());
-        y += WizardsMetrics.LINE_BODY;
-        graphics.drawString(font, Component.translatable("wandcraft.tooltip.flexibility",
-                entry.flexibility()), x, y, SKIN.muted(), false);
-        y += WizardsMetrics.LINE_BODY;
-
-        McStylePanel.drawSkinDivider(graphics, SKIN, x, y, w);
-        y += WizardsMetrics.DIVIDER_H + WizardsMetrics.SPACE_XS;
-
-        float score = menu.getResonanceScore(index);
-        float threshold = menu.getMatchThreshold();
-        boolean answers = score >= threshold;
-        graphics.drawString(font,
-                Component.translatable("wandcraft.gui.resonance_of", score, threshold),
-                x, y, answers ? goodInk : badInk, false);
-        y += WizardsMetrics.LINE_BODY;
-
-        if (!answers) {
-            // Beside the number it is about. This used to be drawn in the footer, where it landed on
-            // top of the very button it was explaining -- and before that, inside whichever card had
-            // refused, which is where a player looks for it only if they already know a card can.
-            for (var line : font.split(
-                    Component.translatable("wandcraft.gui.wand_refuses", threshold), w)) {
-                graphics.drawString(font, line, x, y, badInk, false);
-                y += WizardsMetrics.LINE_TIGHT;
-            }
+        UiText.drawFit(g, font, S, WandLoreNames.wood(registries, entry.woodKey()), x, y, w, S.heading());
+        UiText.drawFit(g, font, S, WandLoreNames.core(registries, entry.coreKey()), x, y + 11, w, S.ink2());
+        UiText.drawFit(g, font, S, Component.translatable("wandcraft.flexibility." + entry.flexibility().toLowerCase(Locale.ROOT)),
+                x, y + 21, w, S.ink2());
+        Ui.hairline(g, S, x, y + 32, w);
+        y += 36;
+        for (var line : font.split(Component.translatable(KEY + "says." + answer(index).name().toLowerCase(Locale.ROOT)), w)
+                .stream().limit(3).toList()) {
+            g.drawString(font, line, x, y, S.ink(), false);
+            y += 10;
         }
-        y += WizardsMetrics.SPACE_S;
+        y += 3;
 
-        // The length note is pinned to the foot of the pane and drawn first, because it is the one
-        // line here that must always be visible: it is the caveat on every number above it.
-        var noteLines = font.split(Component.translatable("wandcraft.gui.trial_length_note"), w);
-        int noteY = bodyTop() + bodyH() - WizardsMetrics.SPACE_M
-                - noteLines.size() * WizardsMetrics.LINE_TIGHT;
-        int ny = noteY;
-        for (var line : noteLines) {
-            graphics.drawString(font, line, x, ny, SKIN.muted(), false);
-            ny += WizardsMetrics.LINE_TIGHT;
-        }
+        int foot = topPos + CARD_Y + CARD_H - CARD_PAD - font.lineHeight;
+        int price = menu.getPriceKnuts();
+        UiText.drawFit(g, font, S, price <= 0 ? Component.translatable(KEY + "price.free")
+                : Component.translatable(KEY + "price.costs", CurrencyHelper.formatFromKnuts(price)), x, foot, w, S.ink3());
 
-        // The same resolve() the cast path makes, on the same stack the score beside it came from,
-        // so a pane cannot promise something the wand will not do.
+        // The same resolve() the cast path makes, on the same stack the score came from.
         List<WandCastLines.Line> cast = WandCastLines.lines(
                 WandStatsResolver.resolve(menu.createTrialStack(index, false), registries));
-        if (cast.isEmpty()) {
-            // Reachable two ways: a wand whose contributions cancel, and a client with no registries
-            // yet. Silence would read as a broken pane rather than as the plain wand it describes.
-            graphics.drawString(font, Component.translatable("wandcraft.gui.trial_cast_plain"),
-                    x, y, SKIN.muted(), false);
-            return;
-        }
-
-        graphics.drawString(font, Component.translatable("wandcraft.gui.trial_cast_header"),
-                x, y, SKIN.muted(), false);
-        y += WizardsMetrics.LINE_BODY;
-
-        // Bounded against the pinned note rather than trusted to fit. The worst case is eight rows
-        // -- damage, cooldown, range, misfire and one per SpellCategory -- which is taller than the
-        // pane, and a list that runs past its own frame is how the old cards looked cramped.
-        int limit = noteY - WizardsMetrics.SPACE_S;
-        for (WandCastLines.Line line : cast) {
-            if (y + WizardsMetrics.LINE_TIGHT > limit) {
-                graphics.drawString(font, Component.translatable("wandcraft.gui.trial_cast_more"),
-                        x + WizardsMetrics.SPACE_S, y, SKIN.muted(), false);
-                break;
+        UiText.drawFit(g, font, S, Component.translatable(cast.isEmpty() ? "wandcraft.gui.trial_cast_plain"
+                : "wandcraft.gui.trial_cast_header"), x, y, w, cast.isEmpty() ? S.ink2() : S.heading());
+        y += 11;
+        int room = Math.max(0, (foot - 2 - y) / 10);
+        for (int i = 0; i < cast.size() && i < room; i++) {
+            if (i == room - 1 && cast.size() > room) {
+                UiText.drawFit(g, font, S, Component.translatable(KEY + "more", cast.size() - i), x, y, w, S.ink3());
+                return;
             }
-            // Unstyled from `lines()`, coloured for this ground rather than for a tooltip's.
-            graphics.drawString(font, line.text(), x + WizardsMetrics.SPACE_S, y,
-                    line.beneficial() ? goodInk : badInk, false);
-            y += WizardsMetrics.LINE_TIGHT;
+            WandCastLines.Line line = cast.get(i);
+            UiText.drawFit(g, font, S, line.text(), x, y, w, line.beneficial() ? S.good() : S.bad());
+            y += 10;
         }
     }
 
-    // ── Geometry, shared by the drawing pass and the hit test ──────────────
-    //
-    // The two used to be separate copies of the same arithmetic, which is how a card ended up with
-    // an invisible boundary at cy+58 that only one of them knew about.
+    // ── input ────────────────────────────────────────────────────────────────
 
-    private int trayX() {
-        return leftPos + FRAME + PAD;
+    private int boxAt(double mouseX, double mouseY) {
+        double x = mouseX - leftPos - BOX_X;
+        double y = mouseY - topPos - BOX_Y;
+        if (x < 0 || x >= BOX_W || y < 0) {
+            return -1;
+        }
+        int index = (int) (y / BOX_STEP);
+        return index < TRIALS && y - index * BOX_STEP < BOX_H ? index : -1;
     }
 
-    private int bodyTop() {
-        return topPos + HEADER_H;
-    }
-
-    private int bodyH() {
-        return imageHeight - HEADER_H - FOOTER_H - WizardsMetrics.SPACE_S;
-    }
-
-    private int detailX() {
-        return trayX() + TRAY_W + GUTTER;
-    }
-
-    private int detailW() {
-        return leftPos + imageWidth - FRAME - PAD - detailX();
-    }
-
-    private int rowTop(int index) {
-        return bodyTop() + index * (ROW_H + ROW_GAP);
-    }
-
-    /**
-     * The client's registries, or {@code null} before a world is attached. Both {@link WandLoreNames}
-     * and {@link WandStatsResolver} read that as "I have nothing" and degrade to a readable id and a
-     * neutral wand rather than throwing, so this screen does not need to.
-     */
     private HolderLookup.@Nullable Provider registries() {
         return minecraft == null || minecraft.level == null ? null : minecraft.level.registryAccess();
     }
 
     /** No slots and no player inventory, so vanilla's two labels have nothing to name. */
     @Override
-    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        if (event.button() != 0) {
-            return super.mouseClicked(event, isDoubleClick);
-        }
-        double mouseX = event.x();
-        double mouseY = event.y();
-        if (mouseX >= trayX() && mouseX < trayX() + TRAY_W) {
-            for (int i = 0; i < TRIALS; i++) {
-                int ry = rowTop(i);
-                if (mouseY >= ry && mouseY < ry + ROW_H) {
-                    // Selecting is all a row does. Taking the wand is the button, and there is no
-                    // longer any part of this screen where a click can commit by accident.
-                    ClientPacketDistributor.sendToServer(
-                            new SelectTrialWandPayload(menu.containerId, i));
-                    return true;
-                }
-            }
+        int index = event.button() == 0 ? boxAt(event.x(), event.y()) : -1;
+        if (index >= 0) {
+            // Trying is all a box does. Taking the wand is the button.
+            ClientPacketDistributor.sendToServer(new SelectTrialWandPayload(menu.containerId, index));
+            return true;
         }
         return super.mouseClicked(event, isDoubleClick);
     }

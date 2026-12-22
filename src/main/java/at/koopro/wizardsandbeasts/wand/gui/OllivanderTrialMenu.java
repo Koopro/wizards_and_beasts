@@ -31,6 +31,8 @@ public class OllivanderTrialMenu extends AbstractContainerMenu {
 
     private final List<OllivanderPoolEntry> trials;
     private final Player player;
+    /** What the next wand costs this player, in Knuts; known to the client only, which shows it. */
+    private int priceKnuts;
     private final int[] dataBacking = new int[5];
     private final ContainerData data;
 
@@ -97,7 +99,9 @@ public class OllivanderTrialMenu extends AbstractContainerMenu {
         float s0 = buf.readFloat();
         float s1 = buf.readFloat();
         float s2 = buf.readFloat();
-        return new OllivanderTrialMenu(containerId, inv, list, matchScaled, s0, s1, s2);
+        OllivanderTrialMenu menu = new OllivanderTrialMenu(containerId, inv, list, matchScaled, s0, s1, s2);
+        menu.priceKnuts = buf.readVarInt();
+        return menu;
     }
 
     public static float[] computeInitialScores(Player player, List<OllivanderPoolEntry> picks) {
@@ -155,6 +159,11 @@ public class OllivanderTrialMenu extends AbstractContainerMenu {
         dataBacking[1] = (int) (s0 * 100.0f);
         dataBacking[2] = (int) (s1 * 100.0f);
         dataBacking[3] = (int) (s2 * 100.0f);
+    }
+
+    /** What the wand costs, in Knuts; 0 for the first one. Client side. */
+    public int getPriceKnuts() {
+        return priceKnuts;
     }
 
     public float getMatchThreshold() {

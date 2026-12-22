@@ -7,15 +7,22 @@ import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiTooltips;
+import at.koopro.wizardsandbeasts.client.gui.widget.ThemedTextField;
 import at.koopro.wizardsandbeasts.item.trinket.HermionesBagMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
+import java.util.Locale;
 
 import static at.koopro.wizardsandbeasts.item.trinket.HermionesBagMenu.GUI_W;
 import static at.koopro.wizardsandbeasts.item.trinket.HermionesBagMenu.INV_X;
@@ -34,6 +41,8 @@ import static at.koopro.wizardsandbeasts.item.trinket.HermionesBagMenu.INV_Y;
  * {@link HermionesBagMenu}'s own geometry, which its slots also use.
  */
 public class HermionesBagScreen extends AbstractContainerScreen<HermionesBagMenu> {
+
+    private static final String ACCIO = "gui.wizards_and_beasts.hermiones_bag.accio";
 
     private static final Identifier FABRIC = art("fabric");
     private static final Identifier LINING = art("lining");
@@ -55,6 +64,12 @@ public class HermionesBagScreen extends AbstractContainerScreen<HermionesBagMenu
     private static final int TAG_X = 10;
     private static final int TAG_Y = 10;
     private static final int TAG_H = 11;
+    /** The summoning line right of the tag; what it does not call for is dimmed under this. */
+    private static final int CALL_W = 70;
+    private static final int CALL_INSET = 6;
+    private static final int CALL_FIELD = 0xFF2E0C26;
+    private static final int DIM = 0xC01C0817;
+    private static final int MAX_CALL = 24;
 
     // The lining's colours, mirrored from gui_chrome.py's ROSE: the slot wells are drawn here, not in art.
     private static final int WELL_FACE = 0xFF2A0B23;
@@ -64,6 +79,9 @@ public class HermionesBagScreen extends AbstractContainerScreen<HermionesBagMenu
     /** A bead's pink: the ring on the slot holding the bag that is open. */
     private static final int BEAD = 0xFFE886BE;
 
+    private String called = "";
+    private @Nullable ThemedTextField call;
+
     public HermionesBagScreen(HermionesBagMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageWidth = GUI_W;
@@ -72,6 +90,76 @@ public class HermionesBagScreen extends AbstractContainerScreen<HermionesBagMenu
         this.titleLabelY = TAG_Y + 2;
         this.inventoryLabelX = INV_X;
         this.inventoryLabelY = INV_Y - 11;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        Component accio = Component.translatable(ACCIO);
+        int x = leftPos + imageWidth - CALL_INSET - CALL_W + font.width(accio) + 2;
+        call = new ThemedTextField(font, x, topPos + TAG_Y - 2, leftPos + imageWidth - CALL_INSET - x, TAG_H + 4, accio)
+                .bare(WizardsPalette.TEXT, WizardsPalette.TEXT_DIM, BEAD);
+        call.setMaxLength(MAX_CALL);
+        call.setValue(called);
+        call.setResponder(text -> called = text);
+        addRenderableWidget(call);
+    }
+
+    /** Whether a thing in the bag answers the call: its name holds every word called. */
+    private boolean answers(ItemStack stack) {
+        String name = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
+        for (String word : called.trim().toLowerCase(Locale.ROOT).split("\\s+")) {
+            if (!name.contains(word)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** While something is called for, everything else sinks into the dark of the lining and what answers is ringed. */
+    private void renderCall(GuiGraphics g) {
+        // Not while something hangs on the pointer: the dimming would fall over it too.
+        if (called.isBlank() || !menu.getCarried().isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < HermionesBagMenu.SIZE; i++) {
+            Slot slot = menu.slots.get(i);
+            if (!slot.hasItem()) {
+                continue;
+            }
+            if (answers(slot.getItem())) {
+                Ui.slotTarget(g, leftPos + slot.x, topPos + slot.y, 0, WizardsPalette.GILT_LIGHT);
+            } else {
+                int x = leftPos + slot.x;
+                int y = topPos + slot.y;
+                g.fill(x, y, x + 16, y + 16, DIM);
+            }
+        }
+    }
+
+    /** While the call is being written the keys belong to it: E must not close the bag, a number not move a stack. */
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (call != null && call.isFocused()) {
+            if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+                if (called.isEmpty()) {
+                    return super.keyPressed(event);
+                }
+                call.setValue("");
+                return true;
+            }
+            call.keyPressed(event);
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (call != null && call.isFocused() && !call.isMouseOver(event.x(), event.y())) {
+            setFocused(null);
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     private static Identifier art(String name) {
@@ -103,6 +191,9 @@ public class HermionesBagScreen extends AbstractContainerScreen<HermionesBagMenu
         int tagW = font.width(title) + 8;
         g.fill(x + TAG_X, y + TAG_Y, x + TAG_X + tagW, y + TAG_Y + TAG_H, TAG_FIELD);
         outline(g, x + TAG_X, y + TAG_Y, tagW, TAG_H, WizardsPalette.GILT_DARK);
+        int callX = x + imageWidth - CALL_INSET - CALL_W;
+        g.fill(callX, y + TAG_Y, callX + CALL_W, y + TAG_Y + TAG_H, CALL_FIELD);
+        outline(g, callX, y + TAG_Y, CALL_W, TAG_H, called.isBlank() ? WizardsPalette.GILT_DARK : BEAD);
 
         List<int[]> origins = HermionesBagMenu.slotOrigins();
         for (int i = 0; i < origins.size(); i++) {
@@ -150,12 +241,14 @@ public class HermionesBagScreen extends AbstractContainerScreen<HermionesBagMenu
         g.drawString(font, this.title, this.titleLabelX, this.titleLabelY, WizardsPalette.TEXT, true);
         g.drawString(font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY,
                 WizardsPalette.PAGE_INK_2, false);
+        g.drawString(font, Component.translatable(ACCIO), imageWidth - CALL_INSET - CALL_W + 4, TAG_Y + 2, BEAD, false);
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         // No renderBackground() here: the screen framework already ran it for this frame.
         super.render(g, mouseX, mouseY, partialTick);
+        renderCall(g);
         this.renderTooltip(g, mouseX, mouseY);
         renderPinnedHint(g, mouseX, mouseY);
     }

@@ -171,7 +171,9 @@ public final class ApparitionSelectorScreen extends Screen {
                 UiTooltips.ifTruncated(g, font, true, name, new Ui.Rect(x, y, rowW, ROW_H), mouseX, mouseY);
             }
         }
-        list.renderScrollbar(g, S);
+        if (list.scrollable()) {
+            list.renderScrollbar(g, S);
+        }
     }
 
     /** "47 blocks, south-east", or "here". */

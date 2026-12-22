@@ -164,8 +164,7 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
         int x = leftPos + PREVIEW_X;
         int y = topPos + PREVIEW_Y;
         if (wand.isEmpty()) {
-            GuiText.drawFitted(g, font, Component.translatable(KEY + "empty").getString(), x + 6,
-                    y + PREVIEW_H / 2 - 4, PREVIEW_W - 12, 0xFFEDE4D2);
+            wrapped(g, Component.translatable(KEY + "empty"), x + 6, y + PREVIEW_H / 2 - 14, PREVIEW_W - 12, 0xFFEDE4D2);
             return;
         }
         if (minecraft == null || minecraft.level == null) {
@@ -255,6 +254,14 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
         g.pose().popMatrix();
     }
 
+    /** A sentence over at most three lines. */
+    private void wrapped(GuiGraphics g, Component text, int x, int y, int width, int colour) {
+        for (var line : font.split(text, width).stream().limit(3).toList()) {
+            g.drawString(font, line, x, y, colour, false);
+            y += font.lineHeight + 1;
+        }
+    }
+
     /** What taking the wand costs, line by line, each marked had or short; or why nothing is coming out. */
     private void renderPrice(GuiGraphics g) {
         int x = leftPos + COST_X;
@@ -262,8 +269,8 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
         int width = imageWidth - COST_X - SIDE;
         WandRestyleMenu.Status status = menu.status();
         if (status == WandRestyleMenu.Status.NO_WAND || status == WandRestyleMenu.Status.NO_CHANGE) {
-            GuiText.drawFitted(g, font, Component.translatable(KEY + "status."
-                    + status.name().toLowerCase(java.util.Locale.ROOT)).getString(), x, y + 9, width, S.ink2());
+            wrapped(g, Component.translatable(KEY + "status." + status.name().toLowerCase(java.util.Locale.ROOT)),
+                    x, y + 5, width, S.ink2());
             return;
         }
         if (minecraft == null || minecraft.player == null) {

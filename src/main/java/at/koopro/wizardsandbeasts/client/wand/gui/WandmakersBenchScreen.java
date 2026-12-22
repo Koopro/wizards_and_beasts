@@ -4,7 +4,8 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
 import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
-import at.koopro.wizardsandbeasts.client.gui.util.GuiText;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
+import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
 import at.koopro.wizardsandbeasts.client.gui.widget.CyclerWidget;
 import at.koopro.wizardsandbeasts.item.wand.WandBlankItem;
 import at.koopro.wizardsandbeasts.item.wand.WandCoreMaterialItem;
@@ -17,11 +18,7 @@ import at.koopro.wizardsandbeasts.wand.gui.WandmakersBenchMenu;
 import at.koopro.wizardsandbeasts.wand.making.BenchCraft;
 import at.koopro.wizardsandbeasts.wand.stat.WandFlexibility;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.ActiveTextCollector;
-import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -43,8 +40,8 @@ import static at.koopro.wizardsandbeasts.wand.gui.WandmakersBenchMenu.TOP_H;
 /**
  * The wandmaker's bench, seen from above: an artefact screen, as Hermione's bag is a bag (owner, 2026-11-12). The
  * blank lies between the lathe's centres, the core in a glass dish, the finished wand in an open Ollivanders wand box
- * (PS ch.5, "narrow boxes"). The tools sit in a leather roll, the stages are marked on a boxwood rule, the act's
- * odds and the flexibility are written on a pinned slip, and the act is begun by pressing the red wax seal.
+ * (PS ch.5, "narrow boxes"). The tools sit in a leather roll, the stages are marked on a boxwood rule with the one to
+ * do now lit, a note across the whole bench says what to do and what can go wrong, and a button begins it.
  *
  * <p>Art: {@code tools/bench_screen.py} ({@code container/wandmakers_bench/bench_top}); every well in it is placed at
  * {@link WandmakersBenchMenu}'s numbers, which the slots use too. The player's inventory is a parchment strip under
@@ -61,14 +58,16 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
     private static final int PLATE_X = 6, PLATE_Y = 4;
     private static final int TOOL_X0 = 11, TOOL_STEP = 21, TOOL_Y = 25;
     private static final int RULE_X0 = 6, RULE_Y0 = 82, RULE_X1 = 226, RULE_Y1 = 94;
-    private static final int SLIP_X0 = 6, SLIP_Y0 = 100, SLIP_X1 = 152;
-    private static final int SEAL_X = 194, SEAL_Y = 120, SEAL_R = 19;
+    private static final int NOTE_X0 = 6, NOTE_Y0 = 96, NOTE_X1 = 226;
+    private static final int NOTE_PAD = 6;
+    /** The foot of the bench, under the note: the button and the flexibility. */
+    private static final int FOOT_Y = 130, BUTTON_W = 112, BEND_X = 124, BEND_CYCLER_X = 152;
 
     /** The rule's five marks: the four stages a making passes, then sealed. */
     private static final String[] RULE_KEYS = {"seated", "turned", "bored", "married", "sealed"};
 
     private @Nullable CyclerWidget<WandFlexibility> flexCycler;
-    private @Nullable SealButton seal;
+    private @Nullable ThemedButton begin;
 
     public WandmakersBenchScreen(WandmakersBenchMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -87,7 +86,7 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
     }
 
     /**
-     * (Re)builds the flexibility cycler at the menu's value, and the seal. Rebuilt rather than mutated: the menu is the
+     * (Re)builds the flexibility cycler at the menu's value, and the button. Rebuilt rather than mutated: the menu is the
      * authority and can change under us (another player, the server correcting a value).
      */
     @Override
@@ -97,11 +96,13 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
         WandFlexibility current = values.get(Math.floorMod(menu.getFlexibilityOrdinal(), values.size()));
         flexCycler = new CyclerWidget<>(values, current, f -> f.label().getString(),
                 f -> ClientPacketDistributor.sendToServer(new SetFlexibilityPayload(menu.containerId, f.ordinal())));
-        flexCycler.setBounds(leftPos + SLIP_X0 + 62, topPos + SLIP_Y0 + 26, SLIP_X1 - SLIP_X0 - 68, 13);
+        flexCycler.setBounds(leftPos + BEND_CYCLER_X, topPos + FOOT_Y + 3, NOTE_X1 - BEND_CYCLER_X, 13);
         flexCycler.buttons().forEach(this::addRenderableWidget);
-        seal = new SealButton(leftPos + SEAL_X - SEAL_R, topPos + SEAL_Y - SEAL_R, 2 * SEAL_R,
+        begin = new ThemedButton(leftPos + NOTE_X0, topPos + FOOT_Y, BUTTON_W, 18,
+                Component.translatable(menu.getNextAct().key() + ".do"),
                 () -> ClientPacketDistributor.sendToServer(new BenchActPayload(menu.containerId)));
-        addRenderableWidget(seal);
+        begin.active = menu.getStatus() == BenchMaking.Status.READY;
+        addRenderableWidget(begin);
     }
 
     @Override
@@ -110,8 +111,9 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
         if (flexCycler != null && flexCycler.selected().ordinal() != menu.getFlexibilityOrdinal()) {
             rebuildWidgets();
         }
-        if (seal != null) {
-            seal.active = menu.getStatus() == BenchMaking.Status.READY;
+        if (begin != null) {
+            begin.active = menu.getStatus() == BenchMaking.Status.READY;
+            begin.setMessage(Component.translatable(menu.getNextAct().key() + ".do"));
         }
     }
 
@@ -141,7 +143,7 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
 
     /**
      * The boxwood rule: one mark per stage. A stage the making has passed is burnt dark; the one the next act reaches
-     * is ringed in brass.
+     * is lit and ringed in brass.
      */
     private void renderRule(GuiGraphics g, int x, int y) {
         int seg = (RULE_X1 - RULE_X0) / RULE_KEYS.length;
@@ -154,11 +156,13 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
                 g.fill(sx + 2, y + RULE_Y0 + 3, sx + seg - 1, y + RULE_Y1 - 1, 0xB04A2E16);
             }
             if (i == next) {
+                g.fill(sx + 2, y + RULE_Y0 + 2, sx + seg - 1, y + RULE_Y1 - 1, 0xFFF0DCA8);
                 outline(g, sx + 1, y + RULE_Y0 + 1, seg - 1, RULE_Y1 - RULE_Y0 - 1, WizardsPalette.GILT);
             }
             Component label = Component.translatable("wandcraft.bench.stage." + RULE_KEYS[i]);
             int lx = sx + (seg - font.width(label)) / 2 + 1;
-            g.drawString(font, label, lx, y + RULE_Y0 + 3, burnt ? WizardsPalette.PAGE_LIGHT : WizardsPalette.PAGE_INK_2, false);
+            g.drawString(font, label, lx, y + RULE_Y0 + 3, burnt ? WizardsPalette.PAGE_LIGHT
+                    : i == next ? WizardsPalette.PAGE_INK : WizardsPalette.PAGE_INK_2, false);
         }
     }
 
@@ -177,28 +181,32 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
         // Engraved on the brass plate, and the inventory caption on the strip.
         g.drawString(font, title, titleLabelX, titleLabelY, WizardsPalette.PAGE_INK, false);
         BenchChrome.tagLabels(g, font, imageWidth, BenchRole.MAKE);
-        renderSlip(g);
-        renderSealLabel(g);
+        renderNote(g);
+        g.drawString(font, Component.translatable("wandcraft.bench.bend"), BEND_X, FOOT_Y + 5, WizardsPalette.TEXT, false);
     }
 
-    /** The pinned slip: the act (or why there is none), its odds, and the flexibility row. */
-    private void renderSlip(GuiGraphics g) {
-        int tx = SLIP_X0 + 12;
-        int w = SLIP_X1 - tx - 4;
+    /** The note: what to do now, what can be lost by it, and in a sentence or two how. */
+    private void renderNote(GuiGraphics g) {
+        int x = NOTE_X0 + NOTE_PAD;
+        int w = NOTE_X1 - NOTE_X0 - 2 * NOTE_PAD;
         BenchMaking.Status status = menu.getStatus();
-        if (status == BenchMaking.Status.READY && menu.getRiskPermille() >= 0) {
-            BenchCraft.Act act = menu.getNextAct();
-            GuiText.drawFitted(g, font, Component.translatable(act.key()).getString(), tx, SLIP_Y0 + 4, w, WizardsPalette.PAGE_INK);
-            GuiText.drawFitted(g, font, odds(act).getString(), SLIP_X0 + 5, SLIP_Y0 + 15, SLIP_X1 - SLIP_X0 - 9,
-                    act.risk() == BenchCraft.Risk.NONE ? WizardsPalette.PAGE_INK_2 : WizardsPalette.PAGE_RUBRIC);
-        } else {
-            // What the bench waits for gets both lines: a sentence is read, not cut.
-            at.koopro.wizardsandbeasts.client.gui.ui.UiText.drawWrapped(g, font, PAGE,
-                    at.koopro.wizardsandbeasts.client.gui.ui.UiText.Role.LABEL,
-                    Component.translatable(status.key()), tx, SLIP_Y0 + 4, w, 2);
+        boolean ready = status == BenchMaking.Status.READY && menu.getRiskPermille() >= 0;
+        BenchCraft.Act act = menu.getNextAct();
+        Component heading = Component.translatable(ready ? act.key() : "wandcraft.bench.not_yet");
+        int headingW = w;
+        if (ready) {
+            Component odds = odds(act);
+            headingW = w - font.width(odds) - 6;
+            UiText.drawRight(g, font, PAGE, odds, x + w, NOTE_Y0 + 4,
+                    act.risk() == BenchCraft.Risk.NONE ? WizardsPalette.PAGE_INK_2 : WizardsPalette.PAGE_BAD);
         }
-        g.drawString(font, Component.translatable("wandcraft.bench.flexibility"), SLIP_X0 + 5, SLIP_Y0 + 29,
-                WizardsPalette.PAGE_INK_2, false);
+        UiText.drawFit(g, font, PAGE, heading, x, NOTE_Y0 + 4, headingW, WizardsPalette.PAGE_RUBRIC);
+        Component how = ready ? Component.translatable(act.key() + ".how") : Component.translatable(status.key());
+        int y = NOTE_Y0 + 14;
+        for (var line : font.split(how, w).stream().limit(2).toList()) {
+            g.drawString(font, line, x, y, WizardsPalette.PAGE_INK, false);
+            y += 9;
+        }
     }
 
     private Component odds(BenchCraft.Act act) {
@@ -208,15 +216,6 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
                 ? Component.translatable("wandcraft.bench.odds.safe")
                 : Component.translatable("wandcraft.bench.odds." + act.risk().name().toLowerCase(Locale.ROOT), risk);
         return menu.getForgive() > 0 ? Component.translatable("wandcraft.bench.odds.forgive", odds, menu.getForgive()) : odds;
-    }
-
-    /** The act's name pressed into the wax: bright while it can begin, sunk while the bench waits. */
-    private void renderSealLabel(GuiGraphics g) {
-        Component label = Component.translatable(menu.getNextAct().key() + ".short");
-        boolean live = seal != null && seal.active;
-        boolean hot = live && seal.isHoveredOrFocused();
-        int colour = !live ? 0xFF5A1414 : hot ? WizardsPalette.GILT_LIGHT : WizardsPalette.TEXT;
-        g.drawString(font, label, SEAL_X - font.width(label) / 2 + 1, SEAL_Y - 4, colour, live);
     }
 
     @Override
@@ -260,41 +259,5 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
         g.fill(x, y + h - 1, x + w, y + h, colour);
         g.fill(x, y + 1, x + 1, y + h - 1, colour);
         g.fill(x + w - 1, y + 1, x + w, y + h - 1, colour);
-    }
-
-    /** The wax seal as a button: the disc is painted in the bench art, the label by the screen. */
-    private static final class SealButton extends AbstractButton {
-        private final Runnable action;
-
-        SealButton(int x, int y, int size, Runnable action) {
-            super(x, y, size, size, Component.translatable("wandcraft.bench.seal"));
-            this.action = action;
-        }
-
-        @Override
-        public void onPress(InputWithModifiers input) {
-            action.run();
-        }
-
-        @Override
-        protected void renderContents(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            // The disc is in the art; only a pressed-in rim while hovered.
-            if (active && isHoveredOrFocused()) {
-                int r = getWidth() / 2;
-                int cx = getX() + r;
-                int cy = getY() + r;
-                g.fill(cx - r + 4, cy + r - 5, cx + r - 4, cy + r - 4, 0x60FFE0A0);
-            }
-        }
-
-        @Override
-        protected void renderDefaultLabel(ActiveTextCollector collector) {
-            // The screen presses the label into the wax.
-        }
-
-        @Override
-        protected void updateWidgetNarration(NarrationElementOutput output) {
-            defaultButtonNarrationText(output);
-        }
     }
 }

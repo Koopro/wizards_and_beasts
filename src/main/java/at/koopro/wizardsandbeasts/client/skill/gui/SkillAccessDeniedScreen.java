@@ -1,16 +1,25 @@
 package at.koopro.wizardsandbeasts.client.skill.gui;
 
-import at.koopro.wizardsandbeasts.client.gui.McStylePanel;
-import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
-import at.koopro.wizardsandbeasts.client.gui.WizardsPalette.GuiSkin;
-import at.koopro.wizardsandbeasts.client.gui.util.GuiScaleHelper;
+import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
+import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
+import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+/** The skill web will not open: one card with the reason and a way out. */
 public class SkillAccessDeniedScreen extends Screen {
 
+    private static final UiSurface S = UiSurface.PAGE;
+    private static final int PANEL_W = 250;
+    private static final int PAD = 14;
+    private static final int BUTTON_W = 96;
+
     private final Component detail;
+    private int px;
+    private int py;
+    private int panelH;
 
     public SkillAccessDeniedScreen(Component detail) {
         super(Component.translatable("screen.wizards_and_beasts.skill_access_denied.title"));
@@ -18,29 +27,23 @@ public class SkillAccessDeniedScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderMenuBackground(graphics);
-        int panelW = 260;
-        int panelH = 90;
-        GuiScaleHelper.Layout layout = GuiScaleHelper.Layout.fit(width, height, panelW, panelH);
-        layout.applyScale(graphics);
-        int px = layout.panelX();
-        int py = layout.panelY();
-        int cx = px + panelW / 2;
-        // The skill web's own vellum, so a refusal reads as the same book as the chart it guards.
-        // Shadowless ink: the title in red rubrication, the reason in ink, the hint thinner.
-        McStylePanel.drawSkinPanel(graphics, GuiSkin.STAR_CHART, px, py, panelW, panelH);
-        drawCentred(graphics, this.title, cx, py + 14, WizardsPalette.PAGE_RUBRIC);
-        drawCentred(graphics, detail, cx, py + 32, GuiSkin.STAR_CHART.ink());
-        drawCentred(graphics, Component.translatable("screen.wizards_and_beasts.skill_access_denied.hint"),
-                cx, py + 52, GuiSkin.STAR_CHART.muted());
-        graphics.pose().popMatrix();
-        super.render(graphics, mouseX, mouseY, partialTick);
+    protected void init() {
+        super.init();
+        int lines = UiText.lineCount(font, detail, PANEL_W - 2 * PAD);
+        panelH = PAD + 13 + lines * (font.lineHeight + 3) + 8 + 18 + PAD;
+        px = (width - PANEL_W) / 2;
+        py = (height - panelH) / 2;
+        addRenderableWidget(new ThemedButton(px + PANEL_W - PAD - BUTTON_W, py + panelH - PAD - 18, BUTTON_W, 18,
+                Component.translatable("screen.wizards_and_beasts.skill_access_denied.ok"), this::onClose));
     }
 
-    /** {@code drawCenteredString} without its drop shadow, which smudges on paper. */
-    private void drawCentred(GuiGraphics graphics, Component text, int cx, int y, int colour) {
-        graphics.drawString(this.font, text, cx - this.font.width(text) / 2, y, colour, false);
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        this.renderMenuBackground(g);
+        Ui.panel(g, S, px, py, PANEL_W, panelH);
+        UiText.draw(g, font, S, this.title, px + PAD, py + PAD, S.heading());
+        UiText.drawWrapped(g, font, S, UiText.Role.BODY, detail, px + PAD, py + PAD + 13, PANEL_W - 2 * PAD, 8);
+        super.render(g, mouseX, mouseY, partialTick);
     }
 
     @Override

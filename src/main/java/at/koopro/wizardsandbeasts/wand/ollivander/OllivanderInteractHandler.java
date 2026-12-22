@@ -92,6 +92,7 @@ public final class OllivanderInteractHandler {
             buf.writeFloat(scores[0]);
             buf.writeFloat(scores[1]);
             buf.writeFloat(scores[2]);
+            buf.writeVarInt(OllivanderPrice.priceFor(player));
         });
     }
 }

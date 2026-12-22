@@ -42,7 +42,7 @@ public class WandRefineScreen extends AbstractContainerScreen<WandRefineMenu> {
     private static final int PLATE_X = 6, PLATE_Y = 4;
     private static final int TOOL_X0 = 11, TOOL_STEP = 21, TOOL_Y = 25;
     private static final int RULE_X0 = 6, RULE_Y0 = 82, RULE_X1 = 226, RULE_Y1 = 94;
-    private static final int SLIP_X0 = 6, SLIP_Y0 = 100, SLIP_X1 = 152;
+    private static final int NOTE_X0 = 6, NOTE_Y0 = 96, NOTE_X1 = 226, NOTE_PAD = 6;
 
     public WandRefineScreen(WandRefineMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -112,29 +112,27 @@ public class WandRefineScreen extends AbstractContainerScreen<WandRefineMenu> {
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, title, titleLabelX, titleLabelY, WizardsPalette.PAGE_INK, false);
         BenchChrome.tagLabels(g, font, imageWidth, BenchRole.MEND);
-        renderSlip(g);
+        renderNote(g);
     }
 
-    /** The chosen work, what the bench says about it, and what it is paid with. */
-    private void renderSlip(GuiGraphics g) {
+    /** The chosen work and what it is paid with, then what the bench says about it. */
+    private void renderNote(GuiGraphics g) {
         Action action = menu.action();
-        int tx = SLIP_X0 + 12;
-        GuiText.drawFitted(g, font, Component.translatable(action.key()).getString(), tx, SLIP_Y0 + 4,
-                SLIP_X1 - tx - 4, WizardsPalette.PAGE_INK);
-        Status status = menu.status();
-        int colour = status == Status.READY ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_RUBRIC;
-        // Two lines at most, green when the work is ready to take, red for what is missing.
-        var lines = font.split(statusMessage(status, action), SLIP_X1 - SLIP_X0 - 10);
-        for (int i = 0; i < Math.min(2, lines.size()); i++) {
-            g.drawString(font, lines.get(i), SLIP_X0 + 5, SLIP_Y0 + 14 + i * 9, colour, false);
-        }
-        if (status == Status.READY) {
-            return;                                         // "Take it. Uses …" already says what it costs.
-        }
+        int x = NOTE_X0 + NOTE_PAD;
+        int w = NOTE_X1 - NOTE_X0 - 2 * NOTE_PAD;
+        GuiText.drawFitted(g, font, Component.translatable(action.key()).getString(), x, NOTE_Y0 + 5, w,
+                WizardsPalette.PAGE_RUBRIC);
         Component pays = Component.translatable(KEY + "pays",
                 Component.translatable(KEY + "material." + action.name().toLowerCase(Locale.ROOT)));
-        GuiText.drawFitted(g, font, pays.getString(), SLIP_X0 + 5, SLIP_Y0 + 33, SLIP_X1 - SLIP_X0 - 10,
-                WizardsPalette.PAGE_INK_2);
+        GuiText.drawFitted(g, font, pays.getString(), x, NOTE_Y0 + 16, w, WizardsPalette.PAGE_INK_2);
+        Status status = menu.status();
+        // Green when the work is ready to take, red for what is missing; two lines, so a sentence is read, not cut.
+        int colour = status == Status.READY ? WizardsPalette.PAGE_GOOD : WizardsPalette.PAGE_BAD;
+        int y = NOTE_Y0 + 28;
+        for (var line : font.split(statusMessage(status, action), w).stream().limit(2).toList()) {
+            g.drawString(font, line, x, y, colour, false);
+            y += 10;
+        }
     }
 
     private Component statusMessage(Status status, Action action) {
