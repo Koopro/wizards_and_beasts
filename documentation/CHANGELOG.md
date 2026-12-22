@@ -61,6 +61,9 @@ All notable changes to this project are documented in this file.
 - **Fixed:** the folded wings no longer hang into the ground, except on the Ironbelly, which keeps its pose.
 - **Changed:** a sleeping dragon lies down: belly low, head and curled tail on the ground, feet and wing claws where they
   stood.
+- **Fixed:** the smoke and embers of a dragon rise from its nostrils in every pose, also from a head asleep on the
+  ground. They hung in the air where the head would be on a standing hitbox.
+- **Fixed:** a dying dragon falls on its side instead of rolling on to its back.
 - **Added:** all ten blink and close their eyes in sleep. Their Bestiary pictures are redrawn from the new models.
 
 ### Screens, second pass (2026-12-22)

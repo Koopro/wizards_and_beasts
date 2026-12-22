@@ -1,13 +1,17 @@
 package at.koopro.wizardsandbeasts.client.entity.life;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.client.beam.WandTipTracker;
+import at.koopro.wizardsandbeasts.creature.fx.NoseSpots;
 import at.koopro.wizardsandbeasts.creature.profile.CreatureActivity;
 import at.koopro.wizardsandbeasts.creature.profile.HasActivity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -58,7 +62,7 @@ public final class CreatureLifePass {
     private CreatureLifePass() {}
 
     /** Per-frame inputs gathered from the entity, read by the bone updater. */
-    public record Inputs(long seed, float lookWeight, float lidSleep, boolean asleep, float height) {}
+    public record Inputs(int entityId, long seed, float lookWeight, float lidSleep, boolean asleep, float height) {}
 
     public static final DataTicket<Inputs> INPUTS = DataTicket.create("wizards_and_beasts_creature_life", Inputs.class);
 
@@ -72,7 +76,8 @@ public final class CreatureLifePass {
     private static final float LID_STEP_PER_TICK = 0.08f;
 
     /** Which life features a baked rig can take; built once per baked model. */
-    record RigLayout(List<String> neck, boolean head, List<String> lids, String earLeft, String earRight, boolean chest) {
+    record RigLayout(List<String> neck, boolean head, List<String> lids, String earLeft, String earRight, boolean chest,
+                     boolean nose) {
         static RigLayout of(BakedGeoModel model) {
             List<String> neck = new ArrayList<>();
             for (String name : NECK_CANDIDATES) {
@@ -84,7 +89,7 @@ public final class CreatureLifePass {
                     : model.getBone("ear_r").isPresent() ? "ear_r" : null;
             return new RigLayout(List.copyOf(neck), model.getBone("head").isPresent(),
                     LID_BONES.stream().filter(name -> model.getBone(name).isPresent()).toList(),
-                    earL, earR, model.getBone("chest").isPresent());
+                    earL, earR, model.getBone("chest").isPresent(), model.getBone(NoseSpots.BONE).isPresent());
         }
     }
 
@@ -118,7 +123,7 @@ public final class CreatureLifePass {
         eased[2] = age;
 
         long seed = entity.getUUID().getLeastSignificantBits();
-        event.addData(INPUTS, new Inputs(seed, eased[0], eased[1], asleep, entity.getBbHeight()));
+        event.addData(INPUTS, new Inputs(entity.getId(), seed, eased[0], eased[1], asleep, entity.getBbHeight()));
     }
 
     private static boolean playingOneShot(GeoAnimatable animatable, long instanceId) {
@@ -142,6 +147,21 @@ public final class CreatureLifePass {
         float yaw = LifeMotion.clampLook(living.yRot, LifeMotion.MAX_YAW) * inputs.lookWeight();
         float pitch = LifeMotion.clampLook(living.xRot, LifeMotion.MAX_PITCH) * inputs.lookWeight();
         info.addBoneUpdater((pass, bones) -> apply(rig, inputs, age, yaw, pitch, bones));
+        if (rig.nose()) {
+            info.addBonePositionListener(NoseSpots.BONE, (worldPos, modelPos, localPos) -> {
+                if (localPos != null) bookNose(info, inputs.entityId(), localPos);
+            });
+        }
+    }
+
+    /** Remembers where the nose was drawn, for the smoke and embers that rise from it. */
+    private static <R extends GeoRenderState> void bookNose(RenderPassInfo<R> info, int entityId, Vec3 localPos) {
+        Minecraft mc = Minecraft.getInstance();
+        Entity entity = mc.level == null ? null : mc.level.getEntity(entityId);
+        if (entity == null) return;
+        Vec3 drawn = mc.gameRenderer.getMainCamera().position()
+                .add(WandTipTracker.cameraRelative(info.getPreRenderMatrixState(), localPos));
+        NoseSpots.put(entity, drawn.subtract(entity.getPosition(info.renderState().getPartialTick())));
     }
 
     static void apply(RigLayout rig, Inputs in, float age, float yawDeg, float pitchDeg, BoneSnapshots bones) {

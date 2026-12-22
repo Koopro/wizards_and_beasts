@@ -43,6 +43,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *   sparkle, a Boggart out of the dark).</li>
  * </ul>
  *
+ * <p>{@code head} follows the drawn head of a rig with a {@code nostrils} bone ({@link NoseSpots}), and falls back to
+ * a spot at the front of the hitbox.
+ *
  * <p>Cosmetic only and client side: {@link #tick} is called from the entity's own tick on the client, and
  * {@code ClientLevel.addParticle} already thins it by distance and by the player's particle setting.
  */
@@ -183,6 +186,10 @@ public record CreatureFx(float footfall, List<Emitter> emitters) {
         double jz = (random.nextDouble() - 0.5) * w * 0.6;
         return switch (where.toLowerCase(Locale.ROOT)) {
             case "head" -> {
+                Vec3 nose = NoseSpots.of(mob);
+                if (nose != null) {
+                    yield nose;
+                }
                 Vec3 look = Vec3.directionFromRotation(0, mob.getYHeadRot());
                 yield new Vec3(mob.getX() + look.x * w * 0.6, mob.getY() + h * 0.78, mob.getZ() + look.z * w * 0.6);
             }

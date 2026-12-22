@@ -139,7 +139,7 @@ public final class WandTipTracker {
      * position minus the camera's and leaves view rotation to the model-view matrix, so for a body
      * that point is the world position less the camera position.
      */
-    static Vec3 cameraRelative(Matrix4fc preRenderPose, Vec3 localPos) {
+    public static Vec3 cameraRelative(Matrix4fc preRenderPose, Vec3 localPos) {
         Vector3f point = preRenderPose.transformPosition(
                 new Vector3f((float) localPos.x, (float) localPos.y, (float) localPos.z));
         return new Vec3(point.x, point.y, point.z);

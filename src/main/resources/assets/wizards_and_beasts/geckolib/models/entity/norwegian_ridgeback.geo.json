@@ -667,6 +667,15 @@
      ]
     },
     {
+     "name": "nostrils",
+     "parent": "head",
+     "pivot": [
+      0,
+      35.0,
+      -70
+     ]
+    },
+    {
      "name": "jaw",
      "parent": "head",
      "pivot": [
