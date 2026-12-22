@@ -88,7 +88,9 @@ class OutfitTest {
         }
         assertTrue(statCode.size() > 3, "the equipment package moved; point this test at it");
         for (Path file : statCode) {
-            assertFalse(Files.readString(file).contains("Outfit"), file + " reads the outfit");
+            // SavedOutfits is the wardrobe rail's note of real pieces, not the cosmetic Outfit guarded here.
+            String code = Files.readString(file).replaceAll("\\b(SavedOutfits|setOutfits)\\b", "");
+            assertFalse(code.contains("Outfit"), file + " reads the outfit");
         }
     }
 }
