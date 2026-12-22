@@ -35,6 +35,10 @@
       "required": false
     },
     {
+      "id": "wizards_and_beasts:inferius",
+      "required": false
+    },
+    {
       "id": "wizards_and_beasts:duelling_dummy",
       "required": false
     }

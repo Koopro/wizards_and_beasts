@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Inferi (2026-12-22)
+
+- **Added:** the Inferius, a dead body moved by a Dark wizard's will. It shuffles, runs, swims, needs no air, and in
+  water it takes hold of its victim and sinks (Half-Blood Prince ch. 26). A blow of five breaks the hold.
+- **Added:** a player killed by an Inferius, or by a Dark wizard (Dark corruption in the strong band), gets up again as
+  an Inferius wearing their own skin. The player respawns as ever. One body to a person at a time within 64 blocks.
+- **Added:** an Inferius obeys whoever made it: it never touches them and turns on what they strike.
+- **Added:** fire does it double damage and drives it back; anything else does little more than half. Silver bites it as it
+  does any dark creature.
+- **Added:** a few lie in black water in dripstone and lush caves; those wear the default skins. Bestiary page, spawn egg.
+
 ### Dragons compared with the films and games (2026-12-22)
 
 - **Changed:** nine breeds are wyverns now. Their references (film drawings, Hogwarts Legacy, Hogwarts Mystery, Wizards

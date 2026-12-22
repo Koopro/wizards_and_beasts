@@ -100,6 +100,10 @@ public final class MiscItemRegistry {
             ModItems.ITEMS.registerItem("hidebehind_spawn_egg",
                     properties -> new SpawnEggItem(properties.spawnEgg(ModEntities.HIDEBEHIND.get())));
 
+    public static final DeferredItem<SpawnEggItem> INFERIUS_SPAWN_EGG =
+            ModItems.ITEMS.registerItem("inferius_spawn_egg",
+                    properties -> new SpawnEggItem(properties.spawnEgg(ModEntities.INFERIUS.get())));
+
     public static final DeferredItem<SpawnEggItem> AUGUREY_SPAWN_EGG =
             ModItems.ITEMS.registerItem("augurey_spawn_egg",
                     properties -> new SpawnEggItem(properties.spawnEgg(ModEntities.AUGUREY.get())));

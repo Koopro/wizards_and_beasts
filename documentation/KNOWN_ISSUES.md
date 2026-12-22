@@ -31,7 +31,7 @@ exist in the registry, which is why a `/give` can hand you something the module 
 |---|---|
 | `PROFICIENCY` | Per-spell proficiency accrues and scales casts. The stacking formula is now single-owned, clamped and test-locked (§4c, and the spell-power section of `DEVELOPER_REFERENCE.md`); the **numbers** in it are still unbalanced, which is why this stays `PREVIEW`. |
 | `PLAYER_ABILITIES` | The ability framework (wheel, quick slots, Apparition/Legilimency/Animagus/Obscurial) works; the roster is small and several abilities have placeholder VFX. |
-| `CREATURES` | 106 creatures are registered; **22 are alpha-ready** (the unicorn joined on 2026-09-17) (§4). Natural spawning defaults to the alpha slice only (`creatureNaturalSpawns`), and the creative tab hides placeholder spawn eggs (`showPlaceholderSpawnEggs`). Registration is never gated. |
+| `CREATURES` | 107 creatures are registered; **23 are alpha-ready** (the unicorn joined on 2026-09-17, the inferius on 2026-12-22) (§4). Natural spawning defaults to the alpha slice only (`creatureNaturalSpawns`), and the creative tab hides placeholder spawn eggs (`showPlaceholderSpawnEggs`). Registration is never gated. |
 | `BESTIARY` | **109 entries ship** under `data/wizards_and_beasts/bestiary/entries/`. `UNKNOWN` entries are absent from tab lists/search and cannot be opened by `openAt`; `ENCOUNTERED` reveals the page and its silhouette (§4b). A limited live-client check covered the index and entry states at GUI scales 3 and 4. Five showcase creatures have bespoke plates; the rest use live models or shared icons. |
 | `PLAYER_ANIMATION` | The pose layer runs, but wave 1 ships one proving clip plus a command-driven flight pass. Poses may read wrong in edge cases (swimming, riding, elytra). |
 | `OWLS` | The O.W.L. **examination** system — grades, subjects, professions, the examination desk. It works; the grade curve is unbalanced and the profession roster is thin. The **owl post** (§5d) is new and shares this module's gate. |
@@ -89,6 +89,7 @@ also the only creature in the mod whose *hitbox* changes size during play — se
 | `mooncalf` | built | dances under a full moon; **bonds, follows, breeds, gifts dung** | mooncalf dung |
 | `thestral` | built | grazes, rideable, seen only by those who have seen death | thestral tail hair, bone |
 | `phoenix` | built | fire-immune flyer | phoenix feather |
+| `inferius` | built | a dead player's body; drags under water, shrinks from fire, obeys its maker, raises whom it kills | **nothing: a body carries nothing of its owner's** |
 | `ghoul` | built | fearful; groans on its ambient beat | ghoul slime, rotten flesh |
 | `hippogriff` | built | enrage at low health, dive-bomb, rakes on melee; **bonds, follows, gifts feathers** | feathers, leather |
 | `obscurus` | built | dread aura, ranged hex, enrage, smoke tint | **nothing — see 4.3** |

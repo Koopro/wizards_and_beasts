@@ -165,7 +165,7 @@ public final class ModCreatures {
      */
     public static final Set<String> BESPOKE_IDS = Set.of(
             "niffler", "bowtruckle", "cornish_pixie", "thestral", "phoenix", "runespoor",
-            "hidebehind", "augurey", "mooncalf", "streeler");
+            "hidebehind", "augurey", "mooncalf", "streeler", "inferius");
 
     /** Every creature id the mod ships a beast for: {@link #MANIFEST} plus {@link #BESPOKE_IDS}. */
     public static final Set<String> ROSTER = java.util.stream.Stream.concat(

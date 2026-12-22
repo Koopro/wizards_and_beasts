@@ -22,6 +22,10 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  */
 public final class BeastSpawnHandler {
 
+    /** Block light an Inferius still lies in, and how many may be within 32 blocks. */
+    private static final int INFERI_LIGHT = 3;
+    private static final int INFERI_TOGETHER = 6;
+
     private BeastSpawnHandler() {}
 
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -101,6 +105,21 @@ public final class BeastSpawnHandler {
                                 new net.minecraft.world.phys.AABB(pos).inflate(48)).isEmpty(),
                 RegisterSpawnPlacementsEvent.Operation.OR);
         at.koopro.wizardsandbeasts.creature.rules.SpawnConditionNotes.note("kelpie", "module_creatures", "roster_setting", "in_deep_water", "kelpie_alone");
+        // Inferi lie in black water underground, as they did in Voldemort's cave: no sky, hardly any light, and never more
+        // than a handful together. Every other one is somebody who died (InferiusRising).
+        var inferius = ModEntities.INFERIUS;
+        event.register(inferius.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.OCEAN_FLOOR,
+                (entityType, level, reason, pos, random) -> ModuleManager.isEnabled(Module.CREATURES)
+                        && spawnsNaturally(entityType)
+                        && level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL
+                        && level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)
+                        && level.getFluidState(pos.above()).is(net.minecraft.tags.FluidTags.WATER)
+                        && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos) == 0
+                        && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) <= INFERI_LIGHT
+                        && level.getEntitiesOfClass(at.koopro.wizardsandbeasts.entity.inferius.InferiusEntity.class,
+                                new net.minecraft.world.phys.AABB(pos).inflate(32)).size() < INFERI_TOGETHER,
+                RegisterSpawnPlacementsEvent.Operation.OR);
+        at.koopro.wizardsandbeasts.creature.rules.SpawnConditionNotes.note("inferius", "module_creatures", "roster_setting", "in_deep_water", "inferi_in_the_dark");
         // A werewolf is a person on any other night. It is only ever out under a full moon.
         register(event, at.koopro.wizardsandbeasts.registry.ModCreatures.ENTITIES.get("werewolf"), false,
                 level -> at.koopro.wizardsandbeasts.heritage.werewolf.WerewolfRules.fullMoonNight(level.getLevel()));

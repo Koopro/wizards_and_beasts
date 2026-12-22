@@ -97,7 +97,7 @@ public final class DisguiseRenderHandler {
         if (disguise == null) {
             return;
         }
-        state.skin = skinFor(disguise);
+        state.skin = skinOf(disguise.targetId(), disguise.targetName());
         // The nameplate follows the face. A disguise that rendered somebody else's body over your own
         // name is not a disguise — it is a costume with a label on it, and in multiplayer the label is
         // the only thing most players actually read.
@@ -133,8 +133,11 @@ public final class DisguiseRenderHandler {
      */
     private static final Map<UUID, Supplier<PlayerSkin>> LOOKUPS = new ConcurrentHashMap<>();
 
-    private static PlayerSkin skinFor(ClientDisguiseState.Disguise disguise) {
-        UUID id = disguise.targetId();
+    /**
+     * The skin of any player by id and name, from the three sources above. Never blocks: the default skin stands in
+     * until the real one has arrived. Also what an Inferius asks for the player it used to be. Render thread only.
+     */
+    public static PlayerSkin skinOf(UUID id, String name) {
         Minecraft mc = Minecraft.getInstance();
 
         ClientPacketListener connection = mc.getConnection();
@@ -158,7 +161,7 @@ public final class DisguiseRenderHandler {
         // getNow, never join: this is the render thread. An in-flight fetch shows the default face for
         // a frame or two, which is the correct behaviour rather than a compromise — blocking here to
         // avoid a moment of honesty would be a stutter every time somebody puts a face on.
-        Optional<GameProfile> fetched = fetch(mc, id, disguise.targetName()).getNow(null);
+        Optional<GameProfile> fetched = fetch(mc, id, name).getNow(null);
         if (fetched != null && fetched.isPresent()) {
             // Built on the render thread on purpose. SkinManager's texture caches are plain hash maps
             // driven by the client executor, so the lookup is constructed where vanilla constructs it.

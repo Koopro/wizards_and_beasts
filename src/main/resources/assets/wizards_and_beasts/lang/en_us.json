@@ -11844,5 +11844,22 @@
   "heritage.wizards_and_beasts.veela.who": "part-Veela",
   "heritage.wizards_and_beasts.giant.who": "half-giant",
   "gui.wizards_and_beasts.heritage.unfold": "+ %s more to come",
-  "gui.wizards_and_beasts.heritage.fold": "– fold away"
+  "gui.wizards_and_beasts.heritage.fold": "– fold away",
+  "entity.wizards_and_beasts.inferius": "Inferius",
+  "entity.wizards_and_beasts.inferius.of": "Inferius of %s",
+  "item.wizards_and_beasts.inferius_spawn_egg": "Inferius Spawn Egg",
+  "admin.wizards_and_beasts.spawn_condition.inferi_in_the_dark": "underground, almost no light, fewer than six Inferi within 32 blocks",
+  "bestiary.wizards_and_beasts.inferius.name": "Inferius",
+  "bestiary.wizards_and_beasts.inferius.habitat": "Wherever a Dark wizard has left the dead; most often black water deep underground.",
+  "bestiary.wizards_and_beasts.inferius.short_lore": "A corpse put to a Dark wizard's use, wearing the face it died with.",
+  "bestiary.wizards_and_beasts.inferius.full_lore": "An Inferius is a dead body moved by a Dark wizard's spell. It is not a ghost and nobody has come back: there is no mind behind the clouded eyes, only the will of whoever made it. Voldemort raised an army of them in his first rise to power and hid a lake full of them around one of his Horcruxes. A witch or wizard killed by an Inferius, or by somebody deep in the Dark Arts, gets up again as one, and those who knew them will know the face.",
+  "bestiary.wizards_and_beasts.inferius.ability.1": "Feels no pain and has no blood to spill: ordinary blows do little more than half their harm.",
+  "bestiary.wizards_and_beasts.inferius.ability.2": "Needs no air, and walks or swims through water as it pleases.",
+  "bestiary.wizards_and_beasts.inferius.threat.1": "In water it takes hold and sinks. Hurt it or get out of its reach before your breath is gone.",
+  "bestiary.wizards_and_beasts.inferius.threat.2": "Whoever it kills rises as an Inferius beside it.",
+  "bestiary.wizards_and_beasts.inferius.weakness.1": "Fire: it burns twice as badly, and it will not come near an open flame.",
+  "bestiary.wizards_and_beasts.inferius.diet": "Nothing. It is dead.",
+  "bestiary.wizards_and_beasts.inferius.behaviour": "Lies still until the living come near, then keeps coming.",
+  "bestiary.wizards_and_beasts.inferius.society": "No will of its own. It never touches the wizard who made it and turns on whatever that wizard strikes.",
+  "bestiary.wizards_and_beasts.inferius.interaction.1": "Light a fire between you and it, and stay out of the water."
 }

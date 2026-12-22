@@ -365,6 +365,9 @@ public class ModLanguageProvider extends LanguageProvider {
     private void bespokeCreatures() {
         // Bespoke (not manifest-driven): per-viewer facing-based visibility, see HidebehindEntity.
         add("entity.wizards_and_beasts.hidebehind", "Hidebehind");
+        // Bespoke: the body of a dead player, see InferiusEntity.
+        add("entity.wizards_and_beasts.inferius", "Inferius");
+        add("entity.wizards_and_beasts.inferius.of", "Inferius of %s");
 
     }
 

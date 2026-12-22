@@ -1,0 +1,40 @@
+{
+  "id": "wizards_and_beasts:inferius",
+  "displayName": "bestiary.wizards_and_beasts.inferius.name",
+  "category": "SPECTRAL",
+  "mmRating": 4,
+  "habitat": "bestiary.wizards_and_beasts.inferius.habitat",
+  "size": "MEDIUM",
+  "shortLore": "bestiary.wizards_and_beasts.inferius.short_lore",
+  "fullLore": "bestiary.wizards_and_beasts.inferius.full_lore",
+  "magicAbilities": [
+    "bestiary.wizards_and_beasts.inferius.ability.1",
+    "bestiary.wizards_and_beasts.inferius.ability.2"
+  ],
+  "threats": [
+    "bestiary.wizards_and_beasts.inferius.threat.1",
+    "bestiary.wizards_and_beasts.inferius.threat.2"
+  ],
+  "weaknesses": [
+    "bestiary.wizards_and_beasts.inferius.weakness.1"
+  ],
+  "encounterTrigger": "PROXIMITY",
+  "iconTexture": "wizards_and_beasts:textures/bestiary/icons/inferius.png",
+  "silhouetteTexture": "wizards_and_beasts:textures/bestiary/silhouettes/inferius.png",
+  "sortOrder": 50,
+  "entityType": "wizards_and_beasts:inferius",
+  "profile": {
+    "classification": "unclassified",
+    "basis": "canon",
+    "diet": "bestiary.wizards_and_beasts.inferius.diet",
+    "behaviour": "bestiary.wizards_and_beasts.inferius.behaviour",
+    "society": "bestiary.wizards_and_beasts.inferius.society",
+    "interactions": [
+      "bestiary.wizards_and_beasts.inferius.interaction.1"
+    ],
+    "materials": [],
+    "study": [
+      "watch"
+    ]
+  }
+}

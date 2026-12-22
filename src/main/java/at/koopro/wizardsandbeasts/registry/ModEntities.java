@@ -17,6 +17,7 @@ import at.koopro.wizardsandbeasts.entity.broom.BroomEntity;
 import at.koopro.wizardsandbeasts.entity.dummy.DuellingDummyEntity;
 import at.koopro.wizardsandbeasts.entity.creature.BeastHexProjectile;
 import at.koopro.wizardsandbeasts.entity.goblin.GoblinTellerEntity;
+import at.koopro.wizardsandbeasts.entity.inferius.InferiusEntity;
 import at.koopro.wizardsandbeasts.entity.niffler.BabyNifflerEntity;
 import at.koopro.wizardsandbeasts.entity.niffler.NifflerEntity;
 import at.koopro.wizardsandbeasts.entity.spell.PatronusEntity;
@@ -129,6 +130,11 @@ public class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<DementorEntity>> DEMENTOR =
             EntityHelper.register(ENTITY_TYPES, "dementor", DementorEntity::new, MobCategory.MONSTER, 0.9f, 3.2f, 10, 3);
     static { EntityAttributeBindings.queue(DEMENTOR, DementorEntity::createAttributes); }
+
+    /** Bespoke: the body of a dead player, drawn with their skin; see {@link InferiusEntity}. */
+    public static final DeferredHolder<EntityType<?>, EntityType<InferiusEntity>> INFERIUS =
+            EntityHelper.register(ENTITY_TYPES, "inferius", InferiusEntity::new, MobCategory.MONSTER, 0.6f, 1.8f);
+    static { EntityAttributeBindings.queue(INFERIUS, InferiusEntity::createAttributes); }
 
     public static final DeferredHolder<EntityType<?>, EntityType<BowtruckleEntity>> BOWTRUCKLE =
             EntityHelper.register(ENTITY_TYPES, "bowtruckle", BowtruckleEntity::new, MobCategory.CREATURE, 0.3f, 0.6f);

@@ -38,7 +38,8 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
                 ModEntities.GOBLIN_TELLER.get(), ModEntities.NIFFLER.get(), ModEntities.BABY_NIFFLER.get(),
                 ModEntities.BOWTRUCKLE.get(), ModEntities.CORNISH_PIXIE.get(), ModEntities.THESTRAL.get(),
                 ModEntities.PHOENIX.get(), ModEntities.AUGUREY.get(), ModEntities.MOONCALF.get(),
-                ModEntities.STREELER.get(), ModEntities.RUNESPOOR.get(), ModEntities.HIDEBEHIND.get());
+                ModEntities.STREELER.get(), ModEntities.RUNESPOOR.get(), ModEntities.HIDEBEHIND.get(),
+                ModEntities.INFERIUS.get());
 
         tag(ModuleTags.entityTypes(Module.AZKABAN)).add(ModEntities.DEMENTOR.get());
         tag(ModuleTags.entityTypes(Module.SETTLEMENTS)).add(ModEntities.SETTLEMENT_NPC.get());

@@ -180,6 +180,7 @@ public final class WizardsAndBeastsGameTests {
         CompanionTests.contribute(registrar);
         BuildTests.contribute(registrar);
         BeastRenaissanceTests.contribute(registrar);
+        InferiusTests.contribute(registrar);
         FlightFrameworkTests.contribute(registrar);
         CombatIdentityTests.contribute(registrar);
         HarnessTimingTests.contribute(registrar);

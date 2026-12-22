@@ -57,6 +57,7 @@ public class ClientSetup {
                 at.koopro.wizardsandbeasts.client.settlement.SettlementNpcRenderer::new);
         event.registerEntityRenderer(ModEntities.WIZARDING_THROWN.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.DEMENTOR.get(), DementorRenderer::new);
+        event.registerEntityRenderer(ModEntities.INFERIUS.get(), at.koopro.wizardsandbeasts.client.entity.InferiusRenderer::new);
         event.registerEntityRenderer(ModEntities.BOWTRUCKLE.get(), at.koopro.wizardsandbeasts.client.entity.BowtruckleRenderer::new);
         event.registerEntityRenderer(ModEntities.CORNISH_PIXIE.get(), GeoRendererHelper.simple("cornish_pixie"));
         event.registerEntityRenderer(ModEntities.THESTRAL.get(), at.koopro.wizardsandbeasts.client.entity.ThestralRenderer::new);

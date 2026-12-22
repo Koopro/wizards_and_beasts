@@ -61,8 +61,8 @@ class AlphaRosterAssetTest {
 
     @Test
     void rosterIsTheSizeItClaims() {
-        assertEquals(22, AlphaRoster.SHIPPED.size(),
-                "the alpha slice is 22 creatures; update KNOWN_ISSUES.md alongside this");
+        assertEquals(23, AlphaRoster.SHIPPED.size(),
+                "the alpha slice is 23 creatures; update KNOWN_ISSUES.md alongside this");
     }
 
     @Test

@@ -17,7 +17,7 @@ public final class HandWrittenLoot {
             "acromantula", "antipodean_opaleye", "augurey", "baby_niffler", "basilisk", "bowtruckle", "bundimun",
             "chinese_fireball", "common_welsh_green", "cornish_pixie", "demiguise", "erumpent", "ghoul",
             "golden_snidget", "granian", "hebridean_black", "hidebehind", "hippogriff", "horned_serpent",
-            "hungarian_horntail", "lobalug", "matagot", "mooncalf", "murtlap", "niffler", "norwegian_ridgeback",
+            "hungarian_horntail", "inferius", "lobalug", "matagot", "mooncalf", "murtlap", "niffler", "norwegian_ridgeback",
             "occamy", "peruvian_vipertooth", "phoenix", "pukwudgie", "romanian_longhorn", "rougarou", "runespoor",
             "streeler", "swedish_short_snout", "thestral", "thunderbird", "troll", "ukrainian_ironbelly",
             "unicorn", "wampus_cat", "werewolf", "yeti");

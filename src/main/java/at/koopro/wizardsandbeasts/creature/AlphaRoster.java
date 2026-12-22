@@ -59,6 +59,7 @@ public final class AlphaRoster {
             "bowtruckle",         // lives in a tree and goes for the eyes of anyone who cuts it
             "mooncalf",           // burrowed until the full moon, when the herd gathers and dances
             "thestral",           // grazes, rideable, visible only to those who have seen death
+            "inferius",           // a dead player's own body; drags you under, shrinks from fire, obeys who made it
             "phoenix",            // reborn from its ashes; loyal, weeps for its person, sheds feathers
             "unicorn",            // wary of all but the quiet and pure; groomed or found, never killed for hair
             // -- generic entity + CreatureDefinition abilities --

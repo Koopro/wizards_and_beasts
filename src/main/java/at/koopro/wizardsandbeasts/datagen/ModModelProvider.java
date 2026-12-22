@@ -242,6 +242,7 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(MiscItemRegistry.STREELER_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(MiscItemRegistry.RUNESPOOR_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(MiscItemRegistry.HIDEBEHIND_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(MiscItemRegistry.INFERIUS_SPAWN_EGG.get(), ModelTemplates.FLAT_ITEM);
         for (var egg : at.koopro.wizardsandbeasts.registry.ModCreatures.SPAWN_EGGS.values()) {
             itemModels.generateFlatItem(egg.get(), ModelTemplates.FLAT_ITEM);
         }

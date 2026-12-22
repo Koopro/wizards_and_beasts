@@ -558,6 +558,8 @@
   "entity.wizards_and_beasts.horned_serpent": "Horned Serpent",
   "entity.wizards_and_beasts.hungarian_horntail": "Hungarian Horntail",
   "entity.wizards_and_beasts.imp": "Imp",
+  "entity.wizards_and_beasts.inferius": "Inferius",
+  "entity.wizards_and_beasts.inferius.of": "Inferius of %s",
   "entity.wizards_and_beasts.jarvey": "Jarvey",
   "entity.wizards_and_beasts.jobberknoll": "Jobberknoll",
   "entity.wizards_and_beasts.kappa": "Kappa",

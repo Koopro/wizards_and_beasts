@@ -159,6 +159,7 @@ public class ModCreativeTabs {
                         output.accept(MiscItemRegistry.STREELER_SPAWN_EGG.get());
                         output.accept(MiscItemRegistry.RUNESPOOR_SPAWN_EGG.get());
                         output.accept(MiscItemRegistry.HIDEBEHIND_SPAWN_EGG.get());
+                        output.accept(MiscItemRegistry.INFERIUS_SPAWN_EGG.get());
 
                         // Wizarding World — food & drink
                         output.accept(ConsumableItemRegistry.BUTTERBEER.get());
