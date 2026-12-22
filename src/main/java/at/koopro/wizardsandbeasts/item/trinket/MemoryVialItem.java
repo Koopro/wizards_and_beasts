@@ -7,6 +7,7 @@ import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.network.trinket.PensieveOpenS2CPayload;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
+import at.koopro.wizardsandbeasts.util.InventoryHandover;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -70,8 +71,8 @@ public class MemoryVialItem extends Item {
         emptied.remove(ModDataComponents.VIAL_MEMORY.get());
         if (stack.isEmpty()) {
             reader.setItemInHand(hand, emptied);
-        } else if (!reader.getInventory().add(emptied)) {
-            reader.drop(emptied, false);
+        } else {
+            InventoryHandover.giveOrDrop(reader, emptied);
         }
         level.playSound(null, reader.blockPosition(), SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 0.6f, 1.2f);
         PensieveOpenS2CPayload.open(reader, memory.key());

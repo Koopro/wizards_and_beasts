@@ -6,6 +6,7 @@ import at.koopro.wizardsandbeasts.registry.CanonItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import at.koopro.wizardsandbeasts.registry.TrinketItemRegistry;
+import at.koopro.wizardsandbeasts.util.InventoryHandover;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -73,9 +74,7 @@ public final class PensieveService {
             if (isEmptyVial(stack)) {
                 ItemStack filled = stack.split(1);
                 filled.set(ModDataComponents.VIAL_MEMORY.get(), memory.inVial(player.getGameProfile().name()));
-                if (!player.getInventory().add(filled)) {
-                    player.drop(filled, false);
-                }
+                InventoryHandover.giveOrDrop(player, filled);
                 return true;
             }
         }
