@@ -50,6 +50,7 @@
           "type": "activity_total",
           "when": {
             "activity": "spell_practised",
+            "group": "duelling_spells",
             "species": [
               "wizards_and_beasts:stupefy",
               "wizards_and_beasts:expelliarmus",
@@ -94,6 +95,7 @@
           "type": "activity_total",
           "when": {
             "activity": "spell_practised",
+            "group": "duelling_spells",
             "species": [
               "wizards_and_beasts:stupefy",
               "wizards_and_beasts:expelliarmus",
@@ -137,6 +139,7 @@
           "type": "activity_total",
           "when": {
             "activity": "spell_practised",
+            "group": "duelling_spells",
             "species": [
               "wizards_and_beasts:stupefy",
               "wizards_and_beasts:expelliarmus",
@@ -241,6 +244,7 @@
         "type": "activity",
         "when": {
           "activity": "spell_practised",
+          "group": "duelling_spells",
           "species": [
             "wizards_and_beasts:stupefy",
             "wizards_and_beasts:expelliarmus",
@@ -314,6 +318,7 @@
         "type": "activity",
         "when": {
           "activity": "spell_practised",
+          "group": "duelling_spells",
           "species": [
             "wizards_and_beasts:stupefy",
             "wizards_and_beasts:expelliarmus",
@@ -364,6 +369,7 @@
         "type": "activity",
         "when": {
           "activity": "spell_practised",
+          "group": "duelling_spells",
           "species": [
             "wizards_and_beasts:stupefy",
             "wizards_and_beasts:expelliarmus",

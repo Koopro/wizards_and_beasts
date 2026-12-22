@@ -59,6 +59,7 @@
           "type": "activity_total",
           "when": {
             "activity": "brew_finished",
+            "group": "healing_potions",
             "species": [
               "wizards_and_beasts:wiggenweld_potion",
               "wizards_and_beasts:burn_healing_paste",
@@ -100,6 +101,7 @@
           "type": "activity_total",
           "when": {
             "activity": "brew_finished",
+            "group": "healing_potions",
             "species": [
               "wizards_and_beasts:wiggenweld_potion",
               "wizards_and_beasts:burn_healing_paste",

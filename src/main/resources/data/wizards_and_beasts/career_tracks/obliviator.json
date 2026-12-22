@@ -78,6 +78,7 @@
           "type": "activity_total",
           "when": {
             "activity": "spell_practised",
+            "group": "cover_up_spells",
             "species": [
               "wizards_and_beasts:confundo",
               "wizards_and_beasts:reparo",
@@ -109,6 +110,7 @@
           "type": "activity_total",
           "when": {
             "activity": "spell_practised",
+            "group": "cover_up_spells",
             "species": [
               "wizards_and_beasts:confundo",
               "wizards_and_beasts:reparo",
@@ -234,6 +236,7 @@
         "type": "activity",
         "when": {
           "activity": "spell_practised",
+          "group": "cover_up_spells",
           "species": [
             "wizards_and_beasts:confundo",
             "wizards_and_beasts:reparo",
@@ -295,6 +298,7 @@
         "type": "activity",
         "when": {
           "activity": "spell_practised",
+          "group": "cover_up_spells",
           "species": [
             "wizards_and_beasts:confundo",
             "wizards_and_beasts:reparo",
@@ -321,6 +325,7 @@
         "type": "activity",
         "when": {
           "activity": "spell_practised",
+          "group": "cover_up_spells",
           "species": [
             "wizards_and_beasts:confundo",
             "wizards_and_beasts:reparo",

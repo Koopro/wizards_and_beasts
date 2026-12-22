@@ -22,16 +22,19 @@ import java.util.Optional;
  * @param species   creatures it must involve; empty for any
  * @param minTier   for bestiary activity, the least depth that counts
  * @param minRating the least Ministry classification (1–5) that counts; 0 for any, including unclassified
+ * @param group     what a long {@code species} list is called in one phrase ({@code career.wizards_and_beasts.group.*}),
+ *                  shown in place of every name in it
  */
 @NullMarked
 public record ActivityFilter(ActivityType activity, List<Identifier> species, Optional<DiscoveryTier> minTier,
-                             int minRating) {
+                             int minRating, Optional<String> group) {
 
     public static final MapCodec<ActivityFilter> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             ActivityType.CODEC.fieldOf("activity").forGetter(ActivityFilter::activity),
             Identifier.CODEC.listOf().optionalFieldOf("species", List.of()).forGetter(ActivityFilter::species),
             DiscoveryTier.CODEC.optionalFieldOf("min_tier").forGetter(ActivityFilter::minTier),
-            Codec.intRange(0, 5).optionalFieldOf("min_rating", 0).forGetter(ActivityFilter::minRating)
+            Codec.intRange(0, 5).optionalFieldOf("min_rating", 0).forGetter(ActivityFilter::minRating),
+            Codec.STRING.optionalFieldOf("group").forGetter(ActivityFilter::group)
     ).apply(i, ActivityFilter::new));
 
     public static final Codec<ActivityFilter> CODEC = MAP_CODEC.codec();
@@ -41,7 +44,7 @@ public record ActivityFilter(ActivityType activity, List<Identifier> species, Op
     }
 
     public static ActivityFilter of(ActivityType activity) {
-        return new ActivityFilter(activity, List.of(), Optional.empty(), 0);
+        return new ActivityFilter(activity, List.of(), Optional.empty(), 0, Optional.empty());
     }
 
     public boolean matches(CareerActivity done) {

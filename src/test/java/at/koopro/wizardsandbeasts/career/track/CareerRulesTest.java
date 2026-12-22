@@ -27,7 +27,7 @@ class CareerRulesTest {
     private static final Identifier MOONCALF = Identifier.fromNamespaceAndPath("wizards_and_beasts", "mooncalf");
 
     private static ActivityFilter tierAtLeast(DiscoveryTier tier, int rating) {
-        return new ActivityFilter(ActivityType.BESTIARY_TIER, List.of(), Optional.of(tier), rating);
+        return new ActivityFilter(ActivityType.BESTIARY_TIER, List.of(), Optional.of(tier), rating, Optional.empty());
     }
 
     private static ContractDefinition contract(String id, String rank, ContractDefinition.Objective objective) {
@@ -195,7 +195,7 @@ class CareerRulesTest {
         ActivityFilter anyFeed = ActivityFilter.of(ActivityType.CREATURE_FED);
         assertEquals(3, CareerRules.activityTotal(counters, anyFeed, false, s -> 0));
         assertEquals(2, CareerRules.activityTotal(counters, anyFeed, true, s -> 0));
-        ActivityFilter dangerous = new ActivityFilter(ActivityType.CREATURE_FED, List.of(), Optional.empty(), 4);
+        ActivityFilter dangerous = new ActivityFilter(ActivityType.CREATURE_FED, List.of(), Optional.empty(), 4, Optional.empty());
         assertEquals(1, CareerRules.activityTotal(counters, dangerous, false, s -> s.equals(UNICORN) ? 4 : 3));
     }
 

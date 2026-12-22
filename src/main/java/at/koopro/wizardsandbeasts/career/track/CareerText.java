@@ -20,10 +20,11 @@ public final class CareerText {
 
     /** "Bestiary pages taken to Studied — Unicorn, XXXX or more, different creatures". */
     public static Component activity(ActivityFilter filter, boolean distinct) {
-        MutableComponent line = Component.translatable(KEY + "activity." + filter.activity().getSerializedName());
+        MutableComponent line = Component.translatable(filter.group().map(group -> KEY + "group." + group)
+                .orElse(KEY + "activity." + filter.activity().getSerializedName()));
         filter.minTier().ifPresent(tier -> line.append(Component.literal(" ")).append(Component.translatable(
                 KEY + "qualifier.tier", Component.translatable(KEY + "tier." + tier.name().toLowerCase(Locale.ROOT)))));
-        if (!filter.species().isEmpty()) {
+        if (!filter.species().isEmpty() && filter.group().isEmpty()) {
             MutableComponent names = Component.empty();
             for (int i = 0; i < filter.species().size(); i++) {
                 if (i > 0) {
