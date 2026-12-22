@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.visual.beam;
 
+import at.koopro.wizardsandbeasts.client.beam.BeamStyle;
 import org.junit.jupiter.api.Test;
 
 import java.util.LinkedHashMap;
@@ -91,8 +92,8 @@ class BeamVisualPropertyTest {
 
     @Test
     void boundsMatchWhatTheRendererDraws() {
-        // BeamGeometry draws two glow shells and rounds sizes to whole pixels.
-        assertEquals(2, BeamVisualProperty.GLOW_SHELLS.max());
+        // BeamGeometry draws at most MAX_SHELLS glow shells and rounds sizes to whole pixels.
+        assertEquals(BeamStyle.MAX_SHELLS, BeamVisualProperty.GLOW_SHELLS.max());
         assertEquals(BeamVisualProperty.Kind.INT, BeamVisualProperty.CORE_WIDTH.kind());
         assertEquals(BeamVisualProperty.Kind.INT, BeamVisualProperty.CORE_HEIGHT.kind());
     }
