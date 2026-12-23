@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### The eleven oldest creatures redrawn (2026-12-23)
+
+- **Changed:** Niffler and baby Niffler (all four coats), Bowtruckle, Cornish Pixie, Mooncalf, Phoenix, Augurey, Dementor,
+  Hidebehind, Runespoor and Streeler have new models and skins in the style of the other creatures, with new bestiary
+  pictures.
+- **Changed:** the Phoenix and the Augurey fold their wings at the joints; the Phoenix's used to shrink instead.
+- **Changed:** the Streeler carries the venomous spikes on its shell that *Fantastic Beasts* gives it.
+- **Changed:** the Bowtruckle is green and leafy as in the films. The book describes bark and twigs with brown eyes; the
+  eyes and the two long fingers follow it.
+- **Fixed:** the Hidebehind's hind feet stand on the ground instead of above it.
+
 ### Azkaban is a real place (2026-12-23)
 
 - **Added:** the prison itself, one per world in the deep ocean and different in each: a rock with a pier and a burial
