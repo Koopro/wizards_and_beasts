@@ -1,0 +1,42 @@
+{
+ "location": "wizards_and_beasts:magical_menagerie",
+ "names": [
+  "npc.wizards_and_beasts.menagerie.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:shopkeeper_chest",
+   "livery": "wizards_and_beasts:apron_green",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:spectacles",
+   "livery": "wizards_and_beasts:spectacles_horn"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.menagerie.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.menagerie.greet.ginger"
+  }
+ ],
+ "topics": [
+  {
+   "id": "cats",
+   "label": "npc.wizards_and_beasts.menagerie.topic.cats",
+   "reply": "npc.wizards_and_beasts.menagerie.reply.cats"
+  },
+  {
+   "id": "toads",
+   "label": "npc.wizards_and_beasts.menagerie.topic.toads",
+   "reply": "npc.wizards_and_beasts.menagerie.reply.toads"
+  },
+  {
+   "id": "sick",
+   "label": "npc.wizards_and_beasts.menagerie.topic.sick",
+   "reply": "npc.wizards_and_beasts.menagerie.reply.sick"
+  }
+ ]
+}

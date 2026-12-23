@@ -1,6 +1,8 @@
 package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.creature.bond.BondableBeast;
+import at.koopro.wizardsandbeasts.creature.variant.VariantHolder;
 import at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper;
 import at.koopro.wizardsandbeasts.currency.vault.GringottsCounter;
 import at.koopro.wizardsandbeasts.currency.vault.PlayerVaultData;
@@ -8,12 +10,14 @@ import at.koopro.wizardsandbeasts.entity.goblin.GoblinTellerEntity;
 import at.koopro.wizardsandbeasts.heritage.Heritage;
 import at.koopro.wizardsandbeasts.heritage.HeritageAPI;
 import at.koopro.wizardsandbeasts.heritage.HeritageVariant;
+import at.koopro.wizardsandbeasts.item.pet.PetChoice;
 import at.koopro.wizardsandbeasts.location.LocationDefinition;
 import at.koopro.wizardsandbeasts.location.LocationPresence;
 import at.koopro.wizardsandbeasts.location.LocationProgression;
 import at.koopro.wizardsandbeasts.location.LocationView;
 import at.koopro.wizardsandbeasts.location.Locations;
 import at.koopro.wizardsandbeasts.market.MarketBook;
+import at.koopro.wizardsandbeasts.market.MarketGood;
 import at.koopro.wizardsandbeasts.market.MarketLine;
 import at.koopro.wizardsandbeasts.market.MarketTrade;
 import at.koopro.wizardsandbeasts.ministry.trace.CastSurvey;
@@ -22,9 +26,11 @@ import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.module.ModuleState;
 import at.koopro.wizardsandbeasts.network.currency.VaultActionC2SPayload;
 import at.koopro.wizardsandbeasts.career.track.CareerProgression;
+import at.koopro.wizardsandbeasts.registry.ConsumableItemRegistry;
 import at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;
+import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import at.koopro.wizardsandbeasts.settlement.PostRef;
 import at.koopro.wizardsandbeasts.settlement.HamletCharts;
 import at.koopro.wizardsandbeasts.settlement.SettlementData;
@@ -53,11 +59,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.util.RandomSource;
@@ -90,6 +99,8 @@ import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -260,6 +271,21 @@ public final class SettlementTests {
         tests.addAlone("settlement_landlord_stays_behind_the_bar",
                 "settlement: the Leaky Cauldron's landlord, brought by the pub's own post, is behind the bar the whole time",
                 SettlementTests::landlordStaysBehindTheBar, 1000);
+        tests.addAlone("settlement_two_posts_of_one_role_are_two_people",
+                "settlement: two posts of the Weasleys' role bring Fred and George, dressed, and a third shop's painted keeper "
+                        + "wears nothing over the skin",
+                SettlementTests::twoOfOneRole);
+        tests.addAlone("settlement_a_keeper_without_a_post_keeps_the_place",
+                "settlement: Azkaban's warden, placed without a post, is dressed and named, cannot be hurt, and hosts the "
+                        + "prison's board",
+                SettlementTests::keeperWithoutPost);
+        tests.addAlone("settlement_a_bought_pet_is_its_buyers",
+                "settlement: an owl let out of its cage has the coat on the label and belongs to whoever let it out; a cat from "
+                        + "a basket is tame; a carrier is used up once, and never where there is no room",
+                SettlementTests::boughtPet);
+        tests.add("settlement_every_good_leaves_the_counter_as_labelled",
+                "settlement: every pet and livery on a shop's list exists and is written onto the stack that is handed over",
+                SettlementTests::goodsAsLabelled);
         tests.add("settlement_staff_are_no_muggles",
                 "settlement: a cast in a hamlet has no Muggle witness among its people",
                 SettlementTests::noMuggles);
@@ -309,6 +335,131 @@ public final class SettlementTests {
             level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
         }
         SettlementData.get(level).forget(site);
+    }
+
+    private static void twoOfOneRole(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        SettlementPostBlockEntity first = post(helper, "weasleys");
+        BlockPos at = helper.absolutePos(POST);
+        // The same chunk, so the same site.
+        BlockPos beside = (at.getX() & 15) < 15 ? at.east() : at.west();
+        level.setBlockAndUpdate(beside, ModBlocks.SETTLEMENT_POST.get().defaultBlockState());
+        WizardTestSupport.atEnd(helper, () -> takeDownPost(level, beside));
+        SettlementPostBlockEntity second = (SettlementPostBlockEntity) level.getBlockEntity(beside);
+        second.setRole(id("weasleys").toString());
+        SettlementNpcEntity one = (SettlementNpcEntity) staffed(helper, first);
+        second.lookLoaded(level, beside);
+        SettlementData.Post record = SettlementData.get(level).post(new PostRef(ref(helper).site(), beside.asLong()));
+        SettlementNpcEntity other = record == null ? null
+                : (SettlementNpcEntity) record.npc().map(level::getEntity).orElse(null);
+        check(helper, other != null, () -> "the second post brought nobody");
+        other.setNoAi(true);
+        check(helper, one.getCustomName() != null && other.getCustomName() != null
+                        && !one.getCustomName().equals(other.getCustomName()),
+                () -> "both twins are " + one.getCustomName());
+        NpcRole role = one.role();
+        check(helper, role != null && !role.outfit().isEmpty() && one.worn().size() == role.outfit().size(),
+                () -> "a keeper with an outfit wears " + one.worn());
+        one.setRoleId(id("jokeshop").toString());
+        check(helper, one.worn().isEmpty(), () -> "a keeper painted into the skin wears " + one.worn());
+        helper.succeed();
+    }
+
+    private static void keeperWithoutPost(GameTestHelper helper) {
+        WizardTestSupport.atEnd(helper, WizardTestSupport.leaseModule(Module.AZKABAN));
+        SettlementNpcEntity warden = SettlementNpcEntity.keeper(helper.getLevel(), id("azkaban_warden").toString(),
+                helper.absolutePos(POST), 90.0f);
+        check(helper, warden != null && helper.getLevel().addFreshEntity(warden), () -> "nobody was placed");
+        WizardTestSupport.atEnd(helper, warden::discard);
+        warden.setNoGravity(true);
+        check(helper, warden.hasCustomName() && warden.worn().size() == warden.role().outfit().size(),
+                () -> "the warden came as " + warden.getCustomName() + " in " + warden.worn());
+        warden.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 50.0f);
+        check(helper, warden.getHealth() == warden.getMaxHealth(), () -> "the warden was hurt");
+        check(helper, id("azkaban").equals(LocationPresence.hostedBy(warden)),
+                () -> "the warden keeps " + LocationPresence.hostedBy(warden));
+        helper.succeed();
+    }
+
+    private static void boughtPet(GameTestHelper helper) {
+        WizardTestSupport.atEnd(helper, WizardTestSupport.leaseModule(Module.CREATURES));
+        ServerPlayer player = customer(helper, "petbuyer");
+        ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(3, 1, 3));
+        for (BlockPos clear : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(1, 2, 1))) {
+            level.setBlockAndUpdate(clear, Blocks.AIR.defaultBlockState());
+        }
+        level.setBlockAndUpdate(at.below(), Blocks.STONE.defaultBlockState());
+
+        ItemStack cage = new ItemStack(ConsumableItemRegistry.PET_CAGE.get());
+        cage.set(ModDataComponents.PET.get(), new PetChoice(id("owl"), Optional.of("barn")));
+        player.setItemInHand(InteractionHand.MAIN_HAND, cage);
+        level.setBlockAndUpdate(at, Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(at.above(), Blocks.STONE.defaultBlockState());
+        letOut(player, at.below());
+        check(helper, !player.getMainHandItem().isEmpty(), () -> "the owl was let out inside a stone");
+        level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(at.above(), Blocks.AIR.defaultBlockState());
+        letOut(player, at.below());
+        check(helper, player.getMainHandItem().isEmpty(), () -> "the cage was not used up");
+        Mob owl = petAt(helper, at, "owl");
+        check(helper, owl instanceof VariantHolder holder && holder.variant().variantId().equals("barn"),
+                () -> "the owl let out has another coat");
+        check(helper, owl instanceof BondableBeast beast && player.getUUID().equals(beast.bondState().ownerUUID()),
+                () -> "the owl let out is nobody's");
+        owl.discard();
+
+        ItemStack basket = new ItemStack(ConsumableItemRegistry.PET_BASKET.get());
+        basket.set(ModDataComponents.PET.get(), new PetChoice(Identifier.withDefaultNamespace("cat"), Optional.empty()));
+        player.setItemInHand(InteractionHand.MAIN_HAND, basket);
+        letOut(player, at.below());
+        Mob cat = petAt(helper, at, "cat");
+        check(helper, cat instanceof TamableAnimal tame && tame.isOwnedBy(player), () -> "the cat let out is not tame");
+        cat.discard();
+        retire(helper, player);
+        helper.succeed();
+    }
+
+    /** The carrier in hand, used on the top of {@code floor}. */
+    private static void letOut(ServerPlayer player, BlockPos floor) {
+        player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false)));
+    }
+
+    private static Mob petAt(GameTestHelper helper, BlockPos at, String type) {
+        List<Mob> found = helper.getLevel().getEntitiesOfClass(Mob.class, new AABB(at).inflate(1.5),
+                mob -> BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath().equals(type));
+        check(helper, found.size() == 1, () -> found.size() + " of " + type + " were let out");
+        return found.getFirst();
+    }
+
+    private static void goodsAsLabelled(GameTestHelper helper) {
+        int pets = 0;
+        int liveries = 0;
+        for (LocationDefinition place : Locations.all().values()) {
+            for (MarketGood good : place.market().map(market -> market.sells()).orElse(List.of())) {
+                if (good.pet().isEmpty() && good.livery().isEmpty()) {
+                    continue;
+                }
+                ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(good.item().orElseThrow()));
+                good.stamp(stack);
+                if (good.pet().isPresent()) {
+                    pets++;
+                    Identifier entity = good.pet().get().entity();
+                    check(helper, BuiltInRegistries.ENTITY_TYPE.containsKey(entity), () -> good.id() + " holds " + entity);
+                    check(helper, good.pet().get().equals(stack.get(ModDataComponents.PET.get())),
+                            () -> good.id() + " left the counter empty");
+                }
+                if (good.livery().isPresent()) {
+                    liveries++;
+                    check(helper, stack.get(ModDataComponents.OUTFIT.get()) != null, () -> good.id() + " is sold plain");
+                }
+            }
+        }
+        int seenPets = pets;
+        int seenLiveries = liveries;
+        check(helper, seenPets >= 9 && seenLiveries >= 10, () -> seenPets + " pets, " + seenLiveries + " liveries on sale");
+        helper.succeed();
     }
 
     private static PostRef ref(GameTestHelper helper) {

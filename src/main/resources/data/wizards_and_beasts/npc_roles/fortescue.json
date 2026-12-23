@@ -1,0 +1,33 @@
+{
+ "location": "wizards_and_beasts:florean_fortescues",
+ "names": [
+  "npc.wizards_and_beasts.fortescue.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:shopkeeper_chest",
+   "livery": "wizards_and_beasts:apron_parlour",
+   "rank": 1
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.fortescue.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.fortescue.greet.essay"
+  }
+ ],
+ "topics": [
+  {
+   "id": "burnings",
+   "label": "npc.wizards_and_beasts.fortescue.topic.burnings",
+   "reply": "npc.wizards_and_beasts.fortescue.reply.burnings"
+  },
+  {
+   "id": "sundae",
+   "label": "npc.wizards_and_beasts.fortescue.topic.sundae",
+   "reply": "npc.wizards_and_beasts.fortescue.reply.sundae"
+  }
+ ]
+}

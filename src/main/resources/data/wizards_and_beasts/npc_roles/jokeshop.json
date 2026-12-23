@@ -14,9 +14,9 @@
  ],
  "topics": [
   {
-   "id": "snackbox",
-   "label": "npc.wizards_and_beasts.jokeshop.topic.snackbox",
-   "reply": "npc.wizards_and_beasts.jokeshop.reply.snackbox"
+   "id": "fireworks",
+   "label": "npc.wizards_and_beasts.jokeshop.topic.fireworks",
+   "reply": "npc.wizards_and_beasts.jokeshop.reply.fireworks"
   },
   {
    "id": "howler",
@@ -24,9 +24,9 @@
    "reply": "npc.wizards_and_beasts.jokeshop.reply.howler"
   },
   {
-   "id": "swamp",
-   "label": "npc.wizards_and_beasts.jokeshop.topic.swamp",
-   "reply": "npc.wizards_and_beasts.jokeshop.reply.swamp"
+   "id": "snap",
+   "label": "npc.wizards_and_beasts.jokeshop.topic.snap",
+   "reply": "npc.wizards_and_beasts.jokeshop.reply.snap"
   }
  ]
 }

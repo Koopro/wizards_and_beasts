@@ -1,0 +1,39 @@
+{
+ "location": "wizards_and_beasts:weasleys_wizard_wheezes",
+ "names": [
+  "npc.wizards_and_beasts.weasleys.name.0",
+  "npc.wizards_and_beasts.weasleys.name.1"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:waistcoat_suit_chest",
+   "livery": "wizards_and_beasts:suit_plum",
+   "rank": 1
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.weasleys.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.weasleys.greet.brother"
+  }
+ ],
+ "topics": [
+  {
+   "id": "snackbox",
+   "label": "npc.wizards_and_beasts.weasleys.topic.snackbox",
+   "reply": "npc.wizards_and_beasts.weasleys.reply.snackbox"
+  },
+  {
+   "id": "shield",
+   "label": "npc.wizards_and_beasts.weasleys.topic.shield",
+   "reply": "npc.wizards_and_beasts.weasleys.reply.shield"
+  },
+  {
+   "id": "puffs",
+   "label": "npc.wizards_and_beasts.weasleys.topic.puffs",
+   "reply": "npc.wizards_and_beasts.weasleys.reply.puffs"
+  }
+ ]
+}

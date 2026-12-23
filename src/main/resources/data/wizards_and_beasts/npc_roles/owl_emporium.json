@@ -1,0 +1,41 @@
+{
+ "location": "wizards_and_beasts:eeylops",
+ "names": [
+  "npc.wizards_and_beasts.owl_emporium.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:shopkeeper_chest",
+   "livery": "wizards_and_beasts:apron_leather",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:gloves"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.owl_emporium.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.owl_emporium.greet.eyes"
+  }
+ ],
+ "topics": [
+  {
+   "id": "choose",
+   "label": "npc.wizards_and_beasts.owl_emporium.topic.choose",
+   "reply": "npc.wizards_and_beasts.owl_emporium.reply.choose"
+  },
+  {
+   "id": "home",
+   "label": "npc.wizards_and_beasts.owl_emporium.topic.home",
+   "reply": "npc.wizards_and_beasts.owl_emporium.reply.home"
+  },
+  {
+   "id": "feeding",
+   "label": "npc.wizards_and_beasts.owl_emporium.topic.feeding",
+   "reply": "npc.wizards_and_beasts.owl_emporium.reply.feeding"
+  }
+ ]
+}

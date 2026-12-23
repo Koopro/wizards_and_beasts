@@ -1,0 +1,137 @@
+{
+  "_comment": "Potage's Cauldron Shop, Diagon Alley (canon: PS ch. 5; the sign reads Copper, Brass, Pewter, Silver, Self-Stirring, Collapsible). The settlement keeper posted with the cauldron_shop role keeps it. Sells every lawful cauldron; the apothecary's three keep the same price here.",
+  "module": "gringotts",
+  "skin": "workbench",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_role": "wizards_and_beasts:cauldron_shop",
+    "host_reach": 6.0
+  },
+  "standing": {
+    "max_active": 2,
+    "board_size": 3,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "goods_traded",
+          "species": [
+            "wizards_and_beasts:potages"
+          ]
+        },
+        "xp": 6,
+        "daily_cap": 36
+      }
+    ],
+    "ranks": [
+      {
+        "id": "customer",
+        "xp": 0
+      },
+      {
+        "id": "regular",
+        "xp": 100
+      }
+    ],
+    "contracts": [
+      {
+        "id": "copper",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:copper_ingot",
+          "count": 24
+        },
+        "reward": {
+          "knuts": 174,
+          "xp": 25
+        }
+      },
+      {
+        "id": "iron",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:iron_ingot",
+          "count": 12
+        },
+        "reward": {
+          "knuts": 217,
+          "xp": 25
+        }
+      }
+    ]
+  },
+  "services": [],
+  "market": {
+    "half_life_days": 4.0,
+    "demand_bonus": 0.0,
+    "sells": [
+      {
+        "id": "pewter_cauldron",
+        "item": "wizards_and_beasts:pewter_cauldron",
+        "price_knuts": 290,
+        "depth": 6
+      },
+      {
+        "id": "brass_cauldron",
+        "item": "wizards_and_beasts:brass_cauldron",
+        "price_knuts": 580,
+        "depth": 4
+      },
+      {
+        "id": "copper_cauldron",
+        "item": "wizards_and_beasts:wizarding_copper_cauldron",
+        "price_knuts": 870,
+        "depth": 4
+      },
+      {
+        "id": "collapsible_cauldron",
+        "item": "wizards_and_beasts:collapsible_cauldron",
+        "price_knuts": 986,
+        "depth": 3
+      },
+      {
+        "id": "silver_cauldron",
+        "item": "wizards_and_beasts:silver_cauldron",
+        "price_knuts": 2465,
+        "depth": 2,
+        "min_tier": "regular"
+      },
+      {
+        "id": "self_stirring_cauldron",
+        "item": "wizards_and_beasts:self_stirring_cauldron",
+        "price_knuts": 2958,
+        "depth": 2,
+        "min_tier": "regular"
+      },
+      {
+        "id": "gold_cauldron",
+        "item": "wizards_and_beasts:gold_cauldron",
+        "price_knuts": 9860,
+        "depth": 1,
+        "weekly_limit": 1,
+        "min_tier": "regular"
+      },
+      {
+        "id": "potion_burner",
+        "item": "wizards_and_beasts:potion_burner",
+        "price_knuts": 290,
+        "depth": 4
+      },
+      {
+        "id": "ladle",
+        "item": "wizards_and_beasts:ladle",
+        "price_knuts": 14,
+        "depth": 8
+      }
+    ]
+  }
+}

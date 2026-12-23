@@ -23,14 +23,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * A hamlet's people ({@code textures/entity/settlement_npc}): every name a role gives out is a person with a skin of
  * their own, {@code <role>_<n>.png}, which {@code SettlementNpcRenderer} picks by the number the name key ends in.
- * Each is a 64x64 classic player skin from {@code tools/gen_npc_skins.py}, opaque on the base layer (cutout would
+ * Each is a 64x64 classic player skin from {@code tools/gen_npc_skins.py}, or from {@code tools/gen_keeper_faces.py}
+ * for a role that wears an {@code outfit}, opaque on the base layer (cutout would
  * punch a hole through the body) and hard-edged on the overlay.
  */
 class SettlementNpcSkinTest {
 
     private static final Path SKINS = Path.of("src/main/resources/assets/wizards_and_beasts/textures/entity/settlement_npc");
     private static final Path ROLES = Path.of("src/main/resources/data/wizards_and_beasts/npc_roles");
-    private static final String MARKER = "Generator\0wizards_and_beasts/tools/gen_npc_skins.py";
+    private static final List<String> MARKERS = List.of("Generator\0wizards_and_beasts/tools/gen_npc_skins.py",
+            "Generator\0wizards_and_beasts/tools/gen_keeper_faces.py");
     private static final Pattern NAME = Pattern.compile("\"npc\\.[a-z_]+\\.[a-z_]+\\.name\\.(\\d+)\"");
     /** The base layer's boxes, (u, v, w, h, d): head, body, right arm, right leg, left arm, left leg. */
     private static final int[][] BASE = {
@@ -71,8 +73,9 @@ class SettlementNpcSkinTest {
                 bad.add(name + " is " + img.getWidth() + "x" + img.getHeight());
                 continue;
             }
-            if (!new String(Files.readAllBytes(png), StandardCharsets.ISO_8859_1).contains(MARKER)) {
-                bad.add(name + " was not made by gen_npc_skins.py");
+            String bytes = new String(Files.readAllBytes(png), StandardCharsets.ISO_8859_1);
+            if (MARKERS.stream().noneMatch(bytes::contains)) {
+                bad.add(name + " was not made by its generator");
             }
             for (int y = 0; y < 64; y++) {
                 for (int x = 0; x < 64; x++) {

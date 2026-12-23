@@ -1,0 +1,136 @@
+{
+  "_comment": "The Magical Menagerie, Diagon Alley (canon: PoA ch. 4: a witch in heavy black spectacles, cats of every colour, Puffskeins, toads; Crookshanks came from here). The settlement keeper posted with the menagerie role keeps it. Sells pets in baskets (item.pet.PetCarrierItem), looks after sick creatures and teaches Care of Magical Creatures. Creatures module.",
+  "module": "creatures",
+  "skin": "workbench",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_role": "wizards_and_beasts:menagerie",
+    "host_reach": 6.0
+  },
+  "standing": {
+    "max_active": 2,
+    "board_size": 3,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "goods_traded",
+          "species": [
+            "wizards_and_beasts:magical_menagerie"
+          ]
+        },
+        "xp": 6,
+        "daily_cap": 36
+      }
+    ],
+    "ranks": [
+      {
+        "id": "customer",
+        "xp": 0
+      },
+      {
+        "id": "regular",
+        "xp": 100
+      }
+    ],
+    "contracts": [
+      {
+        "id": "fish",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:cod",
+          "count": 12
+        },
+        "reward": {
+          "knuts": 101,
+          "xp": 25
+        }
+      },
+      {
+        "id": "straw",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:hay_block",
+          "count": 6
+        },
+        "reward": {
+          "knuts": 116,
+          "xp": 25
+        }
+      }
+    ]
+  },
+  "services": [
+    {
+      "service": "wizards_and_beasts:creature_treatment",
+      "min_tier": "customer",
+      "fee_knuts": 29,
+      "discount_per_tier": 0.1
+    },
+    {
+      "service": "wizards_and_beasts:lesson_care_of_magical_creatures",
+      "min_tier": "customer",
+      "fee_knuts": 145,
+      "discount_per_tier": 0.1
+    }
+  ],
+  "market": {
+    "half_life_days": 4.0,
+    "demand_bonus": 0.0,
+    "sells": [
+      {
+        "id": "cat",
+        "item": "wizards_and_beasts:pet_basket",
+        "price_knuts": 435,
+        "depth": 4,
+        "pet": {
+          "entity": "minecraft:cat"
+        }
+      },
+      {
+        "id": "kneazle",
+        "item": "wizards_and_beasts:pet_basket",
+        "price_knuts": 1972,
+        "depth": 1,
+        "pet": {
+          "entity": "wizards_and_beasts:kneazle"
+        },
+        "weekly_limit": 1,
+        "min_tier": "regular"
+      },
+      {
+        "id": "toad",
+        "item": "wizards_and_beasts:pet_basket",
+        "price_knuts": 145,
+        "depth": 6,
+        "pet": {
+          "entity": "wizards_and_beasts:toad"
+        }
+      },
+      {
+        "id": "puffskein",
+        "item": "wizards_and_beasts:pet_basket",
+        "price_knuts": 290,
+        "depth": 4,
+        "pet": {
+          "entity": "wizards_and_beasts:puffskein"
+        }
+      },
+      {
+        "id": "cat_food",
+        "item": "minecraft:cod",
+        "price_knuts": 12,
+        "depth": 24
+      }
+    ]
+  }
+}

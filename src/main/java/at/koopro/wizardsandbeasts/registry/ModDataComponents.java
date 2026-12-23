@@ -384,6 +384,14 @@ public class ModDataComponents {
                                     i -> at.koopro.wizardsandbeasts.brew.process.PrepForm.values()[i], Enum::ordinal))
                             .build());
 
+    /** Which animal a pet carrier holds ({@link at.koopro.wizardsandbeasts.item.pet.PetCarrierItem}). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<at.koopro.wizardsandbeasts.item.pet.PetChoice>> PET =
+            DATA_COMPONENTS.register("pet", () ->
+                    DataComponentType.<at.koopro.wizardsandbeasts.item.pet.PetChoice>builder()
+                            .persistent(at.koopro.wizardsandbeasts.item.pet.PetChoice.CODEC)
+                            .networkSynchronized(at.koopro.wizardsandbeasts.item.pet.PetChoice.STREAM_CODEC)
+                            .build());
+
     /** How well it was prepared, 0-100 in steps of ten so prepared stacks still stack (brew/prep/PrepBeat). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> PREP_QUALITY =
             DATA_COMPONENTS.register("prep_quality", () ->

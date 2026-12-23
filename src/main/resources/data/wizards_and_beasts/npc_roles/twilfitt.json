@@ -1,0 +1,40 @@
+{
+ "location": "wizards_and_beasts:twilfitt_and_tattings",
+ "names": [
+  "npc.wizards_and_beasts.twilfitt.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:dress_robes_chest",
+   "livery": "wizards_and_beasts:dress_periwinkle"
+  },
+  {
+   "item": "wizards_and_beasts:fur_mantle"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.twilfitt.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.twilfitt.greet.fit"
+  }
+ ],
+ "topics": [
+  {
+   "id": "evening",
+   "label": "npc.wizards_and_beasts.twilfitt.topic.evening",
+   "reply": "npc.wizards_and_beasts.twilfitt.reply.evening"
+  },
+  {
+   "id": "uniforms",
+   "label": "npc.wizards_and_beasts.twilfitt.topic.uniforms",
+   "reply": "npc.wizards_and_beasts.twilfitt.reply.uniforms"
+  },
+  {
+   "id": "furs",
+   "label": "npc.wizards_and_beasts.twilfitt.topic.furs",
+   "reply": "npc.wizards_and_beasts.twilfitt.reply.furs"
+  }
+ ]
+}

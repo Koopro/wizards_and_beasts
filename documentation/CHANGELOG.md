@@ -6,6 +6,23 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Nine shopkeepers for Diagon Alley (2026-12-23)
+
+- **Added:** keepers with a board, wares, talk and supply contracts for the nine shops that had none: Florean Fortescue,
+  Quality Quidditch Supplies, Eeylops, Potage's, the Magical Menagerie, the Daily Prophet (Barnabas Cuffe), Twilfitt and
+  Tatting's, Obscurus Books (Augustus Worme), and Fred and George Weasley. They stand in the alley once its layout has
+  posts for them.
+- **Added:** a warden for Azkaban's gate desk, with a word on wands, brooms and guards, and errands for chocolate, candles
+  and bread. The guards stay Dementors.
+- **Added:** owls in a cage at Eeylops, cats, Kneazles, toads and Puffskeins in a basket at the Menagerie, Pygmy Puffs at
+  the Weasleys'. Let out at home, the animal is yours.
+- **Added:** three ice creams at Fortescue's (PS ch. 5, CoS ch. 4, PoA ch. 4). They put out somebody on fire.
+- **Added:** Twilfitt and Tatting's sells dress robes, suits, cloaks, furs and rings in finished colours.
+- **Changed:** the Weasleys' products moved from Gambol and Japes to number ninety-three. Gambol and Japes keeps
+  Dungbombs, Filibuster's Fireworks and Howlers, and gains Exploding Snap, Gobstones and Wizard's Chess.
+- **Changed:** a settlement role can name an `outfit` from the wardrobe instead of having its clothes painted on the skin,
+  and a second post of one role brings the next person on its list.
+
 ### Aurors and Death Eaters (2026-12-23)
 
 - **Added:** Aurors as people, 17 kinds from trainee to the one with the magical eye, in the mod's own coats and robes,

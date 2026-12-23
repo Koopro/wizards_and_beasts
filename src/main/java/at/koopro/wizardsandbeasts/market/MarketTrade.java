@@ -460,7 +460,9 @@ public final class MarketTrade {
                 Item item = BuiltInRegistries.ITEM.getValue(good.item().orElseThrow());
                 ItemStack stack = new ItemStack(item);
                 good.stamp(stack);
-                yield stack.getHoverName();
+                yield good.livery().<Component>map(livery -> Component.translatable("market.wizards_and_beasts.good.livery",
+                        stack.getHoverName(), Component.translatable("livery." + livery.getNamespace() + "."
+                                + livery.getPath()))).orElseGet(stack::getHoverName);
             }
             case TREASURE -> Component.translatable("market.wizards_and_beasts.good.treasure."
                     + good.treasureCondition());

@@ -1,0 +1,141 @@
+{
+  "_comment": "Eeylops Owl Emporium, Diagon Alley (canon: PS ch. 5; the sign lists Tawny, Screech, Barn, Brown and Snowy). The settlement keeper posted with the owl_emporium role keeps it. Sells owls in cages (item.pet.PetCarrierItem: let out at home, the owl is its buyer's) and takes courier parcels. Creatures module.",
+  "module": "creatures",
+  "skin": "workbench",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_role": "wizards_and_beasts:owl_emporium",
+    "host_reach": 6.0
+  },
+  "standing": {
+    "max_active": 2,
+    "board_size": 3,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "goods_traded",
+          "species": [
+            "wizards_and_beasts:eeylops"
+          ]
+        },
+        "xp": 6,
+        "daily_cap": 36
+      },
+      {
+        "when": {
+          "activity": "courier_delivered",
+          "species": [
+            "wizards_and_beasts:eeylops"
+          ]
+        },
+        "xp": 12,
+        "daily_cap": 36
+      }
+    ],
+    "ranks": [
+      {
+        "id": "customer",
+        "xp": 0
+      },
+      {
+        "id": "regular",
+        "xp": 100
+      }
+    ],
+    "contracts": [
+      {
+        "id": "rabbit",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:rabbit",
+          "count": 8
+        },
+        "reward": {
+          "knuts": 87,
+          "xp": 25
+        }
+      },
+      {
+        "id": "bars",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:iron_ingot",
+          "count": 8
+        },
+        "reward": {
+          "knuts": 145,
+          "xp": 25
+        }
+      }
+    ]
+  },
+  "services": [
+    {
+      "service": "wizards_and_beasts:courier_dispatch",
+      "min_tier": "customer"
+    }
+  ],
+  "market": {
+    "half_life_days": 4.0,
+    "demand_bonus": 0.0,
+    "sells": [
+      {
+        "id": "owl_tawny",
+        "item": "wizards_and_beasts:pet_cage",
+        "price_knuts": 986,
+        "depth": 3,
+        "pet": {
+          "entity": "wizards_and_beasts:owl",
+          "coat": "tawny"
+        }
+      },
+      {
+        "id": "owl_barn",
+        "item": "wizards_and_beasts:pet_cage",
+        "price_knuts": 986,
+        "depth": 3,
+        "pet": {
+          "entity": "wizards_and_beasts:owl",
+          "coat": "barn"
+        }
+      },
+      {
+        "id": "owl_great_grey",
+        "item": "wizards_and_beasts:pet_cage",
+        "price_knuts": 1218,
+        "depth": 2,
+        "pet": {
+          "entity": "wizards_and_beasts:owl",
+          "coat": "great_grey"
+        }
+      },
+      {
+        "id": "owl_snowy",
+        "item": "wizards_and_beasts:pet_cage",
+        "price_knuts": 1479,
+        "depth": 2,
+        "pet": {
+          "entity": "wizards_and_beasts:owl",
+          "coat": "base"
+        },
+        "weekly_limit": 1
+      },
+      {
+        "id": "owl_food",
+        "item": "minecraft:rabbit",
+        "price_knuts": 15,
+        "depth": 24
+      }
+    ]
+  }
+}

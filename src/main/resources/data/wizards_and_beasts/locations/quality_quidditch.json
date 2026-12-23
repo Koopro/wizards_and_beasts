@@ -1,0 +1,173 @@
+{
+  "_comment": "Quality Quidditch Supplies, Diagon Alley (canon: PS ch. 5, PoA ch. 4). The settlement keeper posted with the quidditch_supplies role keeps it. A shop of its own beside the village broom_shop: the same brooms at the same prices, the balls, the bat and the team robes, and no time trial, which needs open sky. Brooms unlock and are limited as there. Broom Flight module.",
+  "module": "broom_flight",
+  "skin": "workbench",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_role": "wizards_and_beasts:quidditch_supplies",
+    "host_reach": 6.0
+  },
+  "standing": {
+    "max_active": 2,
+    "board_size": 3,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "goods_traded",
+          "species": [
+            "wizards_and_beasts:quality_quidditch"
+          ]
+        },
+        "xp": 6,
+        "daily_cap": 36
+      }
+    ],
+    "ranks": [
+      {
+        "id": "customer",
+        "xp": 0
+      },
+      {
+        "id": "regular",
+        "xp": 100
+      }
+    ],
+    "contracts": [
+      {
+        "id": "twigs",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "wizards_and_beasts:enchanted_twig_bundle",
+          "count": 6
+        },
+        "reward": {
+          "knuts": 290,
+          "xp": 25
+        }
+      },
+      {
+        "id": "leather",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:leather",
+          "count": 12
+        },
+        "reward": {
+          "knuts": 145,
+          "xp": 25
+        }
+      }
+    ]
+  },
+  "services": [
+    {
+      "service": "wizards_and_beasts:broom_servicing",
+      "min_tier": "customer",
+      "fee_knuts": 58,
+      "discount_per_tier": 0.1
+    }
+  ],
+  "market": {
+    "half_life_days": 4.0,
+    "demand_bonus": 0.0,
+    "sells": [
+      {
+        "id": "broom_polish",
+        "item": "wizards_and_beasts:broom_polish",
+        "price_knuts": 58,
+        "depth": 8
+      },
+      {
+        "id": "broomstick_servicing_kit",
+        "item": "wizards_and_beasts:broomstick_servicing_kit",
+        "price_knuts": 406,
+        "depth": 2
+      },
+      {
+        "id": "quaffle",
+        "item": "wizards_and_beasts:quaffle",
+        "price_knuts": 116,
+        "depth": 6
+      },
+      {
+        "id": "bludger",
+        "item": "wizards_and_beasts:bludger",
+        "price_knuts": 174,
+        "depth": 4
+      },
+      {
+        "id": "beaters_bat",
+        "item": "wizards_and_beasts:beaters_bat",
+        "price_knuts": 87,
+        "depth": 6
+      },
+      {
+        "id": "golden_snitch",
+        "item": "wizards_and_beasts:golden_snitch",
+        "price_knuts": 580,
+        "depth": 2,
+        "min_tier": "regular"
+      },
+      {
+        "id": "quidditch_robes",
+        "item": "wizards_and_beasts:quidditch_robes",
+        "price_knuts": 464,
+        "depth": 4
+      },
+      {
+        "id": "omnioculars",
+        "item": "wizards_and_beasts:omnioculars",
+        "price_knuts": 986,
+        "depth": 2,
+        "min_tier": "regular"
+      },
+      {
+        "id": "cleansweep_seven",
+        "item": "wizards_and_beasts:cleansweep_seven",
+        "price_knuts": 1479,
+        "depth": 4
+      },
+      {
+        "id": "comet_260",
+        "item": "wizards_and_beasts:comet_260",
+        "price_knuts": 2465,
+        "depth": 3,
+        "min_tier": "regular"
+      },
+      {
+        "id": "nimbus_2000",
+        "item": "wizards_and_beasts:nimbus_2000",
+        "price_knuts": 4930,
+        "depth": 2,
+        "weekly_limit": 1,
+        "min_tier": "regular"
+      },
+      {
+        "id": "nimbus_2001",
+        "item": "wizards_and_beasts:nimbus_2001",
+        "price_knuts": 7395,
+        "depth": 2,
+        "weekly_limit": 1,
+        "min_tier": "regular"
+      },
+      {
+        "id": "firebolt",
+        "item": "wizards_and_beasts:firebolt",
+        "price_knuts": 24650,
+        "depth": 1,
+        "weekly_limit": 1,
+        "min_tier": "regular"
+      }
+    ]
+  }
+}

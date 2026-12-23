@@ -1,0 +1,215 @@
+{
+  "_comment": "Weasleys' Wizard Wheezes, 93 Diagon Alley (canon: HBP ch. 6). The settlement keepers posted with the weasleys role keep it, Fred at one post and George at the other. Sells the twins' own products: Skiving Snackboxes, fireworks, the defensive line the Ministry ordered, and Pygmy Puffs.",
+  "module": "gringotts",
+  "skin": "workbench",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_role": "wizards_and_beasts:weasleys",
+    "host_reach": 6.0
+  },
+  "standing": {
+    "max_active": 2,
+    "board_size": 3,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "goods_traded",
+          "species": [
+            "wizards_and_beasts:weasleys_wizard_wheezes"
+          ]
+        },
+        "xp": 6,
+        "daily_cap": 36
+      },
+      {
+        "when": {
+          "activity": "courier_delivered",
+          "species": [
+            "wizards_and_beasts:weasleys_wizard_wheezes"
+          ]
+        },
+        "xp": 12,
+        "daily_cap": 36
+      }
+    ],
+    "ranks": [
+      {
+        "id": "customer",
+        "xp": 0
+      },
+      {
+        "id": "regular",
+        "xp": 100
+      }
+    ],
+    "contracts": [
+      {
+        "id": "gunpowder",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:gunpowder",
+          "count": 16
+        },
+        "reward": {
+          "knuts": 145,
+          "xp": 25
+        }
+      },
+      {
+        "id": "sugar",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:sugar",
+          "count": 24
+        },
+        "reward": {
+          "knuts": 116,
+          "xp": 25
+        }
+      }
+    ]
+  },
+  "services": [
+    {
+      "service": "wizards_and_beasts:courier_dispatch",
+      "min_tier": "customer"
+    }
+  ],
+  "market": {
+    "half_life_days": 4.0,
+    "demand_bonus": 0.0,
+    "sells": [
+      {
+        "id": "skiving_snackbox",
+        "item": "wizards_and_beasts:skiving_snackbox",
+        "price_knuts": 116,
+        "depth": 6
+      },
+      {
+        "id": "puking_pastilles",
+        "item": "wizards_and_beasts:puking_pastilles",
+        "price_knuts": 29,
+        "depth": 16
+      },
+      {
+        "id": "nosebleed_nougat",
+        "item": "wizards_and_beasts:nosebleed_nougat",
+        "price_knuts": 29,
+        "depth": 16
+      },
+      {
+        "id": "fainting_fancies",
+        "item": "wizards_and_beasts:fainting_fancies",
+        "price_knuts": 29,
+        "depth": 16
+      },
+      {
+        "id": "fever_fudge",
+        "item": "wizards_and_beasts:fever_fudge",
+        "price_knuts": 29,
+        "depth": 16
+      },
+      {
+        "id": "ton_tongue_toffee",
+        "item": "wizards_and_beasts:ton_tongue_toffee",
+        "price_knuts": 20,
+        "depth": 16
+      },
+      {
+        "id": "canary_cream",
+        "item": "wizards_and_beasts:canary_cream",
+        "price_knuts": 20,
+        "depth": 16
+      },
+      {
+        "id": "u_no_poo",
+        "item": "wizards_and_beasts:u_no_poo",
+        "price_knuts": 15,
+        "depth": 16
+      },
+      {
+        "id": "wildfire_whiz_bangs",
+        "item": "wizards_and_beasts:wildfire_whiz_bangs",
+        "price_knuts": 87,
+        "depth": 8
+      },
+      {
+        "id": "punching_telescope",
+        "item": "wizards_and_beasts:punching_telescope",
+        "price_knuts": 145,
+        "depth": 4
+      },
+      {
+        "id": "portable_swamp",
+        "item": "wizards_and_beasts:portable_swamp",
+        "price_knuts": 290,
+        "depth": 3
+      },
+      {
+        "id": "extendable_ears",
+        "item": "wizards_and_beasts:extendable_ears",
+        "price_knuts": 145,
+        "depth": 6
+      },
+      {
+        "id": "decoy_detonator",
+        "item": "wizards_and_beasts:decoy_detonator",
+        "price_knuts": 87,
+        "depth": 8
+      },
+      {
+        "id": "peruvian_instant_darkness_powder",
+        "item": "wizards_and_beasts:peruvian_instant_darkness_powder",
+        "price_knuts": 145,
+        "depth": 6
+      },
+      {
+        "id": "headless_hat",
+        "item": "wizards_and_beasts:headless_hat",
+        "price_knuts": 116,
+        "depth": 4
+      },
+      {
+        "id": "shield_hat",
+        "item": "wizards_and_beasts:shield_hat",
+        "price_knuts": 290,
+        "depth": 3,
+        "min_tier": "regular"
+      },
+      {
+        "id": "shield_cloak",
+        "item": "wizards_and_beasts:shield_cloak",
+        "price_knuts": 435,
+        "depth": 2,
+        "min_tier": "regular"
+      },
+      {
+        "id": "shield_gloves",
+        "item": "wizards_and_beasts:shield_gloves",
+        "price_knuts": 290,
+        "depth": 3,
+        "min_tier": "regular"
+      },
+      {
+        "id": "pygmy_puff",
+        "item": "wizards_and_beasts:pet_basket",
+        "price_knuts": 435,
+        "depth": 3,
+        "pet": {
+          "entity": "wizards_and_beasts:pygmy_puff"
+        },
+        "weekly_limit": 2
+      }
+    ]
+  }
+}

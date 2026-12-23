@@ -74,7 +74,12 @@ class NpcRoleDataTest {
                         // Hogsmeade's keepers (H3, 2026-11-25)
                         "honeydukes", "three_broomsticks", "hogs_head", "zonkos", "scrivenshafts",
                         // Flourish and Blotts (spell acquisition remake, 2026-11-27)
-                        "bookseller"),
+                        "bookseller",
+                        // The other nine shops of Diagon Alley (2026-12-23)
+                        "fortescue", "quidditch_supplies", "owl_emporium", "cauldron_shop", "menagerie", "prophet_office",
+                        "twilfitt", "obscurus", "weasleys",
+                        // Azkaban's gate desk, placed by the prison itself
+                        "azkaban_warden"),
                 ALL.keySet());
     }
 
@@ -159,6 +164,58 @@ class NpcRoleDataTest {
             for (String good : role.shop().get().goods().keySet()) {
                 assertTrue(sells.contains(good), good + " is not sold at " + role.location());
             }
+        }
+    }
+
+    @Test
+    void outfitsAreFromTheWardrobe() throws IOException {
+        JsonObject wearables = JsonParser.parseString(Files.readString(RESOURCES.resolve(
+                "data/wizards_and_beasts/data_maps/item/wearables.json"))).getAsJsonObject().getAsJsonObject("values");
+        for (Map.Entry<String, NpcRole> entry : ALL.entrySet()) {
+            for (var piece : entry.getValue().outfit()) {
+                assertTrue(wearables.has(piece.item().toString()), entry.getKey() + " wears " + piece.item());
+                piece.livery().ifPresent(livery -> assertCut(livery, piece.item(), entry.getKey()));
+            }
+        }
+    }
+
+    @Test
+    void petsAndLiveriesOnSaleExistAndHaveNames() throws IOException {
+        try (Stream<Path> files = Files.list(LOCATIONS)) {
+            for (Path file : files.toList()) {
+                JsonObject place = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                if (!place.has("market") || !place.getAsJsonObject("market").has("sells")) {
+                    continue;
+                }
+                for (JsonElement element : place.getAsJsonObject("market").getAsJsonArray("sells")) {
+                    JsonObject good = element.getAsJsonObject();
+                    if (good.has("livery")) {
+                        Identifier livery = Identifier.parse(good.get("livery").getAsString());
+                        assertCut(livery, Identifier.parse(good.get("item").getAsString()), file.toString());
+                        assertTrue(lang.has("livery." + livery.getNamespace() + "." + livery.getPath()), livery.toString());
+                    }
+                    if (good.has("pet") && good.getAsJsonObject("pet").has("coat")) {
+                        JsonObject pet = good.getAsJsonObject("pet");
+                        String entity = Identifier.parse(pet.get("entity").getAsString()).getPath();
+                        String coat = pet.get("coat").getAsString();
+                        assertTrue(lang.has("pet.wizards_and_beasts." + entity + "." + coat), entity + " " + coat);
+                        String creature = Files.readString(RESOURCES.resolve(
+                                "data/wizards_and_beasts/creatures/" + entity + ".json"));
+                        assertTrue(coat.equals("base") || creature.contains("\"" + coat + "\""), entity + " has no coat " + coat);
+                    }
+                }
+            }
+        }
+    }
+
+    /** That a livery exists and is cut for this garment. */
+    private static void assertCut(Identifier livery, Identifier item, String who) {
+        Path file = RESOURCES.resolve("data/wizards_and_beasts/wizards_and_beasts/livery/" + livery.getPath() + ".json");
+        assertTrue(Files.exists(file), who + ": no livery " + livery);
+        try {
+            assertTrue(Files.readString(file).contains("\"" + item + "\""), who + ": " + livery + " is not cut for " + item);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
         }
     }
 

@@ -95,7 +95,7 @@ import java.util.Set;
  * shoots the first frame two ticks after the change instead of thirty, so the bridging one-shot ({@code lie_down},
  * {@code wake}) is on film.
  * An entry line carrying {@code visible=1} keeps its creature's invisibility stripped every tick, so camouflage
- * does not hide it from the strips.
+ * does not hide it from the strips; {@code angle=<degrees>} turns the front camera (0 is straight on, default 35).
  * {@code WB_ENTITY_SHOWCASE_STRIP} is {@code frames:interval} (default {@code 4:5}): how many shots per action and
  * how many ticks apart; {@code name*frames:interval} overrides it for one action. Files are {@code <stem>__<action>_f<n>.png}.
  */
@@ -500,7 +500,7 @@ public final class EntityShowcaseCapture {
             double angle = switch (view) {
                 case SIDE -> 90.0;
                 case BACK -> 215.0;
-                default -> 35.0;
+                default -> Double.parseDouble(entry.props().getOrDefault("angle", "35"));
             };
             double distance = view == View.FAR ? 20.0 : size * 0.95 + 1.2;
             double baseY = subject != null && !entry.props().containsKey("fight") ? subject.getY() : STAGE_Y;

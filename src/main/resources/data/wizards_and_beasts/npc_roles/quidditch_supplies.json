@@ -1,0 +1,36 @@
+{
+ "location": "wizards_and_beasts:quality_quidditch",
+ "names": [
+  "npc.wizards_and_beasts.quidditch_supplies.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:quidditch_robes"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.quidditch_supplies.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.quidditch_supplies.greet.match"
+  }
+ ],
+ "topics": [
+  {
+   "id": "firebolt",
+   "label": "npc.wizards_and_beasts.quidditch_supplies.topic.firebolt",
+   "reply": "npc.wizards_and_beasts.quidditch_supplies.reply.firebolt"
+  },
+  {
+   "id": "balls",
+   "label": "npc.wizards_and_beasts.quidditch_supplies.topic.balls",
+   "reply": "npc.wizards_and_beasts.quidditch_supplies.reply.balls"
+  },
+  {
+   "id": "robes",
+   "label": "npc.wizards_and_beasts.quidditch_supplies.topic.robes",
+   "reply": "npc.wizards_and_beasts.quidditch_supplies.reply.robes"
+  }
+ ]
+}

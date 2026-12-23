@@ -116,8 +116,13 @@ public class SettlementPostBlockEntity extends BlockEntity {
         SettlementData data = SettlementData.get(level);
         SettlementData.Post post = data.post(ref);
         if (post == null) {
-            long seed = data.site(ref.site()) == null ? 0 : data.site(ref.site()).seed();
-            post = SettlementData.Post.vacant(role, Math.floorMod(java.util.Objects.hash(seed, role), 4096));
+            SettlementData.Site place = data.site(ref.site());
+            long seed = place == null ? 0 : place.seed();
+            // A second post of the same role is the next name on its list: Fred at one counter, George at the other.
+            long colleagues = place == null ? 0
+                    : place.posts().values().stream().filter(other -> other.role().equals(role)).count();
+            post = SettlementData.Post.vacant(role,
+                    (int) (Math.floorMod(java.util.Objects.hash(seed, role), 4096) + colleagues));
             data.setPost(ref, post);
         }
         Entity person = post.npc().map(level::getEntity).orElse(null);

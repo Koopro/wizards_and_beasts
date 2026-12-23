@@ -115,6 +115,8 @@
     "wizards_and_beasts:hidebehind_spawn_egg",
     "wizards_and_beasts:inferius_spawn_egg",
     "wizards_and_beasts:auror_spawn_egg",
-    "wizards_and_beasts:dark_wizard_spawn_egg"
+    "wizards_and_beasts:dark_wizard_spawn_egg",
+    "wizards_and_beasts:pet_cage",
+    "wizards_and_beasts:pet_basket"
   ]
 }

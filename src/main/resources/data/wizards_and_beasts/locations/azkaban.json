@@ -1,0 +1,86 @@
+{
+  "_comment": "Azkaban's gate desk. The security desk with its Wand Weigher, and visitors who hand in wand and broom, are from Hogwarts Mystery; the wiki names no warden, so the person at it and the errands are this mod's own. The guards stay Dementors. No post: AzkabanPiece places the keeper behind the desk (SettlementNpcEntity.keeper).",
+  "module": "azkaban",
+  "skin": "ministry",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_role": "wizards_and_beasts:azkaban_warden",
+    "host_reach": 6.0
+  },
+  "standing": {
+    "max_active": 2,
+    "board_size": 3,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "suspect_apprehended"
+        },
+        "xp": 20,
+        "daily_cap": 60
+      }
+    ],
+    "ranks": [
+      {
+        "id": "visitor",
+        "xp": 0
+      },
+      {
+        "id": "known_visitor",
+        "xp": 100
+      }
+    ],
+    "contracts": [
+      {
+        "id": "chocolate",
+        "min_rank": "visitor",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "wizards_and_beasts:chocolate_frog",
+          "count": 8
+        },
+        "reward": {
+          "knuts": 203,
+          "xp": 25
+        }
+      },
+      {
+        "id": "candles",
+        "min_rank": "visitor",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:candle",
+          "count": 12
+        },
+        "reward": {
+          "knuts": 145,
+          "xp": 25
+        }
+      },
+      {
+        "id": "bread",
+        "min_rank": "visitor",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:bread",
+          "count": 24
+        },
+        "reward": {
+          "knuts": 174,
+          "xp": 25
+        }
+      }
+    ]
+  },
+  "services": []
+}

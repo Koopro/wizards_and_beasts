@@ -166,8 +166,17 @@ public final class CanonDepthTests {
                     () -> "Gambol and Japes sells " + id + ", which does not exist");
             sold.add(id.getPath());
         }
-        for (String must : java.util.List.of("skiving_snackbox", "dungbomb", "wildfire_whiz_bangs", "howler")) {
+        for (String must : java.util.List.of("dungbomb", "filibusters_fireworks", "howler")) {
             check(helper, sold.contains(must), () -> "Gambol and Japes does not sell " + must);
+        }
+        // The twins' own products moved with them to number ninety-three (2026-12-23).
+        var twins = at.koopro.wizardsandbeasts.location.Locations.get(net.minecraft.resources.Identifier
+                .fromNamespaceAndPath("wizards_and_beasts", "weasleys_wizard_wheezes"));
+        check(helper, twins != null && twins.market().isPresent(), () -> "the Weasleys' shop did not load with a market");
+        for (String must : java.util.List.of("skiving_snackbox", "wildfire_whiz_bangs", "portable_swamp", "shield_hat")) {
+            check(helper, twins.market().get().sells().stream()
+                            .anyMatch(good -> good.item().orElseThrow().getPath().equals(must)),
+                    () -> "the Weasleys do not sell " + must);
         }
         helper.succeed();
     }

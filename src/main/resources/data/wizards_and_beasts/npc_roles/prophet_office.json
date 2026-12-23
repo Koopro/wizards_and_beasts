@@ -1,0 +1,42 @@
+{
+ "location": "wizards_and_beasts:daily_prophet_office",
+ "names": [
+  "npc.wizards_and_beasts.prophet_office.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:waistcoat_suit_chest",
+   "livery": "wizards_and_beasts:suit_charcoal",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:spectacles",
+   "livery": "wizards_and_beasts:spectacles_wire"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.prophet_office.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.prophet_office.greet.deadline"
+  }
+ ],
+ "topics": [
+  {
+   "id": "paper",
+   "label": "npc.wizards_and_beasts.prophet_office.topic.paper",
+   "reply": "npc.wizards_and_beasts.prophet_office.reply.paper"
+  },
+  {
+   "id": "truth",
+   "label": "npc.wizards_and_beasts.prophet_office.topic.truth",
+   "reply": "npc.wizards_and_beasts.prophet_office.reply.truth"
+  },
+  {
+   "id": "quill",
+   "label": "npc.wizards_and_beasts.prophet_office.topic.quill",
+   "reply": "npc.wizards_and_beasts.prophet_office.reply.quill"
+  }
+ ]
+}

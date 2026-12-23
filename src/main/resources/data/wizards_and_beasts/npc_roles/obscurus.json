@@ -1,0 +1,40 @@
+{
+ "location": "wizards_and_beasts:obscurus_books",
+ "names": [
+  "npc.wizards_and_beasts.obscurus.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:scholar_gown_chest"
+  },
+  {
+   "item": "wizards_and_beasts:spectacles",
+   "livery": "wizards_and_beasts:spectacles_gold"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.obscurus.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.obscurus.greet.edition"
+  }
+ ],
+ "topics": [
+  {
+   "id": "newt",
+   "label": "npc.wizards_and_beasts.obscurus.topic.newt",
+   "reply": "npc.wizards_and_beasts.obscurus.reply.newt"
+  },
+  {
+   "id": "monster",
+   "label": "npc.wizards_and_beasts.obscurus.topic.monster",
+   "reply": "npc.wizards_and_beasts.obscurus.reply.monster"
+  },
+  {
+   "id": "write",
+   "label": "npc.wizards_and_beasts.obscurus.topic.write",
+   "reply": "npc.wizards_and_beasts.obscurus.reply.write"
+  }
+ ]
+}

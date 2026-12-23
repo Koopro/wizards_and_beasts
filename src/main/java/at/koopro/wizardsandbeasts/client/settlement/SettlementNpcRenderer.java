@@ -5,11 +5,11 @@ import at.koopro.wizardsandbeasts.client.gui.ui.UiIcons;
 import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
-import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
@@ -18,15 +18,16 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Draws a settlement's people on vanilla's player rig, as {@code DuellingDummyRenderer} does, with a skin per person.
- * Robes are painted into the skin: mobs have no Curios, and a robe body is a Curio. The outer garment is on the
- * overlay layers (jacket, sleeves, pants), which the player mesh carries as children, so they draw here too.
+ * A role that names an {@code outfit} wears it over that skin, from the mod's own wardrobe; the older roles have their
+ * robes painted into the skin, the outer garment on the overlay layers (jacket, sleeves, pants).
  */
 @NullMarked
 public class SettlementNpcRenderer extends LivingEntityRenderer<SettlementNpcEntity,
-        SettlementNpcRenderer.NpcRenderState, HumanoidModel<SettlementNpcRenderer.NpcRenderState>> {
+        SettlementNpcRenderer.NpcRenderState, SettlementNpcRenderer.Model> {
 
     public SettlementNpcRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5f);
+        super(context, new Model(context.bakeLayer(ModelLayers.PLAYER)), 0.5f);
+        this.addLayer(new DressedNpcLayer<>(this));
         this.addLayer(new ItemInHandLayer<>(this));
     }
 
@@ -45,6 +46,7 @@ public class SettlementNpcRenderer extends LivingEntityRenderer<SettlementNpcEnt
         super.extractRenderState(npc, state, partialTick);
         HumanoidMobRenderer.extractHumanoidRenderState(npc, state, partialTick, this.itemModelResolver);
         state.skin = skin(npc.roleId(), npc.getCustomName());
+        state.wear(npc, npc.worn());
     }
 
     /**
@@ -81,8 +83,22 @@ public class SettlementNpcRenderer extends LivingEntityRenderer<SettlementNpcEnt
         return npc.hasCustomName() && super.shouldShowName(npc, distanceSq);
     }
 
-    /** The ordinary humanoid state, and whose skin to draw. */
-    public static class NpcRenderState extends HumanoidRenderState {
+    /** The player rig, bareheaded under a hat. */
+    public static class Model extends HumanoidModel<NpcRenderState> {
+
+        public Model(ModelPart root) {
+            super(root);
+        }
+
+        @Override
+        public void setupAnim(NpcRenderState state) {
+            super.setupAnim(state);
+            hat.visible = state.showsHair();
+        }
+    }
+
+    /** What they wear, and whose skin to draw. */
+    public static class NpcRenderState extends DressedNpcState {
         public Identifier skin = texture("keeper_0");
     }
 }

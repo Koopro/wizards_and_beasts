@@ -4,8 +4,10 @@ import at.koopro.wizardsandbeasts.location.LocationProgression;
 import at.koopro.wizardsandbeasts.location.RoleHost;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
+import at.koopro.wizardsandbeasts.registry.ModEntities;
 import at.koopro.wizardsandbeasts.settlement.SettlementNames;
 import at.koopro.wizardsandbeasts.travel.courier.CourierService;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -13,6 +15,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.Mob;
@@ -30,16 +33,21 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.npc.Npc;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 
 /**
  * One of a settlement's people. A single entity for every profession, as {@code GoblinTellerEntity} is for its four
- * roles: what differs is {@code npc_roles/<id>.json} and a skin, and a role is not worth an {@code EntityType}.
+ * roles: what differs is {@code npc_roles/<id>.json}, a skin and what they wear, and a role is not worth an {@code
+ * EntityType}.
  *
  * <p>Who they are is the post's record ({@code SettlementData}), not this object: this is one copy of them, which a
  * chunk can unload and a post can replace. They never drop anything and do not die: {@code SettlementEvents} has them
@@ -59,6 +67,14 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
     private static final EntityDataAccessor<String> DATA_ROLE =
             SynchedEntityData.defineId(SettlementNpcEntity.class, EntityDataSerializers.STRING);
 
+    /** The role's outfit. Synced because roles are server data; not saved, the role's file says it. */
+    private static final List<EntityDataAccessor<ItemStack>> DATA_WORN = List.of(
+            SynchedEntityData.defineId(SettlementNpcEntity.class, EntityDataSerializers.ITEM_STACK),
+            SynchedEntityData.defineId(SettlementNpcEntity.class, EntityDataSerializers.ITEM_STACK),
+            SynchedEntityData.defineId(SettlementNpcEntity.class, EntityDataSerializers.ITEM_STACK),
+            SynchedEntityData.defineId(SettlementNpcEntity.class, EntityDataSerializers.ITEM_STACK),
+            SynchedEntityData.defineId(SettlementNpcEntity.class, EntityDataSerializers.ITEM_STACK));
+
     private long listeningUntil;
 
     public SettlementNpcEntity(EntityType<? extends PathfinderMob> type, Level level) {
@@ -67,6 +83,31 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         if (getNavigation() instanceof GroundPathNavigation ground) {
             ground.setCanOpenDoors(true);
         }
+    }
+
+    /**
+     * Somebody who keeps a place without a settlement post, for a structure that places its own people (Azkaban's gate
+     * desk). Not yet in the world. With no post to bring them back they cannot be hurt, and they stay within a step or
+     * two of {@code feet}.
+     *
+     * @param role the role's id, with its namespace
+     */
+    public static @Nullable SettlementNpcEntity keeper(ServerLevelAccessor level, String role, BlockPos feet, float yaw) {
+        SettlementNpcEntity npc = ModEntities.SETTLEMENT_NPC.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+        if (npc == null) {
+            return null;
+        }
+        npc.snapTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, yaw, 0.0f);
+        npc.setYHeadRot(yaw);
+        npc.setYBodyRot(yaw);
+        npc.setHomeTo(feet, 1);
+        npc.setInvulnerable(true);
+        npc.setRoleId(role);
+        NpcRole definition = npc.role();
+        if (definition != null && !definition.names().isEmpty()) {
+            npc.setCustomName(Component.translatable(definition.names().getFirst()));
+        }
+        return npc;
     }
 
     @Override
@@ -84,6 +125,7 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_ROLE, "");
+        DATA_WORN.forEach(piece -> builder.define(piece, ItemStack.EMPTY));
     }
 
     public String roleId() {
@@ -92,6 +134,25 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
 
     public void setRoleId(String id) {
         this.entityData.set(DATA_ROLE, id);
+        NpcRole role = level().isClientSide() ? null : role();
+        if (role != null) {
+            for (int i = 0; i < DATA_WORN.size(); i++) {
+                this.entityData.set(DATA_WORN.get(i),
+                        i < role.outfit().size() ? role.outfit().get(i).stack() : ItemStack.EMPTY);
+            }
+        }
+    }
+
+    /** What they wear over their skin, in the order it is drawn. */
+    public List<ItemStack> worn() {
+        List<ItemStack> worn = new ArrayList<>(DATA_WORN.size());
+        for (EntityDataAccessor<ItemStack> piece : DATA_WORN) {
+            ItemStack stack = this.entityData.get(piece);
+            if (!stack.isEmpty()) {
+                worn.add(stack);
+            }
+        }
+        return worn;
     }
 
     /** The role's definition, on the server; null when its file has gone from the datapack. */

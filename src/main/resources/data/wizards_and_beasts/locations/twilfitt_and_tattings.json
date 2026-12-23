@@ -1,0 +1,174 @@
+{
+  "_comment": "Twilfitt and Tatting's, Diagon Alley (canon: HBP ch. 6, where Narcissa Malfoy prefers it to Madam Malkin's). The settlement keeper posted with the twilfitt role keeps it. Evening and town wear in finished colours, dearer than Madam Malkin's plain cuts and without her waiting list; no school uniforms.",
+  "module": "gringotts",
+  "skin": "workbench",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_role": "wizards_and_beasts:twilfitt",
+    "host_reach": 6.0
+  },
+  "standing": {
+    "max_active": 2,
+    "board_size": 3,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "goods_traded",
+          "species": [
+            "wizards_and_beasts:twilfitt_and_tattings"
+          ]
+        },
+        "xp": 6,
+        "daily_cap": 36
+      }
+    ],
+    "ranks": [
+      {
+        "id": "customer",
+        "xp": 0
+      },
+      {
+        "id": "regular",
+        "xp": 100
+      }
+    ],
+    "contracts": [
+      {
+        "id": "silk",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:string",
+          "count": 32
+        },
+        "reward": {
+          "knuts": 145,
+          "xp": 25
+        }
+      },
+      {
+        "id": "gold",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:gold_nugget",
+          "count": 24
+        },
+        "reward": {
+          "knuts": 145,
+          "xp": 25
+        }
+      }
+    ]
+  },
+  "services": [],
+  "market": {
+    "half_life_days": 4.0,
+    "demand_bonus": 0.0,
+    "sells": [
+      {
+        "id": "dress_black",
+        "item": "wizards_and_beasts:dress_robes_chest",
+        "price_knuts": 696,
+        "depth": 2,
+        "livery": "wizards_and_beasts:dress_black"
+      },
+      {
+        "id": "dress_bottle_green",
+        "item": "wizards_and_beasts:dress_robes_chest",
+        "price_knuts": 696,
+        "depth": 2,
+        "livery": "wizards_and_beasts:dress_bottle_green"
+      },
+      {
+        "id": "dress_burgundy",
+        "item": "wizards_and_beasts:dress_robes_chest",
+        "price_knuts": 696,
+        "depth": 2,
+        "livery": "wizards_and_beasts:dress_burgundy"
+      },
+      {
+        "id": "dress_midnight",
+        "item": "wizards_and_beasts:dress_robes_chest",
+        "price_knuts": 696,
+        "depth": 2,
+        "livery": "wizards_and_beasts:dress_midnight"
+      },
+      {
+        "id": "dress_periwinkle",
+        "item": "wizards_and_beasts:dress_robes_chest",
+        "price_knuts": 696,
+        "depth": 2,
+        "livery": "wizards_and_beasts:dress_periwinkle"
+      },
+      {
+        "id": "suit_charcoal",
+        "item": "wizards_and_beasts:waistcoat_suit_chest",
+        "price_knuts": 348,
+        "depth": 3,
+        "livery": "wizards_and_beasts:suit_charcoal"
+      },
+      {
+        "id": "suit_plum",
+        "item": "wizards_and_beasts:waistcoat_suit_chest",
+        "price_knuts": 348,
+        "depth": 3,
+        "livery": "wizards_and_beasts:suit_plum"
+      },
+      {
+        "id": "cloak_midnight",
+        "item": "wizards_and_beasts:travel_cloak",
+        "price_knuts": 348,
+        "depth": 3,
+        "livery": "wizards_and_beasts:cloak_midnight"
+      },
+      {
+        "id": "cloak_burgundy",
+        "item": "wizards_and_beasts:travel_cloak",
+        "price_knuts": 348,
+        "depth": 3,
+        "livery": "wizards_and_beasts:cloak_burgundy"
+      },
+      {
+        "id": "ermine",
+        "item": "wizards_and_beasts:fur_mantle",
+        "price_knuts": 580,
+        "depth": 2,
+        "livery": "wizards_and_beasts:fur_ermine",
+        "min_tier": "regular"
+      },
+      {
+        "id": "sable",
+        "item": "wizards_and_beasts:fur_mantle",
+        "price_knuts": 580,
+        "depth": 2,
+        "livery": "wizards_and_beasts:fur_sable",
+        "min_tier": "regular"
+      },
+      {
+        "id": "signet",
+        "item": "wizards_and_beasts:wizard_ring",
+        "price_knuts": 464,
+        "depth": 2,
+        "livery": "wizards_and_beasts:ring_gold_signet",
+        "min_tier": "regular"
+      },
+      {
+        "id": "sapphire",
+        "item": "wizards_and_beasts:wizard_ring",
+        "price_knuts": 464,
+        "depth": 2,
+        "livery": "wizards_and_beasts:ring_silver_sapphire",
+        "min_tier": "regular"
+      }
+    ]
+  }
+}

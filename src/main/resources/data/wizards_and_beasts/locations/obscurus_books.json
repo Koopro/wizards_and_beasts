@@ -1,0 +1,116 @@
+{
+  "_comment": "Obscurus Books, 18a Diagon Alley (canon: publisher of Fantastic Beasts; Augustus Worme commissioned it in 1918, foreword to Fantastic Beasts). The settlement keeper posted with the obscurus role keeps it. Sells reference books, none of which teaches a spell: textbooks are Flourish and Blotts'. Which titles beside Fantastic Beasts are on its shelves is this mod's own.",
+  "module": "gringotts",
+  "skin": "workbench",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_role": "wizards_and_beasts:obscurus",
+    "host_reach": 6.0
+  },
+  "standing": {
+    "max_active": 2,
+    "board_size": 3,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "goods_traded",
+          "species": [
+            "wizards_and_beasts:obscurus_books"
+          ]
+        },
+        "xp": 6,
+        "daily_cap": 36
+      }
+    ],
+    "ranks": [
+      {
+        "id": "customer",
+        "xp": 0
+      },
+      {
+        "id": "regular",
+        "xp": 100
+      }
+    ],
+    "contracts": [
+      {
+        "id": "paper",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:paper",
+          "count": 24
+        },
+        "reward": {
+          "knuts": 116,
+          "xp": 25
+        }
+      },
+      {
+        "id": "leather",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:leather",
+          "count": 8
+        },
+        "reward": {
+          "knuts": 101,
+          "xp": 25
+        }
+      }
+    ]
+  },
+  "services": [],
+  "market": {
+    "half_life_days": 4.0,
+    "demand_bonus": 0.0,
+    "sells": [
+      {
+        "id": "fantastic_beasts",
+        "item": "wizards_and_beasts:fantastic_beasts_and_where_to_find_them",
+        "price_knuts": 116,
+        "depth": 12
+      },
+      {
+        "id": "one_thousand_magical_herbs_and_fungi",
+        "item": "wizards_and_beasts:one_thousand_magical_herbs_and_fungi",
+        "price_knuts": 87,
+        "depth": 8
+      },
+      {
+        "id": "quidditch_through_the_ages",
+        "item": "wizards_and_beasts:quidditch_through_the_ages",
+        "price_knuts": 87,
+        "depth": 8
+      },
+      {
+        "id": "beginners_guide_to_transfiguration",
+        "item": "wizards_and_beasts:beginners_guide_to_transfiguration",
+        "price_knuts": 87,
+        "depth": 8
+      },
+      {
+        "id": "unfogging_the_future",
+        "item": "wizards_and_beasts:unfogging_the_future",
+        "price_knuts": 87,
+        "depth": 8
+      },
+      {
+        "id": "monster_book_of_monsters",
+        "item": "wizards_and_beasts:monster_book_of_monsters",
+        "price_knuts": 290,
+        "depth": 2,
+        "min_tier": "regular"
+      }
+    ]
+  }
+}

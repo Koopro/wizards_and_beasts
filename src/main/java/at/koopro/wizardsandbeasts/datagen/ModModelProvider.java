@@ -570,6 +570,11 @@ public class ModModelProvider extends ModelProvider {
         iconInSlotModelInHand(itemModels, ConsumableItemRegistry.PUMPKIN_PASTY.get());
         itemModels.generateFlatItem(ConsumableItemRegistry.FIZZING_WHIZZBEE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ConsumableItemRegistry.PEPPERMINT_TOAD.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ConsumableItemRegistry.CHOCOLATE_RASPBERRY_ICE_CREAM.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ConsumableItemRegistry.STRAWBERRY_PEANUT_BUTTER_ICE_CREAM.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ConsumableItemRegistry.ICE_CREAM_SUNDAE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ConsumableItemRegistry.PET_CAGE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ConsumableItemRegistry.PET_BASKET.get(), ModelTemplates.FLAT_ITEM);
         iconInSlotModelInHand(itemModels, DarkArtefactItemRegistry.INVISIBILITY_CLOAK.get());
         iconInSlotModelInHand(itemModels, DarkArtefactItemRegistry.DEATHLY_HALLOW_CLOAK.get());
         iconInSlotModelInHand(itemModels, TrinketItemRegistry.TIME_TURNER.get());

@@ -1,0 +1,104 @@
+{
+  "_comment": "Florean Fortescue's Ice Cream Parlour, Diagon Alley (canon: PS ch. 5, CoS ch. 4, PoA ch. 4). The settlement keeper posted with the fortescue role keeps it. Sells ice cream, and gives History of Magic lessons: he helped Harry with his essay on medieval witch burnings.",
+  "module": "gringotts",
+  "skin": "workbench",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_role": "wizards_and_beasts:fortescue",
+    "host_reach": 6.0
+  },
+  "standing": {
+    "max_active": 2,
+    "board_size": 3,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "goods_traded",
+          "species": [
+            "wizards_and_beasts:florean_fortescues"
+          ]
+        },
+        "xp": 6,
+        "daily_cap": 36
+      }
+    ],
+    "ranks": [
+      {
+        "id": "customer",
+        "xp": 0
+      },
+      {
+        "id": "regular",
+        "xp": 100
+      }
+    ],
+    "contracts": [
+      {
+        "id": "sugar",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:sugar",
+          "count": 24
+        },
+        "reward": {
+          "knuts": 116,
+          "xp": 25
+        }
+      },
+      {
+        "id": "berries",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:sweet_berries",
+          "count": 24
+        },
+        "reward": {
+          "knuts": 116,
+          "xp": 25
+        }
+      }
+    ]
+  },
+  "services": [
+    {
+      "service": "wizards_and_beasts:lesson_history_of_magic",
+      "min_tier": "customer",
+      "fee_knuts": 145,
+      "discount_per_tier": 0.1
+    }
+  ],
+  "market": {
+    "half_life_days": 4.0,
+    "demand_bonus": 0.0,
+    "sells": [
+      {
+        "id": "chocolate_raspberry",
+        "item": "wizards_and_beasts:chocolate_raspberry_ice_cream",
+        "price_knuts": 15,
+        "depth": 24
+      },
+      {
+        "id": "strawberry_peanut_butter",
+        "item": "wizards_and_beasts:strawberry_peanut_butter_ice_cream",
+        "price_knuts": 15,
+        "depth": 24
+      },
+      {
+        "id": "sundae",
+        "item": "wizards_and_beasts:ice_cream_sundae",
+        "price_knuts": 29,
+        "depth": 16
+      }
+    ]
+  }
+}

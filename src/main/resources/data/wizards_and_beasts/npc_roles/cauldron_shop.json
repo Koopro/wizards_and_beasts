@@ -1,0 +1,41 @@
+{
+ "location": "wizards_and_beasts:potages",
+ "names": [
+  "npc.wizards_and_beasts.cauldron_shop.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:shopkeeper_chest",
+   "livery": "wizards_and_beasts:apron_canvas",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:leather_belt"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.cauldron_shop.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.cauldron_shop.greet.stack"
+  }
+ ],
+ "topics": [
+  {
+   "id": "first",
+   "label": "npc.wizards_and_beasts.cauldron_shop.topic.first",
+   "reply": "npc.wizards_and_beasts.cauldron_shop.reply.first"
+  },
+  {
+   "id": "stirring",
+   "label": "npc.wizards_and_beasts.cauldron_shop.topic.stirring",
+   "reply": "npc.wizards_and_beasts.cauldron_shop.reply.stirring"
+  },
+  {
+   "id": "imports",
+   "label": "npc.wizards_and_beasts.cauldron_shop.topic.imports",
+   "reply": "npc.wizards_and_beasts.cauldron_shop.reply.imports"
+  }
+ ]
+}

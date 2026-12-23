@@ -1,0 +1,125 @@
+{
+  "_comment": "The Daily Prophet's main office, Diagon Alley (canon: Barnabas Cuffe is its editor, HBP ch. 4). The settlement keeper posted with the prophet_office role keeps it. Sells the paper and what a reporter writes with.",
+  "module": "gringotts",
+  "skin": "workbench",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_role": "wizards_and_beasts:prophet_office",
+    "host_reach": 6.0
+  },
+  "standing": {
+    "max_active": 2,
+    "board_size": 3,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "goods_traded",
+          "species": [
+            "wizards_and_beasts:daily_prophet_office"
+          ]
+        },
+        "xp": 6,
+        "daily_cap": 36
+      },
+      {
+        "when": {
+          "activity": "courier_delivered",
+          "species": [
+            "wizards_and_beasts:daily_prophet_office"
+          ]
+        },
+        "xp": 12,
+        "daily_cap": 36
+      }
+    ],
+    "ranks": [
+      {
+        "id": "customer",
+        "xp": 0
+      },
+      {
+        "id": "regular",
+        "xp": 100
+      }
+    ],
+    "contracts": [
+      {
+        "id": "parchment",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "wizards_and_beasts:parchment",
+          "count": 16
+        },
+        "reward": {
+          "knuts": 116,
+          "xp": 25
+        }
+      },
+      {
+        "id": "ink",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:ink_sac",
+          "count": 12
+        },
+        "reward": {
+          "knuts": 87,
+          "xp": 25
+        }
+      }
+    ]
+  },
+  "services": [
+    {
+      "service": "wizards_and_beasts:courier_dispatch",
+      "min_tier": "customer"
+    }
+  ],
+  "market": {
+    "half_life_days": 4.0,
+    "demand_bonus": 0.0,
+    "sells": [
+      {
+        "id": "daily_prophet",
+        "item": "wizards_and_beasts:daily_prophet",
+        "price_knuts": 5,
+        "depth": 32
+      },
+      {
+        "id": "parchment",
+        "item": "wizards_and_beasts:parchment",
+        "price_knuts": 10,
+        "depth": 32
+      },
+      {
+        "id": "ink_bottle",
+        "item": "wizards_and_beasts:ink_bottle",
+        "price_knuts": 20,
+        "depth": 16
+      },
+      {
+        "id": "quill",
+        "item": "wizards_and_beasts:quill",
+        "price_knuts": 20,
+        "depth": 16
+      },
+      {
+        "id": "quick_quotes_quill",
+        "item": "wizards_and_beasts:quick_quotes_quill",
+        "price_knuts": 290,
+        "depth": 2,
+        "min_tier": "regular"
+      }
+    ]
+  }
+}

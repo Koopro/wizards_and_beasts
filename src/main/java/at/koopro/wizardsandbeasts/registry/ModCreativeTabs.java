@@ -176,6 +176,9 @@ public class ModCreativeTabs {
                         output.accept(ConsumableItemRegistry.DIRIGIBLE_PLUM.get());
                         output.accept(ConsumableItemRegistry.TREACLE_TART.get());
                         output.accept(ConsumableItemRegistry.PUMPKIN_PASTY.get());
+                        output.accept(ConsumableItemRegistry.CHOCOLATE_RASPBERRY_ICE_CREAM.get());
+                        output.accept(ConsumableItemRegistry.STRAWBERRY_PEANUT_BUTTER_ICE_CREAM.get());
+                        output.accept(ConsumableItemRegistry.ICE_CREAM_SUNDAE.get());
                         output.accept(ConsumableItemRegistry.FIZZING_WHIZZBEE.get());
                         output.accept(ConsumableItemRegistry.PEPPERMINT_TOAD.get());
                         output.accept(ConsumableItemRegistry.DITTANY.get());

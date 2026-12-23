@@ -1,0 +1,48 @@
+{
+ "location": "wizards_and_beasts:azkaban",
+ "names": [
+  "npc.wizards_and_beasts.azkaban_warden.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:ministry_robe_chest",
+   "livery": "wizards_and_beasts:ministry_charcoal"
+  },
+  {
+   "item": "wizards_and_beasts:duty_belt"
+  },
+  {
+   "item": "wizards_and_beasts:gloves",
+   "livery": "wizards_and_beasts:leather_black"
+  },
+  {
+   "item": "wizards_and_beasts:fur_mantle",
+   "livery": "wizards_and_beasts:fur_sable"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.azkaban_warden.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.azkaban_warden.greet.cold"
+  }
+ ],
+ "topics": [
+  {
+   "id": "wands",
+   "label": "npc.wizards_and_beasts.azkaban_warden.topic.wands",
+   "reply": "npc.wizards_and_beasts.azkaban_warden.reply.wands"
+  },
+  {
+   "id": "guards",
+   "label": "npc.wizards_and_beasts.azkaban_warden.topic.guards",
+   "reply": "npc.wizards_and_beasts.azkaban_warden.reply.guards"
+  },
+  {
+   "id": "chocolate",
+   "label": "npc.wizards_and_beasts.azkaban_warden.topic.chocolate",
+   "reply": "npc.wizards_and_beasts.azkaban_warden.reply.chocolate"
+  }
+ ]
+}

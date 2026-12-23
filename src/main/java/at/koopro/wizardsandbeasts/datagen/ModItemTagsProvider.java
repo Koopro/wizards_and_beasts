@@ -194,7 +194,12 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
                 ConsumableItemRegistry.DROOBLES_BEST_BLOWING_GUM.get(), ConsumableItemRegistry.FIREWHISKY.get(),
                 ConsumableItemRegistry.TREACLE_TART.get(), ConsumableItemRegistry.PUMPKIN_PASTY.get(),
                 ConsumableItemRegistry.FIZZING_WHIZZBEE.get(), ConsumableItemRegistry.PEPPERMINT_TOAD.get(),
-                ConsumableItemRegistry.DIRIGIBLE_PLUM.get());
+                ConsumableItemRegistry.DIRIGIBLE_PLUM.get(),
+                ConsumableItemRegistry.CHOCOLATE_RASPBERRY_ICE_CREAM.get(),
+                ConsumableItemRegistry.STRAWBERRY_PEANUT_BUTTER_ICE_CREAM.get(),
+                ConsumableItemRegistry.ICE_CREAM_SUNDAE.get());
+
+        add(Module.CREATURES, ConsumableItemRegistry.PET_CAGE.get(), ConsumableItemRegistry.PET_BASKET.get());
 
         add(Module.MAGIZOOLOGY,
                 ConsumableItemRegistry.OCCAMY_EGGSHELL.get(), ConsumableItemRegistry.HIDEBEHIND_SHADOW_ESSENCE.get(),

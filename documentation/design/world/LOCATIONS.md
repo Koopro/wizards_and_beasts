@@ -195,8 +195,29 @@ next to which is this mod's own.
 
 Working counters: Ollivanders (`wandmaker`), Slug & Jiggers (`apothecary`, with its cellar and the Undercroft), Flourish
 and Blotts (`bookseller`), Madam Malkin's (`robemaker`), Gambol and Japes (`jokeshop`), six goblin tellers in Gringotts'
-hall, and Borgin and Burkes at the end of Knockturn Alley (`borgin`). Tom keeps the pub (`keeper`). The other shops can
-be entered but have no keeper yet. `DiagonAlleyTemplateTest` checks posts, signs and that every keeper can be walked to.
+hall, and Borgin and Burkes at the end of Knockturn Alley (`borgin`). Tom keeps the pub (`keeper`). `DiagonAlleyTemplateTest` checks posts, signs and that every keeper can be walked to.
+
+The other nine shops have a role and a location each since 2026-12-23 (their posts come with the layout after 12):
+
+| Shop | Role | Location | Sells, and does |
+|---|---|---|---|
+| Florean Fortescue's | `fortescue` | `florean_fortescues` | ice cream; History of Magic lessons (PoA ch. 4: he helped with the essay on witch burnings) |
+| Quality Quidditch Supplies | `quidditch_supplies` | `quality_quidditch` | brooms at `broom_shop`'s prices, balls, robes; broom servicing. No time trial: the pocket has a ceiling |
+| Eeylops Owl Emporium | `owl_emporium` | `eeylops` | owls in a `pet_cage`; courier parcels |
+| Potage's | `cauldron_shop` | `potages` | every lawful cauldron (PS ch. 5) |
+| Magical Menagerie | `menagerie` | `magical_menagerie` | cats, Kneazles, toads, Puffskeins in a `pet_basket`; treatment and lessons |
+| The Daily Prophet | `prophet_office` | `daily_prophet_office` | the paper and writing things; courier parcels |
+| Twilfitt and Tatting's | `twilfitt` | `twilfitt_and_tattings` | evening wear in finished liveries (HBP ch. 6) |
+| Obscurus Books | `obscurus` | `obscurus_books` | reference books; none teaches a spell |
+| Weasleys' Wizard Wheezes | `weasleys` | `weasleys_wizard_wheezes` | the twins' products (HBP ch. 6); needs two posts, one for each |
+
+A sold good can carry a `pet` (`{"entity", "coat"}`, for the two carriers) or a `livery` (for a wearable); both are written
+onto the stack. A carrier is not opened in the alley: nobody lives in the pocket, and an animal let out there would stay
+behind. Canon names: Fortescue, Cuffe, Worme, the Weasleys; Madam Potage is named by the wiki, not by a book; the owl keeper, the
+Quidditch assistant and the dressmaker have no name in the sources and get none.
+
+A role's `outfit` lists up to five wearables with a livery and rank, drawn over a plain skin from
+`tools/gen_keeper_faces.py`; the older roles' clothes are part of `tools/gen_npc_skins.py`'s skins.
 
 ### 4e. Azkaban, drawn from a seed (2026-12-23)
 

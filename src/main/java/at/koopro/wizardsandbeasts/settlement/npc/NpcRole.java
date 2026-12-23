@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.settlement.npc;
 
 import at.koopro.wizardsandbeasts.artefact.erised.Gazer;
 import at.koopro.wizardsandbeasts.artefact.erised.VisionCondition;
+import at.koopro.wizardsandbeasts.entity.wizard.WizardNpcType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
@@ -32,10 +33,14 @@ import java.util.Optional;
  * @param greetings what they say on being spoken to, the eligible ones picked by weight
  * @param topics    what can be asked of them, shown only when eligible
  * @param shop      how this role stocks a shop at a site; none for a role that sells nothing or sells without limit
+ * @param outfit    wearables from the wardrobe, drawn over the skin; none for a role whose clothes are painted on it
  */
 @NullMarked
 public record NpcRole(Identifier location, Optional<Identifier> entity, List<String> names, List<Line> greetings,
-                      List<Topic> topics, Optional<Shop> shop) {
+                      List<Topic> topics, Optional<Shop> shop, List<WizardNpcType.Piece> outfit) {
+
+    /** As many pieces as an NPC can be drawn in. */
+    public static final int MAX_OUTFIT = 5;
 
     /** Conditions are the Mirror's: one vocabulary for "what does the world know of this person". */
     private static final Codec<List<VisionCondition>> WHEN = VisionCondition.CODEC.listOf();
@@ -108,6 +113,7 @@ public record NpcRole(Identifier location, Optional<Identifier> entity, List<Str
             Codec.STRING.listOf().optionalFieldOf("names", List.of()).forGetter(NpcRole::names),
             Line.CODEC.listOf().optionalFieldOf("greetings", List.of()).forGetter(NpcRole::greetings),
             Topic.CODEC.listOf().optionalFieldOf("topics", List.of()).forGetter(NpcRole::topics),
-            Shop.CODEC.optionalFieldOf("shop").forGetter(NpcRole::shop)
+            Shop.CODEC.optionalFieldOf("shop").forGetter(NpcRole::shop),
+            WizardNpcType.Piece.CODEC.listOf(0, MAX_OUTFIT).optionalFieldOf("outfit", List.of()).forGetter(NpcRole::outfit)
     ).apply(i, NpcRole::new));
 }

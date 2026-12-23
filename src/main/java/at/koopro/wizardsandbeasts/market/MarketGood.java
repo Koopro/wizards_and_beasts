@@ -37,18 +37,25 @@ import java.util.Optional;
  * @param spellBook   for the spell-book item, the textbook ({@code spell_books/} id) it must be
  * @param prep        for a potion ingredient, how it is prepared: sold that way, bought only that way (fluxweed
  *                    picked at the full moon, CS10)
+ * @param pet         for a pet carrier, the animal in it
+ * @param livery      for a wearable, the livery it is sold in
  */
 @NullMarked
 public record MarketGood(String id, Kind kind, Optional<Identifier> item, Optional<String> brew, long priceKnuts,
                          float rate, int depth, String minTier, int weeklyLimit, Optional<String> condition,
                          Optional<String> spellBook,
-                         Optional<at.koopro.wizardsandbeasts.brew.process.PrepForm> prep) {
+                         Optional<at.koopro.wizardsandbeasts.brew.process.PrepForm> prep,
+                         Optional<at.koopro.wizardsandbeasts.item.pet.PetChoice> pet, Optional<Identifier> livery) {
 
-    /** Writes this good's brew or spell book onto a stack of its item. */
+    /** Writes this good's brew, spell book, animal or livery onto a stack of its item. */
     public void stamp(net.minecraft.world.item.ItemStack stack) {
         brew.ifPresent(b -> stack.set(at.koopro.wizardsandbeasts.registry.ModDataComponents.BREW_ID.get(), b));
         spellBook.ifPresent(b -> at.koopro.wizardsandbeasts.spell.learning.SpellSource.writeBook(stack, b));
         prep.ifPresent(f -> stack.set(at.koopro.wizardsandbeasts.registry.ModDataComponents.PREP_FORM.get(), f));
+        pet.ifPresent(p -> stack.set(at.koopro.wizardsandbeasts.registry.ModDataComponents.PET.get(), p));
+        livery.ifPresent(l -> stack.set(at.koopro.wizardsandbeasts.registry.ModDataComponents.OUTFIT.get(),
+                new at.koopro.wizardsandbeasts.equipment.wardrobe.Outfit(livery, 0,
+                        at.koopro.wizardsandbeasts.equipment.wardrobe.Outfit.Fit.TROUSERS)));
     }
 
     /** What a good is. */
@@ -85,9 +92,11 @@ public record MarketGood(String id, Kind kind, Optional<Identifier> item, Option
             Codec.intRange(0, 4096).optionalFieldOf("weekly_limit", 0).forGetter(MarketGood::weeklyLimit),
             Codec.STRING.optionalFieldOf("condition").forGetter(MarketGood::condition),
             Codec.STRING.optionalFieldOf("spell_book").forGetter(MarketGood::spellBook),
-            at.koopro.wizardsandbeasts.brew.process.PrepForm.CODEC.optionalFieldOf("prep").forGetter(MarketGood::prep)
-    ).apply(i, (id, kind, item, brew, price, rate, depth, tier, limit, condition, spellBook, prep) ->
-            new MarketGood(id, kind, item, brew, price, rate, depth, tier, limit, condition, spellBook, prep)))
+            at.koopro.wizardsandbeasts.brew.process.PrepForm.CODEC.optionalFieldOf("prep").forGetter(MarketGood::prep),
+            at.koopro.wizardsandbeasts.item.pet.PetChoice.CODEC.optionalFieldOf("pet").forGetter(MarketGood::pet),
+            Identifier.CODEC.optionalFieldOf("livery").forGetter(MarketGood::livery)
+    ).apply(i, (id, kind, item, brew, price, rate, depth, tier, limit, condition, spellBook, prep, pet, livery) ->
+            new MarketGood(id, kind, item, brew, price, rate, depth, tier, limit, condition, spellBook, prep, pet, livery)))
             .validate(MarketGood::checked);
 
     private static DataResult<MarketGood> checked(MarketGood good) {

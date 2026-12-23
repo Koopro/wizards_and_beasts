@@ -4,6 +4,8 @@ import at.koopro.wizardsandbeasts.item.consumable.PeppermintToadItem;
 import at.koopro.wizardsandbeasts.item.consumable.FizzingWhizzbeeItem;
 import at.koopro.wizardsandbeasts.item.consumable.PumpkinPastyItem;
 import at.koopro.wizardsandbeasts.item.consumable.TreacleTartItem;
+import at.koopro.wizardsandbeasts.item.consumable.IceCreamItem;
+import at.koopro.wizardsandbeasts.item.pet.PetCarrierItem;
 import at.koopro.wizardsandbeasts.item.consumable.DirigiblePlumItem;
 import at.koopro.wizardsandbeasts.item.consumable.GillyweedItem;
 import at.koopro.wizardsandbeasts.item.consumable.FirewhiskyItem;
@@ -83,6 +85,20 @@ public final class ConsumableItemRegistry {
     /** Harry's favourite, and the mod's best plain meal. */
     public static final DeferredItem<TreacleTartItem> TREACLE_TART =
             ModItems.ITEMS.registerItem("treacle_tart", TreacleTartItem::new);
+
+    /** Florean Fortescue's: what Hagrid bought Harry, what Harry bought Ron and Hermione, and the free one. */
+    public static final DeferredItem<IceCreamItem> CHOCOLATE_RASPBERRY_ICE_CREAM = ModItems.ITEMS.registerItem(
+            "chocolate_raspberry_ice_cream", props -> new IceCreamItem(props.stacksTo(16), 4, 0.4f));
+    public static final DeferredItem<IceCreamItem> STRAWBERRY_PEANUT_BUTTER_ICE_CREAM = ModItems.ITEMS.registerItem(
+            "strawberry_peanut_butter_ice_cream", props -> new IceCreamItem(props.stacksTo(16), 4, 0.4f));
+    public static final DeferredItem<IceCreamItem> ICE_CREAM_SUNDAE = ModItems.ITEMS.registerItem(
+            "ice_cream_sundae", props -> new IceCreamItem(props.stacksTo(16), 6, 0.6f));
+
+    /** What the pet shops hand over the counter; which animal is in it is the stack's {@code pet} component. */
+    public static final DeferredItem<PetCarrierItem> PET_CAGE =
+            ModItems.ITEMS.registerItem("pet_cage", props -> new PetCarrierItem(props.stacksTo(1)));
+    public static final DeferredItem<PetCarrierItem> PET_BASKET =
+            ModItems.ITEMS.registerItem("pet_basket", props -> new PetCarrierItem(props.stacksTo(1)));
 
     /** Trolley food. Worth a little more while you are travelling. */
     public static final DeferredItem<PumpkinPastyItem> PUMPKIN_PASTY =
