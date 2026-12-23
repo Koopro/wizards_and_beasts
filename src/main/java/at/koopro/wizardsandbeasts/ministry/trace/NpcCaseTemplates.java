@@ -16,6 +16,7 @@ import org.slf4j.Logger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * The kinds of case the Auror Office posts against non-player culprits, authored in
@@ -35,9 +36,12 @@ public final class NpcCaseTemplates {
      * @param bountyKnuts what the Office pays for the culprit taken alive
      * @param minRank    Auror-track rank index needed to take it; 0 for any Auror
      * @param weight     how often it is posted, relative to the others
+     * @param variant    the kind of Dark wizard ({@code wizard_npcs/<id>.json}) the culprit is; only for a
+     *                   {@code wizards_and_beasts:dark_wizard}, and empty draws one
+     * @param escort     kinds of Dark wizard standing by the culprit, who leave when the culprit is gone
      */
     public record Template(Identifier culprit, String spell, LegalClass legalClass, long bountyKnuts, int minRank,
-                           int weight) {
+                           int weight, Optional<Identifier> variant, List<Identifier> escort) {
 
         public static final Codec<Template> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Identifier.CODEC.fieldOf("culprit").forGetter(Template::culprit),
@@ -45,7 +49,9 @@ public final class NpcCaseTemplates {
                 LegalClass.CODEC.fieldOf("legal_class").forGetter(Template::legalClass),
                 Codec.LONG.optionalFieldOf("bounty_knuts", 0L).forGetter(Template::bountyKnuts),
                 Codec.intRange(0, 31).optionalFieldOf("min_rank", 0).forGetter(Template::minRank),
-                Codec.intRange(1, 1000).optionalFieldOf("weight", 10).forGetter(Template::weight)
+                Codec.intRange(1, 1000).optionalFieldOf("weight", 10).forGetter(Template::weight),
+                Identifier.CODEC.optionalFieldOf("variant").forGetter(Template::variant),
+                Identifier.CODEC.listOf(0, 4).optionalFieldOf("escort", List.of()).forGetter(Template::escort)
         ).apply(instance, Template::new));
     }
 

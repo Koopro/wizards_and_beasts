@@ -1,0 +1,19 @@
+{
+  "_comment": "Young and unsure; has not earned a mask.",
+  "side": "dark",
+  "outfit": [
+    { "item": "wizards_and_beasts:death_eater_robe_chest" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:flipendo", "weight": 8 },
+    { "spell": "wizards_and_beasts:expelliarmus", "weight": 8 },
+    { "spell": "wizards_and_beasts:diffindo", "weight": 6 },
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 6 }
+  ],
+  "faces": ["dark_recruit"],
+  "health": 20.0,
+  "power": 0.6,
+  "cast_interval": 60,
+  "shield": 0.1,
+  "weight": 12
+}

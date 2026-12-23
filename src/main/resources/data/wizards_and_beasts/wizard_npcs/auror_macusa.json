@@ -1,0 +1,21 @@
+{
+  "_comment": "From the Magical Congress of the USA; only placed by name.",
+  "side": "auror",
+  "outfit": [
+    { "item": "wizards_and_beasts:travel_coat_chest", "livery": "wizards_and_beasts:coat_charcoal" },
+    { "item": "wizards_and_beasts:travel_hat", "livery": "wizards_and_beasts:slate" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:stupefy", "weight": 10 },
+    { "spell": "wizards_and_beasts:expelliarmus", "weight": 8 },
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 7 },
+    { "spell": "wizards_and_beasts:petrificus_totalus", "weight": 7 },
+    { "spell": "wizards_and_beasts:langlock", "weight": 4 },
+    { "spell": "wizards_and_beasts:flipendo", "weight": 3 }
+  ],
+  "faces": ["auror_macusa"],
+  "health": 26.0,
+  "cast_interval": 38,
+  "shield": 0.45,
+  "weight": 0
+}

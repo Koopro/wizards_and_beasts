@@ -1,7 +1,6 @@
 package at.koopro.wizardsandbeasts.spell.effect;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
@@ -10,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Single application envelope handed to {@link SpellEffectComponent#apply(SpellEffectContext)}.
  *
- * <p>Carries the caster, an optional impact {@code target}, the world, a world {@code position} for
+ * <p>Carries the caster (a player, or a duelling wizard who is not one), an optional impact {@code target}, the world, a world {@code position} for
  * positional effects, and the cast's <b>scaling multipliers</b> ({@code damageMult},
  * {@code durationMult}, {@code controlMult}) so components reproduce the legacy proficiency/wand/skill
  * scaling instead of applying flat values. The {@code subject} convenience resolves to the impact
@@ -21,7 +20,7 @@ import org.jspecify.annotations.Nullable;
  * thread the real values. {@code 1.0} reproduces the un-scaled base behavior.
  */
 public record SpellEffectContext(
-        @NonNull ServerPlayer caster,
+        @NonNull LivingEntity caster,
         @Nullable LivingEntity target,
         @NonNull ServerLevel level,
         @NonNull Vec3 position,
@@ -35,12 +34,12 @@ public record SpellEffectContext(
     }
 
     /** Self cast (no impact target); position defaults to the caster's eye. */
-    public static SpellEffectContext ofSelf(@NonNull ServerPlayer caster, @NonNull ServerLevel level) {
+    public static SpellEffectContext ofSelf(@NonNull LivingEntity caster, @NonNull ServerLevel level) {
         return new SpellEffectContext(caster, null, level, caster.getEyePosition(), 1.0f, 1.0f, 1.0f);
     }
 
     /** Impact against a living entity; position defaults to the target's bounding-box center. */
-    public static SpellEffectContext ofTarget(@NonNull ServerPlayer caster, @NonNull LivingEntity target,
+    public static SpellEffectContext ofTarget(@NonNull LivingEntity caster, @NonNull LivingEntity target,
                                               @NonNull ServerLevel level) {
         return new SpellEffectContext(caster, target, level, target.getBoundingBox().getCenter(), 1.0f, 1.0f, 1.0f);
     }

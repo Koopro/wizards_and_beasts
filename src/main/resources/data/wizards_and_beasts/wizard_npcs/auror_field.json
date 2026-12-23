@@ -1,0 +1,19 @@
+{
+  "_comment": "The brown coat of the films.",
+  "side": "auror",
+  "outfit": [
+    { "item": "wizards_and_beasts:travel_coat_chest", "rank": 1 },
+    { "item": "wizards_and_beasts:duty_belt" },
+    { "item": "wizards_and_beasts:travel_hat" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:stupefy", "weight": 10 },
+    { "spell": "wizards_and_beasts:expelliarmus", "weight": 9 },
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 8 },
+    { "spell": "wizards_and_beasts:petrificus_totalus", "weight": 5 }
+  ],
+  "health": 26.0,
+  "cast_interval": 42,
+  "shield": 0.35,
+  "weight": 12
+}

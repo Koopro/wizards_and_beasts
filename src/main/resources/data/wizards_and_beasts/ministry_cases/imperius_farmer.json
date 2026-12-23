@@ -1,6 +1,8 @@
 {
-  "_comment": "A farmer put under the Imperius Curse. An Unforgivable on a person; Senior Auror and above.",
-  "culprit": "minecraft:illusioner",
+  "_comment": "A farmer put under the Imperius Curse. An Unforgivable on a person; the culprit pulls strings and shields well. Senior Auror and above.",
+  "culprit": "wizards_and_beasts:dark_wizard",
+  "variant": "wizards_and_beasts:dark_pureblood",
+  "escort": ["wizards_and_beasts:dark_brute"],
   "spell": "imperio",
   "legal_class": "unforgivable",
   "bounty_knuts": 2465,

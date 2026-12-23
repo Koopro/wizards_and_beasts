@@ -6,6 +6,20 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Aurors and Death Eaters (2026-12-23)
+
+- **Added:** Aurors as people, 17 kinds from trainee to the one with the magical eye, in the mod's own coats and robes,
+  with 28 common faces and some of their own. When you are wanted and a search finds you, they Apparate in, give you
+  three seconds and then duel to take you alive. An empty hand on one of them is a surrender; 48 blocks of distance is an
+  escape. They Disapparate instead of dying.
+- **Added:** Dark wizards, 20 kinds: masked Death Eaters, their captain, fanatic, torturer, poisoner, corpse-caller with
+  two Inferi and others. The five cases on the Auror Office's board have them as culprits instead of a vanilla witch,
+  evoker or illusioner, some with an escort.
+- **Added:** both cast the mod's own spells, aim with the wand arm, raise a Shield Charm against a bolt, step aside by
+  Apparition, and stand there without a wand for a while after Expelliarmus. They duel each other on sight.
+- **Added:** kinds are data (`data/<namespace>/wizard_npcs/*.json`), so a data pack can add more. Two spawn eggs.
+- **Changed:** Protego and spell bolts work for casters who are not players.
+
 ### The eleven oldest creatures redrawn (2026-12-23)
 
 - **Changed:** Niffler and baby Niffler (all four coats), Bowtruckle, Cornish Pixie, Mooncalf, Phoenix, Augurey, Dementor,

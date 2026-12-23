@@ -214,6 +214,9 @@ public class WizardsAndBeastsMod {
                     new at.koopro.wizardsandbeasts.location.Locations.Loader());
             event.addListener(Identifier.fromNamespaceAndPath(MODID, "npc_roles"),
                     new at.koopro.wizardsandbeasts.settlement.npc.NpcRoles.Loader());
+            // Aurors and Dark wizards: what each kind wears, casts and withstands (entity/wizard/).
+            event.addListener(Identifier.fromNamespaceAndPath(MODID, "wizard_npcs"),
+                    new at.koopro.wizardsandbeasts.entity.wizard.WizardNpcTypes.Loader());
             // Where brewing recipes are learned from: basics, textbooks, lessons, loose pages (brew/knowledge/).
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "brew_recipe_source_reload_listener"),

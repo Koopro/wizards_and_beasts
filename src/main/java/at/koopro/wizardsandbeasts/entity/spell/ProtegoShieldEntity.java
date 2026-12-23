@@ -142,7 +142,7 @@ public class ProtegoShieldEntity extends Entity implements GeoEntity {
     }
 
     /** Builds a shield for a cast that has already decided its tier, pool and lifetime. */
-    public static ProtegoShieldEntity raise(Level level, ServerPlayer caster, ProtegoTier tier,
+    public static ProtegoShieldEntity raise(Level level, LivingEntity caster, ProtegoTier tier,
                                             boolean planted, float integrity, int lifetimeTicks) {
         ProtegoShieldEntity shield = new ProtegoShieldEntity(level);
         shield.entityData.set(DATA_TIER, tier.index());
@@ -186,7 +186,7 @@ public class ProtegoShieldEntity extends Entity implements GeoEntity {
             return;
         }
 
-        Player caster = findCaster();
+        LivingEntity caster = findCaster();
         // Followed on both sides: the client redraws the shield against the caster it can already
         // see every tick, instead of stepping along whatever the entity tracker last sent.
         if (!isPlanted() && caster != null) {
@@ -217,11 +217,13 @@ public class ProtegoShieldEntity extends Entity implements GeoEntity {
     }
 
     /** Mobile shields ride the caster: a disc out in front on their aim, a dome centred on them. */
-    private void followCaster(Player caster) {
+    private void followCaster(LivingEntity caster) {
         if (tier().frontalOnly()) {
-            Vec3 aim = horizontalAim(caster.getYRot());
+            // A mob's body lags behind its aim; its head is what it duels with.
+            float yaw = caster instanceof Player ? caster.getYRot() : caster.getYHeadRot();
+            Vec3 aim = horizontalAim(yaw);
             setPos(caster.getX() + aim.x * DISC_OFFSET, caster.getY(), caster.getZ() + aim.z * DISC_OFFSET);
-            setYRot(caster.getYRot());
+            setYRot(yaw);
         } else {
             setPos(caster.position());
         }
@@ -401,7 +403,7 @@ public class ProtegoShieldEntity extends Entity implements GeoEntity {
         if (swallow || !canDeflect) {
             bolt.discard();
         } else {
-            deflect(bolt, impact, caster);
+            deflect(bolt, impact);
         }
         ProtegoFeedback.spellImpact(level, this, impact, swallow);
         if (swallow) {
@@ -417,7 +419,7 @@ public class ProtegoShieldEntity extends Entity implements GeoEntity {
     }
 
     /** Reflects a bolt off the sphere at the point it entered, and hands it to the shield's caster. */
-    private void deflect(SpellProjectileEntity bolt, Vec3 impact, @Nullable ServerPlayer caster) {
+    private void deflect(SpellProjectileEntity bolt, Vec3 impact) {
         Vec3 motion = bolt.getDeltaMovement();
         Vec3 normal = impact.subtract(centre());
         if (motion.lengthSqr() < 1.0e-6 || normal.lengthSqr() < 1.0e-6) {
@@ -429,6 +431,7 @@ public class ProtegoShieldEntity extends Entity implements GeoEntity {
         // Put it back on the surface facing out, so it leaves rather than re-entering next tick.
         bolt.setPos(impact.add(normal.scale(0.05)));
         bolt.setDeltaMovement(reflected);
+        LivingEntity caster = findCaster();
         if (caster != null) {
             bolt.setOwner(caster);
         }
@@ -513,7 +516,7 @@ public class ProtegoShieldEntity extends Entity implements GeoEntity {
             if (!tier.coversAllies() || !covers(victim)) {
                 return false;
             }
-            Player caster = findCaster();
+            LivingEntity caster = findCaster();
             if (caster == null || !ProtegoWardManager.isAlly(caster, victim)) {
                 return false;
             }
@@ -620,9 +623,14 @@ public class ProtegoShieldEntity extends Entity implements GeoEntity {
     }
 
     /** The caster as seen from either side — the client needs them too, to follow them smoothly. */
-    public @Nullable Player findCaster() {
+    public @Nullable LivingEntity findCaster() {
         UUID casterId = getCasterUuid();
-        return casterId == null ? null : level().getPlayerByUUID(casterId);
+        if (casterId == null) {
+            return null;
+        }
+        Player player = level().getPlayerByUUID(casterId);
+        // Wizards who are not players raise shields too (WizardCasting).
+        return player != null ? player : level().getEntity(casterId) instanceof LivingEntity living ? living : null;
     }
 
     public @Nullable ServerPlayer getServerCaster(ServerLevel level) {

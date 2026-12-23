@@ -1,0 +1,19 @@
+{
+  "_comment": "Raises Inferi when hurt.",
+  "side": "dark",
+  "outfit": [
+    { "item": "wizards_and_beasts:death_eater_robe_chest", "livery": "wizards_and_beasts:blighted", "rank": 1 }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 8 },
+    { "spell": "wizards_and_beasts:diffindo", "weight": 8 },
+    { "spell": "wizards_and_beasts:sectumsempra", "weight": 4 },
+    { "spell": "wizards_and_beasts:langlock", "weight": 4 }
+  ],
+  "faces": ["dark_corpse_caller"],
+  "health": 28.0,
+  "cast_interval": 48,
+  "shield": 0.25,
+  "weight": 4,
+  "calls_inferi": true
+}

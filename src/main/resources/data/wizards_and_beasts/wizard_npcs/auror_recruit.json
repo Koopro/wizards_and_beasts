@@ -1,0 +1,17 @@
+{
+  "_comment": "Still in training: three years of it before anybody is an Auror (Order of the Phoenix ch. 29).",
+  "side": "auror",
+  "outfit": [
+    { "item": "wizards_and_beasts:auror_robe_chest" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:stupefy", "weight": 8 },
+    { "spell": "wizards_and_beasts:expelliarmus", "weight": 10 },
+    { "spell": "wizards_and_beasts:flipendo", "weight": 6 }
+  ],
+  "health": 20.0,
+  "power": 0.6,
+  "cast_interval": 60,
+  "shield": 0.15,
+  "weight": 12
+}

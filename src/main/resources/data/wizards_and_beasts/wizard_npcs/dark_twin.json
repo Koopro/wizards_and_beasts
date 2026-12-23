@@ -1,0 +1,17 @@
+{
+  "_comment": "They come in pairs.",
+  "side": "dark",
+  "outfit": [
+    { "item": "wizards_and_beasts:death_eater_robe_chest", "rank": 1 }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:stupefy", "weight": 8 },
+    { "spell": "wizards_and_beasts:diffindo", "weight": 8 },
+    { "spell": "wizards_and_beasts:confringo", "weight": 5 },
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 6 },
+    { "spell": "wizards_and_beasts:expelliarmus", "weight": 5 }
+  ],
+  "faces": ["dark_twin"],
+  "cast_interval": 38,
+  "weight": 5
+}

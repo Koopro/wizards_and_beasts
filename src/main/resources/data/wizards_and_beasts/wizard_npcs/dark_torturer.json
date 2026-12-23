@@ -1,0 +1,20 @@
+{
+  "_comment": "Ash mask, black gloves, and the Cruciatus Curse.",
+  "side": "dark",
+  "outfit": [
+    { "item": "wizards_and_beasts:death_eater_robe_chest", "rank": 1, "hood": true },
+    { "item": "wizards_and_beasts:death_eater_mask_5" },
+    { "item": "wizards_and_beasts:gloves", "livery": "wizards_and_beasts:leather_black" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:crucio", "weight": 14 },
+    { "spell": "wizards_and_beasts:diffindo", "weight": 6 },
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 6 },
+    { "spell": "wizards_and_beasts:sectumsempra", "weight": 4 }
+  ],
+  "health": 30.0,
+  "power": 1.0,
+  "cast_interval": 36,
+  "shield": 0.35,
+  "weight": 3
+}

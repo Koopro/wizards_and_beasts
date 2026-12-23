@@ -1,0 +1,17 @@
+{
+  "_comment": "Black robes that smell of the cauldron.",
+  "side": "dark",
+  "outfit": [
+    { "item": "wizards_and_beasts:potioneer_coat_chest" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:confundo", "weight": 10 },
+    { "spell": "wizards_and_beasts:tarantallegra", "weight": 8 },
+    { "spell": "wizards_and_beasts:diffindo", "weight": 6 },
+    { "spell": "wizards_and_beasts:langlock", "weight": 6 }
+  ],
+  "faces": ["dark_poisoner"],
+  "cast_interval": 44,
+  "shield": 0.4,
+  "weight": 5
+}

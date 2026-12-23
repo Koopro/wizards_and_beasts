@@ -32,6 +32,10 @@ public final class SpellCombatControlHandler {
 
     public static void applyExpelliarmusDisarm(ServerLevel level, LivingEntity target, ServerPlayer attacker) {
         if (target.getMainHandItem().isEmpty()) return;
+        if (target instanceof at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity wizard) {
+            wizard.disarm(level, target.getLookAngle().reverse());
+            return;
+        }
         ItemStack dropped = target.getMainHandItem().copy();
         target.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         ItemEntity itemEntity = new ItemEntity(level,

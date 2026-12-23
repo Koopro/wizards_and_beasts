@@ -1,0 +1,20 @@
+{
+  "_comment": "One of the older cause.",
+  "side": "dark",
+  "outfit": [
+    { "item": "wizards_and_beasts:travel_coat_chest", "livery": "wizards_and_beasts:coat_charcoal" },
+    { "item": "wizards_and_beasts:scarf" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:stupefy", "weight": 8 },
+    { "spell": "wizards_and_beasts:confringo", "weight": 8 },
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 6 },
+    { "spell": "wizards_and_beasts:flipendo", "weight": 6 }
+  ],
+  "faces": ["dark_acolyte"],
+  "health": 26.0,
+  "power": 0.9,
+  "cast_interval": 36,
+  "shield": 0.45,
+  "weight": 5
+}

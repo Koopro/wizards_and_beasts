@@ -1,0 +1,20 @@
+{
+  "_comment": "A silver hand and no courage.",
+  "side": "dark",
+  "outfit": [
+    { "item": "wizards_and_beasts:waistcoat_suit_chest", "livery": "wizards_and_beasts:suit_charcoal", "rank": 1 }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 8 },
+    { "spell": "wizards_and_beasts:confundo", "weight": 8 },
+    { "spell": "wizards_and_beasts:diffindo", "weight": 6 },
+    { "spell": "wizards_and_beasts:expelliarmus", "weight": 6 }
+  ],
+  "faces": ["dark_traitor"],
+  "health": 22.0,
+  "power": 0.7,
+  "cast_interval": 50,
+  "shield": 0.5,
+  "scale": 0.94,
+  "weight": 4
+}

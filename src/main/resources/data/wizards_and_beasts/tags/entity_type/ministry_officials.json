@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "wizards_and_beasts:goblin_teller"
+    "wizards_and_beasts:goblin_teller",
+    "wizards_and_beasts:auror"
   ]
 }

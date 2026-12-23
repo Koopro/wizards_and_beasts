@@ -1,0 +1,190 @@
+package at.koopro.wizardsandbeasts.entity.wizard;
+
+import at.koopro.wizardsandbeasts.entity.spell.ProtegoShieldEntity;
+import at.koopro.wizardsandbeasts.entity.spell.SpellProjectileEntity;
+import at.koopro.wizardsandbeasts.module.Module;
+import at.koopro.wizardsandbeasts.module.ModuleManager;
+import at.koopro.wizardsandbeasts.network.spell.SpellCueS2CPayload;
+import at.koopro.wizardsandbeasts.registry.ModSounds;
+import at.koopro.wizardsandbeasts.spell.core.JsonSpell;
+import at.koopro.wizardsandbeasts.spell.core.Spell;
+import at.koopro.wizardsandbeasts.spell.core.SpellCategory;
+import at.koopro.wizardsandbeasts.spell.core.Spells;
+import at.koopro.wizardsandbeasts.spell.core.CastType;
+import at.koopro.wizardsandbeasts.spell.effect.SpellEffectContext;
+import at.koopro.wizardsandbeasts.spell.effect.SpellEffectRunner;
+import at.koopro.wizardsandbeasts.spell.protego.ProtegoTier;
+import at.koopro.wizardsandbeasts.spell.protego.ProtegoWardManager;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The magic of wizards who are not players. They send the mod's own spells: the same bolts, effects, shields and
+ * clashes a player's cast makes, without the player's side of it (loadout, proficiency, cooldowns, the Trace).
+ */
+@NullMarked
+public final class WizardCasting {
+
+    /** Farthest a duellist casts from. */
+    public static final double RANGE = 22.0;
+    private static final float SHIELD_INTEGRITY = 10.0f;
+    private static final int SHIELD_TICKS = 50;
+
+    private WizardCasting() {}
+
+    /** Whether a wizard who is not a player can cast this now: it exists, is written, is of a kind they send, and its module is on. */
+    public static boolean castable(@Nullable Spell spell) {
+        if (!(spell instanceof JsonSpell json) || !spell.isImplemented()
+                || !ModuleManager.isEnabled(Module.WANDS_AND_SPELLS)
+                || spell.getCategory() == SpellCategory.DARK_ARTS && !ModuleManager.isEnabled(Module.DARK_ARTS)) {
+            return false;
+        }
+        CastType type = json.definition().castType();
+        return type == CastType.PROJECTILE || type == CastType.BEAM_CHANNEL;
+    }
+
+    /** One of the kind's spells, by weight; null when none of them can be cast right now. */
+    public static @Nullable Spell choose(RandomSource random, WizardNpcType kind, LivingEntity target) {
+        int total = 0;
+        for (WizardNpcType.SpellChoice choice : kind.spells()) {
+            total += weight(choice, target);
+        }
+        if (total <= 0) {
+            return null;
+        }
+        int roll = random.nextInt(total);
+        for (WizardNpcType.SpellChoice choice : kind.spells()) {
+            roll -= weight(choice, target);
+            if (roll < 0) {
+                return Spells.byId(choice.spell());
+            }
+        }
+        return null;
+    }
+
+    private static int weight(WizardNpcType.SpellChoice choice, LivingEntity target) {
+        Spell spell = Spells.byId(choice.spell());
+        if (!castable(spell)) {
+            return 0;
+        }
+        // Nobody disarms an empty hand.
+        return spell.getProperties() != null && spell.getProperties().disarms() && target.getMainHandItem().isEmpty()
+                ? 0 : choice.weight();
+    }
+
+    /** The spell leaves the wand. */
+    public static void cast(ServerLevel level, DuellingWizardEntity caster, LivingEntity target, Spell spell,
+                            float power) {
+        caster.swing(InteractionHand.MAIN_HAND);
+        SoundEvent sound = spell.getProperties() == null ? null : spell.getProperties().getCastSound();
+        level.playSound(null, caster.blockPosition(), sound != null ? sound : ModSounds.SPELL_CAST_COMBAT.get(),
+                SoundSource.HOSTILE, 0.8f, 0.95f + level.getRandom().nextFloat() * 0.15f);
+        if (spell instanceof JsonSpell json && json.definition().castType() != CastType.PROJECTILE) {
+            reach(level, caster, target, spell, power);
+            return;
+        }
+        SpellProjectileEntity bolt = new SpellProjectileEntity(level, caster, spell.getId());
+        bolt.setDamageMultiplier(power);
+        float speed = spell instanceof JsonSpell json ? json.definition().projectileSpeed() : spell.getProjectileSpeed();
+        Vec3 aim = target.getBoundingBox().getCenter().subtract(bolt.position());
+        // Lead a moving target a little; a duellist who sidesteps late is still missed.
+        aim = aim.add(target.getKnownMovement().multiply(1, 0, 1).scale(aim.length() / Math.max(0.5, speed) * 0.6));
+        bolt.shoot(aim.x, aim.y + aim.horizontalDistance() * 0.01, aim.z, speed, 3.0f);
+        level.addFreshEntity(bolt);
+    }
+
+    /** A spell with no bolt (the Cruciatus Curse): a line from wand to target that lands unless a shield stands there. */
+    private static void reach(ServerLevel level, DuellingWizardEntity caster, LivingEntity target, Spell spell,
+                              float power) {
+        Vec3 wand = caster.getEyePosition().add(caster.getLookAngle().scale(0.7)).subtract(0, 0.25, 0);
+        Vec3 to = target.getBoundingBox().getCenter();
+        SpellCueS2CPayload.send(level, spell.getId(), SpellCueS2CPayload.Stage.LINE, wand, to.subtract(wand),
+                caster.getId());
+        ProtegoShieldEntity shield = ProtegoWardManager.findProtector(target, caster, wand);
+        if (shield != null) {
+            shield.absorbDamage(level, Math.max(4.0f, spell.getBaseDamage() * power), wand,
+                    spell.getCategory() == SpellCategory.DARK_ARTS);
+            return;
+        }
+        float damage = caster.temper(target, spell.getBaseDamage() * power);
+        if (damage > 0.0f) {
+            target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), damage);
+        }
+        SpellEffectRunner.run(spell, SpellEffectContext.ofTarget(caster, target, level));
+        SpellCueS2CPayload.send(level, spell.getId(), SpellCueS2CPayload.Stage.HIT_ENTITY, to,
+                wand.subtract(to).normalize(), caster.getId());
+    }
+
+    /** A plain Shield Charm in front of the caster. */
+    static boolean raiseShield(ServerLevel level, DuellingWizardEntity caster) {
+        if (!ModuleManager.isEnabled(Module.WANDS_AND_SPELLS) || ProtegoWardManager.shieldOf(caster) != null) {
+            return false;
+        }
+        ProtegoShieldEntity shield = ProtegoShieldEntity.raise(level, caster, ProtegoTier.byIndex(0), false,
+                SHIELD_INTEGRITY, SHIELD_TICKS);
+        level.addFreshEntity(shield);
+        ProtegoWardManager.register(caster.getUUID(), shield.getId());
+        caster.swing(InteractionHand.MAIN_HAND);
+        level.playSound(null, caster.blockPosition(), ModSounds.SPELL_CAST_DEFENSE.get(), SoundSource.HOSTILE, 0.8f, 1.0f);
+        return true;
+    }
+
+    // ── Apparition ──
+
+    /**
+     * Somewhere to stand between {@code min} and {@code max} blocks from {@code around}, on ground near its height;
+     * null when a dozen tries find none.
+     */
+    public static @Nullable Vec3 standingSpot(ServerLevel level, Vec3 around, double min, double max, Entity who) {
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < 12; i++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double distance = min + random.nextDouble() * (max - min);
+            BlockPos column = BlockPos.containing(around.x + Math.cos(angle) * distance, around.y,
+                    around.z + Math.sin(angle) * distance);
+            if (!level.isLoaded(column)) {
+                continue;
+            }
+            for (int dy = 3; dy >= -4; dy--) {
+                BlockPos feet = column.above(dy);
+                if (level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP)
+                        && level.getFluidState(feet).isEmpty()
+                        && level.noCollision(who, who.getType().getDimensions()
+                                .makeBoundingBox(Vec3.atBottomCenterOf(feet)))) {
+                    return Vec3.atBottomCenterOf(feet);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The crack and the smoke of Apparating, at either end. */
+    public static void crack(ServerLevel level, Vec3 at) {
+        level.playSound(null, BlockPos.containing(at), ModSounds.APPARITION_CRACK_WIZARD.get(), SoundSource.NEUTRAL,
+                1.0f, 1.0f);
+        level.sendParticles(ParticleTypes.POOF, at.x, at.y + 1.0, at.z, 12, 0.3, 0.6, 0.3, 0.02);
+    }
+
+    /** Apparates a duellist to between {@code min} and {@code max} blocks from {@code around}. */
+    static boolean blink(ServerLevel level, DuellingWizardEntity wizard, Vec3 around, double min, double max) {
+        Vec3 to = standingSpot(level, around, min, max, wizard);
+        if (to == null) {
+            return false;
+        }
+        crack(level, wizard.position());
+        wizard.teleportTo(to.x, to.y, to.z);
+        wizard.getNavigation().stop();
+        crack(level, to);
+        return true;
+    }
+}

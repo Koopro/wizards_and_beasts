@@ -1,0 +1,19 @@
+{
+  "_comment": "Big, and of few words.",
+  "side": "dark",
+  "outfit": [
+    { "item": "wizards_and_beasts:death_eater_robe_chest" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:flipendo", "weight": 12 },
+    { "spell": "wizards_and_beasts:confringo", "weight": 8 },
+    { "spell": "wizards_and_beasts:diffindo", "weight": 5 }
+  ],
+  "faces": ["dark_brute"],
+  "health": 36.0,
+  "power": 1.1,
+  "cast_interval": 60,
+  "shield": 0.1,
+  "scale": 1.08,
+  "weight": 7
+}

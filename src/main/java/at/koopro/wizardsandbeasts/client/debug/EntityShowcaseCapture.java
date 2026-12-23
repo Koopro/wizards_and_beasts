@@ -9,6 +9,7 @@ import net.minecraft.world.effect.MobEffects;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.ability.PlayerAbilityHelper;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
+import at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity;
 import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.CameraType;
@@ -142,7 +143,8 @@ public final class EntityShowcaseCapture {
     /**
      * One line of the list: the entity id, the size of what is drawn (for framing), and {@code key=value} words. A
      * settlement person takes {@code role=<id> person=<n>} (who they are, so their own skin is drawn) and {@code
-     * with=<role>:<n>;…} (more people in a row beside them, for a group shot).
+     * with=<role>:<n>;…} (more people in a row beside them, for a group shot). An Auror or Dark wizard takes {@code
+     * kind=<id>}, {@code stance=ready|casting}, {@code with=<kind>;…} and, beside {@code fight=}, {@code foekind=}.
      */
     private record Entry(Identifier id, float height, float size, Map<String, String> props) {
         static Entry parse(String line) {
@@ -172,6 +174,9 @@ public final class EntityShowcaseCapture {
             }
             if (props.containsKey("role")) {
                 stem += "_" + props.get("role") + "_" + props.getOrDefault("person", "0");
+            }
+            if (props.containsKey("kind")) {
+                stem += "_" + props.get("kind");
             }
             return props.containsKey("with") ? stem + "_group" : stem;
         }
@@ -470,6 +475,8 @@ public final class EntityShowcaseCapture {
             }
             if (action != null && current.frame() == 0 && subject instanceof GenericBeastEntity beast) {
                 act(beast, action.endsWith("+") ? action.substring(0, action.length() - 1) : action);
+            } else if (current.frame() == 0 && "fight".equals(action) && subject instanceof DuellingWizardEntity wizard) {
+                duel(wizard, foe(level));
             } else if (action != null && current.frame() == 0 && action.startsWith("@") && action.contains("/")
                     && subject instanceof software.bernie.geckolib.animatable.GeoEntity geo) {
                 // `@controller/clip`: any triggerable clip, for creatures with their own controllers (the Phoenix).
@@ -611,8 +618,27 @@ public final class EntityShowcaseCapture {
         if (entity instanceof SettlementNpcEntity npc && entry.props().containsKey("role")) {
             dress(npc, entry.props().get("role"), entry.props().getOrDefault("person", "0"));
         }
+        if (entity instanceof DuellingWizardEntity wizard) {
+            stage(wizard, entry.props().get("kind"), entry.props().get("stance"));   // kind=auror_senior stance=casting
+        }
         String with = entry.props().get("with");
-        if (with != null) {
+        if (with != null && entity instanceof DuellingWizardEntity wizard) {
+            // with=<kind>;<kind>…: the rest of a squad, as below.
+            String[] others = with.split(";");
+            for (int i = 0; i < others.length; i++) {
+                if (wizard.getType().create(level, EntitySpawnReason.COMMAND) instanceof DuellingWizardEntity other) {
+                    other.setNoAi(true);
+                    other.setSilent(true);
+                    other.addTag(TAG);
+                    other.addTag(TAG + "_crowd");
+                    stage(other, others[i], entry.props().get("stance"));
+                    other.snapTo(0.5 + 1.1 * (i / 2 + 1) * (i % 2 == 0 ? 1 : -1), STAGE_Y, 0.5, 0.0F, 0.0F);
+                    other.setYHeadRot(0.0F);
+                    other.setYBodyRot(0.0F);
+                    level.addFreshEntity(other);
+                }
+            }
+        } else if (with != null) {
             // The rest of the group, shoulder to shoulder either side of the subject, all facing the same way.
             String[] others = with.split(";");
             for (int i = 0; i < others.length; i++) {
@@ -649,6 +675,9 @@ public final class EntityShowcaseCapture {
             entity.setYHeadRot(-90.0F);
             entity.setYBodyRot(-90.0F);
             Entity foe = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(fight)).create(level, EntitySpawnReason.COMMAND);
+            if (foe instanceof DuellingWizardEntity wizard) {
+                stage(wizard, entry.props().get("foekind"), null);
+            }
             if (foe instanceof Mob mob) {
                 mob.setNoAi(true);
                 mob.setSilent(true);
@@ -680,6 +709,28 @@ public final class EntityShowcaseCapture {
     private static void dress(SettlementNpcEntity npc, String role, String person) {
         npc.setRoleId(WizardsAndBeastsMod.MODID + ":" + role);
         npc.setCustomName(Component.translatable("npc." + WizardsAndBeastsMod.MODID + "." + role + ".name." + person));
+    }
+
+    /** Both AIs on and each the other's target: a duel by their own goals. A foe that is no wizard stays as staged. */
+    private static void duel(DuellingWizardEntity wizard, Entity foe) {
+        wizard.setNoAi(false);
+        if (foe instanceof LivingEntity target) {
+            wizard.setTarget(target);
+        }
+        if (foe instanceof DuellingWizardEntity other) {
+            other.setNoAi(false);
+            other.setTarget(wizard);
+        }
+    }
+
+    /** A duelling wizard of a chosen kind, with the wand arm held as it is while they duel. */
+    private static void stage(DuellingWizardEntity wizard, String kind, String stance) {
+        if (kind != null) {
+            wizard.become(Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, kind));
+        }
+        if (stance != null) {
+            wizard.setStance(DuellingWizardEntity.Stance.valueOf(stance.toUpperCase(java.util.Locale.ROOT)));
+        }
     }
 
     private static Entity yardstick(ServerLevel level) {

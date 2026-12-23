@@ -1,0 +1,19 @@
+{
+  "_comment": "Wild, and fond of the Cruciatus Curse.",
+  "side": "dark",
+  "outfit": [
+    { "item": "wizards_and_beasts:ritual_robe_chest", "rank": 1 }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:crucio", "weight": 10 },
+    { "spell": "wizards_and_beasts:diffindo", "weight": 8 },
+    { "spell": "wizards_and_beasts:confringo", "weight": 8 },
+    { "spell": "wizards_and_beasts:sectumsempra", "weight": 3 }
+  ],
+  "faces": ["dark_fanatic"],
+  "health": 30.0,
+  "power": 1.0,
+  "cast_interval": 30,
+  "shield": 0.3,
+  "weight": 4
+}

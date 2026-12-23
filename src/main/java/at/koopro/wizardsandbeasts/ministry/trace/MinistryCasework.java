@@ -6,6 +6,7 @@ import at.koopro.wizardsandbeasts.currency.billing.GringottsBilling;
 import at.koopro.wizardsandbeasts.currency.billing.MoneyFlow;
 import at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
+import at.koopro.wizardsandbeasts.entity.wizard.DarkWizardEntity;
 import at.koopro.wizardsandbeasts.feedback.NoticeKind;
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.ministry.MinistryRecords;
@@ -652,6 +653,9 @@ public final class MinistryCasework {
         if (entity instanceof Mob mob) {
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
             mob.setPersistenceRequired();
+        }
+        if (entity instanceof DarkWizardEntity dark) {
+            dark.becomeCulprit(level, template.variant(), template.escort());
         }
         entity.setCustomName(Component.translatable(KEY + "suspect_name"));
         entity.setGlowingTag(true);

@@ -135,7 +135,7 @@ public final class ProtegoWardManager {
         if (owner != null && casterId.equals(owner.getUUID())) {
             return true;
         }
-        Player caster = shield.findCaster();
+        LivingEntity caster = shield.findCaster();
         return caster != null && owner != null && owner.isAlliedTo(caster);
     }
 
@@ -145,13 +145,13 @@ public final class ProtegoWardManager {
      * <p>Teams and tame pets are the reliable signal ({@code isAlliedTo} covers both). Where there
      * are no teams there is nothing to read, so every player counts as a friend — that is the
      * co-operative default the dome has always had, and the fallback disappears the moment anybody
-     * puts a scoreboard team on the caster.
+     * puts a scoreboard team on the caster. A caster who is not a player shelters their own side only.
      */
-    public static boolean isAlly(@NonNull Player caster, @NonNull LivingEntity other) {
+    public static boolean isAlly(@NonNull LivingEntity caster, @NonNull LivingEntity other) {
         if (other == caster || other.isAlliedTo(caster)) {
             return true;
         }
-        return caster.getTeam() == null && other instanceof Player;
+        return caster instanceof Player && caster.getTeam() == null && other instanceof Player;
     }
 
     /** Drops the caster's current shield quietly, because they are raising another one. */

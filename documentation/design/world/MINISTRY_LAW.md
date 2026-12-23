@@ -59,6 +59,7 @@ informed choice.
 | Contest / prove innocence | `… contest` | a charge short of its standard is dismissed (`insufficient_evidence`); danger, licensed practice and Hogwarts excuse as before |
 | Surrender | `surrender [contest\|guilty]` after the summons lapsed | treated better than capture: no forced confiscation |
 | Evade | keep away from the last report | Aurors search the last known spot; after 10 fruitless searches the case goes **cold** until a new report |
+| Duel or run | a search that finds you brings Aurors in person (below) | driven off or outrun: one fruitless search; brought down: capture; striking them: `auror_assault` |
 | Appeal | `appeal` within `ministryAppealWindowDays` (3) | fee `ministryAppealFeeKnuts` (5 G), refunded if reduced/overturned; overturn withdraws the offence and its heat, forgives or refunds the fine, returns the wand, lifts suspensions |
 | Pay | `fine pay` / automatic vault sweep | unchanged |
 | Bribe | fence service `bribe_clerk` (Knockturn, trusted contact) | only while INVESTIGATING and nothing dark; caught → `bribery_of_official` (15 G) and an immediate summons. `ministryBribery` |
@@ -90,7 +91,20 @@ expires, the default). Refused while suspended, with an open case, or to a wizar
 whatever copy is carried — the Apparition flag included. Dark convictions suspend restricted magic and Auror
 training; any confiscation suspends Apparition; an Azkaban referral suspends four.
 
-## Aurors
+## The Aurors who come
+
+A search that finds a wizard (not in creative or spectator) sends a squad instead of a verdict (`AurorSquads`). The
+wanted level sets how many and which kinds may come (`min_wanted` in `wizard_npcs/`), a lapsed summons adds one, four
+at most. They Apparate in 7 to 12 blocks away and wait three seconds.
+
+- **Surrender**: use an empty hand on one of them. The case is answered as contested.
+- **Arrest**: stunned, petrified or badly hurt with an Auror within 5 blocks for three seconds. Their spells never kill.
+- **Away**: 48 blocks from all of them, two minutes, another dimension, or all of them driven off (a beaten Auror
+  Disapparates). The search counts as fruitless and the case stays open.
+
+Squads are not saved; the case is, and sends them out again. Everything after the arrest is `MinistryTrace.arrest`.
+
+## Player Aurors
 
 Anyone with the Auror profession or Ministry rank ≥ Auror (`ministryPlayerAurors`). `/wandb ministry casework`:
 board, take (hold 3 days, 3 at once), drop, examine, interview, apprehend. Career track `career_tracks/auror.json`
@@ -100,7 +114,7 @@ writes `MinistryRank.AUROR` on the record (`ministry_rank` on a career rank).
 **Posted cases** (`ministry_cases/*.json`, `ministryNpcCases`): when an Auror reads the board and fewer than three
 are posted, the Office posts one near a village 200–600 blocks away. Examine the scene (bearing and distance to
 the hideout), follow the trail, or ask villagers nearby; once identified the culprit is waiting at the hideout,
-glowing. A blow that would bring them down from the Auror holding the case takes them alive (bounty,
+glowing. The culprit is a `dark_wizard` of the template's `variant`, with the `escort` it lists, and duels back. A blow that would bring them down from the Auror holding the case takes them alive (bounty,
 `MoneyFlow.MINISTRY_BOUNTY`); a stunned culprit within 8 blocks is taken; a dead one fails the case.
 
 ## Admin
@@ -136,6 +150,7 @@ the sailors' passage are ORIGINAL DESIGN.
 
 ## Not done
 
+- Dark wizards do not spawn by themselves: only posted cases and the spawn egg bring them.
 - No GUI for casework or the dossier; both are chat with clickable buttons.
 - Credit for closing a case is given only if the Auror is online when it closes.
 - Ministry clerks are not `ministry_officials`, so officials are still only goblin tellers.

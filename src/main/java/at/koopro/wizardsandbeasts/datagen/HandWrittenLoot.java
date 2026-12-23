@@ -14,8 +14,8 @@ import java.util.Set;
 public final class HandWrittenLoot {
 
     public static final Set<String> ENTITY_TABLES = Set.of(
-            "acromantula", "antipodean_opaleye", "augurey", "baby_niffler", "basilisk", "bowtruckle", "bundimun",
-            "chinese_fireball", "common_welsh_green", "cornish_pixie", "demiguise", "erumpent", "ghoul",
+            "acromantula", "antipodean_opaleye", "augurey", "auror", "baby_niffler", "basilisk", "bowtruckle", "bundimun",
+            "chinese_fireball", "common_welsh_green", "cornish_pixie", "dark_wizard", "demiguise", "erumpent", "ghoul",
             "giant_squid", "golden_snidget", "granian", "hebridean_black", "hidebehind", "hippogriff",
             "horned_serpent", "household_elf", "hungarian_horntail", "inferius", "lobalug", "matagot", "mooncalf",
             "murtlap", "niffler", "norwegian_ridgeback", "occamy", "peeves", "peruvian_vipertooth", "phoenix",

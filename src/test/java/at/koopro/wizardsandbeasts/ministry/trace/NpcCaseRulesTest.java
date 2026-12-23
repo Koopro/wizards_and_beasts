@@ -7,7 +7,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -61,9 +63,9 @@ class NpcCaseRulesTest {
         Identifier hard = Identifier.fromNamespaceAndPath("wizards_and_beasts", "hard");
         NpcCaseTemplates.replaceAll(Map.of(
                 easy, new NpcCaseTemplates.Template(Identifier.withDefaultNamespace("witch"), "confundo",
-                        LegalClass.RESTRICTED, 290L, 0, 10),
+                        LegalClass.RESTRICTED, 290L, 0, 10, Optional.empty(), List.of()),
                 hard, new NpcCaseTemplates.Template(Identifier.withDefaultNamespace("illusioner"), "imperio",
-                        LegalClass.UNFORGIVABLE, 2465L, 2, 10)));
+                        LegalClass.UNFORGIVABLE, 2465L, 2, 10, Optional.empty(), List.of())));
         RandomSource random = RandomSource.create(42L);
         Set<Identifier> drawn = new HashSet<>();
         for (int i = 0; i < 200; i++) {

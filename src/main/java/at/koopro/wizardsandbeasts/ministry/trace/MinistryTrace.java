@@ -329,11 +329,30 @@ public final class MinistryTrace {
             data.putDossier(wizard, dossier.withOpenCase(Optional.of(CaseRules.afterFruitlessSearch(open, now))));
             return;
         }
-        online.level().playSound(null, online.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE,
+        if (MinistryRecords.get(online).isServingSentence()) {
+            // Already behind bars: the case keeps until they are out.
+            data.putDossier(wizard, dossier.withOpenCase(Optional.of(
+                    open.withNextSearch(CaseRules.nextSearchAfter(now)))));
+            return;
+        }
+        // Somebody who can fight and run gets a squad. In creative nobody can be brought down, and where no Auror
+        // finds room to stand nobody can come: there the arrest is the letter and the hearing.
+        if (!online.isCreative() && !online.isSpectator() && AurorSquads.dispatch(online, open)) {
+            data.putDossier(wizard, dossier.withOpenCase(Optional.of(
+                    open.withNextSearch(now + AurorSquads.STAY_TICKS + CaseRules.AUROR_RESPONSE_TICKS))));
+            return;
+        }
+        arrest(server, data, online, now);
+    }
+
+    /** The Aurors have them: the letter, and the hearing as somebody who was caught. */
+    static void arrest(MinecraftServer server, MinistryCaseData data, ServerPlayer wizard, long now) {
+        wizard.level().playSound(null, wizard.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE,
                 SoundSource.PLAYERS, 0.8f, 1.0f);
-        MinistryPost.send(online, Component.translatable(CASE + "arrested.subject"),
+        MinistryPost.send(wizard, Component.translatable(CASE + "arrested.subject"),
                 Component.translatable(CASE + "arrested.body"));
-        hold(server, data, online, Appearance.CAUGHT, Plea.CONTEST, now);
+        hold(server, data, wizard, Appearance.CAUGHT, Plea.CONTEST, now);
+        data.collectGarbage();
     }
 
     // ── the wizard's side ──

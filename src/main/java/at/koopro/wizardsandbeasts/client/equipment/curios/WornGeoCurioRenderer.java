@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NullMarked;
 import software.bernie.geckolib.animatable.client.GeoRenderProvider;
@@ -69,19 +70,36 @@ public final class WornGeoCurioRenderer implements ICurioRenderer {
             // Vanilla draws no cape over an elytra either; the wings take the back.
             return;
         }
+        LivingEntity wearer = slotContext.entity();
+        // A robe under a drawn cape drops its lowered hood: the cape's collar takes that place.
+        boolean capeDrawn = EquipmentAPI.getEquippedCloak(wearer).getItem() instanceof CapeItem
+                && !wearsGlider(renderState);
+        draw(item, stack, wearer, capeDrawn, !EquipmentAPI.getEquippedHat(wearer).isEmpty(), poseStack, collector,
+                packedLight, renderState, parentModel);
+    }
+
+    /**
+     * Draws one piece on a posed humanoid. Also how a wizard who is not a player is dressed
+     * ({@code WizardNpcRenderer}): mobs have no Curios slots, so the caller says what else is worn.
+     */
+    public static void draw(WizardArmorItem item, ItemStack stack, LivingEntity wearer, boolean capeDrawn,
+                            boolean hatWorn, PoseStack poseStack, SubmitNodeCollector collector, int packedLight,
+                            LivingEntityRenderState renderState, HumanoidModel<?> parentModel) {
         EquipmentSlot own = item.armorType().getSlot();
         // An outfit that dresses the legs draws its model once per slot, so GeckoLib shows each slot's bones.
         for (EquipmentSlot slot : item.dressesLegs() && own == EquipmentSlot.CHEST
                 ? new EquipmentSlot[]{EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}
                 : new EquipmentSlot[]{own}) {
-            renderSlot(item, stack, slot, slotContext, poseStack, collector, packedLight, renderState, parentModel);
+            renderSlot(item, stack, slot, wearer, capeDrawn, hatWorn, poseStack, collector, packedLight, renderState,
+                    parentModel);
         }
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void renderSlot(WizardArmorItem item, ItemStack stack, EquipmentSlot slot, SlotContext slotContext,
-                                   PoseStack poseStack, SubmitNodeCollector collector, int packedLight,
-                                   LivingEntityRenderState renderState, HumanoidModel<?> parentModel) {
+    private static void renderSlot(WizardArmorItem item, ItemStack stack, EquipmentSlot slot, LivingEntity wearer,
+                                   boolean capeDrawn, boolean hatWorn, PoseStack poseStack, SubmitNodeCollector collector,
+                                   int packedLight, LivingEntityRenderState renderState,
+                                   HumanoidModel<?> parentModel) {
         GeoArmorRenderer renderer = GeoRenderProvider.of(stack).getGeoArmorRenderer(stack, slot);
         if (renderer == null) {
             return;
@@ -100,18 +118,14 @@ public final class WornGeoCurioRenderer implements ICurioRenderer {
 
         GeoRenderState geoState = (GeoRenderState) pieceState;
         renderer.fillRenderState(item,
-                new GeoArmorRenderer.RenderData(stack, slot, slotContext.entity(), parentModel),
+                new GeoArmorRenderer.RenderData(stack, slot, wearer, parentModel),
                 geoState, renderState.partialTick);
         geoState.addGeckolibData(CapturedBodyPose.TICKET, CapturedBodyPose.capture(parentModel));
         if (item instanceof CapeItem) {
             geoState.addGeckolibData(CapeRenderer.MOTION, capeMotion(renderState));
         } else {
-            // A robe under a drawn cape drops its lowered hood: the cape's collar takes that place.
-            boolean capeDrawn = EquipmentAPI.getEquippedCloak(slotContext.entity()).getItem() instanceof CapeItem
-                    && !wearsGlider(renderState);
             geoState.addGeckolibData(WizardArmorRenderer.CAPE_WORN, capeDrawn);
-            geoState.addGeckolibData(WizardArmorRenderer.HAT_WORN,
-                    !EquipmentAPI.getEquippedHat(slotContext.entity()).isEmpty());
+            geoState.addGeckolibData(WizardArmorRenderer.HAT_WORN, hatWorn);
         }
 
         renderer.performRenderPass(geoState, poseStack, collector,

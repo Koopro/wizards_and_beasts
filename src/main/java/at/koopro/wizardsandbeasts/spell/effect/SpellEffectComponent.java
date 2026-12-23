@@ -593,15 +593,16 @@ public sealed interface SpellEffectComponent permits
                 return;
             }
             String canonicalId = swapTarget.getId();
-            PlayerSpellData data = ctx.caster().getData(ModAttachments.SPELL_DATA.get());
+            if (!(ctx.caster() instanceof net.minecraft.server.level.ServerPlayer caster)) return;
+            PlayerSpellData data = caster.getData(ModAttachments.SPELL_DATA.get());
             if (learn) {
                 // The trace that taught the parent taught this too (SpellLearningService.companionsOf);
                 // this only fills the gap for a save that knew the parent before tracing existed.
                 at.koopro.wizardsandbeasts.spell.learning.SpellLearningService
-                        .teachCompanionOfKnownSpell(ctx.caster(), swapTarget);
+                        .teachCompanionOfKnownSpell(caster, swapTarget);
             }
             data.setLoadoutSpell(data.getActiveSlot(), canonicalId);
-            SpellDataSyncS2CPayload.syncToPlayer(ctx.caster());
+            SpellDataSyncS2CPayload.syncToPlayer(caster);
         }
     }
 
@@ -735,7 +736,9 @@ public sealed interface SpellEffectComponent permits
                         SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 0.7f, 1.6f);
                 boggart.hurt(laughter, 1000.0f);
                 // Laughing at your worst fear is how a wizard alone trains WILLPOWER.
-                at.koopro.wizardsandbeasts.stats.StatTraining.onBoggartBanished(ctx.caster());
+                if (ctx.caster() instanceof net.minecraft.server.level.ServerPlayer caster) {
+                    at.koopro.wizardsandbeasts.stats.StatTraining.onBoggartBanished(caster);
+                }
             }
         }
     }

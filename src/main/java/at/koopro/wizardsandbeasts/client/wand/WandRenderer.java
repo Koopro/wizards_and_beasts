@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.client.wand;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.beam.WandTipTracker;
+import at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity;
 import at.koopro.wizardsandbeasts.item.wand.WandItem;
 import at.koopro.wizardsandbeasts.client.spell.protego.ClientProtegoChargeState;
 import at.koopro.wizardsandbeasts.spell.protego.ProtegoTier;
@@ -160,7 +161,9 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
                 float castTilt = cast == null ? 0f : cast.pose().aim() * cast.weight();
                 float readyTilt = at.koopro.wizardsandbeasts.client.pose.WandReadyPass.READY_WAND_TILT
                         * at.koopro.wizardsandbeasts.client.pose.WandReadyPass.shown(holder.getId());
-                float tilt = Math.max(castTilt, readyTilt);
+                // A duelling wizard has no cast pose; their arm rises with the stance, and the wand comes onto its line with it.
+                float duelTilt = holder instanceof DuellingWizardEntity wizard ? wizard.armRaise(partialTick) : 0f;
+                float tilt = Math.max(duelTilt, Math.max(castTilt, readyTilt));
                 if (tilt > 0f) {
                     renderState.addGeckolibData(CAST_TILT, tilt);
                 }

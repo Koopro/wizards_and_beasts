@@ -1,6 +1,7 @@
 {
-  "_comment": "Muggle-baiting: setting fire to a farmer's hay for the fun of watching him run. Restricted magic in front of Muggles, a trainee case.",
-  "culprit": "minecraft:witch",
+  "_comment": "Muggle-baiting: setting fire to a farmer's hay for the fun of watching him run. Restricted magic in front of Muggles, a trainee case; the culprit is a hanger-on without a mask.",
+  "culprit": "wizards_and_beasts:dark_wizard",
+  "variant": "wizards_and_beasts:dark_recruit",
   "spell": "incendio",
   "legal_class": "restricted",
   "bounty_knuts": 348,

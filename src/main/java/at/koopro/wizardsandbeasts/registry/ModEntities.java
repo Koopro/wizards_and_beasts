@@ -96,6 +96,21 @@ public class ModEntities {
                 at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity::createAttributes);
     }
 
+    /** Aurors, every kind of them; {@code wizard_npcs/} says which. MISC: they are sent, never spawned by a biome. */
+    public static final DeferredHolder<EntityType<?>, EntityType<at.koopro.wizardsandbeasts.entity.wizard.AurorEntity>>
+            AUROR = EntityHelper.register(ENTITY_TYPES, "auror",
+                    at.koopro.wizardsandbeasts.entity.wizard.AurorEntity::new, MobCategory.MISC, 0.6f, 1.8f);
+    /** Death Eaters and other Dark wizards. */
+    public static final DeferredHolder<EntityType<?>, EntityType<at.koopro.wizardsandbeasts.entity.wizard.DarkWizardEntity>>
+            DARK_WIZARD = EntityHelper.register(ENTITY_TYPES, "dark_wizard",
+                    at.koopro.wizardsandbeasts.entity.wizard.DarkWizardEntity::new, MobCategory.MONSTER, 0.6f, 1.8f);
+    static {
+        EntityAttributeBindings.queue(AUROR,
+                at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity::createAttributes);
+        EntityAttributeBindings.queue(DARK_WIZARD,
+                at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity::createAttributes);
+    }
+
     public static final DeferredHolder<EntityType<?>, EntityType<NifflerEntity>> NIFFLER =
             EntityHelper.register(ENTITY_TYPES, "niffler", NifflerEntity::new, MobCategory.CREATURE, 0.6f, 0.6f);
     static { EntityAttributeBindings.queue(NIFFLER, NifflerEntity::createAttributes); }

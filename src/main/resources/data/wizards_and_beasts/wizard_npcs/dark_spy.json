@@ -1,0 +1,18 @@
+{
+  "_comment": "A clerk by day.",
+  "side": "dark",
+  "outfit": [
+    { "item": "wizards_and_beasts:ministry_robe_chest", "livery": "wizards_and_beasts:ministry_charcoal", "rank": 1 },
+    { "item": "wizards_and_beasts:hood", "livery": "wizards_and_beasts:hood_black" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:confundo", "weight": 10 },
+    { "spell": "wizards_and_beasts:stupefy", "weight": 8 },
+    { "spell": "wizards_and_beasts:langlock", "weight": 6 },
+    { "spell": "wizards_and_beasts:expelliarmus", "weight": 6 }
+  ],
+  "faces": ["dark_spy"],
+  "cast_interval": 42,
+  "shield": 0.45,
+  "weight": 5
+}

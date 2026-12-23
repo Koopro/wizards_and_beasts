@@ -1,6 +1,8 @@
 {
-  "_comment": "The Dark Mark cast over a village. Dark magic meant to terrify; the culprit is an illusionist who hides among copies of himself. Senior Auror and above.",
-  "culprit": "minecraft:illusioner",
+  "_comment": "The Dark Mark cast over a village. Dark magic meant to terrify: a Death Eater captain with two masked Death Eaters. Senior Auror and above.",
+  "culprit": "wizards_and_beasts:dark_wizard",
+  "variant": "wizards_and_beasts:death_eater_leader",
+  "escort": ["wizards_and_beasts:death_eater_masked_1", "wizards_and_beasts:death_eater_masked_4"],
   "spell": "morsmordre",
   "legal_class": "dark",
   "bounty_knuts": 1479,

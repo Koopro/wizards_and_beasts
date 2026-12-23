@@ -1,6 +1,7 @@
 {
-  "_comment": "A dark wizard cutting a villager with Sectumsempra. Dark magic; the culprit summons Vexes. Auror rank and above.",
-  "culprit": "minecraft:evoker",
+  "_comment": "A dark wizard cutting a villager with Sectumsempra. Dark magic, and the culprit has more of it. Auror rank and above.",
+  "culprit": "wizards_and_beasts:dark_wizard",
+  "variant": "wizards_and_beasts:dark_fanatic",
   "spell": "sectumsempra",
   "legal_class": "dark",
   "bounty_knuts": 986,

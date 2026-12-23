@@ -1,0 +1,23 @@
+{
+  "_comment": "Leads a squad.",
+  "side": "auror",
+  "outfit": [
+    { "item": "wizards_and_beasts:auror_robe_chest", "rank": 2 },
+    { "item": "wizards_and_beasts:duty_belt" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:stupefy", "weight": 10 },
+    { "spell": "wizards_and_beasts:expelliarmus", "weight": 8 },
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 7 },
+    { "spell": "wizards_and_beasts:petrificus_totalus", "weight": 7 },
+    { "spell": "wizards_and_beasts:langlock", "weight": 4 },
+    { "spell": "wizards_and_beasts:flipendo", "weight": 3 }
+  ],
+  "faces": ["auror_senior"],
+  "health": 30.0,
+  "power": 0.9,
+  "cast_interval": 40,
+  "shield": 0.45,
+  "weight": 10,
+  "min_wanted": 1
+}

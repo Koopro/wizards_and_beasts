@@ -30,6 +30,11 @@ public final class ExpelliarmusDisarmHandler {
         if (caster == null) {
             return;
         }
+        if (target instanceof at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity wizard) {
+            // Not a wand to farm: it spins off and they get it back.
+            wizard.disarm(level, caster.getLookAngle());
+            return;
+        }
         ItemStack held = target.getMainHandItem();
         if (held.isEmpty()) {
             return;

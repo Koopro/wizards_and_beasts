@@ -1,0 +1,24 @@
+{
+  "_comment": "Comes in person only for the worst.",
+  "side": "auror",
+  "outfit": [
+    { "item": "wizards_and_beasts:auror_robe_chest", "rank": 3 },
+    { "item": "wizards_and_beasts:fur_mantle", "livery": "wizards_and_beasts:fur_sable" },
+    { "item": "wizards_and_beasts:spectacles" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:stupefy", "weight": 10 },
+    { "spell": "wizards_and_beasts:expelliarmus", "weight": 8 },
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 7 },
+    { "spell": "wizards_and_beasts:petrificus_totalus", "weight": 7 },
+    { "spell": "wizards_and_beasts:langlock", "weight": 4 },
+    { "spell": "wizards_and_beasts:flipendo", "weight": 3 }
+  ],
+  "faces": ["auror_office_head"],
+  "health": 36.0,
+  "power": 1.0,
+  "cast_interval": 34,
+  "shield": 0.6,
+  "weight": 3,
+  "min_wanted": 4
+}

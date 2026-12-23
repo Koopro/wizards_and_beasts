@@ -1,0 +1,21 @@
+{
+  "_comment": "Pulls the strings and dresses for it.",
+  "side": "dark",
+  "outfit": [
+    { "item": "wizards_and_beasts:dress_robes_chest", "livery": "wizards_and_beasts:dress_black" },
+    { "item": "wizards_and_beasts:fur_mantle", "livery": "wizards_and_beasts:fur_sable" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:expelliarmus", "weight": 8 },
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 8 },
+    { "spell": "wizards_and_beasts:confundo", "weight": 8 },
+    { "spell": "wizards_and_beasts:diffindo", "weight": 6 },
+    { "spell": "wizards_and_beasts:langlock", "weight": 5 }
+  ],
+  "faces": ["dark_pureblood"],
+  "health": 26.0,
+  "power": 0.9,
+  "cast_interval": 38,
+  "shield": 0.55,
+  "weight": 5
+}

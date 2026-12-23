@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
@@ -127,7 +128,18 @@ public class SpellProjectileEntity extends ThrowableProjectile {
         }
         if (damage > 0 && hit instanceof LivingEntity living) {
             at.koopro.wizardsandbeasts.chamber.ChamberEvents.spellStruck(living, owner);
-            living.hurt(level().damageSources().magic(), damage);
+            if (owner instanceof DuellingWizardEntity duellist) {
+                damage = duellist.temper(living, damage);
+            }
+            // Duels name who struck, so whoever is hit knows whom to answer.
+            boolean duel = owner instanceof DuellingWizardEntity || hit instanceof DuellingWizardEntity;
+            if (damage > 0) {
+                living.hurt(duel ? level().damageSources().indirectMagic(this, owner)
+                        : level().damageSources().magic(), damage);
+            }
+        }
+        if (hit instanceof DuellingWizardEntity struckWizard && owner instanceof LivingEntity by) {
+            struckWizard.struckBy(by);
         }
         // An Unforgivable bolt is judged by whom it struck (MinistryTrace.onUnforgivableUse, CANON_AUDIT C-2).
         if (hit instanceof LivingEntity struck && owner instanceof ServerPlayer castBy
@@ -148,8 +160,10 @@ public class SpellProjectileEntity extends ThrowableProjectile {
 
             // Data-driven effect components (Step 3): run the spell's authored effect list against the
             // hit target. No-op for spells without an effects list (all Java spells today).
-            if (owner instanceof ServerPlayer casterPlayer && level() instanceof ServerLevel effectLevel) {
-                SpellEffectRunner.run(cachedSpell, SpellEffectContext.ofTarget(casterPlayer, living, effectLevel)
+            if (owner instanceof LivingEntity caster
+                    && (caster instanceof ServerPlayer || caster instanceof DuellingWizardEntity)
+                    && level() instanceof ServerLevel effectLevel) {
+                SpellEffectRunner.run(cachedSpell, SpellEffectContext.ofTarget(caster, living, effectLevel)
                         .withScaling(scalingProfile.damageMult(), scalingProfile.durationMult(),
                                 scalingProfile.controlMult()));
             }
@@ -221,7 +235,9 @@ public class SpellProjectileEntity extends ThrowableProjectile {
         super.onHitBlock(result);
         if (!level().isClientSide()) {
             boolean successfulHit = false;
-            if (cachedSpell != null && cachedSpell.getProperties() != null && cachedSpell.getProperties().explodes()) {
+            if (getOwner() instanceof DuellingWizardEntity) {
+                duellistHitBlock(result);
+            } else if (cachedSpell != null && cachedSpell.getProperties() != null && cachedSpell.getProperties().explodes()) {
                 SpellProperties props = cachedSpell.getProperties();
                 if (level() instanceof ServerLevel serverLevel && isConfringo(cachedSpell.getId())) {
                     SpellHelper.applyConfringoBlockImpact(serverLevel, result, cachedSpell,
@@ -287,6 +303,32 @@ public class SpellProjectileEntity extends ThrowableProjectile {
             }
             discard();
         }
+    }
+
+    /** A duellist's miss: seen and heard, and a blast still hurts, but nobody else's duel edits the world. */
+    private void duellistHitBlock(BlockHitResult result) {
+        if (cachedSpell == null || !(level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        SpellProperties props = cachedSpell.getProperties();
+        if (props != null && props.explodes()) {
+            SpellHelper.createExplosion(serverLevel, null, result.getLocation(), props.getExplosionPower(), false);
+        }
+        var vfx = cachedSpell.vfx();
+        SpellImpactBurstS2CPayload.sendToTracking(this, result.getLocation(), vfx.impact().particleFamily(),
+                cachedSpell.getColor(), Math.max(1, vfx.impactCount() * 3 / 4), 0.28f);
+        var face = result.getDirection();
+        at.koopro.wizardsandbeasts.network.spell.SpellCueS2CPayload.send(serverLevel, cachedSpell.getId(),
+                at.koopro.wizardsandbeasts.network.spell.SpellCueS2CPayload.Stage.HIT_BLOCK, result.getLocation(),
+                new Vec3(face.getStepX(), face.getStepY(), face.getStepZ()), getOwner() != null ? getOwner().getId() : -1);
+        SpellHelper.surfaceImpact(serverLevel, result);
+    }
+
+    /** A duellist's bolt flies past their own side and past bystanders. */
+    @Override
+    protected boolean canHitEntity(Entity target) {
+        return super.canHitEntity(target)
+                && !(getOwner() instanceof DuellingWizardEntity duellist && duellist.sparesFromBolts(target));
     }
 
     private static boolean isDiffindo(String spellId) {

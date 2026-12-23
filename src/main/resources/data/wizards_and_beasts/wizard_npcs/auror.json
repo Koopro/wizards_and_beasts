@@ -1,0 +1,15 @@
+{
+  "_comment": "The rank and file.",
+  "side": "auror",
+  "outfit": [
+    { "item": "wizards_and_beasts:auror_robe_chest", "rank": 1 },
+    { "item": "wizards_and_beasts:duty_belt" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:stupefy", "weight": 10 },
+    { "spell": "wizards_and_beasts:expelliarmus", "weight": 9 },
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 8 },
+    { "spell": "wizards_and_beasts:petrificus_totalus", "weight": 5 }
+  ],
+  "weight": 16
+}

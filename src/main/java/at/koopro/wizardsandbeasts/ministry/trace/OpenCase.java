@@ -95,6 +95,12 @@ public record OpenCase(
                 searches + 1, failedToAppear, caseId, cold, auror, aurorUntil);
     }
 
+    /** A squad is with the wizard: nobody else is sent before {@code nextSearch}. */
+    public OpenCase withNextSearch(long nextSearch) {
+        return new OpenCase(stage, incidents, stageSince, deadline, lastKnownDimension, lastKnownPos, nextSearch,
+                searches, failedToAppear, caseId, cold, auror, aurorUntil);
+    }
+
     /** The Aurors stop looking. The case stays open; nothing is forgotten. */
     public OpenCase goneCold() {
         return new OpenCase(stage, incidents, stageSince, deadline, lastKnownDimension, lastKnownPos, 0L, searches,

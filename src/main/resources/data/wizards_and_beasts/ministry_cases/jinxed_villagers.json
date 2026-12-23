@@ -1,6 +1,7 @@
 {
-  "_comment": "A witch hexing villagers with Confundus Charms for sport. The trainee case: restricted magic, a culprit who throws potions but is not lethal at range. Bounty in Knuts; min_rank is the Auror-track rank index (0 trainee).",
-  "culprit": "minecraft:witch",
+  "_comment": "Somebody hexing villagers with Confundus Charms for sport. The trainee case: restricted magic, and a culprit who confuses more than hurts. Bounty in Knuts; min_rank is the Auror-track rank index (0 trainee).",
+  "culprit": "wizards_and_beasts:dark_wizard",
+  "variant": "wizards_and_beasts:dark_poisoner",
   "spell": "confundo",
   "legal_class": "restricted",
   "bounty_knuts": 290,
