@@ -164,12 +164,13 @@ final class MapSurveyTests {
     }
 
     private static void storeys(GameTestHelper helper) {
-        WizardTestSupport.forceChunks(helper, new BlockPos(-16, 0, -16), new BlockPos(32, 24, 32));
+        WizardTestSupport.forceChunks(helper, new BlockPos(-20, 0, -20), new BlockPos(32, 24, 32));
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(BlockPos.ZERO);
-        // High over everything the other tests build, with ground all round as far as the reference height is taken.
+        // High over everything the other tests build, with ground all round as far as the reference height is taken:
+        // twelve blocks from each sheep, and the ones at the house stand five from the middle.
         BlockPos hill = new BlockPos(origin.getX(), level.getMaxY() - 24, origin.getZ());
-        for (BlockPos at : BlockPos.betweenClosed(hill.offset(-14, 0, -14), hill.offset(14, 0, 14))) {
+        for (BlockPos at : BlockPos.betweenClosed(hill.offset(-18, 0, -18), hill.offset(18, 0, 18))) {
             level.setBlock(at, Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
         for (BlockPos at : BlockPos.betweenClosed(hill.offset(4, 8, 4), hill.offset(6, 8, 6))) {
@@ -184,7 +185,7 @@ final class MapSurveyTests {
             check(helper, storeyAt(helper, hill.offset(-5, 12, -5)) == MapStorey.GROUND,
                     () -> "whoever flies over the hill is not above ground");
         } finally {
-            for (BlockPos at : BlockPos.betweenClosed(hill.offset(-14, 0, -14), hill.offset(14, 8, 14))) {
+            for (BlockPos at : BlockPos.betweenClosed(hill.offset(-18, 0, -18), hill.offset(18, 8, 18))) {
                 level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
         }
