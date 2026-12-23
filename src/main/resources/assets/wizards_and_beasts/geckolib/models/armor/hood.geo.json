@@ -1,127 +1,232 @@
 {
-	"format_version": "1.12.0",
-	"minecraft:geometry": [
-		{
-			"description": {
-				"identifier": "geometry.hood",
-				"texture_width": 64,
-				"texture_height": 64,
-				"visible_bounds_width": 3,
-				"visible_bounds_height": 3,
-				"visible_bounds_offset": [
-					0,
-					1.5,
-					0
-				]
-			},
-			"bones": [
-				{
-					"name": "armorHead",
-					"pivot": [
-						0,
-						24,
-						0
-					],
-					"cubes": [
-						{
-							"origin": [
-								-5.0,
-								24.0,
-								4.2
-							],
-							"size": [
-								10,
-								8,
-								2
-							],
-							"uv": [
-								38,
-								18
-							]
-						},
-						{
-							"origin": [
-								-5.2,
-								24.0,
-								-4.0
-							],
-							"size": [
-								1,
-								8,
-								10
-							],
-							"uv": [
-								0,
-								0
-							]
-						},
-						{
-							"origin": [
-								4.2,
-								24.0,
-								-4.0
-							],
-							"size": [
-								1,
-								8,
-								10
-							],
-							"uv": [
-								22,
-								0
-							]
-						},
-						{
-							"origin": [
-								-4.5,
-								31.4,
-								-4.2
-							],
-							"size": [
-								9,
-								2,
-								10
-							],
-							"uv": [
-								0,
-								18
-							]
-						},
-						{
-							"origin": [
-								-5.0,
-								29.5,
-								-4.8
-							],
-							"size": [
-								10,
-								2,
-								2
-							],
-							"uv": [
-								36,
-								30
-							]
-						},
-						{
-							"origin": [
-								-5.5,
-								21.0,
-								-3.2
-							],
-							"size": [
-								11,
-								3,
-								7
-							],
-							"uv": [
-								0,
-								30
-							]
-						}
-					]
-				}
-			]
-		}
-	]
+ "format_version": "1.12.0",
+ "minecraft:geometry": [
+  {
+   "description": {
+    "identifier": "geometry.hood",
+    "texture_width": 128,
+    "texture_height": 128,
+    "visible_bounds_width": 3,
+    "visible_bounds_height": 3,
+    "visible_bounds_offset": [
+     0,
+     1.5,
+     0
+    ]
+   },
+   "bones": [
+    {
+     "name": "armorHead",
+     "pivot": [
+      0,
+      24,
+      0
+     ],
+     "cubes": [
+      {
+       "origin": [
+        -5.4,
+        24,
+        -4.6
+       ],
+       "size": [
+        1,
+        9,
+        9
+       ],
+       "uv": [
+        0,
+        0
+       ]
+      },
+      {
+       "origin": [
+        4.4,
+        24,
+        -4.6
+       ],
+       "size": [
+        1,
+        9,
+        9
+       ],
+       "uv": [
+        20,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -5,
+        24.05,
+        4.3
+       ],
+       "size": [
+        10,
+        9,
+        1
+       ],
+       "inflate": 0.05,
+       "uv": [
+        0,
+        18
+       ]
+      },
+      {
+       "origin": [
+        -5,
+        32.4,
+        -5.4
+       ],
+       "size": [
+        10,
+        1,
+        10
+       ],
+       "inflate": 0.05,
+       "uv": [
+        40,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -4,
+        33.4,
+        -5.9
+       ],
+       "size": [
+        8,
+        1,
+        10
+       ],
+       "uv": [
+        80,
+        0
+       ]
+      },
+      {
+       "origin": [
+        -2,
+        34.4,
+        -5.4
+       ],
+       "size": [
+        4,
+        1,
+        9
+       ],
+       "uv": [
+        22,
+        18
+       ]
+      },
+      {
+       "origin": [
+        -4.6,
+        24.05,
+        -5.2
+       ],
+       "size": [
+        1,
+        8,
+        1
+       ],
+       "inflate": 0.05,
+       "uv": [
+        82,
+        18
+       ]
+      },
+      {
+       "origin": [
+        3.6,
+        24.05,
+        -5.2
+       ],
+       "size": [
+        1,
+        8,
+        1
+       ],
+       "inflate": 0.05,
+       "uv": [
+        86,
+        18
+       ]
+      },
+      {
+       "origin": [
+        -3,
+        28.5,
+        4.6
+       ],
+       "size": [
+        6,
+        5,
+        2
+       ],
+       "rotation": [
+        -20,
+        0,
+        0
+       ],
+       "pivot": [
+        0,
+        33,
+        5
+       ],
+       "uv": [
+        90,
+        18
+       ]
+      },
+      {
+       "origin": [
+        -1.5,
+        26.5,
+        6
+       ],
+       "size": [
+        3,
+        4,
+        2
+       ],
+       "rotation": [
+        -34,
+        0,
+        0
+       ],
+       "pivot": [
+        0,
+        30,
+        6
+       ],
+       "uv": [
+        106,
+        18
+       ]
+      },
+      {
+       "origin": [
+        -5,
+        21,
+        -3
+       ],
+       "size": [
+        10,
+        3,
+        7
+       ],
+       "inflate": 0.3,
+       "uv": [
+        48,
+        18
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }
