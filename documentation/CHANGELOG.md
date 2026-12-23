@@ -17,12 +17,28 @@ All notable changes to this project are documented in this file.
   eyes and the two long fingers follow it.
 - **Fixed:** the Hidebehind's hind feet stand on the ground instead of above it.
 
+### Sentences in Azkaban (2026-12-23)
+
+- **Added:** a referral to Azkaban is now served there. You wake up in a cell, your belongings in the locker by the gate,
+  and the time runs only while you play: 20 minutes for an Unforgivable, 12 for a grave breach of secrecy, up to twice that for
+  repeat offenders (`azkabanSentenceMinutes`, 0 switches it off). Work in the cell about halves it. At the end you are back
+  where you were arrested, with everything you had.
+- **Added:** a way out. The door's hinge can be worked loose while no Dementor is near enough to hear it, and an Animagus
+  slips between the bars. Outside, the alarm seals the gate; there is another way, older than the prison. A Dementor
+  that reaches a prisoner on the run brings them back instead of taking the soul. Off the island you are a fugitive with
+  an open case, and the Aurors look for you.
+- **Added:** `/wandb world azkaban imprison <player> [minutes]` and `release <player>` for operators.
+- **Added:** Azkabans generated from now on have the sailors' passage below the old fortress. One generated before does
+  not; a prisoner there can wait until the gate opens again after five minutes.
+- Needs the Ministry module, which is still off by default, the Azkaban module, and an Azkaban in the world. Without them a
+  referral costs the wand and the licences, as before.
+
 ### Azkaban is a real place (2026-12-23)
 
 - **Added:** the prison itself, one per world in the deep ocean and different in each: a rock with a pier and a burial
   ground, the three-cornered hollow tower of the films with eleven levels of rolled cells and wards, and below it ten
   chambers of Ekrizdis' first fortress. Chests, and Dementors in the shaft. The Azkaban module
-  is now on by default, as a preview: sentences are not served there yet. Worlds that already exist keep the module
+  is now on by default, as a preview: sentences are served there while the Ministry module is on. Worlds that already exist keep the module
   state saved with them, which is off; `/wandb admin module set azkaban preview` turns it on, and the prison then appears
   if its spot has not been generated yet. An existing `wizards_and_beasts-common.toml` keeps its old
   `azkaban = "disabled"` for new worlds until that line is changed.

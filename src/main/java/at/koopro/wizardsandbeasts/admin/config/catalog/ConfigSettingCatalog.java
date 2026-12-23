@@ -164,6 +164,7 @@ public final class ConfigSettingCatalog {
             // Off, players with the Auror profession lose their casework; the Ministry's own Aurors carry on.
             server("ministry_player_aurors", "ministryPlayerAurors", AdminCategory.MINISTRY, Danger.WHEN_TURNED_OFF),
             server("ministry_npc_cases", "ministryNpcCases", AdminCategory.MINISTRY, Danger.NONE),
+            server("azkaban_sentence_minutes", "azkabanSentenceMinutes", AdminCategory.MINISTRY, Danger.NONE),
             server("ministry_bribery", "ministryBribery", AdminCategory.MINISTRY, Danger.NONE),
 
             // ── Economy: prices and fees. None of these creates money; each is charged at one read point. ──

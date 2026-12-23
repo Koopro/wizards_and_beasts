@@ -120,6 +120,11 @@ public class Config {
             .comment("Whether the Auror Office posts cases against non-player culprits, so an Auror has work",
                     "when no player breaks the law.")
             .define("ministryNpcCases", true);
+    private static final ModConfigSpec.IntValue AZKABAN_SENTENCE_MINUTES = BUILDER
+            .comment("Minutes of time played an Unforgivable costs in Azkaban; lesser crimes cost 60% of it, repeat",
+                    "offenders up to twice. Work in the cell shortens it. Needs the Azkaban module and an Azkaban in",
+                    "this world; 0 = nobody is locked up and the referral only costs the wand.")
+            .defineInRange("azkabanSentenceMinutes", 20, 0, 240);
     private static final ModConfigSpec.BooleanValue MINISTRY_BRIBERY = BUILDER
             .comment("Whether a Knockturn fence can bribe a clerk to lose a case file. Only while a case is still",
                     "under investigation and never for an Unforgivable; a bribe that is caught is its own offence.")
@@ -557,6 +562,7 @@ public class Config {
     public static int ministryUnlicensedSalesKnutsPerWeek = 9860;
     public static boolean ministryPlayerAurors = true;
     public static boolean ministryNpcCases = true;
+    public static int azkabanSentenceMinutes = 20;
     public static boolean ministryBribery = true;
     /**
      * Seeded with the shipped defaults for the same reason the fine scale is: standing is read from the
@@ -723,6 +729,7 @@ public class Config {
         ministryUnlicensedSalesKnutsPerWeek = MINISTRY_UNLICENSED_SALES_KNUTS_PER_WEEK.get();
         ministryPlayerAurors = MINISTRY_PLAYER_AURORS.get();
         ministryNpcCases = MINISTRY_NPC_CASES.get();
+        azkabanSentenceMinutes = AZKABAN_SENTENCE_MINUTES.get();
         ministryBribery = MINISTRY_BRIBERY.get();
         standingAxisBound = STANDING_AXIS_BOUND.get();
         standingLeanThresholdPercent = STANDING_LEAN_THRESHOLD_PERCENT.get();

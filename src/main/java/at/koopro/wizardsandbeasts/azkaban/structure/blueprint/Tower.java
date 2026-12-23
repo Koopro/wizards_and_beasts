@@ -48,10 +48,16 @@ final class Tower {
 
     private final Canvas canvas;
     private final Random random;
+    private final List<AzkabanBlueprint.Cell> lockable = new ArrayList<>();
 
     Tower(Canvas canvas, Random random) {
         this.canvas = canvas;
         this.random = random;
+    }
+
+    /** The cells with walls and a door, lowest level first; known once the tower is drawn. */
+    List<AzkabanBlueprint.Cell> lockable() {
+        return List.copyOf(lockable);
     }
 
     private String stone() {
@@ -360,6 +366,10 @@ final class Tower {
             boolean open = random.nextInt(4) == 0;
             s.put(x + 1, 1, 7, "wb:knockturn_iron_door[half=lower,facing=back,hinge=left,open=" + open + "]");
             s.put(x + 1, 2, 7, "wb:knockturn_iron_door[half=upper,facing=back,hinge=left,open=" + open + "]");
+            if (!broken) {
+                lockable.add(new AzkabanBlueprint.Cell(s.level, s.at(x + 1, 1, 2), s.at(x + 1, 1, 7), s.at(x + 1, 1, 9),
+                        s.mirrored));
+            }
             window(s, x + 1);
             s.put(x, 1, 1, "dark_oak_slab[type=bottom]");
             s.put(x, 1, 2, "dark_oak_slab[type=bottom]");
@@ -551,11 +561,17 @@ final class Tower {
         private final boolean mirrored;
         private final int offset;
         private final int floor;
+        private final int level;
 
         Slot(int slot, int level) {
             this.mirrored = slot >= SLOTS;
             this.offset = 14 + 9 * (slot % SLOTS);
             this.floor = FLOOR + level * LEVEL_HEIGHT;
+            this.level = level;
+        }
+
+        int[] at(int u, int v, int w) {
+            return new int[] {mirrored ? 3 + w : offset + u, floor + v, mirrored ? offset + u : 3 + w};
         }
 
         private String facing(String side) {

@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.client.gui.character.tab;
 
+import at.koopro.wizardsandbeasts.azkaban.prison.SentenceRules;
 import at.koopro.wizardsandbeasts.client.gui.character.widget.SheetDraw;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
@@ -118,6 +119,10 @@ public final class RecordTab extends ScrollingTab {
         if (ClientMinistryRecordState.wandHeld()) {
             g.drawString(font, Component.translatable(KEY + "record.wand_held").getString(),
                     x, y, WizardsPalette.BOARD_BAD, false);
+            y += ROW_H;
+        }
+        if (record.isServingSentence()) {
+            drawKV(g, font, x, y, w, "record.sentence", SentenceRules.clock(record.sentenceTicks()), COLOR_FINE);
             y += ROW_H;
         }
         if (record.fugitive()) {

@@ -39,7 +39,7 @@ exist in the registry, which is why a `/give` can hand you something the module 
 | `SETTLEMENTS` | The former hamlet was retired in current `dev` (`fe6a45bb`); its old checklist is historical. The Wayfarer's Chart now targets the Leaky Cauldron/Diagon Alley, while Hogsmeade is separate worldgen. A dev-only natural-find capture verified a valid pub start and public Floo entry in Creative/Peaceful, not the Survival chart journey. The current manual checklist is [`DIAGON_ALLEY_PLAYTEST.md`](release/DIAGON_ALLEY_PLAYTEST.md), which has not yet been run by a player. |
 | `HERITAGE` | Default choices are Wizardkind, Half-Veela, Quarter-Veela and Half-Giant. The dossier includes further peoples for reference. Servers can change the choices. Conditions are separate (§5m). |
 | `CHAMBER_OF_SECRETS` | The dungeon is playable in preview. An operator can disable generation. |
-| `AZKABAN` | A complete island, tower and old fortress with chests and Dementors, one per world in deep ocean, on since 2026-12-23. **Sentences are not served there.** A world made before that keeps its saved state (off); once an operator turns the module on, the prison can appear there, but only in chunks not generated yet. A config file from before keeps `azkaban = "disabled"` for new worlds. |
+| `AZKABAN` | A complete island, tower and old fortress with chests and Dementors, one per world in deep ocean, on since 2026-12-23. Sentences are served there while the `MINISTRY` module is on (§5k). A world made before that keeps its saved state (off); once an operator turns the module on, the prison can appear there, but only in chunks not generated yet. A config file from before keeps `azkaban = "disabled"` for new worlds. |
 | `APPARITION` | Apparition is available in preview. Its balance and travel restrictions are subject to change. |
 
 **Diagon Alley upgrades.** Back up the save before updating. A layout version increase rebuilds the pocket,
@@ -52,7 +52,7 @@ New builds leave chunks free to unload. Existing forced chunks stay in place bec
 
 | Module | Why |
 |---|---|
-| `MINISTRY` | Law enforcement — the Trace (by evidence, not by cast), cases, hearings, fines, licences, ranks. Aurors are procedural (no mob) and Azkaban sentences are not served in-game — see §5k. Never enabled in any shipped build; preserved off so existing worlds do not suddenly gain a police force. With it off, illegal magic is legal. |
+| `MINISTRY` | Law enforcement — the Trace (by evidence, not by cast), cases, hearings, fines, licences, ranks. Aurors are procedural (no mob); Azkaban sentences are served since 2026-12-23 — see §5k. Never enabled in any shipped build; preserved off so existing worlds do not suddenly gain a police force. With it off, illegal magic is legal. |
 | `DARK_ARTS` | Dark-arts gating layer. Off, so the content it would gate falls back to whatever other module owns it. |
 
 Ministry and Dark Arts ship off. Tests cover disabled structure generation, module-gated
@@ -1008,10 +1008,11 @@ evidence (`ministry.trace`):
 
 Still left:
 
-- **No Auror entity and no Azkaban sentence.** Player Aurors and posted cases exist since 2026-10-15, but an arrest
-  still convenes the hearing at once; a referral files the arrestable offence, holds the wand for a week and
-  suspends four licences. The record's `sentenceTicks` and `fugitive` are still
-  written by no gameplay (only the Ministry dev kit resets them).
+- **No Auror entity.** Player Aurors and posted cases exist since 2026-10-15, but an arrest still convenes the hearing at
+  once. A referral is served in Azkaban since 2026-12-23 (`design/world/MINISTRY_LAW.md`, "Sentences"); with the Azkaban
+  module off or no Azkaban in the world it files the offence, holds the wand for a week and suspends four licences.
+- **Azkaban, sentences:** an Azkaban generated before the sailors' passage was added has no second way out. There are no
+  human guards and no visits, and other players' help is not forbidden or noticed.
 - ~~**Players are never informants.**~~ Since 2026-10-15 a player the server recorded as an eyewitness may testify
   (`/wandb ministry testify`); their word is capped and never names anyone on its own
   ([MINISTRY_LAW.md](design/world/MINISTRY_LAW.md)).

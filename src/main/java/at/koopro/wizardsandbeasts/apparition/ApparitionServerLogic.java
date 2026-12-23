@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.apparition;
 
+import at.koopro.wizardsandbeasts.azkaban.prison.AzkabanSentences;
 import org.jspecify.annotations.Nullable;
 
 import at.koopro.wizardsandbeasts.ability.AbilityIds;
@@ -167,6 +168,10 @@ public final class ApparitionServerLogic {
         }
         if (!(player.level() instanceof ServerLevel level)) {
             return ApparitionStartResult.REJECTED_MODULE_OFF;
+        }
+        // No prisoner of Azkaban Apparates off the island, whatever magic they do it by.
+        if (AzkabanSentences.inCustody(player)) {
+            return ApparitionStartResult.REJECTED_WARDED_ORIGIN;
         }
         // Origin ward. A ward at either end fails the attempt cleanly — no cooldown, no splinch.
         if (isWarded(level, player, player.getBoundingBox())) {

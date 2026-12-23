@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.entity.azkaban;
 
 import at.koopro.wizardsandbeasts.azkaban.AzkabanDamageTypes;
+import at.koopro.wizardsandbeasts.azkaban.prison.AzkabanSentences;
 import at.koopro.wizardsandbeasts.azkaban.structure.AzkabanStructures;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.entity.BeastNavigation;
@@ -21,6 +22,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -325,8 +327,14 @@ public class DementorEntity extends Monster implements GeoEntity {
 
     /** Whether it can feel this creature: something to feed on, in this world, and not warded by a Patronus. */
     public boolean canFeel(LivingEntity entity) {
-        return entity.level() == level() && DementorAura.canFeedOn(entity)
+        return entity.level() == level() && DementorAura.canFeedOn(entity) && !passedOver(entity)
                 && !PatronusDetection.isWarded(level(), entity.position());
+    }
+
+    /** A prisoner behind a locked door is where they belong; one on the run is felt only from close by. */
+    private boolean passedOver(LivingEntity entity) {
+        return entity instanceof ServerPlayer player
+                && (AzkabanSentences.lockedUp(player) || distanceTo(player) > AzkabanSentences.feltFrom(player));
     }
 
     private @Nullable LivingEntity sense(ServerLevel sl) {
@@ -365,7 +373,10 @@ public class DementorEntity extends Monster implements GeoEntity {
                             .thenComparingInt(DementorEntity::getId))
                     .orElse(this);
             if (closest != this || PatronusDetection.isWarded(sl, victim.position())) continue;
-            chill(victim, DementorAura.amplifier(mine, near.size()));
+            int amplifier = DementorAura.amplifier(mine, near.size());
+            // Behind the bars the cold is always there, and never deep enough to die of.
+            chill(victim, victim instanceof ServerPlayer prisoner && AzkabanSentences.lockedUp(prisoner)
+                    ? Math.min(amplifier, 0) : amplifier);
         }
     }
 

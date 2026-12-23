@@ -74,6 +74,7 @@ public final class WizardsAndBeastsGameTests {
         WandAllegianceTests.contribute(registrar);
         MinistryTraceTests.contribute(registrar);
         MinistryCaseworkTests.contribute(registrar);
+        AzkabanSentenceTests.contribute(registrar);
         CreatureWildlifeTests.contribute(registrar);
         CreatureIdentityTests.contribute(registrar);
         ProgressionTests.contribute(registrar);

@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.entity.azkaban.goal;
 
 import at.koopro.wizardsandbeasts.azkaban.AzkabanDamageTypes;
+import at.koopro.wizardsandbeasts.azkaban.prison.AzkabanSentences;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.entity.azkaban.DementorAura;
 import at.koopro.wizardsandbeasts.entity.azkaban.DementorEntity;
@@ -8,6 +9,7 @@ import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -139,7 +141,8 @@ public final class DementorKissGoal extends Goal {
 
     /**
      * Takes the soul: applies {@code SOUL_DRAINED} and the Kiss's damage, once. Re-checks everything at the moment it
-     * lands, so a victim warded, moved off or already Kissed in the last tick keeps their soul.
+     * lands, so a victim warded, moved off or already Kissed in the last tick keeps their soul. A prisoner of Azkaban on
+     * the run keeps it too: they are brought back to their cell.
      *
      * @return whether the Kiss landed
      */
@@ -147,6 +150,9 @@ public final class DementorKissGoal extends Goal {
         if (!victim.isAlive() || !canBeKissed(victim) || !dementor.canFeel(victim)
                 || dementor.distanceTo(victim) > KISS_REACH + 0.5) {
             return false;
+        }
+        if (victim instanceof ServerPlayer prisoner && AzkabanSentences.recapture(prisoner)) {
+            return true;
         }
         victim.addEffect(new MobEffectInstance(ModEffects.SOUL_DRAINED, SOUL_DRAIN_DURATION, 0, false, true, true));
         victim.hurtServer(level, level.damageSources().source(AzkabanDamageTypes.DEMENTOR_KISS, dementor), KISS_DAMAGE);

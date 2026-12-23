@@ -238,6 +238,44 @@ public final class CuriosEquipment {
         return taken;
     }
 
+    /** One worn stack with the place it was in; {@code look} for a cosmetic slot. */
+    public record Placed(String slotId, int index, boolean look, ItemStack stack) {}
+
+    /** Empties every slot, looks included, and says where each stack was. For keeping somebody's clothes for them. */
+    public static List<Placed> takeAll(LivingEntity entity) {
+        ICuriosItemHandler inventory = CuriosApi.getCuriosInventoryOrNull(entity);
+        if (inventory == null) {
+            return List.of();
+        }
+        List<Placed> taken = new ArrayList<>();
+        for (Map.Entry<String, ICurioStacksHandler> entry : inventory.getCurios().entrySet()) {
+            for (boolean look : new boolean[] {false, true}) {
+                IDynamicStackHandler stacks = look ? entry.getValue().getCosmeticStacks() : entry.getValue().getStacks();
+                for (int i = 0; i < stacks.getSlots(); i++) {
+                    if (!stacks.getStackInSlot(i).isEmpty()) {
+                        taken.add(new Placed(entry.getKey(), i, look, stacks.getStackInSlot(i).copy()));
+                        stacks.setStackInSlot(i, ItemStack.EMPTY);
+                    }
+                }
+            }
+        }
+        return taken;
+    }
+
+    /** Puts a stack back where {@link #takeAll} found it; false when that place is gone or taken. */
+    public static boolean putBack(LivingEntity entity, Placed placed) {
+        ICurioStacksHandler handler = stacksHandler(entity, placed.slotId());
+        if (handler == null) {
+            return false;
+        }
+        IDynamicStackHandler stacks = placed.look() ? handler.getCosmeticStacks() : handler.getStacks();
+        if (placed.index() >= stacks.getSlots() || !stacks.getStackInSlot(placed.index()).isEmpty()) {
+            return false;
+        }
+        stacks.setStackInSlot(placed.index(), placed.stack().copy());
+        return true;
+    }
+
     private static @Nullable ICurioStacksHandler stacksHandler(LivingEntity entity, String slotId) {
         ICuriosItemHandler inventory = CuriosApi.getCuriosInventoryOrNull(entity);
         return inventory == null ? null : inventory.getStacksHandler(slotId).orElse(null);

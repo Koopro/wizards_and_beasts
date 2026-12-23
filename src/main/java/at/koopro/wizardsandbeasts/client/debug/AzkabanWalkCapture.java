@@ -1,5 +1,24 @@
 package at.koopro.wizardsandbeasts.client.debug;
 
+import at.koopro.wizardsandbeasts.azkaban.prison.AzkabanSentences;
+import at.koopro.wizardsandbeasts.azkaban.prison.AzkabanSite;
+import at.koopro.wizardsandbeasts.azkaban.prison.SentenceRules;
+import at.koopro.wizardsandbeasts.ministry.MinistryRecords;
+import at.koopro.wizardsandbeasts.ministry.law.MagicalOffence;
+import at.koopro.wizardsandbeasts.ministry.trace.MinistryTrace;
+import at.koopro.wizardsandbeasts.module.Module;
+import at.koopro.wizardsandbeasts.module.ModuleManager;
+import at.koopro.wizardsandbeasts.module.ModuleState;
+import at.koopro.wizardsandbeasts.registry.ModAttachments;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.phys.Vec3;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.azkaban.data.AzkabanWorldData;
 import at.koopro.wizardsandbeasts.azkaban.structure.AzkabanPiece;
@@ -53,7 +72,9 @@ import java.util.function.Consumer;
  *
  * <p>Development only, inert unless {@code WB_AZKABAN_WALK} is set. {@code walk} makes a fresh world (the config has to
  * switch the AZKABAN module on), {@code reload} opens that world again and follows its Dementors, {@code off} makes a
- * fresh world with the module off and looks whether anything stands where Azkaban would.
+ * fresh world with the module off and looks whether anything stands where Azkaban would, {@code prison} serves a
+ * sentence there: cell, work, breakout, flight, surrender and release, each step logged. {@code rooms} takes only a cell,
+ * a high-security cell, a guardroom and the laboratory.
  */
 @EventBusSubscriber(modid = WizardsAndBeastsMod.MODID, value = Dist.CLIENT)
 public final class AzkabanWalkCapture {
@@ -101,6 +122,16 @@ public final class AzkabanWalkCapture {
                 }
                 shot("reload_shaft_up", 26, 8, 26, 12, 70, 12);
                 shot("reload_shaft_down", 20, 80, 20, 26, 6, 26);
+            }
+            case "rooms" -> {
+                act(20, AzkabanWalkCapture::generate);
+                act(200, AzkabanWalkCapture::arrive);
+                act(5, AzkabanWalkCapture::rooms);
+            }
+            case "prison" -> {
+                act(20, AzkabanWalkCapture::generate);
+                act(200, AzkabanWalkCapture::arrive);
+                act(5, AzkabanWalkCapture::prison);
             }
             default -> {
                 act(20, AzkabanWalkCapture::generate);
@@ -169,6 +200,208 @@ public final class AzkabanWalkCapture {
         shot("sea_dusk_rain", 125, 22, 95, 27, 38, 27);
         shot("pier_dusk_rain", 70, -7, 52, 29, 30, 29);
         act(5, AzkabanWalkCapture::follow);
+    }
+
+    /** Light and furniture where people stay: one of each room, from the bars and from inside, with its shelves counted. */
+    private static void rooms(ServerPlayer p) {
+        AzkabanPiece piece = piece(p.level().getServer().overworld());
+        if (piece == null) {
+            return;
+        }
+        AzkabanBlueprint drawing = piece.blueprint();
+        for (String kind : new String[] {"cells", "high_security", "guardroom"}) {
+            search:
+            for (int level = 0; level < drawing.levels().size(); level++) {
+                for (int slot = 0; slot < drawing.levels().get(level).size(); slot++) {
+                    if (drawing.levels().get(level).get(slot).equals(kind)) {
+                        room("rooms_" + kind, slot, level, 4.5, 11.5, 4.5, 2.2, 2);
+                        if (kind.equals("cells")) {
+                            room("rooms_" + kind + "_in", slot, level, 2.6, 6.5, 2.2, 2.2, 1);
+                        } else {
+                            room("rooms_" + kind + "_in", slot, level, 5.6, 5.4, 3.4, 2.0, 1);
+                        }
+                        break search;
+                    }
+                }
+            }
+        }
+        int next = 0;
+        for (int gx = 0; gx < 4; gx++) {
+            for (int gz = 0; gx + gz < 4; gz++) {
+                if (drawing.below().get(next++).equals("laboratory")) {
+                    int x = 4 + 9 * gx;
+                    int z = 4 + 9 * gz;
+                    shot("rooms_laboratory", x + 7.5, -4, z + 5.5, x + 1.5, -3, z + 3);
+                }
+            }
+        }
+        act(1, q -> {
+            int shelves = 0;
+            int shown = 0;
+            int kept = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(0, -10, 0), origin.offset(60, 100, 60))) {
+                if (q.level().getBlockEntity(pos)
+                        instanceof net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity shelf) {
+                    shelves++;
+                    kept += shelf.count();
+                    for (var slot : net.minecraft.world.level.block.ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES) {
+                        shown += q.level().getBlockState(pos).getValue(slot) ? 1 : 0;
+                    }
+                }
+            }
+            LOGGER.info("Azkaban walk: {} bookshelves show {} books and hold {}", shelves, shown, kept);
+        });
+    }
+
+    /** A sentence from the arrest to the release, at the hands of the real prison in the real world. */
+    private static void prison(ServerPlayer p) {
+        AzkabanSite site = AzkabanSite.of(p.level().getServer());
+        if (site == null) {
+            LOGGER.error("Azkaban walk: the prison does not find its cells");
+            return;
+        }
+        act(20, q -> {
+            for (Module module : new Module[] {Module.MINISTRY, Module.AZKABAN}) {
+                ModuleManager.overrideCached(module, ModuleState.ENABLED);
+            }
+            look(q, AzkabanBlueprint.PIER_X + 0.5, AzkabanBlueprint.PIER_Y, AzkabanBlueprint.PIER_Z + 0.5, 29, 30, 29);
+            q.setGameMode(GameType.SURVIVAL);
+            q.getInventory().setItem(3, new ItemStack(Items.DIAMOND, 5));
+            q.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+            MinistryRecords.mutate(q, record -> record.withOffence(MagicalOffence.CRUCIO, 10.0f));
+            AzkabanSentences.sentence(q, MagicalOffence.CRUCIO);
+            tell("sentenced", q);
+        });
+        script.add(new Step("prison_taken", 1, q -> {}));
+        act(320, q -> tell("on the way", q));
+        script.add(new Step("prison_cell", 1, q -> {}));
+        act(20, q -> {
+            tell("in the cell", q);
+            BlockPos feet = cell(q).feet();
+            aim(q, Vec3.atBottomCenterOf(feet), Vec3.atCenterOf(corner(q)));
+        });
+        for (int stroke = 0; stroke < SentenceRules.CHORE_STROKES; stroke++) {
+            if (stroke == 5) {
+                script.add(new Step("prison_work", 1, q -> {}));
+            }
+            act(10, q -> {
+                if (!AzkabanSentences.use(q, corner(q))) {
+                    LOGGER.error("Azkaban walk: the cauldron is no work at {}", corner(q));
+                }
+            });
+        }
+        act(20, q -> tell("worked", q));
+        act(20, q -> {
+            BlockPos door = cell(q).door();
+            aim(q, Vec3.atBottomCenterOf(cell(q).feet()), Vec3.atCenterOf(door));
+            q.setData(ModAttachments.PRISONER_STATE.get(),
+                    AzkabanSentences.state(q).withDoorStrokes(SentenceRules.DOOR_STROKES - 1));
+            // Whoever stands guard there would hear it; what is tried here is the door.
+            q.level().getEntitiesOfClass(DementorEntity.class, new AABB(door).inflate(40)).forEach(DementorEntity::discard);
+            AzkabanSentences.use(q, door);
+            tell("door", q);
+        });
+        script.add(new Step("prison_door", 1, q -> {}));
+        act(30, q -> {
+            Vec3 bars = Vec3.atCenterOf(cell(q).door());
+            Vec3 stand = Vec3.atBottomCenterOf(cell(q).outside());
+            Vec3 away = new Vec3(stand.x - bars.x, 0, stand.z - bars.z).normalize();
+            aim(q, stand.add(away), stand.add(away.scale(20)).add(0, 1.5, 0));
+        });
+        script.add(new Step("prison_alarm", 1, q -> {}));
+        act(4, q -> look(q, 28.5, 7, 28.5, 34, 9, 34));
+        act(20, q -> tell("at the gate", q));
+        script.add(new Step("prison_gate", 1, q -> {}));
+        act(20, q -> {
+            BlockPos locker = origin.offset(AzkabanBlueprint.LOCKER_FROM[0], AzkabanBlueprint.LOCKER_FROM[1],
+                    AzkabanBlueprint.LOCKER_FROM[2]);
+            look(q, 31.5, 7, 17.5, 34.5, 8, 18);
+            LOGGER.info("Azkaban walk: locker is {}, gives {}", q.level().getBlockState(locker),
+                    AzkabanSentences.use(q, locker));
+            tell("at the locker", q);
+        });
+        script.add(new Step("prison_locker", 1, q -> {}));
+        BlockPos mouth = site.caveMouth();
+        Vec3 sea = Vec3.atBottomCenterOf(mouth);
+        Vec3 shaft = site.shaft();
+        Vec3 inland = new Vec3(shaft.x - sea.x, 0, shaft.z - sea.z).normalize();
+        // Straight in along the passage: it runs along one axis.
+        Vec3 along = Math.abs(inland.x) > Math.abs(inland.z) ? new Vec3(Math.signum(inland.x), 0, 0)
+                : new Vec3(0, 0, Math.signum(inland.z));
+        act(60, q -> {
+            q.setNoGravity(true);
+            q.setGameMode(GameType.SPECTATOR);
+            aim(q, sea.add(along.scale(9)).add(0, 0.2, 0), sea.add(0, 1, 0));
+        });
+        script.add(new Step("prison_cave", 1, q -> {}));
+        act(30, q -> {
+            tell("in the cave", q);
+            LOGGER.info("Azkaban walk: boats {}", q.level().getEntitiesOfClass(VehicleEntity.class,
+                    new AABB(mouth).inflate(16)).stream().map(boat -> boat.position().toString()).toList());
+            aim(q, sea.subtract(along.scale(9)).add(0, 2, 0), sea.add(along.scale(6)));
+        });
+        script.add(new Step("prison_mouth", 1, q -> {}));
+        // The stairs down to it, up from the water: eyes just under the roof of the cave, a few blocks before the first.
+        // No light hangs there, so this one picture is taken with night vision.
+        act(30, q -> {
+            int foot = 1;
+            while (foot < 64 && !(q.level().getBlockState(BlockPos.containing(sea.add(along.scale(foot)).add(0, -1, 0)))
+                    .getBlock() instanceof StairBlock)) {
+                foot++;
+            }
+            LOGGER.info("Azkaban walk: stairs {} blocks in from the mouth", foot);
+            q.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, false, false));
+            aim(q, sea.add(along.scale(foot - 4)).add(0, 0.2, 0), sea.add(along.scale(foot + 3)).add(0, 2.5, 0));
+        });
+        script.add(new Step("prison_stairs", 1, q -> {}));
+        act(30, q -> {
+            q.removeEffect(MobEffects.NIGHT_VISION);
+            Vec3 out = sea.subtract(along.scale(90));
+            aim(q, out, sea.add(0, 40, 0));
+        });
+        script.add(new Step("prison_escaped", 1, q -> {}));
+        act(200, q -> {
+            tell("escaped", q);
+            q.setNoGravity(false);
+            q.setGameMode(GameType.SURVIVAL);
+            LOGGER.info("Azkaban walk: surrender {}", MinistryTrace.answerSummons(q));
+            tell("surrendered", q);
+        });
+        act(20, q -> {
+            tell("back in a cell", q);
+            MinistryRecords.mutate(q, record -> record.withSentenceTicks(30));
+        });
+        act(60, q -> {});
+        script.add(new Step("prison_served", 1, q -> {}));
+        act(5, q -> tell("served", q));
+    }
+
+    private static AzkabanSite.Cell cell(ServerPlayer p) {
+        return java.util.Objects.requireNonNull(AzkabanSite.of(p.level().getServer())).cell(AzkabanSentences.state(p).cell());
+    }
+
+    /** The cauldron of the prisoner's own cell. */
+    private static BlockPos corner(ServerPlayer p) {
+        AABB inside = cell(p).inside();
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(inside.getMinPosition()),
+                BlockPos.containing(inside.getMaxPosition()))) {
+            if (p.level().getBlockState(pos).is(Blocks.CAULDRON)) {
+                return pos.immutable();
+            }
+        }
+        return cell(p).feet();
+    }
+
+    private static void aim(ServerPlayer p, Vec3 from, Vec3 at) {
+        look(p, from.x - origin.getX(), from.y - origin.getY(), from.z - origin.getZ(), at.x - origin.getX(),
+                at.y - origin.getY(), at.z - origin.getZ());
+    }
+
+    private static void tell(String when, ServerPlayer p) {
+        var record = MinistryRecords.get(p);
+        LOGGER.info("Azkaban walk: {}: {} at {}, left {}, fugitive {}, health {}, carries {} + {}", when,
+                AzkabanSentences.state(p), p.position().subtract(Vec3.atLowerCornerOf(origin)), record.sentenceTicks(),
+                record.fugitive(), p.getHealth(), p.getInventory().getItem(3), p.getItemBySlot(EquipmentSlot.HEAD));
     }
 
     /** A look into a room slot: u along the wall, w from the outer wall to the gallery and beyond, v over the floor. */
@@ -438,7 +671,7 @@ public final class AzkabanWalkCapture {
     /** Runs a step on the server and counts its ticks from when it is done: a step may add further ones. */
     private static void begin(Minecraft mc, MinecraftServer server) {
         Step current = script.get(step);
-        mc.options.hideGui = true;
+        mc.options.hideGui = !MODE.equals("prison");
         if (!current.shot().isEmpty()) {
             wait = current.ticks();
             return;

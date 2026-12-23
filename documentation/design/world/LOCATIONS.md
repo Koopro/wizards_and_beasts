@@ -209,6 +209,7 @@ chunk. Local coordinates hang on the sea (surface block y = -9, shaft floor y = 
 | Way in | `Landing` | pier, half-block steps between the graves, gate with a half-raised portcullis, desk where wands are weighed |
 | Tower | `Tower` | hollow three-cornered wedge, 11 galleries of 8 blocks, 6 room slots each; one flight per level, never above the last |
 | Below | `OldFortress` | Ekrizdis' fortress: ten chambers in a rolled maze, the ritual chamber furthest from the stair |
+| Way out | `SeaPassage` | behind a rusted grating in one chamber: stairs to a flooded cave that opens on the sea (escapes, `MINISTRY_LAW.md`) |
 
 Rooms rolled: cells, a broken-open cell, guardroom, interrogation, high security (more often from level 7 up), mortuary.
 `AzkabanBlueprintTest` walks every seed it draws from the pier to all levels and chambers and checks that nothing floats.

@@ -5,6 +5,7 @@ import at.koopro.wizardsandbeasts.brew.veritaserum.VeritaserumState;
 import at.koopro.wizardsandbeasts.disguise.DisguiseState;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.azkaban.attachment.AzkabanTrespasserData;
+import at.koopro.wizardsandbeasts.azkaban.prison.PrisonerState;
 import at.koopro.wizardsandbeasts.stats.PlayerStatsData;
 import at.koopro.wizardsandbeasts.bloodpact.BloodPactRecord;
 import at.koopro.wizardsandbeasts.entity.niffler.CarriedNifflerAttachment;
@@ -493,6 +494,14 @@ public class ModAttachments {
             ATTACHMENTS.register("azkaban_trespasser_tag", () ->
                     AttachmentType.builder(() -> AzkabanTrespasserData.DEFAULT)
                             .serialize(AzkabanTrespasserData.CODEC.fieldOf("data"))
+                            .copyOnDeath()
+                            .build());
+
+    /** Where a prisoner of Azkaban stands. Kept through death: a grave is not a way out. */
+    public static final Supplier<AttachmentType<PrisonerState>> PRISONER_STATE =
+            ATTACHMENTS.register("azkaban_prisoner", () ->
+                    AttachmentType.builder(() -> PrisonerState.NONE)
+                            .serialize(PrisonerState.CODEC.fieldOf("data"))
                             .copyOnDeath()
                             .build());
 

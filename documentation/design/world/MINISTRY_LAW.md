@@ -114,9 +114,28 @@ glowing. A blow that would bring them down from the Auror holding the case takes
   bribery.
 - Operator commands: `/wandb ministry dossier <player>`, `casework post <template>`.
 
+## Sentences (2026-12-23)
+
+`azkaban/prison`: `AzkabanSentences` does it, `SentenceRules` holds every number, `PrisonerState` is the player's
+attachment, `AzkabanSite` reads the cells from the drawing. `MinistryTrace.impose` begins a sentence on `AZKABAN_REFERRAL`.
+
+| Phase | What happens |
+|---|---|
+| `TAKEN` | Three seconds of darkness while the island loads |
+| `CELL` | The only phase in which `sentenceTicks` runs, and only online. Belongings are stored whole. Eight strokes on the cauldron, the bunk or the bars take 45 s off. 75 strokes on the door open it; a Dementor within 8 blocks hears it: half the work lost, 30 s more |
+| `LOOSE` | Out of the cell. The gate is sealed for five minutes. A Dementor feels the prisoner from 14 blocks, 5 creeping, 3 as an animal; its Kiss brings them back (+3 min). Death does too |
+| `ESCAPED` | More than 72 blocks from the shaft: `azkaban_breakout` filed, `fugitive` set, a case at `AURORS_ASSIGNED` without incidents. Arrest or surrender leads back to a cell without a trial (+6 or +3 min) |
+
+A pardon, a successful appeal, or switching off a module or `azkabanSentenceMinutes` frees prisoners with their belongings.
+Nobody in custody can Apparate, break or place blocks.
+
+Lore (harrypotter.fandom.com/wiki/Azkaban): life for an Unforgivable is Goblet of Fire's (CANON), as is a wizard's
+mind failing the Dementors; Sirius Black slipping out as a dog is Prisoner of Azkaban's (CANON). Handing in wands at the
+gate is Hogwarts Mystery's (OFFICIAL SUPPLEMENTARY). The lengths, the chores, the sealed gate against the prisoner and
+the sailors' passage are ORIGINAL DESIGN.
+
 ## Not done
 
-- No Azkaban sentence loop (unchanged decision of 2026-09-17).
 - No GUI for casework or the dossier; both are chat with clickable buttons.
 - Credit for closing a case is given only if the Auror is online when it closes.
 - Ministry clerks are not `ministry_officials`, so officials are still only goblin tellers.

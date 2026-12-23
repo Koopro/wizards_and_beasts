@@ -3,12 +3,15 @@ package at.koopro.wizardsandbeasts.azkaban.command;
 import at.koopro.wizardsandbeasts.azkaban.AzkabanDamageTypes;
 import at.koopro.wizardsandbeasts.util.ChatReport;
 import at.koopro.wizardsandbeasts.azkaban.attachment.AzkabanTrespasserData;
+import at.koopro.wizardsandbeasts.Config;
+import at.koopro.wizardsandbeasts.azkaban.prison.AzkabanSentences;
+import at.koopro.wizardsandbeasts.azkaban.prison.SentenceRules;
 import at.koopro.wizardsandbeasts.azkaban.structure.AzkabanStructure;
 import at.koopro.wizardsandbeasts.azkaban.structure.AzkabanStructures;
-import at.koopro.wizardsandbeasts.azkaban.structure.OnePerWorldPlacement;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.entity.azkaban.DementorEntity;
 import at.koopro.wizardsandbeasts.network.azkaban.AzkabanTrespasserSyncPayload;
+import at.koopro.wizardsandbeasts.ministry.law.MagicalOffence;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -17,13 +20,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import org.jspecify.annotations.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -60,6 +57,19 @@ public final class AzkabanCommands {
 
                 .then(Commands.literal("dissipate_nearby")
                         .executes(ctx -> dissipateNearby(ctx.getSource())))
+
+                .then(Commands.literal("imprison")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> imprison(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"),
+                                        Config.azkabanSentenceMinutes))
+                                .then(Commands.argument("minutes", IntegerArgumentType.integer(1, 240))
+                                        .executes(ctx -> imprison(ctx.getSource(),
+                                                EntityArgument.getPlayer(ctx, "player"),
+                                                IntegerArgumentType.getInteger(ctx, "minutes"))))))
+
+                .then(Commands.literal("release")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> release(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
 
                 .then(Commands.literal("tag")
                         .then(Commands.argument("player", EntityArgument.player())
@@ -180,26 +190,38 @@ public final class AzkabanCommands {
         return locate(level);
     }
 
-    /** The one place Azkaban stands in this world. Vanilla's search does not know one-per-world placements. */
     private static @Nullable BlockPos locate(ServerLevel level) {
-        Holder.Reference<Structure> holder = level.registryAccess()
-                .lookupOrThrow(Registries.STRUCTURE)
-                .getOrThrow(AzkabanStructures.AZKABAN_FORTRESS_KEY);
-        ChunkGeneratorStructureState state = level.getChunkSource().getGeneratorState();
-        for (StructurePlacement placement : state.getPlacementsForStructure(holder)) {
-            if (placement instanceof OnePerWorldPlacement once) {
-                ChunkPos chunk = once.target(state);
-                StructureStart start = level.getChunk(chunk.x, chunk.z, ChunkStatus.STRUCTURE_STARTS)
-                        .getStartForStructure(holder.value());
-                return start != null && start.isValid() ? AzkabanStructure.centerIn(chunk, level.getSeaLevel()) : null;
-            }
-        }
-        return null;
+        StructureStart start = AzkabanStructures.findStart(level);
+        return start == null ? null : AzkabanStructure.centerIn(start.getChunkPos(), level.getSeaLevel());
     }
 
     // -------------------------------------------------------------------------
     // Existing subcommands (unchanged)
     // -------------------------------------------------------------------------
+
+    /** Locks a player up as if sentenced for an Unforgivable, without a trial and with nothing on the file. */
+    private static int imprison(CommandSourceStack src, ServerPlayer target, int minutes) {
+        if (!AzkabanSentences.active()) {
+            src.sendFailure(Component.literal("Sentences need the Ministry and Azkaban modules, and azkabanSentenceMinutes above 0."));
+            return 0;
+        }
+        if (!AzkabanSentences.begin(target, MagicalOffence.CRUCIO, minutes * SentenceRules.TICKS_PER_MINUTE)) {
+            src.sendFailure(Component.literal("There is no Azkaban in this world, or it has no cell to spare."));
+            return 0;
+        }
+        src.sendSuccess(() -> Component.literal(target.getName().getString() + " is taken to Azkaban for "
+                + minutes + " minutes."), true);
+        return 1;
+    }
+
+    private static int release(CommandSourceStack src, ServerPlayer target) {
+        if (!AzkabanSentences.release(target, AzkabanSentences.Release.PARDONED)) {
+            src.sendFailure(Component.literal(target.getName().getString() + " is not a prisoner."));
+            return 0;
+        }
+        src.sendSuccess(() -> Component.literal(target.getName().getString() + " is released from Azkaban."), true);
+        return 1;
+    }
 
     private static int summonDementor(CommandSourceStack src)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {

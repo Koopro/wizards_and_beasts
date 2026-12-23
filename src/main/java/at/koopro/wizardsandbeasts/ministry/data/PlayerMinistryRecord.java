@@ -105,8 +105,9 @@ public record PlayerMinistryRecord(
         return WantedLevel.forNotoriety(notoriety);
     }
 
+    /** Held in Azkaban. A fugitive still owes the time but does not serve it. */
     public boolean isServingSentence() {
-        return sentenceTicks > 0;
+        return sentenceTicks > 0 && !fugitive;
     }
 
     /** Years old at {@code now}, or {@link WizardingAge#UNSET}. */

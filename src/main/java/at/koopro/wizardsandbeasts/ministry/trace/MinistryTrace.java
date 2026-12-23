@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.ministry.trace;
 
+import at.koopro.wizardsandbeasts.azkaban.prison.AzkabanSentences;
 import at.koopro.wizardsandbeasts.Config;
 import at.koopro.wizardsandbeasts.currency.billing.GringottsBilling;
 import at.koopro.wizardsandbeasts.currency.billing.MoneyFlow;
@@ -389,6 +390,13 @@ public final class MinistryTrace {
         UUID id = wizard.getUUID();
         Dossier dossier = data.dossier(id);
         OpenCase open = dossier.openCase().orElseThrow();
+        if (AzkabanSentences.isFugitive(wizard) && open.incidents().isEmpty()) {
+            // Hunted for the escape alone: there is nothing to try, only a cell to go back to.
+            data.putDossier(id, dossier.withOpenCase(Optional.empty()));
+            AzkabanSentences.recommit(wizard, appearance != Appearance.CAUGHT);
+            MinistryRecordSyncS2CPayload.syncToPlayer(wizard);
+            return;
+        }
         List<Long> examined = data.darkActs(id);
         List<Wizengamot.Charge> charges = new ArrayList<>();
         for (long incidentId : open.incidents()) {
@@ -418,6 +426,8 @@ public final class MinistryTrace {
         Wizengamot.Ruling ruling = Wizengamot.rule(hearing);
 
         TraceService.Filing filing = impose(wizard, ruling, now);
+        // Whatever the new case came to, the old sentence is still owed. Nothing happens if this ruling began one.
+        AzkabanSentences.recommit(wizard, appearance != Appearance.CAUGHT);
         long appealBy = plea == Plea.GUILTY || ruling.verdict() == Verdict.DISMISSED
                 ? 0L : AppealRules.appealBy(now, Config.ministryAppealWindowDays);
         ClosedCase closed = new ClosedCase(open.caseId(), now, hearing, ruling, filing.notorietyAdded(),
@@ -459,6 +469,9 @@ public final class MinistryTrace {
         for (LicenseType type : ruling.suspensions()) {
             long until = now + ruling.suspensionTicks();
             MinistryRecords.mutate(wizard, record -> record.withSuspension(type, until));
+        }
+        if (ruling.verdict() == Verdict.AZKABAN_REFERRAL) {
+            ruling.filed().ifPresent(offence -> AzkabanSentences.sentence(wizard, offence));
         }
         return filing;
     }
@@ -522,6 +535,9 @@ public final class MinistryTrace {
         } else {
             undo(wizard, closed);
             TraceService.Filing filing = impose(wizard, review.standing(), closed.closedAt());
+            if (before.verdict() == Verdict.AZKABAN_REFERRAL && review.standing().verdict() != Verdict.AZKABAN_REFERRAL) {
+                AzkabanSentences.release(wizard, AzkabanSentences.Release.OVERTURNED);
+            }
             decided = new ClosedCase(closed.caseId(), closed.closedAt(), closed.hearing(), review.standing(),
                     filing.notorietyAdded(), filing.fineKnuts(), closed.appealBy(), review.outcome());
             GringottsBilling.refund(wizard, MoneyFlow.LEGAL_FEE, fee);

@@ -109,11 +109,50 @@ class AzkabanBlueprintTest {
                 levels.add((y - Canvas.FLOOR - 1) / 8);
             }
             if (y == Canvas.FLOOR - 10 && x > 4 && z > 4 && x + z <= 52 && (x - 4) % 9 != 0 && (z - 4) % 9 != 0) {
-                chambers.add((x - 4) / 9 + "," + (z - 4) / 9);
+                int gx = (x - 4) / 9;
+                int gz = (z - 4) / 9;
+                if (gx + gz < 4) {                        // beyond lies the sailors' passage
+                    chambers.add(gx + "," + gz);
+                }
             }
         }
         assertEquals(11, levels.size(), "levels reached: " + levels);
         assertEquals(10, chambers.size(), "chambers reached: " + chambers);
+    }
+
+    /** A sentence needs a door to shut, a floor to stand on, and cells both high up and low down. */
+    @ParameterizedTest
+    @ValueSource(longs = {0, 1, 2, 3, 4, 5, 6, 7, 1234567, -99})
+    void cellsCanBeLocked(long seed) {
+        AzkabanBlueprint drawn = AzkabanBlueprint.draw(seed);
+        Canvas canvas = drawn.canvas();
+        for (AzkabanBlueprint.Cell cell : drawn.cells()) {
+            int[] door = cell.door();
+            assertTrue(canvas.state(door[0], door[1], door[2]).contains("iron_door[half=lower"), "no door: " + cell);
+            assertTrue(canvas.state(door[0], door[1] + 1, door[2]).contains("iron_door[half=upper"), "half a door: " + cell);
+            for (int[] at : new int[][] {cell.feet(), cell.outside()}) {
+                assertTrue(Canvas.full(canvas.state(at[0], at[1] - 1, at[2])), "no floor: " + cell);
+                assertTrue(canvas.state(at[0], at[1], at[2]).endsWith(":air")
+                        && canvas.state(at[0], at[1] + 1, at[2]).endsWith(":air"), "no room: " + cell);
+            }
+        }
+        assertTrue(drawn.cells().stream().filter(cell -> cell.level() >= 6).count() >= 4, "too few cells high up");
+        assertTrue(drawn.cells().stream().filter(cell -> cell.level() <= 4).count() >= 4, "too few cells low down");
+    }
+
+    /** The way out nobody watches: from the pier through the old fortress to a cave that opens on the sea. */
+    @ParameterizedTest
+    @ValueSource(longs = {0, 1, 2, 3, 4, 5, 6, 7, 1234567, -99})
+    void theSailorsPassageLeadsToTheSea(long seed) {
+        AzkabanBlueprint drawn = AzkabanBlueprint.draw(seed);
+        Canvas canvas = drawn.canvas();
+        int[] mouth = drawn.caveMouth();
+        assertTrue(canvas.state(mouth[0], mouth[1] - 1, mouth[2]).contains("water")
+                || canvas.state(mouth[0], mouth[1] - 1, mouth[2]).isEmpty(), "no water at the mouth of the cave");
+        boolean near = new Walk(canvas).from(AzkabanBlueprint.PIER_X, AzkabanBlueprint.PIER_Y, AzkabanBlueprint.PIER_Z)
+                .stream().anyMatch(at -> Math.abs(at[0] - mouth[0]) + Math.abs(at[2] - mouth[2]) <= 24
+                        && at[1] < Canvas.FLOOR - 10 && Math.abs(at[1] - mouth[1]) <= 4);
+        assertTrue(near, "the passage cannot be walked down to the water");
     }
 
     @ParameterizedTest

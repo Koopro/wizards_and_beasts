@@ -73,6 +73,7 @@ enum SettingsChapter {
             new Entry("ministryLicenceTermDays", Unit.DAYS),
             new Entry("ministryPlayerAurors", Unit.NONE),
             new Entry("ministryNpcCases", Unit.NONE),
+            new Entry("azkabanSentenceMinutes", Unit.NONE),
             new Entry("ministryBribery", Unit.NONE),
             new Entry("ministryDaysPerYear", Unit.DAYS),
             new Entry("ministryNewCharacterAge", Unit.NONE),

@@ -1,5 +1,11 @@
 package at.koopro.wizardsandbeasts.azkaban.structure;
 
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -60,5 +66,25 @@ public final class AzkabanStructures {
     public static @Nullable BlockPos getCenter(@Nullable ServerLevel level) {
         // Only the world's own record: a copy in memory would outlive the world and point into the next one.
         return level == null ? null : at.koopro.wizardsandbeasts.azkaban.data.AzkabanWorldData.get(level).getCenter();
+    }
+
+    /**
+     * The start of the one Azkaban of this world, found without generating it, or null while the module is off or no
+     * sea suits it. Vanilla's search does not know one-per-world placements.
+     */
+    public static @Nullable StructureStart findStart(ServerLevel level) {
+        Holder.Reference<Structure> holder = level.registryAccess()
+                .lookupOrThrow(Registries.STRUCTURE)
+                .getOrThrow(AZKABAN_FORTRESS_KEY);
+        ChunkGeneratorStructureState state = level.getChunkSource().getGeneratorState();
+        for (StructurePlacement placement : state.getPlacementsForStructure(holder)) {
+            if (placement instanceof OnePerWorldPlacement once) {
+                ChunkPos chunk = once.target(state);
+                StructureStart start = level.getChunk(chunk.x, chunk.z, ChunkStatus.STRUCTURE_STARTS)
+                        .getStartForStructure(holder.value());
+                return start != null && start.isValid() ? start : null;
+            }
+        }
+        return null;
     }
 }
