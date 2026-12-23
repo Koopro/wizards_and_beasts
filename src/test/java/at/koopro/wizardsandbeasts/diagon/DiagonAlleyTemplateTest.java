@@ -1,0 +1,141 @@
+package at.koopro.wizardsandbeasts.diagon;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The alley's template keeps its promises: every shop's name is written out in the language file, every post names a
+ * role that exists and has room for its person, and the doors of the shops with a keeper can be walked to from the yard.
+ */
+class DiagonAlleyTemplateTest {
+
+    private static final Path DATA = Path.of("src", "main", "resources", "data", "wizards_and_beasts");
+    private static final Path LANG = Path.of("src", "main", "resources", "assets", "wizards_and_beasts", "lang", "en_us.json");
+    /** Bits of a block's name that a walker passes through or by. */
+    private static final List<String> OPEN = List.of("door", "pressure_plate", "carpet", "sign", "button", "cobweb",
+            "short_grass", "flower_pot", "potted", "archway", "lantern", "candle", "chain");
+
+    private record Cell(int x, int y, int z) {
+        Cell plus(int dx, int dy, int dz) {
+            return new Cell(x + dx, y + dy, z + dz);
+        }
+    }
+
+    private static final Map<Cell, String> BLOCKS = new HashMap<>();
+    private static final Map<Cell, CompoundTag> ENTITIES = new HashMap<>();
+
+    @BeforeAll
+    static void read() throws IOException {
+        CompoundTag root = NbtIo.readCompressed(DATA.resolve("structure/diagon_alley/alley/a.nbt"), NbtAccounter.unlimitedHeap());
+        ListTag palette = root.getListOrEmpty("palette");
+        for (Tag tag : root.getListOrEmpty("blocks")) {
+            CompoundTag block = (CompoundTag) tag;
+            List<Integer> pos = block.getListOrEmpty("pos").stream().map(t -> t.asInt().orElseThrow()).toList();
+            Cell cell = new Cell(pos.get(0), pos.get(1), pos.get(2));
+            BLOCKS.put(cell, palette.getCompoundOrEmpty(block.getIntOr("state", -1)).getStringOr("Name", ""));
+            if (block.contains("nbt")) {
+                ENTITIES.put(cell, block.getCompoundOrEmpty("nbt"));
+            }
+        }
+    }
+
+    private static boolean open(Cell cell) {
+        String name = BLOCKS.getOrDefault(cell, "minecraft:air");
+        return name.equals("minecraft:air") || !name.contains("trapdoor") && !name.contains("jack_o") && OPEN.stream().anyMatch(name::contains);
+    }
+
+    private static Map<Cell, String> posts() {
+        Map<Cell, String> found = new HashMap<>();
+        ENTITIES.forEach((cell, nbt) -> {
+            if (nbt.getStringOr("id", "").equals("wizards_and_beasts:settlement_post")) {
+                found.put(cell, nbt.getStringOr("role", "").replace("wizards_and_beasts:", ""));
+            }
+        });
+        return found;
+    }
+
+    @Test
+    void everyPostNamesARoleAndHasRoomForItsPerson() {
+        assertEquals(12, posts().size());   // six shopkeepers and six tellers
+        posts().forEach((cell, role) -> {
+            assertTrue(Files.exists(DATA.resolve("npc_roles").resolve(role + ".json")), role);
+            assertTrue(open(cell.plus(0, 1, 0)) && open(cell.plus(0, 2, 0)), role + " has no room at " + cell);
+        });
+    }
+
+    /** A goblin stands a block and a half tall: set back from a two-high counter, or lower than its top, none is seen. */
+    @Test
+    void everyTellerSitsOverTheCounterInFrontOfIt() {
+        posts().forEach((cell, role) -> {
+            if (role.equals("teller")) {
+                int front = BLOCKS.getOrDefault(cell.plus(0, 0, 1), "").endsWith("gringotts_gold_trim") ? 1 : -1;
+                assertTrue(BLOCKS.getOrDefault(cell.plus(0, 0, front), "").endsWith("gringotts_gold_trim"),
+                        "no counter right before the teller at " + cell);
+                String on = BLOCKS.getOrDefault(cell.plus(0, 1, front), "minecraft:air");
+                assertTrue(!on.endsWith("lectern") && !on.endsWith("lantern"), on + " hides the teller at " + cell);
+                assertTrue(open(cell.plus(0, 2, front)), "the teller at " + cell + " is walled in");
+            }
+        });
+    }
+
+    @Test
+    void everySignIsInTheLanguageFile() throws IOException {
+        JsonObject lang = JsonParser.parseString(Files.readString(LANG)).getAsJsonObject();
+        List<String> keys = new ArrayList<>();
+        for (CompoundTag nbt : ENTITIES.values()) {
+            for (Tag line : nbt.getCompoundOrEmpty("front_text").getListOrEmpty("messages")) {
+                if (line instanceof CompoundTag text) {
+                    keys.add(text.getStringOr("translate", ""));
+                }
+            }
+        }
+        assertTrue(keys.size() >= 14 * 8, "every shop has a board and a hanging sign");
+        keys.forEach(key -> assertTrue(lang.has(key), key));
+    }
+
+    @Test
+    void everyShopkeeperCanBeWalkedToFromTheYard() {
+        Cell start = new Cell(DiagonAlley.YARD_DOOR.getX() + 1, DiagonAlley.YARD_DOOR.getY(), DiagonAlley.YARD_DOOR.getZ());
+        Set<Cell> seen = new HashSet<>(Set.of(start));
+        Deque<Cell> queue = new ArrayDeque<>(seen);
+        while (!queue.isEmpty()) {
+            Cell at = queue.poll();
+            for (int[] step : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                Stream.of(0, 1, -1).map(dy -> at.plus(step[0], dy, step[1]))
+                        .filter(to -> open(to) && open(to.plus(0, 1, 0)) && !open(to.plus(0, -1, 0))
+                                && (to.y() <= at.y() || open(at.plus(0, 2, 0)))
+                                && (to.y() >= at.y() || open(to.plus(0, 2, 0))))
+                        .findFirst().filter(seen::add).ifPresent(queue::add);
+            }
+        }
+        posts().forEach((cell, role) -> {
+            if (!role.equals("teller")) {   // the tellers stand behind closed counters
+                assertTrue(seen.contains(cell.plus(0, 1, 0)), role + " cannot be reached at " + cell);
+            }
+        });
+        assertTrue(seen.stream().anyMatch(cell -> cell.x() > 110), "Gringotts' hall cannot be reached");
+    }
+}

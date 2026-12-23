@@ -185,9 +185,18 @@ Gringotts are built once from `structure/diagon_alley/{alley,backdrop}` (`Diagon
 layout and its staff and rebuilds). Nothing of it exists outside the pocket; in it nobody but a creative player breaks
 or places a block, and nobody but a spectator leaves the alley's box or rises over its roofs (`DiagonHull`).
 
-Working counters: Ollivanders (wandmaker), Slug & Jiggers (apothecary), Flourish and Blotts (scholar), six goblin
-tellers in Gringotts' hall, and Borgin and Burkes at the end of Knockturn Alley (`knockturn_dealer`: a fence, every deal
-a risk, ministry module only). Tom keeps the pub (`keeper`). The other fronts are dressing.
+Rebuilt in December 2026 (layout 12): fourteen shops, each drawn by hand with its own width, height, roof and window
+(`tools/diagon_shops.py`, put together by `tools/gen_diagon_nbt.py`), all of them open to walk into. North side: Ollivanders,
+Slug & Jiggers, Flourish and Blotts, Quality Quidditch, Madam Malkin's, Eeylops, the Daily Prophet. South side: Twilfitt
+and Tatting's, Fortescue's, Potage's, the Magical Menagerie, Knockturn Alley's mouth, Weasleys' Wizard Wheezes (two
+floors), Obscurus Books, Gambol and Japes. The look follows the films (bow windows of small panes, storeys leaning out,
+a street that bends, Gringotts' crooked round portico; the Weasleys' front from Half-Blood Prince); which shop stands
+next to which is this mod's own.
+
+Working counters: Ollivanders (`wandmaker`), Slug & Jiggers (`apothecary`, with its cellar and the Undercroft), Flourish
+and Blotts (`bookseller`), Madam Malkin's (`robemaker`), Gambol and Japes (`jokeshop`), six goblin tellers in Gringotts'
+hall, and Borgin and Burkes at the end of Knockturn Alley (`borgin`). Tom keeps the pub (`keeper`). The other shops can
+be entered but have no keeper yet. `DiagonAlleyTemplateTest` checks posts, signs and that every keeper can be walked to.
 
 ## 5. Roadmap for the remaining places
 

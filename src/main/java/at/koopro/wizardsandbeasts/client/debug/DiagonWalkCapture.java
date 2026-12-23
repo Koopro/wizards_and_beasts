@@ -96,18 +96,18 @@ public final class DiagonWalkCapture {
             new Step("close_d", 5, p -> {}),
             new Step("close_e", 8, p -> {}),
             new Step("closed", 20, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 12.6, 7, 17.5, -90f, 0f)),
+            new Step("", 30, p -> lookPocket(p, 13.0, 7, 18.0, -90f, -6f)),
             new Step("alley", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 17.5, 7, 20.5, 180f, -10f)),
+            new Step("", 30, p -> lookPocket(p, 17.5, 7, 20.5, 180f, -14f)),
             new Step("ollivanders", 10, p -> {}),
             // Wardrobe 2.0 W8: Madam Malkin's is staffed; inside, facing her counter, and who keeps which post.
-            new Step("", 30, p -> lookPocket(p, 41.5, 7, 10.5, 180f, 4f)),
+            new Step("", 30, p -> lookPocket(p, 59.5, 7, 13.0, 180f, 4f)),
             new Step("malkins_counter", 10, DiagonWalkCapture::logKeepers),
-            new Step("", 30, p -> lookPocket(p, 22.5, 7, 17.5, -90f, -6f)),
+            new Step("", 30, p -> lookPocket(p, 24.0, 7, 19.0, -88f, -6f)),
             new Step("street_1", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 40.5, 7, 18.5, -90f, -6f)),
+            new Step("", 30, p -> lookPocket(p, 38.0, 7, 19.0, -80f, -8f)),
             new Step("street_bend", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 49.5, 7, 17.5, 0f, -8f)),
+            new Step("", 30, p -> lookPocket(p, 49.5, 7, 18.5, 0f, -6f)),
             new Step("knockturn_mouth", 10, p -> {}),
             new Step("", 30, p -> lookPocket(p, 49.5, 7, 30.5, 0f, -10f)),
             new Step("knockturn_lane", 10, p -> {}),
@@ -121,41 +121,53 @@ public final class DiagonWalkCapture {
             new Step("borgin_cabinet", 10, p -> {}),
             new Step("", 30, p -> lookPocket(p, 49.5, 7, 62.5, 180f, -6f)),
             new Step("knockturn_back", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 66.5, 7, 21.5, -90f, -14f)),
+            new Step("", 30, p -> lookPocket(p, 66.0, 7, 24.0, -85f, -8f)),
             new Step("gringotts", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 84.5, 7, 24.5, -90f, -25f)),
+            new Step("", 30, p -> lookPocket(p, 76.0, 7, 25.5, -90f, -22f)),
             new Step("gringotts_steps", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 98.5, 10, 24.5, -90f, -5f)),
+            new Step("", 30, p -> lookPocket(p, 98.5, 9, 26.0, -90f, -5f)),
             new Step("gringotts_hall", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 104.5, 10, 24.0, 180f, -10f)),
+            new Step("", 30, p -> lookPocket(p, 104.5, 9, 25.5, 180f, -10f)),
             new Step("gringotts_counter", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 110.5, 10, 24.5, -90f, 0f)),
+            new Step("", 30, p -> lookPocket(p, 110.5, 9, 26.0, -90f, 0f)),
             new Step("gringotts_vaults", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 53.5, 7, 22.5, 160f, -12f)),
+            new Step("", 30, p -> lookPocket(p, 53.5, 7, 22.5, 150f, -14f)),
             new Step("shops_north", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 41.5, 7, 16.0, 20f, -12f)),
+            new Step("", 30, p -> lookPocket(p, 50.0, 7, 20.0, -45f, -15f)),
             new Step("shops_south", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 17.5, 7, 10.5, 180f, 18f)),
+            new Step("", 30, p -> lookPocket(p, 17.5, 7, 11.0, 180f, 5f)),
             new Step("in_ollivanders", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 29.5, 7, 10.5, 180f, 12f)),
+            new Step("", 30, p -> lookPocket(p, 27.5, 7, 12.0, 180f, 5f)),
             new Step("in_slug_and_jiggers", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 41.5, 7, 8.3, 0f, 10f)),
+            new Step("", 30, p -> lookPocket(p, 59.5, 7, 9.5, 0f, 5f)),
             new Step("in_malkins", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 53.5, 7, 9.5, 0f, 12f)),
+            new Step("", 30, p -> lookPocket(p, 49.5, 7, 12.0, 180f, 5f)),
             new Step("in_quidditch", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 65.5, 7, 13.5, 180f, 20f)),
+            new Step("", 30, p -> lookPocket(p, 33.5, 7, 26.0, 0f, 5f)),
             new Step("in_potages", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 17.5, 7, 25.5, 0f, 15f)),
+            new Step("", 30, p -> lookPocket(p, 36.5, 7, 10.5, 180f, 5f)),
             new Step("in_flourish", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 29.5, 7, 25.5, 0f, 15f)),
+            new Step("", 30, p -> lookPocket(p, 68.0, 7, 15.5, 180f, 5f)),
             new Step("in_eeylops", 10, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 80.5, 8, 22.5, 90f, -4f)),
+            new Step("", 30, p -> lookPocket(p, 58.5, 7, 30.0, 0f, -10f)),
+            new Step("in_weasleys", 10, p -> {}),
+            new Step("", 30, p -> lookPocket(p, 58.5, 12, 28.5, 0f, 10f)),
+            new Step("in_weasleys_gallery", 10, p -> {}),
+            new Step("", 30, p -> lookPocket(p, 24.5, 7, 27.0, 0f, 5f)),
+            new Step("in_fortescues", 10, p -> {}),
+            new Step("", 30, p -> lookPocket(p, 42.0, 7, 27.0, 0f, 5f)),
+            new Step("in_menagerie", 10, p -> {}),
+            new Step("", 30, p -> lookPocket(p, 78.5, 7, 33.0, 0f, 5f)),
+            new Step("in_gambol", 10, p -> {}),
+            new Step("", 30, p -> lookPocket(p, 77.5, 7, 16.5, 180f, 5f)),
+            new Step("in_daily_prophet", 10, p -> {}),
+            new Step("", 30, p -> lookPocket(p, 80.5, 7, 25.0, 90f, -8f)),
             new Step("looking_back", 10, p -> {}),
             new Step("", 40, p -> {}),
-            new Step("", 30, p -> lookPocket(p, 40.5, 7, 18.5, -90f, -25f)),
-            new Step("", 20, p -> p.level().getServer().getLevel(DiagonAlley.LEVEL).setDayTime(18000)),
+            new Step("", 30, p -> lookPocket(p, 38.0, 7, 19.0, -80f, -14f)),
+            new Step("", 20, p -> p.level().getServer().overworld().setDayTime(18000)),
             new Step("street_night", 10, p -> {}),
-            new Step("", 5, p -> p.level().getServer().getLevel(DiagonAlley.LEVEL).setDayTime(6000)),
+            new Step("", 5, p -> p.level().getServer().overworld().setDayTime(6000)),
             new Step("", 30, p -> lookPocket(p, 1.5, 7, 17.5, 90f, 0f)),
             new Step("yard_door", 10, p -> {}),
             new Step("", 3, DiagonWalkCapture::useYardDoor),
@@ -167,6 +179,8 @@ public final class DiagonWalkCapture {
             new Step("", 100, DiagonWalkCapture::findPub),
             new Step("", 60, p -> lookPub(p, 4, 1, 21, 180f)),
             new Step("pub_exterior", 10, p -> {}),
+            new Step("", 40, p -> lookPub(p, -8, 4, 32, -148f)),
+            new Step("pub_quarter", 10, p -> {}),
             new Step("", 30, DiagonWalkCapture::checkHearth),
             new Step("", 50, p -> lookPub(p, 4, 1, 11, 180f)),
             new Step("pub_bar", 10, p -> {}),
@@ -177,14 +191,14 @@ public final class DiagonWalkCapture {
             new Step("wall", 10, p -> {}),
             new Step("", 48, DiagonWalkCapture::tapKey),
             new Step("arch_open", 10, p -> {}),
-            new Step("", 45, p -> lookPocket(p, 22.5, 7, 17.5, -90f, -6f)),
+            new Step("", 45, p -> lookPocket(p, 24.0, 7, 19.0, -88f, -6f)),
             new Step("street", 10, p -> {}),
-            new Step("", 45, p -> lookPocket(p, 41.5, 7, 10.5, 180f, 4f)),
+            new Step("", 45, p -> lookPocket(p, 59.5, 7, 13.0, 180f, 4f)),
             new Step("", 5, DiagonWalkCapture::logKeepers),
             new Step("shop", 10, p -> {}),
             new Step("", 40, p -> {
-                lookPocket(p, 22.5, 7, 17.5, -90f, 16f);
-                p.level().setDayTime(18000);
+                lookPocket(p, 24.0, 7, 19.0, -88f, 16f);
+                p.level().getServer().overworld().setDayTime(18000);
             }),
             new Step("before_lumos", 10, p -> {}),
             new Step("", 60, p -> {
@@ -199,7 +213,7 @@ public final class DiagonWalkCapture {
                         .filter(pos -> p.level().getBlockState(pos).is(Blocks.LIGHT)).count();
                 LOGGER.info("Diagon walk: {} light blocks after holding Lumos still", lights);
                 p.removeEffect(ModEffects.LUMOS_FIELD);
-                p.level().setDayTime(6000);
+                p.level().getServer().overworld().setDayTime(6000);
             }),
             new Step("", 24, p -> lookPocket(p, 1.5, 7, 17.5, 90f, 0f)),
             new Step("", 90, DiagonWalkCapture::useYardDoor),
@@ -338,7 +352,6 @@ public final class DiagonWalkCapture {
         opened = true;
         Minecraft mc = Minecraft.getInstance();
         mc.options.pauseOnLostFocus = false;
-        if (SCRIPT == VERIFY) mc.options.hideGui = true;
         GLFW.glfwSetWindowSize(mc.getWindow().handle(), 1280, 720);
         stage = 1;
         wait = 80;
@@ -443,6 +456,7 @@ public final class DiagonWalkCapture {
     private static void begin(Minecraft mc, MinecraftServer server) {
         Step current = SCRIPT.get(step);
         wait = current.ticks();
+        mc.options.hideGui = true;   // the places are the subject, not the HUD and the hand
         if (!current.shot().isEmpty()) {
             return;
         }

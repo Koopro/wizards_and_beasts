@@ -238,8 +238,8 @@ final class FlooHearthTests {
                 new Expect("showcase/magic/a", new BlockPos(13, 1, 1), "atrium"),
                 new Expect("showcase/magic/a", new BlockPos(20, 1, 1), "shop"));
         BlockPos origin = site(helper, 0, 0).above(60);
-        // The pub wall would otherwise intersect the portraits in the larger hall.
-        BlockPos hallOrigin = origin.above(20);
+        // Clear of the pub, 26 high with its chimney: its walls would otherwise cut into the hall's portraits.
+        BlockPos hallOrigin = origin.above(32);
         String placedTemplate = "";
         for (Expect e : expects) {
             BlockPos base = e.template().startsWith("showcase/") ? hallOrigin : origin;
