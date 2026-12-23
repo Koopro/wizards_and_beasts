@@ -36,7 +36,9 @@ class BeamAppearanceDefaultsTest {
         assertEquals(new Lightning(7, 5f, 2), of(BeamVisualDefaults.CRUCIO, RED).shape());
         assertEquals(3, Math.round(style.width()));
         assertEquals(5, style.bloomLayers());
-        assertEquals(0xFF0044, style.glowColor() & 0xFFFFFF, "the glow is the spell's colour, not a pink lift of it");
+        int glow = style.glowColor() & 0xFFFFFF;
+        assertTrue((glow & 0xFF) < 0x40 && ((glow >> 16) & 0xFF) > 0xB0, "a blood red with little blue, not pink: "
+                + Integer.toHexString(glow));
         assertFalse(style.additive(), "an additive red reads pink against the sky");
         assertTrue(style.flareSize() > 0 && style.endSparks() > 0f);
     }
@@ -70,7 +72,8 @@ class BeamAppearanceDefaultsTest {
         BeamAppearance.Appearance look = of(BeamVisualDefaults.LEVIOSA, PALE_BLUE);
         assertInstanceOf(Tether.class, look.shape());
         assertEquals(1, Math.round(look.style().width()));
-        assertTrue(look.style().glowOpacity() < 0.7f, "a lift must not read as an attack");
+        assertTrue(look.style().glowOpacity() < 0.5f, "a lift must not read as an attack");
+        assertFalse(look.style().additive(), "an additive white line read thick and glaring");
     }
 
     @Test
@@ -78,9 +81,11 @@ class BeamAppearanceDefaultsTest {
         BeamAppearance.Appearance accio = of(BeamVisualDefaults.ACCIO, 0xFF9A6BFF);
         assertInstanceOf(Tether.class, accio.shape());
         assertTrue(accio.fadeOutTicks() > 0, "the line lets go softly");
+        assertTrue(accio.fadeInTicks() > 0, "the line comes in after the flick, not at the top of the swing");
         BeamAppearance.Appearance patronus = of(BeamVisualDefaults.PATRONUS, 0xFFCCDDFF);
         assertInstanceOf(Laser.class, patronus.shape());
-        assertTrue(patronus.style().splitPasses(), "a solid white rod in an additive silver glow");
+        assertTrue(Math.round(patronus.style().width()) + 2 * patronus.style().bloomLayers() <= 8,
+                "a silver stream, not a slab: at most half a block across");
         assertTrue(BeamVisualDefaults.isFlash("wizards_and_beasts:expecto_patronum"));
         assertFalse(BeamVisualDefaults.isFlash("crucio"));
     }

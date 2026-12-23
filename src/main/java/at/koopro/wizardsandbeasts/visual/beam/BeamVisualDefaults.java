@@ -41,6 +41,9 @@ public final class BeamVisualDefaults {
     /** Every beam spell, by bare id, in browser order. */
     public static final List<String> SPELLS = List.of(CRUCIO, AVADA, AGUAMENTI, LEVIOSA, ACCIO, PATRONUS);
 
+    /** Crucio's beam red: a blood red with no blue in it, so it never turns pink against the sky. */
+    static final int CRUCIO_RED = 0xD41E2A;
+
     /** How long a flash beam holds before it fades, in ticks. */
     public static final int ACCIO_FLASH_TICKS = 12;
     public static final int PATRONUS_FLASH_TICKS = 24;
@@ -78,31 +81,35 @@ public final class BeamVisualDefaults {
         int rgb = color & 0xFFFFFF;
         return switch (key) {
             // Film (Order of the Phoenix, Deathly Hallows): a crackling red stream that holds its victim. A jagged
-            // bolt with a three-pixel rod in five crimson shells, re-rolling every two ticks, a hot flare at the wand.
-            // The glow is the spell's own red, alpha-blended: the additive glow it had read pink against the sky.
-            case CRUCIO -> new Look(BeamShapeKind.LIGHTNING, mix(0xFFFFFF, rgb, 0.12f), rgb, 3)
+            // bolt with a three-pixel rod in five blood-red shells, re-rolling every two ticks, a hot flare at the
+            // wand. Alpha-blended and a deeper red than the spell's own #FF0044, whose blue read pink against a day
+            // sky even alpha-blended (capture, 2026-12-23).
+            case CRUCIO -> new Look(BeamShapeKind.LIGHTNING, 0xFFD6D2, CRUCIO_RED, 3)
                     .light(1.0, 0.95, 5, 0.3).bolt(7, 5.0, 2).breath(0.2, 8).ends(3, 0.6).build();
             // "A jet of green light" (GoF 1, 32), as the films draw it held: a white-hot core (owner, 2026-11-17)
             // four pixels thick in six green shells, breathing slowly. Alpha-blended so it stays green by day.
             case AVADA -> new Look(BeamShapeKind.LASER, 0xEEFFF2, 0x2EE85C, 4)
                     .light(1.0, 1.0, 6, 0.3).breath(0.25, 16).ends(4, 0.5).build();
-            // A jet of water (HBP 26-27): a pale-blue core in four water-blue shells, alpha-blended so it reads as
-            // water and not as light. The splash and the wet mark where it lands come from the channel cue.
-            case AGUAMENTI -> new Look(BeamShapeKind.LASER, 0xD6F1FF, 0x2F86FF, 4)
-                    .light(0.95, 0.95, 4, 0.25).breath(0.15, 10).ends(3, 0.7).build();
+            // A jet of water (HBP 26-27): a blue core, not a white one (white read as light, capture 2026-12-23), in
+            // four water-blue shells, alpha-blended. The splash and the wet mark where it lands come from the channel
+            // cue.
+            case AGUAMENTI -> new Look(BeamShapeKind.LASER, 0x8CCBFF, 0x2F86FF, 4)
+                    .light(0.85, 0.85, 4, 0.15).breath(0.15, 10).ends(3, 0.7).build();
             // Canon gives the charm no light (PS 10); Hogwarts Legacy draws a line to the floating thing. A one-pixel
-            // tether, faint and additive, sagging between the wand and the load, so a lift never reads as an attack.
-            case LEVIOSA -> new Look(BeamShapeKind.TETHER, 0xF2FAFF, glowFor(rgb), 1)
-                    .light(0.9, 0.55, 2, 0.1).additive(true).bolt(10, 8.0, 40).breath(0.2, 30).ends(0, 0.25)
-                    .build();
-            // As Leviosa: a short taut line to what is being summoned, held while it flies in.
-            case ACCIO -> new Look(BeamShapeKind.TETHER, mix(0xFFFFFF, rgb, 0.1f), glowFor(rgb), 1)
-                    .light(0.9, 0.6, 2, 0.15).additive(true).bolt(8, 4.0, 20).ends(0, 0.3).fade(0, 6).build();
+            // tether in the spell's pale colour, solid (an additive white line read thick and glaring, and its
+            // overlapping joints lit up as knots: capture 2026-12-23) with one faint shell, sagging between the wand
+            // and the load, so a lift never reads as an attack.
+            case LEVIOSA -> new Look(BeamShapeKind.TETHER, mix(0xFFFFFF, rgb, 0.35f), rgb, 1)
+                    .light(0.85, 0.3, 1, 0.05).bolt(12, 8.0, 40).breath(0.2, 30).ends(0, 0.2).build();
+            // As Leviosa: a short taut line to what is being summoned, held while it flies in. It eases in after the
+            // flick, so it starts where the wand comes down to point and not at the top of the swing.
+            case ACCIO -> new Look(BeamShapeKind.TETHER, mix(0xFFFFFF, rgb, 0.35f), rgb, 1)
+                    .light(0.85, 0.3, 1, 0.05).bolt(10, 4.0, 20).ends(0, 0.25).fade(4, 6).build();
             // PoA 12 and 21: silver vapour from the wand before the shape comes; the films draw a bright stream. A
-            // solid white rod inside an additive silver glow, five shells, a big flare and a spray at its end.
-            case PATRONUS -> new Look(BeamShapeKind.LASER, 0xFFFFFF, 0xCFE6FF, 2)
-                    .light(1.0, 0.8, 5, 0.4).additive(true).coreAdditive(false).breath(0.3, 10).ends(4, 1.0)
-                    .fade(3, 10).build();
+            // thin silver rod in three pale shells, alpha-blended: as an additive white it was a slab most of a block
+            // across at close range (capture, 2026-12-23). Eases in after the flick, sprays where it ends.
+            case PATRONUS -> new Look(BeamShapeKind.LASER, 0xEEF5FF, 0xA9C8E8, 1)
+                    .light(0.95, 0.6, 3, 0.3).breath(0.3, 10).ends(2, 0.6).fade(4, 10).build();
             default -> throw new IllegalStateException("No look for beam spell " + key);
         };
     }
@@ -195,21 +202,5 @@ public final class BeamVisualDefaults {
         int g = Math.round(((a >> 8) & 0xFF) + (((b >> 8) & 0xFF) - ((a >> 8) & 0xFF)) * t);
         int bl = Math.round((a & 0xFF) + ((b & 0xFF) - (a & 0xFF)) * t);
         return (r << 16) | (g << 8) | bl;
-    }
-
-    /**
-     * Lifts a spell colour into a glow colour without dragging it toward grey (the curve {@code BeamAppearance}
-     * shipped with).
-     */
-    static int glowFor(int color) {
-        float r = ((color >> 16) & 0xFF) / 255f;
-        float g = ((color >> 8) & 0xFF) / 255f;
-        float b = (color & 0xFF) / 255f;
-        return ((int) (brighten(r) * 255f) << 16) | ((int) (brighten(g) * 255f) << 8) | (int) (brighten(b) * 255f);
-    }
-
-    private static float brighten(float channel) {
-        final float amount = 0.32f;
-        return Math.min(1f, channel + (1f - channel) * amount * channel + amount * 0.15f);
     }
 }
