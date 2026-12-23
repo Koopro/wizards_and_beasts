@@ -18,8 +18,8 @@ import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.client.ICurioRenderer;
 
 /**
- * Draws a piece of jewellery worn in a Curios slot using the item's own model: a pendant hangs on the chest from the
- * body, a diadem sits on the brow from the head, so each follows the wearer's turns and bows.
+ * Draws a piece of jewellery worn in a Curios slot using the item's own model: a necklace hangs from the
+ * neck, a diadem sits on the brow, a ring on the right hand, so each follows the wearer's turns, bows and swings.
  *
  * <p>The wardrobe renderer ({@link WornGeoCurioRenderer}) only knows armour-built pieces; the Time-Turner was a
  * necklace that drew nothing when worn, and the locket and the diadem could not be worn at all. Same pattern as
@@ -30,30 +30,26 @@ import top.theillusivec4.curios.api.client.ICurioRenderer;
 @NullMarked
 public final class JewelleryCurioRenderer implements ICurioRenderer {
 
-    /** Where the piece sits. */
+    /** Where the piece sits: the origin of its model inside the body part's frame, in blocks. */
     public enum Placement {
-        /** On the chest, hung from the body part. */
-        PENDANT(0.0F, 0.32F, -0.16F, 0.32F, 0.32F, 180.0F),
-        /**
-         * On the brow, from the head part. The band (4 to 5 px from the middle) is sized to the head (4 px) and kept
-         * low so the eagle stands above the brow rather than towering; turned a quarter so the eagle faces front.
-         */
-        CIRCLET(0.0F, -0.06F, 0.0F, 1.0F, 0.7F, 90.0F);
+        /** Round the neck, from the body part: the model's y 0 is the neck, its chain and pendant hang below. */
+        NECKLACE(0.0F, 0.0F, 0.0F),
+        /** Round the head, from the head part: the model's y 0 is the neck here too, the band sits at the brow. */
+        CIRCLET(0.0F, 0.0F, 0.0F),
+        /** On the front of the right hand, from the arm: the model's origin is the middle of the band. */
+        FINGER(-0.0625F, 0.5875F, -0.10625F);
+
+        /** Jewellery is modelled in half pixels of the player, so stones and links stay finer than cloth. */
+        static final float SCALE = 0.5F;
 
         final float x;
         final float y;
         final float z;
-        final float wide;
-        final float tall;
-        final float yaw;
 
-        Placement(float x, float y, float z, float wide, float tall, float yaw) {
+        Placement(float x, float y, float z) {
             this.x = x;
             this.y = y;
             this.z = z;
-            this.wide = wide;
-            this.tall = tall;
-            this.yaw = yaw;
         }
     }
 
@@ -72,15 +68,15 @@ public final class JewelleryCurioRenderer implements ICurioRenderer {
             return;
         }
         poseStack.pushPose();
-        if (placement == Placement.CIRCLET) {
-            model.head.translateAndRotate(poseStack);
-        } else {
-            model.body.translateAndRotate(poseStack);
+        switch (placement) {
+            case CIRCLET -> model.head.translateAndRotate(poseStack);
+            case FINGER -> model.rightArm.translateAndRotate(poseStack);
+            case NECKLACE -> model.body.translateAndRotate(poseStack);
         }
         poseStack.translate(placement.x, placement.y, placement.z);
         // Model space is drawn upside down and mirrored; turn the item to face the way the wearer faces.
-        poseStack.mulPose(Axis.YP.rotationDegrees(placement.yaw));
-        poseStack.scale(placement.wide, -placement.tall, -placement.wide);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        poseStack.scale(Placement.SCALE, -Placement.SCALE, -Placement.SCALE);
         ItemStackRenderState item = new ItemStackRenderState();
         Minecraft mc = Minecraft.getInstance();
         // HEAD, not FIXED: the item's lookup sends gui/ground/fixed to the flat icon and every other context to

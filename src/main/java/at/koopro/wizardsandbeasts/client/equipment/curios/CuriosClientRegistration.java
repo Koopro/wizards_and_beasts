@@ -21,8 +21,10 @@ import top.theillusivec4.curios.api.client.ICurioRenderer;
 public final class CuriosClientRegistration {
 
     private static final WornGeoCurioRenderer WORN_GEO = new WornGeoCurioRenderer();
-    private static final JewelleryCurioRenderer PENDANT =
-            new JewelleryCurioRenderer(JewelleryCurioRenderer.Placement.PENDANT);
+    private static final JewelleryCurioRenderer NECKLACE =
+            new JewelleryCurioRenderer(JewelleryCurioRenderer.Placement.NECKLACE);
+    private static final JewelleryCurioRenderer FINGER =
+            new JewelleryCurioRenderer(JewelleryCurioRenderer.Placement.FINGER);
     private static final JewelleryCurioRenderer CIRCLET =
             new JewelleryCurioRenderer(JewelleryCurioRenderer.Placement.CIRCLET);
 
@@ -34,12 +36,18 @@ public final class CuriosClientRegistration {
                 ICurioRenderer.register(item, () -> WORN_GEO);
             }
         }
-        // Jewellery drawn from its own item model: the pendants on the chest, the diadem on the brow.
+        // Jewellery drawn from its own item model: necklaces, the diadem on the brow, the ring on the hand.
         ICurioRenderer.register(at.koopro.wizardsandbeasts.registry.DarkArtefactItemRegistry.SLYTHERINS_LOCKET.get(),
-                () -> PENDANT);
+                () -> NECKLACE);
         ICurioRenderer.register(at.koopro.wizardsandbeasts.registry.TrinketItemRegistry.TIME_TURNER.get(),
-                () -> PENDANT);
+                () -> NECKLACE);
         ICurioRenderer.register(at.koopro.wizardsandbeasts.registry.DarkArtefactItemRegistry.RAVENCLAWS_DIADEM.get(),
                 () -> CIRCLET);
+        ICurioRenderer.register(at.koopro.wizardsandbeasts.registry.DarkArtefactItemRegistry.MARVOLO_GAUNTS_RING.get(),
+                () -> FINGER);
+        ICurioRenderer.register(at.koopro.wizardsandbeasts.registry.CanonItemRegistry.OPAL_NECKLACE.get(),
+                () -> NECKLACE);
+        ICurioRenderer.register(at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry.WARDED_AMULET.get(),
+                () -> NECKLACE);
     }
 }

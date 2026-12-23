@@ -325,6 +325,15 @@ public final class EquipmentShowcaseCapture {
                 wear(p, stitched(p, ArmorItemRegistry.STUDENT_ROBE_CHEST.get(), "house_lion", 1));
                 wear(p, new ItemStack(at.koopro.wizardsandbeasts.registry.TrinketItemRegistry.TIME_TURNER.get()));
             }),
+            new Outfit("acc_jewellery_gaunt_opal", p -> {
+                wear(p, stitched(p, ArmorItemRegistry.MASTER_MANTLE_CHEST.get(), "master_midnight", 0));
+                wear(p, new ItemStack(at.koopro.wizardsandbeasts.registry.DarkArtefactItemRegistry.MARVOLO_GAUNTS_RING.get()));
+                wear(p, new ItemStack(at.koopro.wizardsandbeasts.registry.CanonItemRegistry.OPAL_NECKLACE.get()));
+            }),
+            new Outfit("acc_jewellery_warded_amulet", p -> {
+                wear(p, stitched(p, ArmorItemRegistry.TRAVEL_COAT_CHEST.get(), "canvas_umber", 0));
+                wear(p, new ItemStack(at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry.WARDED_AMULET.get()));
+            }),
             // Phase E3: the four remaining cuts, at the ranks that show the most of them.
             new Outfit("e3_travel_coat", p -> {
                 wear(p, stitched(p, ArmorItemRegistry.TRAVEL_COAT_CHEST.get(), "canvas_umber", 0));

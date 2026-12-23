@@ -41,7 +41,8 @@ public final class HorcruxBearerTickHandler {
             return;
         }
         if (bearer.tickCount % APPLY_INTERVAL != 0) return;
-        if (!isCarryingIntactLocket(bearer)) return;
+        ItemStack vessel = intactVessel(bearer);
+        if (vessel.isEmpty()) return;
 
         float mental = bearer.getData(ModAttachments.MENTAL_STABILITY.get());
         if (mental > 0f) {
@@ -51,17 +52,21 @@ public final class HorcruxBearerTickHandler {
 
         if (bearer.tickCount % WHISPER_INTERVAL == 0) {
             bearer.displayClientMessage(
-                    Component.literal("The locket pulls cold against you.").withStyle(ChatFormatting.DARK_PURPLE), true);
+                    Component.empty().append(vessel.getHoverName()).append(" pulls cold against you.")
+                            .withStyle(ChatFormatting.DARK_PURPLE), true);
             level.sendParticles(ParticleTypes.SMOKE, bearer.getX(), bearer.getY() + 1.0, bearer.getZ(),
                     4, 0.2, 0.2, 0.2, 0.005);
         }
     }
 
-    private static boolean isCarryingIntactLocket(ServerPlayer player) {
-        return isIntactLocket(player.getMainHandItem()) || isIntactLocket(player.getOffhandItem());
+    /** The intact vessel in either hand or, as canon has it for the locket and the ring, worn. */
+    private static ItemStack intactVessel(ServerPlayer player) {
+        if (isIntactVessel(player.getMainHandItem())) return player.getMainHandItem();
+        if (isIntactVessel(player.getOffhandItem())) return player.getOffhandItem();
+        return at.koopro.wizardsandbeasts.equipment.EquipmentAPI.findWorn(player, HorcruxBearerTickHandler::isIntactVessel);
     }
 
-    private static boolean isIntactLocket(ItemStack stack) {
+    private static boolean isIntactVessel(ItemStack stack) {
         return stack.getItem() instanceof IHorcruxVessel vessel && vessel.isSoulIntact(stack);
     }
 }

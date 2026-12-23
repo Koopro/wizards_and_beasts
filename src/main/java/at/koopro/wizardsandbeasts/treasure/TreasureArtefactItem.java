@@ -56,4 +56,11 @@ public class TreasureArtefactItem extends Item {
                     CurrencyHelper.formatFromKnuts(artefact.valueKnuts())).withStyle(ChatFormatting.GOLD));
         }
     }
+
+    /** A find with a GeckoLib model in hand and on the wearer: the amulet. */
+    public static class Animated extends TreasureArtefactItem implements at.koopro.wizardsandbeasts.item.AnimatedItem {
+        public Animated(Properties properties) {
+            super(properties);
+        }
+    }
 }

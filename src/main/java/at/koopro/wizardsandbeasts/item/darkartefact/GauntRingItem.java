@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.item.darkartefact;
 
+import at.koopro.wizardsandbeasts.item.AnimatedItem;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -11,7 +12,7 @@ import org.jspecify.annotations.NullMarked;
 import java.util.function.Consumer;
 
 @NullMarked
-public class GauntRingItem extends HorcruxItem {
+public class GauntRingItem extends HorcruxItem implements AnimatedItem {
 
     public GauntRingItem(Properties properties) {
         super(properties, "Gryffindor's Sword, 1996");

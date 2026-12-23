@@ -70,7 +70,7 @@ public final class CanonItemRegistry {
             ModItems.ITEMS.registerItem("vanishing_cabinet",
                     props -> new net.minecraft.world.item.BlockItem(ModBlocks.VANISHING_CABINET.get(), props.stacksTo(1)));
     public static final DeferredItem<Item> OPAL_NECKLACE =
-            ModItems.ITEMS.registerItem("opal_necklace", Item::new);
+            ModItems.ITEMS.registerItem("opal_necklace", AnimatedItem.Plain::new);
     public static final DeferredItem<Item> SECRETS_OF_THE_DARKEST_ART =
             ModItems.ITEMS.registerItem("secrets_of_the_darkest_art", Item::new);
     /** The Restricted Section book: reading it teaches Polyjuice and Shadow Form (brew_recipe_sources). */

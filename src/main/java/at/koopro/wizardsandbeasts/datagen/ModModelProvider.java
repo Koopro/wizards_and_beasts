@@ -82,13 +82,12 @@ public class ModModelProvider extends ModelProvider {
     );
 
     /**
-     * Flat sprites of things that fit in a palm -- a ring, an egg, an amulet, a frog -- whose art fills the
+     * Flat sprites of things that fit in a palm -- an egg, a medallion, a frog -- whose art fills the
      * whole 16-pixel canvas. At vanilla's sprite scale they were held as large as a spellbook (equipment
      * audit, 2026-11-15), so they get about the size the 3D {@code small} hold class gives a stone.
      */
     private static final Set<String> SMALL_IN_HAND = Set.of(
-            "chocolate_frog", "golden_egg", "goblet_of_fire", "marvolo_gaunts_ring", "opal_necklace",
-            "warded_amulet", "tomb_medallion", "golden_snitch");
+            "chocolate_frog", "golden_egg", "goblet_of_fire", "tomb_medallion", "golden_snitch");
 
     /** {@code item/generated} at a palm-sized hold; slots, frames and the head keep vanilla's. */
     private static final ModelTemplate SMALL_FLAT_ITEM = ExtendedModelTemplateBuilder.builder()
@@ -177,7 +176,7 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(MiscItemRegistry.BLINDFOLD.get(), ModelTemplates.FLAT_ITEM);
         // Recovered tomb treasure (treasure/): flat sprites from tools/canon_sprites.py.
         itemModels.generateFlatItem(CurrencyItemRegistry.ANCIENT_GOBLET.get(), ModelTemplates.FLAT_ITEM);
-        flat(itemModels, CurrencyItemRegistry.WARDED_AMULET.get());
+        flatOrGeo(itemModels, CurrencyItemRegistry.WARDED_AMULET.get());
         itemModels.generateFlatItem(CurrencyItemRegistry.SEALED_CASKET.get(), ModelTemplates.FLAT_ITEM);
         flat(itemModels, CurrencyItemRegistry.TOMB_MEDALLION.get());
         itemModels.generateFlatItem(MiscItemRegistry.DUELLING_DUMMY.get(), ModelTemplates.FLAT_ITEM);
@@ -267,7 +266,7 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(TrinketItemRegistry.MINISTRY_LICENSE_SCROLL.get(), net.minecraft.client.data.models.model.ModelTemplates.FLAT_ITEM);
         iconInSlotModelInHand(itemModels, DarkArtefactItemRegistry.RESURRECTION_STONE.get());
         iconInSlotModelInHand(itemModels, DarkArtefactItemRegistry.RIDDLES_DIARY.get());
-        flat(itemModels, DarkArtefactItemRegistry.MARVOLO_GAUNTS_RING.get());
+        flatOrGeo(itemModels, DarkArtefactItemRegistry.MARVOLO_GAUNTS_RING.get());
         iconInSlotModelInHand(itemModels, DarkArtefactItemRegistry.SLYTHERINS_LOCKET.get());
         iconInSlotModelInHand(itemModels, DarkArtefactItemRegistry.HUFFLEPUFFS_CUP.get());
         iconInSlotModelInHand(itemModels, DarkArtefactItemRegistry.RAVENCLAWS_DIADEM.get());

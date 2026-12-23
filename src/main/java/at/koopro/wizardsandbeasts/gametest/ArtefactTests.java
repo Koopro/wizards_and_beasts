@@ -22,6 +22,9 @@ import at.koopro.wizardsandbeasts.artefact.timeturner.TimeTurnerRules;
 import at.koopro.wizardsandbeasts.corruption.DarkCorruptionService;
 import at.koopro.wizardsandbeasts.artefact.timeturner.TimeTurnerService;
 import at.koopro.wizardsandbeasts.artefact.timeturner.TimeTurnerTrail;
+import at.koopro.wizardsandbeasts.equipment.EquipmentAPI;
+import at.koopro.wizardsandbeasts.event.item.HorcruxBearerTickHandler;
+import at.koopro.wizardsandbeasts.item.darkartefact.HorcruxDestruction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -30,6 +33,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 
@@ -57,6 +61,9 @@ public final class ArtefactTests {
                 "artefact: three turns of the Resurrection Stone call shades no Dementor can feel past; they leave "
                         + "when the Stone does",
                 ArtefactTests::shadesKeepDementorsOff);
+        tests.add("artefact_worn_horcrux_weighs_on_its_bearer",
+                "artefact: Slytherin's Locket worn round the neck wears its bearer's mind down; a destroyed one does not",
+                ArtefactTests::wornHorcruxWeighsOnItsBearer);
         tests.add("artefact_non_dark_artefacts_are_not_dark_arts",
                 "artefact: the Pensieve, Two-Way Mirror, beaded bag and Foe-Glass are artefacts, not Dark artefacts",
                 ArtefactTests::nonDarkArtefactsAreNotDarkArts);
@@ -286,6 +293,41 @@ public final class ArtefactTests {
             darkArts.run();
             WizardTestSupport.retire(helper, mourner);
         }
+    }
+
+    /** Worn, not held (both hands stay empty): in canon the locket works on whoever has it round the neck. */
+    private static void wornHorcruxWeighsOnItsBearer(GameTestHelper helper) {
+        ServerPlayer bearer = player(helper, "LocketBearer", GameType.SURVIVAL);
+        Runnable darkArts = WizardTestSupport.leaseModule(Module.DARK_ARTS);
+        try {
+            ItemStack locket = new ItemStack(DarkArtefactItemRegistry.SLYTHERINS_LOCKET.get());
+            check(helper, HorcruxDestruction.isIntact(locket), () -> "setup: a new locket holds no soul");
+            check(helper, EquipmentAPI.tryEquip(bearer, locket), () -> "the locket could not be worn");
+            check(helper, mindAfterOneDrain(bearer) < FULL_MIND, () -> "an intact locket round the neck did not weigh on its bearer");
+
+            ItemStack worn = EquipmentAPI.findWorn(bearer, stack -> stack.is(DarkArtefactItemRegistry.SLYTHERINS_LOCKET.get()));
+            check(helper, !worn.isEmpty(), () -> "setup: the locket is no longer worn");
+            worn.set(ModDataComponents.SOUL_FRAGMENT_INTACT.get(), false);
+            check(helper, !HorcruxDestruction.isIntact(EquipmentAPI.findWorn(bearer,
+                            stack -> stack.is(DarkArtefactItemRegistry.SLYTHERINS_LOCKET.get()))),
+                    () -> "setup: the worn locket is still intact");
+            float mind = mindAfterOneDrain(bearer);
+            check(helper, mind == FULL_MIND, () -> "a destroyed locket still weighed on its bearer: " + mind);
+            helper.succeed();
+        } finally {
+            darkArts.run();
+            WizardTestSupport.retire(helper, bearer);
+        }
+    }
+
+    private static final float FULL_MIND = 100.0F;
+
+    /** The bearer's mental stability after the handler's next drain, from a full mind. */
+    private static float mindAfterOneDrain(ServerPlayer bearer) {
+        bearer.setData(ModAttachments.MENTAL_STABILITY.get(), FULL_MIND);
+        bearer.tickCount = 40; // the handler's drain interval
+        HorcruxBearerTickHandler.onPlayerTick(new PlayerTickEvent.Post(bearer));
+        return bearer.getData(ModAttachments.MENTAL_STABILITY.get());
     }
 
     private static void nonDarkArtefactsAreNotDarkArts(GameTestHelper helper) {

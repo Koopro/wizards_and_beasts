@@ -1,0 +1,76 @@
+{
+ "credit": "jewellery after the film props",
+ "textures": {
+  "particle": "wizards_and_beasts:item/marvolo_gaunts_ring"
+ },
+ "display": {
+  "firstperson_righthand": {
+   "rotation": [
+    20,
+    160,
+    0
+   ],
+   "translation": [
+    -1.8,
+    4.7,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    20,
+    160,
+    0
+   ],
+   "translation": [
+    -1.8,
+    4.7,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    72,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0.6,
+    0.8
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    72,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0.6,
+    0.8
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  }
+ }
+}

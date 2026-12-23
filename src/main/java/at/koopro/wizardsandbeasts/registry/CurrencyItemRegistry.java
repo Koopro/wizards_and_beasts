@@ -31,7 +31,7 @@ public final class CurrencyItemRegistry {
                     props -> new at.koopro.wizardsandbeasts.treasure.TreasureArtefactItem(props.stacksTo(1)));
     public static final DeferredItem<at.koopro.wizardsandbeasts.treasure.TreasureArtefactItem> WARDED_AMULET =
             ModItems.ITEMS.registerItem("warded_amulet",
-                    props -> new at.koopro.wizardsandbeasts.treasure.TreasureArtefactItem(props.stacksTo(1)));
+                    props -> new at.koopro.wizardsandbeasts.treasure.TreasureArtefactItem.Animated(props.stacksTo(1)));
     public static final DeferredItem<at.koopro.wizardsandbeasts.treasure.TreasureArtefactItem> SEALED_CASKET =
             ModItems.ITEMS.registerItem("sealed_casket",
                     props -> new at.koopro.wizardsandbeasts.treasure.TreasureArtefactItem(props.stacksTo(1)));
