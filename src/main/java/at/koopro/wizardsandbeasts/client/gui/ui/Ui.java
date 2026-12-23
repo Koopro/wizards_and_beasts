@@ -169,10 +169,18 @@ public final class Ui {
 
     // ── text blocks ───────────────────────────────────────────────────────────
 
-    /** The screen's title, left-aligned, with the divider under it. Returns the y where content starts. */
+    /**
+     * The screen's title, left-aligned, with the divider under it. A title that would run into {@code trailing} is
+     * drawn in the small hand. Returns the y where content starts.
+     */
     public static int title(GuiGraphics g, Font font, UiSurface s, Component title, int x, int y, int w,
                             @Nullable Component trailing) {
-        UiText.draw(g, font, s, UiText.Role.TITLE, title, x, y + 3);
+        int room = trailing == null ? w : w - font.width(trailing) - WizardsMetrics.SPACE_S;
+        if (font.width(UiText.title(title)) <= room) {
+            UiText.draw(g, font, s, UiText.Role.TITLE, title, x, y + 3);
+        } else {
+            UiText.heading(g, font, title, x, y + 3, room, UiText.Role.TITLE.colour(s));
+        }
         if (trailing != null) {
             UiText.drawRight(g, font, s, trailing, x + w, y + 3, s.ink2());
         }

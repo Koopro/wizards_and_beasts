@@ -507,7 +507,7 @@ public final class MarketTrade {
             out.add(new MarketLine(good.id(), true, goodName(good, player), unit, held, unlocked && held > 0 && unit > 0,
                     unlocked, demand, deal, saturation(pressure, good.depth()),
                     unlocked ? Component.empty() : Component.translatable("location.wizards_and_beasts.tier_required",
-                            LocationText.tier(location, good.minTier())), 0));
+                            LocationText.tier(location, good.minTier())), 0, false));
         }
         SettlementShops.Counter shelves = SettlementShops.at(player, location, def);
         for (MarketGood good : market.sells()) {
@@ -535,7 +535,9 @@ public final class MarketTrade {
             int dragots = policy == DragotAcceptance.REFUSED ? 0
                     : DragotRates.dragotsToPay(policy.adjust(unit), Config.dragotGalleonRate);
             out.add(new MarketLine(good.id(), false, goodName(good, player), unit, left, unlocked && left != 0,
-                    unlocked, false, deal, saturation(pressure, good.depth()), note, dragots));
+                    unlocked, false, deal, saturation(pressure, good.depth()), note, dragots,
+                    good.item().map(BuiltInRegistries.ITEM::getValue).map(item -> item.getDefaultMaxStackSize() > 1)
+                            .orElse(false)));
         }
         return out;
     }

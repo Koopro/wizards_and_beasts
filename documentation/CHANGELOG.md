@@ -20,6 +20,7 @@ All notable changes to this project are documented in this file.
 - **Added:** Twilfitt and Tatting's sells dress robes, suits, cloaks, furs and rings in finished colours.
 - **Changed:** the Weasleys' products moved from Gambol and Japes to number ninety-three. Gambol and Japes keeps
   Dungbombs, Filibuster's Fireworks and Howlers, and gains Exploding Snap, Gobstones and Wizard's Chess.
+- **Changed:** a shop's board offers "Buy 8" only for what stacks, and a long shop name no longer runs into the tier.
 - **Changed:** a settlement role can name an `outfit` from the wardrobe instead of having its clothes painted on the skin,
   and a second post of one role brings the next person on its list.
 

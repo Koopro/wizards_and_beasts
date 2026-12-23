@@ -128,6 +128,8 @@ public final class LocationShowcaseCapture {
                 steps.add(new Step("", 10, p -> scrollBoard(-6), true));
                 steps.add(new Step(role + "_" + page, 10, p -> {}));
             }
+            steps.add(new Step("", 10, p -> scrollBoard(-1000), true));
+            steps.add(new Step(role + "_end", 10, p -> {}));
         }
         steps.add(new Step("", 30, LocationShowcaseCapture::wares));
         steps.add(new Step("inventory", 20, p -> {}));

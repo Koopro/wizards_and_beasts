@@ -23,11 +23,12 @@ import org.jspecify.annotations.NullMarked;
  * @param saturation how far trade has moved its price, 0–100
  * @param note       why not, or the weekly allowance
  * @param dragots    for goods sold: Dragots asked for the next unit at this till, 0 when the keeper takes none
+ * @param bulk       for goods sold: whether it stacks, so that buying eight at once is worth a button
  */
 @NullMarked
 public record MarketLine(String good, boolean buying, Component name, long unitKnuts, int count, boolean available,
                          boolean unlocked, boolean inDemand, DealClass deal, int saturation, Component note,
-                         int dragots) {
+                         int dragots, boolean bulk) {
 
     private static final StreamCodec<ByteBuf, Component> TEXT = ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC;
 
@@ -47,7 +48,7 @@ public record MarketLine(String good, boolean buying, Component name, long unitK
             Component note = TEXT.decode(buf);
             int dragots = ByteBufCodecs.VAR_INT.decode(buf);
             return new MarketLine(good, buying, name, unit, count, (flags & 1) != 0, (flags & 2) != 0,
-                    (flags & 4) != 0, deal, saturation, note, dragots);
+                    (flags & 4) != 0, deal, saturation, note, dragots, (flags & 8) != 0);
         }
 
         @Override
@@ -57,7 +58,8 @@ public record MarketLine(String good, boolean buying, Component name, long unitK
             TEXT.encode(buf, line.name());
             ByteBufCodecs.VAR_LONG.encode(buf, Math.max(0L, line.unitKnuts()));
             buf.writeInt(line.count());
-            buf.writeByte((line.available() ? 1 : 0) | (line.unlocked() ? 2 : 0) | (line.inDemand() ? 4 : 0));
+            buf.writeByte((line.available() ? 1 : 0) | (line.unlocked() ? 2 : 0) | (line.inDemand() ? 4 : 0)
+                    | (line.bulk() ? 8 : 0));
             buf.writeByte(line.deal().ordinal());
             buf.writeByte(Math.clamp(line.saturation(), 0, 100));
             TEXT.encode(buf, line.note());

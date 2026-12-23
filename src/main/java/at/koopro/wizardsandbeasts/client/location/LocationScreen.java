@@ -45,6 +45,7 @@ public final class LocationScreen extends Screen {
     private static final int ROW_H = 9;
     private static final int BUTTON_H = 11;
     private static final int BAR_H = 4;
+    private static final int HEADING_RISE = 4;
 
     private record Button(int x, int y, int w, int h, Action action, String argument) {
         boolean contains(double mx, double my) {
@@ -111,7 +112,8 @@ public final class LocationScreen extends Screen {
         float maxScroll = Math.max(0, contentH - (clipBottom - clipTop));
         scroll = Mth.clamp(scroll, 0f, maxScroll);
         g.enableScissor(x0 + 2, clipTop, x0 + w - 2, clipBottom);
-        int y = clipTop - (int) scroll;
+        // Capitals of the heading hand stand above their line; the first one must clear the edge it scrolls under.
+        int y = clipTop + HEADING_RISE - (int) scroll;
         int start = y;
         y = talk(g, s, x, y, innerW, mouseX, mouseY);
         y = standing(g, s, x, y, innerW);
@@ -119,7 +121,7 @@ public final class LocationScreen extends Screen {
         y = market(g, s, x, y + 4, innerW, mouseX, mouseY);
         y = contracts(g, s, x, y + 4, innerW, mouseX, mouseY);
         g.disableScissor();
-        contentH = y - start + 4;
+        contentH = y - start + HEADING_RISE + 4;
     }
 
     /** The person at the counter: what they say, and what can be asked of them. */
@@ -285,7 +287,7 @@ public final class LocationScreen extends Screen {
         } else {
             bx = button(g, s, bx, y, Component.translatable(KEY + "buy_one"), Action.BUY, line.good() + "|1",
                     usable, mx, my) + 4;
-            if (line.count() < 0) {
+            if (line.count() < 0 && line.bulk()) {
                 bx = button(g, s, bx, y, Component.translatable(KEY + "buy_eight"), Action.BUY, line.good() + "|8",
                         usable, mx, my) + 4;
             }
@@ -307,7 +309,7 @@ public final class LocationScreen extends Screen {
         for (CareerView.ContractLine line : view.active()) {
             y = contract(g, s, x, y, w, line, true, mx, my);
         }
-        y = Ui.sectionHeader(g, font, s, x, y + 2, w, Component.translatable(KEY + "board"), null);
+        y = Ui.sectionHeader(g, font, s, x, y + 6, w, Component.translatable(KEY + "board"), null);
         if (view.offers().isEmpty()) {
             y = paragraph(g, x, y, w, Component.translatable(KEY + "none_offered"), s.ink3());
         }
