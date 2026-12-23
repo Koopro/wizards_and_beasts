@@ -2140,7 +2140,9 @@ public final class SettlementTests {
     /** A room five wide, high over the plot, with a row across its middle and a person on the far side of it. */
     private static void nobodyOnTheCounter(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos corner = helper.absolutePos(new BlockPos(0, 60, 0));
+        // Under the sky itself: what another scenario left standing higher up would count as a roof.
+        BlockPos corner = helper.absolutePos(BlockPos.ZERO).atY(level.getMaxY() - 8);
+        WizardTestSupport.forceChunksAt(level, corner, corner.offset(4, 4, 6));
         WizardTestSupport.atEnd(helper, () -> BlockPos.betweenClosed(corner, corner.offset(4, 4, 6))
                 .forEach(pos -> level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState())));
         BlockState stone = Blocks.STONE.defaultBlockState();

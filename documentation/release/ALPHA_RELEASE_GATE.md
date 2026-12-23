@@ -103,13 +103,13 @@ Verify against a **fresh world** — module state is stored per world and seeded
 /wandb admin module list
 ```
 
-Expect the header `4 disabled · 16 enabled · 9 preview`. *Verified 2026-09-07 — exact match.*
+Expect the header `2 disabled · 16 enabled · 12 preview`. *Counted from `ModuleDefaults` on 2026-12-23.*
 
 | State | Modules |
 |---|---|
 | **ENABLED** (16) | `wands`, `wands_and_spells`, `skill_trees`, `broom_flight`, `pocket_dimensions`, `floo_network`, `character_sheet`, `structures`, `handbook`, `gringotts`, `wandwood`, `magizoology`, `wizarding_food`, `artefacts`, `furnishings`, `scholarship` |
-| **PREVIEW** (9) | `proficiency`, `player_abilities`, `creatures`, `bestiary`, `player_animation`, `owls`, `player_stats`, `heritage`, `apparition` |
-| **DISABLED** (4) | `dark_arts`, `azkaban`, `chamber_of_secrets`, `ministry` |
+| **PREVIEW** (12) | `proficiency`, `player_abilities`, `creatures`, `bestiary`, `player_animation`, `owls`, `player_stats`, `heritage`, `apparition`, `settlements`, `chamber_of_secrets`, `azkaban` |
+| **DISABLED** (2) | `dark_arts`, `ministry` |
 | **COMING_SOON** (0) | nothing ships in this state |
 
 `ModuleManager` gates **access, never registration** — a `/give` still hands you an item from an
@@ -367,8 +367,8 @@ Two clients, one dedicated server:
 
 | Module | State | Why it cannot be `ENABLED` |
 |---|---|---|
-| `chamber_of_secrets` | **DISABLED** | `structure/chamber_of_secrets/chamber.nbt` is a **1.3 KB placeholder** with no reachable content. `ChamberOfSecretsStructure` gates generation on the module, so a default install places nothing. *Verified: `locate` returns "Could not find a structure … nearby".* |
-| `azkaban` | **DISABLED** | `structure/azkaban.nbt` is a **225-byte placeholder**. No Dementor spawn table, no loot. Turning it on generates an empty crag. *Verified: same refusal (registry id is `azkaban_fortress`, not `azkaban`).* |
+| `chamber_of_secrets` | **PREVIEW** | A playable dungeon since 2026-10-29; balance and art are still open. |
+| `azkaban` | **PREVIEW** | A complete structure since 2026-12-23, with chests and Dementors. Sentences are not served there. |
 | `ministry` | **DISABLED** | Never enabled in any shipped build. Preserved off so existing worlds do not suddenly gain a police force. |
 | `dark_arts` | **DISABLED** | Gating layer only; content falls back to whatever module owns it. Open audit items `AUD-F-001/002`. |
 | `heritage` | **PREVIEW** | **1 of 8** peoples is selectable (Wizardkind); werewolf and obscurial are conditions, not heritages. Every transformation trigger is wired; the gated peoples wait on art and onboarding (`HERITAGE_IDENTITY_STATUS.md`). *Updated 2026-10-14.* |
@@ -508,7 +508,7 @@ See [KNOWN_ISSUES.md](../KNOWN_ISSUES.md). Carried into this build:
 - <copy the still-open rows from the defect register>
 
 ## Module states in this build
-`ENABLED` (16) · `PREVIEW` (9) · `DISABLED` (4) — full table in KNOWN_ISSUES.md §1–§3.
+`ENABLED` (16) · `PREVIEW` (12) · `DISABLED` (2) — full table in KNOWN_ISSUES.md §1–§3.
 Operators change these with `/wandb admin module set <module> <state>`.
 Module state is stored **per world** and seeded once, so editing the config afterwards does
 not reach worlds that already exist.

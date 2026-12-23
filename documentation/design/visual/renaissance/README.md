@@ -135,7 +135,7 @@ read only from code.
   empty floor. Only the Spire has a silhouette of its own. Night: plaza lamps; interiors one candle each.
 - In progress (uncommitted, `C:/tmp/wb-visual`): shared shopfront kit (display bays, porch lantern, gilt sign, jetty
   windows, gable) and per-role identity; wandmaker template grows to 11x18x18.
-- Other: Azkaban is a 225-byte placeholder (module off by design); Chamber of Secrets is a built dungeon.
+- Other: Azkaban is a complete structure drawn from a seed since 2026-12-23 (module on, preview); Chamber of Secrets is a built dungeon.
 - Tests: `SettlementLayoutTest`, `SettlementGroundTest`, game tests, `runSettlementProbe`.
 
 ### 4.6 GUI

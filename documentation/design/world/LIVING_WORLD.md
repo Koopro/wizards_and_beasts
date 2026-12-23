@@ -89,7 +89,7 @@ A new block needs an owning module: `everyBlockHasAnOwningModule` enforces it th
 | Piece | State |
 |---|---|
 | Chamber | **Existing, on the dirty tree.** Wraps `JigsawStructure` by composition, because it is `final` (`ChamberOfSecretsStructure:42-65`). The JSON is read by vanilla's own codec. `ChamberSite` rejects bad ground. Size 1, rigid, `terrain_adaptation: none`, `random_spread` 40/18 |
-| Azkaban | **Disabled, placeholder.** Custom `Structure`, procedural crag, 225-byte NBT, custom `one_per_world` placement |
+| Azkaban | **Existing, on as a preview since 2026-12-23.** Custom `Structure` drawn from a seed (`LOCATIONS.md` §4e), custom `one_per_world` placement |
 | Jigsaw connectors, multi-piece pools | **Missing** |
 | Processor lists | **Missing.** The only reference is `minecraft:empty` in one pool |
 | Structure datagen | **Missing.** JSON is hand-written, NBT comes from `tools/gen_chamber_nbt.py` |
@@ -989,7 +989,7 @@ The one site not clean is seed 1234567, chunk 409,-389: its west side is a lake 
 | Existing world, explored land | 0 marks, 0 hamlets backdated across 16 sites |
 | Existing world, new land | 19 of 19 sites clear of the explored land grew a hamlet, all clean |
 | Azkaban with its module on | Started at its chunk, 2 pieces |
-| Azkaban with its module off | Not started, as designed: it ships disabled |
+| Azkaban with its module off | Not started, as designed (it shipped disabled until 2026-12-23) |
 
 **Correction to section 13 and the changelog:** a hamlet at the edge of explored land does not come out cut short. A chunk cannot reach the feature step until every start within 8 chunks is settled, so a start near old land was decided while the module was off and never appears. That costs a few hamlets near old land, not their shape. The first version of this run printed "none" everywhere and proved nothing, so it was repeated with new land as a positive control.
 

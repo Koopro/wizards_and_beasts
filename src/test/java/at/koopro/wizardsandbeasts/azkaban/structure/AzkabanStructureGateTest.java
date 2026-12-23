@@ -6,7 +6,6 @@ import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.module.ModuleState;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderSet;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -30,15 +29,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The module gate on Azkaban generation, mirroring {@code ChamberOfSecretsStructureGateTest}.
  *
- * <p>Both structures ship {@code DISABLED} for the same reason — their NBT is a placeholder, so
- * generating one would put an empty box in the world — and both claim in a comment to be gated.
- * The Chamber's claim was tested; Azkaban's was not, which meant the two structures with identical
- * risk had one test between them.
+ * <p>Azkaban ships {@code PREVIEW} since 2026-12-23, so a fresh world gets it; an operator can still switch it off.
  *
  * <p>Same proof shape: a generation context made of nulls is enough for the blocked cases, because a
  * blocked structure must return before it touches the world. The accessible cases are proven by the
  * opposite — with the gate open the call reaches
- * {@code context.structureTemplateManager()}, which is null in the stub, so it fails fast. That
+ * {@code context.chunkGenerator()}, which is null in the stub, so it fails fast. That
  * failure <em>is</em> the evidence the gate let the call through.
  */
 class AzkabanStructureGateTest {
@@ -48,8 +44,7 @@ class AzkabanStructureGateTest {
 
     @BeforeAll
     static void bootstrapMinecraft() {
-        // StructureSettings' codec reaches BuiltInRegistries through StructureSpawnOverride, and the
-        // palette codec reaches BuiltInRegistries.BLOCK directly.
+        // StructureSettings' codec reaches BuiltInRegistries through StructureSpawnOverride.
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
 
@@ -77,12 +72,7 @@ class AzkabanStructureGateTest {
     }
 
     private static AzkabanStructure structure() {
-        return new AzkabanStructure(
-                settings,
-                Identifier.fromNamespaceAndPath("wizards_and_beasts", "azkaban"),
-                10,
-                3,
-                AzkabanStructure.Palette.DEFAULT);
+        return new AzkabanStructure(settings);
     }
 
     /** Everything a blocked structure is allowed to touch — which is nothing. */
@@ -119,34 +109,29 @@ class AzkabanStructureGateTest {
     }
 
     @Test
-    void enabledModuleReachesTemplateLookup() {
+    void enabledModuleReachesTheWorld() {
         azkabanState(ModuleState.ENABLED);
         assertThrows(NullPointerException.class, AzkabanStructureGateTest::findGenerationPoint);
     }
 
     /** PREVIEW counts as accessible everywhere else in the mod; worldgen must not be the exception. */
     @Test
-    void previewModuleReachesTemplateLookup() {
+    void previewModuleReachesTheWorld() {
         azkabanState(ModuleState.PREVIEW);
         assertThrows(NullPointerException.class, AzkabanStructureGateTest::findGenerationPoint);
     }
 
-    /** The bug this class exists to close: a default install must place no fortress. */
+    /** A default install gets the fortress: the untouched shipped state reaches the world. */
     @Test
-    void shippedDefaultPlacesNoFortress() {
-        assertEquals(ModuleState.DISABLED, ModuleDefaults.shipped(Module.AZKABAN));
-        assertTrue(findGenerationPoint().isEmpty());
+    void shippedDefaultReachesTheWorld() {
+        assertEquals(ModuleState.PREVIEW, ModuleManager.state(Module.AZKABAN));
+        assertThrows(NullPointerException.class, AzkabanStructureGateTest::findGenerationPoint);
     }
 
-    /**
-     * Both placeholder-NBT structures ship off, and neither ships {@code COMING_SOON}.
-     *
-     * <p>{@code COMING_SOON} would put them out of an operator's reach, which is a different
-     * decision from "off by default" and is not the one that was made.
-     */
+    /** Both structures ship on but unfinished: nobody serves a sentence in Azkaban yet, so it is not {@code ENABLED}. */
     @Test
-    void placeholderAzkabanShipsDisabledAndThePlayableChamberShipsPreview() {
-        assertEquals(ModuleState.DISABLED, ModuleDefaults.shipped(Module.AZKABAN));
+    void azkabanAndTheChamberShipPreview() {
+        assertEquals(ModuleState.PREVIEW, ModuleDefaults.shipped(Module.AZKABAN));
         // The Chamber stopped being a placeholder on 2026-10-29 (a playable dungeon) and ships as a preview.
         assertEquals(ModuleState.PREVIEW, ModuleDefaults.shipped(Module.CHAMBER_OF_SECRETS));
     }

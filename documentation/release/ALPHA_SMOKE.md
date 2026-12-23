@@ -20,7 +20,7 @@ Confirm the states match [`ModuleDefaults`](../../src/main/java/at/koopro/wizard
 
 | Expect `ENABLED` | Expect `PREVIEW` | Expect `DISABLED` |
 |---|---|---|
-| `WANDS`, `WANDS_AND_SPELLS`, `SKILL_TREES`, `BROOM_FLIGHT`, `POCKET_DIMENSIONS`, `FLOO_NETWORK`, `CHARACTER_SHEET`, `STRUCTURES`, `HANDBOOK`, `GRINGOTTS`, `WANDWOOD`, `MAGIZOOLOGY`, `WIZARDING_FOOD`, `ARTEFACTS`, `FURNISHINGS`, `SCHOLARSHIP` | `PROFICIENCY`, `PLAYER_ABILITIES`, `CREATURES`, `BESTIARY`, `PLAYER_ANIMATION`, `OWLS`, `PLAYER_STATS`, `HERITAGE` | `DARK_ARTS`, `AZKABAN`, `CHAMBER_OF_SECRETS`, `MINISTRY` |
+| `WANDS`, `WANDS_AND_SPELLS`, `SKILL_TREES`, `BROOM_FLIGHT`, `POCKET_DIMENSIONS`, `FLOO_NETWORK`, `CHARACTER_SHEET`, `STRUCTURES`, `HANDBOOK`, `GRINGOTTS`, `WANDWOOD`, `MAGIZOOLOGY`, `WIZARDING_FOOD`, `ARTEFACTS`, `FURNISHINGS`, `SCHOLARSHIP` | `PROFICIENCY`, `PLAYER_ABILITIES`, `CREATURES`, `BESTIARY`, `PLAYER_ANIMATION`, `OWLS`, `PLAYER_STATS`, `HERITAGE`, `APPARITION`, `SETTLEMENTS`, `CHAMBER_OF_SECRETS`, `AZKABAN` | `DARK_ARTS`, `MINISTRY` |
 
 A mismatch means either the world was migrated (module state is stored per world) or a
 config override is in play — resolve it before continuing, or the rest of the list proves nothing.
@@ -168,12 +168,12 @@ Two groups, and the whole point of this step is that they behave differently —
    detail pane.
 5. `/wandb beast bestiary unlock <id>` then reopen. **Expect:** the unlock is reflected.
 
-## S9 — Disabled structures stay disabled
+## S9 — Structures follow their module
 
-1. `/wandb admin module list` — confirm `AZKABAN` and `CHAMBER_OF_SECRETS` are `DISABLED`.
-2. Explore or `/locate` for either structure.
-3. **Expect:** nothing generates. Both start pools point at placeholder NBT
-   (225 bytes and 1.3 KB); a default install must place neither.
+1. `/wandb admin module list` — confirm `AZKABAN` and `CHAMBER_OF_SECRETS` are `PREVIEW`.
+2. `/wandb world azkaban locate`, then `/wandb world azkaban teleport`.
+3. **Expect:** you stand on the pier before the tower, with Dementors in its shaft. Save, reload: both are still there.
+4. In a second new world, set both modules to `disabled` before exploring. **Expect:** neither structure generates.
 
 ## S10 — Handbook
 
@@ -530,7 +530,7 @@ Clients were muted, so nothing here judges how anything sounds. Sound checks onl
 **Preconditions this section did not state.** Two of them blocked the run until fixed:
 - On a fresh server, operators cannot use the `/wandb` admin commands. `adminUuids` ships as a closed allow-list
   holding the authors' UUIDs and the Dev account, so testers must add their own UUIDs to it first.
-- The Ministry, Azkaban and Dark Arts modules all ship **disabled**.
+- The Ministry and Dark Arts modules ship **disabled**. Azkaban did too when this was run; it is on since 2026-12-23.
   - Steps 13 and 16 need Ministry on (without it the Trace is off, and the record command says "the Trace is
     disabled").
   - Step 17's Dementor needs Azkaban on; with it off the Dementor is inert.

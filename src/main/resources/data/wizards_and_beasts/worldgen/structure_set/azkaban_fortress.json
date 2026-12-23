@@ -8,7 +8,11 @@
   "placement": {
     "type": "wizards_and_beasts:one_per_world",
     "salt": 41259043,
-    "target_biomes": "#minecraft:is_deep_ocean",
+    "exclusion_zone": {
+      "other_set": "minecraft:ocean_monuments",
+      "chunk_count": 10
+    },
+    "target_biomes": "#wizards_and_beasts:azkaban_site",
     "min_chunk_radius": 64,
     "max_chunk_radius": 160
   }

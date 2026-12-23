@@ -1,0 +1,74 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "wizards_and_beasts:secrets_of_the_darkest_art",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wizards_and_beasts:hand_of_glory",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wizards_and_beasts:foe_glass",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wizards_and_beasts:moste_potente_potions",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "wizards_and_beasts:galleon",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 9
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wizards_and_beasts:moonstone",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:wither_rose",
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}

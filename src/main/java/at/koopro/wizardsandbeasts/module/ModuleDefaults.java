@@ -37,12 +37,9 @@ public final class ModuleDefaults {
         SHIPPED.put(Module.PLAYER_ANIMATION, ModuleState.PREVIEW);
         SHIPPED.put(Module.POCKET_DIMENSIONS, ModuleState.ENABLED);
         SHIPPED.put(Module.OWLS, ModuleState.PREVIEW);
-        // Azkaban worldgen (crag + NBT-template fortress) is a Beta v0.3 feature. DISABLED until the real
-        // fortress NBT + Dementor spawn table + loot land: the shipped template is a near-empty 225-byte
-        // placeholder with no reachable content (see documentation/audits/2026-07_ALPHA_IMPROVEMENT_AUDIT.md §7.1).
-        // NOTE: COMING_SOON would arguably fit better, but that would take it out of an operator's reach —
-        // a behaviour change this prompt does not authorise. Left exactly as it shipped.
-        SHIPPED.put(Module.AZKABAN, ModuleState.DISABLED);
+        // A complete structure (island, tower, old fortress, chests, Dementors), on since 2026-12-23.
+        // PREVIEW: sentences are not served there yet.
+        SHIPPED.put(Module.AZKABAN, ModuleState.PREVIEW);
         // Floo is complete and now craftable end to end (fireplace, grate, powder), so it ships on.
         // While it was DISABLED those recipes led nowhere and no player could reach the network without
         // an operator flipping the module first.

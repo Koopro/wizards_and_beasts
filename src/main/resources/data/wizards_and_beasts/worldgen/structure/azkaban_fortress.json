@@ -1,15 +1,12 @@
 {
   "type": "wizards_and_beasts:azkaban_fortress",
   "biomes": "#wizards_and_beasts:has_structure/azkaban",
-  "step": "surface_structures",
+  "step": "strongholds",
   "terrain_adaptation": "none",
-  "spawn_overrides": {},
-  "template": "wizards_and_beasts:azkaban",
-  "crag_height": 10,
-  "platform_margin": 3,
-  "palette": {
-    "body": "minecraft:stone",
-    "lower": "minecraft:deepslate",
-    "accent": "minecraft:gravel"
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
   }
 }

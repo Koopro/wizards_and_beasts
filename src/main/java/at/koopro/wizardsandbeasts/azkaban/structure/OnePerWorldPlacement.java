@@ -34,7 +34,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * which is then snapped to the nearest {@code target_biomes} match via
  * {@link net.minecraft.world.level.biome.BiomeSource#findBiomeHorizontal}. Up
  * to {@value #ATTEMPTS} candidates are tried, so a world with any ocean at all
- * is effectively guaranteed a hit. The result is cached per level seed —
+ * is effectively guaranteed a hit. A candidate inside the {@code exclusion_zone}
+ * is passed over. The result is cached per level seed —
  * {@code /locate structure} resolves instantly after the first query.
  *
  * <p>Requires the {@code ChunkGeneratorStructureState.biomeSource} access
@@ -113,7 +114,10 @@ public final class OnePerWorldPlacement extends StructurePlacement {
                     blockX, SAMPLE_Y, blockZ, BIOME_SNAP_RADIUS,
                     targetBiomes::contains, random, state.randomState().sampler());
             if (hit != null) {
-                return new ChunkPos(hit.getFirst());
+                ChunkPos found = new ChunkPos(hit.getFirst());
+                if (!isTooCloseToExcluded(state, found)) {
+                    return found;
+                }
             }
         }
 
@@ -121,6 +125,17 @@ public final class OnePerWorldPlacement extends StructurePlacement {
                 + "(seed {}, salt {}); falling back to an unsnapped position — the structure's own "
                 + "biome check may reject it.", ATTEMPTS, seed, salt());
         return fallback;
+    }
+
+    /**
+     * Vanilla would refuse a chunk inside the {@code exclusion_zone} later on; with one target per world that would
+     * mean no structure at all, so the search has to walk on to a free one.
+     */
+    @SuppressWarnings("deprecation")
+    private boolean isTooCloseToExcluded(ChunkGeneratorStructureState state, ChunkPos chunk) {
+        return exclusionZone()
+                .map(zone -> state.hasStructureChunkInRange(zone.otherSet(), chunk.x, chunk.z, zone.chunkCount()))
+                .orElse(false);
     }
 
     @Override

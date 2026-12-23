@@ -15,6 +15,8 @@ import at.koopro.wizardsandbeasts.world.ShowcasePlacement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -228,6 +230,18 @@ final class FlooHearthTests {
         helper.succeed();
     }
 
+    /**
+     * Places a template where earlier scenarios may have left blocks: a template writes nothing where it says nothing,
+     * and a stage left standing in front of a wall pushed a portrait off it (seen 2026-12-23).
+     */
+    private static void placeOnClearGround(ServerLevel level, StructureTemplate template, BlockPos at,
+                                           StructurePlaceSettings settings) {
+        var box = template.getBoundingBox(settings, at);
+        BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())
+                .forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2));
+        template.placeInWorld(level, at, at, settings, level.getRandom(), 2);
+    }
+
     /** Grate offsets in each generated template and the style each must read as (tools/floo_hearths.py placed them). */
     private static void templatesHoldRealHearths(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -247,9 +261,7 @@ final class FlooHearthTests {
                 var template = level.getStructureManager()
                         .get(Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, e.template()));
                 check(helper, template.isPresent(), () -> "no template " + e.template());
-                template.get().placeInWorld(level, base, base,
-                        ShowcasePlacement.settings(),
-                        level.getRandom(), 2);
+                placeOnClearGround(level, template.get(), base, ShowcasePlacement.settings());
                 placedTemplate = e.template();
             }
             BlockPos spot = base.offset(e.grate());
@@ -266,7 +278,7 @@ final class FlooHearthTests {
                 WizardsAndBeastsMod.MODID, "showcase/magic/a")).orElseThrow();
         var rotated = hallOrigin.above(24);
         var settings = ShowcasePlacement.settings().setRotation(Rotation.CLOCKWISE_90);
-        hall.placeInWorld(level, rotated, rotated, settings, level.getRandom(), 2);
+        placeOnClearGround(level, hall, rotated, settings);
         for (BlockPos corner : List.of(hallOrigin, rotated)) {
             var paintings = level.getEntitiesOfClass(Painting.class,
                     AABB.encapsulatingFullBlocks(corner.offset(-32, 0, -32), corner.offset(32, 16, 32)));

@@ -78,7 +78,10 @@ final class CreatureAiScheduleTests {
                 // inside a few ticks can only be the event's doing.
                 if (tick[0] > AiCadence.MEDIUM.period() + 2
                         && AiCadence.MEDIUM.due(unicorn.tickCount - 2, unicorn.getId())) {
-                    check(helper, !answered(unicorn), () -> "setup: already fleeing");
+                    check(helper, !answered(unicorn), () -> "setup: already fleeing ("
+                            + EcologySensing.state(unicorn).intent() + ", last hurt by " + unicorn.getLastDamageSource()
+                            + ", health " + unicorn.getHealth() + ", in " + unicorn.getInBlockState() + ", perceived "
+                            + EcologySensing.state(unicorn).perception() + ")");
                     looksAtHurt[0] = AiMetrics.get(AiMetrics.Metric.ECOLOGY_LOOK);
                     boolean hit = unicorn.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1.0f);
                     check(helper, hit, () -> "setup: the blow did not land");

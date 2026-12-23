@@ -466,7 +466,7 @@ public class DementorEntity extends Monster implements GeoEntity {
     }
 
     private @Nullable BlockPos pickSpawnPoint() {
-        BlockPos center = AzkabanStructures.cachedFortressCenter;
+        BlockPos center = level() instanceof ServerLevel sl ? AzkabanStructures.getCenter(sl) : null;
         if (center == null) return null;
         // Prefer the upper floors: the high-security wing.
         int dy = random.nextInt(3) == 0 ? 60 + random.nextInt(20) : random.nextInt(50);

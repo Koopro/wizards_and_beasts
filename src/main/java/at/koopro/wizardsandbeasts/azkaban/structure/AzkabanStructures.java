@@ -34,15 +34,10 @@ public final class AzkabanStructures {
             ONE_PER_WORLD_PLACEMENT = STRUCTURE_PLACEMENT_TYPES.register(
                     "one_per_world", () -> () -> OnePerWorldPlacement.CODEC);
 
-    /** Procedural crag + auto-sized platform. */
+    /** Island, tower and what lies below, copied chunk by chunk from one drawing. */
     public static final DeferredHolder<StructurePieceType, StructurePieceType>
-            AZKABAN_CRAG_PIECE = STRUCTURE_PIECE_TYPES.register(
-                    "azkaban_crag", () -> AzkabanCragPiece::load);
-
-    /** NBT-template drop placed on the platform top. */
-    public static final DeferredHolder<StructurePieceType, StructurePieceType>
-            AZKABAN_TEMPLATE_PIECE = STRUCTURE_PIECE_TYPES.register(
-                    "azkaban_template", () -> AzkabanTemplatePiece::new);
+            AZKABAN_PIECE = STRUCTURE_PIECE_TYPES.register(
+                    "azkaban", () -> AzkabanPiece::new);
 
     public static final ResourceKey<Structure> AZKABAN_FORTRESS_KEY = ResourceKey.create(
             Registries.STRUCTURE,
@@ -52,8 +47,6 @@ public final class AzkabanStructures {
 
     /**
      * Returns true if the given world position is within {@code margin} blocks of the Azkaban area.
-     * Reads from {@code AzkabanWorldData} when a ServerLevel is available; falls back to the
-     * in-memory cache that is set when the structure generates.
      */
     public static boolean isInsideAzkabanArea(ServerLevel level, double worldX, double worldZ, int margin) {
         BlockPos center = getCenter(level);
@@ -63,18 +56,9 @@ public final class AzkabanStructures {
                 && Math.abs(worldZ - center.getZ()) <= range;
     }
 
-    /** Returns the cached center for use by spawner and nearby-area checks. */
+    /** The recorded centre for the spawner and nearby-area checks, or null until the fortress has generated. */
     public static @Nullable BlockPos getCenter(@Nullable ServerLevel level) {
-        if (level != null) {
-            // Prefer the persistent saved-data record so we survive world restarts
-            at.koopro.wizardsandbeasts.azkaban.data.AzkabanWorldData data =
-                    at.koopro.wizardsandbeasts.azkaban.data.AzkabanWorldData.get(level);
-            BlockPos saved = data.getCenter();
-            if (saved != null) return saved;
-        }
-        return cachedFortressCenter;
+        // Only the world's own record: a copy in memory would outlive the world and point into the next one.
+        return level == null ? null : at.koopro.wizardsandbeasts.azkaban.data.AzkabanWorldData.get(level).getCenter();
     }
-
-    /** In-memory cache set when the piece first generates. Volatile for cross-thread visibility. */
-    public static volatile @Nullable BlockPos cachedFortressCenter = null;
 }

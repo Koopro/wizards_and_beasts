@@ -6,6 +6,20 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Azkaban is a real place (2026-12-23)
+
+- **Added:** the prison itself, one per world in the deep ocean and different in each: a rock with a pier and a burial
+  ground, the three-cornered hollow tower of the films with eleven levels of rolled cells and wards, and below it ten
+  chambers of Ekrizdis' first fortress. Chests, and Dementors in the shaft. The Azkaban module
+  is now on by default, as a preview: sentences are not served there yet. Worlds that already exist keep the module
+  state saved with them, which is off; `/wandb admin module set azkaban preview` turns it on, and the prison then appears
+  if its spot has not been generated yet. An existing `wizards_and_beasts-common.toml` keeps its old
+  `azkaban = "disabled"` for new worlds until that line is changed.
+- **Fixed:** `/wandb world azkaban locate`, `teleport` and `force_generate` find the prison before anybody has been there;
+  `teleport` sets you down on the pier.
+- **Fixed:** a Dementor that feels nobody drifts about its place; before, it only bobbed up and down on the spot.
+- **Fixed:** the record of where Azkaban stands no longer carries over from one single-player world to the next.
+
 ### Spell beams like the Palladium mod's (2026-12-22)
 
 - **Changed:** Avada Kedavra, Crucio and Aguamenti draw thick beams: a rod three or four pixels across in up to six

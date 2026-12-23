@@ -340,7 +340,7 @@ No shader subsystem was identified in this source snapshot. New rendering code b
 
 - `ModFeatures` registers custom tree features; `world.tree.{Elder,Yew,Holly,Rowan}TreeFeature` implements generation.
 - JSON configured and placed features live under `data/wizards_and_beasts/worldgen/{configured_feature,placed_feature}`; NeoForge biome modifiers install trees, plants and selected spawns.
-- `AzkabanStructures` registers the Azkaban structure, template pieces, crag pieces and `OnePerWorldPlacement`. Structure and structure-set JSON live under `worldgen/structure*`.
+- `AzkabanStructures` registers the Azkaban structure, its one piece (`AzkabanPiece`, drawn by `structure.blueprint`) and `OnePerWorldPlacement`. Structure and structure-set JSON live under `worldgen/structure*`.
 - `ModDimensions` exists as a registry location, but this snapshot does not establish a completed custom-dimension gameplay pipeline. Do not claim a new dimension without source evidence.
 
 For new worldgen, add the runtime feature/structure registration first, then the configured/placed/biome modifier JSON and datagen where applicable. Test with `runData` and an actual generated world.

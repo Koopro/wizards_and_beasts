@@ -148,7 +148,7 @@ class DisabledModuleContentGateTest {
      * them at all — which is why gating their worldgen is sufficient rather than merely necessary.
      */
     @Test
-    void theTwoPlaceholderStructureModulesOwnNoItems() throws IOException {
+    void theTwoStructureModulesOwnNoItems() throws IOException {
         Map<String, Module> owners = itemOwners();
         for (Module module : List.of(Module.AZKABAN, Module.CHAMBER_OF_SECRETS)) {
             List<String> owned = owners.entrySet().stream()
@@ -157,7 +157,7 @@ class DisabledModuleContentGateTest {
                     .sorted()
                     .toList();
             assertTrue(owned.isEmpty(), module + " unexpectedly owns items: " + owned
-                    + " — a craftable loop into a structure module that ships off");
+                    + " — a craftable loop into a structure-only module");
         }
     }
 
@@ -187,9 +187,10 @@ class DisabledModuleContentGateTest {
      * deliberate. `DISABLED` keeps an operator able to switch them on; `COMING_SOON` would not.
      */
     @Test
-    void theThreeNamedModulesShipDisabledAndOperatorReachable() {
-        // The Chamber of Secrets left this list on 2026-10-29: a playable dungeon now, shipped as a preview.
-        for (Module module : List.of(Module.AZKABAN, Module.MINISTRY, Module.DARK_ARTS)) {
+    void theTwoNamedModulesShipDisabledAndOperatorReachable() {
+        // The Chamber of Secrets left this list on 2026-10-29 and Azkaban on 2026-12-23: both are built now and ship as
+        // previews.
+        for (Module module : List.of(Module.MINISTRY, Module.DARK_ARTS)) {
             assertEquals(ModuleState.DISABLED, ModuleDefaults.shipped(module),
                     module + " must ship DISABLED — see KNOWN_ISSUES for why");
         }

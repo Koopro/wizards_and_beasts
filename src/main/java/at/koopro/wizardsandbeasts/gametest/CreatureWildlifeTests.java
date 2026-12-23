@@ -164,6 +164,9 @@ public final class CreatureWildlifeTests {
                 "dementor: chill by distance band, a swarm deepens it once, one Kiss per soul that nothing cures, "
                         + "a Patronus wards by strength and drives it off, blows do nothing, dissipation unravels it",
                 CreatureWildlifeTests::dementorChillsByDistanceAndFleesTheLight);
+        tests.addAlone("creature_dementor_patrol_drifts_about",
+                "dementor: with nothing to feel it drifts around its home, sideways too, and does not bob on the spot",
+                CreatureWildlifeTests::dementorPatrolDriftsAbout, 400);
         tests.add("creature_dementor_chill_leaves_painful_memories",
                 "dementor: its chill leaves a faint painful memory per band, deeper closer, once a day, under the Kiss",
                 CreatureWildlifeTests::dementorChillLeavesPainfulMemories);
@@ -895,6 +898,25 @@ public final class CreatureWildlifeTests {
         } finally {
             retire(helper, player);
         }
+    }
+
+    private static void dementorPatrolDriftsAbout(GameTestHelper helper) {
+        BlockPos home = new BlockPos(3, DEMENTOR_Y, 3);
+        WizardTestSupport.forceChunks(helper, home.offset(-16, 0, -16), home.offset(16, 8, 16));
+        DementorEntity dementor = helper.spawn(ModEntities.DEMENTOR.get(), home);
+        WizardTestSupport.atEnd(helper, dementor::discard);
+        double[] drifted = {0};
+        net.minecraft.world.phys.Vec3[] last = {dementor.position()};
+        helper.onEachTick(() -> {
+            drifted[0] += dementor.position().subtract(last[0]).horizontalDistance();
+            last[0] = dementor.position();
+        });
+        helper.runAfterDelay(300, () -> {
+            check(helper, drifted[0] > 6, () -> "fifteen seconds of patrol drifted only " + drifted[0] + " blocks sideways");
+            double off = last[0].subtract(helper.absoluteVec(home.getCenter())).horizontalDistance();
+            check(helper, off < 20, () -> "the patrol left its home by " + off + " blocks");
+            helper.succeed();
+        });
     }
 
     private static void dementorChillsByDistanceAndFleesTheLight(GameTestHelper helper) {

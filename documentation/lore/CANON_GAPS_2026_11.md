@@ -24,7 +24,7 @@ Breadth is done; depth is hollow.
   but never incremented. Recipes use vanilla stand-ins (Wolfsbane has no wolfsbane; Polyjuice = gillyweed
   + rabbit hide).
 - **Places are palettes.** Hogwarts, Hogsmeade, Ministry exist as block sets + map markers only
-  (`MinistryArea.java`: "This mod generates no Ministry structure"). Azkaban NBT is a 225-byte placeholder.
+  (`MinistryArea.java`: "This mod generates no Ministry structure"). Azkaban was a 225-byte placeholder until 2026-12-23 and is a full structure since.
   Joke items, sweets, Butterbeer, Firewhisky exist but no shop sells them.
 
 Already canon-faithful — leave alone: Dementor (frost, Kiss, flees Patronus), Thestral (seen after a

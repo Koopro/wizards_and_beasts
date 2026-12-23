@@ -39,6 +39,7 @@ exist in the registry, which is why a `/give` can hand you something the module 
 | `SETTLEMENTS` | The former hamlet was retired in current `dev` (`fe6a45bb`); its old checklist is historical. The Wayfarer's Chart now targets the Leaky Cauldron/Diagon Alley, while Hogsmeade is separate worldgen. A dev-only natural-find capture verified a valid pub start and public Floo entry in Creative/Peaceful, not the Survival chart journey. The current manual checklist is [`DIAGON_ALLEY_PLAYTEST.md`](release/DIAGON_ALLEY_PLAYTEST.md), which has not yet been run by a player. |
 | `HERITAGE` | Default choices are Wizardkind, Half-Veela, Quarter-Veela and Half-Giant. The dossier includes further peoples for reference. Servers can change the choices. Conditions are separate (§5m). |
 | `CHAMBER_OF_SECRETS` | The dungeon is playable in preview. An operator can disable generation. |
+| `AZKABAN` | A complete island, tower and old fortress with chests and Dementors, one per world in deep ocean, on since 2026-12-23. **Sentences are not served there.** A world made before that keeps its saved state (off); once an operator turns the module on, the prison can appear there, but only in chunks not generated yet. A config file from before keeps `azkaban = "disabled"` for new worlds. |
 | `APPARITION` | Apparition is available in preview. Its balance and travel restrictions are subject to change. |
 
 **Diagon Alley upgrades.** Back up the save before updating. A layout version increase rebuilds the pocket,
@@ -51,11 +52,10 @@ New builds leave chunks free to unload. Existing forced chunks stay in place bec
 
 | Module | Why |
 |---|---|
-| `AZKABAN` | The fortress jigsaw start pool points at `data/wizards_and_beasts/structure/azkaban.nbt`, a **225-byte placeholder** with no reachable content. No Dementor spawn table, no loot. Turning it on generates an empty crag. |
 | `MINISTRY` | Law enforcement — the Trace (by evidence, not by cast), cases, hearings, fines, licences, ranks. Aurors are procedural (no mob) and Azkaban sentences are not served in-game — see §5k. Never enabled in any shipped build; preserved off so existing worlds do not suddenly gain a police force. With it off, illegal magic is legal. |
 | `DARK_ARTS` | Dark-arts gating layer. Off, so the content it would gate falls back to whatever other module owns it. |
 
-Azkaban, Ministry and Dark Arts ship off. Tests cover disabled structure generation, module-gated
+Ministry and Dark Arts ship off. Tests cover disabled structure generation, module-gated
 recipes and creative tab filtering. The Chamber gate is tested with the module explicitly disabled.
 
 No hand-authored advancement references disabled-module content, and that is now a test too.
@@ -1030,7 +1030,7 @@ Still left:
 
 ## 6. Structures and worldgen
 
-- Azkaban and the Chamber of Secrets place nothing (§3).
+- Azkaban places nothing while its module is off, and never reaches chunks that already exist (§2).
 - `pocket_templates` ship, but the pocket dimension's template roster is thin.
 
 ## 7. Art and assets

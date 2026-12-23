@@ -137,8 +137,8 @@ with `/wandb admin module set`.
 | `DISABLED` | Off; content stays registered, access is refused. Operators can turn it on |
 | `COMING_SOON` | Off and out of an operator's reach (nothing ships in this state) |
 
-Shipped **off** by default: `AZKABAN` (placeholder structure), `MINISTRY` (law enforcement) and
-`DARK_ARTS`. `CHAMBER_OF_SECRETS` ships as `PREVIEW`. The full table and the reason for each `PREVIEW` is in
+Shipped **off** by default: `MINISTRY` (law enforcement) and `DARK_ARTS`. `CHAMBER_OF_SECRETS` and `AZKABAN` ship
+as `PREVIEW`. The full table and the reason for each `PREVIEW` is in
 [`KNOWN_ISSUES.md` §1–3](documentation/KNOWN_ISSUES.md); the source of truth is
 [`ModuleDefaults`](src/main/java/at/koopro/wizardsandbeasts/module/ModuleDefaults.java).
 

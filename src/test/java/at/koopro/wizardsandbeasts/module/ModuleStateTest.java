@@ -125,7 +125,8 @@ class ModuleStateTest {
         assertEquals(ModuleState.ENABLED, ModuleDefaults.shipped(Module.BROOM_FLIGHT));
         assertEquals(ModuleState.ENABLED, ModuleDefaults.shipped(Module.POCKET_DIMENSIONS));
         assertEquals(ModuleState.PREVIEW, ModuleDefaults.shipped(Module.OWLS));
-        assertEquals(ModuleState.DISABLED, ModuleDefaults.shipped(Module.AZKABAN));
+        // Changed deliberately on 2026-12-23: Azkaban became a complete structure and ships as a preview.
+        assertEquals(ModuleState.PREVIEW, ModuleDefaults.shipped(Module.AZKABAN));
         // Deliberate divergence from the pre-refactor table: Floo is complete and craftable end to end
         // (fireplace, grate, powder), so it now ships ENABLED. While it was DISABLED those recipes led
         // nowhere for any player without an operator to flip the module.

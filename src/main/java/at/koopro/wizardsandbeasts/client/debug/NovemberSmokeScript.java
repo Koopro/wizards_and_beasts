@@ -410,7 +410,7 @@ final class NovemberSmokeScript {
         cmd("wandb admin module set dark_arts enabled");
         cmd("wandb admin module set ministry enabled");
         cmd("wandb admin module set azkaban enabled");
-        run("modules", mc -> log("NOTE Ministry and Azkaban modules ship DISABLED; enabled here for steps 13, 16, 17"));
+        run("modules", mc -> log("NOTE the Ministry module ships DISABLED and Azkaban as a preview; both enabled here for steps 13, 16, 17"));
         // Switching modules on is heavy on the server; let it settle before timing anything.
         waitChat("Azkaban module enabled", "(?i)Azkaban .*enabled", 60_000);
         waitMs(10_000);

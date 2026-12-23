@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.entity.azkaban.goal;
 import at.koopro.wizardsandbeasts.azkaban.structure.AzkabanStructures;
 import at.koopro.wizardsandbeasts.entity.azkaban.DementorEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -19,7 +20,13 @@ import java.util.EnumSet;
 public final class DementorPatrolGoal extends Goal {
 
     private static final int PATROL_INTERVAL = 80;
-    private static final double SPEED = 0.5;
+    /**
+     * About a block and a half a second. Below this the push of one tick, split over x and z, falls under the 0.003 that
+     * vanilla rounds to a standstill, and a patrol only bobbed up and down on the spot.
+     */
+    private static final double SPEED = 1.0;
+    /** Air holds a rise less than a drift (0.98 against 0.91 a tick); this evens them out. */
+    private static final double RISE_DRAG = 0.93;
     private static final double HOME_RANGE = 12.0;
 
     private final DementorEntity dementor;
@@ -42,6 +49,11 @@ public final class DementorPatrolGoal extends Goal {
     }
 
     @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;                             // the move control stops on any tick it is given nothing
+    }
+
+    @Override
     public void start() {
         wanderCooldown = 0;
     }
@@ -54,12 +66,13 @@ public final class DementorPatrolGoal extends Goal {
         }
         if (patrolTarget != null) {
             dementor.getMoveControl().setWantedPosition(patrolTarget.x, patrolTarget.y, patrolTarget.z, SPEED);
+            dementor.setDeltaMovement(dementor.getDeltaMovement().multiply(1, RISE_DRAG, 1));
         }
     }
 
     private Vec3 pickPatrolPoint() {
         var random = dementor.getRandom();
-        BlockPos center = AzkabanStructures.cachedFortressCenter;
+        BlockPos center = dementor.level() instanceof ServerLevel level ? AzkabanStructures.getCenter(level) : null;
         if (center == null || !dementor.insideAzkaban()) {
             BlockPos home = dementor.home();
             return new Vec3(

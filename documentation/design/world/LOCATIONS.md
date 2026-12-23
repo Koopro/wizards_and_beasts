@@ -20,7 +20,7 @@ A *location* is a place that gives a player something to do, not a structure. Th
 | **Gringotts** | Nothing generates. Goblin tellers spawn in dark caves. The `gringotts_` block palette is decorative; the map marks 120+ of it as a landmark. | Goblin teller: papers check, then the vault screen | Vault deposit/withdraw, coin exchange, Dragots | **None before this pass.** A default ward boxed Apparition out of the Overworld origin (P0-1). |
 | **Ollivanders** | A villager job (wandmaker) on a craftable bench | Plain use: wand trial or wand care | Trial (first wand free), wand care | None: no standing, no stock that changes, no reason to return beyond a broken wand |
 | **Ministry** | Nothing generates. The `ministry_` palette is decorative; standing among it is "inside the Ministry" (`MinistryArea`), which fines trespass | None. Aurors are a distance check, not entities | Licence endorsement (ink + fee) | The Trace, cases and the Wizengamot are real rule logic, but there is no place to visit. Module ships DISABLED. Azkaban sentences never tick. |
-| **Azkaban** | Procedural crag + a 5×2×5 placeholder NBT, one per world in deep ocean; module DISABLED | Dementors (real AI, Kiss, Patronus), but no natural spawn source | None | None. Trespasser tag is effectively permanent. |
+| **Azkaban** | Island, tower and old fortress drawn per world from a seed (§4e), one per world in deep ocean; module PREVIEW | Eight Dementors in the shaft from the start, more while a player is there | None | Chests only. Trespasser tag is effectively permanent, sentences never tick. |
 | **Chamber of Secrets** | A 9×6×9 stone-brick placeholder at Y −40; module DISABLED | Basilisk wakes once per Chamber (`ChamberBasilisk`) | None | A one-time kill for a fang |
 | **Hogsmeade / Diagon Alley / Hogwarts** | Decorative palettes only; map markers by block density | None (no vendor, no trades anywhere in the mod) | None | None. No seasonal events. |
 | **Travel** | Floo is real and player-run; Portkeys are one-shot; Apparition is real | — | Floo registration fee | No public hearths, no fixed destinations |
@@ -198,6 +198,29 @@ and Blotts (`bookseller`), Madam Malkin's (`robemaker`), Gambol and Japes (`joke
 hall, and Borgin and Burkes at the end of Knockturn Alley (`borgin`). Tom keeps the pub (`keeper`). The other shops can
 be entered but have no keeper yet. `DiagonAlleyTemplateTest` checks posts, signs and that every keeper can be walked to.
 
+### 4e. Azkaban, drawn from a seed (2026-12-23)
+
+`azkaban/structure/blueprint` draws the whole place in plain Java, without Minecraft; `AzkabanPiece` copies it chunk by
+chunk. Local coordinates hang on the sea (surface block y = -9, shaft floor y = 6).
+
+| Part | Class | What |
+|---|---|---|
+| Island | `Island` | bare rock down to the sea bed, a ledge before the long wall |
+| Way in | `Landing` | pier, half-block steps between the graves, gate with a half-raised portcullis, desk where wands are weighed |
+| Tower | `Tower` | hollow three-cornered wedge, 11 galleries of 8 blocks, 6 room slots each; one flight per level, never above the last |
+| Below | `OldFortress` | Ekrizdis' fortress: ten chambers in a rolled maze, the ritual chamber furthest from the stair |
+
+Rooms rolled: cells, a broken-open cell, guardroom, interrogation, high security (more often from level 7 up), mortuary.
+`AzkabanBlueprintTest` walks every seed it draws from the pier to all levels and chambers and checks that nothing floats.
+
+It stands in deep ocean that is not frozen (`tags/worldgen/biome/azkaban_site`): icebergs buried the pier in a test world.
+It keeps ten chunks from any ocean monument (`exclusion_zone`), because one flooded it in another.
+No monsters spawn inside its box; its guards are the Dementors alone. `WB_AZKABAN_WALK=walk|reload|off` photographs it.
+
+Lore: the three-cornered tower is the fifth film's (OFFICIAL SUPPLEMENTARY). Ekrizdis, his sailors and the Dementors found
+in his fortress are Pottermore's; the graveyard outside the wall is Goblet of Fire's; the wand desk and the portcullises
+are Hogwarts Mystery's (all as cited on harrypotter.fandom.com/wiki/Azkaban). The chambers and room plans are ORIGINAL DESIGN.
+
 ## 5. Roadmap for the remaining places
 
 Each row is what the place needs **in the framework's terms**. Blockers come first; the module stays where it is.
@@ -205,7 +228,7 @@ Each row is what the place needs **in the framework's terms**. Blockers come fir
 | Place | Presence | Hosts / services | Activities to add (one hook each) | Blockers first |
 |---|---|---|---|---|
 | **Ministry** | `landmark/ministry` (already the trespass rule) | Licence office (endorse, replace a lost scroll), registration (Animagus), hearing desk (answer a summons, pay a fine) — services wrapping `LicenceUpgrade`, `MinistryFines`, `/ministry summons answer` | `LICENCE_ENDORSED`, `CASE_CLOSED`, `FINE_PAID`; Auror contracts count `CASE_CLOSED` | Module DISABLED by design; a Ministry clerk entity (or villager profession) as host |
-| **Azkaban** | `structure: azkaban_fortress` | Warden's office: visit a prisoner, deliver evidence, post bail | `PRISONER_VISITED`, `ESCAPE_REPORTED`; Auror investigation contracts | Real fortress NBT (cells, wards, restricted wing at dy 60–80 the patrol goal already expects); Dementor spawn from the structure; Ministry sentences that actually tick (`sentenceTicks` is never set) |
+| **Azkaban** | `structure: azkaban_fortress` | Warden's office: visit a prisoner, deliver evidence, post bail | `PRISONER_VISITED`, `ESCAPE_REPORTED`; Auror investigation contracts | Ministry sentences that actually tick (`sentenceTicks` is never set) |
 | **Chamber of Secrets** | `structure: chamber_of_secrets` | — (a dungeon, not a shop) | `CHAMBER_ENTERED`, `CHAMBER_PUZZLE_SOLVED`, `BASILISK_SLAIN`; Curse-Breaker / Magizoologist contracts | Real NBT with a hidden entrance, Parseltongue / clue puzzle blocks, hazards; per-Chamber repeat rule already exists (`ChamberBasilisk` slain record) |
 | **Diagon Alley / Hogsmeade** | `landmark/diagon_alley`, `landmark/hogsmeade` | Shop services (sell sweets, potion ingredients, robes) with stock that rotates daily; seasonal stock by in-game date | `PURCHASE`, `SEASONAL_EVENT`; relationships = standing per shop file | A shopkeeper host entity or villager profession; a stock/price data type |
 | **Hogwarts** | `landmark/hogwarts` | O.W.L. hall (sit/resit — wraps `OWLExaminationHandler`), library | `OWL_SAT` | — |
