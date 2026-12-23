@@ -184,18 +184,32 @@ public final class DiagonWalkCapture {
             new Step("", 30, DiagonWalkCapture::checkHearth),
             new Step("", 50, p -> lookPub(p, 4, 1, 11, 180f)),
             new Step("pub_bar", 10, p -> {}),
+            new Step("", 30, p -> aimPub(p, 6, 10, 2, 6)),
+            new Step("pub_landlord_door", 100, DiagonWalkCapture::logLandlord),
+            new Step("", 100, DiagonWalkCapture::logLandlord),
+            new Step("", 100, DiagonWalkCapture::logLandlord),
+            new Step("", 100, DiagonWalkCapture::logLandlord),
+            new Step("", 30, p -> aimPub(p, 4, 2, 2, 6)),
+            new Step("pub_landlord_side", 10, p -> {}),
+            new Step("", 20, DiagonWalkCapture::askAcrossTheBar),
+            new Step("", 100, DiagonWalkCapture::logLandlord),
             new Step("", 25, p -> lookPub(p, 2, 1, 1, 180f)),
             new Step("", 110, DiagonWalkCapture::useBackDoor),
+            new Step("", 1, p -> logStanding("through the back door", p)),
             new Step("yard", 10, p -> {}),
             new Step("", 35, p -> lookPocket(p, 5.5, 7, 17.5, -90f, -5f)),
             new Step("wall", 10, p -> {}),
+            new Step("", 1, p -> logArch("before the tap", p)),
             new Step("", 48, DiagonWalkCapture::tapKey),
+            new Step("", 1, p -> logArch("after the tap", p)),
             new Step("arch_open", 10, p -> {}),
             new Step("", 45, p -> lookPocket(p, 24.0, 7, 19.0, -88f, -6f)),
             new Step("street", 10, p -> {}),
             new Step("", 45, p -> lookPocket(p, 59.5, 7, 13.0, 180f, 4f)),
             new Step("", 5, DiagonWalkCapture::logKeepers),
             new Step("shop", 10, p -> {}),
+            new Step("", 100, p -> {}),
+            new Step("", 1, p -> logArch("ten seconds later", p)),
             new Step("", 40, p -> {
                 lookPocket(p, 24.0, 7, 19.0, -88f, 16f);
                 p.level().getServer().overworld().setDayTime(18000);
@@ -217,6 +231,7 @@ public final class DiagonWalkCapture {
             }),
             new Step("", 24, p -> lookPocket(p, 1.5, 7, 17.5, 90f, 0f)),
             new Step("", 90, DiagonWalkCapture::useYardDoor),
+            new Step("", 1, p -> logStanding("through the yard door", p)),
             new Step("returned", 20, p -> {}));
 
     private static final List<Step> SCRIPT = switch (System.getenv().getOrDefault("WB_DIAGON_WALK", "")) {
@@ -292,6 +307,73 @@ public final class DiagonWalkCapture {
 
     private static void lookPub(ServerPlayer p, int x, int y, int z, float yaw) {
         look(p, pub.offset(new BlockPos(x, y, z).rotate(rotation)), yaw + rotation.ordinal() * 90f, 0f);
+    }
+
+    /** Stands at one spot of the pub's floor and looks at the head of somebody at another. */
+    private static void aimPub(ServerPlayer p, int x, int z, int atX, int atZ) {
+        Vec3 from = Vec3.atBottomCenterOf(pub.offset(new BlockPos(x, 1, z).rotate(rotation)));
+        Vec3 to = Vec3.atBottomCenterOf(pub.offset(new BlockPos(atX, 1, atZ).rotate(rotation))).subtract(from);
+        p.teleportTo(p.level().getServer().overworld(), from.x, from.y, from.z, Set.of(),
+                (float) Math.toDegrees(Math.atan2(-to.x, to.z)), 8f, false);
+    }
+
+    private static at.koopro.wizardsandbeasts.settlement.npc.@org.jspecify.annotations.Nullable SettlementNpcEntity landlord(
+            ServerPlayer p) {
+        return p.level().getServer().overworld().getEntitiesOfClass(
+                at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity.class,
+                new net.minecraft.world.phys.AABB(pub).inflate(24)).stream().findFirst().orElse(null);
+    }
+
+    private static void logLandlord(ServerPlayer p) {
+        var landlord = landlord(p);
+        if (landlord == null) {
+            LOGGER.warn("Diagon walk: no landlord");
+            return;
+        }
+        var back = switch (rotation) {
+            case CLOCKWISE_90 -> net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90;
+            case COUNTERCLOCKWISE_90 -> net.minecraft.world.level.block.Rotation.CLOCKWISE_90;
+            default -> rotation;
+        };
+        LOGGER.info("Diagon walk: landlord {} stands at {} of the pub (behind the bar is x 2, z 4 to 8)",
+                landlord.roleId(), landlord.blockPosition().subtract(pub).rotate(back));
+    }
+
+    /** From every place before the bar, with a Survival player's reach: is the landlord in sight, and does he answer? */
+    private static void askAcrossTheBar(ServerPlayer p) {
+        var landlord = landlord(p);
+        if (landlord == null) {
+            return;
+        }
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        for (int z = 3; z <= 9; z++) {
+            aimPub(p, 4, z, 2, 6);
+            Vec3 eye = p.getEyePosition();
+            Vec3 head = landlord.getEyePosition();
+            var hit = p.level().clip(new net.minecraft.world.level.ClipContext(eye, head,
+                    net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+            boolean seen = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+            boolean near = p.isWithinEntityInteractionRange(landlord, 0.0);
+            LOGGER.info("Diagon walk: before the bar at z {}: in reach {}, in sight {}, answers {}", z, near, seen,
+                    near && seen ? p.interactOn(landlord, net.minecraft.world.InteractionHand.MAIN_HAND) : "-");
+            p.closeContainer();
+        }
+        p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+    }
+
+    private static void logStanding(String when, ServerPlayer p) {
+        LOGGER.info("Diagon walk: {}: in {} at {}, free {}, on {}, in a wall {}", when, p.level().dimension().identifier(),
+                p.position(), p.level().noCollision(p), p.level().getBlockState(p.getOnPos()), p.isInWall());
+    }
+
+    /** How much of the yard's wall around the key stands. */
+    private static void logArch(String when, ServerPlayer p) {
+        ServerLevel pocket = p.level().getServer().getLevel(DiagonAlley.LEVEL);
+        if (pocket != null) {
+            LOGGER.info("Diagon walk: wall {}: {} of 25 blocks stand", when, BlockPos.betweenClosedStream(
+                    DiagonAlley.ORIGIN.offset(11, 7, 15), DiagonAlley.ORIGIN.offset(11, 11, 19))
+                    .filter(pos -> !pocket.getBlockState(pos).getCollisionShape(pocket, pos).isEmpty()).count());
+        }
     }
 
     private static void look(ServerPlayer p, BlockPos feet, float yaw, float pitch) {

@@ -71,6 +71,17 @@ public final class Canvas {
         }
     }
 
+    /** A shelf with some of its books gone; the same {@code seed} always leaves the same gaps. */
+    static String shelf(String facing, int seed) {
+        java.util.Random gaps = new java.util.Random(seed * 0x9E3779B9L);
+        gaps.nextInt();
+        StringBuilder state = new StringBuilder("chiseled_bookshelf[facing=").append(facing);
+        for (int slot = 0; slot < 6; slot++) {
+            state.append(",slot_").append(slot).append("_occupied=").append(gaps.nextInt(10) < 6);
+        }
+        return state.append(']').toString();
+    }
+
     void chest(int x, int y, int z, String facing, String table) {
         put(x, y, z, "chest[facing=" + facing + "]");
         loot.put(pack(x, y, z), "wizards_and_beasts:chests/" + table);

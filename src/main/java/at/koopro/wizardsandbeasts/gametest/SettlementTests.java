@@ -91,6 +91,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Map;
@@ -256,6 +257,9 @@ public final class SettlementTests {
         tests.addAlone("settlement_teller_stays_behind_the_counter",
                 "settlement: a teller a post brought is still at its place behind the counter after four hundred ticks",
                 SettlementTests::tellerStaysAtTheCounter, 500);
+        tests.addAlone("settlement_landlord_stays_behind_the_bar",
+                "settlement: the Leaky Cauldron's landlord, brought by the pub's own post, is behind the bar the whole time",
+                SettlementTests::landlordStaysBehindTheBar, 1000);
         tests.add("settlement_staff_are_no_muggles",
                 "settlement: a cast in a hamlet has no Muggle witness among its people",
                 SettlementTests::noMuggles);
@@ -2118,6 +2122,51 @@ public final class SettlementTests {
             // The same goblin without a post, on the same floor: it would wander, so the look above can tell.
             ((GoblinTellerEntity) teller).clearHome();
             check(helper, wouldStroll((GoblinTellerEntity) teller), () -> "a goblin without a post never wanders");
+            helper.succeed();
+        });
+    }
+
+    /** The real pub from its own template, its landlord left alone with his goals and asked to stroll again and again. */
+    private static void landlordStaysBehindTheBar(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var pub = level.getStructureManager().get(id("diagon_alley/leaky_cauldron/a")).orElseThrow();
+        BlockPos corner = helper.absolutePos(new BlockPos(0, 60, 0));
+        BlockPos far = corner.offset(pub.getSize()).offset(-1, -1, -1);
+        BlockPos at = corner.offset(2, 0, 6);
+        WizardTestSupport.forceChunksAt(level, corner, far);
+        Runnable clear = () -> BlockPos.betweenClosed(corner, far)
+                .forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2));
+        clear.run();
+        WizardTestSupport.atEnd(helper, clear);
+        WizardTestSupport.atEnd(helper, () -> takeDownPost(level, at));
+        SettlementData.get(level).forget(SettlementData.siteKey(level, new ChunkPos(at)));
+        pub.placeInWorld(level, corner, corner,
+                new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings(), level.getRandom(), 2);
+        check(helper, level.getBlockEntity(at) instanceof SettlementPostBlockEntity, () -> "the pub's post is not at " + at);
+        ((SettlementPostBlockEntity) level.getBlockEntity(at)).lookLoaded(level, at);
+        PostRef ref = new PostRef(SettlementData.siteKey(level, new ChunkPos(at)), at.asLong());
+        Entity person = SettlementData.get(level).post(ref).npc().map(level::getEntity).orElse(null);
+        check(helper, person instanceof SettlementNpcEntity, () -> "the post brought " + person);
+        SettlementNpcEntity landlord = (SettlementNpcEntity) person;
+        List<String> way = new ArrayList<>();
+        helper.onEachTick(() -> {
+            if (landlord.tickCount % 20 == 0) {
+                landlord.goalSelector.getAvailableGoals().forEach(goal -> {
+                    if (goal.getGoal() instanceof net.minecraft.world.entity.ai.goal.RandomStrollGoal stroll) {
+                        stroll.trigger();
+                    }
+                });
+            }
+            var path = landlord.getNavigation().getPath();
+            way.add(landlord.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(corner)) + " " + path);
+            BlockPos feet = landlord.blockPosition().subtract(corner);
+            check(helper, feet.getX() == 2 && feet.getY() == 1 && feet.getZ() >= 4 && feet.getZ() <= 8,
+                    () -> "the landlord left the bar after " + landlord.tickCount + " ticks: "
+                            + way.subList(Math.max(0, way.size() - 14), way.size()));
+        });
+        helper.runAfterDelay(800, () -> {
+            check(helper, landlord.isAlive() && landlord.tickCount >= 780 && way.stream().distinct().count() > 50,
+                    () -> "the landlord was not there to walk about: ticks " + landlord.tickCount);
             helper.succeed();
         });
     }

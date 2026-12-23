@@ -33,6 +33,12 @@ All notable changes to this project are documented in this file.
 - Needs the Ministry module, which is still off by default, the Azkaban module, and an Azkaban in the world. Without them a
   referral costs the wand and the licences, as before.
 
+### Details in Azkaban and the Leaky Cauldron (2026-12-23)
+
+- **Changed:** a dim soul lantern hangs in every whole cell and high-security cell, and the prison's bookshelves hold books.
+- **Fixed:** Tom stands behind his bar; before, he stood in front of it. Chairs in the pub face their tables. Only pubs
+  generated from now on.
+
 ### Azkaban is a real place (2026-12-23)
 
 - **Added:** the prison itself, one per world in the deep ocean and different in each: a rock with a pier and a burial

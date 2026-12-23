@@ -215,7 +215,11 @@ final class OldFortress {
                 canvas.put(x + 7, y, z + 7, "soul_campfire[lit=true]");
                 canvas.put(x + 6, y, z + 7, "water_cauldron[level=2]");
                 canvas.put(x + 2, y, z + 7, "lectern[facing=north]");
-                canvas.fill(x + 1, y, z + 2, x + 1, y + 2, z + 3, "chiseled_bookshelf[facing=east]");
+                for (int v = 0; v < 3; v++) {
+                    for (int d = 2; d < 4; d++) {
+                        canvas.put(x + 1, y + v, z + d, Canvas.shelf("east", x * 31 + z * 17 + v * 7 + d));
+                    }
+                }
                 canvas.chest(x + 1, y, z + 6, "east", "azkaban_old_fortress");
             }
             case OSSUARY -> {

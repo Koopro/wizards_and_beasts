@@ -380,9 +380,10 @@ final class Tower {
             if (random.nextBoolean()) {
                 s.put(x, 5, 1, "cobweb");
             }
-            for (int v = 4; v < 7; v++) {
+            for (int v = 5; v < 7; v++) {
                 s.put(x + 2, v, 1, "iron_chain[axis=y]");
             }
+            s.put(x + 2, 4, 1, "soul_lantern[hanging=true]");      // dim, but a prisoner has work to see
         }
         if (broken) {
             for (int u = 0; u < 9; u++) {
@@ -425,7 +426,8 @@ final class Tower {
         s.put(4, 1, 2, "wb:academy_chair[facing=front]");
         for (int u : new int[] {1, 2, 6, 7}) {
             for (int v = 1; v < 4; v++) {
-                s.put(u, v, 1, v < 3 ? "chiseled_bookshelf[facing=front]" : "barrel[facing=front]");
+                s.put(u, v, 1, v < 3 ? Canvas.shelf("front", s.level * 97 + s.at(u, v, 1)[0] * 31 + v * 7 + s.at(u, v, 1)[2])
+                        : "barrel[facing=front]");
             }
         }
         s.put(4, 6, 4, "soul_lantern[hanging=true]");
@@ -481,6 +483,7 @@ final class Tower {
             }
         }
         s.put(4, 1, 3, "dark_oak_slab[type=bottom]");
+        s.put(4, 5, 5, "soul_lantern[hanging=true]");              // the one light, out of a prisoner's reach
         if (random.nextInt(3) == 0) {
             s.chest(2, 1, 2, "front", "azkaban_high_security");
         }

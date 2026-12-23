@@ -138,4 +138,38 @@ class DiagonAlleyTemplateTest {
         });
         assertTrue(seen.stream().anyMatch(cell -> cell.x() > 110), "Gringotts' hall cannot be reached");
     }
+
+    /** Tom stands behind his bar: a counter in front of him, no gap to stroll out by, and room to stand. */
+    @Test
+    void theLandlordStandsBehindHisBar() throws IOException {
+        CompoundTag root = NbtIo.readCompressed(DATA.resolve("structure/diagon_alley/leaky_cauldron/a.nbt"), NbtAccounter.unlimitedHeap());
+        ListTag palette = root.getListOrEmpty("palette");
+        Map<Cell, String> pub = new HashMap<>();
+        Cell post = null;
+        for (Tag tag : root.getListOrEmpty("blocks")) {
+            CompoundTag block = (CompoundTag) tag;
+            List<Integer> pos = block.getListOrEmpty("pos").stream().map(t -> t.asInt().orElseThrow()).toList();
+            Cell cell = new Cell(pos.get(0), pos.get(1), pos.get(2));
+            String name = palette.getCompoundOrEmpty(block.getIntOr("state", -1)).getStringOr("Name", "");
+            pub.put(cell, name);
+            if (name.endsWith("settlement_post")) {
+                post = cell;
+            }
+        }
+        assertTrue(post != null, "the pub has no landlord");
+        Set<Cell> behind = new HashSet<>(Set.of(post.plus(0, 1, 0)));
+        Deque<Cell> queue = new ArrayDeque<>(behind);
+        while (!queue.isEmpty()) {
+            Cell at = queue.poll();
+            assertTrue(at.x() < 3, "the landlord can walk out from behind the bar at " + at);
+            for (int[] step : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                Cell to = at.plus(step[0], 0, step[1]);
+                if (pub.getOrDefault(to, "minecraft:air").equals("minecraft:air") && behind.add(to)) {
+                    queue.add(to);
+                }
+            }
+        }
+        assertTrue(behind.size() >= 4, "no room behind the bar: " + behind);
+        assertTrue(pub.get(post.plus(1, 1, 0)).endsWith("_planks"), "no counter in front of the landlord");
+    }
 }

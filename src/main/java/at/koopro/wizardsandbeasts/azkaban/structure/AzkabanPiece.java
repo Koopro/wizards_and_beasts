@@ -1,5 +1,10 @@
 package at.koopro.wizardsandbeasts.azkaban.structure;
 
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.nbt.ListTag;
 import at.koopro.wizardsandbeasts.azkaban.data.AzkabanWorldData;
 import at.koopro.wizardsandbeasts.azkaban.structure.blueprint.AzkabanBlueprint;
 import at.koopro.wizardsandbeasts.azkaban.structure.blueprint.Canvas;
@@ -139,6 +144,9 @@ public final class AzkabanPiece extends StructurePiece {
                         continue;
                     }
                     level.setBlock(pos, state, FLAGS);
+                    if (state.getBlock() instanceof ChiseledBookShelfBlock) {
+                        putBooks(level, pos, state);
+                    }
                     String loot = canvas.lootAt(lx, ly, lz);
                     if (loot != null) {
                         RandomizableContainer.setBlockEntityLootTable(level, random, pos,
@@ -152,6 +160,27 @@ public final class AzkabanPiece extends StructurePiece {
             firstDementors(level, canvas, random);
             remember(level, center);
         }
+    }
+
+    /** Puts a book wherever the state shows one, so that what is drawn can also be taken. */
+    private static void putBooks(WorldGenLevel level, BlockPos pos, BlockState state) {
+        BlockEntity shelf = level.getBlockEntity(pos);
+        if (shelf == null) {
+            return;
+        }
+        ListTag books = new ListTag();
+        for (int slot = 0; slot < ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES.size(); slot++) {
+            if (state.getValue(ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES.get(slot))) {
+                CompoundTag book = new CompoundTag();
+                book.putByte("Slot", (byte) slot);
+                book.putString("id", "minecraft:book");
+                book.putInt("count", 1);
+                books.add(book);
+            }
+        }
+        CompoundTag tag = new CompoundTag();
+        tag.put("Items", books);
+        shelf.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
     }
 
     /** Hangs the first Dementors in the shaft, each in air wide enough for it. */
