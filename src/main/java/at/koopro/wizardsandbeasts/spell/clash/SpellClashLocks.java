@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.spell.clash;
 
 import at.koopro.wizardsandbeasts.entity.spell.SpellClashEntity;
+import at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity;
 import at.koopro.wizardsandbeasts.item.wand.WandItem;
 import at.koopro.wizardsandbeasts.spell.beam.WandBeamChannelLogic;
 import at.koopro.wizardsandbeasts.spell.cast.WandCastSessions;
@@ -21,8 +22,9 @@ import java.util.UUID;
  * player is in one.
  *
  * <p>Server-side, and keyed by player through {@link PlayerScopedState}, so a caster who logs out mid-lock
- * leaves nothing behind. Non-player casters are never entered: nothing presses a button for them, so they
- * count as holding for as long as they are alive.
+ * leaves nothing behind. A duelling wizard keeps its own record of the lock and holds only as long as its
+ * strength lasts ({@link DuellingWizardEntity#holdsClash()}). Any other caster is never entered: nothing presses
+ * a button for it, so it counts as holding for as long as it is alive.
  */
 @NullMarked
 public final class SpellClashLocks {
@@ -42,8 +44,8 @@ public final class SpellClashLocks {
         return clash != null && !clash.isRemoved();
     }
 
-    public static boolean isLocked(Player player) {
-        return isLocked(player.getUUID());
+    public static boolean isLocked(LivingEntity caster) {
+        return caster instanceof DuellingWizardEntity wizard ? wizard.inClash() : isLocked(caster.getUUID());
     }
 
     /**
@@ -53,6 +55,10 @@ public final class SpellClashLocks {
      * feeds the lock: its release is marked so it casts nothing, and any channel it was driving ends.
      */
     public static void enter(LivingEntity caster, SpellClashEntity clash) {
+        if (caster instanceof DuellingWizardEntity wizard) {
+            wizard.enterClash(clash);
+            return;
+        }
         if (!(caster instanceof ServerPlayer player)) {
             return;
         }
@@ -86,6 +92,9 @@ public final class SpellClashLocks {
     public static boolean isHolding(LivingEntity caster) {
         if (!caster.isAlive()) {
             return false;
+        }
+        if (caster instanceof DuellingWizardEntity wizard) {
+            return wizard.holdsClash();
         }
         if (!(caster instanceof Player player)) {
             return true;

@@ -132,8 +132,8 @@ public class SpellClashEntity extends Entity {
         if (spellA == null || spellB == null
                 || !(a.getOwner() instanceof LivingEntity ownerA)
                 || !(b.getOwner() instanceof LivingEntity ownerB)
-                || SpellClashLocks.isLocked(ownerA.getUUID())
-                || SpellClashLocks.isLocked(ownerB.getUUID())) {
+                || SpellClashLocks.isLocked(ownerA)
+                || SpellClashLocks.isLocked(ownerB)) {
             return false;
         }
         SpellClashEntity clash = new SpellClashEntity(ModEntities.SPELL_CLASH.get(), level);

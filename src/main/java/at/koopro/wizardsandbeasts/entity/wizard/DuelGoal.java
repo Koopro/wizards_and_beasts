@@ -14,7 +14,7 @@ import java.util.EnumSet;
 
 /**
  * A wizard's duel: keep casting distance, never stand still, raise the wand before each spell so it can be seen
- * coming, Apparate away from somebody with a sword, and back off while the wand is out of hand.
+ * coming, stand and hold while two wands are locked, Apparate away from somebody with a sword, and back off while the wand is out of hand.
  */
 @NullMarked
 final class DuelGoal extends Goal {
@@ -94,6 +94,16 @@ final class DuelGoal extends Goal {
         if (!wizard.armed()) {
             wizard.setStance(DuellingWizardEntity.Stance.IDLE);
             retreat(target, distance);
+            return;
+        }
+        if (wizard.holdsClash()) {
+            // The wand is busy: no step, no other spell. The breath after it is short.
+            spellId = null;
+            windup = 0;
+            cooldown = 20;
+            wizard.setStance(DuellingWizardEntity.Stance.CASTING);
+            wizard.getNavigation().stop();
+            wizard.getMoveControl().strafe(0.0f, 0.0f);
             return;
         }
         if (wizard.closesInOn(target)) {

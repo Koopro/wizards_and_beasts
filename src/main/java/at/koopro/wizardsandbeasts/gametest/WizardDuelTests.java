@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.gametest;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.entity.spell.ProtegoShieldEntity;
+import at.koopro.wizardsandbeasts.entity.spell.SpellClashEntity;
 import at.koopro.wizardsandbeasts.entity.spell.SpellProjectileEntity;
 import at.koopro.wizardsandbeasts.entity.wizard.AurorEntity;
 import at.koopro.wizardsandbeasts.entity.wizard.DarkWizardEntity;
@@ -64,6 +65,9 @@ public final class WizardDuelTests {
         tests.addAlone("wizard_duel_shield_turns_a_bolt",
                 "duelling wizards: a kind that always shields raises a Shield Charm at a bolt",
                 WizardDuelTests::shields, LONG);
+        tests.addAlone("wizard_duel_locked_wands_let_go",
+                "duelling wizards: two equals whose bolts meet hold still, cast nothing else, and are free again in time",
+                WizardDuelTests::lockedWands, LONG);
         tests.addAlone("wizard_duel_squad_arrests_a_downed_wizard",
                 "Aurors: a search brings a squad, and the wizard it brings down is heard as caught",
                 WizardDuelTests::squadArrests, LONG);
@@ -155,6 +159,32 @@ public final class WizardDuelTests {
                     .anyMatch(shield -> auror.getUUID().equals(shield.getCasterUuid()) && shield.findCaster() == auror);
         });
         helper.succeedWhen(() -> check(helper, shielded[0], () -> "no Shield Charm yet"));
+    }
+
+    private static void lockedWands(GameTestHelper helper) {
+        stage(helper);
+        lease(helper, Module.WANDS_AND_SPELLS);
+        ServerLevel level = helper.getLevel();
+        AurorEntity auror = auror(helper, "auror", 6, 12);
+        DarkWizardEntity dark = dark(helper, "death_eater_masked", 16, 12);
+        SpellProjectileEntity one = new SpellProjectileEntity(level, auror, WizardsAndBeastsMod.MODID + ":flipendo");
+        SpellProjectileEntity two = new SpellProjectileEntity(level, dark, WizardsAndBeastsMod.MODID + ":flipendo");
+        check(helper, SpellClashEntity.spawn(level, one.position().lerp(two.position(), 0.5), one, two),
+                () -> "the bolts did not lock");
+        check(helper, auror.inClash() && dark.inClash(), () -> "a wizard does not know of the clash they are in");
+        long began = helper.getTick();
+        boolean[] free = new boolean[1];
+        helper.onEachTick(() -> {
+            boolean locked = auror.inClash() || dark.inClash();
+            free[0] |= !locked;
+            check(helper, free[0] || helper.getTick() - began <= DuellingWizardEntity.CLASH_HOLD_MAX + 5,
+                    () -> "the wands are still locked");
+            if (locked && auror.holdsClash() && dark.holdsClash()) {
+                check(helper, around(helper, SpellProjectileEntity.class).isEmpty(),
+                        () -> "a spell was cast out of a clash");
+            }
+        });
+        helper.succeedWhen(() -> check(helper, free[0], () -> "still locked"));
     }
 
     // ── squads ──

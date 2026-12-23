@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.entity.wizard;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
+import at.koopro.wizardsandbeasts.entity.spell.SpellClashEntity;
 import at.koopro.wizardsandbeasts.entity.spell.SpellProjectileEntity;
 import at.koopro.wizardsandbeasts.item.wand.WandItem;
 import at.koopro.wizardsandbeasts.util.WandHelper;
@@ -74,6 +75,9 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
     static final int REARM_TICKS = 160;
     /** From the first jinx one shield can be raised every this many ticks. */
     private static final int SHIELD_COOLDOWN = 90;
+    /** The shortest and longest a wizard holds their side of a spell clash, in ticks, before the wand gives. */
+    private static final int CLASH_HOLD_MIN = 50;
+    public static final int CLASH_HOLD_MAX = 160;
 
     /** What the wand arm is doing. Synced; the client poses the arm by it. */
     public enum Stance { IDLE, READY, CASTING }
@@ -99,6 +103,9 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
     private int shieldCooldown;
     /** The last bolt this wizard decided about, so one bolt is one decision. */
     private int answeredBolt = -1;
+    /** The spell clash this wizard is locked in, and the tick at which they can hold it no longer. */
+    private @Nullable SpellClashEntity clash;
+    private int clashHeldUntil;
 
     protected DuellingWizardEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -297,6 +304,26 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
         return WandHelper.isWand(getMainHandItem());
     }
 
+    /**
+     * Their bolt met another and the two wands are locked. How long they hold is drawn once, longer for a stronger
+     * kind: without an end, two equals would stand there until one of them died of something else.
+     */
+    public void enterClash(SpellClashEntity clash) {
+        WizardNpcType kind = kind();
+        this.clash = clash;
+        clashHeldUntil = tickCount + Mth.clamp(Math.round((60 + getRandom().nextInt(70)) * (kind == null ? 1.0f : kind.power())),
+                CLASH_HOLD_MIN, CLASH_HOLD_MAX);
+    }
+
+    public boolean inClash() {
+        return clash != null && !clash.isRemoved();
+    }
+
+    /** Whether they still hold their side of the clash they are in. */
+    public boolean holdsClash() {
+        return inClash() && armed() && !silenced() && tickCount < clashHeldUntil;
+    }
+
     /** Stunned, petrified or tongue-tied: no spell leaves the wand. */
     public boolean silenced() {
         return incapacitated() || hasEffect(ModEffects.LANGLOCK);
@@ -327,7 +354,8 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
         LivingEntity target = getTarget();
         if (target != null && isAlliedTo(target)) {
             setTarget(null);
-        } else if (target != null && tickCount % 2 == 0 && shieldCooldown == 0 && armed() && !silenced()) {
+        } else if (target != null && tickCount % 2 == 0 && shieldCooldown == 0 && armed() && !silenced()
+                && !inClash()) {
             watchForBolts(level);
         }
     }

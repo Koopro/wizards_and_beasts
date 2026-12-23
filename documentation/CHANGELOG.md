@@ -34,6 +34,8 @@ All notable changes to this project are documented in this file.
   evoker or illusioner, some with an escort.
 - **Added:** both cast the mod's own spells, aim with the wand arm, raise a Shield Charm against a bolt, step aside by
   Apparition, and stand there without a wand for a while after Expelliarmus. They duel each other on sight.
+- **Added:** when their spells meet yours or each other's in mid-air they hold the lock for a few seconds, the
+  stronger kinds longer, and do nothing else meanwhile. Then the wand gives and the other side has won.
 - **Added:** kinds are data (`data/<namespace>/wizard_npcs/*.json`), so a data pack can add more. Two spawn eggs.
 - **Changed:** Protego and spell bolts work for casters who are not players.
 
