@@ -269,7 +269,7 @@ public final class MenagerieScreen extends Screen {
         if (!e.usable().isEmpty()) {
             UiText.drawRight(g, font, S, now, x + w, y, S.ink2());
         }
-        y += 12;
+        y += 11;
         // Letting it go keeps the bottom line to itself; the orders flow above it.
         int bottom = top + TOP_Y + SHEET_H - BUTTON_H - 4;
         int bx = x;
@@ -306,7 +306,7 @@ public final class MenagerieScreen extends Screen {
         if (!locked.isEmpty()) {
             Component later = Component.translatable(KEY + "later", String.join(", ", locked));
             int lw = rx - x - 4;
-            boolean cut = UiText.drawFit(g, font, S, later, x, bottom + 2, lw, S.ink3());
+            boolean cut = UiText.drawFit(g, font, S, later, x, bottom + 3, lw, S.ink3());
             UiTooltips.ifTruncated(g, font, cut, later, new Ui.Rect(x, bottom, lw, BUTTON_H), mouseX, mouseY);
         }
     }

@@ -39,7 +39,7 @@ public class FlooRegistrationScreen extends Screen {
     private static final int FORM_W = PANEL_W + 2 * FRAME;
     private static final int FORM_H = PANEL_H + 2 * FRAME;
     /** The Authority's letterhead band across the top: soot green with the green fire of the Floo along its foot. */
-    private static final int BAND_H = 34;
+    private static final int BAND_H = 35;
     private static final int BAND = 0xFF1C4A24;
     private static final int FIRE = 0xFF2F7A3A;
     private static final int FIRE_LIGHT = 0xFF6FD37A;
@@ -155,13 +155,13 @@ public class FlooRegistrationScreen extends Screen {
         // Tongues of green fire along the band's foot, of a few fixed heights so they never read as a pattern.
         int step = layout.s(7);
         for (int i = 0, x = px + layout.s(8); x + layout.s(4) < px + panelW - layout.s(6); i++, x += step) {
-            int h = layout.s(3 + (i * 5) % 6);
+            int h = layout.s(3 + (i * 5) % 3);
             graphics.fill(x, bandBottom - h, x + layout.s(4), bandBottom, FIRE);
             graphics.fill(x + layout.s(1), bandBottom - h + layout.s(2), x + layout.s(3), bandBottom, FIRE_LIGHT);
         }
         UiText.heading(graphics, font, Component.translatable("floo.wizards_and_beasts.gui.register.authority"),
-                px + layout.s(12), py + layout.s(11), panelW - layout.s(24), BAND_INK);
-        graphics.drawString(font, this.title, px + layout.s(12), py + layout.s(20) + 1, BAND_INK_2, false);
+                px + layout.s(12), py + layout.s(10), panelW - layout.s(24), BAND_INK);
+        graphics.drawString(font, this.title, px + layout.s(12), py + layout.s(20), BAND_INK_2, false);
 
         graphics.drawString(font, Component.translatable("floo.wizards_and_beasts.gui.register.prompt"),
                 px + layout.s(12), py + layout.s(40), WizardsPalette.PAGE_INK_2, false);

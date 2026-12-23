@@ -104,8 +104,7 @@ public class DarkArtsGateScreen extends Screen {
 
         McStylePanel.drawSkinPanel(graphics, WizardsPalette.GuiSkin.HEARTH, boxX, boxY, MODAL_WIDTH, MODAL_HEIGHT);
 
-        Component heading = UiText.title(title);
-        graphics.drawString(font, heading, cx - font.width(heading) / 2, boxY + 15, TITLE_TEXT, false);
+        UiText.headline(graphics, font, title, cx, boxY + 15, MODAL_WIDTH - 2 * WizardsMetrics.SPACE_L, TITLE_TEXT);
         McStylePanel.drawSkinDivider(graphics, WizardsPalette.GuiSkin.HEARTH,
                 boxX + WizardsMetrics.SPACE_L, boxY + 24, MODAL_WIDTH - 2 * WizardsMetrics.SPACE_L);
         // Wrapped: the first line is wider than the modal.

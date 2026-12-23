@@ -188,8 +188,8 @@ public final class Ui {
             shown = UiText.title(title);
         }
         int mid = x + w / 2;
-        g.drawString(font, shown, mid - font.width(shown) / 2, y + 12, s.ink(), false);
-        diamondRule(g, s, x, y + 26, w);
+        g.drawString(font, shown, mid - font.width(shown) / 2, y + 13, s.ink(), false);
+        diamondRule(g, s, x, y + 28, w);
         return y + BANNER_H;
     }
 

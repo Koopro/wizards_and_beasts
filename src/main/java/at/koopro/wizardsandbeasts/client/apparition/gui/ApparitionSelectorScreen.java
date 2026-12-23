@@ -176,11 +176,11 @@ public final class ApparitionSelectorScreen extends Screen {
     private void renderThreeDs(GuiGraphics g) {
         int x = px + SIDE_X;
         int y = py + CONTENT_Y;
-        UiText.heading(g, font, Component.translatable(KEY + "three_ds"), x, y + 2, SIDE_W, S.heading());
+        UiText.heading(g, font, Component.translatable(KEY + "three_ds"), x, y + 5, SIDE_W, S.heading());
         ApparitionPoint point = chosen();
         boolean ok = point != null && reachable(point);
         String destination = point == null ? "destination.none" : ok ? "destination.known" : "destination.other_world";
-        y = renderD(g, x, y + 12, "destination", Component.translatable(KEY + destination), ok ? S.ink2() : S.bad());
+        y = renderD(g, x, y + 15, "destination", Component.translatable(KEY + destination), ok ? S.ink2() : S.bad());
         String seconds = String.format(Locale.ROOT, "%.1f", ApparitionTier.ANCHORED.chargeDurationTicks() / 20.0);
         y = renderD(g, x, y, "determination", Component.translatable(KEY + "determination.how", seconds), S.ink2());
         renderD(g, x, y, "deliberation", Component.translatable(KEY + "deliberation.how"), S.ink2());

@@ -42,7 +42,7 @@ public final class WardrobeLook {
     private static final float GLANCE = 0.2f;
 
     private static final int CHIP_H = WardrobeLayout.RAIL_H;
-    private static final int CHIP_W = 36;
+    private static final int CHIP_W = 34;
     private static final int CHIP_GAP = 2;
     private static final int CHIPS_X = 50;
     /** The rail's text keeps clear of the board's line. */
