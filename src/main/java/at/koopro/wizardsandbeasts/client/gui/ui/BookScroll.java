@@ -20,6 +20,9 @@ public final class BookScroll {
         int draw(int y);
     }
 
+    /** The paper of a book's page ({@code gui/journal/page.png}). */
+    private static final int PAPER = 0xFFE4D2A6;
+
     private int offset;
     private int overflow;
 
@@ -39,6 +42,7 @@ public final class BookScroll {
         overflow = Math.max(0, end + offset - bottom);
         offset = Mth.clamp(offset, 0, overflow);
         if (overflow > 0) {
+            Ui.scrollFade(g, x - 1, top, w + 2, bottom - top, PAPER, offset, overflow);
             int h = bottom - top;
             int mark = Math.max(STEP, h * h / (h + overflow));
             int y = top + (h - mark) * offset / overflow;

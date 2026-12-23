@@ -44,15 +44,15 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
     private static final int PREVIEW_X = 10;
     private static final int PREVIEW_Y = 22;
     private static final int PREVIEW_W = 96;
-    private static final int PREVIEW_H = 120;
+    private static final int PREVIEW_H = 106;
     private static final float PREVIEW_SCALE = 6.0f;
     private static final int ROWS_X = 115;
     private static final int ROWS_Y = 24;
-    private static final int ROW_H = 13;
+    private static final int ROW_H = 12;
     private static final int LABEL_W = 56;
-    private static final int CYCLER_H = 12;
+    private static final int CYCLER_H = 11;
     private static final int COST_X = 115;
-    private static final int COST_Y = 133;
+    private static final int COST_Y = 122;
 
     private final List<CyclerWidget<Integer>> cyclers = new ArrayList<>();
     private int[] shown = new int[0];
@@ -61,7 +61,6 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
         super(menu, playerInventory, title);
         this.imageWidth = WandRestyleMenu.GUI_W;
         this.imageHeight = WandRestyleMenu.GUI_H;
-        // Engraved on the brass plate (tools/bench_screen.py).
         this.titleLabelX = 11;
         this.titleLabelY = 11;
     }
@@ -69,6 +68,8 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
     @Override
     protected void init() {
         super.init();
+        // The tags stand above the board; a window it only just fits in would cut them off.
+        topPos = Math.max(topPos, BenchChrome.TAG_RISE + 1);
         rebuild();
     }
 
@@ -114,7 +115,7 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
-        // The restyle bench (tools/bench_screen.py): the wand turns in its window, the choices are on the card, the
+        // The restyle bench (tools/gui_board.py): the wand turns in its window, the choices are on the card, the
         // wand goes in on the left and comes out on the right.
         java.util.List<int[]> inventory = new ArrayList<>();
         for (int row = 0; row < 3; row++) {

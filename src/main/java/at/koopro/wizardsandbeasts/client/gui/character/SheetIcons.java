@@ -15,10 +15,10 @@ import java.util.Map;
 
 /**
  * One 16px glyph per sheet page, drawn from art the mod already ships: the sheet's own inventory-tab seal for
- * Identity, the Power glyph for Attributes, and an item for everything else — the book of spells, a wand, a quill,
- * the Monster Book, the Sorting Hat, a Galleon, the Ministry handbook, a broom.
+ * Identity, the Power glyph for Attributes, a pale wand and hat of their own, and an item for everything else — the
+ * book of spells, a quill, the Monster Book, a Galleon, the Ministry handbook, a broom.
  *
- * <p>Items rather than new icon files, so there is nothing for a resource pack to forget: a missing mod item falls
+ * <p>Items rather than new icon files wherever the item reads on the dark medallion, so there is nothing for a resource pack to forget: a missing mod item falls
  * back to a vanilla one with the same reading (book, stick, feather…), and never to the checkerboard.
  */
 @NullMarked
@@ -40,7 +40,11 @@ public final class SheetIcons {
                     g.renderItem(stack(tab), x, y);
                 }
             }
-            default -> g.renderItem(stack(tab), x, y);
+            default -> {
+                if (!CharacterSheetTextures.drawPageIcon(g, tab, x, y, SIZE)) {
+                    g.renderItem(stack(tab), x, y);
+                }
+            }
         }
     }
 

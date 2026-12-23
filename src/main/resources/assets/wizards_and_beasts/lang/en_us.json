@@ -11477,7 +11477,7 @@
   "gui.wizards_and_beasts.licence.department.magical_commerce": "International Magical Trading Standards",
   "gui.wizards_and_beasts.gringotts.vault_no": "VAULT No. %s",
   "gui.wizards_and_beasts.character_sheet.identity.house.none": "Not sorted yet",
-  "gui.wizards_and_beasts.character_sheet.identity.patronus.none": "Not cast yet",
+  "gui.wizards_and_beasts.character_sheet.identity.patronus.none": "None yet",
   "gui.wizards_and_beasts.character_sheet.window.planner": "Homework Planner",
   "gui.wizards_and_beasts.character_sheet.window.spell_menu": "Spell menu",
   "gui.wizards_and_beasts.character_sheet.window.skill_web": "Skill web",

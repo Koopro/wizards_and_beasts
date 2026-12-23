@@ -133,9 +133,10 @@ final class FoldedSheet {
 
     /** Writes over the drawing: the paper is left bare around the letters, as a mapmaker spaces his lines. */
     static void writeClear(GuiGraphics g, Font font, Component text, int x, int baseline, int colour) {
-        for (int dy = -1; dy <= 1; dy++) {
-            for (int dx = -1; dx <= 1; dx++) {
-                if (dx != 0 || dy != 0) {
+        for (int dy = -2; dy <= 2; dy++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                int away = dx * dx + dy * dy;
+                if (away > 0 && away <= 5) {
                     write(g, font, text, x + dx, baseline + dy, MapInk.PAPER);
                 }
             }

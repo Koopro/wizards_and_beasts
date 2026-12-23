@@ -30,7 +30,9 @@ final class BenchChrome {
     static final Identifier TOP_RESTYLE = art("bench_top_restyle");
     private static final Identifier TAG = art("tag");
 
-    private static final int TAG_W = 46, TAG_H = 16, TAG_STEP = 48, TAG_Y_OPEN = -12, TAG_Y_SHUT = -10;
+    /** How far the open tag stands above the board. */
+    static final int TAG_RISE = 12;
+    private static final int TAG_W = 46, TAG_H = 16, TAG_STEP = 48, TAG_Y_OPEN = -TAG_RISE, TAG_Y_SHUT = -10;
 
     private BenchChrome() {}
 

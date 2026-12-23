@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.client.gui.character.tab;
 
 import at.koopro.wizardsandbeasts.client.gui.WizardsPalette;
+import at.koopro.wizardsandbeasts.client.gui.ui.Ui;
 import net.minecraft.client.gui.GuiGraphics;
 import org.jspecify.annotations.NonNull;
 
@@ -22,9 +23,6 @@ public final class TabScrollbar {
     /** Floor on the thumb so a very long list still leaves something grabbable to look at. */
     private static final int MIN_THUMB_H = 8;
 
-    /** Height of the fade over the last line in view. */
-    private static final int FADE = 14;
-
     private TabScrollbar() {}
 
     /**
@@ -41,13 +39,7 @@ public final class TabScrollbar {
                             float scrollOffset, int totalH) {
         if (totalH <= h) return;
 
-        // What runs on under the edge fades out, so a line cut in half reads as more to come and not as a fault.
-        if (scrollOffset < totalH - h - 1) {
-            g.fillGradient(x, y + h - FADE, x + w - WIDTH, y + h, WizardsPalette.BOARD & 0xFFFFFF, WizardsPalette.BOARD);
-        }
-        if (scrollOffset > 1) {
-            g.fillGradient(x, y, x + w - WIDTH, y + FADE, WizardsPalette.BOARD, WizardsPalette.BOARD & 0xFFFFFF);
-        }
+        Ui.scrollFade(g, x, y, w - WIDTH, h, WizardsPalette.BOARD, scrollOffset, totalH - h);
 
         int sbX = x + w - WIDTH;
         g.fill(sbX + 2, y, sbX + 3, y + h, COLOR_TRACK);

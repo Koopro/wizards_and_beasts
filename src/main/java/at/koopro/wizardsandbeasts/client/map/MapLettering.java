@@ -37,6 +37,16 @@ final class MapLettering {
         return true;
     }
 
+    /** Whether something is written, or a dot lies, at this point. */
+    boolean covers(double x, double y) {
+        for (Box box : taken) {
+            if (x >= box.x0 && x < box.x1 && y >= box.y0 && y < box.y1) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Marks a box as used without asking, for a dot or a name that is written wherever it falls. */
     void keep(int x, int y, int w, int h) {
         taken.add(new Box(x, y, x + w, y + h));

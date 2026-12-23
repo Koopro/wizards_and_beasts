@@ -38,16 +38,16 @@ import java.util.List;
 @NullMarked
 public class WandRestyleMenu extends AbstractContainerMenu {
 
-    /** The restyle bench top (tools/bench_screen.py, 270 x 178) over the parchment inventory strip. */
+    /** The restyle bench top (tools/gui_board.py, 270 x 164) over the inventory; with its tags it fits the 270 pixels of a large interface. */
     public static final int GUI_W = 270;
-    public static final int GUI_H = 266;
-    public static final int TOP_H = 178;
+    public static final int GUI_H = 252;
+    public static final int TOP_H = 164;
     public static final int WAND_X = 14;
     public static final int RESULT_X = 88;
-    public static final int STATION_Y = 150;
+    public static final int STATION_Y = 136;
     public static final int INV_X = 54;
-    public static final int INV_Y = 184;
-    public static final int HOTBAR_Y = 242;
+    public static final int INV_Y = 170;
+    public static final int HOTBAR_Y = 228;
 
     /** Button ids: {@code aspect * STRIDE + index}. */
     public static final int STRIDE = 64;

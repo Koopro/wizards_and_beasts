@@ -84,7 +84,7 @@ final class MapPeople {
     private void mark(GuiGraphics g, MapView view, MapLettering lettering, UUID who, double worldX, double worldZ,
                       String name, int colour, boolean pale, boolean person, long now) {
         int ink = pale ? MapInk.THIN : colour;
-        steps(g, view, who, ink, pale, now);
+        steps(g, view, lettering, who, ink, pale, now);
         int x = view.pageX(worldX);
         int y = view.pageY(worldZ);
         if (!view.contains(x, y)) {
@@ -115,7 +115,9 @@ final class MapPeople {
         int x = mark.x();
         int y = mark.y();
         int w = font.width(text);
-        int[][] beside = {{x + 6, y - 3}, {x - 6 - w, y - 3}, {x - w / 2, y - 13}, {x - w / 2, y + 6}};
+        int[][] beside = {{x + 6, y - 3}, {x - 6 - w, y - 3}, {x - w / 2, y - 13}, {x - w / 2, y + 6},
+                {x + 6, y - 14}, {x + 6, y + 8}, {x - 6 - w, y - 14}, {x - 6 - w, y + 8},
+                {x - w / 2, y - 24}, {x - w / 2, y + 17}};
         for (int[] at : beside) {
             if (lettering.take(at[0] - 1, at[1] - 1, w + 2, 10)) {
                 FoldedSheet.writeClear(g, font, text, at[0], at[1] + 7, mark.ink());
@@ -130,7 +132,7 @@ final class MapPeople {
         return mark.person();
     }
 
-    private static void steps(GuiGraphics g, MapView view, UUID who, int ink, boolean pale, long now) {
+    private static void steps(GuiGraphics g, MapView view, MapLettering lettering, UUID who, int ink, boolean pale, long now) {
         // A footprint is five pixels long: further out only every second, fourth ... is set down.
         int every = Math.max(1, (int) Math.ceil(5 / (MapTrails.STEP_BLOCKS * view.scale())));
         int index = 0;
@@ -141,6 +143,10 @@ final class MapPeople {
             }
             float age = step.age(now);
             int colour = pale || age > 0.6F ? MapInk.FAINT : age > 0.3F ? MapInk.THIN : ink;
+            // Names of places and marks are on the sheet already: nobody walks across the writing.
+            if (lettering.covers(view.pageX(step.x()), view.pageY(step.z()))) {
+                continue;
+            }
             boolean left = every == 1 ? step.left() : index / every % 2 == 0;
             foot(g, view, view.pageX(step.x()), view.pageY(step.z()), step.heading(), left, colour);
         }

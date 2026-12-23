@@ -38,6 +38,12 @@ public final class CharacterSheetTextures {
     public static final Identifier ICON_TAB = Identifier.fromNamespaceAndPath(
             WizardsAndBeastsMod.MODID, "textures/gui/character_sheet/icon_tab.png");
 
+    /** 16x16 glyphs for the wand and education pages: the items themselves are too dark for a brass medallion. */
+    private static final Identifier ICON_WAND = Identifier.fromNamespaceAndPath(
+            WizardsAndBeastsMod.MODID, "textures/gui/character_sheet/icon_wand.png");
+    private static final Identifier ICON_HAT = Identifier.fromNamespaceAndPath(
+            WizardsAndBeastsMod.MODID, "textures/gui/character_sheet/icon_hat.png");
+
     /** 24x24 nine-slice (3px corners) sub-panel for tabs/effect chips — inactive state. */
     public static final Identifier PANEL = Identifier.fromNamespaceAndPath(
             WizardsAndBeastsMod.MODID, "textures/gui/character_sheet/panel.png");
@@ -76,6 +82,7 @@ public final class CharacterSheetTextures {
     private static boolean bespokePanelsPresent = true;
     /** Same probe for the inventory tab icon, which lives on the vanilla inventory screen. */
     private static boolean iconTabPresent = true;
+    private static boolean pageIconsPresent = true;
     private static boolean archPresent = true;
     private static boolean tabsPresent = true;
 
@@ -87,9 +94,20 @@ public final class CharacterSheetTextures {
         bespokePanelsPresent = mc.getResourceManager().getResource(PANEL).isPresent()
                 && mc.getResourceManager().getResource(PANEL_SEL).isPresent();
         iconTabPresent = mc.getResourceManager().getResource(ICON_TAB).isPresent();
+        pageIconsPresent = mc.getResourceManager().getResource(ICON_WAND).isPresent()
+                && mc.getResourceManager().getResource(ICON_HAT).isPresent();
         archPresent = mc.getResourceManager().getResource(ARCH).isPresent();
         tabsPresent = mc.getResourceManager().getResource(TABS).isPresent();
         StatIcons.refresh();
+    }
+
+    /** Draws the glyph of the wand or education page; false when it has none, and the page's item stands in. */
+    static boolean drawPageIcon(GuiGraphics g, SheetTab tab, int x, int y, int size) {
+        if (!pageIconsPresent || tab != SheetTab.WAND && tab != SheetTab.EDUCATION) {
+            return false;
+        }
+        McStylePanel.drawTexture(g, tab == SheetTab.WAND ? ICON_WAND : ICON_HAT, x, y, size, size, size, size);
+        return true;
     }
 
     /**

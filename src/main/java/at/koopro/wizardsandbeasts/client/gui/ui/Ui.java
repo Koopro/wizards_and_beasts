@@ -66,6 +66,25 @@ public final class Ui {
         }
     }
 
+    /** Height of the fade over the last line in view. */
+    private static final int FADE = 14;
+
+    /**
+     * Fades out what runs on past the edges of a scrolled view, so that a line cut in half reads as more to come and
+     * not as a fault. Drawn after the view's content, in the colour behind it.
+     *
+     * @param scroll how far the view is scrolled
+     * @param max    how far it can be scrolled
+     */
+    public static void scrollFade(GuiGraphics g, int x, int y, int w, int h, int behind, float scroll, int max) {
+        if (scroll < max - 1) {
+            g.fillGradient(x, y + h - FADE, x + w, y + h, behind & 0xFFFFFF, behind);
+        }
+        if (scroll > 1) {
+            g.fillGradient(x, y, x + w, y + FADE, behind, behind & 0xFFFFFF);
+        }
+    }
+
     /** A recessed well on the surface: lists, viewports, previews. */
     public static void inset(GuiGraphics g, UiSurface s, int x, int y, int w, int h) {
         if (s.skin() != null) {
