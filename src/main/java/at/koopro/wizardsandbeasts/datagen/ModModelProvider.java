@@ -428,7 +428,7 @@ public class ModModelProvider extends ModelProvider {
                 BlockModelGenerators.PlantType.NOT_TINTED, cobwebCross);
 
         cutout(blockModels).createCropBlock(ModBlocks.MANDRAKE_CROP.get(), BlockStateProperties.AGE_7,
-                new int[] { 0, 1, 1, 2, 2, 3, 3, 3 });
+                new int[] { 0, 1, 1, 2, 2, 2, 2, 3 });
 
         cutout(blockModels).createCrossBlockWithDefaultItem(ModBlocks.MALLOWSWEET.get(), BlockModelGenerators.PlantType.NOT_TINTED);
 
@@ -926,10 +926,10 @@ public class ModModelProvider extends ModelProvider {
         }
         builder.element(e -> e.from(baseInset, footTop, baseInset).to(16 - baseInset, 8, 16 - baseInset)
                 .textureAll(TextureSlot.SIDE)
-                // The floor: TOP's dark middle only, so the lip's ring tones do not draw a light seam where it meets
+                // Both faces of the floor: TOP's dark middle only, so the lip's ring tones do not draw a light seam where it meets
                 // the wall.
                 .face(Direction.UP, f -> f.texture(TextureSlot.TOP).uvs(3, 3, 13, 13))
-                .face(Direction.DOWN, f -> f.texture(TextureSlot.SIDE).uvs(2, 14, 14, 15)));
+                .face(Direction.DOWN, f -> f.texture(TextureSlot.TOP).uvs(3, 3, 13, 13)));
         // Belly walls, the pinched neck, the rolled lip: each a square ring, its inward faces dark.
         if (mark == PotMark.THIN_PATCHED) {
             dentedFrontWall(builder);

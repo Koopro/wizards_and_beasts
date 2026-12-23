@@ -3,7 +3,8 @@
   "gui_light": "side",
   "textures": {
     "0": "wizards_and_beasts:item/bestiary_3d",
-    "particle": "wizards_and_beasts:item/bestiary_3d"
+    "particle": "wizards_and_beasts:item/bestiary_3d",
+    "ribbon": "wizards_and_beasts:item/book_ribbon"
   },
   "elements": [
     {
@@ -481,6 +482,65 @@
           "texture": "#0"
         }
       }
+    },
+    {
+      "from": [
+        10.0,
+        0.5,
+        7.5
+      ],
+      "to": [
+        11.0,
+        2.0,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ribbon",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#ribbon",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#ribbon",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#ribbon",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#ribbon",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        }
+      }
     }
   ],
   "display": {
@@ -491,8 +551,8 @@
         -8.0
       ],
       "translation": [
-        1.13,
-        2.6,
+        -0.37,
+        4.2,
         1.13
       ],
       "scale": [

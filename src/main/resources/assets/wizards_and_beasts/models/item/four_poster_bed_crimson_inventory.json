@@ -1,0 +1,6 @@
+{
+  "parent": "wizards_and_beasts:item/four_poster_bed_inventory",
+  "textures": {
+    "cloth": "wizards_and_beasts:block/furniture/crimson_velvet"
+  }
+}

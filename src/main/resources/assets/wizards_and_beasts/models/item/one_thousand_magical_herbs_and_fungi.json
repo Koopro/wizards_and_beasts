@@ -3,7 +3,8 @@
   "gui_light": "side",
   "textures": {
     "0": "wizards_and_beasts:item/one_thousand_magical_herbs_and_fungi_3d",
-    "particle": "wizards_and_beasts:item/one_thousand_magical_herbs_and_fungi_3d"
+    "particle": "wizards_and_beasts:item/one_thousand_magical_herbs_and_fungi_3d",
+    "ribbon": "wizards_and_beasts:item/book_ribbon"
   },
   "elements": [
     {
@@ -413,6 +414,65 @@
           "texture": "#0"
         }
       }
+    },
+    {
+      "from": [
+        9.5,
+        0.5,
+        7.5
+      ],
+      "to": [
+        10.5,
+        2.0,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ribbon",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#ribbon",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#ribbon",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#ribbon",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#ribbon",
+          "uv": [
+            0,
+            14,
+            16,
+            16
+          ]
+        }
+      }
     }
   ],
   "display": {
@@ -423,8 +483,8 @@
         -8.0
       ],
       "translation": [
-        1.24,
-        2.59,
+        -0.26,
+        4.19,
         1.19
       ],
       "scale": [
