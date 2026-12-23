@@ -7,6 +7,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,8 +30,15 @@ final class MapPeople {
     private static final int HERD = 40;
 
     /** A dot on the page whose name is still to be written. */
-    private record Mark(int x, int y, String name, int ink, boolean person) {
+    private record Mark(UUID who, int x, int y, String name, int ink, boolean pale, boolean person) {
     }
+
+    /** Where a name goes. */
+    private record Writing(Component text, int x, int baseline, int ink) {
+    }
+
+    /** Pixels a footprint reaches from its middle. */
+    private static final int FOOT = 3;
 
     private final List<Mark> marks = new ArrayList<>();
     private final Map<UUID, double[]> shown = new HashMap<>();
@@ -44,8 +52,8 @@ final class MapPeople {
         MapTrails.step(holder.getUUID(), holder.getX(), holder.getZ(), now);
 
         boolean here = view.isCountry() || ClientMapAtlas.holderStorey() == storey;
-        mark(g, view, lettering, holder.getUUID(), holder.getX(), holder.getZ(),
-                holder.getName().getString(), MapInk.RED, !here, true, now);
+        mark(view, lettering, holder.getUUID(), holder.getX(), holder.getZ(),
+                holder.getName().getString(), MapInk.RED, !here, true);
 
         // People before beasts, so that where names crowd it is the beast that goes without.
         for (int pass = 0; pass < 2; pass++) {
@@ -70,47 +78,64 @@ final class MapPeople {
                 }
                 at[0] += (entry.x() - at[0]) * closing;
                 at[1] += (entry.z() - at[1]) * closing;
-                mark(g, view, lettering, entry.uuid(), at[0], at[1], entry.displayName(), MapInk.INK, elsewhere,
-                        person, now);
+                mark(view, lettering, entry.uuid(), at[0], at[1], entry.displayName(), MapInk.INK, elsewhere, person);
             }
         }
-        names(g, font, view, lettering);
+        // Every name has its place before the first foot is set down, so that nobody walks across the writing.
+        List<Writing> names = names(font, view, lettering);
+        for (Mark mark : marks) {
+            steps(g, view, lettering, mark.who(), mark.ink(), mark.pale(), now);
+        }
+        // Someone who has walked off the page has left their steps on it, but neither dot nor name.
+        for (Mark mark : marks) {
+            if (!view.contains(mark.x(), mark.y())) {
+                continue;
+            }
+            g.fill(mark.x() - 1, mark.y() - 2, mark.x() + 2, mark.y() + 3, mark.ink());
+            g.fill(mark.x() - 2, mark.y() - 1, mark.x() + 3, mark.y() + 2, mark.ink());
+        }
+        for (Writing name : names) {
+            FoldedSheet.writeClear(g, font, name.text(), name.x(), name.baseline(), name.ink());
+        }
+        marks.clear();
         if (shown.size() > 512) {
             shown.clear();
         }
     }
 
-    /** The footprints and the dot. Its name waits until every dot is down, so that none is written over one. */
-    private void mark(GuiGraphics g, MapView view, MapLettering lettering, UUID who, double worldX, double worldZ,
-                      String name, int colour, boolean pale, boolean person, long now) {
-        int ink = pale ? MapInk.THIN : colour;
-        steps(g, view, lettering, who, ink, pale, now);
+    /** Notes a dot. Its name waits until every dot is known, so that none is written over one. */
+    private void mark(MapView view, MapLettering lettering, UUID who, double worldX, double worldZ, String name,
+                      int colour, boolean pale, boolean person) {
         int x = view.pageX(worldX);
         int y = view.pageY(worldZ);
-        if (!view.contains(x, y)) {
-            return;
+        if (view.contains(x, y)) {
+            lettering.keep(x - 3, y - 3, 7, 7);
         }
-        g.fill(x - 1, y - 2, x + 2, y + 3, ink);
-        g.fill(x - 2, y - 1, x + 3, y + 2, ink);
-        lettering.keep(x - 3, y - 3, 7, 7);
-        marks.add(new Mark(x, y, name, ink, person));
+        marks.add(new Mark(who, x, y, name, pale ? MapInk.THIN : colour, pale, person));
     }
 
     /** One name beside each dot. In a herd one name stands for all of its kind close by. */
-    private void names(GuiGraphics g, Font font, MapView view, MapLettering lettering) {
+    private List<Writing> names(Font font, MapView view, MapLettering lettering) {
+        List<Writing> names = new ArrayList<>();
         List<Mark> named = new ArrayList<>();
         for (Mark mark : marks) {
+            if (!view.contains(mark.x(), mark.y())) {
+                continue;
+            }
             if (mark.person() || named.stream().noneMatch(other -> other.name().equals(mark.name())
                     && Math.abs(other.x() - mark.x()) + Math.abs(other.y() - mark.y()) < HERD)) {
-                if (name(g, font, view, lettering, mark)) {
+                Writing name = name(font, view, lettering, mark);
+                if (name != null) {
+                    names.add(name);
                     named.add(mark);
                 }
             }
         }
-        marks.clear();
+        return names;
     }
 
-    private static boolean name(GuiGraphics g, Font font, MapView view, MapLettering lettering, Mark mark) {
+    /** The first free place beside the dot; a person is named even where there is none, a beast goes without. */
+    private static @Nullable Writing name(Font font, MapView view, MapLettering lettering, Mark mark) {
         Component text = Component.literal(mark.name());
         int x = mark.x();
         int y = mark.y();
@@ -120,16 +145,15 @@ final class MapPeople {
                 {x - w / 2, y - 24}, {x - w / 2, y + 17}};
         for (int[] at : beside) {
             if (lettering.take(at[0] - 1, at[1] - 1, w + 2, 10)) {
-                FoldedSheet.writeClear(g, font, text, at[0], at[1] + 7, mark.ink());
-                return true;
+                return new Writing(text, at[0], at[1] + 7, mark.ink());
             }
         }
-        if (mark.person()) {
-            int at = x + 6 + w < view.x() + view.w() ? beside[0][0] : beside[1][0];
-            FoldedSheet.writeClear(g, font, text, at, y + 4, mark.ink());
-            lettering.keep(at - 1, y - 4, w + 2, 10);
+        if (!mark.person()) {
+            return null;
         }
-        return mark.person();
+        int at = x + 6 + w < view.x() + view.w() ? beside[0][0] : beside[1][0];
+        lettering.keep(at - 1, y - 4, w + 2, 10);
+        return new Writing(text, at, y + 4, mark.ink());
     }
 
     private static void steps(GuiGraphics g, MapView view, MapLettering lettering, UUID who, int ink, boolean pale, long now) {
@@ -143,8 +167,7 @@ final class MapPeople {
             }
             float age = step.age(now);
             int colour = pale || age > 0.6F ? MapInk.FAINT : age > 0.3F ? MapInk.THIN : ink;
-            // Names of places and marks are on the sheet already: nobody walks across the writing.
-            if (lettering.covers(view.pageX(step.x()), view.pageY(step.z()))) {
+            if (lettering.near(view.pageX(step.x()), view.pageY(step.z()), FOOT)) {
                 continue;
             }
             boolean left = every == 1 ? step.left() : index / every % 2 == 0;

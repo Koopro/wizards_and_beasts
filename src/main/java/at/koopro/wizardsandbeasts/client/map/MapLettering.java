@@ -37,10 +37,10 @@ final class MapLettering {
         return true;
     }
 
-    /** Whether something is written, or a dot lies, at this point. */
-    boolean covers(double x, double y) {
+    /** Whether something is written, or a dot lies, within this many pixels of the point. */
+    boolean near(int x, int y, int reach) {
         for (Box box : taken) {
-            if (x >= box.x0 && x < box.x1 && y >= box.y0 && y < box.y1) {
+            if (x >= box.x0 - reach && x < box.x1 + reach && y >= box.y0 - reach && y < box.y1 + reach) {
                 return true;
             }
         }

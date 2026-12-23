@@ -39,7 +39,7 @@ public final class TabScrollbar {
                             float scrollOffset, int totalH) {
         if (totalH <= h) return;
 
-        Ui.scrollFade(g, x, y, w - WIDTH, h, WizardsPalette.BOARD, scrollOffset, totalH - h);
+        Ui.scrollFade(g, x, y, w - WIDTH, h, WizardsPalette.BOARD, scrollOffset, totalH - h, Ui.FADE);
 
         int sbX = x + w - WIDTH;
         g.fill(sbX + 2, y, sbX + 3, y + h, COLOR_TRACK);

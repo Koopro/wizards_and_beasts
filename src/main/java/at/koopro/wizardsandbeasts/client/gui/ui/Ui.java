@@ -66,8 +66,9 @@ public final class Ui {
         }
     }
 
-    /** Height of the fade over the last line in view. */
-    private static final int FADE = 14;
+    /** Height of the fade over the last line in view: on a menu, and in a book, where every line is a step to read. */
+    public static final int FADE = 14;
+    public static final int FADE_BOOK = 6;
 
     /**
      * Fades out what runs on past the edges of a scrolled view, so that a line cut in half reads as more to come and
@@ -75,13 +76,15 @@ public final class Ui {
      *
      * @param scroll how far the view is scrolled
      * @param max    how far it can be scrolled
+     * @param fade   how tall the fade is, {@link #FADE} or {@link #FADE_BOOK}
      */
-    public static void scrollFade(GuiGraphics g, int x, int y, int w, int h, int behind, float scroll, int max) {
+    public static void scrollFade(GuiGraphics g, int x, int y, int w, int h, int behind, float scroll, int max,
+                                  int fade) {
         if (scroll < max - 1) {
-            g.fillGradient(x, y + h - FADE, x + w, y + h, behind & 0xFFFFFF, behind);
+            g.fillGradient(x, y + h - fade, x + w, y + h, behind & 0xFFFFFF, behind);
         }
         if (scroll > 1) {
-            g.fillGradient(x, y, x + w, y + FADE, behind, behind & 0xFFFFFF);
+            g.fillGradient(x, y, x + w, y + fade, behind, behind & 0xFFFFFF);
         }
     }
 

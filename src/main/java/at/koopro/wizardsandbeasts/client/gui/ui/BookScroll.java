@@ -42,7 +42,7 @@ public final class BookScroll {
         overflow = Math.max(0, end + offset - bottom);
         offset = Mth.clamp(offset, 0, overflow);
         if (overflow > 0) {
-            Ui.scrollFade(g, x - 1, top, w + 2, bottom - top, PAPER, offset, overflow);
+            Ui.scrollFade(g, x - 1, top, w + 2, bottom - top, PAPER, offset, overflow, Ui.FADE_BOOK);
             int h = bottom - top;
             int mark = Math.max(STEP, h * h / (h + overflow));
             int y = top + (h - mark) * offset / overflow;

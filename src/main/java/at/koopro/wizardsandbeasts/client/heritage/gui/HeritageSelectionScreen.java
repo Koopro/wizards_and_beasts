@@ -541,7 +541,8 @@ public class HeritageSelectionScreen extends Screen {
         }
         g.disableScissor();
         dossierContentH = bottom - top;
-        Ui.scrollFade(g, area.x(), area.y(), area.w(), area.h(), S.well(), dossierScroll, dossierContentH - area.h());
+        Ui.scrollFade(g, area.x(), area.y(), area.w(), area.h(), S.well(), dossierScroll, dossierContentH - area.h(),
+                Ui.FADE);
         scrollTrack(g, well, area, dossierContentH, dossierScroll);
     }
 
@@ -563,7 +564,7 @@ public class HeritageSelectionScreen extends Screen {
                 selectedHeritage, selectedVariant);
         g.disableScissor();
         traitsContentH = bottom - top;
-        Ui.scrollFade(g, tr.x(), tr.y(), tr.w(), tr.h(), S.field(), traitsScroll, traitsContentH - tr.h());
+        Ui.scrollFade(g, tr.x(), tr.y(), tr.w(), tr.h(), S.field(), traitsScroll, traitsContentH - tr.h(), Ui.FADE);
         scrollTrack(g, tr, tr, traitsContentH, traitsScroll);
     }
 

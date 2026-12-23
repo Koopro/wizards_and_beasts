@@ -52,7 +52,7 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
     private static final int LABEL_W = 56;
     private static final int CYCLER_H = 11;
     private static final int COST_X = 115;
-    private static final int COST_Y = 122;
+    private static final int COST_Y = 121;
 
     private final List<CyclerWidget<Integer>> cyclers = new ArrayList<>();
     private int[] shown = new int[0];
@@ -283,17 +283,15 @@ public class WandRestyleScreen extends AbstractContainerScreen<WandRestyleMenu> 
         for (int i = 0; i < inv.getContainerSize(); i++) {
             items.add(inv.getItem(i));
         }
-        // One column of four; past four, two columns, so every aspect changed at once still fits on the slip.
+        // Four wood changes are one price in logs, so there are at most five lines.
         List<Cost> costs = WandRestyle.cost(menu.selection());
-        int perColumn = 4;
-        int column = costs.size() <= 4 ? width - 8 : (width - 8) / 2;
+        int step = costs.size() > 4 ? 8 : 9;
         for (int i = 0; i < costs.size(); i++) {
             Cost cost = costs.get(i);
             boolean have = free || WandRestyle.held(items, cost) >= cost.count();
-            int lineX = x + (i / perColumn) * column;
-            int lineY = y + (i % perColumn) * 9;
-            g.drawString(font, have ? "✔" : "✖", lineX, lineY, have ? S.good() : S.bad(), false);
-            GuiText.drawFitted(g, font, cost.label().getString(), lineX + 9, lineY, column - 11,
+            int lineY = y + i * step;
+            g.drawString(font, have ? "✔" : "✖", x, lineY, have ? S.good() : S.bad(), false);
+            GuiText.drawFitted(g, font, cost.label().getString(), x + 9, lineY, width - 9,
                     have ? S.ink() : S.bad());
         }
     }

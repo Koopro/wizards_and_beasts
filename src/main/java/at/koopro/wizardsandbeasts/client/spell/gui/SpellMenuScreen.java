@@ -810,7 +810,8 @@ public class SpellMenuScreen extends Screen {
         detailContentH = bottom - top;
 
         if (detailContentH > area.h()) {
-            Ui.scrollFade(g, area.x(), area.y(), area.w(), area.h(), WizardsPalette.BOARD_LIGHT, detailScroll, detailContentH - area.h());
+            Ui.scrollFade(g, area.x(), area.y(), area.w(), area.h(), WizardsPalette.BOARD_LIGHT, detailScroll,
+                    detailContentH - area.h(), Ui.FADE);
             // A hairline track on the card's right edge: there is more below, and roughly how much.
             int x = layout.detail().right() - 3;
             int trackTop = area.y();
