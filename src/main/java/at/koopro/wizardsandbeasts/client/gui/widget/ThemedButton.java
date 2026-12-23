@@ -36,6 +36,10 @@ public final class ThemedButton extends AbstractButton {
     /** Clearance between the icon and the label, and between the label and the frame. */
     private static final int ICON_GAP = 4;
     private static final int EDGE_PAD = 6;
+    /** The clearance a label too long for {@link #EDGE_PAD} may still use. */
+    private static final int TIGHT_PAD = 3;
+    /** The smallest a label is drawn before it is shortened instead. */
+    private static final float MIN_LABEL_SCALE = 0.75f;
 
     private final Runnable action;
     /**
@@ -185,7 +189,8 @@ public final class ThemedButton extends AbstractButton {
         // The gap only separates an icon from a label; an icon-only button centres the icon itself.
         int iconSpan = icon == null ? 0 : icon.w() + (label.isEmpty() ? 0 : ICON_GAP);
         // The room a label actually has, once the frame and any icon have taken theirs.
-        int room = getWidth() - 2 * EDGE_PAD - iconSpan;
+        int pad = font.width(label) > getWidth() - 2 * EDGE_PAD - iconSpan ? TIGHT_PAD : EDGE_PAD;
+        int room = getWidth() - 2 * pad - iconSpan;
         // Never negative: on a small icon-only button the room is, and that pushed the icon off centre.
         int textW = Math.max(0, Math.min(font.width(label), room));
         // Icon and label are centred as one group, so a button reads as balanced whether or not it
@@ -199,8 +204,20 @@ public final class ThemedButton extends AbstractButton {
         // Fitted, not drawn and hoped for. A ThemedButton used to let any label wider than its own
         // frame run straight out the side: Gringotts' "Withdraw all" and "1S -> 29K" both did, and
         // a translated label on a fixed-width button is the same bug in every other locale.
-        GuiText.drawFitted(g, font, label, Math.max(getX() + EDGE_PAD, groupX + iconSpan), textY,
-                room, skin == null ? McStylePanel.labelColour(tone, active, paper) : active ? textColor : textColorOff);
+        int colour = skin == null ? McStylePanel.labelColour(tone, active, paper) : active ? textColor : textColorOff;
+        int textX = Math.max(getX() + pad, groupX + iconSpan);
+        float scale = room <= 0 ? 1.0f : Math.min(1.0f, room / (float) Math.max(1, font.width(label)));
+        if (scale == 1.0f || scale < MIN_LABEL_SCALE) {
+            GuiText.drawFitted(g, font, label, textX, textY, room, colour);
+            return;
+        }
+        // A form shrunk to a small window shrinks its buttons but not their labels: a slightly smaller word says more
+        // than half a word.
+        g.pose().pushMatrix();
+        g.pose().translate(textX, textY + font.lineHeight * (1.0f - scale) / 2.0f);
+        g.pose().scale(scale, scale);
+        g.drawString(font, label, 0, 0, colour, false);
+        g.pose().popMatrix();
     }
 
     @Override
