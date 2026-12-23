@@ -27,6 +27,7 @@ import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.npc.Npc;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -66,6 +67,11 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         if (getNavigation() instanceof GroundPathNavigation ground) {
             ground.setCanOpenDoors(true);
         }
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new ShopkeeperNavigation(this, level);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

@@ -249,6 +249,13 @@ public final class SettlementTests {
                             + "generated chunk leaves no template block holding water",
                     helper -> oldStartDries(helper, rotation));
         }
+        tests.addAlone("settlement_people_do_not_climb_the_counter",
+                "settlement: under a roof a counter of whole blocks is walked round, never over; stairs and open ground "
+                        + "are still climbed",
+                SettlementTests::nobodyOnTheCounter);
+        tests.addAlone("settlement_teller_stays_behind_the_counter",
+                "settlement: a teller a post brought is still at its place behind the counter after four hundred ticks",
+                SettlementTests::tellerStaysAtTheCounter, 500);
         tests.add("settlement_staff_are_no_muggles",
                 "settlement: a cast in a hamlet has no Muggle witness among its people",
                 SettlementTests::noMuggles);
@@ -2080,5 +2087,90 @@ public final class SettlementTests {
         check(helper, !CastSurvey.isMuggle(npc), () -> "a hamlet's resident counts as a Muggle");
         npc.discard();
         helper.succeed();
+    }
+
+    /** A bank's floor with a counter across it: left alone with its goals, the goblin neither strolls off nor climbs. */
+    private static void tellerStaysAtTheCounter(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = helper.absolutePos(new BlockPos(-2, 60, -2));
+        BlockPos at = corner.offset(4, 0, 4);
+        WizardTestSupport.atEnd(helper, () -> BlockPos.betweenClosed(corner, corner.offset(8, 1, 8))
+                .forEach(pos -> level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState())));
+        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(8, 1, 8))) {
+            boolean solid = pos.getY() == corner.getY() || pos.getZ() == at.getZ() + 2;
+            level.setBlockAndUpdate(pos, (solid ? Blocks.STONE : Blocks.AIR).defaultBlockState());
+        }
+        SettlementPostBlockEntity post = postAt(helper, at, "teller");
+        post.lookLoaded(level, at);
+        PostRef ref = new PostRef(SettlementData.siteKey(level, new ChunkPos(at)), at.asLong());
+        Entity teller = SettlementData.get(level).post(ref).npc().map(level::getEntity).orElse(null);
+        check(helper, teller instanceof GoblinTellerEntity, () -> "the post brought " + teller);
+        check(helper, !wouldStroll((GoblinTellerEntity) teller), () -> "a teller at its counter would stroll off");
+        helper.runAfterDelay(400, () -> {
+            check(helper, teller.isAlive() && teller.tickCount >= 390,
+                    () -> "the teller was not there to stay: alive " + teller.isAlive() + ", ticks " + teller.tickCount);
+            double x = Math.abs(teller.getX() - at.getX() - 0.5);
+            double z = Math.abs(teller.getZ() - at.getZ() - 0.5);
+            check(helper, x <= 1.0 && z <= 1.0 && Math.abs(teller.getY() - at.getY() - 1.0) < 0.1,
+                    () -> "the teller left its place " + at.toShortString() + " for " + teller.position());
+            // The same goblin without a post, on the same floor: it would wander, so the look above can tell.
+            ((GoblinTellerEntity) teller).clearHome();
+            check(helper, wouldStroll((GoblinTellerEntity) teller), () -> "a goblin without a post never wanders");
+            helper.succeed();
+        });
+    }
+
+    /** Whether any of a thousand prompts gets the goblin to stroll; by itself it asks about every six seconds. */
+    private static boolean wouldStroll(GoblinTellerEntity goblin) {
+        for (var wrapped : goblin.goalSelector.getAvailableGoals()) {
+            if (wrapped.getGoal() instanceof net.minecraft.world.entity.ai.goal.RandomStrollGoal stroll) {
+                for (int i = 0; i < 1000; i++) {
+                    stroll.trigger();
+                    if (stroll.canUse()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** A room five wide, high over the plot, with a row across its middle and a person on the far side of it. */
+    private static void nobodyOnTheCounter(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = helper.absolutePos(new BlockPos(0, 60, 0));
+        WizardTestSupport.atEnd(helper, () -> BlockPos.betweenClosed(corner, corner.offset(4, 4, 6))
+                .forEach(pos -> level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState())));
+        BlockState stone = Blocks.STONE.defaultBlockState();
+        BlockState stairs = Blocks.OAK_STAIRS.defaultBlockState();
+        check(helper, crossing(helper, corner, stone, 5, true) < 0, () -> "a counter from wall to wall was climbed");
+        check(helper, crossing(helper, corner, stone, 4, true) == 0, () -> "the way round the counter was not taken");
+        check(helper, crossing(helper, corner, stairs, 5, true) == 1, () -> "indoor stairs were not climbed");
+        check(helper, crossing(helper, corner, stone, 5, false) == 1, () -> "a step out of doors was not climbed");
+        helper.succeed();
+    }
+
+    /** How high the path across the row goes above the floor, or -1 if there is none. */
+    private static int crossing(GameTestHelper helper, BlockPos corner, BlockState row, int length, boolean roof) {
+        ServerLevel level = helper.getLevel();
+        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(4, 4, 6))) {
+            int y = pos.getY() - corner.getY();
+            boolean counter = y == 1 && pos.getZ() - corner.getZ() == 3 && pos.getX() - corner.getX() < length;
+            level.setBlockAndUpdate(pos, counter ? row : y == 0 || y == 4 && roof
+                    ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
+        }
+        SettlementNpcEntity npc = at.koopro.wizardsandbeasts.registry.ModEntities.SETTLEMENT_NPC.get()
+                .create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+        npc.snapTo(corner.getX() + 2.5, corner.getY() + 1, corner.getZ() + 1.5, 0f, 0f);
+        npc.setOnGround(true);
+        var path = npc.getNavigation().createPath(corner.offset(2, 1, 5), 0);
+        if (path == null || !path.canReach()) {
+            return -1;
+        }
+        int highest = 0;
+        for (int i = 0; i < path.getNodeCount(); i++) {
+            highest = Math.max(highest, path.getNode(i).y - corner.getY() - 1);
+        }
+        return highest;
     }
 }

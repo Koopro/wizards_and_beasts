@@ -196,7 +196,13 @@ public class GoblinTellerEntity extends GeoEntityBase {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(1, new WaterAvoidingRandomStrollGoal(this, 0.3));
+        // A teller posted at a bank counter stays behind it; only goblins met elsewhere wander.
+        goalSelector.addGoal(1, new WaterAvoidingRandomStrollGoal(this, 0.3) {
+            @Override
+            public boolean canUse() {
+                return !hasHome() && super.canUse();
+            }
+        });
         goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 8.0f));
         goalSelector.addGoal(3, new RandomLookAroundGoal(this));
     }
