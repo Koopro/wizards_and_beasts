@@ -8,6 +8,7 @@ import at.koopro.wizardsandbeasts.azkaban.prison.PrisonerState;
 import at.koopro.wizardsandbeasts.azkaban.prison.SentenceRules;
 import at.koopro.wizardsandbeasts.azkaban.structure.blueprint.AzkabanBlueprint;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
+import at.koopro.wizardsandbeasts.entity.azkaban.DementorAura;
 import at.koopro.wizardsandbeasts.entity.azkaban.DementorEntity;
 import at.koopro.wizardsandbeasts.entity.azkaban.goal.DementorKissGoal;
 import at.koopro.wizardsandbeasts.equipment.curios.CuriosEquipment;
@@ -25,6 +26,7 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.registry.ArmorItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
+import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -72,6 +74,23 @@ public final class AzkabanSentenceTests {
         tests.addAlone("azkaban_sentence_animal_slips_out",
                 "azkaban: an Animagus gets past the door without an alarm, and death is no way out",
                 AzkabanSentenceTests::anAnimalSlipsOut, 800);
+        tests.addAlone("azkaban_warden_is_no_prey",
+                "azkaban: the warden stands at the desk in the role's clothes, and no Dementor feels them",
+                AzkabanSentenceTests::theWardenIsNoPrey, 100);
+    }
+
+    private static void theWardenIsNoPrey(GameTestHelper helper) {
+        BlockPos feet = helper.absolutePos(new BlockPos(2, 2, 2));
+        SettlementNpcEntity warden = SettlementNpcEntity.keeper(helper.getLevel(), "wizards_and_beasts:azkaban_warden",
+                feet, AzkabanBlueprint.WARDEN_YAW);
+        check(helper, warden != null && warden.role() != null && !warden.worn().isEmpty(),
+                () -> "the warden has no role or no clothes");
+        helper.getLevel().addFreshEntityWithPassengers(warden);
+        check(helper, !DementorAura.canFeedOn(warden), () -> "a Dementor feels the warden");
+        warden.setInvulnerable(false);
+        check(helper, DementorAura.canFeedOn(warden), () -> "a Dementor feels nobody who keeps a shop");
+        warden.discard();
+        helper.succeed();
     }
 
     private static void servedAndWorkedOff(GameTestHelper helper) {

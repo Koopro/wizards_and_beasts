@@ -18,7 +18,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.ClipContext;
+import at.koopro.wizardsandbeasts.location.LocationPresence;
+import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.azkaban.data.AzkabanWorldData;
 import at.koopro.wizardsandbeasts.azkaban.structure.AzkabanPiece;
@@ -74,7 +79,8 @@ import java.util.function.Consumer;
  * switch the AZKABAN module on), {@code reload} opens that world again and follows its Dementors, {@code off} makes a
  * fresh world with the module off and looks whether anything stands where Azkaban would, {@code prison} serves a
  * sentence there: cell, work, breakout, flight, surrender and release, each step logged. {@code rooms} takes only a cell,
- * a high-security cell, a guardroom and the laboratory.
+ * a high-security cell, a guardroom and the laboratory. {@code warden} watches the gate desk for a minute and speaks to
+ * whoever keeps it.
  */
 @EventBusSubscriber(modid = WizardsAndBeastsMod.MODID, value = Dist.CLIENT)
 public final class AzkabanWalkCapture {
@@ -127,6 +133,11 @@ public final class AzkabanWalkCapture {
                 act(20, AzkabanWalkCapture::generate);
                 act(200, AzkabanWalkCapture::arrive);
                 act(5, AzkabanWalkCapture::rooms);
+            }
+            case "warden" -> {
+                act(20, AzkabanWalkCapture::generate);
+                act(200, AzkabanWalkCapture::arrive);
+                act(5, AzkabanWalkCapture::warden);
             }
             case "prison" -> {
                 act(20, AzkabanWalkCapture::generate);
@@ -253,6 +264,77 @@ public final class AzkabanWalkCapture {
         });
     }
 
+    /** The gate desk: one warden, still there after a minute, left alone by the Dementors, and to be spoken to. */
+    private static void warden(ServerPlayer p) {
+        int[] desk = AzkabanBlueprint.WARDEN;
+        shot("warden_gate", 26.5, desk[1], 23.5, desk[0] + 0.5, desk[1] + 1.4, desk[2] + 0.5);
+        for (int look = 0; look <= 6; look++) {
+            int seconds = look * 10;
+            act(200, q -> logWarden(seconds, q));
+        }
+        shot("warden_desk", 28.5, desk[1], 19.5, desk[0] + 0.5, desk[1] + 1.4, desk[2] + 0.5);
+        act(20, q -> {
+            SettlementNpcEntity warden = wardens(q).stream().findFirst().orElse(null);
+            if (warden == null) {
+                return;
+            }
+            q.setGameMode(GameType.SURVIVAL);
+            for (int z = 16; z <= 20; z++) {
+                look(q, 30.5, desk[1], z + 0.5, warden.getX() - origin.getX(), warden.getEyeY() - origin.getY(),
+                        warden.getZ() - origin.getZ());
+                boolean near = q.isWithinEntityInteractionRange(warden, 0.0);
+                boolean seen = q.hasLineOfSight(warden);
+                LOGGER.info("Azkaban walk: before the desk at z {}: in reach {}, in sight {}, answers {}, keeps {}", z, near, seen,
+                        near && seen ? q.interactOn(warden, InteractionHand.MAIN_HAND) : "-", LocationPresence.hostedBy(warden));
+            }
+        });
+        script.add(new Step("warden_board", 1, q -> {}));
+        act(5, q -> logWarden(-1, q));
+    }
+
+    private static List<SettlementNpcEntity> wardens(ServerPlayer p) {
+        List<SettlementNpcEntity> found = new ArrayList<>();
+        for (var entity : p.level().getServer().overworld().getAllEntities()) {
+            if (entity instanceof SettlementNpcEntity npc && npc.roleId().endsWith(":azkaban_warden")) {
+                found.add(npc);
+            }
+        }
+        return found;
+    }
+
+    private static void logWarden(int seconds, ServerPlayer p) {
+        List<SettlementNpcEntity> found = wardens(p);
+        LOGGER.info("Azkaban walk: warden after {} s: {} in the world", seconds, found.size());
+        for (SettlementNpcEntity warden : found) {
+            List<DementorEntity> dementors = p.level().getEntitiesOfClass(DementorEntity.class,
+                    warden.getBoundingBox().inflate(80));
+            LOGGER.info("Azkaban walk: warden \"{}\" at {}, health {}, {} Dementors loaded, {} within 12, {} want the warden",
+                    warden.getName().getString(), warden.position().subtract(Vec3.atLowerCornerOf(origin)), warden.getHealth(),
+                    dementors.size(), dementors.stream().filter(d -> d.distanceTo(warden) < 12).count(),
+                    dementors.stream().filter(d -> d.getTarget() == warden).count());
+        }
+    }
+
+    /** The locker clicked as a player clicks it, from beside the warden: what the crosshair meets first, block or person. */
+    private static void clickLocker(ServerPlayer p) {
+        for (double[] at : new double[][] {{33.5, 19.5}, {33.5, 17.5}, {32.5, 18.5}, {32.5, 17.5}}) {
+            look(p, at[0], AzkabanBlueprint.LOCKER_FROM[1], at[1], 34.5, AzkabanBlueprint.LOCKER_FROM[1] + 1.5, 18.5);
+            Vec3 eye = p.getEyePosition();
+            Vec3 end = Vec3.atCenterOf(origin.offset(34, AzkabanBlueprint.LOCKER_FROM[1] + 1, 18));
+            Vec3 reach = eye.add(end.subtract(eye).normalize().scale(p.blockInteractionRange()));
+            BlockHitResult hit = p.level().clip(new ClipContext(eye, reach, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p));
+            boolean person = wardens(p).stream().anyMatch(w -> w.getBoundingBox().inflate(w.getPickRadius())
+                    .clip(eye, hit.getLocation()).isPresent());
+            LOGGER.info("Azkaban walk: locker from {}, {}: free {}, meets {}, warden in the way {}", at[0], at[1],
+                    p.level().noCollision(p), p.level().getBlockState(hit.getBlockPos()), person);
+            if (!person && p.level().noCollision(p) && AzkabanSentences.state(p).hasBelongings()) {
+                LOGGER.info("Azkaban walk: locker clicked: {}", p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(),
+                        InteractionHand.MAIN_HAND, hit));
+                LOGGER.info("Azkaban walk: belongings back {}", !AzkabanSentences.state(p).hasBelongings());
+            }
+        }
+    }
+
     /** A sentence from the arrest to the release, at the hands of the real prison in the real world. */
     private static void prison(ServerPlayer p) {
         AzkabanSite site = AzkabanSite.of(p.level().getServer());
@@ -315,9 +397,8 @@ public final class AzkabanWalkCapture {
         act(20, q -> {
             BlockPos locker = origin.offset(AzkabanBlueprint.LOCKER_FROM[0], AzkabanBlueprint.LOCKER_FROM[1],
                     AzkabanBlueprint.LOCKER_FROM[2]);
-            look(q, 31.5, 7, 17.5, 34.5, 8, 18);
-            LOGGER.info("Azkaban walk: locker is {}, gives {}", q.level().getBlockState(locker),
-                    AzkabanSentences.use(q, locker));
+            LOGGER.info("Azkaban walk: locker is {}", q.level().getBlockState(locker));
+            clickLocker(q);
             tell("at the locker", q);
         });
         script.add(new Step("prison_locker", 1, q -> {}));
@@ -616,7 +697,7 @@ public final class AzkabanWalkCapture {
         if (mc.player == null || server == null) {
             return;
         }
-        if (mc.screen != null) {
+        if (mc.screen != null && !(mc.screen instanceof at.koopro.wizardsandbeasts.client.location.LocationScreen)) {
             mc.setScreen(null);
         }
         if (captureThisFrame || --wait > 0) {

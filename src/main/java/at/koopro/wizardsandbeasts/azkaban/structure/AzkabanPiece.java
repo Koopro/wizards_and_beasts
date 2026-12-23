@@ -10,6 +10,7 @@ import at.koopro.wizardsandbeasts.azkaban.structure.blueprint.AzkabanBlueprint;
 import at.koopro.wizardsandbeasts.azkaban.structure.blueprint.Canvas;
 import at.koopro.wizardsandbeasts.entity.azkaban.DementorEntity;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
+import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
@@ -56,6 +57,8 @@ public final class AzkabanPiece extends StructurePiece {
     private record Drawn(long seed, AzkabanBlueprint blueprint, BlockState[] states) {}
 
     private static @Nullable Drawn last;
+
+    private static final String WARDEN_ROLE = "wizards_and_beasts:azkaban_warden";
 
     /** World position of the drawing's (0, 0, 0). */
     private final BlockPos origin;
@@ -159,6 +162,13 @@ public final class AzkabanPiece extends StructurePiece {
         if (area.isInside(center)) {
             firstDementors(level, canvas, random);
             remember(level, center);
+        }
+        BlockPos desk = origin.offset(AzkabanBlueprint.WARDEN[0], AzkabanBlueprint.WARDEN[1], AzkabanBlueprint.WARDEN[2]);
+        if (area.isInside(desk)) {
+            SettlementNpcEntity warden = SettlementNpcEntity.keeper(level, WARDEN_ROLE, desk, AzkabanBlueprint.WARDEN_YAW);
+            if (warden != null) {
+                level.addFreshEntityWithPassengers(warden);
+            }
         }
     }
 

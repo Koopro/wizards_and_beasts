@@ -45,7 +45,8 @@ import java.util.function.Consumer;
  * wall, the alley, and back through the yard's door to the bar. Shots go to {@code screenshots/diagon_walk}.
  *
  * <p>Development only, inert unless {@code WB_DIAGON_WALK} is set; {@code WB_DIAGON_WALK_WORLD} names a save that must
- * exist (default {@code wb_entity_showcase}).
+ * exist (default {@code wb_entity_showcase}). {@code keepers} photographs every shop whose post came with layout 13 and
+ * uses its keepers in Survival; with {@code WB_DIAGON_WALK_WORLD} it opens that save instead of a fresh world.
  */
 @EventBusSubscriber(modid = WizardsAndBeastsMod.MODID, value = Dist.CLIENT)
 public final class DiagonWalkCapture {
@@ -234,9 +235,51 @@ public final class DiagonWalkCapture {
             new Step("", 1, p -> logStanding("through the yard door", p)),
             new Step("returned", 20, p -> {}));
 
+    /** A shop as seen from its counter: its role, how many keep it, its first post in the template, and the customers' side. */
+    private record Shop(String role, int keepers, BlockPos post, int front) {}
+
+    private static final List<Shop> NEW_SHOPS = List.of(
+            new Shop("quidditch_supplies", 1, new BlockPos(49, 6, 5), 1),
+            new Shop("owl_emporium", 1, new BlockPos(67, 6, 9), 1),
+            new Shop("prophet_office", 1, new BlockPos(77, 6, 10), 1),
+            new Shop("twilfitt", 1, new BlockPos(15, 6, 32), -1),
+            new Shop("fortescue", 1, new BlockPos(24, 6, 33), -1),
+            new Shop("cauldron_shop", 1, new BlockPos(33, 6, 32), -1),
+            new Shop("menagerie", 1, new BlockPos(42, 6, 33), -1),
+            new Shop("weasleys", 2, new BlockPos(61, 6, 35), -1),
+            new Shop("obscurus", 1, new BlockPos(69, 6, 37), -1),
+            new Shop("jokeshop", 2, new BlockPos(77, 6, 39), -1));
+
+    private static List<Step> keepers() {
+        List<Step> steps = new java.util.ArrayList<>(List.of(
+                new Step("", 100, DiagonWalkCapture::findPub),
+                new Step("", 25, p -> lookPub(p, 2, 1, 1, 180f)),
+                new Step("", 110, DiagonWalkCapture::useBackDoor),
+                new Step("", 1, p -> logStanding("through the back door", p)),
+                new Step("", 160, p -> lookPocket(p, 55.5, 7, 19.0, -90f, 0f)),
+                new Step("", 5, DiagonWalkCapture::logStaff)));
+        for (Shop shop : NEW_SHOPS) {
+            steps.add(new Step("", 60, p -> lookOverCounter(p, shop)));
+            steps.add(new Step("keepers_" + shop.role(), 10, p -> {}));
+            for (int i = 0; i < shop.keepers(); i++) {
+                int which = i;
+                steps.add(new Step("", 20, p -> useKeeper(p, shop, which)));
+                steps.add(new Step("keepers_" + shop.role() + "_board" + (which == 0 ? "" : "_" + (which + 1)), 5, p -> {}));
+            }
+        }
+        steps.add(new Step("", 1200, p -> lookPocket(p, 55.5, 7, 19.0, -90f, 0f)));
+        steps.add(new Step("", 5, DiagonWalkCapture::logStaff));
+        steps.add(new Step("", 24, p -> lookPocket(p, 1.5, 7, 17.5, 90f, 0f)));
+        steps.add(new Step("", 90, DiagonWalkCapture::useYardDoor));
+        return List.copyOf(steps);
+    }
+
+    private static final List<Step> KEEPERS = keepers();
+
     private static final List<Step> SCRIPT = switch (System.getenv().getOrDefault("WB_DIAGON_WALK", "")) {
         case "find" -> FIND;
         case "verify" -> VERIFY;
+        case "keepers" -> KEEPERS;
         default -> WALK;
     };
     private static net.minecraft.world.level.block.Rotation rotation = net.minecraft.world.level.block.Rotation.NONE;
@@ -361,6 +404,116 @@ public final class DiagonWalkCapture {
         p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
     }
 
+    private static List<at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity> keepersOf(ServerPlayer p, Shop shop) {
+        return p.level().getEntitiesOfClass(at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity.class,
+                        new net.minecraft.world.phys.AABB(DiagonAlley.ORIGIN.offset(shop.post())).inflate(12)).stream()
+                .filter(npc -> npc.roleId().equals(WizardsAndBeastsMod.MODID + ":" + shop.role()))
+                .sorted(java.util.Comparator.comparingDouble(net.minecraft.world.entity.Entity::getX)).toList();
+    }
+
+    /** From a free place some steps before the counter, with every keeper of the shop in sight if there is one. */
+    private static void lookOverCounter(ServerPlayer p, Shop shop) {
+        var keepers = keepersOf(p, shop);
+        BlockPos post = DiagonAlley.ORIGIN.offset(shop.post()).above();
+        Vec3 at = keepers.stream().map(net.minecraft.world.entity.Entity::getEyePosition).reduce(Vec3::add)
+                .map(sum -> sum.scale(1.0 / keepers.size())).orElse(Vec3.atBottomCenterOf(post).add(0, 1.6, 0));
+        Vec3 best = null;
+        int bestSeen = -1;
+        for (int away : new int[] {6, 7, 5, 4}) {
+            for (int aside : new int[] {0, 1, -1, 2, -2, 3, -3}) {
+                Vec3 feet = Vec3.atBottomCenterOf(post.offset(aside, 0, away * shop.front()));
+                int seen = free(p, feet) ? (int) keepers.stream().filter(npc -> sees(p, feet, npc)).count() : -1;
+                if (seen > bestSeen) {
+                    best = feet;
+                    bestSeen = seen;
+                }
+            }
+        }
+        if (best == null) {
+            LOGGER.warn("Diagon walk: {}: nowhere to stand before the counter", shop.role());
+            return;
+        }
+        LOGGER.info("Diagon walk: {}: {} keepers, {} of them in sight from {} of the post", shop.role(), keepers.size(), bestSeen,
+                best.subtract(Vec3.atBottomCenterOf(post)));
+        turn(p, best, at);
+    }
+
+    /** One keeper, used from the customers' side with a Survival player's reach and nothing between. */
+    private static void useKeeper(ServerPlayer p, Shop shop, int which) {
+        var keepers = keepersOf(p, shop);
+        if (which >= keepers.size()) {
+            LOGGER.warn("Diagon walk: {}: keeper {} is not there", shop.role(), which + 1);
+            return;
+        }
+        var npc = keepers.get(which);
+        BlockPos post = DiagonAlley.ORIGIN.offset(shop.post()).above();
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        int places = 0;
+        Vec3 best = null;
+        for (int aside = -5; aside <= 5; aside++) {
+            Vec3 feet = Vec3.atBottomCenterOf(post.offset(aside, 0, 3 * shop.front()));
+            p.setPos(feet);
+            if (free(p, feet) && p.isWithinEntityInteractionRange(npc, 0.0) && sees(p, feet, npc)) {
+                places++;
+                if (best == null || feet.distanceToSqr(npc.position()) < best.distanceToSqr(npc.position())) {
+                    best = feet;
+                }
+            }
+        }
+        if (best == null) {
+            LOGGER.warn("Diagon walk: {}: {} at {} of the post is out of reach from before the counter", shop.role(),
+                    npc.getName().getString(), npc.position().subtract(Vec3.atBottomCenterOf(post)));
+        } else {
+            turn(p, best, npc.getEyePosition());
+            LOGGER.info("Diagon walk: {}: {} at {} of the post, reached from {} places, answers {}, keeps {}", shop.role(),
+                    npc.getName().getString(), npc.position().subtract(Vec3.atBottomCenterOf(post)), places,
+                    p.interactOn(npc, net.minecraft.world.InteractionHand.MAIN_HAND),
+                    at.koopro.wizardsandbeasts.location.LocationPresence.hostedBy(npc));
+        }
+        p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+    }
+
+    private static boolean free(ServerPlayer p, Vec3 feet) {
+        BlockPos below = BlockPos.containing(feet).below();
+        return p.level().noCollision(p, p.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(feet))
+                && p.level().getBlockState(below).isFaceSturdy(p.level(), below, Direction.UP);
+    }
+
+    private static boolean sees(ServerPlayer p, Vec3 feet, net.minecraft.world.entity.Entity npc) {
+        return p.level().clip(new net.minecraft.world.level.ClipContext(feet.add(0, p.getEyeHeight(), 0), npc.getEyePosition(),
+                net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, p))
+                .getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+    }
+
+    private static void turn(ServerPlayer p, Vec3 feet, Vec3 at) {
+        Vec3 way = at.subtract(feet.add(0, p.getEyeHeight(), 0));
+        p.teleportTo(p.level(), feet.x, feet.y, feet.z, Set.of(), (float) Math.toDegrees(Math.atan2(-way.x, way.z)),
+                (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())), false);
+    }
+
+    /** Everybody in the pocket who belongs to a post, so that a doubled or missing one shows. */
+    private static void logStaff(ServerPlayer p) {
+        ServerLevel pocket = p.level().getServer().getLevel(DiagonAlley.LEVEL);
+        if (pocket == null) {
+            return;
+        }
+        java.util.Map<String, Integer> roles = new java.util.TreeMap<>();
+        int all = 0;
+        for (var entity : pocket.getAllEntities()) {
+            if (entity.hasData(at.koopro.wizardsandbeasts.registry.ModAttachments.SETTLEMENT_POST.get())) {
+                BlockPos post = BlockPos.of(entity.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.SETTLEMENT_POST.get())
+                        .post());
+                String role = pocket.getBlockEntity(post)
+                        instanceof at.koopro.wizardsandbeasts.settlement.post.SettlementPostBlockEntity block ? block.role() : "?";
+                LOGGER.info("Diagon walk: staff {} \"{}\" at {} of its post", role, entity.getName().getString(),
+                        entity.position().subtract(Vec3.atBottomCenterOf(post.above())));
+                roles.merge(role, 1, Integer::sum);
+                all++;
+            }
+        }
+        LOGGER.info("Diagon walk: {} people keep {}", all, roles);
+    }
+
     private static void logStanding(String when, ServerPlayer p) {
         LOGGER.info("Diagon walk: {}: in {} at {}, free {}, on {}, in a wall {}", when, p.level().dimension().identifier(),
                 p.position(), p.level().noCollision(p), p.level().getBlockState(p.getOnPos()), p.isInWall());
@@ -383,7 +536,7 @@ public final class DiagonWalkCapture {
 
     private static void lookPocket(ServerPlayer p, double x, double y, double z, float yaw, float pitch) {
         ServerLevel pocket = p.level().getServer().getLevel(DiagonAlley.LEVEL);
-        if (pocket == null || (SCRIPT == VERIFY && p.level() != pocket)) {
+        if (pocket == null || ((SCRIPT == VERIFY || SCRIPT == KEEPERS) && p.level() != pocket)) {
             LOGGER.warn("Diagon walk: player did not arrive in the pocket");
             return;
         }
@@ -437,7 +590,7 @@ public final class DiagonWalkCapture {
         GLFW.glfwSetWindowSize(mc.getWindow().handle(), 1280, 720);
         stage = 1;
         wait = 80;
-        if (SCRIPT != WALK) {
+        if (SCRIPT != WALK && !(SCRIPT == KEEPERS && System.getenv("WB_DIAGON_WALK_WORLD") != null)) {
             // A fresh, normally generated world, so the pub generates the way it does for a player.
             String name = "diagon_find_" + Long.toHexString(System.currentTimeMillis());
             long seed = Long.parseLong(System.getenv().getOrDefault("WB_DIAGON_WALK_SEED", "271828182"));
@@ -463,6 +616,18 @@ public final class DiagonWalkCapture {
         Minecraft mc = Minecraft.getInstance();
         MinecraftServer server = mc.getSingleplayerServer();
         if (mc.player == null || server == null) {
+            // A saved world of this mod's asks before it opens.
+            if (SCRIPT == KEEPERS && mc.screen != null && !(mc.screen instanceof TitleScreen)) {
+                for (var child : List.copyOf(mc.screen.children())) {
+                    if (child instanceof net.minecraft.client.gui.components.Button button
+                            && button.getMessage().getString().matches("(?i).*(proceed|continue|yes|know what).*")) {
+                        LOGGER.info("Diagon walk: pressing {}", button.getMessage().getString());
+                        button.onPress(new net.minecraft.client.input.KeyEvent(
+                                com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0));
+                        break;
+                    }
+                }
+            }
             return;
         }
         if (mc.screen instanceof PauseScreen) {
@@ -470,7 +635,8 @@ public final class DiagonWalkCapture {
         }
         // A new character meets the heritage screen, and a world may ask before it opens: press on through either.
         if (SCRIPT != WALK && mc.screen != null
-                && !(mc.screen instanceof at.koopro.wizardsandbeasts.client.diagon.DiagonPassageScreen)) {
+                && !(mc.screen instanceof at.koopro.wizardsandbeasts.client.diagon.DiagonPassageScreen)
+                && !(mc.screen instanceof at.koopro.wizardsandbeasts.client.location.LocationScreen)) {
             for (var child : mc.screen.children()) {
                 if (child instanceof net.minecraft.client.gui.components.Button button
                         && button.getMessage().getString().matches("(?i).*(proceed|continue|yes|open).*")) {
@@ -509,7 +675,8 @@ public final class DiagonWalkCapture {
         Path file = mc.gameDirectory.toPath().resolve(Path.of(Screenshot.SCREENSHOT_DIR, "diagon_walk"))
                 .resolve(SCRIPT.get(step).shot() + ".png");
         LOGGER.info("Diagon walk: shot {} in {} (screen {})", SCRIPT.get(step).shot(),
-                mc.level == null ? "none" : mc.level.dimension().identifier(), mc.screen);
+                mc.level == null ? "none" : mc.level.dimension().identifier(),
+                mc.screen == null ? "none" : mc.screen.getClass().getSimpleName() + " \"" + mc.screen.getTitle().getString() + "\"");
         Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> Util.ioPool().execute(() -> {
             try (image) {
                 Files.createDirectories(file.getParent());

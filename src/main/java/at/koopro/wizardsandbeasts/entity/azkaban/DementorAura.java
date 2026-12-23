@@ -76,7 +76,8 @@ public final class DementorAura {
             return !player.isCreative() && !player.isSpectator()
                     && !at.koopro.wizardsandbeasts.item.hallow.ShadesOfTheDead.walkWith(player);
         }
-        return true;
+        // Azkaban's warden: whoever nothing can harm is no prey, or every Dementor of the prison would circle the desk.
+        return !entity.isInvulnerable();
     }
 
     /** Whether this creature has a soul a Kiss can take: a player or a person, never an animal. */

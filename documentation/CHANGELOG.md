@@ -6,12 +6,20 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Every shop in Diagon Alley is staffed (2026-12-23)
+
+- **Changed:** Diagon Alley's layout 13 has a post in every shop: the nine new keepers stand behind their counters, Fred
+  and George side by side, and Gambol and Japes has its second partner. The alley rebuilds itself once in existing worlds.
+- **Changed:** Diagon Alley's keepers stay within a step of their posts. Before, they walked out through the open end of the
+  counter and about the shop.
+- **Added:** the warden stands at Azkaban's gate desk. Dementors leave whoever cannot be harmed alone. Only in an Azkaban
+  generated from now on.
+
 ### Nine shopkeepers for Diagon Alley (2026-12-23)
 
 - **Added:** keepers with a board, wares, talk and supply contracts for the nine shops that had none: Florean Fortescue,
   Quality Quidditch Supplies, Eeylops, Potage's, the Magical Menagerie, the Daily Prophet (Barnabas Cuffe), Twilfitt and
-  Tatting's, Obscurus Books (Augustus Worme), and Fred and George Weasley. They stand in the alley once its layout has
-  posts for them.
+  Tatting's, Obscurus Books (Augustus Worme), and Fred and George Weasley. They stand in the alley since its layout 13.
 - **Added:** a warden for Azkaban's gate desk, with a word on wands, brooms and guards, and errands for chocolate, candles
   and bread. The guards stay Dementors.
 - **Added:** owls in a cage at Eeylops, cats, Kneazles, toads and Puffskeins in a basket at the Menagerie, Pygmy Puffs at

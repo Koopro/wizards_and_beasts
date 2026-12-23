@@ -204,6 +204,19 @@ class AzkabanBlueprintTest {
         assertTrue(zone.get("chunk_count").getAsInt() * 16 >= reach, "a monument could still touch the island");
     }
 
+    /** Behind the desk: floor below, room to stand, and the counter to the west. */
+    @ParameterizedTest
+    @ValueSource(longs = {0, 5, 1234567})
+    void theWardenHasRoomBehindTheDesk(long seed) {
+        Canvas canvas = AzkabanBlueprint.draw(seed).canvas();
+        int x = AzkabanBlueprint.WARDEN[0];
+        int y = AzkabanBlueprint.WARDEN[1];
+        int z = AzkabanBlueprint.WARDEN[2];
+        assertTrue(Canvas.full(canvas.state(x, y - 1, z)), "no floor");
+        assertTrue(canvas.clear(x, y, z, 0, 2), "no room");
+        assertTrue(Canvas.full(canvas.state(x - 1, y, z)), "no counter");
+    }
+
     /** Past the last room the galleries end at a wall, not at an unrailed drop down the whole tower. */
     @ParameterizedTest
     @ValueSource(longs = {0, 5, 1234567})

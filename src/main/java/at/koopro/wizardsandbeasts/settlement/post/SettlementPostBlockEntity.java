@@ -185,7 +185,8 @@ public class SettlementPostBlockEntity extends BlockEntity {
         mob.snapTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, level.getRandom().nextFloat() * 360.0f, 0.0f);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
         mob.setPersistenceRequired();
-        mob.setHomeTo(pos, SettlementNpcEntity.HOME_RADIUS);
+        mob.setHomeTo(pos, level.dimension() == at.koopro.wizardsandbeasts.diagon.DiagonAlley.LEVEL
+                ? SettlementNpcEntity.COUNTER_RADIUS : SettlementNpcEntity.HOME_RADIUS);
         if (mob instanceof SettlementNpcEntity npc) {
             npc.setRoleId(role);
         }

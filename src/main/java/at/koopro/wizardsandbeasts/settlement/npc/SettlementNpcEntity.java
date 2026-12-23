@@ -60,6 +60,8 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
 
     /** How far from their post someone wanders. */
     public static final int HOME_RADIUS = 10;
+    /** The same in Diagon Alley: a step to each side. Its counters are open at one end, and beyond it is the shop. */
+    public static final int COUNTER_RADIUS = 2;
     /** How long they stand and listen after being spoken to. */
     private static final int LISTEN_TICKS = 200;
 

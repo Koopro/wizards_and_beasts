@@ -79,7 +79,9 @@ class DiagonAlleyTemplateTest {
 
     @Test
     void everyPostNamesARoleAndHasRoomForItsPerson() {
-        assertEquals(12, posts().size());   // six shopkeepers and six tellers
+        assertEquals(23, posts().size());   // seventeen shopkeepers and six tellers
+        assertEquals(2, posts().values().stream().filter("weasleys"::equals).count(), "Fred and George");
+        assertEquals(2, posts().values().stream().filter("jokeshop"::equals).count(), "Gambol and Japes");
         posts().forEach((cell, role) -> {
             assertTrue(Files.exists(DATA.resolve("npc_roles").resolve(role + ".json")), role);
             assertTrue(open(cell.plus(0, 1, 0)) && open(cell.plus(0, 2, 0)), role + " has no room at " + cell);

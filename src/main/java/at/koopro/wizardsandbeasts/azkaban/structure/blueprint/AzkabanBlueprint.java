@@ -32,6 +32,10 @@ public record AzkabanBlueprint(Canvas canvas, List<List<String>> levels, List<St
     public static final int[] LOCKER_FROM = {34, Canvas.FLOOR + 1, 17};
     public static final int[] LOCKER_TO = {34, Canvas.FLOOR + 3, 18};
 
+    /** Where the warden stands: behind the gate desk, looking west at whoever comes in. */
+    public static final int[] WARDEN = {32, Canvas.FLOOR + 1, 19};
+    public static final float WARDEN_YAW = 90.0f;
+
     /** The long wall runs along x + z = this; more is outside. */
     public static final int LONG_WALL = Tower.LEG;
 

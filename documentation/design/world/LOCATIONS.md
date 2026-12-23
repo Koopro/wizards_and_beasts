@@ -197,7 +197,8 @@ Working counters: Ollivanders (`wandmaker`), Slug & Jiggers (`apothecary`, with 
 and Blotts (`bookseller`), Madam Malkin's (`robemaker`), Gambol and Japes (`jokeshop`), six goblin tellers in Gringotts'
 hall, and Borgin and Burkes at the end of Knockturn Alley (`borgin`). Tom keeps the pub (`keeper`). `DiagonAlleyTemplateTest` checks posts, signs and that every keeper can be walked to.
 
-The other nine shops have a role and a location each since 2026-12-23 (their posts come with the layout after 12):
+The other nine shops have a role and a location each since 2026-12-23, and their posts since layout 13. Gambol and Japes
+has two posts as well:
 
 | Shop | Role | Location | Sells, and does |
 |---|---|---|---|
@@ -209,7 +210,7 @@ The other nine shops have a role and a location each since 2026-12-23 (their pos
 | The Daily Prophet | `prophet_office` | `daily_prophet_office` | the paper and writing things; courier parcels |
 | Twilfitt and Tatting's | `twilfitt` | `twilfitt_and_tattings` | evening wear in finished liveries (HBP ch. 6) |
 | Obscurus Books | `obscurus` | `obscurus_books` | reference books; none teaches a spell |
-| Weasleys' Wizard Wheezes | `weasleys` | `weasleys_wizard_wheezes` | the twins' products (HBP ch. 6); needs two posts, one for each |
+| Weasleys' Wizard Wheezes | `weasleys` | `weasleys_wizard_wheezes` | the twins' products (HBP ch. 6); two posts, one for each |
 
 A sold good can carry a `pet` (`{"entity", "coat"}`, for the two carriers) or a `livery` (for a wearable); both are written
 onto the stack. A carrier is not opened in the alley: nobody lives in the pocket, and an animal let out there would stay
@@ -237,6 +238,8 @@ Rooms rolled: cells, a broken-open cell, guardroom, interrogation, high security
 
 It stands in deep ocean that is not frozen (`tags/worldgen/biome/azkaban_site`): icebergs buried the pier in a test world.
 It keeps ten chunks from any ocean monument (`exclusion_zone`), because one flooded it in another.
+The warden (`azkaban_warden`) stands behind the gate desk, placed by `AzkabanPiece` without a post and therefore unhurtable;
+Dementors feel nobody who cannot be harmed (`DementorAura.canFeedOn`).
 No monsters spawn inside its box; its guards are the Dementors alone. `WB_AZKABAN_WALK=walk|reload|off` photographs it.
 
 Lore: the three-cornered tower is the fifth film's (OFFICIAL SUPPLEMENTARY). Ekrizdis, his sailors and the Dementors found
@@ -250,7 +253,7 @@ Each row is what the place needs **in the framework's terms**. Blockers come fir
 | Place | Presence | Hosts / services | Activities to add (one hook each) | Blockers first |
 |---|---|---|---|---|
 | **Ministry** | `landmark/ministry` (already the trespass rule) | Licence office (endorse, replace a lost scroll), registration (Animagus), hearing desk (answer a summons, pay a fine) — services wrapping `LicenceUpgrade`, `MinistryFines`, `/ministry summons answer` | `LICENCE_ENDORSED`, `CASE_CLOSED`, `FINE_PAID`; Auror contracts count `CASE_CLOSED` | Module DISABLED by design; a Ministry clerk entity (or villager profession) as host |
-| **Azkaban** | `structure: azkaban_fortress` | Warden's office: visit a prisoner, deliver evidence, post bail | `PRISONER_VISITED`, `ESCAPE_REPORTED`; Auror investigation contracts | Ministry sentences that actually tick (`sentenceTicks` is never set) |
+| **Azkaban** | `structure: azkaban_fortress` | Warden's office: visit a prisoner, deliver evidence, post bail | `PRISONER_VISITED`, `ESCAPE_REPORTED`; Auror investigation contracts | Visits and bail; the gate desk, its warden and served sentences exist (§4e, `MINISTRY_LAW.md`) |
 | **Chamber of Secrets** | `structure: chamber_of_secrets` | — (a dungeon, not a shop) | `CHAMBER_ENTERED`, `CHAMBER_PUZZLE_SOLVED`, `BASILISK_SLAIN`; Curse-Breaker / Magizoologist contracts | Real NBT with a hidden entrance, Parseltongue / clue puzzle blocks, hazards; per-Chamber repeat rule already exists (`ChamberBasilisk` slain record) |
 | **Diagon Alley / Hogsmeade** | `landmark/diagon_alley`, `landmark/hogsmeade` | Shop services (sell sweets, potion ingredients, robes) with stock that rotates daily; seasonal stock by in-game date | `PURCHASE`, `SEASONAL_EVENT`; relationships = standing per shop file | A shopkeeper host entity or villager profession; a stock/price data type |
 | **Hogwarts** | `landmark/hogwarts` | O.W.L. hall (sit/resit — wraps `OWLExaminationHandler`), library | `OWL_SAT` | — |
