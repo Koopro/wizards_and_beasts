@@ -260,7 +260,8 @@ public final class SpellShowcaseCapture {
                         "Spell showcase: duel clash entities {}", p.level().getEntitiesOfClass(
                                 at.koopro.wizardsandbeasts.entity.spell.SpellClashEntity.class,
                                 p.getBoundingBox().inflate(20)).size())));
-                SCRIPT.add(new Step("duel_end_wide", 30, Cam.WIDE, NONE, NOTHING));
+                SCRIPT.add(new Step("duel_end_wide", 30, Cam.WIDE, NONE, p ->
+                        at.koopro.wizardsandbeasts.spell.clash.SpellClashLocks.pinHold(p.getUUID(), false)));
             }
             case "fx:surfaces" -> {
                 // One Stupefy into each wall material: what the surface itself does when a bolt strikes it.
@@ -365,6 +366,8 @@ public final class SpellShowcaseCapture {
         var theirs = new at.koopro.wizardsandbeasts.entity.spell.SpellProjectileEntity(level, dummy, expelliarmus.getId());
         theirs.setPos(dummy.getX(), p.getEyeY() - 0.1, dummy.getZ());
         theirs.shoot(-1.0, 0.0, 0.0, speed, 0.0F);
+        // Held for the caster, as the admin command does, so both streams stand in the lock and not only the dummy's.
+        at.koopro.wizardsandbeasts.spell.clash.SpellClashLocks.pinHold(p.getUUID(), true);
         level.addFreshEntity(mine);
         level.addFreshEntity(theirs);
         LOGGER.info("Spell showcase: duel bolts away");
