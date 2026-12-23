@@ -2094,6 +2094,8 @@ public final class SettlementTests {
         ServerLevel level = helper.getLevel();
         BlockPos corner = helper.absolutePos(new BlockPos(-2, 60, -2));
         BlockPos at = corner.offset(4, 0, 4);
+        // The floor reaches past the plot's own chunk, and only a chunk that ticks entities lets the goblin wander.
+        WizardTestSupport.forceChunksAt(level, corner, corner.offset(8, 1, 8));
         WizardTestSupport.atEnd(helper, () -> BlockPos.betweenClosed(corner, corner.offset(8, 1, 8))
                 .forEach(pos -> level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState())));
         for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(8, 1, 8))) {
