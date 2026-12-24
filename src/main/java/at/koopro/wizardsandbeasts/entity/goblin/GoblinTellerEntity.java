@@ -1,8 +1,6 @@
 package at.koopro.wizardsandbeasts.entity.goblin;
 
 import at.koopro.wizardsandbeasts.entity.GeoEntityBase;
-import at.koopro.wizardsandbeasts.ministry.licence.LicenseType;
-import at.koopro.wizardsandbeasts.ministry.licence.MinistryLicenceGate;
 import at.koopro.wizardsandbeasts.currency.dragot.DragotQuotes;
 import at.koopro.wizardsandbeasts.network.currency.DragotQuoteS2CPayload;
 import at.koopro.wizardsandbeasts.network.currency.GringottsOpenS2CPayload;
@@ -210,11 +208,8 @@ public class GoblinTellerEntity extends GeoEntityBase {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            // Papers first. A goblin looks at what it is handed before it opens anything, which is
-            // both the licence gate and the moment a forgery gets its 15% chance to be noticed.
-            if (!MinistryLicenceGate.admit(serverPlayer, LicenseType.MINISTRY_ACCESS)) {
-                return InteractionResult.FAIL;
-            }
+            // No papers: the goblins run Gringotts, not the Ministry, and a first-year's vault opened for its key alone
+            // (Philosopher's Stone ch. 5).
             // The server's record of the visit: vault actions are honoured only at this counter.
             at.koopro.wizardsandbeasts.currency.vault.GringottsCounter.admit(serverPlayer, this);
             // And at Gringotts as a place: the vault screen's "bank business" opens the bank's board from here.

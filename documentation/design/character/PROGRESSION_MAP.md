@@ -190,7 +190,7 @@ O.W.L.    certifies the build: 8 subjects graded from live evidence · resit wee
    ▼
 CAREER    daily wage into the vault for the career's own work · Ministry licences (pass + career)
    ▼
-WORLD     licences open Gringotts / racing brooms / restricted ingredients · standing gates nodes · Trace, fines
+WORLD     licences open racing brooms / restricted ingredients · standing gates nodes · Trace, fines
    ▼
 ENDGAME   resit for O grades → O-gated careers (Hit Wizard, Obliviator, Unspeakable, Potioneer, Herbologist)
           · mastered spells · web keystones · coin spent on wands, Floo registration, respec, fines

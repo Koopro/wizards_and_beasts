@@ -17,7 +17,7 @@ A *location* is a place that gives a player something to do, not a structure. Th
 
 | Place | Identity in the world | NPCs / interaction | Services | Activities / progression / reason to return |
 |---|---|---|---|---|
-| **Gringotts** | Nothing generates. Goblin tellers spawn in dark caves. The `gringotts_` block palette is decorative; the map marks 120+ of it as a landmark. | Goblin teller: papers check, then the vault screen | Vault deposit/withdraw, coin exchange, Dragots | **None before this pass.** A default ward boxed Apparition out of the Overworld origin (P0-1). |
+| **Gringotts** | Nothing generates. Goblin tellers spawn in dark caves. The `gringotts_` block palette is decorative; the map marks 120+ of it as a landmark. | Goblin teller: the vault screen (no papers since 2026-12-24) | Vault deposit/withdraw, coin exchange, Dragots | **None before this pass.** A default ward boxed Apparition out of the Overworld origin (P0-1). |
 | **Ollivanders** | A villager job (wandmaker) on a craftable bench | Plain use: wand trial or wand care | Trial (first wand free), wand care | None: no standing, no stock that changes, no reason to return beyond a broken wand |
 | **Ministry** | Nothing generates. The `ministry_` palette is decorative; standing among it is "inside the Ministry" (`MinistryArea`), which fines trespass | None. Aurors are a distance check, not entities | Licence endorsement (ink + fee) | The Trace, cases and the Wizengamot are real rule logic, but there is no place to visit. Module ships DISABLED. Azkaban sentences never tick. |
 | **Azkaban** | Island, tower and old fortress drawn per world from a seed (§4e), one per world in deep ocean; module PREVIEW | Eight Dementors in the shaft from the start, more while a player is there | None | Chests only. Trespasser tag is effectively permanent, sentences never tick. |
@@ -56,7 +56,7 @@ flowchart LR
 ```json
 {
   "module": "gringotts",               // owning module; off = invisible and inert
-  "papers": "ministry_access",         // licence the host checks (optional)
+  "papers": "restricted_magic",        // licence the host checks (optional; no shipped place asks for one)
   "skin": "goblin_ledger",             // board's GUI skin (optional)
   "presence": {                        // any form counts
     "hosts": ["wizards_and_beasts:goblin_teller"], "host_reach": 8.0,

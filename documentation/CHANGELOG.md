@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Gringotts serves everybody (2026-12-24)
+
+- **Fixed:** in a new world the goblins turned everybody away who held no Ministry access papers, because the Ministry is on
+  there now, and the papers cost a History of Magic grade and two Galleons. The goblins run Gringotts, not the
+  Ministry: they ask for no papers any more. The licence still opens the Ministry's own staff corridors.
+
 ### The Ministry of Magic, underground (2026-12-24)
 
 - **Added:** the Ministry stands in a pocket of its own: ten levels, from the Minister's office on level one to Courtroom Ten

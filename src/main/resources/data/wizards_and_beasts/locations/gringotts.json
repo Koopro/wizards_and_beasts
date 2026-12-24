@@ -1,7 +1,6 @@
 {
   "_comment": "Gringotts as a place (location/): goblin tellers keep it, Gringotts marble marks it. Standing tiers are earned by returning recovered treasure and breaking curses; expeditions send the customer to vanilla tombs with a Gringotts chart (treasure_sites/). Services: location/gringotts/GringottsServices.",
   "module": "gringotts",
-  "papers": "ministry_access",
   "skin": "goblin_ledger",
   "presence": {
     "hosts": [

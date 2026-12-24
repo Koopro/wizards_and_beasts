@@ -9,9 +9,10 @@ import org.jspecify.annotations.NullMarked;
 /**
  * Which goblin teller let a player up to the counter — the server's record of a vault visit.
  *
- * <p>The teller is the vault's only door: it checks the Ministry-access papers ({@code MinistryLicenceGate}) and then
- * opens the vault screen. Before this record the vault packet was accepted from anywhere, so a client could deposit
- * and withdraw across the world without a teller and without papers (2026-09-29, documentation/audits/2026-09_MULTIPLAYER_AUDIT.md).
+ * <p>The teller is the vault's only door: it opens the vault screen, and asks for no papers, since
+ * the goblins run the bank and not the Ministry. Before this record the vault packet was accepted from anywhere, so a
+ * client could deposit and withdraw across the world without a teller (2026-09-29,
+ * documentation/audits/2026-09_MULTIPLAYER_AUDIT.md).
  * Now a vault action is honoured only while the teller that admitted the player is alive and within
  * {@link #REACH} blocks.
  */
@@ -26,7 +27,7 @@ public final class GringottsCounter {
 
     private GringottsCounter() {}
 
-    /** The teller checked this player's papers and opened the vault. */
+    /** The teller opened the vault for this player. */
     public static void admit(ServerPlayer player, GoblinTellerEntity teller) {
         ADMITTED_BY.put(player.getUUID(), teller.getId());
     }

@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.currency.vault.GringottsCounter;
 import at.koopro.wizardsandbeasts.currency.vault.PlayerVaultData;
 import at.koopro.wizardsandbeasts.entity.goblin.GoblinTellerEntity;
 import at.koopro.wizardsandbeasts.heritage.Heritage;
@@ -14,6 +15,11 @@ import at.koopro.wizardsandbeasts.location.Locations;
 import at.koopro.wizardsandbeasts.location.gringotts.HighSecurityVault;
 import at.koopro.wizardsandbeasts.career.track.PlayerCareerProgress.ActiveContract;
 import at.koopro.wizardsandbeasts.career.track.PlayerCareerProgress.TrackRecord;
+import at.koopro.wizardsandbeasts.ministry.law.TraceService;
+import at.koopro.wizardsandbeasts.ministry.licence.LicenseType;
+import at.koopro.wizardsandbeasts.ministry.licence.MinistryLicences;
+import at.koopro.wizardsandbeasts.module.Module;
+import at.koopro.wizardsandbeasts.network.currency.GringottsOpenS2CPayload;
 import at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
@@ -38,6 +44,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import org.jspecify.annotations.NullMarked;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -63,6 +70,9 @@ final class LocationTests {
         tests.add("location_gringotts_loads_and_opens_at_the_teller",
                 "location: Gringotts loads, a teller admits the player, and the board offers work and services",
                 LocationTests::opensAtTeller);
+        tests.add("location_gringotts_asks_for_no_papers",
+                "location: with the Ministry on, a goblin serves somebody who holds no papers at all",
+                LocationTests::noPapersAtTheBank);
         tests.add("location_board_needs_presence",
                 "location: away from the counter a contract cannot be taken or a service bought",
                 LocationTests::needsPresence);
@@ -150,6 +160,27 @@ final class LocationTests {
                     () -> "the high-security vault should be locked for a customer");
             helper.succeed();
         } finally {
+            retire(helper, player);
+        }
+    }
+
+    private static void noPapersAtTheBank(GameTestHelper helper) {
+        ServerPlayer player = customer(helper, "PaperlessCustomer");
+        Runnable ministry = WizardTestSupport.leaseModule(Module.MINISTRY);
+        try {
+            check(helper, TraceService.isActive() && Arrays.stream(LicenseType.values())
+                    .noneMatch(type -> MinistryLicences.has(player, type)), () -> "setup: the customer holds papers");
+            GoblinTellerEntity goblin = teller(helper);
+            WizardTestSupport.drainClientbound(player);
+            player.interactOn(goblin, InteractionHand.MAIN_HAND);
+            check(helper, WizardTestSupport.drainClientboundPayloads(player).stream()
+                    .anyMatch(GringottsOpenS2CPayload.class::isInstance), () -> "the teller opened no vault");
+            check(helper, GringottsCounter.atCounter(player), () -> "the vault is not honoured at this counter");
+            check(helper, LocationProgression.openAtHost(player, goblin)
+                    && LocationPresence.isAt(player, Locations.open(GRINGOTTS)), () -> "the bank's board stayed shut");
+            helper.succeed();
+        } finally {
+            ministry.run();
             retire(helper, player);
         }
     }
