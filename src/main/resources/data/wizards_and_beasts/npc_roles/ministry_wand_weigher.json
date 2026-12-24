@@ -1,0 +1,32 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_wand_weigher.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:wizard_robe_chest",
+   "livery": "wizards_and_beasts:robe_peacock"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_wand_weigher.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_wand_weigher.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "weigh",
+   "label": "npc.wizards_and_beasts.ministry_wand_weigher.topic.weigh",
+   "reply": "npc.wizards_and_beasts.ministry_wand_weigher.reply.weigh"
+  },
+  {
+   "id": "levels",
+   "label": "npc.wizards_and_beasts.ministry_wand_weigher.topic.levels",
+   "reply": "npc.wizards_and_beasts.ministry_wand_weigher.reply.levels"
+  }
+ ]
+}

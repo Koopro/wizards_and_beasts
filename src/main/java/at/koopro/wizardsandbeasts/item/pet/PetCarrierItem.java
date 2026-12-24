@@ -70,7 +70,8 @@ public class PetCarrierItem extends Item {
         if (!ModuleManager.isEnabled(Module.CREATURES)) {
             return refuse(player, "closed");
         }
-        if (level.dimension() == DiagonAlley.LEVEL) {
+        if (level.dimension() == DiagonAlley.LEVEL
+                || level.dimension() == at.koopro.wizardsandbeasts.ministry.building.MinistryBuilding.LEVEL) {
             return refuse(player, "not_here");
         }
         BlockPos at = context.getClickedPos().relative(context.getClickedFace());

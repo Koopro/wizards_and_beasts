@@ -52,10 +52,9 @@ public final class ModuleDefaults {
         // A playable dungeon since 2026-10-29 (seal, basin gate, basilisk encounter, the sword): preview, on.
         SHIPPED.put(Module.CHAMBER_OF_SECRETS, ModuleState.PREVIEW);
         SHIPPED.put(Module.SETTLEMENTS, ModuleState.PREVIEW);
-        // MINISTRY was never present in the old static table, so it resolved through getOrDefault to
-        // DISABLED. Preserved exactly — see documentation/dev/MIGRATION_DELTAS.md, this means the Ministry system is off
-        // until an operator turns it on.
-        SHIPPED.put(Module.MINISTRY, ModuleState.DISABLED);
+        // On since 2026-12-23, with the building to answer a summons in. It was off until then
+        // (documentation/dev/MIGRATION_DELTAS.md).
+        SHIPPED.put(Module.MINISTRY, ModuleState.PREVIEW);
         // ── Content-classification modules ───────────────────────────────────────────────────────
         // These exist so that content which previously belonged to no module can be gated at all. Every
         // one of them ships ENABLED on purpose: each covers content that is reachable today, and any

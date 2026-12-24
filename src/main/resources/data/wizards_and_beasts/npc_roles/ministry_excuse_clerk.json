@@ -1,0 +1,34 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_excuse_clerk.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:waistcoat_suit_chest"
+  },
+  {
+   "item": "wizards_and_beasts:scarf"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_excuse_clerk.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_excuse_clerk.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "best",
+   "label": "npc.wizards_and_beasts.ministry_excuse_clerk.topic.best",
+   "reply": "npc.wizards_and_beasts.ministry_excuse_clerk.reply.best"
+  },
+  {
+   "id": "believe",
+   "label": "npc.wizards_and_beasts.ministry_excuse_clerk.topic.believe",
+   "reply": "npc.wizards_and_beasts.ministry_excuse_clerk.reply.believe"
+  }
+ ]
+}

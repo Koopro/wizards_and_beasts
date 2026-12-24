@@ -164,6 +164,15 @@ public final class ArchitectureBlocks {
         roof("verdigris_roof_tiles", "Verdigris Roof Tiles", stone(MapColor.WARPED_NYLIUM));
     }
 
+    // -- The Ministry underground: a ceiling that writes itself, and windows with weather of their own ---------------
+
+    static {
+        cube("ministry_peacock_ceiling", "Ministry Peacock Ceiling", stone(MapColor.COLOR_CYAN).lightLevel(state -> 9));
+        cube("ministry_office_window", "Ministry Office Window", stone(MapColor.COLOR_YELLOW).lightLevel(state -> 12));
+        cube("ministry_sunny_window", "Enchanted Window (Sunny)", stone(MapColor.COLOR_LIGHT_BLUE).lightLevel(state -> 13));
+        cube("ministry_rainy_window", "Enchanted Window (Rainy)", stone(MapColor.COLOR_GRAY).lightLevel(state -> 9));
+    }
+
     // -- An arch, a column and a balustrade for every family (Hogwarts' are FurnitureBlocks') -----------------------
 
     /** A family's three pieces: the arch and column take the shared outlines; the balustrade is a stone fence. */

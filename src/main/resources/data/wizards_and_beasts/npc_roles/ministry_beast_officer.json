@@ -1,0 +1,36 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_beast_officer.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:field_coat_chest",
+   "livery": "wizards_and_beasts:field_olive",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:gloves"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_beast_officer.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_beast_officer.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "rating",
+   "label": "npc.wizards_and_beasts.ministry_beast_officer.topic.rating",
+   "reply": "npc.wizards_and_beasts.ministry_beast_officer.reply.rating"
+  },
+  {
+   "id": "census",
+   "label": "npc.wizards_and_beasts.ministry_beast_officer.topic.census",
+   "reply": "npc.wizards_and_beasts.ministry_beast_officer.reply.census"
+  }
+ ]
+}

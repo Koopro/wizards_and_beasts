@@ -372,9 +372,14 @@ public final class MinistryTraceTests {
                     clock[0] += TraceRules.INQUIRY_TICKS;
                     process(helper, clock[0], wanted[0]);
                     Dossier sought = dossier(helper, wanted[0]);
-                    check(helper, stage(sought) == CaseStage.AURORS_ASSIGNED
-                                    && sought.openCase().get().lastKnownPos().equals(reported),
-                            () -> "a curse two Muggles saw should send Aurors to where it happened: " + sought);
+                    check(helper, stage(sought) == CaseStage.SUMMONED,
+                            () -> "even an Unforgivable is answered with a summons first: " + sought);
+                    clock[0] += CaseRules.SUMMONS_TICKS;
+                    process(helper, clock[0], wanted[0]);
+                    Dossier lapsed = dossier(helper, wanted[0]);
+                    check(helper, stage(lapsed) == CaseStage.AURORS_ASSIGNED && lapsed.openCase().get().failedToAppear()
+                                    && lapsed.openCase().get().lastKnownPos().equals(reported),
+                            () -> "a summons nobody answered should send Aurors to the wizard: " + lapsed);
 
                     // Dead: the Aurors find nobody to arrest.
                     wanted[0].setHealth(0.0f);

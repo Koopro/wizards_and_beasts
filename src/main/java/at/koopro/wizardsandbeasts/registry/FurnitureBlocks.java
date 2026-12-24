@@ -355,6 +355,38 @@ public final class FurnitureBlocks {
                 .lightLevel(state -> 8).noOcclusion().requiresCorrectToolForDrops().pushReaction(PushReaction.DESTROY);
     }
 
+    // -- The Ministry building (models: tools/ministry_assets.py) ------------------------------------------------------
+
+    /** Gates and lift grilles. */
+    public static final DeferredBlock<IronBarsBlock> MINISTRY_GILT_BARS = block("ministry_gilt_bars", "Ministry Gilt Bars",
+            IronBarsBlock::new, () -> metal(0));
+    /** The accused's chair in Courtroom Ten: whoever sits in it may answer their summons. */
+    public static final DeferredBlock<at.koopro.wizardsandbeasts.ministry.building.ChainedChairBlock> CHAINED_CHAIR =
+            block("chained_chair", "Chained Chair", at.koopro.wizardsandbeasts.ministry.building.ChainedChairBlock::new,
+                    () -> wood(MapColor.COLOR_BROWN));
+    /** The Fountain of Magical Brethren's five figures, each with the point its water springs from. */
+    public static final List<DeferredBlock<at.koopro.wizardsandbeasts.ministry.building.FountainStatueBlock>> FOUNTAIN = List.of(
+            statue("fountain_wizard", "Golden Wizard", true, 0.86, 2.12, 0.5),
+            statue("fountain_witch", "Golden Witch", true, 0.86, 0.39, -0.5),
+            statue("fountain_centaur", "Golden Centaur", true, 0.13, 0.66, -0.5),
+            statue("fountain_goblin", "Golden Goblin", false, 0.5, 1.74, 0.5),
+            statue("fountain_elf", "Golden House-Elf", false, 0.0, 1.02, 0.5));
+
+    private static DeferredBlock<at.koopro.wizardsandbeasts.ministry.building.FountainStatueBlock> statue(String id,
+            String name, boolean tall, double x, double y, double z) {
+        return block(id, name, p -> new at.koopro.wizardsandbeasts.ministry.building.FountainStatueBlock(p, tall, x, y, z),
+                () -> metal(6));
+    }
+
+    /** The visitors' entrance. It belongs to its street: nobody carries it off. */
+    public static final DeferredBlock<at.koopro.wizardsandbeasts.ministry.building.TelephoneBoxBlock> TELEPHONE_BOX =
+            tall("telephone_box", "Telephone Box", at.koopro.wizardsandbeasts.ministry.building.TelephoneBoxBlock::new,
+                    () -> metal(10).strength(-1.0f, 3600000.0f).pushReaction(PushReaction.BLOCK));
+    /** The buttons in a Ministry lift. */
+    public static final DeferredBlock<at.koopro.wizardsandbeasts.ministry.building.LiftPanelBlock> LIFT_PANEL =
+            block("lift_panel", "Lift Panel", at.koopro.wizardsandbeasts.ministry.building.LiftPanelBlock::new,
+                    () -> metal(4).noCollision());
+
     // -- Internal --------------------------------------------------------------------------------------------------
 
     /** The moving parts' models; never placed, no item, no loot. */

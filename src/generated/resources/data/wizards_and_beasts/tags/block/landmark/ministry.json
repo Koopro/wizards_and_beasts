@@ -24,6 +24,10 @@
     "wizards_and_beasts:ministry_floor_tile_stairs",
     "wizards_and_beasts:ministry_chiseled_black_marble",
     "wizards_and_beasts:ministry_checkered_marble",
-    "wizards_and_beasts:ministry_checkered_marble_slab"
+    "wizards_and_beasts:ministry_checkered_marble_slab",
+    "wizards_and_beasts:ministry_peacock_ceiling",
+    "wizards_and_beasts:ministry_office_window",
+    "wizards_and_beasts:ministry_sunny_window",
+    "wizards_and_beasts:ministry_rainy_window"
   ]
 }

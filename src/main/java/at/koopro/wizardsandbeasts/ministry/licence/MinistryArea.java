@@ -10,8 +10,8 @@ import org.jspecify.annotations.NullMarked;
 /**
  * Where the Ministry <em>is</em>.
  *
- * <p>This mod generates no Ministry structure — none of its landmarks are generated; they are block
- * palettes players build with — so the only honest way to know you have walked into the Ministry is
+ * <p>The Ministry's own building knows where it is ({@code MinistryBuilding}). A Ministry that players built out of the
+ * same blocks does not, so the only honest way to know you have walked into one is
  * to notice you are standing in a great deal of Ministry stone. That is exactly how the Marauder's
  * Map finds the place, and this reuses the same {@code landmark/ministry} tag rather than inventing a
  * second definition that could disagree with the map about where you are.

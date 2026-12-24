@@ -1,0 +1,37 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_law_head.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:ministry_robe_chest",
+   "livery": "wizards_and_beasts:ministry_charcoal",
+   "rank": 3
+  },
+  {
+   "item": "wizards_and_beasts:spectacles",
+   "livery": "wizards_and_beasts:spectacles_gold"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_law_head.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_law_head.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "hearing",
+   "label": "npc.wizards_and_beasts.ministry_law_head.topic.hearing",
+   "reply": "npc.wizards_and_beasts.ministry_law_head.reply.hearing"
+  },
+  {
+   "id": "fairness",
+   "label": "npc.wizards_and_beasts.ministry_law_head.topic.fairness",
+   "reply": "npc.wizards_and_beasts.ministry_law_head.reply.fairness"
+  }
+ ]
+}

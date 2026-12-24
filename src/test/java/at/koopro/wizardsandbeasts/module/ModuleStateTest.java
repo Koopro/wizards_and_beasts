@@ -138,8 +138,9 @@ class ModuleStateTest {
         // Changed deliberately on 2026-10-29: the Chamber became a playable dungeon and ships as a preview.
         assertEquals(ModuleState.PREVIEW, ModuleDefaults.shipped(Module.CHAMBER_OF_SECRETS));
         assertEquals(ModuleState.PREVIEW, ModuleDefaults.shipped(Module.SETTLEMENTS));
-        // Absent from the old table, so it resolved through getOrDefault to DISABLED.
-        assertEquals(ModuleState.DISABLED, ModuleDefaults.shipped(Module.MINISTRY));
+        // Changed deliberately on 2026-12-23: the Ministry got its building and ships as a preview. It was absent from
+        // the old table, so it resolved through getOrDefault to DISABLED until then.
+        assertEquals(ModuleState.PREVIEW, ModuleDefaults.shipped(Module.MINISTRY));
     }
 
     @Test

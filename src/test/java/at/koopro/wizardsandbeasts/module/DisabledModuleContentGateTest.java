@@ -48,10 +48,13 @@ class DisabledModuleContentGateTest {
 
     private static final String CONDITION = "wizards_and_beasts:module_enabled";
 
-    /** The four the brief names, and the four that actually ship off. */
+    /**
+     * Every module whose content must stay gated: those that ship off, and the Ministry, which ships as a preview since
+     * 2026-12-23 but is still off in worlds with an older config and wherever an operator turns it off.
+     */
     private static Set<Module> disabledModules() {
         return Stream.of(Module.values())
-                .filter(module -> ModuleDefaults.shipped(module) == ModuleState.DISABLED
+                .filter(module -> module == Module.MINISTRY || ModuleDefaults.shipped(module) == ModuleState.DISABLED
                         || ModuleDefaults.shipped(module) == ModuleState.COMING_SOON)
                 .collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
@@ -136,7 +139,7 @@ class DisabledModuleContentGateTest {
                 }
                 if (!gatedOn(recipe, owner)) {
                     problems.add(recipePath.getFileName() + " makes " + result + " (module " + owner
-                            + ", ships off) with no " + CONDITION + " condition");
+                            + ", can be off) with no " + CONDITION + " condition");
                 }
             }
         }
@@ -174,7 +177,7 @@ class DisabledModuleContentGateTest {
                 for (Map.Entry<String, Module> entry : owners.entrySet()) {
                     if (disabled.contains(entry.getValue()) && body.contains("\"" + entry.getKey() + "\"")) {
                         problems.add(advancement.getFileName() + " references " + entry.getKey()
-                                + " (module " + entry.getValue() + ", ships off)");
+                                + " (module " + entry.getValue() + ", can be off)");
                     }
                 }
             }
@@ -187,12 +190,14 @@ class DisabledModuleContentGateTest {
      * deliberate. `DISABLED` keeps an operator able to switch them on; `COMING_SOON` would not.
      */
     @Test
-    void theTwoNamedModulesShipDisabledAndOperatorReachable() {
+    void theNamedModulesShipAsStatedAndOperatorReachable() {
         // The Chamber of Secrets left this list on 2026-10-29 and Azkaban on 2026-12-23: both are built now and ship as
-        // previews.
+        // previews. The Ministry followed on 2026-12-23, with its building.
+        assertEquals(ModuleState.DISABLED, ModuleDefaults.shipped(Module.DARK_ARTS),
+                "DARK_ARTS must ship DISABLED — see KNOWN_ISSUES for why");
+        assertEquals(ModuleState.PREVIEW, ModuleDefaults.shipped(Module.MINISTRY));
         for (Module module : List.of(Module.MINISTRY, Module.DARK_ARTS)) {
-            assertEquals(ModuleState.DISABLED, ModuleDefaults.shipped(module),
-                    module + " must ship DISABLED — see KNOWN_ISSUES for why");
+            assertTrue(ModuleDefaults.shipped(module).isOperatorSettable(), module + " must stay switchable");
         }
     }
 }

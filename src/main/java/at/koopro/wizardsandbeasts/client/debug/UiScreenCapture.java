@@ -250,6 +250,9 @@ public final class UiScreenCapture {
                 Step.client("owl_results", () -> open(new OWLResultsReadOnlyScreen(grades, null))),
                 Step.client("owl_profession", () -> open(new ProfessionSelectionScreen(grades))),
                 Step.client("ministry_licence", () -> open(new MinistryLicenceScreen(false))),
+                Step.client("ministry_telephone", () -> open(new at.koopro.wizardsandbeasts.client.ministry.gui.TelephoneScreen(
+                        Minecraft.getInstance().player.blockPosition()))),
+                Step.client("ministry_lift", () -> open(new at.koopro.wizardsandbeasts.client.ministry.gui.LiftScreen())),
                 Step.client("ministry_licence_issued", UiScreenCapture::openIssuedLicence),
                 Step.server("wandmakers_bench", UiScreenCapture::openBench),
                 Step.server("wandmakers_bench_loaded", UiScreenCapture::openBenchLoaded),

@@ -32,7 +32,8 @@ class SettlementNpcSkinTest {
     private static final Path SKINS = Path.of("src/main/resources/assets/wizards_and_beasts/textures/entity/settlement_npc");
     private static final Path ROLES = Path.of("src/main/resources/data/wizards_and_beasts/npc_roles");
     private static final List<String> MARKERS = List.of("Generator\0wizards_and_beasts/tools/gen_npc_skins.py",
-            "Generator\0wizards_and_beasts/tools/gen_keeper_faces.py");
+            "Generator\0wizards_and_beasts/tools/gen_keeper_faces.py",
+            "Generator\0wizards_and_beasts/tools/gen_ministry_people.py");
     private static final Pattern NAME = Pattern.compile("\"npc\\.[a-z_]+\\.[a-z_]+\\.name\\.(\\d+)\"");
     /** The base layer's boxes, (u, v, w, h, d): head, body, right arm, right leg, left arm, left leg. */
     private static final int[][] BASE = {

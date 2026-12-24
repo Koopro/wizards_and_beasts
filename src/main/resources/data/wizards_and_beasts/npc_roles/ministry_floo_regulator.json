@@ -1,0 +1,35 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_floo_regulator.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:ministry_robe_chest",
+   "livery": "wizards_and_beasts:ministry_moss"
+  },
+  {
+   "item": "wizards_and_beasts:gloves"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_floo_regulator.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_floo_regulator.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "connect",
+   "label": "npc.wizards_and_beasts.ministry_floo_regulator.topic.connect",
+   "reply": "npc.wizards_and_beasts.ministry_floo_regulator.reply.connect"
+  },
+  {
+   "id": "wrong",
+   "label": "npc.wizards_and_beasts.ministry_floo_regulator.topic.wrong",
+   "reply": "npc.wizards_and_beasts.ministry_floo_regulator.reply.wrong"
+  }
+ ]
+}

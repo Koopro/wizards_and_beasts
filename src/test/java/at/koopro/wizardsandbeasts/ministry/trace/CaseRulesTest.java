@@ -47,10 +47,23 @@ class CaseRulesTest {
                 CaseRules.decide(LegalClass.DARK, Exposure.NONE, false, 0, 0).response());
         assertEquals(MinistryResponse.INVESTIGATE,
                 CaseRules.decide(LegalClass.RESTRICTED, Exposure.SEVERE, false, 0, 0).response());
-        assertEquals(MinistryResponse.AURORS,
+        // Not even these send Aurors at once: first the summons, always (owner's ruling, 2026-12-23).
+        assertEquals(MinistryResponse.SUMMON,
                 CaseRules.decide(LegalClass.UNFORGIVABLE, Exposure.NONE, false, 0, 0).response());
-        assertEquals(MinistryResponse.AURORS,
+        assertEquals(MinistryResponse.SUMMON,
                 CaseRules.decide(LegalClass.RESTRICTED, Exposure.EXTREME, false, 0, 0).response());
+    }
+
+    @Test
+    void nothingAnybodyDoesStartsWithAurors() {
+        for (LegalClass legal : LegalClass.values()) {
+            for (Exposure exposure : Exposure.values()) {
+                for (int history = 0; history < 4; history++) {
+                    assertTrue(CaseRules.decide(legal, exposure, history % 2 == 1, history, history).response()
+                            != MinistryResponse.AURORS, legal + " " + exposure);
+                }
+            }
+        }
     }
 
     @Test

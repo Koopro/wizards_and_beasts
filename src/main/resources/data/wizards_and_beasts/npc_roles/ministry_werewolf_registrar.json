@@ -1,0 +1,36 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_werewolf_registrar.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:waistcoat_suit_chest",
+   "livery": "wizards_and_beasts:suit_charcoal",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:spectacles"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_werewolf_registrar.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_werewolf_registrar.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "registry",
+   "label": "npc.wizards_and_beasts.ministry_werewolf_registrar.topic.registry",
+   "reply": "npc.wizards_and_beasts.ministry_werewolf_registrar.reply.registry"
+  },
+  {
+   "id": "potion",
+   "label": "npc.wizards_and_beasts.ministry_werewolf_registrar.topic.potion",
+   "reply": "npc.wizards_and_beasts.ministry_werewolf_registrar.reply.potion"
+  }
+ ]
+}

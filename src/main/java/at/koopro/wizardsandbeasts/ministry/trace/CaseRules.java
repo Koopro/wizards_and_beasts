@@ -12,8 +12,9 @@ import java.util.Optional;
  * deterministic: every step is a stated rule on stated facts, so a player can be told why.
  *
  * <p>The ladder is record → warning → investigation → summons → Aurors, and an incident enters it at the
- * rung its facts earn — a child's second Lumos does not start with Aurors, and an Unforgivable does not start
- * with a warning letter. A case only ever climbs.
+ * rung its facts earn — an Unforgivable does not start with a warning letter. Nothing starts with Aurors: whatever
+ * was done, the wizard is first summoned to the Ministry, and only one who lets the day pass is fetched (owner's
+ * ruling, 2026-12-23). A case only ever climbs.
  */
 @NullMarked
 public final class CaseRules {
@@ -51,7 +52,7 @@ public final class CaseRules {
                                   int underageWarnings, int secrecyNotes) {
         int notes = secrecyNotes + (exposure.breachesSecrecy() ? 1 : 0);
         if (legalClass == LegalClass.UNFORGIVABLE || exposure == Exposure.EXTREME) {
-            return new Decision(MinistryResponse.AURORS, underageWarnings, notes);
+            return new Decision(MinistryResponse.SUMMON, underageWarnings, notes);
         }
         if (legalClass == LegalClass.DARK || exposure == Exposure.SEVERE) {
             return new Decision(MinistryResponse.INVESTIGATE, underageWarnings, notes);

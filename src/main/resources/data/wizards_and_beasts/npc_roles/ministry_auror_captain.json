@@ -1,0 +1,41 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_auror_captain.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:auror_robe_chest",
+   "livery": "wizards_and_beasts:auror_office",
+   "rank": 3
+  },
+  {
+   "item": "wizards_and_beasts:fur_mantle",
+   "livery": "wizards_and_beasts:fur_sable"
+  },
+  {
+   "item": "wizards_and_beasts:spectacles",
+   "livery": "wizards_and_beasts:spectacles_wire"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_auror_captain.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_auror_captain.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "summons",
+   "label": "npc.wizards_and_beasts.ministry_auror_captain.topic.summons",
+   "reply": "npc.wizards_and_beasts.ministry_auror_captain.reply.summons"
+  },
+  {
+   "id": "join",
+   "label": "npc.wizards_and_beasts.ministry_auror_captain.topic.join",
+   "reply": "npc.wizards_and_beasts.ministry_auror_captain.reply.join"
+  }
+ ]
+}

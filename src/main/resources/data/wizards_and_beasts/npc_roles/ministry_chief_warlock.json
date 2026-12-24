@@ -1,0 +1,36 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_chief_warlock.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:wizengamot_robe_chest",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:spectacles",
+   "livery": "wizards_and_beasts:spectacles_wire"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_chief_warlock.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_chief_warlock.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "chair",
+   "label": "npc.wizards_and_beasts.ministry_chief_warlock.topic.chair",
+   "reply": "npc.wizards_and_beasts.ministry_chief_warlock.reply.chair"
+  },
+  {
+   "id": "plea",
+   "label": "npc.wizards_and_beasts.ministry_chief_warlock.topic.plea",
+   "reply": "npc.wizards_and_beasts.ministry_chief_warlock.reply.plea"
+  }
+ ]
+}

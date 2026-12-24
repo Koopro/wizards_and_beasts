@@ -1,6 +1,6 @@
 # Ministry law as gameplay
 
-> **Status:** Reference · last changed 2026-10-21. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2026-12-24. Describes the system as designed; where it disagrees with the code, the code wins.
 
 What happens after a wizard breaks the law, as of 2026-10-15. This builds on the evidence-based Trace from
 2026-09-17 (KNOWN_ISSUES §5k) and does not replace it. Code lives in `ministry.trace`, `ministry.law`,
@@ -11,9 +11,9 @@ What happens after a wizard breaks the law, as of 2026-10-15. This builds on the
 ```
 illegal act ─► incident (only if a channel will hear of it, or it is dark enough to stay on the wand)
            ─► reports arrive (Trace, official, Muggle sighting, inquiry) ─► each files EVIDENCE
-           ─► evidence ≥ IDENTIFY puts a name to it ─► case ladder: record → warning → investigating → summoned → Aurors
+           ─► evidence ≥ IDENTIFY puts a name to it ─► case ladder: record → warning → investigating → summoned → (time runs out) → Aurors
            ─► unnamed but serious: the Auror Office's board ─► an Auror examines the scene, questions witnesses
-           ─► summons answered / surrender / capture (procedural search or a player Auror)
+           ─► summons answered in Courtroom Ten / surrender / capture (procedural search or a player Auror)
            ─► hearing on the evidence: contest or plead ─► ruling ─► appeal
 ```
 
@@ -54,7 +54,7 @@ informed choice.
 
 | Choice | How | Effect |
 |---|---|---|
-| Cooperate | `summons answer [contest\|guilty]` | answered in person: conduct +3, character reference counts |
+| Cooperate | go to Courtroom Ten and sit in the chained chair (or `summons answer [contest\|guilty]` there) | answered in person: conduct +3, character reference counts |
 | Plead guilty | `… guilty` | conviction regardless of evidence; −25 % fine, half the confiscation; no appeal; conduct +2 |
 | Contest / prove innocence | `… contest` | a charge short of its standard is dismissed (`insufficient_evidence`); danger, licensed practice and Hogwarts excuse as before |
 | Surrender | `surrender [contest\|guilty]` after the summons lapsed | treated better than capture: no forced confiscation |
@@ -64,6 +64,20 @@ informed choice.
 | Pay | `fine pay` / automatic vault sweep | unchanged |
 | Bribe | fence service `bribe_clerk` (Knockturn, trusted contact) | only while INVESTIGATING and nothing dark; caught → `bribery_of_official` (15 G) and an immediate summons. `ministryBribery` |
 | Legal alternatives | licence office, Apparition test, Animagus register, surrender contraband at the Ministry | — |
+
+## The summons (2026-12-24)
+
+`CaseRules.decide` never starts at the Aurors' stage. Whatever the charge, the case waits `SUMMONS_TICKS` for an answer. The
+letter names the way to the Ministry (`MinistryBuilding.directions`): the telephone box's coordinates and number, or the Floo
+address where a world has no box.
+
+- **Answering**: `Courtroom.mayAnswer` lets a summons be answered only inside Courtroom Ten. Sitting down in the chained chair
+  puts the question with two buttons. In a world without the pocket dimension it may be answered anywhere.
+- **Not answering**: `FAILED_TO_APPEAR` moves the last known place to wherever the letter found the wizard
+  (`OpenCase.seenAt`), so the Aurors come to them. From then on they may give themselves up anywhere.
+
+The chained chair and the plum robes are Goblet of Fire's and Order of the Phoenix's (CANON); an owl giving away where it
+was delivered is ORIGINAL DESIGN.
 
 ## Reputation
 

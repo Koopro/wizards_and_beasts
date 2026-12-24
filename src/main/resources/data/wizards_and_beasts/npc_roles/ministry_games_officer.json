@@ -1,0 +1,35 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_games_officer.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:quidditch_robes",
+   "livery": "wizards_and_beasts:house_badger"
+  },
+  {
+   "item": "wizards_and_beasts:scarf"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_games_officer.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_games_officer.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "snitch",
+   "label": "npc.wizards_and_beasts.ministry_games_officer.topic.snitch",
+   "reply": "npc.wizards_and_beasts.ministry_games_officer.reply.snitch"
+  },
+  {
+   "id": "bludgers",
+   "label": "npc.wizards_and_beasts.ministry_games_officer.topic.bludgers",
+   "reply": "npc.wizards_and_beasts.ministry_games_officer.reply.bludgers"
+  }
+ ]
+}

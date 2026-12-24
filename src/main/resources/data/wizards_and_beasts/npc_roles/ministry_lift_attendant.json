@@ -1,0 +1,32 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_lift_attendant.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:ministry_robe_chest",
+   "livery": "wizards_and_beasts:ministry_maroon"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_lift_attendant.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_lift_attendant.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "ten",
+   "label": "npc.wizards_and_beasts.ministry_lift_attendant.topic.ten",
+   "reply": "npc.wizards_and_beasts.ministry_lift_attendant.reply.ten"
+  },
+  {
+   "id": "voice",
+   "label": "npc.wizards_and_beasts.ministry_lift_attendant.topic.voice",
+   "reply": "npc.wizards_and_beasts.ministry_lift_attendant.reply.voice"
+  }
+ ]
+}

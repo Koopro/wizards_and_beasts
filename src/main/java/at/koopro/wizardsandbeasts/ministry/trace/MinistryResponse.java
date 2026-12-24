@@ -19,7 +19,7 @@ public enum MinistryResponse {
     INVESTIGATE,
     /** A hearing is called at once. */
     SUMMON,
-    /** Aurors take the case. */
+    /** Aurors take the case. Never the first answer to an incident ({@link CaseRules#decide}). */
     AURORS;
 
     /** The case stage this response opens, or {@code null} when a letter is the whole of it. */

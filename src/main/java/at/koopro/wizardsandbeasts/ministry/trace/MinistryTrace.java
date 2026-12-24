@@ -312,8 +312,14 @@ public final class MinistryTrace {
             }
             case SUMMONS_ISSUED -> data.putDossier(wizard, dossier.withOpenCase(Optional.of(step.openCase()))
                     .withNotice(new CaseNotice("summons", "", CaseRules.SUMMONS_TICKS)));
-            case FAILED_TO_APPEAR -> data.putDossier(wizard, dossier.withOpenCase(Optional.of(step.openCase()))
-                    .withNotice(new CaseNotice("failed_to_appear", "", 0L)));
+            case FAILED_TO_APPEAR -> {
+                // An owl finds anybody. The one that brings this letter tells the Aurors where it was delivered, so they
+                // come to the wizard and not to the place it all began.
+                OpenCase lapsed = online == null ? step.openCase()
+                        : step.openCase().seenAt(online.level().dimension().identifier(), online.blockPosition());
+                data.putDossier(wizard, dossier.withOpenCase(Optional.of(lapsed))
+                        .withNotice(new CaseNotice("failed_to_appear", "", 0L)));
+            }
             case SEARCH_DUE -> search(server, data, wizard, dossier, open, online, now);
         }
     }
@@ -719,7 +725,8 @@ public final class MinistryTrace {
             MinistryPost.send(wizard,
                     Component.translatable(CASE + notice.kind() + ".subject"),
                     Component.translatable(CASE + notice.kind() + ".body", spellName(notice.spellId()),
-                            duration(notice.ticks())));
+                            duration(notice.ticks()), at.koopro.wizardsandbeasts.ministry.building.MinistryBuilding.directions(
+                                    wizard.level().getServer())));
         }
         data.putDossier(wizard.getUUID(), next);
         MinistryRecordSyncS2CPayload.syncToPlayer(wizard);

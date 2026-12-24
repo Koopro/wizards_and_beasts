@@ -1337,6 +1337,40 @@
       }
     ]
   },
+  "block.death_veil.whisper": {
+    "subtitle": "subtitles.wizards_and_beasts.block.death_veil.whisper",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:dementor/whisper_1",
+        "volume": 0.5
+      },
+      {
+        "name": "wizards_and_beasts:dementor/whisper_2",
+        "volume": 0.5
+      },
+      {
+        "name": "wizards_and_beasts:dementor/whisper_3",
+        "volume": 0.5
+      }
+    ]
+  },
+  "block.death_veil.flutter": {
+    "subtitle": "subtitles.wizards_and_beasts.block.death_veil.flutter",
+    "sounds": [
+      {
+        "name": "minecraft:mob/phantom/flap1",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/phantom/flap3",
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:mob/phantom/flap5",
+        "volume": 0.6
+      }
+    ]
+  },
   "entity.dementor.drain": {
     "subtitle": "subtitles.wizards_and_beasts.entity.dementor.drain",
     "sounds": [

@@ -103,13 +103,13 @@ Verify against a **fresh world** — module state is stored per world and seeded
 /wandb admin module list
 ```
 
-Expect the header `2 disabled · 16 enabled · 12 preview`. *Counted from `ModuleDefaults` on 2026-12-23.*
+Expect the header `1 disabled · 16 enabled · 13 preview`. *Counted from `ModuleDefaults` on 2026-12-24.*
 
 | State | Modules |
 |---|---|
 | **ENABLED** (16) | `wands`, `wands_and_spells`, `skill_trees`, `broom_flight`, `pocket_dimensions`, `floo_network`, `character_sheet`, `structures`, `handbook`, `gringotts`, `wandwood`, `magizoology`, `wizarding_food`, `artefacts`, `furnishings`, `scholarship` |
-| **PREVIEW** (12) | `proficiency`, `player_abilities`, `creatures`, `bestiary`, `player_animation`, `owls`, `player_stats`, `heritage`, `apparition`, `settlements`, `chamber_of_secrets`, `azkaban` |
-| **DISABLED** (2) | `dark_arts`, `ministry` |
+| **PREVIEW** (13) | `proficiency`, `player_abilities`, `creatures`, `bestiary`, `player_animation`, `owls`, `player_stats`, `heritage`, `apparition`, `settlements`, `chamber_of_secrets`, `azkaban`, `ministry` |
+| **DISABLED** (1) | `dark_arts` |
 | **COMING_SOON** (0) | nothing ships in this state |
 
 `ModuleManager` gates **access, never registration** — a `/give` still hands you an item from an
@@ -286,10 +286,10 @@ Manual:
 
 ### S7 — Ministry Trace / notoriety `[M]`
 
-`MINISTRY` ships **DISABLED**, so this scenario must first turn it on. That is the point: with
+`MINISTRY` ships in **PREVIEW** since 2026-12-24, so this scenario first turns it off. That is the point: with
 it off, illegal magic is legal and `TraceService.report` returns `CLEAR` without touching state.
 
-1. `/wandb admin module list` → `ministry · disabled`. Commit an offence → **nothing recorded**.
+1. `/wandb admin module set ministry disabled`. Commit an offence → **nothing recorded**.
 2. `/wandb admin module set ministry enabled`.
 3. `/wandb ministry offence <player> unlicensed_apparition` → notoriety rises, record filed,
    fine assessed. Filed first, billed second.
@@ -369,7 +369,7 @@ Two clients, one dedicated server:
 |---|---|---|
 | `chamber_of_secrets` | **PREVIEW** | A playable dungeon since 2026-10-29; balance and art are still open. |
 | `azkaban` | **PREVIEW** | A complete structure since 2026-12-23, with chests and Dementors. Sentences are not served there. |
-| `ministry` | **DISABLED** | Never enabled in any shipped build. Preserved off so existing worlds do not suddenly gain a police force. |
+| `ministry` | **PREVIEW** | On in new worlds since 2026-12-24, with the building and a summons before any Auror. Existing worlds keep their saved state, so none suddenly gains a police force. |
 | `dark_arts` | **DISABLED** | Gating layer only; content falls back to whatever module owns it. Open audit items `AUD-F-001/002`. |
 | `heritage` | **PREVIEW** | **1 of 8** peoples is selectable (Wizardkind); werewolf and obscurial are conditions, not heritages. Every transformation trigger is wired; the gated peoples wait on art and onboarding (`HERITAGE_IDENTITY_STATUS.md`). *Updated 2026-10-14.* |
 | `creatures` | **PREVIEW** | **12 of 96** are alpha-ready; 83 are on placeholder box rigs. |

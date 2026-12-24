@@ -1,0 +1,33 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_apparition_examiner.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:ministry_robe_chest",
+   "livery": "wizards_and_beasts:ministry_charcoal",
+   "rank": 1
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_apparition_examiner.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_apparition_examiner.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "test",
+   "label": "npc.wizards_and_beasts.ministry_apparition_examiner.topic.test",
+   "reply": "npc.wizards_and_beasts.ministry_apparition_examiner.reply.test"
+  },
+  {
+   "id": "splinching",
+   "label": "npc.wizards_and_beasts.ministry_apparition_examiner.topic.splinching",
+   "reply": "npc.wizards_and_beasts.ministry_apparition_examiner.reply.splinching"
+  }
+ ]
+}

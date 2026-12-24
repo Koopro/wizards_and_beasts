@@ -1,0 +1,40 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_hit_wizard.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:auror_robe_chest",
+   "livery": "wizards_and_beasts:auror_hit",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:duty_belt"
+  },
+  {
+   "item": "wizards_and_beasts:gloves",
+   "livery": "wizards_and_beasts:leather_black"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_hit_wizard.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_hit_wizard.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "aurors",
+   "label": "npc.wizards_and_beasts.ministry_hit_wizard.topic.aurors",
+   "reply": "npc.wizards_and_beasts.ministry_hit_wizard.reply.aurors"
+  },
+  {
+   "id": "bed",
+   "label": "npc.wizards_and_beasts.ministry_hit_wizard.topic.bed",
+   "reply": "npc.wizards_and_beasts.ministry_hit_wizard.reply.bed"
+  }
+ ]
+}

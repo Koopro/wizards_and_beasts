@@ -169,6 +169,10 @@ public class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> DEMENTOR_DISSIPATE =
             register("entity.dementor.dissipate");
 
+    // The veil of the Death Chamber: murmuring behind it for whoever has seen death, and the cloth in its own wind.
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEATH_VEIL_WHISPER = register("block.death_veil.whisper");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEATH_VEIL_FLUTTER = register("block.death_veil.flutter");
+
     // Phoenix. Each points at vanilla sounds through sounds.json until a recording exists; the events
     // are the phoenix's own so a real call, song or burning can replace them without a code change.
     public static final DeferredHolder<SoundEvent, SoundEvent> PHOENIX_CRY =

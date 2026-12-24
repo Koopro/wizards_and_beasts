@@ -22,6 +22,9 @@ final class MemoryPlace {
         if (level.dimension().equals(DiagonAlley.LEVEL)) {
             return DIAGON_ALLEY;
         }
+        if (level.dimension().equals(at.koopro.wizardsandbeasts.ministry.building.MinistryBuilding.LEVEL)) {
+            return "map.wizards_and_beasts.landmark.ministry";
+        }
         for (MapDiscoveryRule.FromStructure rule : MapDiscoveryRules.structures()) {
             boolean inside = level.structureManager().getStructureWithPieceAt(player.blockPosition(),
                     holder -> rule.structure().filter(holder::is).isPresent()

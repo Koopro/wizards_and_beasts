@@ -1,0 +1,38 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_auror.name.0",
+  "npc.wizards_and_beasts.ministry_auror.name.1",
+  "npc.wizards_and_beasts.ministry_auror.name.2"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:auror_robe_chest",
+   "livery": "wizards_and_beasts:auror_field",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:duty_belt"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_auror.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_auror.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "reports",
+   "label": "npc.wizards_and_beasts.ministry_auror.topic.reports",
+   "reply": "npc.wizards_and_beasts.ministry_auror.reply.reports"
+  },
+  {
+   "id": "court",
+   "label": "npc.wizards_and_beasts.ministry_auror.topic.court",
+   "reply": "npc.wizards_and_beasts.ministry_auror.reply.court"
+  }
+ ]
+}

@@ -22,8 +22,8 @@ import java.util.UUID;
  * @param incidents          the attributed incidents it is about, oldest first
  * @param stageSince         game tick the current stage began
  * @param deadline           game tick a summons must be answered by; 0 outside {@link CaseStage#SUMMONED}
- * @param lastKnownDimension dimension of the last report
- * @param lastKnownPos       position of the last report
+ * @param lastKnownDimension dimension of the last report, or where the wizard was when the summons lapsed
+ * @param lastKnownPos       position of the same
  * @param nextSearch         game tick the Aurors next look; 0 outside {@link CaseStage#AURORS_ASSIGNED} or once cold
  * @param searches           searches that found nobody
  * @param failedToAppear     a summons deadline passed unanswered
@@ -82,6 +82,12 @@ public record OpenCase(
             next.add(incidentId);
         }
         return new OpenCase(stage, next, stageSince, deadline, dimension, pos, nextSearch, searches, failedToAppear,
+                caseId, cold, auror, aurorUntil);
+    }
+
+    /** The wizard was seen there: that is where the Aurors look first. */
+    public OpenCase seenAt(Identifier dimension, BlockPos pos) {
+        return new OpenCase(stage, incidents, stageSince, deadline, dimension, pos, nextSearch, searches, failedToAppear,
                 caseId, cold, auror, aurorUntil);
     }
 

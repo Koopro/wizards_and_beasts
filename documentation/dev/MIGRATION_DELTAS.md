@@ -4326,3 +4326,16 @@ the Portkey boot working (yes), the door snake (make it).
   GameTest `artefact_portkey_boot_takes_its_toucher_to_the_leaky_cauldron`; the landing was checked on three real seeds.
 - **The dead snake on the Gaunt door** is a 16x16 sprite (`textures/item/gaunt_door_snake.png`, `tools/gaunt_door_snake.py`)
   shown by an item display through `minecraft:item_model`; no item is registered for it.
+
+---
+
+# The Ministry's building (2026-12-24)
+
+- **Module default**: `MINISTRY` goes from `DISABLED` to `PREVIEW` in `ModuleDefaults`. Only new worlds without a `ministry` line in
+  `common.toml` are affected; a saved module state always wins.
+- **New dimension** `wizards_and_beasts:ministry_of_magic`, built at server start (`MinistryBuildingData`, saved on the overworld as
+  `wizards_and_beasts_ministry_building`: layout, telephone box). Existing worlds get it at the next start.
+- **New structure** `telephone_box`, one per world, new chunks only.
+- **Law**: a case in `SUMMONED` can be answered only in Courtroom Ten; an Unforgivable now opens at `SUMMONED`, not
+  `AURORS_ASSIGNED`. Cases already at `AURORS_ASSIGNED` go on as they are.
+- **Location files**: `presence.host_roles` (role to list of board parts) and `services[].desks` are new and optional.

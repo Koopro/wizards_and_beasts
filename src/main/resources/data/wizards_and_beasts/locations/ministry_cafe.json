@@ -1,0 +1,87 @@
+{
+  "_comment": "The café in the Ministry's Atrium (ORIGINAL DESIGN; the film's Atrium has a stand). Food and drink, nothing else.",
+  "module": "ministry",
+  "skin": "ministry",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_role": "wizards_and_beasts:ministry_cafe_witch",
+    "host_reach": 6.0
+  },
+  "standing": {
+    "max_active": 1,
+    "board_size": 1,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "goods_traded",
+          "species": [
+            "wizards_and_beasts:ministry_cafe"
+          ]
+        },
+        "xp": 6,
+        "daily_cap": 36
+      }
+    ],
+    "ranks": [
+      {
+        "id": "customer",
+        "xp": 0
+      },
+      {
+        "id": "regular",
+        "xp": 100
+      }
+    ],
+    "contracts": [
+      {
+        "id": "pumpkins",
+        "min_rank": "customer",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:pumpkin",
+          "count": 16
+        },
+        "reward": {
+          "knuts": 145,
+          "xp": 25
+        }
+      }
+    ]
+  },
+  "services": [],
+  "market": {
+    "half_life_days": 4.0,
+    "demand_bonus": 0.0,
+    "sells": [
+      {
+        "id": "pumpkin_pasty",
+        "item": "wizards_and_beasts:pumpkin_pasty",
+        "price_knuts": 29,
+        "depth": 24
+      },
+      {
+        "id": "pumpkin_juice",
+        "item": "wizards_and_beasts:pumpkin_juice",
+        "price_knuts": 29,
+        "depth": 24
+      },
+      {
+        "id": "treacle_tart",
+        "item": "wizards_and_beasts:treacle_tart",
+        "price_knuts": 44,
+        "depth": 16
+      },
+      {
+        "id": "butterbeer",
+        "item": "wizards_and_beasts:butterbeer",
+        "price_knuts": 65,
+        "depth": 16
+      }
+    ]
+  }
+}

@@ -236,6 +236,10 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 FurnitureBlocks.GRANDFATHER_CLOCK.get(), FurnitureBlocks.HERALDIC_SHIELD.get());
         tag(BlockTags.WOOL_CARPETS).add(FurnitureBlocks.DORMITORY_CARPET.get(), FurnitureBlocks.MINISTRY_CARPET.get(),
                 FurnitureBlocks.GRINGOTTS_CARPET.get(), FurnitureBlocks.KNOCKTURN_CARPET.get());
+        tag(BlockTags.MINEABLE_WITH_AXE).add(FurnitureBlocks.CHAINED_CHAIR.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(FurnitureBlocks.MINISTRY_GILT_BARS.get(), FurnitureBlocks.LIFT_PANEL.get(),
+                FurnitureBlocks.TELEPHONE_BOX.get());
+        FurnitureBlocks.FOUNTAIN.forEach(b -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(b.get()));
         ArchitectureBlocks.FAMILY_PIECES.forEach(b -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(b.get()));
         ArchitectureBlocks.BALUSTRADES.forEach(b -> tag(BlockTags.FENCES).add(b.get()));
         for (var f : at.koopro.wizardsandbeasts.registry.WoodFittings.WOODS) {

@@ -40,6 +40,7 @@ exist in the registry, which is why a `/give` can hand you something the module 
 | `HERITAGE` | Default choices are Wizardkind, Half-Veela, Quarter-Veela and Half-Giant. The dossier includes further peoples for reference. Servers can change the choices. Conditions are separate (§5m). |
 | `CHAMBER_OF_SECRETS` | The dungeon is playable in preview. An operator can disable generation. |
 | `AZKABAN` | A complete island, tower and old fortress with chests and Dementors, one per world in deep ocean, on since 2026-12-23. Sentences are served there while the `MINISTRY` module is on (§5k). A world made before that keeps its saved state (off); once an operator turns the module on, the prison can appear there, but only in chunks not generated yet. A config file from before keeps `azkaban = "disabled"` for new worlds. |
+| `MINISTRY` | Law enforcement (the Trace by evidence, cases, hearings, fines, licences, ranks, Aurors; §5k) and the underground building, on in new worlds since 2026-12-24. A world or config file from before keeps its state (off): `/wandb admin module set ministry preview`; the telephone box then appears only in chunks not generated yet, the Floo address works at once. |
 | `APPARITION` | Apparition is available in preview. Its balance and travel restrictions are subject to change. |
 
 **Diagon Alley upgrades.** Back up the save before updating. A layout version increase rebuilds the pocket,
@@ -52,10 +53,9 @@ New builds leave chunks free to unload. Existing forced chunks stay in place bec
 
 | Module | Why |
 |---|---|
-| `MINISTRY` | Law enforcement — the Trace (by evidence, not by cast), cases, hearings, fines, licences, ranks. Aurors are procedural (no mob); Azkaban sentences are served since 2026-12-23 — see §5k. Never enabled in any shipped build; preserved off so existing worlds do not suddenly gain a police force. With it off, illegal magic is legal. |
 | `DARK_ARTS` | Dark-arts gating layer. Off, so the content it would gate falls back to whatever other module owns it. |
 
-Ministry and Dark Arts ship off. Tests cover disabled structure generation, module-gated
+Dark Arts ships off. Tests cover disabled structure generation, module-gated
 recipes and creative tab filtering. The Chamber gate is tested with the module explicitly disabled.
 
 No hand-authored advancement references disabled-module content, and that is now a test too.

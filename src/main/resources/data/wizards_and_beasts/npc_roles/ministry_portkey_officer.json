@@ -1,0 +1,36 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_portkey_officer.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:ministry_robe_chest",
+   "livery": "wizards_and_beasts:ministry_maroon",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:leather_belt"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_portkey_officer.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_portkey_officer.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "why",
+   "label": "npc.wizards_and_beasts.ministry_portkey_officer.topic.why",
+   "reply": "npc.wizards_and_beasts.ministry_portkey_officer.reply.why"
+  },
+  {
+   "id": "illegal",
+   "label": "npc.wizards_and_beasts.ministry_portkey_officer.topic.illegal",
+   "reply": "npc.wizards_and_beasts.ministry_portkey_officer.reply.illegal"
+  }
+ ]
+}

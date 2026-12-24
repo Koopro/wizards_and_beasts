@@ -77,6 +77,13 @@ public final class ModBlockEntities {
                     new BlockEntityType<>(at.koopro.wizardsandbeasts.diagon.DiagonArchwayBlockEntity::new,
                             Set.of(ModBlocks.DIAGON_ARCHWAY_MOVING.get())));
 
+    /** The veil of the Death Chamber, on the block that draws the whole cloth. */
+    public static final DeferredHolder<BlockEntityType<?>,
+            BlockEntityType<at.koopro.wizardsandbeasts.ministry.building.veil.DeathVeilBlockEntity>> DEATH_VEIL =
+            BLOCK_ENTITY_TYPES.register("death_veil", () -> new BlockEntityType<>(
+                    at.koopro.wizardsandbeasts.ministry.building.veil.DeathVeilBlockEntity::new,
+                    Set.of(ModBlocks.DEATH_VEIL.get())));
+
     // Tent preview harness — one type per block (model choice lives at the renderer factory, see
     // GeoRendererHelper.simpleBlock), not one shared type across both like TRUNK above.
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TentBlockEntity>> TENT_CANVAS =

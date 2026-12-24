@@ -414,6 +414,12 @@ public final class MinistryCommandsImpl {
             say(source, Component.literal("The Ministry is not sitting.").withStyle(ChatFormatting.GRAY));
             return 0;
         }
+        if (!at.koopro.wizardsandbeasts.ministry.building.Courtroom.mayAnswer(wizard)) {
+            say(source, Component.translatable("ministry.wizards_and_beasts.court.come_in_person",
+                    at.koopro.wizardsandbeasts.ministry.building.MinistryBuilding.directions(source.getServer()))
+                    .withStyle(ChatFormatting.YELLOW));
+            return 0;
+        }
         return switch (MinistryTrace.answerSummons(wizard)) {
             case HEARD -> 1;
             case NOTHING_TO_ANSWER -> {

@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.ministry.licence;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
+import at.koopro.wizardsandbeasts.ministry.building.MinistryBuilding;
 import at.koopro.wizardsandbeasts.ministry.law.MagicalOffence;
 import at.koopro.wizardsandbeasts.ministry.law.TraceService;
 import at.koopro.wizardsandbeasts.util.PlayerScopedState;
@@ -21,8 +22,9 @@ import org.jspecify.annotations.NullMarked;
  * The two licence gates that are not attached to an item or an entity of their own: walking into the
  * Ministry, and dealing with a merchant who has controlled goods on the counter.
  *
- * <p><b>Ministry premises.</b> Detected by block density
- * ({@link MinistryArea}) rather than by a region, because this mod generates no Ministry — see that
+ * <p><b>Ministry premises.</b> In the Ministry's own building a visitor wears a badge and goes where they like, except
+ * behind the black door on level nine, where the Unspeakables work. Anywhere else the premises are detected by block density
+ * ({@link MinistryArea}) rather than by a region, for a Ministry that players built — see that
  * class. Being inside without papers is not blocked; it files
  * {@link MagicalOffence#MINISTRY_TRESPASS}, the smallest fine on the books, on a cooldown. Nothing
  * shoves the player, which matters more than it sounds: the detection is a block palette, so a wizard
@@ -55,7 +57,9 @@ public final class MinistryLicenceEvents {
             return;
         }
 
-        boolean inside = MinistryArea.isInside(player.level(), player.blockPosition());
+        boolean inside = player.level().dimension() == MinistryBuilding.LEVEL
+                ? MinistryBuilding.staffOnly(player.blockPosition())
+                : MinistryArea.isInside(player.level(), player.blockPosition());
         boolean wasInside = Boolean.TRUE.equals(WAS_INSIDE.get(player));
         WAS_INSIDE.put(player, inside);
 

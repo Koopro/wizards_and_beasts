@@ -1,0 +1,32 @@
+{
+ "location": "wizards_and_beasts:ministry_cafe",
+ "names": [
+  "npc.wizards_and_beasts.ministry_cafe_witch.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:shopkeeper_chest",
+   "livery": "wizards_and_beasts:apron_canvas"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_cafe_witch.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_cafe_witch.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "regulars",
+   "label": "npc.wizards_and_beasts.ministry_cafe_witch.topic.regulars",
+   "reply": "npc.wizards_and_beasts.ministry_cafe_witch.reply.regulars"
+  },
+  {
+   "id": "unspeakables",
+   "label": "npc.wizards_and_beasts.ministry_cafe_witch.topic.unspeakables",
+   "reply": "npc.wizards_and_beasts.ministry_cafe_witch.reply.unspeakables"
+  }
+ ]
+}

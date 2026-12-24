@@ -1,0 +1,35 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_visitor_wizard.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:wizard_robe_chest",
+   "livery": "wizards_and_beasts:robe_plum"
+  },
+  {
+   "item": "wizards_and_beasts:wizard_hat"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_visitor_wizard.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_visitor_wizard.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "job",
+   "label": "npc.wizards_and_beasts.ministry_visitor_wizard.topic.job",
+   "reply": "npc.wizards_and_beasts.ministry_visitor_wizard.reply.job"
+  },
+  {
+   "id": "statues",
+   "label": "npc.wizards_and_beasts.ministry_visitor_wizard.topic.statues",
+   "reply": "npc.wizards_and_beasts.ministry_visitor_wizard.reply.statues"
+  }
+ ]
+}

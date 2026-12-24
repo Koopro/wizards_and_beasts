@@ -1,0 +1,35 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_broom_regulator.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:ministry_robe_chest",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:travel_hat"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_broom_regulator.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_broom_regulator.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "licence",
+   "label": "npc.wizards_and_beasts.ministry_broom_regulator.topic.licence",
+   "reply": "npc.wizards_and_beasts.ministry_broom_regulator.reply.licence"
+  },
+  {
+   "id": "muggles",
+   "label": "npc.wizards_and_beasts.ministry_broom_regulator.topic.muggles",
+   "reply": "npc.wizards_and_beasts.ministry_broom_regulator.reply.muggles"
+  }
+ ]
+}

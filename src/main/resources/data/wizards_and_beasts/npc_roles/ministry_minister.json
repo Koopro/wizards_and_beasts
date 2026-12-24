@@ -1,0 +1,36 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_minister.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:waistcoat_suit_chest",
+   "livery": "wizards_and_beasts:suit_pinstripe",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:travel_cloak"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_minister.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_minister.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "muggles",
+   "label": "npc.wizards_and_beasts.ministry_minister.topic.muggles",
+   "reply": "npc.wizards_and_beasts.ministry_minister.reply.muggles"
+  },
+  {
+   "id": "news",
+   "label": "npc.wizards_and_beasts.ministry_minister.topic.news",
+   "reply": "npc.wizards_and_beasts.ministry_minister.reply.news"
+  }
+ ]
+}

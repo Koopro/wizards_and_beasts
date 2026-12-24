@@ -1,0 +1,33 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_unspeakable.name.0",
+  "npc.wizards_and_beasts.ministry_unspeakable.name.1"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:ritual_robe_chest",
+   "livery": "wizards_and_beasts:ritual_ash"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_unspeakable.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_unspeakable.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "work",
+   "label": "npc.wizards_and_beasts.ministry_unspeakable.topic.work",
+   "reply": "npc.wizards_and_beasts.ministry_unspeakable.reply.work"
+  },
+  {
+   "id": "doors",
+   "label": "npc.wizards_and_beasts.ministry_unspeakable.topic.doors",
+   "reply": "npc.wizards_and_beasts.ministry_unspeakable.reply.doors"
+  }
+ ]
+}

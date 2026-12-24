@@ -20,10 +20,22 @@ import org.jspecify.annotations.NullMarked;
  * @param discountPerTier fraction knocked off the flat fee for every tier held above {@code minTier}
  * @param rate            a fraction the service applies to a value (a share of an artefact's worth, say)
  * @param ratePerTier     added to {@code rate} for every tier above {@code minTier}; negative to fall
+ * @param desks           the roles it is had from, in a place kept by several; empty for any host. A host that plays no
+ *                        role (a villager clerk) does everything
  */
 @NullMarked
 public record ServiceOffer(Identifier service, String minTier, long feeKnuts, float discountPerTier, float rate,
-                           float ratePerTier) {
+                           float ratePerTier, java.util.List<String> desks) {
+
+    public ServiceOffer {
+        desks = java.util.List.copyOf(desks);
+    }
+
+    /** An offer had from any host. */
+    public ServiceOffer(Identifier service, String minTier, long feeKnuts, float discountPerTier, float rate,
+                        float ratePerTier) {
+        this(service, minTier, feeKnuts, discountPerTier, rate, ratePerTier, java.util.List.of());
+    }
 
     public static final Codec<ServiceOffer> CODEC = RecordCodecBuilder.create(i -> i.group(
             Identifier.CODEC.fieldOf("service").forGetter(ServiceOffer::service),
@@ -32,9 +44,10 @@ public record ServiceOffer(Identifier service, String minTier, long feeKnuts, fl
             Codec.floatRange(0.0f, 0.25f).optionalFieldOf("discount_per_tier", 0.0f)
                     .forGetter(ServiceOffer::discountPerTier),
             Codec.floatRange(0.0f, 1.0f).optionalFieldOf("rate", 0.0f).forGetter(ServiceOffer::rate),
-            Codec.floatRange(-0.5f, 0.5f).optionalFieldOf("rate_per_tier", 0.0f).forGetter(ServiceOffer::ratePerTier)
-    ).apply(i, (service, minTier, fee, discount, rate, perTier) ->
-            new ServiceOffer(service, minTier, fee, discount, rate, perTier)));
+            Codec.floatRange(-0.5f, 0.5f).optionalFieldOf("rate_per_tier", 0.0f).forGetter(ServiceOffer::ratePerTier),
+            Codec.STRING.listOf().optionalFieldOf("desks", java.util.List.of()).forGetter(ServiceOffer::desks)
+    ).apply(i, (service, minTier, fee, discount, rate, perTier, desks) ->
+            new ServiceOffer(service, minTier, fee, discount, rate, perTier, desks)));
 
     /** The flat fee for someone {@code tiersAbove} tiers above the minimum; never below half the fee. */
     public long feeFor(int tiersAbove) {

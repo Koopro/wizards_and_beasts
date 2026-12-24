@@ -1,0 +1,34 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_visitor_witch.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:travel_coat_chest"
+  },
+  {
+   "item": "wizards_and_beasts:wizard_hat"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_visitor_witch.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_visitor_witch.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "why",
+   "label": "npc.wizards_and_beasts.ministry_visitor_witch.topic.why",
+   "reply": "npc.wizards_and_beasts.ministry_visitor_witch.reply.why"
+  },
+  {
+   "id": "tip",
+   "label": "npc.wizards_and_beasts.ministry_visitor_witch.topic.tip",
+   "reply": "npc.wizards_and_beasts.ministry_visitor_witch.reply.tip"
+  }
+ ]
+}

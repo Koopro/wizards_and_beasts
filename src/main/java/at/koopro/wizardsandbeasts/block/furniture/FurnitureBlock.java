@@ -160,7 +160,7 @@ public class FurnitureBlock extends HorizontalDirectionalBlock implements Simple
      * Boxes authored front to the north (block units 0..16), turned to a facing. A blockstate {@code y} turn is
      * clockwise seen from above, so north goes to east: {@code (x, z) -> (16 - z, x)}.
      */
-    static VoxelShape rotated(List<double[]> boxes, Direction facing) {
+    protected static VoxelShape rotated(List<double[]> boxes, Direction facing) {
         VoxelShape out = Shapes.empty();
         for (double[] b : boxes) {
             double x0 = b[0], y0 = b[1], z0 = b[2], x1 = b[3], y1 = b[4], z1 = b[5];

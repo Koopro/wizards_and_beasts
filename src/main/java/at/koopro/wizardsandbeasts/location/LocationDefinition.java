@@ -95,23 +95,45 @@ public record LocationDefinition(Module module, Optional<LicenseType> papers, Pr
      * @param hostReach blocks from the host that still count as at its counter
      * @param hostProfession for a villager host, the profession it must hold (a wandmaker, not any villager)
      * @param hostRole  for a host that plays a role ({@link RoleHost}), the role it must play
+     * @param hostRoles further roles that keep the place, each with the parts of the board it deals in ({@link #MARKET},
+     *                  {@link #CONTRACTS}); everybody talks, and a service is theirs when it names them
+     *                  ({@link ServiceOffer#desks})
      * @param landmark  a block palette whose density marks the place ({@code MinistryArea}'s rule), e.g.
      *                  {@code wizards_and_beasts:landmark/gringotts}
      * @param structure a worldgen structure whose pieces are the place
      */
     public record Presence(List<Identifier> hosts, double hostReach, Optional<Identifier> hostProfession,
-                           Optional<String> hostRole, Optional<Identifier> landmark, Optional<Identifier> structure) {
+                           Optional<String> hostRole, java.util.Map<String, List<String>> hostRoles,
+                           Optional<Identifier> landmark, Optional<Identifier> structure) {
+        public static final String MARKET = "market";
+        public static final String CONTRACTS = "contracts";
+        private static final Codec<String> PART = Codec.STRING.validate(part -> part.equals(MARKET) || part.equals(CONTRACTS)
+                ? DataResult.success(part) : DataResult.error(() -> "unknown part of a board: " + part));
+
         public static final Codec<Presence> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Identifier.CODEC.listOf().optionalFieldOf("hosts", List.of()).forGetter(Presence::hosts),
                 Codec.doubleRange(1.0, 32.0).optionalFieldOf("host_reach", 8.0).forGetter(Presence::hostReach),
                 Identifier.CODEC.optionalFieldOf("host_profession").forGetter(Presence::hostProfession),
                 Codec.STRING.optionalFieldOf("host_role").forGetter(Presence::hostRole),
+                Codec.unboundedMap(Codec.STRING, PART.listOf()).optionalFieldOf("host_roles", java.util.Map.of())
+                        .forGetter(Presence::hostRoles),
                 Identifier.CODEC.optionalFieldOf("landmark").forGetter(Presence::landmark),
                 Identifier.CODEC.optionalFieldOf("structure").forGetter(Presence::structure)
         ).apply(i, Presence::new));
 
         public Presence {
             hosts = List.copyOf(hosts);
+            hostRoles = java.util.Map.copyOf(hostRoles);
+        }
+
+        /** Whether somebody of this role keeps the place. */
+        public boolean admits(String role) {
+            return hostRole.filter(role::equals).isPresent() || hostRoles.containsKey(role);
+        }
+
+        /** Whether somebody of this role deals in {@code part} of the board. */
+        public boolean deals(String role, String part) {
+            return hostRole.filter(role::equals).isPresent() || hostRoles.getOrDefault(role, List.of()).contains(part);
         }
     }
 
@@ -158,6 +180,11 @@ public record LocationDefinition(Module module, Optional<LicenseType> papers, Pr
             }
             if (standing.rankIndex(offer.minTier()) < 0) {
                 problems.add("service " + offer.service() + " names unknown tier " + offer.minTier());
+            }
+            for (String desk : offer.desks()) {
+                if (!presence.admits(desk)) {
+                    problems.add("service " + offer.service() + " names a desk nobody keeps: " + desk);
+                }
             }
         }
         if (market.isPresent()) {

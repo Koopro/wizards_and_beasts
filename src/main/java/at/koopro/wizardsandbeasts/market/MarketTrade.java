@@ -107,7 +107,8 @@ public final class MarketTrade {
                     .withStyle(ChatFormatting.RED));
             return Result.CLOSED;
         }
-        if (!LocationPresence.isAt(player, counter.def())) {
+        if (!LocationPresence.isAt(player, counter.def())
+                || !LocationPresence.deals(player, counter.def(), LocationDefinition.Presence.MARKET)) {
             PlayerFeedback.actionBar(player, Component.translatable("location.wizards_and_beasts.not_there",
                     LocationText.name(counter.location())).withStyle(ChatFormatting.RED));
             return Result.NOT_THERE;
@@ -474,7 +475,8 @@ public final class MarketTrade {
     public static List<MarketLine> lines(ServerPlayer player, Identifier location, LocationDefinition def) {
         List<MarketLine> out = new ArrayList<>();
         MarketDefinition market = def.market().orElse(null);
-        if (market == null || player.level().getServer() == null) {
+        if (market == null || player.level().getServer() == null
+                || !LocationPresence.deals(player, def, LocationDefinition.Presence.MARKET)) {
             return out;
         }
         MarketBook book = MarketBook.get(player.level().getServer());

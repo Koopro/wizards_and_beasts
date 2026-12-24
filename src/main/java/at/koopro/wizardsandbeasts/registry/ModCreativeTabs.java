@@ -400,7 +400,7 @@ public class ModCreativeTabs {
                         output.accept(outfit(ArmorItemRegistry.WIZARD_ROBE_CHEST.get(), "robe_plum", 0));
                         output.accept(outfit(ArmorItemRegistry.WIZARD_ROBE_CHEST.get(), "robe_midnight", 0));
                         output.accept(ArmorItemRegistry.DRESS_ROBES_CHEST.get());
-                        for (String dress : new String[]{"dress_midnight", "dress_burgundy", "dress_black", "dress_periwinkle"}) {
+                        for (String dress : new String[]{"dress_midnight", "dress_burgundy", "dress_black", "dress_periwinkle", "dress_rose"}) {
                             output.accept(outfit(ArmorItemRegistry.DRESS_ROBES_CHEST.get(), dress, 0));
                         }
                         for (int rank = 1; rank <= 3; rank++) {
@@ -419,6 +419,14 @@ public class ModCreativeTabs {
                         output.accept(ArmorItemRegistry.MINISTRY_ROBE_CHEST.get());
                         output.accept(outfit(ArmorItemRegistry.MINISTRY_ROBE_CHEST.get(), "ministry_plum", 3));
                         output.accept(outfit(ArmorItemRegistry.MINISTRY_ROBE_CHEST.get(), "ministry_charcoal", 1));
+                        for (String office : new String[]{"ministry_teal", "ministry_moss", "ministry_maroon"}) {
+                            output.accept(outfit(ArmorItemRegistry.MINISTRY_ROBE_CHEST.get(), office, 1));
+                        }
+                        output.accept(outfit(ArmorItemRegistry.AUROR_ROBE_CHEST.get(), "auror_field", 1));
+                        output.accept(outfit(ArmorItemRegistry.AUROR_ROBE_CHEST.get(), "auror_hit", 1));
+                        output.accept(outfit(ArmorItemRegistry.WIZARD_ROBE_CHEST.get(), "robe_peacock", 0));
+                        output.accept(outfit(ArmorItemRegistry.WAISTCOAT_SUIT_CHEST.get(), "suit_pinstripe", 1));
+                        output.accept(outfit(ArmorItemRegistry.FUR_MANTLE.get(), "fur_rose", 0));
                         output.accept(ArmorItemRegistry.MASTER_MANTLE_CHEST.get());
                         output.accept(outfit(ArmorItemRegistry.MASTER_MANTLE_CHEST.get(), "master_midnight", 0));
                         output.accept(ArmorItemRegistry.SCHOOL_CAPE.get());

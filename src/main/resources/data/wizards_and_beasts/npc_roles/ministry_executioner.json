@@ -1,0 +1,35 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_executioner.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:ritual_robe_chest"
+  },
+  {
+   "item": "wizards_and_beasts:gloves",
+   "livery": "wizards_and_beasts:leather_black"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_executioner.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_executioner.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "axe",
+   "label": "npc.wizards_and_beasts.ministry_executioner.topic.axe",
+   "reply": "npc.wizards_and_beasts.ministry_executioner.reply.axe"
+  },
+  {
+   "id": "appeal",
+   "label": "npc.wizards_and_beasts.ministry_executioner.topic.appeal",
+   "reply": "npc.wizards_and_beasts.ministry_executioner.reply.appeal"
+  }
+ ]
+}

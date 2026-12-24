@@ -16,5 +16,17 @@ public final class ModNetworkMinistry {
                 LicenceOpenS2CPayload.TYPE,
                 LicenceOpenS2CPayload.STREAM_CODEC,
                 ClientPayloadHandlers::handleLicenceOpen);
+        registrar.playToClient(
+                MinistryScreenS2CPayload.TYPE,
+                MinistryScreenS2CPayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleMinistryScreen);
+        registrar.playToServer(
+                TelephoneDialC2SPayload.TYPE,
+                TelephoneDialC2SPayload.STREAM_CODEC,
+                TelephoneDialC2SPayload::handleServer);
+        registrar.playToServer(
+                LiftCallC2SPayload.TYPE,
+                LiftCallC2SPayload.STREAM_CODEC,
+                LiftCallC2SPayload::handleServer);
     }
 }

@@ -70,6 +70,9 @@ class NpcRoleDataTest {
 
     @Test
     void theFirstSettlementIsStaffedAndKnockturnHasItsFence() {
+        Set<String> settled = new HashSet<>(ALL.keySet());
+        // The Ministry's people are the building's: MinistryBlueprintTest holds them to its posts.
+        settled.removeIf(id -> id.startsWith("ministry_"));
         assertEquals(Set.of("keeper", "wandmaker", "apothecary", "scholar", "teller", "borgin", "robemaker", "jokeshop",
                         // Hogsmeade's keepers (H3, 2026-11-25)
                         "honeydukes", "three_broomsticks", "hogs_head", "zonkos", "scrivenshafts",
@@ -80,7 +83,7 @@ class NpcRoleDataTest {
                         "twilfitt", "obscurus", "weasleys",
                         // Azkaban's gate desk, placed by the prison itself
                         "azkaban_warden"),
-                ALL.keySet());
+                settled);
     }
 
     @Test
@@ -91,7 +94,9 @@ class NpcRoleDataTest {
             assertTrue(Files.exists(file), entry.getKey() + " keeps " + location);
             JsonObject presence = JsonParser.parseString(Files.readString(file)).getAsJsonObject().getAsJsonObject("presence");
             if (entry.getValue().entity().isEmpty()) {
-                assertEquals("wizards_and_beasts:" + entry.getKey(), presence.get("host_role").getAsString(), entry.getKey());
+                String role = "wizards_and_beasts:" + entry.getKey();
+                assertTrue(presence.has("host_role") && presence.get("host_role").getAsString().equals(role)
+                        || presence.has("host_roles") && presence.getAsJsonObject("host_roles").has(role), entry.getKey());
                 Set<String> hosts = new HashSet<>();
                 presence.getAsJsonArray("hosts").forEach(host -> hosts.add(host.getAsString()));
                 assertTrue(hosts.contains("wizards_and_beasts:settlement_npc"), entry.getKey());

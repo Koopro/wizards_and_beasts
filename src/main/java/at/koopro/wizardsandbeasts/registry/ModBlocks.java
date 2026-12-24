@@ -228,6 +228,13 @@ public class ModBlocks {
                     () -> BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.BRICKS)
                             .strength(-1.0f, 3600000.0f).noLootTable().noOcclusion()
                             .pushReaction(PushReaction.BLOCK));
+    /** The veil in the arch of the Death Chamber: drawn by its renderer, stopping nobody. No item, nobody carries it off. */
+    public static final DeferredBlock<at.koopro.wizardsandbeasts.ministry.building.veil.DeathVeilBlock> DEATH_VEIL =
+            BLOCKS.registerBlock("death_veil", at.koopro.wizardsandbeasts.ministry.building.veil.DeathVeilBlock::new,
+                    () -> BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLACK)
+                            .sound(net.minecraft.world.level.block.SoundType.WOOL).strength(-1.0f, 3600000.0f)
+                            .noLootTable().noOcclusion().noCollision().lightLevel(state -> 4)
+                            .pushReaction(PushReaction.BLOCK));
     public static final DeferredBlock<at.koopro.wizardsandbeasts.chamber.ChamberGateBlock> CHAMBER_GATE =
             BLOCKS.registerBlock("chamber_gate", at.koopro.wizardsandbeasts.chamber.ChamberGateBlock::new,
                     () -> BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.DARK_PRISMARINE)

@@ -54,7 +54,7 @@ public final class LocationPresence {
             return false;
         }
         if (entity instanceof RoleHost host) {
-            return presence.hostRole().filter(host.hostRole()::equals).isPresent();
+            return presence.admits(host.hostRole());
         }
         if (presence.hostProfession().isEmpty()) {
             return true;
@@ -101,6 +101,17 @@ public final class LocationPresence {
         Entity host = player.level().getEntity(id);
         return host != null && host.isAlive() && player.isAlive() && keeps(presence, host)
                 && player.distanceToSqr(host) <= presence.hostReach() * presence.hostReach() ? host : null;
+    }
+
+    /** Whether the host the player stands at gives this service; true where no host decides it. */
+    public static boolean gives(ServerPlayer player, LocationDefinition def, ServiceOffer offer) {
+        return offer.desks().isEmpty() || !(host(player, def) instanceof RoleHost host)
+                || offer.desks().contains(host.hostRole());
+    }
+
+    /** Whether the host the player stands at deals in {@code part} of the board; true where no host decides it. */
+    public static boolean deals(ServerPlayer player, LocationDefinition def, String part) {
+        return !(host(player, def) instanceof RoleHost host) || def.presence().deals(host.hostRole(), part);
     }
 
     private static boolean atHost(ServerPlayer player, LocationDefinition.Presence presence) {

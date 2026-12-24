@@ -1,0 +1,37 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_improper_use.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:ministry_robe_chest",
+   "livery": "wizards_and_beasts:ministry_maroon",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:spectacles",
+   "livery": "wizards_and_beasts:spectacles_horn"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_improper_use.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_improper_use.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "trace",
+   "label": "npc.wizards_and_beasts.ministry_improper_use.topic.trace",
+   "reply": "npc.wizards_and_beasts.ministry_improper_use.reply.trace"
+  },
+  {
+   "id": "animagi",
+   "label": "npc.wizards_and_beasts.ministry_improper_use.topic.animagi",
+   "reply": "npc.wizards_and_beasts.ministry_improper_use.reply.animagi"
+  }
+ ]
+}

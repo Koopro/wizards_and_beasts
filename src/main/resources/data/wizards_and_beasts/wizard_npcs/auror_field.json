@@ -2,7 +2,7 @@
   "_comment": "The brown coat of the films.",
   "side": "auror",
   "outfit": [
-    { "item": "wizards_and_beasts:travel_coat_chest", "rank": 1 },
+    { "item": "wizards_and_beasts:auror_robe_chest", "livery": "wizards_and_beasts:auror_field", "rank": 1 },
     { "item": "wizards_and_beasts:duty_belt" },
     { "item": "wizards_and_beasts:travel_hat" }
   ],

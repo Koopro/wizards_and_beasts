@@ -1,0 +1,34 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_obliviator.name.0",
+  "npc.wizards_and_beasts.ministry_obliviator.name.1"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:ministry_robe_chest",
+   "livery": "wizards_and_beasts:ministry_teal",
+   "rank": 1
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_obliviator.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_obliviator.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "work",
+   "label": "npc.wizards_and_beasts.ministry_obliviator.topic.work",
+   "reply": "npc.wizards_and_beasts.ministry_obliviator.reply.work"
+  },
+  {
+   "id": "hurt",
+   "label": "npc.wizards_and_beasts.ministry_obliviator.topic.hurt",
+   "reply": "npc.wizards_and_beasts.ministry_obliviator.reply.hurt"
+  }
+ ]
+}

@@ -88,6 +88,10 @@ public class ClientSetup {
         event.registerBlockEntityRenderer(at.koopro.wizardsandbeasts.registry.ModBlockEntities.DIAGON_ARCHWAY.get(),
                 context -> new at.koopro.wizardsandbeasts.client.diagon.DiagonArchwayRenderer());
 
+        // The veil of the Death Chamber: one cloth and its mist over the whole arch (the blocks are INVISIBLE).
+        event.registerBlockEntityRenderer(at.koopro.wizardsandbeasts.registry.ModBlockEntities.DEATH_VEIL.get(),
+                context -> new at.koopro.wizardsandbeasts.client.ministry.veil.DeathVeilRenderer());
+
         // House banners are waving cloth rebuilt every frame — the block itself is RenderShape.INVISIBLE.
         event.registerBlockEntityRenderer(at.koopro.wizardsandbeasts.registry.ModBlockEntities.HOUSE_BANNER.get(),
                 context -> new at.koopro.wizardsandbeasts.client.banner.HouseBannerRenderer());

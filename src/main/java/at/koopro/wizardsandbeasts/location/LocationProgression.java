@@ -160,8 +160,9 @@ public final class LocationProgression {
         long day = today(player);
         TrackRecord record = expireOverdue(player, location, def, recordOf(player, location), day);
         ContractDefinition offered = null;
+        boolean board = LocationPresence.deals(player, def, LocationDefinition.Presence.CONTRACTS);
         for (ContractDefinition candidate : CareerRules.offers(def.standing(), record, seed(player, location), day)) {
-            if (candidate.id().equals(contractId)) {
+            if (board && candidate.id().equals(contractId)) {
                 offered = candidate;
             }
         }
@@ -323,6 +324,11 @@ public final class LocationProgression {
             notThere(player, location);
             return Result.NOT_THERE;
         }
+        if (!LocationPresence.gives(player, def, offer)) {
+            PlayerFeedback.actionBar(player, Component.translatable("location.wizards_and_beasts.other_desk")
+                    .withStyle(ChatFormatting.RED));
+            return Result.NOT_THERE;
+        }
         int tiersAbove = tier(player, location) - def.standing().rankIndex(offer.minTier());
         if (tiersAbove < 0) {
             PlayerFeedback.refuse(player, LocationText.service(serviceId),
@@ -424,7 +430,7 @@ public final class LocationProgression {
         for (ServiceOffer offer : def.services()) {
             LocationService service = LocationServices.get(offer.service());
             int above = tierIndex - standing.rankIndex(offer.minTier());
-            if (service == null) {
+            if (service == null || !LocationPresence.gives(player, def, offer)) {
                 continue;
             }
             if (above < 0) {
@@ -447,7 +453,9 @@ public final class LocationProgression {
             active.add(line(location, contract, progressOf(player, contract, held), daysLeft));
         }
         List<CareerView.ContractLine> offers = new ArrayList<>();
-        for (ContractDefinition contract : CareerRules.offers(standing, record, seed(player, location), day)) {
+        boolean board = LocationPresence.deals(player, def, LocationDefinition.Presence.CONTRACTS);
+        for (ContractDefinition contract : board ? CareerRules.offers(standing, record, seed(player, location), day)
+                : List.<ContractDefinition>of()) {
             offers.add(line(location, contract, 0, contract.durationDays()));
         }
         return new LocationView(location, LocationText.name(location), def.skin().orElse(""),

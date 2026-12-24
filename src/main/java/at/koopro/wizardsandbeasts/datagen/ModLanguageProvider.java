@@ -1003,6 +1003,15 @@ public class ModLanguageProvider extends LanguageProvider {
         add("livery.wizards_and_beasts.ward_crimson", "Crimson ward");
         add("livery.wizards_and_beasts.ministry_plum", "Ministry plum");
         add("livery.wizards_and_beasts.ministry_charcoal", "Ministry charcoal");
+        add("livery.wizards_and_beasts.auror_field", "Field brown");
+        add("livery.wizards_and_beasts.auror_hit", "Hit Wizard burgundy");
+        add("livery.wizards_and_beasts.ministry_teal", "Obliviator teal");
+        add("livery.wizards_and_beasts.ministry_moss", "Ministry moss");
+        add("livery.wizards_and_beasts.ministry_maroon", "Ministry maroon");
+        add("livery.wizards_and_beasts.robe_peacock", "Peacock");
+        add("livery.wizards_and_beasts.dress_rose", "Rose");
+        add("livery.wizards_and_beasts.fur_rose", "Rose");
+        add("livery.wizards_and_beasts.suit_pinstripe", "Pinstripe");
         add("livery.wizards_and_beasts.master_crimson", "Crimson");
         add("livery.wizards_and_beasts.master_midnight", "Midnight");
         add("wardrobe.wizards_and_beasts.rank.healer_coat_chest.1", "Healer");

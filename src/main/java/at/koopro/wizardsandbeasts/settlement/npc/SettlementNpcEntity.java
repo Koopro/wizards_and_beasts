@@ -95,6 +95,12 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
      * @param role the role's id, with its namespace
      */
     public static @Nullable SettlementNpcEntity keeper(ServerLevelAccessor level, String role, BlockPos feet, float yaw) {
+        return keeper(level, role, feet, yaw, 0);
+    }
+
+    /** The same, as the {@code person}-th of the people the role names; beyond the last name it starts over. */
+    public static @Nullable SettlementNpcEntity keeper(ServerLevelAccessor level, String role, BlockPos feet, float yaw,
+                                                       int person) {
         SettlementNpcEntity npc = ModEntities.SETTLEMENT_NPC.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (npc == null) {
             return null;
@@ -107,7 +113,7 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         npc.setRoleId(role);
         NpcRole definition = npc.role();
         if (definition != null && !definition.names().isEmpty()) {
-            npc.setCustomName(Component.translatable(definition.names().getFirst()));
+            npc.setCustomName(Component.translatable(definition.names().get(person % definition.names().size())));
         }
         return npc;
     }

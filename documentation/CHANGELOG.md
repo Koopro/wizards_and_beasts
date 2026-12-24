@@ -1,10 +1,33 @@
 # Changelog
 
-> **Status:** Live, updated as work lands · last changed 2026-12-23.
+> **Status:** Live, updated as work lands · last changed 2026-12-24.
 
 All notable changes to this project are documented in this file.
 
 ## [Unreleased]
+
+### The Ministry of Magic, underground (2026-12-24)
+
+- **Added:** the Ministry stands in a pocket of its own: ten levels, from the Minister's office on level one to Courtroom Ten
+  under the Department of Mysteries, with the Atrium, its fireplaces and the Fountain of Magical Brethren between.
+- **Added:** a red telephone box on a scrap of London pavement, one to a world. Lift the receiver, dial 62442 and it sinks
+  into the Atrium. The Floo address "Ministry of Magic" leads there too. The box in the Atrium takes you back up.
+- **Added:** the ride in the box is one picture: the red door closes over the street, the earth goes by, and the other side
+  shows through the panes before the box is gone. The same on the way up. Nothing can hurt a rider meanwhile.
+- **Added:** the veil in the Death Chamber: a pointed, crumbling arch with a tattered black curtain that stirs in still air, cold
+  mist about it. Whoever goes through is dead, totem or not, and the cloth blows after them. A player's things stay on the dais;
+  creatures and thrown things are gone. Whoever has seen somebody die hears murmuring behind it.
+- **Added:** three lifts between levels one and nine. Level ten is reached on foot, down the steps from level nine.
+- **Added:** 37 Ministry people in 30 roles at their places, with names, clothes and talk of their own. Each desk does its own
+  business: broom licences on level six, the Apparition test two doors on, the Animagus register on level two. The villager
+  clerk still does everything.
+- **Added:** nine new colours for robes, coats, dress robes, fur and suit, seven of them craftable.
+- **Changed:** every case begins with a summons, an Unforgivable Curse's too. The letter says where the Ministry is. A summons is
+  answered in person in Courtroom Ten, in the chair with the chains; the command answers nowhere else.
+- **Changed:** Aurors come only when the time to answer has run out, and then to where the letter found you.
+- **Changed:** the `ministry` module ships as `preview` instead of `disabled`. Existing worlds and existing config files keep
+  their state: `/wandb admin module set ministry preview`.
+- **Changed:** nobody is fined for walking about the Ministry's own building, except behind the black door on level nine.
 
 ### Every shop in Diagon Alley is staffed (2026-12-23)
 

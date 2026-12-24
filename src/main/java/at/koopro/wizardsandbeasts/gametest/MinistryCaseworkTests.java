@@ -195,7 +195,7 @@ public final class MinistryCaseworkTests {
                     int filed = withMinistry(() -> MinistryCasework.examine(auror));
                     check(helper, filed == 1, () -> "examining the scene filed " + filed + " items");
                     Optional<OpenCase> open = data(helper).dossier(caster.getUUID()).openCase();
-                    check(helper, open.isPresent() && open.get().stage() == CaseStage.AURORS_ASSIGNED,
+                    check(helper, open.isPresent() && open.get().stage() == CaseStage.SUMMONED,
                             () -> "the scene and the Muggle did not name the caster: " + open);
                     check(helper, open.get().aurorAt(MinistryTrace.now(helper.getLevel().getServer()))
                                     .filter(auror.getUUID()::equals).isPresent(),
@@ -203,6 +203,10 @@ public final class MinistryCaseworkTests {
                     check(helper, open.get().caseId() > 0L, () -> "a new case has no number");
                 })
                 .thenExecute(() -> {
+                    CaseworkRules.Result early = withMinistry(() -> MinistryCasework.apprehend(auror, caster));
+                    check(helper, !early.ok(), () -> "somebody was taken with the summons still running: " + early);
+                    process(helper, TraceRules.MUGGLE_REPORT_DELAY_TICKS + TraceRules.INQUIRY_TICKS
+                            + CaseRules.SUMMONS_TICKS, caster);
                     CaseworkRules.Result standing = withMinistry(() -> MinistryCasework.apprehend(auror, caster));
                     check(helper, standing == CaseworkRules.Result.NOT_DOWNED,
                             () -> "a suspect on their feet was taken: " + standing);

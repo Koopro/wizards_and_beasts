@@ -246,13 +246,67 @@ Lore: the three-cornered tower is the fifth film's (OFFICIAL SUPPLEMENTARY). Ekr
 in his fortress are Pottermore's; the graveyard outside the wall is Goblet of Fire's; the wand desk and the portcullises
 are Hogwarts Mystery's (all as cited on harrypotter.fandom.com/wiki/Azkaban). The chambers and room plans are ORIGINAL DESIGN.
 
+### 4f. The Ministry, drawn once (2026-12-24)
+
+`ministry/building/blueprint/MinistryBlueprint` draws ten levels in plain Java (102 x 128 x 42 blocks); `MinistryBuilding` copies
+them into the void dimension `wizards_and_beasts:ministry_of_magic` when a server starts without them. Bump
+`MinistryBuilding.LAYOUT` when the drawing changes: the pocket is rebuilt and its staff replaced.
+
+| Level | What stands there | Desks that do something |
+|---|---|---|
+| 1 | the Minister, the secretary, the Senior Undersecretary | courier parcels, `ministry_access` papers |
+| 2 | Auror Headquarters, Improper Use of Magic, head of department | notices, Defence lessons; Animagus register, `restricted_magic` |
+| 3 | Obliviators, the Muggle-Worthy Excuse Committee | |
+| 4 | Beast Division, Werewolf Registry, the disposal room | notices, `dangerous_creatures` |
+| 5 | council table, trading standards | History lessons; notices, `restricted_substances`, `magical_commerce` |
+| 6 | Floo, brooms, Portkeys, Apparition | `broom`; the weekly Portkey; the Apparition test |
+| 7 | Games and Sports, Ludicrous Patents | |
+| 8 | Atrium: twelve fires, fountain, gates, wand desk, café, lifts | café |
+| 9 | the black door, the round room, prophecies, time, the veil | |
+| 10 | Courtroom Ten, holding cells; on foot from level nine | a summons (`MINISTRY_LAW.md`) |
+
+`locations/ministry.json` lists the roles under `presence.host_roles`, each with the parts of the board it deals in (`market`,
+`contracts`), and a service names its `desks`. A host without a role, the villager clerk, deals in everything.
+
+The way in is `structure_set/telephone_box` (`one_per_world`, 20 to 60 chunks out) or the Floo address "Ministry of Magic". The
+way out is the box in the Atrium, any of its fires, or a fall through a wall, which ends in the Atrium. Nobody but a creative
+player changes a block. With the module off the line is dead and the fire closed; whoever is inside can leave.
+
+**The ride.** `BoxDepartureScreen` closes the door over the world (0.5 s), only then the number goes to the server (or, going up,
+`MinistryDepartures` lets go of the rider); `MinistryDescentScreen` is the ride itself (at least 1.3 s, longer while the level is not
+ready) and fades over 0.7 s, earth before door. A rider cannot be hurt for 60 ticks after the journey, except by what bypasses
+invulnerability.
+
+**The veil** (`ministry/building/veil`). Every block of the arch's opening is a `death_veil`; the one with `main=true` has the block
+entity, whose renderer draws the whole cloth (one mesh, both faces) and fourteen wisps of mist. `DeathVeil.pass` runs on the server.
+Damage type `beyond_the_veil` bypasses armour, totem and the Elixir of Life; creative players, spectators and the staff are left alone.
+
+| | |
+|---|---|
+| CANON, *Order of the Phoenix* ch. 34 and 35 | a sunken stone pit with a dais; an ancient, cracked, pointed arch without a wall; a tattered black curtain that sways in still air; Harry and Luna hear murmuring, the others do not; Sirius falls through, the veil flutters as in a high wind and falls back, and nothing comes out on the other side |
+| Film | thin mist in the arch instead of cloth; here it drifts about the cloth |
+| INTERPRETATION | who hears it: whoever has seen death (the thestrals' `witnessed_death`). A player's things stay before the arch |
+| ORIGINAL DESIGN | the arch's measurements, the fallen stone, creatures and thrown things vanish |
+
+There is no world behind it: nobody in the books goes there and comes back. Sources (checked 2026-12-24):
+harrypotter.com/fact-file/objects/the-veil, harrypotter.com/features/10-things-we-love-about-order-of-the-phoenix,
+harry-potter-compendium.fandom.com/wiki/Death_Chamber, harrypotter.fandom.com/wiki/Veil and /wiki/Death_Chamber.
+
+`MinistryBlueprintTest` walks from the telephone box to every post and to the dock. `WB_MINISTRY_WALK=1` photographs it.
+
+Lore (harrypotter.fandom.com, checked 2026-12-23): the levels and their departments, the box and its number, the fountain's five
+figures, the lifts that end at nine and the steps to the courtrooms are Order of the Phoenix's chapters 7 and 8 (CANON), the
+rooms of the Department of Mysteries chapters 34 and 35 (CANON). The black and gilt tiles follow the films (OFFICIAL
+SUPPLEMENTARY). Which office stands beside which, the furniture, a wizard at the lift and who sells which licence
+are ORIGINAL DESIGN.
+
 ## 5. Roadmap for the remaining places
 
 Each row is what the place needs **in the framework's terms**. Blockers come first; the module stays where it is.
 
 | Place | Presence | Hosts / services | Activities to add (one hook each) | Blockers first |
 |---|---|---|---|---|
-| **Ministry** | `landmark/ministry` (already the trespass rule) | Licence office (endorse, replace a lost scroll), registration (Animagus), hearing desk (answer a summons, pay a fine) — services wrapping `LicenceUpgrade`, `MinistryFines`, `/ministry summons answer` | `LICENCE_ENDORSED`, `CASE_CLOSED`, `FINE_PAID`; Auror contracts count `CASE_CLOSED` | Module DISABLED by design; a Ministry clerk entity (or villager profession) as host |
+| **Ministry** | the building (§4f) | Paying a fine at a desk; visiting hours for the holding cells | `LICENCE_ENDORSED`, `CASE_CLOSED`, `FINE_PAID`; Auror contracts count `CASE_CLOSED` | — |
 | **Azkaban** | `structure: azkaban_fortress` | Warden's office: visit a prisoner, deliver evidence, post bail | `PRISONER_VISITED`, `ESCAPE_REPORTED`; Auror investigation contracts | Visits and bail; the gate desk, its warden and served sentences exist (§4e, `MINISTRY_LAW.md`) |
 | **Chamber of Secrets** | `structure: chamber_of_secrets` | — (a dungeon, not a shop) | `CHAMBER_ENTERED`, `CHAMBER_PUZZLE_SOLVED`, `BASILISK_SLAIN`; Curse-Breaker / Magizoologist contracts | Real NBT with a hidden entrance, Parseltongue / clue puzzle blocks, hazards; per-Chamber repeat rule already exists (`ChamberBasilisk` slain record) |
 | **Diagon Alley / Hogsmeade** | `landmark/diagon_alley`, `landmark/hogsmeade` | Shop services (sell sweets, potion ingredients, robes) with stock that rotates daily; seasonal stock by in-game date | `PURCHASE`, `SEASONAL_EVENT`; relationships = standing per shop file | A shopkeeper host entity or villager profession; a stock/price data type |

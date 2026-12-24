@@ -1,0 +1,37 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_trading_standards.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:ministry_robe_chest",
+   "livery": "wizards_and_beasts:ministry_moss",
+   "rank": 1
+  },
+  {
+   "item": "wizards_and_beasts:spectacles",
+   "livery": "wizards_and_beasts:spectacles_horn"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_trading_standards.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_trading_standards.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "carpets",
+   "label": "npc.wizards_and_beasts.ministry_trading_standards.topic.carpets",
+   "reply": "npc.wizards_and_beasts.ministry_trading_standards.reply.carpets"
+  },
+  {
+   "id": "restricted",
+   "label": "npc.wizards_and_beasts.ministry_trading_standards.topic.restricted",
+   "reply": "npc.wizards_and_beasts.ministry_trading_standards.reply.restricted"
+  }
+ ]
+}

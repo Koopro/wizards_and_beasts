@@ -77,6 +77,20 @@ public final class ClientScreenHooks {
                 new at.koopro.wizardsandbeasts.client.ministry.gui.MinistryLicenceScreen(offHand));
     }
 
+    public static void openLiftScreen() {
+        Minecraft.getInstance().setScreen(new at.koopro.wizardsandbeasts.client.ministry.gui.LiftScreen());
+    }
+
+    public static void openTelephoneScreen(net.minecraft.core.BlockPos box) {
+        Minecraft.getInstance().setScreen(new at.koopro.wizardsandbeasts.client.ministry.gui.TelephoneScreen(box));
+    }
+
+    /** The box in the Atrium closes its door; the server sends its rider up a moment later. */
+    public static void openBoxDepartureScreen() {
+        Minecraft.getInstance().setScreen(
+                new at.koopro.wizardsandbeasts.client.ministry.gui.BoxDepartureScreen(false, () -> {}));
+    }
+
     public static void openErisedScreen(at.koopro.wizardsandbeasts.artefact.erised.ErisedVisionS2CPayload vision) {
         Minecraft.getInstance().setScreen(new at.koopro.wizardsandbeasts.client.artefact.ErisedScreen(vision));
     }

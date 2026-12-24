@@ -1,0 +1,35 @@
+{
+ "location": "wizards_and_beasts:ministry",
+ "names": [
+  "npc.wizards_and_beasts.ministry_patents_clerk.name.0"
+ ],
+ "outfit": [
+  {
+   "item": "wizards_and_beasts:scholar_gown_chest"
+  },
+  {
+   "item": "wizards_and_beasts:spectacles",
+   "livery": "wizards_and_beasts:spectacles_wire"
+  }
+ ],
+ "greetings": [
+  {
+   "text": "npc.wizards_and_beasts.ministry_patents_clerk.greet.default"
+  },
+  {
+   "text": "npc.wizards_and_beasts.ministry_patents_clerk.greet.other"
+  }
+ ],
+ "topics": [
+  {
+   "id": "strangest",
+   "label": "npc.wizards_and_beasts.ministry_patents_clerk.topic.strangest",
+   "reply": "npc.wizards_and_beasts.ministry_patents_clerk.reply.strangest"
+  },
+  {
+   "id": "mine",
+   "label": "npc.wizards_and_beasts.ministry_patents_clerk.topic.mine",
+   "reply": "npc.wizards_and_beasts.ministry_patents_clerk.reply.mine"
+  }
+ ]
+}

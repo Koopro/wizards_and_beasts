@@ -611,6 +611,18 @@ public final class ClientPayloadHandlers {
                 ClientScreenHooksInvoker.invoke("openLicenceScreen", boolean.class, pkt.offHand()));
     }
 
+    public static void handleMinistryScreen(at.koopro.wizardsandbeasts.network.ministry.MinistryScreenS2CPayload pkt,
+                                            IPayloadContext ctx) {
+        ctx.enqueueWork(() -> {
+            switch (pkt.kind()) {
+                case LIFT -> ClientScreenHooksInvoker.invoke("openLiftScreen");
+                case GOING_UP -> ClientScreenHooksInvoker.invoke("openBoxDepartureScreen");
+                case TELEPHONE -> ClientScreenHooksInvoker.invoke("openTelephoneScreen",
+                        net.minecraft.core.BlockPos.class, pkt.pos());
+            }
+        });
+    }
+
     public static void handleMirrorOpen(at.koopro.wizardsandbeasts.network.trinket.MirrorOpenS2CPayload pkt,
                                         IPayloadContext ctx) {
         ctx.enqueueWork(() -> ClientScreenHooksInvoker.invoke("openMirrorViewScreen",
