@@ -621,6 +621,9 @@ public final class DiagonWalkCapture {
                 new Step("", 300, DiagonWalkCapture::toThePlains),
                 new Step("", 160, DiagonWalkCapture::toTheKerb),
                 new Step("", 24, p -> {
+                    // It ships off: on for this walk only, nothing is stored.
+                    at.koopro.wizardsandbeasts.module.ModuleManager.overrideCached(at.koopro.wizardsandbeasts.module.Module.KNIGHT_BUS,
+                            at.koopro.wizardsandbeasts.module.ModuleState.ENABLED);
                     camera(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
                     LOGGER.info("Diagon walk: why not: {}", at.koopro.wizardsandbeasts.travel.knightbus.KnightBus.notHere(p));
                     at.koopro.wizardsandbeasts.travel.knightbus.KnightBus.hail(p, true);

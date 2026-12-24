@@ -116,6 +116,11 @@ public final class KnightBus {
 
     private KnightBus() {}
 
+    /** Whether the bus runs in this world at all. */
+    public static boolean runs() {
+        return ModuleManager.isEnabled(Module.KNIGHT_BUS) && ModuleManager.isEnabled(Module.SETTLEMENTS);
+    }
+
     private static BusPass pass(ServerPlayer player) {
         return player.getData(ModAttachments.BUS_PASS.get());
     }
@@ -152,7 +157,7 @@ public final class KnightBus {
 
     /** Why it would not come for {@code player} where they stand, or null if it would. */
     public static @Nullable Component notHere(ServerPlayer player) {
-        if (!ModuleManager.isEnabled(Module.SETTLEMENTS)) {
+        if (!runs()) {
             return why("closed");
         }
         if (!(player.getMainHandItem().getItem() instanceof WandItem) || player.isUsingItem() || player.isSpectator()) {
@@ -248,7 +253,7 @@ public final class KnightBus {
 
     /** Takes a seat for {@code stop}. Nothing is paid until the bus leaves. */
     static boolean board(ServerPlayer player, KnightBusEntity bus, BusStop stop) {
-        Component refusal = cannot(player, stop);
+        Component refusal = runs() ? cannot(player, stop) : why("closed");
         if (refusal == null) {
             refusal = notThem(player);
         }
@@ -347,7 +352,7 @@ public final class KnightBus {
                 RIDES.remove(one.getKey());
             }
         }
-        if (now % LOOK_TICKS == 0 && ModuleManager.isEnabled(Module.SETTLEMENTS)) {
+        if (now % LOOK_TICKS == 0 && runs()) {
             server.overworld().players().forEach(KnightBus::lookAround);
         }
     }

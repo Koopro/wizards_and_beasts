@@ -53,6 +53,8 @@ public final class ModuleDependencies {
     private static final List<Edge> EDGES = List.of(
             new Edge(Module.APPARITION, Module.PLAYER_ABILITIES, Kind.REQUIRES,
                     "ApparitionServerLogic.evaluateStart refuses unless both are on"),
+            new Edge(Module.KNIGHT_BUS, Module.SETTLEMENTS, Kind.REQUIRES,
+                    "KnightBus.runs: notHere and board refuse unless both are on"),
             new Edge(Module.MINISTRY, Module.GRINGOTTS, Kind.PARTIAL,
                     "MinistryFines.isActive: no vault to bill, no fines"),
             new Edge(Module.BESTIARY, Module.MAGIZOOLOGY, Kind.PARTIAL,

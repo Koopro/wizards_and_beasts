@@ -8,14 +8,21 @@ import at.koopro.wizardsandbeasts.equipment.EquipmentVisibility;
 import at.koopro.wizardsandbeasts.equipment.curios.CuriosEquipment;
 import at.koopro.wizardsandbeasts.heritage.werewolf.WerewolfEquipment;
 import at.koopro.wizardsandbeasts.item.armor.RobeHood;
+import at.koopro.wizardsandbeasts.module.Module;
+import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.registry.ArmorItemRegistry;
 import at.koopro.wizardsandbeasts.registry.DarkArtefactItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import at.koopro.wizardsandbeasts.registry.TrinketItemRegistry;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -29,7 +36,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NullMarked;
 
+import java.io.IOException;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.retire;
@@ -193,6 +207,24 @@ final class EquipmentTests {
         }
     }
 
+    /** Whether every module a recipe file asks for is on. */
+    private static boolean open(Resource recipe) {
+        try (Reader reader = recipe.openAsReader()) {
+            JsonArray conditions = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("neoforge:conditions");
+            if (conditions != null) {
+                for (JsonElement condition : conditions) {
+                    JsonElement module = condition.getAsJsonObject().get("module");
+                    if (module != null && !ModuleManager.isEnabled(Module.valueOf(module.getAsString()))) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        } catch (IOException unreadable) {
+            throw new UncheckedIOException(unreadable);
+        }
+    }
+
     /**
      * WARDROBE_RENAISSANCE E2/E4. The recipe half is the positive control for "no parse error in the log":
      * the server must actually hold every wardrobe recipe file, not merely not complain about them.
@@ -200,19 +232,25 @@ final class EquipmentTests {
     private static void wardrobeRecipesAndSlots(GameTestHelper helper) {
         ServerPlayer player = wearer(helper, "WardrobeSlots");
         try {
-            long loaded = helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
+            Set<Identifier> loaded = helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
                     .map(holder -> holder.id().identifier())
                     .filter(id -> id.getNamespace().equals(at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID)
                             && id.getPath().startsWith("wardrobe/"))
-                    .count();
+                    .collect(Collectors.toSet());
             // Against the files actually shipped, not a hand-kept number: the pin said 51 from the first
-            // wardrobe pass and went stale when Wardrobe 2.0 grew it to 141.
-            long shipped = helper.getLevel().getServer().getResourceManager()
-                    .listResources("recipe/wardrobe", file -> file.getPath().endsWith(".json")).keySet().stream()
-                    .filter(id -> id.getNamespace().equals(at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID))
-                    .count();
-            check(helper, shipped > 0 && loaded == shipped,
-                    () -> "the server holds " + loaded + " wardrobe recipes of the " + shipped + " shipped");
+            // wardrobe pass and went stale when Wardrobe 2.0 grew it to 141. A recipe of a module that is off
+            // (the Knight Bus conductor's clothes) must be missing, every other one there.
+            Set<Identifier> shipped = new HashSet<>();
+            helper.getLevel().getServer().getResourceManager()
+                    .listResources("recipe/wardrobe", file -> file.getPath().endsWith(".json")).forEach((file, resource) -> {
+                        if (file.getNamespace().equals(at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID) && open(resource)) {
+                            shipped.add(file.withPath(path -> path.substring("recipe/".length(), path.length() - ".json".length())));
+                        }
+                    });
+            check(helper, !shipped.isEmpty() && loaded.equals(shipped), () -> "the server holds " + loaded.size()
+                    + " wardrobe recipes, " + shipped.size() + " should be there; not in both: "
+                    + Stream.concat(loaded.stream().filter(id -> !shipped.contains(id)),
+                            shipped.stream().filter(id -> !loaded.contains(id))).toList());
 
             check(helper, CuriosEquipment.equip(player, "necklace", new ItemStack(ArmorItemRegistry.SCARF.get())),
                     () -> "a scarf did not enter the necklace slot");

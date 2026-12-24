@@ -268,6 +268,7 @@ final class TravellerTests {
         after(helper, 10, () -> {
             ServerLevel level = helper.getLevel();
             long shift = shiftWith(helper, 100, cell);
+            check(helper, !at.koopro.wizardsandbeasts.travel.knightbus.KnightBus.runs(), () -> "the bus runs, and they are to come without it");
             SettlementNpcEntity npc = meet(helper, shift);
             double far = Math.sqrt(npc.blockPosition().distSqr(player.blockPosition()));
             check(helper, far >= 40.0 && far <= 81.0, () -> "came " + far + " blocks from the player");

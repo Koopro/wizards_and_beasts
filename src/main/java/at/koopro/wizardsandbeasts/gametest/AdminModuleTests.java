@@ -236,6 +236,13 @@ public final class AdminModuleTests {
             set(server, Module.PLAYER_ABILITIES, ModuleState.DISABLED);
             check(helper, ApparitionServerLogic.evaluateStart(traveller) == ApparitionStartResult.REJECTED_MODULE_OFF,
                     () -> "Apparition ran without Player abilities");
+            // REQUIRES: no Knight Bus without the settlements.
+            set(server, Module.KNIGHT_BUS, ModuleState.ENABLED);
+            set(server, Module.SETTLEMENTS, ModuleState.DISABLED);
+            check(helper, !at.koopro.wizardsandbeasts.travel.knightbus.KnightBus.runs(), () -> "the Knight Bus ran without Settlements");
+            set(server, Module.SETTLEMENTS, ModuleState.ENABLED);
+            set(server, Module.KNIGHT_BUS, ModuleState.ENABLED);
+            check(helper, at.koopro.wizardsandbeasts.travel.knightbus.KnightBus.runs(), () -> "the Knight Bus did not resume");
             // PARTIAL: the Ministry keeps running but issues no fines without Gringotts.
             set(server, Module.MINISTRY, ModuleState.ENABLED);
             set(server, Module.GRINGOTTS, ModuleState.DISABLED);

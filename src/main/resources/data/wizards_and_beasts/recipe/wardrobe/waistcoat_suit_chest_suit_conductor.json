@@ -1,4 +1,10 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "KNIGHT_BUS"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [

@@ -256,7 +256,8 @@ public class KnightBusEntity extends Entity implements GeoEntity {
                 if (getPassengers().isEmpty()) {
                     boarded = -1;
                 }
-                if (boarded >= 0 ? phaseTicks - boarded >= BOARDING_TICKS : phaseTicks >= waits) {
+                // Switched off meanwhile, it waits for nobody; whoever has a seat already still gets there.
+                if (boarded < 0 && !KnightBus.runs() || boarded >= 0 ? phaseTicks - boarded >= BOARDING_TICKS : phaseTicks >= waits) {
                     KnightBus.departs(this);
                     enter(Phase.LEAVING);
                 }

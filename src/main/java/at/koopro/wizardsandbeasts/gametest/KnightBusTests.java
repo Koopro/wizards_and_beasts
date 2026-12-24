@@ -4,6 +4,7 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.azkaban.prison.PrisonerState;
 import at.koopro.wizardsandbeasts.location.LocationProgression;
 import at.koopro.wizardsandbeasts.module.Module;
+import at.koopro.wizardsandbeasts.module.ModuleDefaults;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.module.ModuleState;
 import at.koopro.wizardsandbeasts.network.travel.BusRideS2CPayload;
@@ -89,6 +90,12 @@ final class KnightBusTests {
         tests.addAlone("knight_bus_is_free_without_gringotts",
                 "knight bus: with the bank closed nobody pays",
                 KnightBusTests::free, LONG);
+        tests.addAlone("knight_bus_ships_off",
+                "knight bus: as shipped, with the settlements on, the wand hand brings no bus and says that none runs",
+                KnightBusTests::shipsOff, LONG);
+        tests.addAlone("knight_bus_switched_off_meanwhile",
+                "knight bus: switched off, a standing bus takes nobody and leaves; who has a seat still arrives and has paid",
+                KnightBusTests::switchedOff, LONG);
     }
 
     // ---- the scene
@@ -126,7 +133,7 @@ final class KnightBusTests {
     }
 
     private static void scene(GameTestHelper helper) {
-        scene(helper, Module.SETTLEMENTS, Module.GRINGOTTS, Module.WANDS_AND_SPELLS);
+        scene(helper, Module.SETTLEMENTS, Module.KNIGHT_BUS, Module.GRINGOTTS, Module.WANDS_AND_SPELLS);
     }
 
     private static void after(GameTestHelper helper, int ticks, Runnable what) {
@@ -466,7 +473,7 @@ final class KnightBusTests {
     }
 
     private static void free(GameTestHelper helper) {
-        scene(helper, Module.SETTLEMENTS, Module.WANDS_AND_SPELLS);
+        scene(helper, Module.SETTLEMENTS, Module.KNIGHT_BUS, Module.WANDS_AND_SPELLS);
         ModuleState bank = ModuleManager.state(Module.GRINGOTTS);
         ModuleManager.overrideCached(Module.GRINGOTTS, ModuleState.DISABLED);
         WizardTestSupport.atEnd(helper, () -> ModuleManager.overrideCached(Module.GRINGOTTS, bank));
@@ -483,6 +490,56 @@ final class KnightBusTests {
                 check(helper, flat(player.position(), there) < 12.0 && knuts(player) == purse,
                         () -> "at " + player.position() + ", paid " + (purse - knuts(player)));
                 helper.succeed();
+            });
+        });
+    }
+
+    private static void shipsOff(GameTestHelper helper) {
+        scene(helper, Module.SETTLEMENTS, Module.WANDS_AND_SPELLS);
+        BlockPos feet = meadow(helper, 0);
+        ServerPlayer player = witch(helper, feet, "Waiting");
+        after(helper, 5, () -> {
+            check(helper, ModuleDefaults.shipped(Module.KNIGHT_BUS) == ModuleState.DISABLED
+                    && ModuleManager.state(Module.KNIGHT_BUS) == ModuleState.DISABLED,
+                    () -> "a new world has it " + ModuleManager.state(Module.KNIGHT_BUS));
+            refused(helper, player, "closed");
+            KnightBus.hail(player, true);
+        });
+        after(helper, 80, () -> {
+            check(helper, buses(helper, feet).isEmpty(), () -> "it came all the same");
+            helper.succeed();
+        });
+    }
+
+    private static void switchedOff(GameTestHelper helper) {
+        // Not leased: a lease would put the module back on at once.
+        scene(helper, Module.SETTLEMENTS, Module.GRINGOTTS, Module.WANDS_AND_SPELLS);
+        WizardTestSupport.atEnd(helper, () -> ModuleManager.overrideCached(Module.KNIGHT_BUS, ModuleState.DISABLED));
+        ModuleManager.overrideCached(Module.KNIGHT_BUS, ModuleState.ENABLED);
+        BlockPos here = meadow(helper, 0);
+        BlockPos there = meadow(helper, ROAD);
+        ServerPlayer player = witch(helper, here, "Latecomer");
+        long purse = knuts(player);
+        after(helper, 10, () -> KnightBus.summon(player));
+        after(helper, 10 + HERE, () -> {
+            KnightBusEntity bus = called(helper, player);
+            knows(player, BusStop.HOGSMEADE, there);
+            ModuleManager.overrideCached(Module.KNIGHT_BUS, ModuleState.DISABLED);
+            check(helper, !press(player, "hogsmeade") && player.getVehicle() == null, () -> "it still takes riders");
+            after(helper, 60, () -> {
+                check(helper, bus.isRemoved() && knuts(player) == purse, () -> "it is still " + bus.phase());
+                ModuleManager.overrideCached(Module.KNIGHT_BUS, ModuleState.ENABLED);
+                KnightBus.summon(player);
+                after(helper, HERE, () -> {
+                    called(helper, player);
+                    check(helper, press(player, "hogsmeade"), () -> "no seat");
+                    ModuleManager.overrideCached(Module.KNIGHT_BUS, ModuleState.DISABLED);
+                    after(helper, 260, () -> {
+                        check(helper, flat(player.position(), there) < 12.0 && knuts(player) < purse,
+                                () -> "at " + player.position() + ", paid " + (purse - knuts(player)));
+                        helper.succeed();
+                    });
+                });
             });
         });
     }

@@ -12,7 +12,7 @@ the read cache every gate asks.
 
 | Piece | Where | Notes |
 |---|---|---|
-| Modules | `module/Module.java` | 29 enum constants; registration is never gated, only access |
+| Modules | `module/Module.java` | 31 enum constants; registration is never gated, only access |
 | States | `ModuleState` | DISABLED, ENABLED, PREVIEW (access + "preview" marker), COMING_SOON (roadmap marker, never operator-settable) |
 | Authority | `ModuleStateData` (overworld SavedData) | seeded from `ModuleDefaults.configuredDefault` (config `moduleDefaults.*`, else shipped) on first access |
 | Write path | `ModuleStateService.setState/setSetting` | persists, refreshes the cache, broadcasts, reloads datapacks when a state changed (recipe conditions) |
@@ -30,6 +30,7 @@ Only edges the game already enforces, each citing its gate:
 | Dependent | Dependency | Kind | Enforced by |
 |---|---|---|---|
 | Apparition | Player abilities | REQUIRES | `ApparitionServerLogic.evaluateStart` refuses unless both are on |
+| Knight Bus | Settlements | REQUIRES | `KnightBus.runs`: `notHere` and `board` refuse unless both are on |
 | Ministry | Gringotts | PARTIAL | `MinistryFines.isActive`: no vault to bill, no fines |
 | Bestiary | Magizoology | PARTIAL | `BestiaryHarvestLootModifier.isActive`: study-gated drops need both |
 | Magizoology | Bestiary | PARTIAL | same |

@@ -164,6 +164,15 @@ class DisabledModuleContentGateTest {
         }
     }
 
+    /** The conductor's things belong to no module as items, but nobody makes them where no bus runs. */
+    @Test
+    void theConductorsClothesAreMadeOnlyWhereTheBusRuns() throws IOException {
+        for (String name : List.of("conductor_cap", "waistcoat_suit_chest_suit_conductor")) {
+            Path recipe = RECIPES.resolve("wardrobe").resolve(name + ".json");
+            assertTrue(gatedOn(JsonParser.parseString(Files.readString(recipe)).getAsJsonObject(), Module.KNIGHT_BUS), name);
+        }
+    }
+
     /** Hand-authored progression must not hand a player a goal their install cannot reach. */
     @Test
     void noAuthoredAdvancementRequiresDisabledModuleContent() throws IOException {
@@ -196,7 +205,8 @@ class DisabledModuleContentGateTest {
         assertEquals(ModuleState.DISABLED, ModuleDefaults.shipped(Module.DARK_ARTS),
                 "DARK_ARTS must ship DISABLED — see KNOWN_ISSUES for why");
         assertEquals(ModuleState.PREVIEW, ModuleDefaults.shipped(Module.MINISTRY));
-        for (Module module : List.of(Module.MINISTRY, Module.DARK_ARTS)) {
+        assertEquals(ModuleState.DISABLED, ModuleDefaults.shipped(Module.KNIGHT_BUS), "the Knight Bus ships off");
+        for (Module module : List.of(Module.MINISTRY, Module.DARK_ARTS, Module.KNIGHT_BUS)) {
             assertTrue(ModuleDefaults.shipped(module).isOperatorSettable(), module + " must stay switchable");
         }
     }

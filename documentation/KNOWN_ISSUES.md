@@ -54,8 +54,9 @@ New builds leave chunks free to unload. Existing forced chunks stay in place bec
 | Module | Why |
 |---|---|
 | `DARK_ARTS` | Dark-arts gating layer. Off, so the content it would gate falls back to whatever other module owns it. |
+| `KNIGHT_BUS` | The Knight Bus is built and covered by tests, and ships off by choice. `/wandb admin module set knight_bus preview` turns it on (needs `SETTLEMENTS`). A ride by two real players over a network has not been tried. |
 
-Dark Arts ships off. Tests cover disabled structure generation, module-gated
+Dark Arts and the Knight Bus ship off. Tests cover disabled structure generation, module-gated
 recipes and creative tab filtering. The Chamber gate is tested with the module explicitly disabled.
 
 No hand-authored advancement references disabled-module content, and that is now a test too.

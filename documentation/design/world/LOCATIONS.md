@@ -426,7 +426,9 @@ come out.
 ### 4k. The Knight Bus (2026-12-24)
 
 `travel/knightbus`. The bus is an entity that is only there while somebody needs it; the board is a location like any other, kept by the
-conductor on its platform (`locations/knight_bus.json`, Settlements module).
+conductor on its platform (`locations/knight_bus.json`). It has its own module, `KNIGHT_BUS`, which ships **disabled** and needs `SETTLEMENTS`:
+`/wandb admin module set knight_bus preview` turns it on. Switched off, a standing bus takes nobody more and leaves; whoever has a seat still
+arrives.
 
 - `KnightBusKey` says when the key goes down and up; `KnightBus.hail` counts two seconds on the server while everybody sees the gesture
   (`PlayerGesture.HAIL`), then looks for a place with `BusGround`: dry, level within a block, under the sky, the platform to the caller.

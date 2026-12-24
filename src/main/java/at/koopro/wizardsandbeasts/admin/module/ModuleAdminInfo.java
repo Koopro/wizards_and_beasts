@@ -48,6 +48,7 @@ public final class ModuleAdminInfo {
         HOME.put(Module.FLOO_NETWORK, AdminCategory.TRAVEL);
         HOME.put(Module.APPARITION, AdminCategory.TRAVEL);
         HOME.put(Module.BROOM_FLIGHT, AdminCategory.TRAVEL);
+        HOME.put(Module.KNIGHT_BUS, AdminCategory.TRAVEL);
         HOME.put(Module.MINISTRY, AdminCategory.MINISTRY);
         HOME.put(Module.GRINGOTTS, AdminCategory.ECONOMY);
         HOME.put(Module.AZKABAN, AdminCategory.WORLD);

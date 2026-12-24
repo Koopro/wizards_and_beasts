@@ -108,5 +108,11 @@ public enum Module {
      * <p>A new constant, so a world saved before it existed picks it up from the config default
      * ({@code ModuleStateData.ofCodec}), which is how an upgraded world gets hamlets in land not yet explored.
      */
-    SETTLEMENTS
+    SETTLEMENTS,
+    /**
+     * The Knight Bus: hailing it, its board and the places it learns. Ships off. A standing bus takes nobody more and
+     * leaves when this is switched off; whoever is already on board still arrives. The travellers on the open road
+     * belong to {@link #SETTLEMENTS} and do not care about this switch, but the bus cannot run without that module.
+     */
+    KNIGHT_BUS
 }

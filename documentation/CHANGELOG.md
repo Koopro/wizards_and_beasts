@@ -8,13 +8,15 @@ All notable changes to this project are documented in this file.
 
 ### The Knight Bus (2026-12-24)
 
+- **Ships off.** The bus has a module of its own, `KNIGHT_BUS`, disabled in new and in existing worlds. An operator turns it on with
+  `/wandb admin module set knight_bus preview`. The travellers below do not need it.
 - **Added:** the Knight Bus. Wand in hand, under the open sky of the Overworld, hold `Y` for two seconds: with a bang a violently purple
-  triple-decker comes down beside you, by day and by night. It changes no block and hurts nobody. Needs the Settlements module.
+  triple-decker comes down beside you, by day and by night. It changes no block and hurts nobody. Needs the Settlements module as well.
 - **Added:** its conductor sells eleven Sickles for a seat, thirteen with hot chocolate (ten seconds of Regeneration, and warm), fifteen
   for a bed: you arrive rested, and the Phantoms with nothing to say. Without Gringotts it is free.
 - **Added:** it goes to the Leaky Cauldron, to Hogsmeade, the Ministry's telephone box and the last hamlet, each once you have been there, to your
   bed and to the world's spawn. No licence, no age limit, and nobody asks a wanted wizard's name. Five minutes between two rides.
-- **Added:** a conductor's cap, and the waistcoat suit in his purple.
+- **Added:** a conductor's cap, and the waistcoat suit in his purple; both can be crafted while the module is on.
 
 ### Travellers (2026-12-24)
 
