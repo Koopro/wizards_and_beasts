@@ -26,6 +26,7 @@ public final class LocationServices {
         at.koopro.wizardsandbeasts.location.knockturn.FenceServices.register(LocationServices::register);
         at.koopro.wizardsandbeasts.knockturn.KnockturnServices.register(LocationServices::register);
         at.koopro.wizardsandbeasts.settlement.street.StreetServices.register(LocationServices::register);
+        at.koopro.wizardsandbeasts.settlement.road.TravellerServices.register(LocationServices::register);
         at.koopro.wizardsandbeasts.ministry.licence.LicenceOffice.register(LocationServices::register);
         at.koopro.wizardsandbeasts.education.LessonServices.register(LocationServices::register);
         at.koopro.wizardsandbeasts.travel.TravelServices.register(LocationServices::register);

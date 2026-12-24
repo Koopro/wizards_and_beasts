@@ -9,6 +9,7 @@ import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
 import at.koopro.wizardsandbeasts.settlement.SettlementNames;
+import at.koopro.wizardsandbeasts.settlement.road.Travellers;
 import at.koopro.wizardsandbeasts.settlement.street.StreetTalk;
 import at.koopro.wizardsandbeasts.snatcher.camp.SnatcherCaptives;
 import at.koopro.wizardsandbeasts.travel.courier.CourierService;
@@ -46,6 +47,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -334,11 +336,18 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         player.sendSystemMessage(Component.translatable("npc.wizards_and_beasts.says", getDisplayName(), line));
     }
 
-    /** Whoever deals in the woods does not duel: struck by somebody, they are gone, and their goods with them. */
+    /**
+     * Whoever deals in the woods or walks the open road does not duel: struck by somebody, they are gone, and their goods
+     * with them.
+     */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         NpcRole role = role();
-        if (role != null && role.shady() && amount > 0.0f && source.getEntity() instanceof Player && !isRemoved()) {
+        boolean traveller = Travellers.is(this);
+        if (role != null && (role.shady() || traveller) && amount > 0.0f && source.getEntity() instanceof Player && !isRemoved()) {
+            if (traveller) {
+                Travellers.struck(level, this);
+            }
             WizardCasting.crack(level, position());
             discard();
             return true;
@@ -386,7 +395,14 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
             if (ground != null) {
                 int x = ground.minX() + getRandom().nextInt(ground.getXSpan());
                 int z = ground.minZ() + getRandom().nextInt(ground.getZSpan());
-                getNavigation().moveTo(x + 0.5, ground.minY(), z + 0.5, 0.5);
+                int y = ground.minY();
+                if (ground.getYSpan() > 1) { // open country, which is not as flat as a street
+                    y = level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    if (y < ground.minY() || y > ground.maxY() || !level().getFluidState(new BlockPos(x, y - 1, z)).isEmpty()) {
+                        return;
+                    }
+                }
+                getNavigation().moveTo(x + 0.5, y, z + 0.5, 0.5);
             }
         }
 

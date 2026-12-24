@@ -1,0 +1,37 @@
+{
+  "location": "wizards_and_beasts:travellers",
+  "names": [
+    "npc.wizards_and_beasts.traveller_healer.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:healer_coat_chest",
+      "livery": "wizards_and_beasts:mungo_lime"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.traveller_healer.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.traveller_healer.greet.road"
+    }
+  ],
+  "topics": [
+    {
+      "id": "werewolf",
+      "label": "npc.wizards_and_beasts.traveller_healer.topic.werewolf",
+      "reply": "npc.wizards_and_beasts.traveller_healer.reply.werewolf"
+    },
+    {
+      "id": "work",
+      "label": "npc.wizards_and_beasts.traveller_healer.topic.work",
+      "reply": "npc.wizards_and_beasts.traveller_healer.reply.work"
+    },
+    {
+      "id": "dittany",
+      "label": "npc.wizards_and_beasts.traveller_healer.topic.dittany",
+      "reply": "npc.wizards_and_beasts.traveller_healer.reply.dittany"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "location": "wizards_and_beasts:travellers",
+  "names": [
+    "npc.wizards_and_beasts.traveller_curse_breaker.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:travel_coat_chest",
+      "livery": "wizards_and_beasts:field_olive"
+    },
+    {
+      "item": "wizards_and_beasts:leather_belt"
+    },
+    {
+      "item": "wizards_and_beasts:gloves"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.traveller_curse_breaker.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.traveller_curse_breaker.greet.bank"
+    }
+  ],
+  "topics": [
+    {
+      "id": "bank",
+      "label": "npc.wizards_and_beasts.traveller_curse_breaker.topic.bank",
+      "reply": "npc.wizards_and_beasts.traveller_curse_breaker.reply.bank"
+    },
+    {
+      "id": "chart",
+      "label": "npc.wizards_and_beasts.traveller_curse_breaker.topic.chart",
+      "reply": "npc.wizards_and_beasts.traveller_curse_breaker.reply.chart"
+    },
+    {
+      "id": "advice",
+      "label": "npc.wizards_and_beasts.traveller_curse_breaker.topic.advice",
+      "reply": "npc.wizards_and_beasts.traveller_curse_breaker.reply.advice"
+    }
+  ]
+}

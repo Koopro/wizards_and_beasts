@@ -452,6 +452,7 @@ public class ModCreativeTabs {
                         output.accept(ArmorItemRegistry.DUTY_BELT.get());
                         output.accept(ArmorItemRegistry.SNATCHER_ARMBAND.get());
                         output.accept(ArmorItemRegistry.POACHER_PACK.get());
+                        output.accept(ArmorItemRegistry.WAYFARER_PACK.get());
                         output.accept(ArmorItemRegistry.PEDLAR_TRAY.get());
                         output.accept(outfit(ArmorItemRegistry.PEDLAR_TRAY.get(), "tray_heads", 0));
                         output.accept(outfit(ArmorItemRegistry.PEDLAR_TRAY.get(), "tray_amulets", 0));

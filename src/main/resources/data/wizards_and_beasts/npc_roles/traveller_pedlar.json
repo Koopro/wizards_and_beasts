@@ -1,0 +1,192 @@
+{
+  "location": "wizards_and_beasts:travellers",
+  "names": [
+    "npc.wizards_and_beasts.traveller_pedlar.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:wizard_robe_chest",
+      "livery": "wizards_and_beasts:robe_russet"
+    },
+    {
+      "item": "wizards_and_beasts:travel_hat"
+    },
+    {
+      "item": "wizards_and_beasts:wayfarer_pack"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.traveller_pedlar.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.traveller_pedlar.greet.back"
+    }
+  ],
+  "topics": [
+    {
+      "id": "wares",
+      "label": "npc.wizards_and_beasts.traveller_pedlar.topic.wares",
+      "reply": "npc.wizards_and_beasts.traveller_pedlar.reply.wares"
+    },
+    {
+      "id": "buy",
+      "label": "npc.wizards_and_beasts.traveller_pedlar.topic.buy",
+      "reply": "npc.wizards_and_beasts.traveller_pedlar.reply.buy"
+    },
+    {
+      "id": "road",
+      "label": "npc.wizards_and_beasts.traveller_pedlar.topic.road",
+      "reply": "npc.wizards_and_beasts.traveller_pedlar.reply.road"
+    }
+  ],
+  "shop": {
+    "carry": 0.0,
+    "goods": {
+      "mandrake_seeds": {
+        "carry": 1.0,
+        "stock": 4
+      },
+      "gillyweed": {
+        "carry": 1.0,
+        "stock": 6
+      },
+      "floo_powder": {
+        "carry": 1.0,
+        "stock": 8
+      },
+      "asphodel": {
+        "carry": 1.0,
+        "stock": 8
+      },
+      "wormwood": {
+        "carry": 1.0,
+        "stock": 8
+      },
+      "valerian_root": {
+        "carry": 1.0,
+        "stock": 8
+      },
+      "knotgrass": {
+        "carry": 1.0,
+        "stock": 8
+      },
+      "shrivelfig": {
+        "carry": 1.0,
+        "stock": 6
+      },
+      "wiggentree_bark": {
+        "carry": 1.0,
+        "stock": 6
+      },
+      "lavender": {
+        "carry": 1.0,
+        "stock": 8
+      },
+      "lacewing_flies": {
+        "carry": 1.0,
+        "stock": 8
+      },
+      "horned_slug": {
+        "carry": 1.0,
+        "stock": 8
+      },
+      "moonstone": {
+        "carry": 1.0,
+        "stock": 2
+      },
+      "crystal_phial": {
+        "carry": 1.0,
+        "stock": 8
+      },
+      "mortar_and_pestle": {
+        "carry": 1.0,
+        "stock": 1
+      },
+      "potion_knife": {
+        "carry": 1.0,
+        "stock": 1
+      },
+      "potion_burner": {
+        "carry": 1.0,
+        "stock": 1
+      },
+      "parchment": {
+        "carry": 1.0,
+        "stock": 8
+      },
+      "ink_bottle": {
+        "carry": 1.0,
+        "stock": 4
+      },
+      "quill": {
+        "carry": 1.0,
+        "stock": 4
+      },
+      "exploding_snap": {
+        "carry": 1.0,
+        "stock": 2
+      },
+      "gobstones": {
+        "carry": 1.0,
+        "stock": 1
+      },
+      "wizards_chess_set": {
+        "carry": 1.0,
+        "stock": 1
+      },
+      "filibusters_fireworks": {
+        "carry": 1.0,
+        "stock": 4
+      },
+      "dungbomb": {
+        "carry": 1.0,
+        "stock": 6
+      },
+      "chocolate_frog": {
+        "carry": 1.0,
+        "stock": 6
+      },
+      "bertie_botts_every_flavour_beans": {
+        "carry": 1.0,
+        "stock": 6
+      },
+      "droobles_best_blowing_gum": {
+        "carry": 1.0,
+        "stock": 8
+      },
+      "broom_polish": {
+        "carry": 1.0,
+        "stock": 2
+      },
+      "earmuffs": {
+        "carry": 1.0,
+        "stock": 2
+      },
+      "extendable_ears": {
+        "carry": 1.0,
+        "stock": 1
+      },
+      "gloves": {
+        "carry": 1.0,
+        "stock": 1
+      },
+      "travel_hat": {
+        "carry": 1.0,
+        "stock": 1
+      },
+      "sneakoscope": {
+        "carry": 0.4,
+        "stock": 1
+      },
+      "spellotape": {
+        "carry": 0.4,
+        "stock": 1
+      },
+      "remembrall": {
+        "carry": 0.4,
+        "stock": 1
+      }
+    }
+  }
+}

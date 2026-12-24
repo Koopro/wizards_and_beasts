@@ -316,6 +316,19 @@ public final class WizardTestSupport {
     private static final long REAL_TICK_NANOS = java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(50);
 
     /**
+     * {@code ready}, and if it is not, a real tick's rest first. For what another thread has to do, such as working out
+     * the light over a field that was just laid: this server's ticks take next to no time, so a number of them is no
+     * wait at all.
+     */
+    static boolean readyOrRest(boolean ready) {
+        long until = System.nanoTime() + REAL_TICK_NANOS;
+        for (long left = REAL_TICK_NANOS; !ready && left > 0; left = until - System.nanoTime()) {
+            java.util.concurrent.locks.LockSupport.parkNanos(left);
+        }
+        return ready;
+    }
+
+    /**
      * A wait step ({@code thenWaitUntil}) for work the server finishes in real time inside its own tick, so that
      * {@link #forceChunks}' way of holding the thread cannot be used: entities read back from disk are only added by
      * the level's tick, a chunk is only unloaded by it. While {@code check} fails, the tick it failed in is stretched

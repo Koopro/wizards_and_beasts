@@ -40,6 +40,7 @@ import java.util.stream.StreamSupport;
  *   <li>an entity read back from disk that this scenario never spawned (a leftover saved with a chunk an earlier batch
  *       stopped forcing) is refused, and {@link WizardTestSupport#forceChunksAt} removes leftovers in chunks it brings up
  *       that were loaded but not yet accessible;</li>
+ *   <li>it starts in the morning, whatever time the ones before it left;</li>
  *   <li>when it ends, pass or fail, whatever it spawned and left alive is removed, again with a WARN naming it.</li>
  * </ul>
  *
@@ -51,6 +52,10 @@ import java.util.stream.StreamSupport;
 public final class ScenarioIsolation {
 
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final long DAY = 24_000L;
+    private static final long MORNING = 1_000L;
+    /** From here to the evening the creatures of dusk and dawn sleep; at night those of the day do. */
+    private static final long LATE_MORNING = 3_000L;
 
     /** The alone scenario running now, if any. Server thread only. */
     private static @Nullable Running running;
@@ -77,6 +82,7 @@ public final class ScenarioIsolation {
             end(running);
         }
         ServerLevel level = helper.getLevel();
+        byDay(level);
         Running now = new Running(helper.testInfo, level, new HashSet<>());
         String before = "before alone scenario " + now.name();
         for (ServerPlayer player : List.copyOf(level.players())) {
@@ -91,6 +97,21 @@ public final class ScenarioIsolation {
                 end(now);
             }
         });
+    }
+
+    /**
+     * Goes on to the next morning unless it is morning. Scenarios run in a different order every time and the suite
+     * is longer than a day, so whichever came late ran at an hour when its creatures sleep: a hippogriff that hunts
+     * nothing, a kneazle that stays in an open cage. Only ever forward, for what is counted in days; a scenario about
+     * the night sets it itself.
+     */
+    private static void byDay(ServerLevel level) {
+        long day = level.getDayTime();
+        long hour = Math.floorMod(day, DAY);
+        if (hour < MORNING || hour > LATE_MORNING) {
+            level.setDayTime(day - hour + (hour < MORNING ? MORNING : DAY + MORNING));
+            level.updateSkyBrightness();
+        }
     }
 
     /**

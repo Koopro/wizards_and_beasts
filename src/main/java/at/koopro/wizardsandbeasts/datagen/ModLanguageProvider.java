@@ -992,6 +992,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add("livery.wizards_and_beasts.cloak_midnight", "Midnight");
         add("livery.wizards_and_beasts.coat_charcoal", "Charcoal");
         add("livery.wizards_and_beasts.robe_plum", "Plum");
+        add("livery.wizards_and_beasts.robe_russet", "Russet");
+        add("livery.wizards_and_beasts.robe_ash", "Ash grey");
         add("livery.wizards_and_beasts.robe_midnight", "Midnight");
         add("wardrobe.wizards_and_beasts.rank.waistcoat_suit_chest.1", "With a pocket watch");
         add("wardrobe.wizards_and_beasts.rank.wizengamot_robe_chest.1", "Chief Warlock");
@@ -1044,6 +1046,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add("item.wizards_and_beasts.poacher_pack.desc", "Canvas and old leather, with a snare hung at the side. It smells of something that was alive.");
         add("livery.wizards_and_beasts.snatcher_red", "Snatcher red");
         add("livery.wizards_and_beasts.poacher_canvas", "Worn canvas");
+        add("item.wizards_and_beasts.wayfarer_pack", "Wayfarer's Pack");
+        add("item.wizards_and_beasts.wayfarer_pack.desc", "Bedroll, kettle and lantern, all strapped to one back. Nobody carries this much who has a home to put it in.");
+        add("livery.wizards_and_beasts.wayfarer_leather", "Road leather");
         add("item.wizards_and_beasts.pedlar_tray", "Pedlar's Tray");
         add("item.wizards_and_beasts.pedlar_tray.desc", "A wooden tray on a neck strap, with everything on it that no shop window would show.");
         add("livery.wizards_and_beasts.tray_wares", "Odds and ends");

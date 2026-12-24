@@ -7,6 +7,9 @@ import at.koopro.wizardsandbeasts.settlement.PostRef;
 import at.koopro.wizardsandbeasts.settlement.SettlementData;
 import at.koopro.wizardsandbeasts.settlement.npc.NpcRole;
 import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
+import at.koopro.wizardsandbeasts.settlement.road.TravellerPack;
+import at.koopro.wizardsandbeasts.settlement.road.Travellers;
+import at.koopro.wizardsandbeasts.settlement.street.OneWare;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -71,7 +74,7 @@ public final class SettlementShops {
     public static @Nullable Shelves at(ServerPlayer player, Identifier location, LocationDefinition def) {
         Entity host = LocationPresence.host(player, def);
         if (host instanceof SettlementNpcEntity visitor && visitor.isVisitor()) {
-            return at.koopro.wizardsandbeasts.settlement.street.OneWare.at(visitor);
+            return Travellers.is(visitor) ? TravellerPack.at(visitor) : OneWare.at(visitor);
         }
         if (!(host instanceof SettlementNpcEntity npc) || npc.role() == null || npc.role().shop().isEmpty()
                 || !(npc.level() instanceof ServerLevel level) || !npc.hasData(ModAttachments.SETTLEMENT_POST.get())) {

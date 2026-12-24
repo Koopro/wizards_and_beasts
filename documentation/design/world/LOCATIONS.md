@@ -395,6 +395,34 @@ The street gives a player at most three points of Public standing a day (`Street
 
 `StreetTests` (GameTests, `street_*`), `StreetDataTest`, `StreetPlacesTest`; `WB_DIAGON_WALK=street` walks both streets.
 
+### 4j. Travellers (2026-12-24)
+
+`settlement/road`: people met in the open country of the Overworld, as a wandering trader is. They are visitors (`StreetPeople`): never
+saved, and nobody comes or goes near a player.
+
+- `Road` cuts the Overworld into squares of 512 blocks and says from the world's seed who crosses one in a shift: about every other
+  square has somebody. The hermit keeps to forest, taiga, hills, mountains and swamp; nobody walks on the sea.
+- `Travellers` looks once a second. With a player in a square whose traveller is due, it tries at most twelve spots a second, 40 to 80
+  blocks from the player, on loaded ground only: natural, dry, level, open to the sky (the hermit may stand under trees), no structure,
+  no village, no block entity in the chunk. They stroll over 16 by 16 blocks inside their square. At most three are in a world at once.
+- Struck by a player they Disapparate, and their square is empty until the next shift (`TravellerData`). Nothing else hurts them.
+- The innkeeper of the Leaky Cauldron answers "Who is on the road?" for his own square and its eight neighbours, by the same dice.
+
+One location, `travellers`, on the Settlements module.
+
+| Who | What |
+|---|---|
+| Travelling Healer | wounds, poison, withering and splinching for 2 Sickles, nothing at three hearts or less; remedies a tenth above the shops |
+| Magizoologist | pays once for each species studied (half the Ministry's fee for the sighting); treats creatures; names one you have no page on and a biome it spawns in |
+| Curse-Breaker | the bank's own service at 5 Sickles or half the value (Gringotts: 3, or two fifths); one chart a shift for a Galleon, to a site nobody has emptied |
+| Pedlar | six wares a shift out of 34, a tenth above the cheapest shop; three odd finds no shop has; buys nine ingredients below shop price |
+| Hermit | for bread, candles, wool or logs, a page on a spell that is on no school year's book list, that works, is not dark and that you may learn; it still has to be traced. One a week |
+
+`TravellerRecord` (player attachment `traveller`) keeps the species copied and the hermit's day; `TravellerData` keeps the shift's sales.
+
+`TravellerTests` (GameTests, `traveller_*`), `TravellerDataTest`; `WB_DIAGON_WALK=road` waits for each of the five where they really
+come out.
+
 ## 5. Roadmap for the remaining places
 
 Each row is what the place needs **in the framework's terms**. Blockers come first; the module stays where it is.

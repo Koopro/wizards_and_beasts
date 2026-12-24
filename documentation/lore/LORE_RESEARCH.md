@@ -567,3 +567,15 @@ species gets look or ability work, add its table here first.
 | Rita Skeeter's acid green robes and quill, which writes more than was said. Our reporter is a colleague | CANON / ORIGINAL DESIGN | GoF ch. 18; https://litcharts.com/lit/harry-potter-and-the-goblet-of-fire/symbols/quick-quotes-quill |
 | The Weird Sisters' black robes, torn on purpose | CANON | GoF ch. 23; https://harry-potter-compendium.fandom.com/wiki/Yule_Ball |
 | The busker, his tunes, the grandmother, the first-year's errand, the interview, shifts and prices | ORIGINAL DESIGN | |
+
+## Travellers (2026-12-24)
+
+| Claim | Class | Source |
+|---|---|---|
+| St Mungo's Healers wear lime green robes with a crossed bone and wand | CANON | OotP ch. 22; https://www.hp-lexicon.org/thing/healer/ ; https://harrypotter.fandom.com/wiki/File:Hannah.jpg |
+| Nothing cures a werewolf; Wolfsbane Potion keeps the mind | CANON | PoA ch. 18 (from the book; not looked up online) |
+| Curse-Breakers bring gold out of ancient tombs for Gringotts | CANON | PoA ch. 1; https://harrypotter.fandom.com/wiki/Curse-Breaker |
+| A Curse-Breaker who works for nobody else | ORIGINAL DESIGN | a search found no source for independents |
+| A yellow and black scarf for the Magizoologist | ORIGINAL DESIGN | a nod to Newt Scamander, who was in Hufflepuff; the traveller is somebody else |
+| Dittany closes wounds; a bezoar works against most poisons | CANON | DH ch. 14, HBP ch. 18 (from the books; not looked up online) |
+| Healers, pedlars and hermits on the open road, their prices, shifts and wants | ORIGINAL DESIGN | |

@@ -1,0 +1,540 @@
+{
+  "_comment": "People met on the way in the open country (settlement/road): one to a square of 512 blocks and a shift, about every other square. The Healer sells remedies and the pedlar six wares a shift (npc_roles/traveller_pedlar.json has the odds and the stock), all a tenth dearer than the cheapest shop; the pedlar buys below any shop. curse_breaking is Gringotts' own service at a higher price, creature_treatment the apothecary's at the same. Nothing here can be sold on for more: MarketDataTest and TravellerDataTest.",
+  "module": "settlements",
+  "skin": "field_notebook",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_roles": {
+      "wizards_and_beasts:traveller_healer": [
+        "market"
+      ],
+      "wizards_and_beasts:traveller_magizoologist": [],
+      "wizards_and_beasts:traveller_curse_breaker": [],
+      "wizards_and_beasts:traveller_pedlar": [
+        "market"
+      ],
+      "wizards_and_beasts:traveller_hermit": []
+    },
+    "host_reach": 6.0
+  },
+  "standing": {
+    "ranks": [
+      {
+        "id": "wayfarer",
+        "xp": 0
+      }
+    ]
+  },
+  "services": [
+    {
+      "service": "wizards_and_beasts:field_healing",
+      "desks": [
+        "wizards_and_beasts:traveller_healer"
+      ],
+      "min_tier": "wayfarer",
+      "fee_knuts": 58
+    },
+    {
+      "service": "wizards_and_beasts:field_notes",
+      "desks": [
+        "wizards_and_beasts:traveller_magizoologist"
+      ],
+      "min_tier": "wayfarer"
+    },
+    {
+      "service": "wizards_and_beasts:creature_treatment",
+      "desks": [
+        "wizards_and_beasts:traveller_magizoologist"
+      ],
+      "min_tier": "wayfarer",
+      "fee_knuts": 29
+    },
+    {
+      "service": "wizards_and_beasts:curse_breaking",
+      "desks": [
+        "wizards_and_beasts:traveller_curse_breaker"
+      ],
+      "min_tier": "wayfarer",
+      "fee_knuts": 145,
+      "rate": 0.5
+    },
+    {
+      "service": "wizards_and_beasts:site_chart",
+      "desks": [
+        "wizards_and_beasts:traveller_curse_breaker"
+      ],
+      "min_tier": "wayfarer",
+      "fee_knuts": 493
+    },
+    {
+      "service": "wizards_and_beasts:hermit_notes",
+      "desks": [
+        "wizards_and_beasts:traveller_hermit"
+      ],
+      "min_tier": "wayfarer"
+    }
+  ],
+  "market": {
+    "half_life_days": 2.0,
+    "demand_bonus": 0.0,
+    "sells": [
+      {
+        "id": "dittany",
+        "item": "wizards_and_beasts:dittany",
+        "price_knuts": 32,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_healer"
+        ]
+      },
+      {
+        "id": "essence_of_dittany",
+        "item": "wizards_and_beasts:essence_of_dittany",
+        "price_knuts": 96,
+        "depth": 8,
+        "desks": [
+          "wizards_and_beasts:traveller_healer"
+        ]
+      },
+      {
+        "id": "murtlap_essence",
+        "item": "wizards_and_beasts:murtlap_essence",
+        "price_knuts": 80,
+        "depth": 8,
+        "desks": [
+          "wizards_and_beasts:traveller_healer"
+        ]
+      },
+      {
+        "id": "bezoar",
+        "item": "wizards_and_beasts:bezoar",
+        "price_knuts": 192,
+        "depth": 4,
+        "weekly_limit": 3,
+        "desks": [
+          "wizards_and_beasts:traveller_healer"
+        ]
+      },
+      {
+        "id": "wiggenweld",
+        "item": "wizards_and_beasts:brew",
+        "brew": "wizards_and_beasts:wiggenweld_potion",
+        "price_knuts": 160,
+        "depth": 8,
+        "weekly_limit": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_healer"
+        ]
+      },
+      {
+        "id": "mandrake_seeds",
+        "item": "wizards_and_beasts:mandrake_seeds",
+        "price_knuts": 32,
+        "depth": 8,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "gillyweed",
+        "item": "wizards_and_beasts:gillyweed",
+        "price_knuts": 48,
+        "depth": 12,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "floo_powder",
+        "item": "wizards_and_beasts:floo_powder",
+        "price_knuts": 16,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "asphodel",
+        "item": "wizards_and_beasts:asphodel",
+        "price_knuts": 16,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "wormwood",
+        "item": "wizards_and_beasts:wormwood",
+        "price_knuts": 11,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "valerian_root",
+        "item": "wizards_and_beasts:valerian_root",
+        "price_knuts": 11,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "knotgrass",
+        "item": "wizards_and_beasts:knotgrass",
+        "price_knuts": 8,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "shrivelfig",
+        "item": "wizards_and_beasts:shrivelfig",
+        "price_knuts": 20,
+        "depth": 12,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "wiggentree_bark",
+        "item": "wizards_and_beasts:wiggentree_bark",
+        "price_knuts": 25,
+        "depth": 12,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "lavender",
+        "item": "wizards_and_beasts:lavender",
+        "price_knuts": 6,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "lacewing_flies",
+        "item": "wizards_and_beasts:lacewing_flies",
+        "price_knuts": 8,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "horned_slug",
+        "item": "wizards_and_beasts:horned_slug",
+        "price_knuts": 6,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "moonstone",
+        "item": "wizards_and_beasts:moonstone",
+        "price_knuts": 32,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "crystal_phial",
+        "item": "wizards_and_beasts:crystal_phial",
+        "price_knuts": 7,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "mortar_and_pestle",
+        "item": "wizards_and_beasts:mortar_and_pestle",
+        "price_knuts": 80,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "potion_knife",
+        "item": "wizards_and_beasts:potion_knife",
+        "price_knuts": 64,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "potion_burner",
+        "item": "wizards_and_beasts:potion_burner",
+        "price_knuts": 319,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "parchment",
+        "item": "wizards_and_beasts:parchment",
+        "price_knuts": 11,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "ink_bottle",
+        "item": "wizards_and_beasts:ink_bottle",
+        "price_knuts": 22,
+        "depth": 8,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "quill",
+        "item": "wizards_and_beasts:quill",
+        "price_knuts": 22,
+        "depth": 8,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "exploding_snap",
+        "item": "wizards_and_beasts:exploding_snap",
+        "price_knuts": 64,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "gobstones",
+        "item": "wizards_and_beasts:gobstones",
+        "price_knuts": 96,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "wizards_chess_set",
+        "item": "wizards_and_beasts:wizards_chess_set",
+        "price_knuts": 256,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "filibusters_fireworks",
+        "item": "wizards_and_beasts:filibusters_fireworks",
+        "price_knuts": 64,
+        "depth": 8,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "dungbomb",
+        "item": "wizards_and_beasts:dungbomb",
+        "price_knuts": 22,
+        "depth": 12,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "chocolate_frog",
+        "item": "wizards_and_beasts:chocolate_frog",
+        "price_knuts": 32,
+        "depth": 12,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "bertie_botts_every_flavour_beans",
+        "item": "wizards_and_beasts:bertie_botts_every_flavour_beans",
+        "price_knuts": 32,
+        "depth": 12,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "droobles_best_blowing_gum",
+        "item": "wizards_and_beasts:droobles_best_blowing_gum",
+        "price_knuts": 11,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "broom_polish",
+        "item": "wizards_and_beasts:broom_polish",
+        "price_knuts": 64,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "earmuffs",
+        "item": "wizards_and_beasts:earmuffs",
+        "price_knuts": 96,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "extendable_ears",
+        "item": "wizards_and_beasts:extendable_ears",
+        "price_knuts": 160,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "gloves",
+        "item": "wizards_and_beasts:gloves",
+        "price_knuts": 128,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "travel_hat",
+        "item": "wizards_and_beasts:travel_hat",
+        "price_knuts": 160,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "sneakoscope",
+        "item": "wizards_and_beasts:sneakoscope",
+        "price_knuts": 435,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "spellotape",
+        "item": "wizards_and_beasts:spellotape",
+        "price_knuts": 87,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "remembrall",
+        "item": "wizards_and_beasts:remembrall",
+        "price_knuts": 348,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      }
+    ],
+    "buys": [
+      {
+        "id": "dittany",
+        "item": "wizards_and_beasts:dittany",
+        "price_knuts": 9,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "mandrake",
+        "item": "wizards_and_beasts:mandrake",
+        "price_knuts": 15,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "gillyweed",
+        "item": "wizards_and_beasts:gillyweed",
+        "price_knuts": 11,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "mooncalf_dung",
+        "item": "wizards_and_beasts:mooncalf_dung",
+        "price_knuts": 6,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "ghoul_slime",
+        "item": "wizards_and_beasts:ghoul_slime",
+        "price_knuts": 4,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "troll_whisker",
+        "item": "wizards_and_beasts:troll_whisker",
+        "price_knuts": 21,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "horklump_juice",
+        "item": "wizards_and_beasts:horklump_juice",
+        "price_knuts": 3,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "lacewing_flies",
+        "item": "wizards_and_beasts:lacewing_flies",
+        "price_knuts": 2,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      },
+      {
+        "id": "scarab_beetle",
+        "item": "wizards_and_beasts:scarab_beetle",
+        "price_knuts": 2,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:traveller_pedlar"
+        ]
+      }
+    ]
+  }
+}

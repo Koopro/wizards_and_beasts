@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Travellers (2026-12-24)
+
+- **Added:** five people to meet in the open country of the Overworld: a Travelling Healer, a Magizoologist, a Curse-Breaker, a pedlar
+  and, in wild country only, a hermit. About every other square of 512 blocks has one, another at dawn and at dusk; they come and go
+  out of sight, at most three at once, and are never saved. Needs the Settlements module.
+- **Added:** healing on the road for two Sickles, free for whoever can hardly stand; money for a copy of a well-studied bestiary page,
+  once a species; one chart a shift to a site nobody has emptied; a pedlar's six wares a shift; and, for bread, candles, wool or
+  firewood, a hermit's page on a spell that is on no school year's book list, once a week.
+- **Added:** the innkeeper of the Leaky Cauldron knows who is on the road near by, and roughly where.
+- **Added:** a wayfarer's pack for the back, and the everyday robe in russet and ash grey.
+
 ### People in the streets (2026-12-24)
 
 - **Added:** Diagon Alley and Hogsmeade have people in the street: six by day and three by night in Diagon Alley, four and two in

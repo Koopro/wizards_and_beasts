@@ -86,7 +86,7 @@ class WardrobeRecipeTest {
         }
         for (String cut : List.of("student_robe_chest", "death_eater_robe_chest", "wizard_robe_chest",
                 "scholar_gown_chest", "travel_coat_chest", "healer_coat_chest", "ministry_robe_chest",
-                "school_cape", "travel_cloak", "leather_belt", "scarf", "gloves", "professor_hat", "travel_hat")) {
+                "school_cape", "travel_cloak", "leather_belt", "scarf", "gloves", "professor_hat", "travel_hat", "wayfarer_pack")) {
             assertTrue(made.contains(cut), cut + " has no crafting recipe");
         }
         for (String issued : ISSUED) {

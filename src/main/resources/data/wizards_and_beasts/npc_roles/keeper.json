@@ -46,6 +46,11 @@
       "id": "bank",
       "label": "npc.wizards_and_beasts.keeper.topic.bank",
       "reply": "npc.wizards_and_beasts.keeper.reply.bank"
+    },
+    {
+      "id": "road",
+      "label": "npc.wizards_and_beasts.keeper.topic.road",
+      "reply": "traveller.wizards_and_beasts.road.nobody"
     }
   ]
 }

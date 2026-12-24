@@ -536,12 +536,89 @@ public final class DiagonWalkCapture {
 
     private static final List<Step> STREET = street();
 
+    private static final List<Step> ROAD = road();
+
+    /** Everybody on the road, met where they really come out: found by square, waited for, walked up to. */
+    private static List<Step> road() {
+        List<Step> steps = new java.util.ArrayList<>();
+        steps.add(new Step("", 60, p -> p.setGameMode(net.minecraft.world.level.GameType.CREATIVE)));
+        for (String role : at.koopro.wizardsandbeasts.settlement.road.Road.EVERYBODY) {
+            steps.addAll(List.of(
+                    new Step("", 900, p -> toSquareOf(p, role)),
+                    new Step("", 60, p -> beforeTraveller(p, role, 7.0, false)),
+                    new Step(role + "_country", 5, p -> {}),
+                    new Step("", 40, p -> beforeTraveller(p, role, 2.6, false)),
+                    new Step(role, 5, p -> {}),
+                    new Step("", 40, p -> beforeTraveller(p, role, 2.6, true)),
+                    new Step(role + "_board", 5, p -> {})));
+        }
+        return List.copyOf(steps);
+    }
+
+    private static void toSquareOf(ServerPlayer p, String role) {
+        ServerLevel level = p.level().getServer().overworld();
+        level.setWeatherParameters(24000, 0, false, false);
+        level.setDayTime(4000);
+        long shift = at.koopro.wizardsandbeasts.settlement.street.Shifts.now(level.getServer());
+        for (int ring = 0; ring < 12; ring++) {
+            for (int x = -ring; x <= ring; x++) {
+                for (int z = -ring; z <= ring; z++) {
+                    var cell = new at.koopro.wizardsandbeasts.settlement.road.Road.Cell(x, z);
+                    if (Math.max(Math.abs(x), Math.abs(z)) == ring
+                            && role.equals(at.koopro.wizardsandbeasts.settlement.road.Travellers.due(level, cell, shift))) {
+                        BlockPos middle = cell.middle();
+                        if (level.getBiome(middle.atY(120)).is(net.neoforged.neoforge.common.Tags.Biomes.IS_SWAMP)) {
+                            continue;
+                        }
+                        level.getChunk(middle);
+                        BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, middle);
+                        LOGGER.info("Diagon walk: {} is due in {}, waiting at {}", role, cell, top);
+                        look(p, top.above(), 0f, 0f);
+                        return;
+                    }
+                }
+            }
+        }
+        LOGGER.warn("Diagon walk: no {} due anywhere near", role);
+    }
+
+    private static void beforeTraveller(ServerPlayer p, String role, double away, boolean talk) {
+        var npc = at.koopro.wizardsandbeasts.settlement.road.Travellers.people().stream()
+                .filter(one -> one.roleId().endsWith(role)).findFirst().orElse(null);
+        if (npc == null) {
+            LOGGER.warn("Diagon walk: no {} on the road; there are {}", role,
+                    at.koopro.wizardsandbeasts.settlement.road.Travellers.people());
+            return;
+        }
+        LOGGER.info("Diagon walk: {} is at {}", role, npc.blockPosition());
+        // Held still for the picture, and seen from the first side nothing stands in the way of.
+        npc.setNoAi(true);
+        Vec3 look = npc.getEyePosition().subtract(0, 0.4, 0);
+        Vec3 from = npc.position();
+        for (float side : new float[]{20f, -25f, 60f, -65f, 110f, -110f, 160f, -160f}) {
+            Vec3 out = npc.position().add(Vec3.directionFromRotation(0f, npc.getYRot() + side).scale(away));
+            double y = p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    net.minecraft.util.Mth.floor(out.x), net.minecraft.util.Mth.floor(out.z));
+            from = new Vec3(out.x, y, out.z);
+            if (Math.abs(y - npc.getY()) < 3 && p.level().clip(new net.minecraft.world.level.ClipContext(from.add(0, 1.6, 0), look,
+                    net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, p))
+                    .getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+                break;
+            }
+        }
+        turn(p, from, look);
+        if (talk) {
+            LOGGER.info("Diagon walk: {} answers {}", role, p.interactOn(npc, net.minecraft.world.InteractionHand.MAIN_HAND));
+        }
+    }
+
     private static final List<Step> SCRIPT = switch (System.getenv().getOrDefault("WB_DIAGON_WALK", "")) {
         case "find" -> FIND;
         case "verify" -> VERIFY;
         case "keepers" -> KEEPERS;
         case "knockturn" -> KNOCKTURN;
         case "street" -> STREET;
+        case "road" -> ROAD;
         default -> WALK;
     };
     private static net.minecraft.world.level.block.Rotation rotation = net.minecraft.world.level.block.Rotation.NONE;

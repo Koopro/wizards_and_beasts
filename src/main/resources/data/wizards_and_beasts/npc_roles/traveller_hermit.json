@@ -1,0 +1,46 @@
+{
+  "location": "wizards_and_beasts:travellers",
+  "names": [
+    "npc.wizards_and_beasts.traveller_hermit.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:wizard_robe_chest",
+      "livery": "wizards_and_beasts:robe_ash"
+    },
+    {
+      "item": "wizards_and_beasts:travel_cloak",
+      "livery": "wizards_and_beasts:cloak_forest"
+    }
+  ],
+  "holds": {
+    "main": {
+      "item": "minecraft:stick"
+    }
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.traveller_hermit.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.traveller_hermit.greet.quiet"
+    }
+  ],
+  "topics": [
+    {
+      "id": "trade",
+      "label": "npc.wizards_and_beasts.traveller_hermit.topic.trade",
+      "reply": "npc.wizards_and_beasts.traveller_hermit.reply.trade"
+    },
+    {
+      "id": "notes",
+      "label": "npc.wizards_and_beasts.traveller_hermit.topic.notes",
+      "reply": "npc.wizards_and_beasts.traveller_hermit.reply.notes"
+    },
+    {
+      "id": "alone",
+      "label": "npc.wizards_and_beasts.traveller_hermit.topic.alone",
+      "reply": "npc.wizards_and_beasts.traveller_hermit.reply.alone"
+    }
+  ]
+}

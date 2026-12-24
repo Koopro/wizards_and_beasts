@@ -606,6 +606,14 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** What a player has done with the people met on the way ({@code settlement.road.TravellerRecord}). */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.settlement.road.TravellerRecord>> TRAVELLER =
+            ATTACHMENTS.register("traveller", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.settlement.road.TravellerRecord.EMPTY)
+                    .serialize(at.koopro.wizardsandbeasts.settlement.road.TravellerRecord.CODEC.fieldOf("data"))
+                    .copyOnDeath()
+                    .build());
+
     /** Spell-trace retry waits and the Steady hand setting, kept across logouts and deaths. */
     public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.spell.learning.tracing.TraceMemory>> TRACE_MEMORY =
             ATTACHMENTS.register("trace_memory", () -> AttachmentType.builder(

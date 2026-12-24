@@ -87,7 +87,7 @@ public final class ErisedClues {
                 continue;
             }
             if (habitat == null) {
-                habitat = habitats(player.level());
+                habitat = habitats(player.level(), true);
             }
             Identifier biome = habitat.get(type.get());
             if (biome != null) {
@@ -102,10 +102,12 @@ public final class ErisedClues {
      * For every entity type that spawns naturally, the first (by id) biome it spawns in, over the biomes that the
      * server's dimensions -- the pocket realm aside -- can actually generate. Biome modifiers are already applied
      * to {@link Biome#getMobSettings()} by the time a player can gaze.
+     *
+     * @param everywhere all dimensions; false for {@code anyLevel} alone
      */
-    static Map<EntityType<?>, Identifier> habitats(ServerLevel anyLevel) {
+    public static Map<EntityType<?>, Identifier> habitats(ServerLevel anyLevel, boolean everywhere) {
         Map<EntityType<?>, Identifier> out = new HashMap<>();
-        for (ServerLevel level : anyLevel.getServer().getAllLevels()) {
+        for (ServerLevel level : everywhere ? anyLevel.getServer().getAllLevels() : List.of(anyLevel)) {
             if (level.dimension().equals(ModDimensions.EXTENSION_REALM)) {
                 continue;
             }

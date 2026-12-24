@@ -514,6 +514,9 @@ heads). New colours `master_umber` (master's mantle) and `gown_plum` (scholar's 
 And with the people in the streets: the wizard hat takes liveries now (`hat_black` is the sheet it had, then `hat_forest`, `hat_midnight`,
 `hat_burgundy`), `dress_acid` for dress robes, `tray_amulets` for the pedlar's tray (stitched with a street seller's amulet).
 
+And with the travellers: `wayfarer_pack` (back slot; leather pack with a red bedroll, kettle and lantern, `wayfarer_leather`; crafted from
+red wool, leather and string), `robe_russet` and `robe_ash` for the everyday robe.
+
 ## Phase E3 — Remaining cuts (2026-11-04)
 
 `travel_coat_chest` (buttoned canvas duster under a short shoulder cape, satchel, patched elbows;

@@ -1,0 +1,40 @@
+{
+  "location": "wizards_and_beasts:travellers",
+  "names": [
+    "npc.wizards_and_beasts.traveller_magizoologist.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:field_coat_chest"
+    },
+    {
+      "item": "wizards_and_beasts:scarf",
+      "livery": "wizards_and_beasts:house_badger"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.traveller_magizoologist.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.traveller_magizoologist.greet.book"
+    }
+  ],
+  "topics": [
+    {
+      "id": "beast",
+      "label": "npc.wizards_and_beasts.traveller_magizoologist.topic.beast",
+      "reply": "traveller.wizards_and_beasts.beast.none"
+    },
+    {
+      "id": "notes",
+      "label": "npc.wizards_and_beasts.traveller_magizoologist.topic.notes",
+      "reply": "npc.wizards_and_beasts.traveller_magizoologist.reply.notes"
+    },
+    {
+      "id": "hurt",
+      "label": "npc.wizards_and_beasts.traveller_magizoologist.topic.hurt",
+      "reply": "npc.wizards_and_beasts.traveller_magizoologist.reply.hurt"
+    }
+  ]
+}
