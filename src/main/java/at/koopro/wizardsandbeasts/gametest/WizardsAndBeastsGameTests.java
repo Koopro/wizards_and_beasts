@@ -102,6 +102,7 @@ public final class WizardsAndBeastsGameTests {
         HarvestRouteTests.contribute(registrar);
         CanonDepthTests.contribute(registrar);
         PoachingTests.contribute(registrar);
+        UnlicensedApparitionTests.contribute(registrar);
         AuthorityTests.contribute(registrar);
         CanonRulingTests.contribute(registrar);
         AnimagusRitualTests.contribute(registrar);

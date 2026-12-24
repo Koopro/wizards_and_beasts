@@ -251,7 +251,8 @@ Two tiers, from [`ApparitionTier.java`](../../src/main/java/at/koopro/wizardsand
 | `BLINK` | 10 t | 40 t | 12 base + 18 across the proficiency curve | no |
 | `ANCHORED` | 70 t | 1200 t | any distance, same dimension | **yes** |
 
-1. `/wandb magic apparate licence <player>` (or accept the Trace fine — see S7).
+1. `/wandb magic apparate licence <player>` (or go without: a splinch, or an official watching, files the offence and
+   its fine — see S7).
 2. **Short:** hold the ability key ~10 ticks, release in the Deliberation window → crack, arrive
    within range. Miss the window → splinch.
 3. `/wandb magic apparate mark <name>` at A, travel to B, apparate back — **long/anchored**.

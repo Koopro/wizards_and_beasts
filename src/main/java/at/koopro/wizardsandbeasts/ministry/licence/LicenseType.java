@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public enum LicenseType implements StringRepresentable {
 
-    /** Apparating at all. Without one, {@code UNLICENSED_APPARITION} goes on your file. */
+    /** Apparating lawfully. Without one it still works; {@code UNLICENSED_APPARITION} is filed when it is noticed. */
     APPARITION("apparition", OWLSubject.CHARMS),
     /** Riding the brooms the Ministry considers too fast for an unsupervised wizard. */
     BROOM("broom", OWLSubject.CHARMS),

@@ -133,7 +133,6 @@ public final class AuthorityTests {
         try {
             HeritageAPI.commit(wizard, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
             PlayerAbilityHelper.setApparitionUnlocked(wizard, true);
-            PlayerAbilityHelper.setApparitionLicensed(wizard, true);   // asked for while the Ministry is on
             ApparitionStartResult started = ApparitionService.tryStart(wizard);
             check(helper, started == ApparitionStartResult.STARTED, () -> "setup: the attempt did not start: " + started);
             check(helper, ApparitionChargeManager.isCharging(wizard), () -> "setup: no charge in flight");

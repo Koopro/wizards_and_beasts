@@ -6,6 +6,13 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Apparating without a licence (2026-12-24)
+
+- **Fixed:** with the Ministry on, whoever had no licence could not Apparate at all, although the handbook calls it illegal, not
+  impossible. It also kept everybody from the test, which asks for practice. Now whoever has learnt it can Apparate.
+- **Changed:** it is filed, with a fine from 2 Galleons, only when the Ministry finds out: after a Splinch, under seventeen through
+  the Trace, or when an official sees you leave or arrive. Releasing cleanly stays a little harder without a licence.
+
 ### Knockturn Alley's people (2026-12-24)
 
 - **Added:** Knockturn Alley is inhabited: eleven traders, five of them there at a time, and two or three people who only walk

@@ -97,6 +97,10 @@ not convicted; given to Aurors and Curse-Breakers; office needs E in Defence), `
 `dangerous_creatures` now has teeth: breeding an XXXX+ beast without it in an official's sight files
 `unlicensed_dangerous_creature` (6 G).
 
+**Apparition** never needs the licence to work, only to be lawful. A jump without one (or with a suspended one) files
+`unlicensed_apparition` (2 G) when it is noticed: any splinch, a wizard under seventeen, or an official who saw them leave
+or arrive. A learner needs that: the test asks for practice. The splinch margin is a quarter tighter without a licence.
+
 **Licence office**: Ministry clerk services `licence_<type>` for every type except Apparition, Animagus and Auror
 trainee. Fee `ministryLicenceFeeKnuts` (`MoneyFlow.LICENCE_FEE`); term `ministryLicenceTermDays` (0 = never
 expires, the default). Refused while suspended, with an open case, or to a wizard the Ministry is hunting.

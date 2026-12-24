@@ -16,11 +16,14 @@ import at.koopro.wizardsandbeasts.apparition.splinch.SplinchResolver;
 import at.koopro.wizardsandbeasts.apparition.splinch.SplinchTags;
 import at.koopro.wizardsandbeasts.apparition.splinch.SplinchTier;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
+import at.koopro.wizardsandbeasts.feedback.NoticeKind;
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
+import at.koopro.wizardsandbeasts.ministry.law.CodeOfWandUse;
 import at.koopro.wizardsandbeasts.ministry.law.MagicalOffence;
 import at.koopro.wizardsandbeasts.ministry.licence.LicenseType;
 import at.koopro.wizardsandbeasts.ministry.licence.MinistryLicences;
 import at.koopro.wizardsandbeasts.ministry.law.TraceService;
+import at.koopro.wizardsandbeasts.ministry.trace.MinistryTrace;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.skill.SkillSystemAPI;
@@ -79,10 +82,10 @@ public final class ApparitionServerLogic {
      * and a valid {@link LicenseType#APPARITION} scroll carried in the pack. A physical licence that
      * the Apparition system did not recognise would be a prop.
      *
-     * <p>Whether this is a <i>gate</i> depends on the Ministry. On its own it is not: unlicensed
-     * Apparition is illegal, not impossible — Harry, Ron and Hermione do it throughout
-     * <i>Deathly Hallows</i> — so it feeds the miss multiplier and the Trace. With
-     * {@link Module#MINISTRY} switched on, {@link #canBeginAttempt} refuses outright; see there.
+     * <p>Never a <i>gate</i>, Ministry or no Ministry: unlicensed Apparition is illegal, not impossible —
+     * Harry, Ron and Hermione do it throughout <i>Deathly Hallows</i> — so it feeds the miss multiplier
+     * ({@link SplinchResolver#UNLICENSED_MULTIPLIER}) and the file ({@link #reportUnlicensed}). It could not be
+     * a gate either: the test asks for practice, and practice is had by Apparating before holding one.
      */
     public static boolean isLicensed(ServerPlayer player) {
         // A hearing's suspension holds whichever proof of the licence the wizard has, the flag included.
@@ -123,7 +126,7 @@ public final class ApparitionServerLogic {
 
     /**
      * Whether the player is <i>permitted</i> to Apparate at all. Read-only; used by the ability grant layer to
-     * decide wheel visibility. {@link #canBeginAttempt} remains the authority and re-runs every check.
+     * decide wheel visibility. {@link #evaluateStart} remains the authority and re-runs every check.
      */
     public static boolean canApparate(ServerPlayer player) {
         return isElfApparition(player) || (hasApparitionUnlock(player) && isAllowedHeritage(player));
@@ -154,14 +157,6 @@ public final class ApparitionServerLogic {
         }
         if (isSplinched(player)) {
             return ApparitionStartResult.REJECTED_SPLINCHED;
-        }
-        // Papers. Only a gate while the Ministry is switched on, which is the line
-        // ApparitionLicence's own header draws: earning a licence must never depend on the Ministry
-        // module, but the Ministry is exactly what *cares* that you hold one. With MINISTRY off the
-        // canon behaviour is unchanged — the jump goes through, taxed by the Trace and the splinch
-        // multiplier — and elf-magic is never asked for paperwork it was never issued.
-        if (TraceService.isActive() && !isElfApparition(player) && !isLicensed(player)) {
-            return ApparitionStartResult.REJECTED_UNLICENSED;
         }
         if (PlayerAbilityHelper.getApparitionCooldownTicks(player) > 0) {
             return ApparitionStartResult.REJECTED_COOLDOWN;
@@ -208,7 +203,7 @@ public final class ApparitionServerLogic {
      *
      * <p>Deliberately shorter than any success and far shorter than a splinch lockout, and deliberately
      * charged <b>only</b> on failures that happen at the far end of a charge — a destination that never
-     * resolved, or one that turned out to be warded. The refusals in {@link #canBeginAttempt} charge nothing
+     * resolved, or one that turned out to be warded. The refusals in {@link #evaluateStart} charge nothing
      * at all: declining to start something and then penalising the player for it is how a gate becomes a
      * punishment.
      */
@@ -319,6 +314,9 @@ public final class ApparitionServerLogic {
         // different place, and after applyOutcome they are no longer standing in it.
         @Nullable Vec3 passengerOrigin = passenger == null ? null : passenger.position();
 
+        // Read at the near end while the caster still stands there; reportUnlicensed reads the far one.
+        boolean seenLeaving = seenUnlicensed(caster);
+
         applyOutcome(caster, level, charge, tier, origin, destination);
         if (passenger instanceof ServerPlayer sideAlong) {
             // Both parties splinch at the same tier — Yaxley does not get a gentler landing than Hermione.
@@ -329,7 +327,7 @@ public final class ApparitionServerLogic {
         PlayerAbilityHelper.setApparitionCooldownTicks(caster,
                 Math.max(ApparitionRules.cooldownTicks(charge.tier()), tier.lockoutTicks()));
         recordProficiency(caster, tier, origin, destination);
-        reportUnlicensed(caster);
+        reportUnlicensed(caster, tier, seenLeaving);
         // A side-along is one journey, not a standing arrangement.
         SideAlongService.clearPartner(caster);
 
@@ -456,19 +454,47 @@ public final class ApparitionServerLogic {
         AbilityProficiency.add(player, AbilityIds.APPARITION, scaled * share);
     }
 
+    /** Whether this jump needs a licence the wizard lacks. Elf-magic is outside the licensing regime entirely. */
+    private static boolean breaksLicensing(ServerPlayer caster) {
+        return TraceService.isActive() && !isElfApparition(caster) && !isLicensed(caster);
+    }
+
+    private static boolean seenUnlicensed(ServerPlayer caster) {
+        return breaksLicensing(caster) && CodeOfWandUse.seenByOfficial(caster);
+    }
+
     /**
-     * Files an unlicensed jump with the Ministry.
+     * Files an unlicensed jump, if the Ministry has a way of knowing about it. There are three:
      *
-     * <p>The whole enforcement half of this is deliberately absent: no fine, no summons, no patrol, no way to
-     * sit the test. The record entry is a landing site for a later prompt, and until then the only thing
-     * being unlicensed costs you is the miss multiplier. Elf-magic is outside the licensing regime entirely,
-     * and {@code TraceService} itself goes quiet when the Ministry module is off.
+     * <ul>
+     *   <li><b>A splinch.</b> The Accidental Magic Reversal Squad comes to put the wizard back together and the
+     *       Department of Magical Transportation fines them for it (<i>Goblet of Fire</i> ch. 6).</li>
+     *   <li><b>The Trace</b>, which sits on wizards under seventeen and breaks on that birthday
+     *       (<i>Deathly Hallows</i> ch. 4). Nothing watches a grown wizard's every jump.</li>
+     *   <li><b>An official</b> who saw them leave or arrive, as for the other paperwork offences.</li>
+     * </ul>
+     *
+     * <p>Otherwise nothing is filed: that is how Harry Apparates unlicensed for a year without a letter, and what lets
+     * a learner collect the practice the test asks for without being ruined by fines on the way.
      */
-    private static void reportUnlicensed(ServerPlayer caster) {
-        if (isLicensed(caster) || isElfApparition(caster)) {
+    private static void reportUnlicensed(ServerPlayer caster, SplinchTier tier, boolean seenLeaving) {
+        if (!breaksLicensing(caster)) {
+            return;
+        }
+        String how;
+        if (tier.isSplinch()) {
+            how = "splinched";
+        } else if (MinistryTrace.isUnderage(caster)) {
+            how = "trace";
+        } else if (seenLeaving || CodeOfWandUse.seenByOfficial(caster)) {
+            how = "seen";
+        } else {
             return;
         }
         TraceService.report(caster, MagicalOffence.UNLICENSED_APPARITION);
+        PlayerFeedback.toast(caster, NoticeKind.FAIL,
+                Component.translatable("ministry.wizards_and_beasts.unlicensed_apparition.title"),
+                Component.translatable("ministry.wizards_and_beasts.unlicensed_apparition." + how));
     }
 
     /** Proficiency earned per block travelled, before the per-grant cap. */

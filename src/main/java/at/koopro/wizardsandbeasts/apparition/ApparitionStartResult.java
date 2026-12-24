@@ -29,13 +29,6 @@ public enum ApparitionStartResult {
     /** Still in pieces from the last attempt. */
     REJECTED_SPLINCHED("apparition.wizards_and_beasts.fail.splinched", false),
 
-    /**
-     * No licence, on a server where the Ministry cares. Only a wall while
-     * {@link at.koopro.wizardsandbeasts.module.Module#MINISTRY} is on — everywhere else the absence of a
-     * licence is a tax on the splinch ladder rather than a refusal.
-     */
-    REJECTED_UNLICENSED(at.koopro.wizardsandbeasts.ministry.licence.MinistryLicences.REFUSAL_KEY, false),
-
     /** Not gathered yet. Transient, so it goes to the action bar rather than a toast. */
     REJECTED_COOLDOWN("apparition.wizards_and_beasts.fail.cooldown", true),
 

@@ -44,7 +44,8 @@ public enum MagicalOffence implements StringRepresentable {
      * an unregistered Animagus is concealing a capability, while an unlicensed Apparator has merely
      * skipped the paperwork for one everybody knows they have. A fine, not Azkaban — two Galleons, the
      * size of a parking ticket, because the trio do it all through <i>Deathly Hallows</i> and it should
-     * stay affordable enough to be worth doing.
+     * stay affordable enough to be worth doing. Filed only when it is noticed: a splinch, the Trace on an
+     * underage wizard, or an official's eyes ({@code ApparitionServerLogic}).
      */
     UNLICENSED_APPARITION("unlicensed_apparition", 2.0f, Remedy.FINE, 2 * CurrencyHelper.KNUTS_PER_GALLEON),
     /** Being somewhere in Azkaban you have no business being. */

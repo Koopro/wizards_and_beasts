@@ -50,7 +50,7 @@ either a citation or that flag.
 | Heritage | Blood status confers no power; Squibs cannot cast; Code of Wand Use for goblins and house-elves; Veela allure; merpeople kinds | **C-5** half-giants cannot use wands | Vampire traits; which beings can conjure a Patronus |
 | Transformations / conditions | Werewolf bite only in wolf form; no cure; Wolfsbane; Obscurus from suppressed magic | **C-4** one default Animagus form for everyone | Silver against werewolves |
 | Artefacts | Time-Turner's hours; Portkey group travel; Resurrection Stone vs Dementors; Horcruxes and the fang; Sneakoscope; Foe-Glass; mirror; beaded bag | **C-7** Hand of Glory blinds others; **C-9** Philosopher's Stone buff stack; **C-10** Remembrall | Revelio against the Hallow cloak |
-| Ministry / law | The Trace (under-17); Statute of Secrecy; Apparition test and splinching; Unforgivables as crimes | **C-2** Unforgivables are crimes whatever the target | Size of the unregistered-Animagus penalty; unlicensed Apparition |
+| Ministry / law | The Trace (under-17); Statute of Secrecy; Apparition test and splinching; Unforgivables as crimes | **C-2** Unforgivables are crimes whatever the target | Size of the unregistered-Animagus penalty and of the unlicensed-Apparition fine |
 | Economy | Knut / Sickle / Galleon ratios; goblin bank; Leprechaun gold vanishes | (**C-8** wand price) | Dragot; Firebolt Supreme |
 
 ## 2. Spells
@@ -201,7 +201,8 @@ either a citation or that flag.
 | **The crime ignores the target: cursing a chicken is filed like cursing a person** | **CONTRADICTION** | See **C-2** |
 | A "sentence" means wand confiscation and a record, not Azkaban | **MC ABSTRACTION** | Azkaban is a location and out of scope. Canon: life in Azkaban (GoF ch.14). |
 | Apparition test at 17, splinching | **CANON** | HBP ch.18 and ch.22 |
-| Unlicensed Apparition fined 2 Galleons | **UNCERTAIN** | Canon calls it illegal (the trio in DH); the penalty is not stated |
+| Unlicensed Apparition possible, illegal and fined | **CANON** | GoF ch.6: the Department of Magical Transportation fined a pair who splinched themselves without a licence, and the Accidental Magic Reversal Squad had to put them right. Harry does it unlicensed in HBP and DH. The 2 Galleons are ORIGINAL. |
+| Unlicensed Apparition filed only for a splinch, an underage wizard or an official's eyes | **CANON-INSPIRED** | GoF ch.6 (splinch); the Trace breaks at seventeen (DH ch.4), so nothing watches an adult's jumps |
 | Wand confiscation; wand snapped on expulsion | **CANON** | Hagrid's wand snapped when he was expelled (PS ch.4 *(to verify chapter)*); the Ministry threatens to snap Harry's wand (OotP ch.2) |
 | Wizengamot hearings | **CANON-INSPIRED** | OotP ch.8. The verdict rules are ORIGINAL. |
 | Broom, dangerous-creature, restricted-substance and Ministry-access licences | **ORIGINAL** | Canon has registrations (Animagi, the Floo Network) but not these papers |
@@ -400,7 +401,7 @@ is implemented here.** Ordered by how much they matter.
 |---|---|---|
 | Gamp's Law exceptions beyond food | DH ch.15 names food as "the first of the five Principal Exceptions"; the other four are never named. Separately, canon says no spell raises the dead (GoF ch.36) and love cannot be manufactured (HBP ch.9) — but not *as* Gamp exceptions. | Four domains: food, life, love, information. **Information is fanon.** The lore messages should not claim the list is canon. |
 | Unregistered Animagus penalty | Illegal (PoA, GoF). Wizarding World writing is widely quoted as naming Azkaban *(to verify)*. | A 10-Galleon fine |
-| Unlicensed Apparition penalty | Illegal; no penalty stated | A 2-Galleon fine |
+| Unlicensed Apparition penalty | A fine (GoF ch.6); the sum is not stated | A 2-Galleon fine |
 | Silver against werewolves | Folklore; canon uses silver in wound treatment *(to verify)* | Silvered weapons do extra damage to a transformed werewolf |
 | Vampire sunlight weakness, turned vs born | Folklore; canon has blood-drinking and little else | `sunlight_weakness` on turned and born vampires |
 | Which beings can conjure a Patronus | Not stated for goblins, elves, centaurs and others | Only Wizardkind, vampires and Veela |
