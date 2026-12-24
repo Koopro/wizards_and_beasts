@@ -1,4 +1,4 @@
-package at.koopro.wizardsandbeasts.knockturn;
+package at.koopro.wizardsandbeasts.settlement.street;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import com.mojang.serialization.Codec;
@@ -12,30 +12,30 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * What the world remembers about Knockturn Alley: in which shift a ware there is only one of was last sold. Who stands
- * there is not kept, {@link KnockturnShifts} works it out.
+ * What the world remembers about its streets: in which shift a ware there is only one of was last sold. Who stands there
+ * is not kept, {@link Shifts} works it out. The file keeps the name it had when only Knockturn Alley used it.
  */
 @NullMarked
-public final class KnockturnData extends SavedData {
+public final class ShiftSales extends SavedData {
 
-    public static final SavedDataType<KnockturnData> TYPE = new SavedDataType<>(
+    public static final SavedDataType<ShiftSales> TYPE = new SavedDataType<>(
             WizardsAndBeastsMod.MODID + "_knockturn_alley",
-            KnockturnData::new,
+            ShiftSales::new,
             RecordCodecBuilder.create(i -> i.group(
                     Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("sold", Map.of()).forGetter(d -> d.sold)
-            ).apply(i, KnockturnData::new)));
+            ).apply(i, ShiftSales::new)));
 
     private final Map<String, Long> sold;
 
-    public KnockturnData() {
+    public ShiftSales() {
         this(Map.of());
     }
 
-    private KnockturnData(Map<String, Long> sold) {
+    private ShiftSales(Map<String, Long> sold) {
         this.sold = new HashMap<>(sold);
     }
 
-    public static KnockturnData get(MinecraftServer server) {
+    public static ShiftSales get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 

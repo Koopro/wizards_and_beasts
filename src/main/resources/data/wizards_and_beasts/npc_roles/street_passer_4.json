@@ -1,0 +1,37 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_passer_4.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:knit_jumper_chest",
+      "livery": "wizards_and_beasts:knit_navy"
+    },
+    {
+      "item": "wizards_and_beasts:travel_cloak",
+      "livery": "wizards_and_beasts:cloak_forest"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "day",
+    "hogsmeade": "day"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_passer_4.greet.0"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_passer_4.greet.1"
+    }
+  ],
+  "faces": [
+    "face_07",
+    "face_12",
+    "face_17",
+    "face_22",
+    "face_27",
+    "face_04"
+  ],
+  "bystander": true
+}

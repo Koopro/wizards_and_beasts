@@ -511,6 +511,9 @@ and `knit_moss` (bobble hat).
 Also added 2026-12-24: `pedlar_tray` (necklace slot; a wooden tray on a strap, `tray_wares`, and `tray_heads` for the seller of shrunken
 heads). New colours `master_umber` (master's mantle) and `gown_plum` (scholar's gown), dyed like their neighbours.
 
+And with the people in the streets: the wizard hat takes liveries now (`hat_black` is the sheet it had, then `hat_forest`, `hat_midnight`,
+`hat_burgundy`), `dress_acid` for dress robes, `tray_amulets` for the pedlar's tray (stitched with a street seller's amulet).
+
 ## Phase E3 — Remaining cuts (2026-11-04)
 
 `travel_coat_chest` (buttoned canvas duster under a short shoulder cape, satchel, patched elbows;

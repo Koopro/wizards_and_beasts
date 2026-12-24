@@ -6,7 +6,6 @@ import at.koopro.wizardsandbeasts.entity.wizard.WagerWarlockEntity;
 import at.koopro.wizardsandbeasts.entity.wizard.WizardCasting;
 import at.koopro.wizardsandbeasts.knockturn.InkWard;
 import at.koopro.wizardsandbeasts.knockturn.KnockturnAlley;
-import at.koopro.wizardsandbeasts.knockturn.KnockturnData;
 import at.koopro.wizardsandbeasts.knockturn.KnockturnPeople;
 import at.koopro.wizardsandbeasts.knockturn.KnockturnShifts;
 import at.koopro.wizardsandbeasts.knockturn.WagerDuels;
@@ -22,6 +21,7 @@ import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
 import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
+import at.koopro.wizardsandbeasts.settlement.street.ShiftSales;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
 import at.koopro.wizardsandbeasts.util.WandHelper;
@@ -310,7 +310,7 @@ final class KnockturnTests {
                     new AABB(floor).inflate(9.0)).getFirst());
             check(helper, MarketTrade.buy(other, KnockturnAlley.LOCATION, ware, 1) != MarketTrade.Result.DONE,
                     () -> "somebody else got a second one");
-            KnockturnData.get(helper.getLevel().getServer()).sell(KnockturnShifts.STRANGER, Long.MIN_VALUE + 1);
+            ShiftSales.get(helper.getLevel().getServer()).sell(KnockturnShifts.STRANGER, Long.MIN_VALUE + 1);
             helper.succeed();
         });
     }
@@ -332,7 +332,7 @@ final class KnockturnTests {
             long left = knuts(player);
             check(helper, use(player, "second_hand_wand") != LocationProgression.Result.DONE && knuts(player) == left,
                     () -> "a second wand in one shift");
-            KnockturnData.get(helper.getLevel().getServer()).sell(KnockturnShifts.WAND_FENCE, Long.MIN_VALUE + 1);
+            ShiftSales.get(helper.getLevel().getServer()).sell(KnockturnShifts.WAND_FENCE, Long.MIN_VALUE + 1);
             helper.succeed();
         });
     }

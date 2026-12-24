@@ -1,0 +1,27 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_father.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:knit_jumper_chest",
+      "livery": "wizards_and_beasts:knit_mustard"
+    },
+    {
+      "item": "wizards_and_beasts:travel_cloak"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "day"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_father.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_father.greet.list"
+    }
+  ],
+  "bystander": true
+}

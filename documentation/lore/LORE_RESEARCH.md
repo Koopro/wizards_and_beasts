@@ -549,3 +549,21 @@ species gets look or ability work, add its table here first.
 | A wand that chose somebody else serves its buyer worse | CANON | DH ch. 24 |
 | Bounties on banshees and other dark creatures | INTERPRETATION | the Bandon Banshee and the witch with the hairy chin, CoS ch. 16 |
 | Shifts, passers-by, fortunes, the wager, every price | ORIGINAL DESIGN | |
+
+## People in the streets (2026-12-24)
+
+| Claim | Class | Source |
+|---|---|---|
+| A woman outside the apothecary's in Diagon Alley is cross about the price of dragon liver: seventeen Sickles an ounce in the first text, sixteen in later editions | CANON | PS ch. 5; https://www.hp-lexicon.org/?p=2514 |
+| Boys press their noses to the window of the broom shop | CANON | PS ch. 5 (from the book; not looked up online) |
+| Stalls in Diagon Alley sell amulets said to protect against werewolves, Dementors and Inferi; many are useless | CANON | HBP ch. 6; https://harry-potter-compendium.fandom.com/wiki/Diagon_Alley_stalls |
+| The Office for the Detection and Confiscation of Counterfeit Defensive Spells and Protective Objects hunts them, under Arthur Weasley | CANON | HBP ch. 5; https://hp-lexicon.org/?p=13433 |
+| The trading standards officer takes the amulets for that Office | INTERPRETATION | the building has no desk for it |
+| Muggle parents come to Diagon Alley and change their money at Gringotts | CANON | CoS ch. 4; https://www.hp-lexicon.org/character/granger-family/mr-granger/ |
+| Magic before the parents of a Muggle-born is no breach | INTERPRETATION | they are let into the alley and told of the school |
+| Hogsmeade is the only village in Britain without Muggles; an inn there was the headquarters of the goblin rebellion of 1612 | CANON | PoA ch. 5; https://www.hp-lexicon.org/hogsmeade/ ; https://harrypotter.fandom.com/wiki/Goblin_Rebellion_of_1612 |
+| The Shrieking Shack passes for the most haunted building in Britain | CANON | PoA ch. 5 (from the book) |
+| Pupils may visit from the third year, with a signed form | CANON | PoA ch. 1; https://harrypottercanon.fandom.com/wiki/Hogsmeade |
+| Rita Skeeter's acid green robes and quill, which writes more than was said. Our reporter is a colleague | CANON / ORIGINAL DESIGN | GoF ch. 18; https://litcharts.com/lit/harry-potter-and-the-goblet-of-fire/symbols/quick-quotes-quill |
+| The Weird Sisters' black robes, torn on purpose | CANON | GoF ch. 23; https://harry-potter-compendium.fandom.com/wiki/Yule_Ball |
+| The busker, his tunes, the grandmother, the first-year's errand, the interview, shifts and prices | ORIGINAL DESIGN | |

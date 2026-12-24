@@ -8,6 +8,7 @@ import at.koopro.wizardsandbeasts.location.LocationProgression;
 import at.koopro.wizardsandbeasts.location.LocationView;
 import at.koopro.wizardsandbeasts.location.Locations;
 import at.koopro.wizardsandbeasts.settlement.SettlementNames;
+import at.koopro.wizardsandbeasts.settlement.street.StreetTalk;
 import at.koopro.wizardsandbeasts.util.PlayerScopedState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -70,6 +71,7 @@ public final class NpcTalk {
         Component site = SettlementNames.of(player, npc);
         long seed = player.getUUID().getLeastSignificantBits() ^ (npc.level().getGameTime() / 24000L);
         NpcRole.Line greeting = greet(role, listener, seed);
+        Component news = StreetTalk.news(npc, player, seed);
         List<LocationView.TopicLine> lines = new ArrayList<>();
         for (NpcRole.Topic topic : topics(role, listener)) {
             lines.add(new LocationView.TopicLine(topic.id(), Component.translatable(topic.label())));
@@ -84,7 +86,8 @@ public final class NpcTalk {
             }
         }
         return new LocationView.Talk(npc.getDisplayName().copy(),
-                greeting == null ? Component.empty() : Component.translatable(greeting.text(), site), lines, reply);
+                news != null ? news : greeting == null ? Component.empty() : Component.translatable(greeting.text(), site),
+                lines, reply);
     }
 
     /**

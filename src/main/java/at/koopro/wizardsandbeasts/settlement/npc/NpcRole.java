@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.settlement.npc;
 import at.koopro.wizardsandbeasts.artefact.erised.Gazer;
 import at.koopro.wizardsandbeasts.artefact.erised.VisionCondition;
 import at.koopro.wizardsandbeasts.entity.wizard.WizardNpcType;
+import at.koopro.wizardsandbeasts.settlement.street.Street;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
@@ -39,17 +40,30 @@ import java.util.Optional;
  * @param faces     common faces ({@code textures/entity/wizard/<face>.png}) one of which each of them is given, for
  *                  people who are nobody in particular; none for a role with skins of its own
  * @param bystander keeps nothing: spoken to, they say one of their greetings and that is all
+ * @param scale     how tall they are against a grown wizard: children, and people who shrank
+ * @param holds     what they have in their hands
+ * @param streets   the streets they turn up in by themselves, and when ({@code settlement/street})
  */
 @NullMarked
 public record NpcRole(Identifier location, Optional<Identifier> entity, List<String> names, List<Line> greetings,
                       List<Topic> topics, Optional<Shop> shop, List<WizardNpcType.Piece> outfit,
-                      boolean shady, List<String> faces, boolean bystander) {
+                      boolean shady, List<String> faces, boolean bystander, float scale, Holds holds,
+                      Map<Street, Street.Hours> streets) {
 
     /** As many pieces as an NPC can be drawn in. */
     public static final int MAX_OUTFIT = 5;
 
     /** Conditions are the Mirror's: one vocabulary for "what does the world know of this person". */
     private static final Codec<List<VisionCondition>> WHEN = VisionCondition.CODEC.listOf();
+
+    /** Something in each hand, or nothing. */
+    public record Holds(Optional<WizardNpcType.Piece> main, Optional<WizardNpcType.Piece> off) {
+        static final Holds NOTHING = new Holds(Optional.empty(), Optional.empty());
+        static final Codec<Holds> CODEC = RecordCodecBuilder.create(i -> i.group(
+                WizardNpcType.Piece.CODEC.optionalFieldOf("main").forGetter(Holds::main),
+                WizardNpcType.Piece.CODEC.optionalFieldOf("off").forGetter(Holds::off)
+        ).apply(i, Holds::new));
+    }
 
     /** One thing said. Always a lang key: a line reads in the listener's language, and takes the site's name as %s. */
     public record Line(String text, int weight, List<VisionCondition> when) {
@@ -123,6 +137,9 @@ public record NpcRole(Identifier location, Optional<Identifier> entity, List<Str
             WizardNpcType.Piece.CODEC.listOf(0, MAX_OUTFIT).optionalFieldOf("outfit", List.of()).forGetter(NpcRole::outfit),
             Codec.BOOL.optionalFieldOf("shady", false).forGetter(NpcRole::shady),
             Codec.STRING.listOf().optionalFieldOf("faces", List.of()).forGetter(NpcRole::faces),
-            Codec.BOOL.optionalFieldOf("bystander", false).forGetter(NpcRole::bystander)
+            Codec.BOOL.optionalFieldOf("bystander", false).forGetter(NpcRole::bystander),
+            Codec.floatRange(0.5f, 1.2f).optionalFieldOf("scale", 1.0f).forGetter(NpcRole::scale),
+            Holds.CODEC.optionalFieldOf("holds", Holds.NOTHING).forGetter(NpcRole::holds),
+            Codec.unboundedMap(Street.CODEC, Street.Hours.CODEC).optionalFieldOf("streets", Map.of()).forGetter(NpcRole::streets)
     ).apply(i, NpcRole::new));
 }

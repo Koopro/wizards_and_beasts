@@ -1,0 +1,35 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_passer_0.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:wizard_robe_chest"
+    },
+    {
+      "item": "wizards_and_beasts:wizard_hat"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "always",
+    "hogsmeade": "always"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_passer_0.greet.0"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_passer_0.greet.1"
+    }
+  ],
+  "faces": [
+    "face_07",
+    "face_12",
+    "face_17",
+    "face_22",
+    "face_27",
+    "face_04"
+  ],
+  "bystander": true
+}

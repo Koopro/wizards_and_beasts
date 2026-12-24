@@ -1,0 +1,36 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_passer_7.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:wizard_robe_chest",
+      "livery": "wizards_and_beasts:robe_peacock"
+    },
+    {
+      "item": "wizards_and_beasts:scarf"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "day",
+    "hogsmeade": "day"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_passer_7.greet.0"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_passer_7.greet.1"
+    }
+  ],
+  "faces": [
+    "face_00",
+    "face_05",
+    "face_10",
+    "face_15",
+    "face_20",
+    "face_25"
+  ],
+  "bystander": true
+}

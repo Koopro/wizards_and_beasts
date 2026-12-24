@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "wizards_and_beasts:wizard_hat",
+    "minecraft:blue_dye"
+  ],
+  "result": {
+    "id": "wizards_and_beasts:wizard_hat",
+    "count": 1,
+    "components": {
+      "wizards_and_beasts:outfit": {
+        "livery": "wizards_and_beasts:hat_midnight",
+        "rank": 0
+      }
+    }
+  }
+}

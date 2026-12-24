@@ -1,0 +1,39 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_first_year.name.0"
+  ],
+  "scale": 0.72,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:student_robe_chest"
+    },
+    {
+      "item": "wizards_and_beasts:scarf",
+      "livery": "wizards_and_beasts:house_badger"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "day"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_first_year.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_first_year.greet.lost"
+    }
+  ],
+  "topics": [
+    {
+      "id": "school",
+      "label": "npc.wizards_and_beasts.street_first_year.topic.school",
+      "reply": "npc.wizards_and_beasts.street_first_year.reply.school"
+    },
+    {
+      "id": "house",
+      "label": "npc.wizards_and_beasts.street_first_year.topic.house",
+      "reply": "npc.wizards_and_beasts.street_first_year.reply.house"
+    }
+  ]
+}

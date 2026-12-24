@@ -907,6 +907,11 @@ public class ModLanguageProvider extends LanguageProvider {
         add("livery.wizards_and_beasts.dress_burgundy", "Burgundy");
         add("livery.wizards_and_beasts.dress_black", "Black");
         add("livery.wizards_and_beasts.dress_periwinkle", "Periwinkle");
+        add("livery.wizards_and_beasts.dress_acid", "Acid Green");
+        add("livery.wizards_and_beasts.hat_black", "Black");
+        add("livery.wizards_and_beasts.hat_forest", "Forest");
+        add("livery.wizards_and_beasts.hat_midnight", "Midnight");
+        add("livery.wizards_and_beasts.hat_burgundy", "Burgundy");
         add("item.wizards_and_beasts.shopkeeper_chest", "Shopkeeper's Clothes");
         add("item.wizards_and_beasts.shopkeeper_chest.desc", "Shirt sleeves, a waistcoat and tie, and a bib apron to the knee with a pocket for the takings.");
         add("item.wizards_and_beasts.field_coat_chest", "Magizoologist's Field Coat");
@@ -1043,6 +1048,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("item.wizards_and_beasts.pedlar_tray.desc", "A wooden tray on a neck strap, with everything on it that no shop window would show.");
         add("livery.wizards_and_beasts.tray_wares", "Odds and ends");
         add("livery.wizards_and_beasts.tray_heads", "Shrunken heads");
+        add("livery.wizards_and_beasts.tray_amulets", "Amulets");
         add("item.wizards_and_beasts.scarf", "Scarf");
         add("item.wizards_and_beasts.scarf.desc", "A knitted scarf. Stitched in a house's colours, it carries that house's stripes.");
         add("item.wizards_and_beasts.gloves", "Gloves");

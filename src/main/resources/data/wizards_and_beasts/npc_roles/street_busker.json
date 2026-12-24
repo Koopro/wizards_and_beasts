@@ -1,0 +1,40 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_busker.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:death_eater_robe_chest",
+      "livery": "wizards_and_beasts:blighted"
+    },
+    {
+      "item": "wizards_and_beasts:leather_belt",
+      "livery": "wizards_and_beasts:leather_black"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "always",
+    "hogsmeade": "always"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_busker.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_busker.greet.sisters"
+    }
+  ],
+  "topics": [
+    {
+      "id": "robes",
+      "label": "npc.wizards_and_beasts.street_busker.topic.robes",
+      "reply": "npc.wizards_and_beasts.street_busker.reply.robes"
+    },
+    {
+      "id": "band",
+      "label": "npc.wizards_and_beasts.street_busker.topic.band",
+      "reply": "npc.wizards_and_beasts.street_busker.reply.band"
+    }
+  ]
+}

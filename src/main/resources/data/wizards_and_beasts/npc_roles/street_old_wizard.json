@@ -1,0 +1,50 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_old_wizard.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:master_mantle_chest",
+      "livery": "wizards_and_beasts:master_midnight"
+    },
+    {
+      "item": "wizards_and_beasts:wizard_hat",
+      "livery": "wizards_and_beasts:hat_midnight"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "always",
+    "hogsmeade": "always"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_old_wizard.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_old_wizard.greet.again"
+    }
+  ],
+  "topics": [
+    {
+      "id": "ollivanders",
+      "label": "npc.wizards_and_beasts.street_old_wizard.topic.ollivanders",
+      "reply": "npc.wizards_and_beasts.street_old_wizard.reply.ollivanders"
+    },
+    {
+      "id": "gringotts",
+      "label": "npc.wizards_and_beasts.street_old_wizard.topic.gringotts",
+      "reply": "npc.wizards_and_beasts.street_old_wizard.reply.gringotts"
+    },
+    {
+      "id": "village",
+      "label": "npc.wizards_and_beasts.street_old_wizard.topic.village",
+      "reply": "npc.wizards_and_beasts.street_old_wizard.reply.village"
+    },
+    {
+      "id": "shack",
+      "label": "npc.wizards_and_beasts.street_old_wizard.topic.shack",
+      "reply": "npc.wizards_and_beasts.street_old_wizard.reply.shack"
+    }
+  ]
+}

@@ -52,7 +52,7 @@ class SettlementNpcSkinTest {
                     continue; // drawn by its own entity (the goblin teller)
                 }
                 if (text.contains("\"faces\"")) {
-                    continue; // nobody in particular: KnockturnDataTest holds these to the common faces
+                    continue; // nobody in particular: KnockturnDataTest and StreetDataTest hold these to the common faces
                 }
                 String role = json.getFileName().toString().replace(".json", "");
                 Matcher m = NAME.matcher(text);

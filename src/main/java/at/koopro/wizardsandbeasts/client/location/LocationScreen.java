@@ -103,7 +103,8 @@ public final class LocationScreen extends Screen {
 
         int x = x0 + PAD;
         int innerW = w - 2 * PAD;
-        Component tierOf = Component.translatable(KEY + "tier_of", view.tierIndex() + 1, view.tierCount());
+        // Where nobody rises, as with people in the street, there is no rank to speak of and no board to look at.
+        Component tierOf = view.tierCount() == 1 ? Component.empty() : Component.translatable(KEY + "tier_of", view.tierIndex() + 1, view.tierCount());
         int top = Ui.title(g, font, s, view.name(), x, y0 + PAD, innerW, tierOf);
 
         buttons.clear();
@@ -160,6 +161,9 @@ public final class LocationScreen extends Screen {
     private int standing(GuiGraphics g, UiSurface s, int x, int y, int w) {
         if (!view.present()) {
             y = paragraph(g, x, y, w, Component.translatable(KEY + "away"), s.bad());
+        }
+        if (view.tierCount() == 1) {
+            return y;
         }
         draw(g, view.tier(), x, y, w, s.ink());
         y += ROW_H + 1;
@@ -301,6 +305,9 @@ public final class LocationScreen extends Screen {
     }
 
     private int contracts(GuiGraphics g, UiSurface s, int x, int y, int w, int mx, int my) {
+        if (view.tierCount() == 1 && view.active().isEmpty() && view.offers().isEmpty()) {
+            return y;
+        }
         y = Ui.sectionHeader(g, font, s, x, y, w,
                 Component.translatable(KEY + "in_hand", view.active().size(), view.maxActive()), null);
         if (view.active().isEmpty()) {

@@ -598,6 +598,14 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** What a player has done for and with the people in the street ({@code settlement.street.StreetRecord}). */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.settlement.street.StreetRecord>> STREET =
+            ATTACHMENTS.register("street", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.settlement.street.StreetRecord.EMPTY)
+                    .serialize(at.koopro.wizardsandbeasts.settlement.street.StreetRecord.CODEC.fieldOf("data"))
+                    .copyOnDeath()
+                    .build());
+
     /** Spell-trace retry waits and the Steady hand setting, kept across logouts and deaths. */
     public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.spell.learning.tracing.TraceMemory>> TRACE_MEMORY =
             ATTACHMENTS.register("trace_memory", () -> AttachmentType.builder(

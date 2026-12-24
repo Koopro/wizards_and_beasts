@@ -11,6 +11,7 @@ import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
 import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
+import at.koopro.wizardsandbeasts.settlement.street.StreetPeople;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -115,7 +116,7 @@ public final class WagerDuels {
         if (warlock == null) {
             return false;
         }
-        BoundingBox lane = KnockturnPeople.ground(npc);
+        BoundingBox lane = StreetPeople.ground(npc);
         AABB ground = lane != null ? new AABB(lane.minX() - 1.5, lane.minY() - 2, lane.minZ() - 4, lane.maxX() + 2.5,
                 lane.maxY() + 6, lane.maxZ() + 5) : AABB.ofSize(npc.position(), 2 * OPEN_GROUND, 12, 2 * OPEN_GROUND);
         warlock.become(KIND);
@@ -128,7 +129,7 @@ public final class WagerDuels {
             return false;
         }
         DUELS.put(player.getUUID(), new Duel(player.getUUID(), warlock, npc, ground, lane != null, stake));
-        KnockturnPeople.stepOut(npc);
+        StreetPeople.stepOut(npc);
         npc.discard();
         player.setData(ModAttachments.KNOCKTURN.get(), player.getData(ModAttachments.KNOCKTURN.get())
                 .duelling(InkWard.day(player), stake));
@@ -214,7 +215,7 @@ public final class WagerDuels {
         Vec3 left = duel.warlock.position();
         duel.warlock.discard();
         SettlementNpcEntity npc = SettlementNpcEntity.visitor(level, duel.role, duel.post, duel.facing, null);
-        if (npc != null && (KnockturnPeople.stepBack(npc) || !duel.kept)) {
+        if (npc != null && (StreetPeople.stepBack(npc) || !duel.kept)) {
             level.addFreshEntity(npc);
             if (left.distanceTo(npc.position()) > 2.0) {
                 WizardCasting.crack(level, left);

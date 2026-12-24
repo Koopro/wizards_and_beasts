@@ -18,6 +18,7 @@ import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
+import at.koopro.wizardsandbeasts.settlement.street.ShiftSales;
 import at.koopro.wizardsandbeasts.treasure.SiteSearch;
 import at.koopro.wizardsandbeasts.util.InventoryHandover;
 import at.koopro.wizardsandbeasts.util.WandHelper;
@@ -264,7 +265,7 @@ public final class KnockturnServices {
 
         private static boolean sold(ServerPlayer player) {
             MinecraftServer server = player.level().getServer();
-            return KnockturnData.get(server).sold(KnockturnShifts.WAND_FENCE, KnockturnAlley.shift(server).index());
+            return ShiftSales.get(server).sold(KnockturnShifts.WAND_FENCE, KnockturnAlley.shift(server).index());
         }
 
         @Override
@@ -282,7 +283,7 @@ public final class KnockturnServices {
                 return false;
             }
             MinecraftServer server = player.level().getServer();
-            KnockturnData.get(server).sell(KnockturnShifts.WAND_FENCE, KnockturnAlley.shift(server).index());
+            ShiftSales.get(server).sell(KnockturnShifts.WAND_FENCE, KnockturnAlley.shift(server).index());
             InventoryHandover.giveOrDrop(player, ware.wand());
             PlayerFeedback.toast(player, NoticeKind.SUCCESS, Component.translatable(KEY + "wand.done"), ware.name());
             IllicitDealing.roll(player, use.def(), DealClass.STOLEN, 1);

@@ -1,0 +1,33 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_passer_3.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:dress_robes_chest",
+      "livery": "wizards_and_beasts:dress_periwinkle"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "day",
+    "hogsmeade": "day"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_passer_3.greet.0"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_passer_3.greet.1"
+    }
+  ],
+  "faces": [
+    "face_00",
+    "face_05",
+    "face_10",
+    "face_15",
+    "face_20",
+    "face_25"
+  ],
+  "bystander": true
+}

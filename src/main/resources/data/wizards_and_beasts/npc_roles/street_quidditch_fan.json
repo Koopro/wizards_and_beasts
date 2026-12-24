@@ -1,0 +1,34 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_quidditch_fan.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:knit_jumper_chest"
+    },
+    {
+      "item": "wizards_and_beasts:scarf",
+      "livery": "wizards_and_beasts:house_lion"
+    },
+    {
+      "item": "wizards_and_beasts:bobble_hat"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "day",
+    "hogsmeade": "day"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_quidditch_fan.greet.nimbus"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_quidditch_fan.greet.firebolt"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_quidditch_fan.greet.cleansweep"
+    }
+  ],
+  "bystander": true
+}

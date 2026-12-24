@@ -1,0 +1,42 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_amulet_seller.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:travel_coat_chest"
+    },
+    {
+      "item": "wizards_and_beasts:travel_hat"
+    },
+    {
+      "item": "wizards_and_beasts:pedlar_tray",
+      "livery": "wizards_and_beasts:tray_amulets"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "always"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_amulet_seller.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_amulet_seller.greet.last"
+    }
+  ],
+  "topics": [
+    {
+      "id": "proof",
+      "label": "npc.wizards_and_beasts.street_amulet_seller.topic.proof",
+      "reply": "npc.wizards_and_beasts.street_amulet_seller.reply.proof"
+    },
+    {
+      "id": "who",
+      "label": "npc.wizards_and_beasts.street_amulet_seller.topic.who",
+      "reply": "npc.wizards_and_beasts.street_amulet_seller.reply.who"
+    }
+  ]
+}

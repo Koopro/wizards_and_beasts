@@ -1,0 +1,181 @@
+{
+  "_comment": "The people in the streets of Diagon Alley and Hogsmeade (settlement/street): fourteen with something about them and eight passers-by, a few at a time. The amulet seller is Half-Blood Prince ch. 6's and sells one thing, which does nothing (5 Sickles; the Ministry gives 2 for it, once a day). The grandmother has one knitted piece a shift, dearer than Madam Malkin's (npc_roles/street_grandmother.json has the odds). The first-year gives half of what a thing costs across the street. Nothing here can be sold on for more: MarketDataTest and EconomyLoopTests.",
+  "module": "settlements",
+  "skin": "workbench",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_roles": {
+      "wizards_and_beasts:street_shopping_witch": [],
+      "wizards_and_beasts:street_old_wizard": [],
+      "wizards_and_beasts:street_father": [],
+      "wizards_and_beasts:street_first_year": [],
+      "wizards_and_beasts:street_fine_lady": [],
+      "wizards_and_beasts:street_reporter": [],
+      "wizards_and_beasts:street_amulet_seller": [
+        "market"
+      ],
+      "wizards_and_beasts:street_pureblood": [],
+      "wizards_and_beasts:street_student": [],
+      "wizards_and_beasts:street_quidditch_fan": [],
+      "wizards_and_beasts:street_muggle": [],
+      "wizards_and_beasts:street_grandmother": [
+        "market"
+      ],
+      "wizards_and_beasts:street_busker": [],
+      "wizards_and_beasts:street_little_brother": [],
+      "wizards_and_beasts:street_passer_0": [],
+      "wizards_and_beasts:street_passer_1": [],
+      "wizards_and_beasts:street_passer_2": [],
+      "wizards_and_beasts:street_passer_3": [],
+      "wizards_and_beasts:street_passer_4": [],
+      "wizards_and_beasts:street_passer_5": [],
+      "wizards_and_beasts:street_passer_6": [],
+      "wizards_and_beasts:street_passer_7": []
+    },
+    "host_reach": 6.0
+  },
+  "standing": {
+    "ranks": [
+      {
+        "id": "passer_by",
+        "xp": 0
+      }
+    ]
+  },
+  "services": [
+    {
+      "service": "wizards_and_beasts:first_year_errand",
+      "desks": [
+        "wizards_and_beasts:street_first_year"
+      ],
+      "min_tier": "passer_by"
+    },
+    {
+      "service": "wizards_and_beasts:interview_modest",
+      "desks": [
+        "wizards_and_beasts:street_reporter"
+      ],
+      "min_tier": "passer_by"
+    },
+    {
+      "service": "wizards_and_beasts:interview_boast",
+      "desks": [
+        "wizards_and_beasts:street_reporter"
+      ],
+      "min_tier": "passer_by"
+    },
+    {
+      "service": "wizards_and_beasts:busker_tune",
+      "desks": [
+        "wizards_and_beasts:street_busker"
+      ],
+      "min_tier": "passer_by",
+      "fee_knuts": 5
+    }
+  ],
+  "market": {
+    "half_life_days": 2.0,
+    "demand_bonus": 0.0,
+    "sells": [
+      {
+        "id": "street_amulet",
+        "item": "wizards_and_beasts:street_amulet",
+        "price_knuts": 145,
+        "depth": 24,
+        "desks": [
+          "wizards_and_beasts:street_amulet_seller"
+        ]
+      },
+      {
+        "id": "jumper_maroon",
+        "item": "wizards_and_beasts:knit_jumper_chest",
+        "price_knuts": 203,
+        "depth": 2,
+        "desks": [
+          "wizards_and_beasts:street_grandmother"
+        ]
+      },
+      {
+        "id": "jumper_forest",
+        "item": "wizards_and_beasts:knit_jumper_chest",
+        "price_knuts": 203,
+        "depth": 2,
+        "desks": [
+          "wizards_and_beasts:street_grandmother"
+        ],
+        "livery": "wizards_and_beasts:knit_forest"
+      },
+      {
+        "id": "jumper_mustard",
+        "item": "wizards_and_beasts:knit_jumper_chest",
+        "price_knuts": 203,
+        "depth": 2,
+        "desks": [
+          "wizards_and_beasts:street_grandmother"
+        ],
+        "livery": "wizards_and_beasts:knit_mustard"
+      },
+      {
+        "id": "jumper_navy",
+        "item": "wizards_and_beasts:knit_jumper_chest",
+        "price_knuts": 203,
+        "depth": 2,
+        "desks": [
+          "wizards_and_beasts:street_grandmother"
+        ],
+        "livery": "wizards_and_beasts:knit_navy"
+      },
+      {
+        "id": "jumper_umber",
+        "item": "wizards_and_beasts:knit_jumper_chest",
+        "price_knuts": 203,
+        "depth": 2,
+        "desks": [
+          "wizards_and_beasts:street_grandmother"
+        ],
+        "livery": "wizards_and_beasts:knit_umber"
+      },
+      {
+        "id": "jumper_festive",
+        "item": "wizards_and_beasts:knit_jumper_chest",
+        "price_knuts": 203,
+        "depth": 2,
+        "desks": [
+          "wizards_and_beasts:street_grandmother"
+        ],
+        "livery": "wizards_and_beasts:knit_festive"
+      },
+      {
+        "id": "bobble_hat_moss",
+        "item": "wizards_and_beasts:bobble_hat",
+        "price_knuts": 101,
+        "depth": 2,
+        "desks": [
+          "wizards_and_beasts:street_grandmother"
+        ],
+        "livery": "wizards_and_beasts:knit_moss"
+      },
+      {
+        "id": "bobble_hat_festive",
+        "item": "wizards_and_beasts:bobble_hat",
+        "price_knuts": 101,
+        "depth": 2,
+        "desks": [
+          "wizards_and_beasts:street_grandmother"
+        ],
+        "livery": "wizards_and_beasts:knit_festive"
+      },
+      {
+        "id": "scarf",
+        "item": "wizards_and_beasts:scarf",
+        "price_knuts": 101,
+        "depth": 2,
+        "desks": [
+          "wizards_and_beasts:street_grandmother"
+        ]
+      }
+    ]
+  }
+}

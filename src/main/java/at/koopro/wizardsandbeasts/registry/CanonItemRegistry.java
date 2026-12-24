@@ -80,6 +80,9 @@ public final class CanonItemRegistry {
             ModItems.ITEMS.registerItem("acromantula_venom", Item::new);
     public static final DeferredItem<Item> SHRUNKEN_HEAD =
             ModItems.ITEMS.registerItem("shrunken_head", Item::new);
+    /** What the amulet seller of Diagon Alley calls protection. It does nothing; {@code warded_amulet} is the real thing. */
+    public static final DeferredItem<at.koopro.wizardsandbeasts.item.SimpleTooltipItem> STREET_AMULET =
+            RegistryUtils.registerTooltipItem("street_amulet", "item.wizards_and_beasts.street_amulet.desc", 16);
 
     // --- Detection & surveillance ------------------------------------------
     public static final DeferredItem<Item> SECRECY_SENSOR =
@@ -335,7 +338,7 @@ public final class CanonItemRegistry {
             ELIXIR_OF_LIFE, GOBLET_OF_FIRE, TRIWIZARD_CUP,
             GOLDEN_EGG, SORTING_HAT, BASILISK_FANG,
             VANISHING_CABINET, OPAL_NECKLACE, SECRETS_OF_THE_DARKEST_ART,
-            MOSTE_POTENTE_POTIONS, ACROMANTULA_VENOM, SHRUNKEN_HEAD,
+            MOSTE_POTENTE_POTIONS, ACROMANTULA_VENOM, SHRUNKEN_HEAD, STREET_AMULET,
             SECRECY_SENSOR, PROBITY_PROBE, REVEALER,
             HOWLER, DA_GALLEON, DAILY_PROPHET,
             THE_QUIBBLER, WIZARDING_WIRELESS, QUICK_QUOTES_QUILL,

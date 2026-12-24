@@ -1,0 +1,60 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_fine_lady.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:dress_robes_chest",
+      "livery": "wizards_and_beasts:dress_burgundy"
+    },
+    {
+      "item": "wizards_and_beasts:wizard_hat",
+      "livery": "wizards_and_beasts:hat_burgundy"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "day",
+    "hogsmeade": "day"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_fine_lady.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_fine_lady.greet.shops"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_fine_lady.greet.liked",
+      "weight": 4,
+      "when": [
+        {
+          "type": "goal",
+          "goal": {
+            "type": "standing",
+            "axis": "public",
+            "min_band": "leaning_positive"
+          }
+        }
+      ]
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_fine_lady.greet.disliked",
+      "weight": 4,
+      "when": [
+        {
+          "type": "not",
+          "condition": {
+            "type": "goal",
+            "goal": {
+              "type": "standing",
+              "axis": "public",
+              "min_band": "neutral"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "bystander": true
+}

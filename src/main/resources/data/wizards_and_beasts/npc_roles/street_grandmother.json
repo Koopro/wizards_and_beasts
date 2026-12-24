@@ -1,0 +1,86 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_grandmother.name.0"
+  ],
+  "scale": 0.92,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:knit_jumper_chest",
+      "livery": "wizards_and_beasts:knit_forest"
+    },
+    {
+      "item": "wizards_and_beasts:travel_cloak",
+      "livery": "wizards_and_beasts:cloak_burgundy"
+    },
+    {
+      "item": "wizards_and_beasts:wizard_hat"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "day",
+    "hogsmeade": "day"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_grandmother.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_grandmother.greet.one"
+    }
+  ],
+  "topics": [
+    {
+      "id": "wool",
+      "label": "npc.wizards_and_beasts.street_grandmother.topic.wool",
+      "reply": "npc.wizards_and_beasts.street_grandmother.reply.wool"
+    },
+    {
+      "id": "family",
+      "label": "npc.wizards_and_beasts.street_grandmother.topic.family",
+      "reply": "npc.wizards_and_beasts.street_grandmother.reply.family"
+    }
+  ],
+  "shop": {
+    "carry": 1.0,
+    "stock": 1,
+    "goods": {
+      "jumper_maroon": {
+        "carry": 0.5,
+        "stock": 1
+      },
+      "jumper_forest": {
+        "carry": 0.5,
+        "stock": 1
+      },
+      "jumper_mustard": {
+        "carry": 0.5,
+        "stock": 1
+      },
+      "jumper_navy": {
+        "carry": 0.5,
+        "stock": 1
+      },
+      "jumper_umber": {
+        "carry": 0.5,
+        "stock": 1
+      },
+      "jumper_festive": {
+        "carry": 0.5,
+        "stock": 1
+      },
+      "bobble_hat_moss": {
+        "carry": 1.0,
+        "stock": 1
+      },
+      "bobble_hat_festive": {
+        "carry": 1.0,
+        "stock": 1
+      },
+      "scarf": {
+        "carry": 1.0,
+        "stock": 1
+      }
+    }
+  }
+}

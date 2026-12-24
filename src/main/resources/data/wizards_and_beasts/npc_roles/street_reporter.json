@@ -1,0 +1,45 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_reporter.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:dress_robes_chest",
+      "livery": "wizards_and_beasts:dress_acid"
+    },
+    {
+      "item": "wizards_and_beasts:spectacles",
+      "livery": "wizards_and_beasts:spectacles_gold"
+    }
+  ],
+  "holds": {
+    "main": {
+      "item": "wizards_and_beasts:quick_quotes_quill"
+    }
+  },
+  "streets": {
+    "diagon_alley": "day",
+    "hogsmeade": "day"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_reporter.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_reporter.greet.again"
+    }
+  ],
+  "topics": [
+    {
+      "id": "quill",
+      "label": "npc.wizards_and_beasts.street_reporter.topic.quill",
+      "reply": "npc.wizards_and_beasts.street_reporter.reply.quill"
+    },
+    {
+      "id": "colleague",
+      "label": "npc.wizards_and_beasts.street_reporter.topic.colleague",
+      "reply": "npc.wizards_and_beasts.street_reporter.reply.colleague"
+    }
+  ]
+}

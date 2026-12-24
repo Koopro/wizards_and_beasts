@@ -339,12 +339,12 @@ has; goods and services name their `desks`, so one file holds what would otherwi
 
 **Shifts** (`KnockturnShifts`, rules without the game). A shift lasts from first light to nightfall or the reverse, by the Overworld's day
 clock, and is drawn from the world's seed and its own number: five traders on five of six places, two or three passers-by. Nothing
-about it is saved. `KnockturnPeople` compares who stands there with who should, once a second while somebody is in the pocket, and
+about it is saved. `StreetPeople` compares who stands there with who should, once a second while somebody is in the pocket, and
 changes only places nobody is within 24 blocks of. The people are `SettlementNpcEntity.visitor`s and never saved, so no reload, restart
 or `/time set` can double one. The places are code: the alley's template and its layout number are unchanged, and
 `DiagonAlleyTemplateTest` walks past the traders to every keeper's door.
 
-**One of a kind.** The stranger's ware and the dealer's wand are drawn from the same seed; `KnockturnData` keeps in which shift each was
+**One of a kind.** The stranger's ware and the dealer's wand are drawn from the same seed; `ShiftSales` keeps in which shift each was
 last sold, for all players together. The stranger's odds are the `carry` values in `npc_roles/knockturn_stranger.json`. A find bought
 over the counter is still sealed and worth half its price, so it cannot be turned into money.
 
@@ -363,6 +363,37 @@ time, as on every board.
 
 `KnockturnTests` (GameTests, `knockturn_*`), `KnockturnShiftsTest`, `KnockturnDataTest`; `WB_DIAGON_WALK=knockturn` walks the lane by day and by
 night, opens boards and duels the warlock.
+
+### 4i. People in the streets (2026-12-24)
+
+`settlement/street`, shared with Knockturn Alley: `Shifts` is the clock and the dice, `StreetPeople` puts a shift into the world and takes
+it out again unseen, `ShiftSales` and `OneWare` are for somebody with one thing to sell. On top of it, for Diagon Alley and Hogsmeade:
+
+- `Street` has the places and walks in template coordinates and how many people come. Everybody who does something stands at a place;
+  everybody else strolls over the walks. `StreetPlacesTest` holds both to the templates.
+- `StreetShifts` draws a shift: half people with something about them, half passers-by, nobody twice. Who may come where and when is the
+  role's own `streets` field, so a new passer-by is one file and a line in `locations/street.json`.
+- `StreetPlan` is one street as it lies in the world, turned as its piece was. It reads the ground each time.
+- `Streets` looks once a second at streets with a player within 64 blocks and clears them beyond 96. A Hogsmeade makes itself known when the
+  chunk with its start is loaded (`ChunkEvent.Load`); nothing searches. Whoever is in Diagon Alley is not in Hogsmeade in the same shift.
+
+One location, `street`, on the Settlements module. Money changes hands only with Gringotts on.
+
+| Who | What |
+|---|---|
+| First-Year | one of parchment, ink, quill a shift; gives half its price and one point of Public standing |
+| Reporter | one question a day. Modest: +0.5 Public. Grand: +1.5 or -1.5, drawn when it is printed, with the next shift |
+| Amulet Seller | `street_amulet`, 145 Knuts, no effect; 58 Knuts and one point of Ministry conduct at `ministry_trading_standards`, one a day |
+| Grandmother | one knitted piece a shift, dearer than Madam Malkin's |
+| Busker | 5 Knuts, a tune of eight to twelve seconds, one at a time |
+| Shopping Witch | `MarketGossip`: a price at least a tenth above the usual one, or what a shop pays extra for today |
+
+The street gives a player at most three points of Public standing a day (`StreetRecord`).
+
+`npc_roles` fields: `scale` (0.5 to 1.2, the `scale` attribute), `holds` (`main`, `off`: an item with an optional `livery`), `streets`
+(`diagon_alley`, `hogsmeade` to `day`, `night` or `always`).
+
+`StreetTests` (GameTests, `street_*`), `StreetDataTest`, `StreetPlacesTest`; `WB_DIAGON_WALK=street` walks both streets.
 
 ## 5. Roadmap for the remaining places
 

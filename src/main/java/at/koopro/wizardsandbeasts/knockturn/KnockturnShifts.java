@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.knockturn;
 
+import at.koopro.wizardsandbeasts.settlement.street.Shifts;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -8,7 +9,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.TreeMap;
 
 /**
  * Who stands in Knockturn Alley when, as rules. Twice a day, at dawn and at dusk, five of eleven traders take five of the
@@ -42,11 +42,6 @@ public final class KnockturnShifts {
     public static final int TRADING = 5;
     public static final int MAX_PASSERS = 3;
 
-    private static final long DAY = 24000L;
-    /** The day begins at tick 23000, the night at 13000: vanilla's first and last light. */
-    private static final long DAWN = 23000L;
-    private static final long NIGHT_AFTER_DAWN = 14000L;
-
     private KnockturnShifts() {}
 
     /**
@@ -58,7 +53,7 @@ public final class KnockturnShifts {
      */
     public record Shift(long index, List<@Nullable String> traders, List<String> passers) {
         public boolean night() {
-            return Math.floorMod(index, 2L) == 1L;
+            return Shifts.night(index);
         }
 
         public boolean has(String role) {
@@ -66,10 +61,9 @@ public final class KnockturnShifts {
         }
     }
 
-    /** The number of the shift at this time of the world's day clock. */
+    /** {@link Shifts#indexAt}. */
     public static long indexAt(long dayTime) {
-        long sinceDawn = dayTime + DAY - DAWN;
-        return Math.floorDiv(sinceDawn, DAY) * 2L + (Math.floorMod(sinceDawn, DAY) >= NIGHT_AFTER_DAWN ? 1L : 0L);
+        return Shifts.indexAt(dayTime);
     }
 
     public static Shift at(long seed, long dayTime) {
@@ -78,7 +72,7 @@ public final class KnockturnShifts {
 
     public static Shift draw(long seed, long index) {
         Random random = random(seed, index, 1);
-        boolean night = Math.floorMod(index, 2L) == 1L;
+        boolean night = Shifts.night(index);
         List<String> pool = new ArrayList<>(TRADERS);
         if (!night) {
             pool.remove(VAMPIRE);
@@ -94,25 +88,11 @@ public final class KnockturnShifts {
 
     /** What the hooded stranger has this shift: one key of {@code weights}, drawn by its weight; null when there are none. */
     public static @Nullable String ware(long seed, long index, Map<String, Float> weights) {
-        double total = weights.values().stream().mapToDouble(Float::doubleValue).sum();
-        double roll = random(seed, index, 2).nextDouble() * total;
-        String last = null;
-        for (Map.Entry<String, Float> entry : new TreeMap<>(weights).entrySet()) {
-            last = entry.getKey();
-            roll -= entry.getValue();
-            if (roll < 0.0) {
-                return last;
-            }
-        }
-        return last;
+        return Shifts.ware(seed, index, weights);
     }
 
     /** A shift's own dice, a separate set for every {@code use}. */
     public static Random random(long seed, long index, int use) {
-        // Neighbouring seeds give java.util.Random nearly equal first numbers; mixed, two shifts have nothing in common.
-        long mixed = (seed ^ index * 0x9E3779B97F4A7C15L) + use * 0xBF58476D1CE4E5B9L;
-        mixed = (mixed ^ mixed >>> 30) * 0xBF58476D1CE4E5B9L;
-        mixed = (mixed ^ mixed >>> 27) * 0x94D049BB133111EBL;
-        return new Random(mixed ^ mixed >>> 31);
+        return Shifts.random(seed, index, use);
     }
 }

@@ -1,0 +1,59 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_pureblood.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:dress_robes_chest"
+    },
+    {
+      "item": "wizards_and_beasts:fur_mantle"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "day"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_pureblood.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_pureblood.greet.pure",
+      "weight": 4,
+      "when": [
+        {
+          "type": "heritage",
+          "variants": [
+            "pure_blood"
+          ]
+        }
+      ]
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_pureblood.greet.half",
+      "weight": 4,
+      "when": [
+        {
+          "type": "heritage",
+          "variants": [
+            "half_blood"
+          ]
+        }
+      ]
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_pureblood.greet.muggle",
+      "weight": 4,
+      "when": [
+        {
+          "type": "heritage",
+          "variants": [
+            "muggle_born"
+          ]
+        }
+      ]
+    }
+  ],
+  "bystander": true
+}

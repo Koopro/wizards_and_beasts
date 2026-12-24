@@ -6,6 +6,21 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### People in the streets (2026-12-24)
+
+- **Added:** Diagon Alley and Hogsmeade have people in the street: six by day and three by night in Diagon Alley, four and two in
+  every Hogsmeade, half as many when it rains. They change at dawn and at dusk, never within 24 blocks of a player. Fourteen of them
+  are somebody, eight outfits are passers-by with common faces. Needs the Settlements module.
+- **Added:** a first-year who is missing one thing from the list, a reporter with one question a day whose article appears in the next
+  shift and in the Daily Prophet, a busker with three tunes of his own, a grandmother with one knitted piece a shift, and a shopping
+  witch who grumbles about prices that really are higher.
+- **Added:** a seller of amulets, five Sickles each. They do nothing. The Ministry's trading standards officer gives two Sickles and a
+  little standing for one a day.
+- **Added:** three colours for the wizard hat (forest, midnight, burgundy), acid green dress robes and a pedlar's tray of amulets.
+- **Added:** `npc_roles` files know `scale`, `holds` and `streets`.
+- **Changed:** Knockturn Alley's people run on the same code as the streets' (`settlement/street`). Somebody struck down there no longer
+  stands in their place again a second later while a player watches.
+
 ### The law forbids, it does not prevent (2026-12-24)
 
 - **Changed:** every witch and wizard may fly every broom. No broom licence is asked for or sold any more. What costs is being

@@ -1,0 +1,27 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_muggle.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:spectacles",
+      "livery": "wizards_and_beasts:spectacles_horn"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "day"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_muggle.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_muggle.greet.bank"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_muggle.greet.wall"
+    }
+  ],
+  "bystander": true
+}

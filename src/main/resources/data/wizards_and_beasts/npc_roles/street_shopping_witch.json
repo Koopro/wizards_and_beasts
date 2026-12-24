@@ -1,0 +1,29 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_shopping_witch.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:wizard_robe_chest",
+      "livery": "wizards_and_beasts:moss"
+    },
+    {
+      "item": "wizards_and_beasts:wizard_hat",
+      "livery": "wizards_and_beasts:hat_forest"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "day",
+    "hogsmeade": "day"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_shopping_witch.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_shopping_witch.greet.list"
+    }
+  ],
+  "bystander": true
+}

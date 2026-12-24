@@ -52,6 +52,7 @@ class WardrobeAssetTest {
             Map.entry("gloves", new String[]{"gloves", "dragonhide"}),
             Map.entry("professor_hat", new String[]{"professor_hat", "faculty"}),
             Map.entry("travel_hat", new String[]{"travel_hat", "umber"}),
+            Map.entry("wizard_hat", new String[]{"wizard_hat", "hat_black"}),
             robe(
 "student_robe_chest", "student_robe", "school_plain"),
             robe("winter_uniform_chest", "winter_uniform", "school_plain"),
@@ -92,7 +93,7 @@ class WardrobeAssetTest {
 
     /** Accessories: neither a skirt nor a cape, so no motion bones to check. */
     private static final java.util.Set<String> ACCESSORIES =
-            java.util.Set.of("leather_belt", "duty_belt", "snatcher_armband", "poacher_pack", "pedlar_tray", "scarf", "gloves", "professor_hat", "travel_hat",
+            java.util.Set.of("leather_belt", "duty_belt", "snatcher_armband", "poacher_pack", "pedlar_tray", "scarf", "gloves", "professor_hat", "travel_hat", "wizard_hat",
                     "dragon_hide_gloves", "shield_gloves", "wizard_ring", "spectacles", "fur_mantle", "hood", "bobble_hat", "prefect_badge", "head_badge", "captain_badge", "spew_badge", "shield_hat");
 
     private static Map.Entry<String, String[]> robe(String item, String model, String livery) {

@@ -71,7 +71,7 @@ public final class SettlementShops {
     public static @Nullable Shelves at(ServerPlayer player, Identifier location, LocationDefinition def) {
         Entity host = LocationPresence.host(player, def);
         if (host instanceof SettlementNpcEntity visitor && visitor.isVisitor()) {
-            return at.koopro.wizardsandbeasts.knockturn.KnockturnShelves.at(visitor);
+            return at.koopro.wizardsandbeasts.settlement.street.OneWare.at(visitor);
         }
         if (!(host instanceof SettlementNpcEntity npc) || npc.role() == null || npc.role().shop().isEmpty()
                 || !(npc.level() instanceof ServerLevel level) || !npc.hasData(ModAttachments.SETTLEMENT_POST.get())) {

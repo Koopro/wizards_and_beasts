@@ -379,11 +379,169 @@ public final class DiagonWalkCapture {
 
     private static final List<Step> KNOCKTURN = knockturn();
 
+    /** The street somebody is photographed in, as it lies in this world. */
+    private static at.koopro.wizardsandbeasts.settlement.street.@org.jspecify.annotations.Nullable StreetPlan street;
+
+    /** The clock goes to the next day or night on which everybody of {@code roles} is in {@link #street}. */
+    private static void streetShift(ServerPlayer p, boolean night, String... roles) {
+        ServerLevel overworld = p.level().getServer().overworld();
+        overworld.setWeatherParameters(24000, 0, false, false);
+        if (street == null) {
+            street = new at.koopro.wizardsandbeasts.settlement.street.StreetPlan(
+                    at.koopro.wizardsandbeasts.settlement.street.Street.DIAGON_ALLEY, DiagonAlley.ORIGIN,
+                    net.minecraft.world.level.block.Rotation.NONE, overworld.getSeed());
+        }
+        for (long day = 0; day < 4000; day++) {
+            long time = day * 24000L + (night ? 18000 : 6000);
+            var visitors = street.visitors(overworld.getSeed(),
+                    at.koopro.wizardsandbeasts.settlement.street.Shifts.indexAt(time));
+            if (java.util.stream.Stream.of(roles).allMatch(role -> visitors.stream().anyMatch(one -> one.role().equals(role)))) {
+                overworld.setDayTime(time);
+                LOGGER.info("Diagon walk: the street on day {}: {}", day, visitors);
+                return;
+            }
+        }
+        LOGGER.warn("Diagon walk: never a shift with {}", List.of(roles));
+    }
+
+    private static List<at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity> streetPeople(ServerPlayer p) {
+        return p.level().getEntitiesOfClass(at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity.class,
+                p.getBoundingBox().inflate(90.0), npc -> npc.isVisitor() && npc.roleId().contains(":street_"));
+    }
+
+    private static void logStreet(ServerPlayer p) {
+        LOGGER.info("Diagon walk: in the street at {}: {}", p.level().getServer().overworld().getDayTime(),
+                streetPeople(p).stream().map(npc -> npc.roleId() + " " + npc.blockPosition().subtract(
+                        street == null ? BlockPos.ZERO : street.origin()).toShortString()).toList());
+    }
+
+    /** Before somebody in the street, or close enough to talk to them. */
+    private static void beforePasser(ServerPlayer p, String role, boolean talk) {
+        var npc = streetPeople(p).stream().filter(one -> one.roleId().endsWith(role)).findFirst().orElse(null);
+        if (npc == null) {
+            LOGGER.warn("Diagon walk: no {} in the street", role);
+            return;
+        }
+        Vec3 out = Vec3.directionFromRotation(0f, npc.facing() + (role.endsWith("little_brother") ? 130f : 25f)).scale(2.4);
+        turn(p, npc.position().add(out), npc.getEyePosition().subtract(0, 0.4, 0));
+        if (talk) {
+            LOGGER.info("Diagon walk: {} answers {}", role, p.interactOn(npc, net.minecraft.world.InteractionHand.MAIN_HAND));
+        }
+    }
+
+    /** Finds the nearest Hogsmeade, puts the player over its high street and reads how it lies. */
+    private static void findVillage(ServerPlayer p) {
+        ServerLevel level = p.level().getServer().overworld();
+        var structures = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        var village = structures.getOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries
+                .STRUCTURE, Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "hogsmeade")));
+        var found = level.getChunkSource().getGenerator().findNearestMapStructure(level,
+                net.minecraft.core.HolderSet.direct(village), pub, 100, false);
+        if (found == null) {
+            LOGGER.warn("Diagon walk: no Hogsmeade in this world");
+            return;
+        }
+        BlockPos near = found.getFirst();
+        var start = level.getChunk(near.getX() >> 4, near.getZ() >> 4).getStartForStructure(village.value());
+        if (start == null || !(start.getPieces().getFirst()
+                instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece piece)) {
+            LOGGER.warn("Diagon walk: no start at {}", near);
+            return;
+        }
+        street = new at.koopro.wizardsandbeasts.settlement.street.StreetPlan(
+                at.koopro.wizardsandbeasts.settlement.street.Street.HOGSMEADE, piece.getPosition(), piece.getRotation(),
+                level.getSeed() ^ piece.getPosition().asLong());
+        LOGGER.info("Diagon walk: Hogsmeade at {} turned {}", piece.getPosition(), piece.getRotation());
+    }
+
+    private static void lookVillage(ServerPlayer p, int x, double up, int z, int toX, int toZ) {
+        if (street != null) {
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            Vec3 feet = Vec3.atBottomCenterOf(street.at(new BlockPos(x, 2, z))).add(0, up, 0);
+            Vec3 at = Vec3.atBottomCenterOf(street.at(new BlockPos(toX, 3, toZ)));
+            Vec3 way = at.subtract(feet.add(0, p.getEyeHeight(), 0));
+            p.teleportTo(p.level().getServer().overworld(), feet.x, feet.y, feet.z, Set.of(),
+                    (float) Math.toDegrees(Math.atan2(-way.x, way.z)),
+                    (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())), false);
+        }
+    }
+
+    /** The people in Diagon Alley by day and by night, a few of their boards, and Hogsmeade by day. */
+    private static List<Step> street() {
+        List<Step> steps = new java.util.ArrayList<>(List.of(
+                new Step("", 100, DiagonWalkCapture::findPub),
+                new Step("", 25, p -> lookPub(p, 2, 1, 1, 180f)),
+                new Step("", 5, p -> {
+                    p.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.VAULT_DATA.get()).depositGalleons(5);
+                    streetShift(p, false, "street_little_brother", "street_reporter");
+                }),
+                new Step("", 110, DiagonWalkCapture::useBackDoor),
+                new Step("", 100, p -> lookPocket(p, 22.5, 7, 18.5, -90f, 2f)),
+                new Step("", 5, DiagonWalkCapture::logStreet),
+                new Step("street_day_west", 10, p -> {}),
+                new Step("", 40, p -> lookPocket(p, 44.5, 9, 20.5, 75f, 14f)),
+                new Step("street_day_east", 10, p -> {}),
+                new Step("", 60, p -> lookPocket(p, 64.5, 8, 23.5, -90f, 8f)),
+                new Step("street_day_square", 10, p -> {}),
+                new Step("", 40, p -> beforePasser(p, "street_little_brother", false)),
+                new Step("street_little_brother", 5, p -> {}),
+                new Step("", 40, p -> beforePasser(p, "street_reporter", false)),
+                new Step("street_reporter", 5, p -> {}),
+                new Step("", 30, p -> beforePasser(p, "street_reporter", true)),
+                new Step("street_reporter_board", 5, p -> {}),
+                // Out of sight behind Gringotts' doors while the shift changes.
+                new Step("", 60, p -> lookPocket(p, 110.5, 9, 26.0, 90f, 0f)),
+                new Step("", 60, p -> streetShift(p, false, "street_amulet_seller", "street_first_year", "street_muggle")),
+                new Step("", 50, p -> beforePasser(p, "street_amulet_seller", false)),
+                new Step("", 5, DiagonWalkCapture::logStreet),
+                new Step("street_amulet_seller", 5, p -> {}),
+                new Step("", 30, p -> beforePasser(p, "street_amulet_seller", true)),
+                new Step("street_amulet_seller_board", 5, p -> {}),
+                new Step("", 40, p -> beforePasser(p, "street_first_year", false)),
+                new Step("street_first_year", 5, p -> {}),
+                new Step("", 30, p -> beforePasser(p, "street_first_year", true)),
+                new Step("street_first_year_board", 5, p -> {}),
+                new Step("", 40, p -> beforePasser(p, "street_muggle", false)),
+                new Step("street_muggle", 5, p -> {}),
+                new Step("", 60, p -> lookPocket(p, 110.5, 9, 26.0, 90f, 0f)),
+                new Step("", 60, p -> streetShift(p, true, "street_busker")),
+                new Step("", 60, p -> lookPocket(p, 22.5, 7, 18.5, -90f, 2f)),
+                new Step("", 5, DiagonWalkCapture::logStreet),
+                new Step("street_night", 10, p -> {}),
+                new Step("", 40, p -> beforePasser(p, "street_busker", true)),
+                new Step("street_busker_board", 5, p -> {}),
+                new Step("", 30, p -> {
+                    LOGGER.info("Diagon walk: tune {}", at.koopro.wizardsandbeasts.location.LocationProgression.useService(p,
+                            at.koopro.wizardsandbeasts.settlement.street.Streets.LOCATION,
+                            Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "busker_tune")));
+                    p.closeContainer();
+                }),
+                new Step("street_busker", 5, p -> {})));
+        steps.addAll(List.of(
+                new Step("", 100, DiagonWalkCapture::findVillage),
+                new Step("", 5, p -> streetShift(p, false, "street_grandmother")),
+                new Step("", 300, p -> lookVillage(p, 48, 2.0, 18, 10, 17)),
+                new Step("", 5, DiagonWalkCapture::logStreet),
+                new Step("hogsmeade_day_a", 10, p -> {}),
+                new Step("", 60, p -> lookVillage(p, 2, 2.0, 17, 40, 17)),
+                new Step("hogsmeade_day_b", 10, p -> {}),
+                new Step("", 40, p -> beforePasser(p, "street_grandmother", false)),
+                new Step("hogsmeade_grandmother", 5, p -> {}),
+                new Step("", 30, p -> beforePasser(p, "street_grandmother", true)),
+                new Step("hogsmeade_grandmother_board", 5, p -> {}),
+                new Step("", 5, DiagonWalkCapture::logStreet)));
+        return List.copyOf(steps);
+    }
+
+    private static final List<Step> STREET = street();
+
     private static final List<Step> SCRIPT = switch (System.getenv().getOrDefault("WB_DIAGON_WALK", "")) {
         case "find" -> FIND;
         case "verify" -> VERIFY;
         case "keepers" -> KEEPERS;
         case "knockturn" -> KNOCKTURN;
+        case "street" -> STREET;
         default -> WALK;
     };
     private static net.minecraft.world.level.block.Rotation rotation = net.minecraft.world.level.block.Rotation.NONE;

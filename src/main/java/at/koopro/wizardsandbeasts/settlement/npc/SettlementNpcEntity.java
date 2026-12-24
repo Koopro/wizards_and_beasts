@@ -2,12 +2,14 @@ package at.koopro.wizardsandbeasts.settlement.npc;
 
 import at.koopro.wizardsandbeasts.artefact.erised.ErisedService;
 import at.koopro.wizardsandbeasts.entity.wizard.WizardCasting;
+import at.koopro.wizardsandbeasts.entity.wizard.WizardNpcType;
 import at.koopro.wizardsandbeasts.location.LocationProgression;
 import at.koopro.wizardsandbeasts.location.RoleHost;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
 import at.koopro.wizardsandbeasts.settlement.SettlementNames;
+import at.koopro.wizardsandbeasts.settlement.street.StreetTalk;
 import at.koopro.wizardsandbeasts.snatcher.camp.SnatcherCaptives;
 import at.koopro.wizardsandbeasts.travel.courier.CourierService;
 import net.minecraft.core.BlockPos;
@@ -23,9 +25,11 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -51,6 +55,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * One of a settlement's people. A single entity for every profession, as {@code GoblinTellerEntity} is for its four
@@ -205,7 +210,18 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
             if (!role.faces().contains(face())) {
                 this.entityData.set(DATA_FACE, role.faces().isEmpty() ? "" : Util.getRandom(role.faces(), getRandom()));
             }
+            AttributeInstance scale = getAttribute(Attributes.SCALE);
+            if (scale != null) {
+                scale.setBaseValue(role.scale());
+            }
+            hold(EquipmentSlot.MAINHAND, role.holds().main());
+            hold(EquipmentSlot.OFFHAND, role.holds().off());
         }
+    }
+
+    private void hold(EquipmentSlot hand, Optional<WizardNpcType.Piece> piece) {
+        setItemSlot(hand, piece.map(WizardNpcType.Piece::stack).orElse(ItemStack.EMPTY));
+        setDropChance(hand, 0.0f);
     }
 
     /** The common face they were given, or empty. */
@@ -291,9 +307,11 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
             listeningUntil = level().getGameTime() + BYSTANDER_TICKS;
             getNavigation().stop();
             getLookControl().setLookAt(serverPlayer);
-            NpcRole.Line line = NpcTalk.greet(role, ErisedService.gazer(serverPlayer), getRandom().nextLong());
-            if (line != null) {
-                say(serverPlayer, Component.translatable(line.text()));
+            Component news = StreetTalk.news(this, serverPlayer, getRandom().nextLong());
+            NpcRole.Line line = news != null ? null
+                    : NpcTalk.greet(role, ErisedService.gazer(serverPlayer), getRandom().nextLong());
+            if (news != null || line != null) {
+                say(serverPlayer, news != null ? news : Component.translatable(line.text()));
             }
             return InteractionResult.SUCCESS;
         }

@@ -314,6 +314,9 @@ public class ModCreativeTabs {
 
                         // Student set — free for everyone, no house lock
                         output.accept(ArmorItemRegistry.WIZARD_HAT.get());
+                        for (String hat : new String[]{"hat_forest", "hat_midnight", "hat_burgundy"}) {
+                            output.accept(outfit(ArmorItemRegistry.WIZARD_HAT.get(), hat, 0));
+                        }
                         output.accept(ArmorItemRegistry.STUDENT_ROBE_CHEST.get());
                         output.accept(ArmorItemRegistry.STUDENT_ROBE_LEGS.get());
                         output.accept(ArmorItemRegistry.STUDENT_ROBE_BOOTS.get());
@@ -406,7 +409,8 @@ public class ModCreativeTabs {
                         output.accept(outfit(ArmorItemRegistry.WIZARD_ROBE_CHEST.get(), "robe_plum", 0));
                         output.accept(outfit(ArmorItemRegistry.WIZARD_ROBE_CHEST.get(), "robe_midnight", 0));
                         output.accept(ArmorItemRegistry.DRESS_ROBES_CHEST.get());
-                        for (String dress : new String[]{"dress_midnight", "dress_burgundy", "dress_black", "dress_periwinkle", "dress_rose"}) {
+                        for (String dress : new String[]{"dress_midnight", "dress_burgundy", "dress_black", "dress_periwinkle", "dress_rose",
+                                "dress_acid"}) {
                             output.accept(outfit(ArmorItemRegistry.DRESS_ROBES_CHEST.get(), dress, 0));
                         }
                         for (int rank = 1; rank <= 3; rank++) {
@@ -450,6 +454,7 @@ public class ModCreativeTabs {
                         output.accept(ArmorItemRegistry.POACHER_PACK.get());
                         output.accept(ArmorItemRegistry.PEDLAR_TRAY.get());
                         output.accept(outfit(ArmorItemRegistry.PEDLAR_TRAY.get(), "tray_heads", 0));
+                        output.accept(outfit(ArmorItemRegistry.PEDLAR_TRAY.get(), "tray_amulets", 0));
                         output.accept(ArmorItemRegistry.SCARF.get());
                         for (String house : new String[]{"house_lion", "house_serpent", "house_eagle", "house_badger"}) {
                             output.accept(outfit(ArmorItemRegistry.SCARF.get(), house, 0));

@@ -1,0 +1,25 @@
+{
+  "location": "wizards_and_beasts:street",
+  "names": [
+    "npc.wizards_and_beasts.street_student.name.0"
+  ],
+  "scale": 0.85,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:summer_uniform_chest"
+    }
+  ],
+  "streets": {
+    "diagon_alley": "day",
+    "hogsmeade": "day"
+  },
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.street_student.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.street_student.greet.money"
+    }
+  ],
+  "bystander": true
+}

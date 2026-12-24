@@ -81,6 +81,7 @@
     { "service": "wizards_and_beasts:animagus_register", "desks": ["wizards_and_beasts:ministry_improper_use"], "min_tier": "visitor" },
     { "service": "wizards_and_beasts:licence_ministry_access", "desks": ["wizards_and_beasts:ministry_secretary"], "min_tier": "visitor" },
     { "service": "wizards_and_beasts:licence_restricted_substances", "desks": ["wizards_and_beasts:ministry_trading_standards"], "min_tier": "visitor" },
+    { "service": "wizards_and_beasts:counterfeit_amulet", "desks": ["wizards_and_beasts:ministry_trading_standards"], "min_tier": "visitor" },
     { "service": "wizards_and_beasts:licence_dangerous_creatures", "desks": ["wizards_and_beasts:ministry_beast_officer"], "min_tier": "registered" },
     { "service": "wizards_and_beasts:licence_restricted_magic", "desks": ["wizards_and_beasts:ministry_improper_use"], "min_tier": "associate" },
     {
