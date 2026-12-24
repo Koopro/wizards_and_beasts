@@ -1,0 +1,31 @@
+{
+  "location": "wizards_and_beasts:azkaban_inmates",
+  "names": [
+    "npc.wizards_and_beasts.azkaban_new_inmate.name.0"
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.azkaban_new_inmate.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.azkaban_new_inmate.greet.other"
+    }
+  ],
+  "topics": [
+    {
+      "id": "story",
+      "label": "npc.wizards_and_beasts.azkaban_new_inmate.topic.story",
+      "reply": "npc.wizards_and_beasts.azkaban_new_inmate.reply.story"
+    },
+    {
+      "id": "petition",
+      "label": "npc.wizards_and_beasts.azkaban_new_inmate.topic.petition",
+      "reply": "npc.wizards_and_beasts.azkaban_new_inmate.reply.petition"
+    },
+    {
+      "id": "nights",
+      "label": "npc.wizards_and_beasts.azkaban_new_inmate.topic.nights",
+      "reply": "npc.wizards_and_beasts.azkaban_new_inmate.reply.nights"
+    }
+  ]
+}

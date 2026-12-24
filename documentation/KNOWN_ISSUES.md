@@ -1013,7 +1013,8 @@ Still left:
   once. A referral is served in Azkaban since 2026-12-23 (`design/world/MINISTRY_LAW.md`, "Sentences"); with the Azkaban
   module off or no Azkaban in the world it files the offence, holds the wand for a week and suspends four licences.
 - **Azkaban, sentences:** an Azkaban generated before the sailors' passage was added has no second way out. There are no
-  human guards and no visits, and other players' help is not forbidden or noticed.
+  human guards and no visits to other players, and their help is not forbidden or noticed.
+- **Azkaban's inmates:** a petition is kept with the player and shown nowhere but at the desk it is for. The inmates cannot be broken out.
 - ~~**Players are never informants.**~~ Since 2026-10-15 a player the server recorded as an eyewitness may testify
   (`/wandb ministry testify`); their word is capped and never names anyone on its own
   ([MINISTRY_LAW.md](design/world/MINISTRY_LAW.md)).

@@ -246,6 +246,21 @@ Lore: the three-cornered tower is the fifth film's (OFFICIAL SUPPLEMENTARY). Ekr
 in his fortress are Pottermore's; the graveyard outside the wall is Goblet of Fire's; the wand desk and the portcullises
 are Hogwarts Mystery's (all as cited on harrypotter.fandom.com/wiki/Azkaban). The chambers and room plans are ORIGINAL DESIGN.
 
+**Its prisoners** (2026-12-24, `azkaban/inmate`). `Inmates` draws them from the site's seed: a third of the cells on the lower levels, new
+and old by turns, and one Death Eater in a cell from `HIGH_LEVEL` up. `InmatePeople` shows them as visitors (`StreetPeople`, one per cell)
+while a player is in reach, so they are never saved and every island has them. A cell somebody is put into shuts its door. `freeCell` gives
+a player an empty cell before an inhabited one, and an inmate leaves a cell the player needs. Bars and doors are answered by a click on
+them (`InmatePeople.behind`), because a hand does not reach through.
+
+| Who | What |
+|---|---|
+| New Prisoner | one of five stories, by cell and week; a petition for the Head of Magical Law Enforcement, one a week. Handed in there, it is true for one in three: a Galleon, standing, and an empty cell for the rest of the week. Else three Sickles |
+| Old Prisoner | one true thing a day for a chocolate bar or Chocolate Frog, read from this world's site: hinge pin, sailors' passage, sealed gate, rooms with a chest. Whispered for nothing to a prisoner within 12 blocks, once a sentence |
+| Mad Death Eater | grabs within a block and a half of her bars: half a heart, never the last, and slowness, at most every ten seconds and not while you talk. Asked about her friends she gives away one posted, untaken case, once each |
+
+`InmateRecord` (player attachment `inmates`) keeps the petition, the day of the last truth and the cases named; the petition is no item.
+`InmateTests` (GameTests, `inmates_*`), `InmatesTest`; `WB_AZKABAN_WALK=people` photographs them.
+
 ### 4f. The Ministry, drawn once (2026-12-24)
 
 `ministry/building/blueprint/MinistryBlueprint` draws ten levels in plain Java (102 x 128 x 42 blocks); `MinistryBuilding` copies

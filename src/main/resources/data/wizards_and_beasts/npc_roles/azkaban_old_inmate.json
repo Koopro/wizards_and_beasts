@@ -1,0 +1,31 @@
+{
+  "location": "wizards_and_beasts:azkaban_inmates",
+  "names": [
+    "npc.wizards_and_beasts.azkaban_old_inmate.name.0"
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.azkaban_old_inmate.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.azkaban_old_inmate.greet.other"
+    }
+  ],
+  "topics": [
+    {
+      "id": "years",
+      "label": "npc.wizards_and_beasts.azkaban_old_inmate.topic.years",
+      "reply": "npc.wizards_and_beasts.azkaban_old_inmate.reply.years"
+    },
+    {
+      "id": "chocolate",
+      "label": "npc.wizards_and_beasts.azkaban_old_inmate.topic.chocolate",
+      "reply": "npc.wizards_and_beasts.azkaban_old_inmate.reply.chocolate"
+    },
+    {
+      "id": "prison",
+      "label": "npc.wizards_and_beasts.azkaban_old_inmate.topic.prison",
+      "reply": "npc.wizards_and_beasts.azkaban_old_inmate.reply.prison"
+    }
+  ]
+}

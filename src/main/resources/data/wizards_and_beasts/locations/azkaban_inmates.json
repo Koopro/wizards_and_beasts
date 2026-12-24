@@ -1,0 +1,40 @@
+{
+  "_comment": "Azkaban's prisoners, spoken to through the bars (azkaban/inmate): three on the lower and upper galleries, drawn from the prison's seed. The new one's petition is handed in at the Ministry's Head of Magical Law Enforcement (prison_petition in ministry.json). host_reach is the depth of a cell and the gallery before it.",
+  "module": "azkaban",
+  "skin": "ministry",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_roles": {
+      "wizards_and_beasts:azkaban_new_inmate": [],
+      "wizards_and_beasts:azkaban_old_inmate": [],
+      "wizards_and_beasts:azkaban_mad_death_eater": []
+    },
+    "host_reach": 9.0
+  },
+  "standing": {
+    "ranks": [
+      {
+        "id": "visitor",
+        "xp": 0
+      }
+    ]
+  },
+  "services": [
+    {
+      "service": "wizards_and_beasts:petition",
+      "desks": [
+        "wizards_and_beasts:azkaban_new_inmate"
+      ],
+      "min_tier": "visitor"
+    },
+    {
+      "service": "wizards_and_beasts:old_truth",
+      "desks": [
+        "wizards_and_beasts:azkaban_old_inmate"
+      ],
+      "min_tier": "visitor"
+    }
+  ]
+}

@@ -77,6 +77,8 @@ class NpcRoleDataTest {
         settled.removeIf(id -> id.startsWith("knockturn_"));
         // So do the people in the streets: StreetDataTest.
         settled.removeIf(id -> id.startsWith("street_"));
+        // Azkaban's prisoners sit where its seed puts them: InmatesTest.
+        settled.removeAll(at.koopro.wizardsandbeasts.azkaban.inmate.Inmates.EVERYBODY);
         // And the people on the road: TravellerDataTest.
         settled.removeIf(id -> id.startsWith("traveller_"));
         assertEquals(Set.of("keeper", "wandmaker", "apothecary", "scholar", "teller", "borgin", "robemaker", "jokeshop",

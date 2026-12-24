@@ -79,6 +79,7 @@ public final class WizardsAndBeastsGameTests {
         SnatcherCampTests.contribute(registrar);
         KnockturnTests.contribute(registrar);
         TravellerTests.contribute(registrar);
+        InmateTests.contribute(registrar);
         KnightBusTests.contribute(registrar);
         StreetTests.contribute(registrar);
         CreatureWildlifeTests.contribute(registrar);

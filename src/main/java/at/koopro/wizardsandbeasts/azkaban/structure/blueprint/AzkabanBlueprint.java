@@ -50,6 +50,19 @@ public record AzkabanBlueprint(Canvas canvas, List<List<String>> levels, List<St
      */
     public record Cell(int level, int[] feet, int[] door, int[] outside, boolean mirrored) {}
 
+    /**
+     * A room of the old fortress with a chest in it.
+     *
+     * @param room  its name, as in {@link #below}
+     * @param east  rooms east of the one the stair comes down in, or west when negative
+     * @param south the same southwards
+     */
+    public record ChestRoom(String room, int east, int south) {}
+
+    public List<ChestRoom> chestRooms() {
+        return OldFortress.withChests(canvas, below);
+    }
+
     public static AzkabanBlueprint draw(long seed) {
         Canvas canvas = new Canvas();
         Island.draw(canvas, new Random(seed ^ 0x15AL));

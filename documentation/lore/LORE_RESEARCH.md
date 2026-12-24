@@ -580,6 +580,16 @@ species gets look or ability work, add its table here first.
 | Dittany closes wounds; a bezoar works against most poisons | CANON | DH ch. 14, HBP ch. 18 (from the books; not looked up online) |
 | Healers, pedlars and hermits on the open road, their prices, shifts and wants | ORIGINAL DESIGN | |
 
+## Azkaban's people (2026-12-24)
+
+| Claim | Class | Source |
+|---|---|---|
+| Most prisoners go mad within weeks, some stop eating | CANON | PoA ch. 10, 19; https://harrypotter.fandom.com/wiki/Azkaban |
+| Prisoners name others to shorten a sentence; what they say is suspect and still used as evidence | CANON | Karkaroff's hearing, GoF ch. 30 (from the book; not looked up online) |
+| Chocolate helps against what a Dementor does | CANON | PoA ch. 5 (from the book) |
+| Striped uniform with a number | FILM (OFFICIAL SUPPLEMENTARY) | third and fifth film |
+| The three prisoners, their stories, the petition, what they know and do | ORIGINAL DESIGN | none of them is somebody from the books |
+
 ## The Knight Bus (2026-12-24)
 
 | Claim | Class | Source |

@@ -1,0 +1,31 @@
+{
+  "location": "wizards_and_beasts:azkaban_inmates",
+  "names": [
+    "npc.wizards_and_beasts.azkaban_mad_death_eater.name.0"
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.azkaban_mad_death_eater.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.azkaban_mad_death_eater.greet.other"
+    }
+  ],
+  "topics": [
+    {
+      "id": "name",
+      "label": "npc.wizards_and_beasts.azkaban_mad_death_eater.topic.name",
+      "reply": "npc.wizards_and_beasts.azkaban_mad_death_eater.reply.name"
+    },
+    {
+      "id": "crime",
+      "label": "npc.wizards_and_beasts.azkaban_mad_death_eater.topic.crime",
+      "reply": "npc.wizards_and_beasts.azkaban_mad_death_eater.reply.crime"
+    },
+    {
+      "id": "friends",
+      "label": "npc.wizards_and_beasts.azkaban_mad_death_eater.topic.friends",
+      "reply": "npc.wizards_and_beasts.azkaban_mad_death_eater.reply.friends"
+    }
+  ]
+}

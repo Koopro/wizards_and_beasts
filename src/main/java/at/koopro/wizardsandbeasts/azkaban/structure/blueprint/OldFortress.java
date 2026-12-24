@@ -38,6 +38,36 @@ final class OldFortress {
         this.random = random;
     }
 
+    /** The rooms of {@code below} that have a chest in {@code canvas}, and where they lie from the foot of the stair. */
+    static List<AzkabanBlueprint.ChestRoom> withChests(Canvas canvas, List<String> below) {
+        List<AzkabanBlueprint.ChestRoom> found = new ArrayList<>();
+        int next = 0;
+        for (int gx = 0; gx < GRID; gx++) {
+            for (int gz = 0; gz < GRID; gz++) {
+                if (exists(gx, gz) && next < below.size()) {
+                    String room = below.get(next++);
+                    if (hasChest(canvas, ORIGIN + CELL * gx, ORIGIN + CELL * gz)) {
+                        found.add(new AzkabanBlueprint.ChestRoom(room, gx - 1, gz - 1));
+                    }
+                }
+            }
+        }
+        return found;
+    }
+
+    private static boolean hasChest(Canvas canvas, int x0, int z0) {
+        for (int x = x0 + 1; x < x0 + CELL; x++) {
+            for (int z = z0 + 1; z < z0 + CELL; z++) {
+                for (int y = BOTTOM + 1; y < CEILING; y++) {
+                    if (canvas.lootAt(x, y, z) != null) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     private static boolean exists(int gx, int gz) {
         return gx >= 0 && gz >= 0 && gx + gz < GRID;
     }

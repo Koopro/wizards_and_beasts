@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.settlement.npc;
 
 import at.koopro.wizardsandbeasts.artefact.erised.ErisedService;
+import at.koopro.wizardsandbeasts.azkaban.inmate.InmatePeople;
 import at.koopro.wizardsandbeasts.entity.wizard.WizardCasting;
 import at.koopro.wizardsandbeasts.entity.wizard.WizardNpcType;
 import at.koopro.wizardsandbeasts.location.LocationProgression;
@@ -319,6 +320,9 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         }
         listeningUntil = level().getGameTime() + LISTEN_TICKS;
         getNavigation().stop();
+        if (InmatePeople.is(this)) {
+            InmatePeople.spokenTo(serverPlayer);
+        }
         if (ModuleManager.isEnabled(Module.SETTLEMENTS)) {
             CourierService.deliverAt(serverPlayer, this);
             if (LocationProgression.openAtHost(serverPlayer, this)) {
@@ -342,6 +346,10 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
      */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (InmatePeople.is(this) && amount > 0.0f && source.getEntity() instanceof Player player) {
+            InmatePeople.shrink(this, player);
+            return false;
+        }
         NpcRole role = role();
         boolean traveller = Travellers.is(this);
         if (role != null && (role.shady() || traveller) && amount > 0.0f && source.getEntity() instanceof Player && !isRemoved()) {

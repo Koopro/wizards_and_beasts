@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Azkaban's prisoners (2026-12-24)
+
+- **Added:** three kinds of prisoner sit in about a third of Azkaban's lower cells, and one on a high level: new prisoners, old ones, and a
+  Death Eater who is mad. Click the bars or the door to talk. They come and go out of sight, are never saved, and cannot be harmed or let
+  out; old Azkabans have them too. Dementors take no notice of them. A sentenced player is given an empty cell first.
+- **Added:** the new prisoner swears he is innocent and gives you a petition for the Head of Magical Law Enforcement, one a week. About one
+  in three is telling the truth: a Galleon and some standing, and his cell stands empty from the next shift. For a lie, three Sickles.
+- **Added:** the old prisoner tells one true thing a day for chocolate: about the hinge pins, the sailors' passage, the sealed gate, or which
+  rooms of the old fortress hold a chest. A player serving a sentence within hearing is told one for nothing, once a sentence.
+- **Added:** the Death Eater grabs whoever comes too close to her bars, and gives away the hiding place of a posted case nobody has taken.
+
 ### The Knight Bus (2026-12-24)
 
 - **Ships off.** The bus has a module of its own, `KNIGHT_BUS`, disabled in new and in existing worlds. An operator turns it on with

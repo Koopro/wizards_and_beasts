@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.azkaban.prison;
 
+import at.koopro.wizardsandbeasts.azkaban.data.AzkabanWorldData;
 import at.koopro.wizardsandbeasts.azkaban.structure.AzkabanPiece;
 import at.koopro.wizardsandbeasts.azkaban.structure.AzkabanStructures;
 import at.koopro.wizardsandbeasts.azkaban.structure.blueprint.AzkabanBlueprint;
@@ -25,9 +26,11 @@ import java.util.WeakHashMap;
  * @param origin    world position of the drawing's (0, 0, 0)
  * @param cells     every cell that locks, lowest first
  * @param caveMouth where the sailors' passage meets the open sea
+ * @param chests    the rooms of the old fortress with a chest in them
  */
 @NullMarked
-public record AzkabanSite(BlockPos origin, List<Cell> cells, BlockPos caveMouth) {
+public record AzkabanSite(BlockPos origin, List<Cell> cells, BlockPos caveMouth,
+                          List<AzkabanBlueprint.ChestRoom> chests) {
 
     /** How far from the middle of the shaft, along either axis, a prisoner counts as gone. */
     private static final int OFF_THE_ISLAND = 72;
@@ -51,6 +54,7 @@ public record AzkabanSite(BlockPos origin, List<Cell> cells, BlockPos caveMouth)
 
     public AzkabanSite {
         cells = List.copyOf(cells);
+        chests = List.copyOf(chests);
     }
 
     /** This world's prison, or null while there is none: the module is off or the world has no place for it. */
@@ -73,6 +77,12 @@ public record AzkabanSite(BlockPos origin, List<Cell> cells, BlockPos caveMouth)
         return null;
     }
 
+    /** The same, but only once the island stands: asking is cheap, and finds no place for one that nobody has been to. */
+    public static synchronized @Nullable AzkabanSite built(MinecraftServer server) {
+        AzkabanSite known = KNOWN.get(server);
+        return known != null || AzkabanWorldData.get(server.overworld()).getCenter() == null ? known : of(server);
+    }
+
     /** For game tests, whose world has no sea to put an island in. Null forgets it again. */
     public static synchronized void stage(MinecraftServer server, @Nullable AzkabanSite site) {
         if (site == null) {
@@ -88,7 +98,7 @@ public record AzkabanSite(BlockPos origin, List<Cell> cells, BlockPos caveMouth)
             BlockPos door = at(origin, cell.door());
             return cell(cell.level(), feet, door, at(origin, cell.outside()), cell.mirrored());
         }).toList();
-        return new AzkabanSite(origin, cells, at(origin, blueprint.caveMouth()));
+        return new AzkabanSite(origin, cells, at(origin, blueprint.caveMouth()), blueprint.chestRooms());
     }
 
     /** A cell from its marks: three wide, six deep from the outer wall to the bars, six high. */

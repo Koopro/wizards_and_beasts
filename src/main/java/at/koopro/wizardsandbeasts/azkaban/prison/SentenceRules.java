@@ -76,7 +76,7 @@ public final class SentenceRules {
     }
 
     /** Whether a cell on this level suits the prisoner: the worst high up, the rest low down. */
-    static boolean suits(boolean worst, int level) {
+    public static boolean suits(boolean worst, int level) {
         return worst ? level >= HIGH_LEVEL : level <= LOW_LEVEL;
     }
 

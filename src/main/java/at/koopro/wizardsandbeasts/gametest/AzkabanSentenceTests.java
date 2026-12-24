@@ -270,7 +270,7 @@ public final class AzkabanSentenceTests {
 
         AzkabanSite.Cell cell = AzkabanSite.cell(7, helper.absolutePos(FEET), helper.absolutePos(DOOR),
                 helper.absolutePos(OUTSIDE), false);
-        AzkabanSite.stage(server, new AzkabanSite(origin(helper), List.of(cell), origin(helper).offset(0, -40, 0)));
+        AzkabanSite.stage(server, new AzkabanSite(origin(helper), List.of(cell), origin(helper).offset(0, -40, 0), List.of()));
         Runnable ministry = WizardTestSupport.leaseModule(Module.MINISTRY);
         Runnable azkaban = WizardTestSupport.leaseModule(Module.AZKABAN);
 

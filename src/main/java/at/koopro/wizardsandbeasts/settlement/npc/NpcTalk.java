@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.settlement.npc;
 
 import at.koopro.wizardsandbeasts.artefact.erised.ErisedService;
 import at.koopro.wizardsandbeasts.artefact.erised.Gazer;
+import at.koopro.wizardsandbeasts.azkaban.inmate.InmateTalk;
 import at.koopro.wizardsandbeasts.location.LocationDefinition;
 import at.koopro.wizardsandbeasts.location.LocationPresence;
 import at.koopro.wizardsandbeasts.location.LocationProgression;
@@ -84,6 +85,7 @@ public final class NpcTalk {
             for (NpcRole.Topic topic : topics(role, listener)) {
                 if (asked.equals(location + "|" + topic.id())) {
                     Component answer = TravellerTalk.answer(npc, player, topic.id());
+                    answer = answer != null ? answer : InmateTalk.answer(npc, topic.id());
                     reply = answer != null ? answer : Component.translatable(topic.reply(), site);
                 }
             }
@@ -107,6 +109,7 @@ public final class NpcTalk {
             for (NpcRole.Topic topic : topics(npc.role(), ErisedService.gazer(player))) {
                 if (topic.id().equals(topicId)) {
                     ASKED.put(player.getUUID(), location + "|" + topicId);
+                    InmateTalk.asked(npc, player, topicId);
                 }
             }
         }

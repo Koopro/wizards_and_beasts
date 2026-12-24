@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.azkaban.prison;
 
 import at.koopro.wizardsandbeasts.Config;
 import at.koopro.wizardsandbeasts.azkaban.data.AzkabanWorldData;
+import at.koopro.wizardsandbeasts.azkaban.inmate.InmatePeople;
 import at.koopro.wizardsandbeasts.entity.azkaban.DementorEntity;
 import at.koopro.wizardsandbeasts.equipment.curios.CuriosEquipment;
 import at.koopro.wizardsandbeasts.feedback.NoticeKind;
@@ -196,33 +197,42 @@ public final class AzkabanSentences {
         MinistryRecords.mutate(player, record -> record.withSentenceTicks(term).withFugitive(false));
         set(player, before.withPhase(PrisonerState.Phase.TAKEN, MinistryTrace.now(server)).withTerm(term)
                 .withCell(cell));
+        player.setData(ModAttachments.INMATES.get(), player.getData(ModAttachments.INMATES.get()).withWhispered(false));
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, JOURNEY_TICKS + 40, 0, false, false));
         PlayerFeedback.toast(player, NoticeKind.WARN, Component.translatable(KEY + "taken.title"),
                 Component.translatable(KEY + "taken.body", SentenceRules.clock(term)));
     }
 
-    /** A cell nobody else has, on the right levels if one is left there. With every cell taken, prisoners share. */
+    /**
+     * A cell nobody else has, on the right levels if one is left there. Where somebody of the prison's own sits, they make
+     * room only when no empty cell is left. With every cell taken, prisoners share.
+     */
     private static int freeCell(MinecraftServer server, ServerPlayer player, AzkabanSite site, boolean high) {
         AzkabanWorldData data = AzkabanWorldData.get(server.overworld());
-        List<Integer> suiting = new ArrayList<>();
-        List<Integer> free = new ArrayList<>();
+        java.util.Set<Integer> held = InmatePeople.held(server, site);
+        List<Integer> best = new ArrayList<>();
+        int worst = Integer.MAX_VALUE;
         for (int i = 0; i < site.cells().size(); i++) {
             if (data.cellTakenByAnother(player.getUUID(), i)) {
                 continue;
             }
-            free.add(i);
-            if (SentenceRules.suits(high, site.cells().get(i).level())) {
-                suiting.add(i);
+            int against = (held.contains(i) ? 2 : 0) + (SentenceRules.suits(high, site.cells().get(i).level()) ? 0 : 1);
+            if (against < worst) {
+                worst = against;
+                best.clear();
+            }
+            if (against == worst) {
+                best.add(i);
             }
         }
-        List<Integer> from = suiting.isEmpty() ? free : suiting;
-        return from.isEmpty() ? player.getRandom().nextInt(site.cells().size())
-                : from.get(player.getRandom().nextInt(from.size()));
+        return best.isEmpty() ? player.getRandom().nextInt(site.cells().size())
+                : best.get(player.getRandom().nextInt(best.size()));
     }
 
     private static void lockUp(ServerPlayer player, PrisonerState state, AzkabanSite site) {
         ServerLevel level = player.level().getServer().overworld();
         AzkabanSite.Cell cell = site.cell(state.cell());
+        InmatePeople.vacate(state.cell());
         // With the chunk there, the door shuts behind them; without it, the tick shuts it as soon as it can.
         setDoor(level, cell, false);
         player.closeContainer();
@@ -508,7 +518,7 @@ public final class AzkabanSentences {
         set(player, state.withTerm(Math.max(state.term(), left)));
     }
 
-    private static void setDoor(ServerLevel level, AzkabanSite.Cell cell, boolean open) {
+    public static void setDoor(ServerLevel level, AzkabanSite.Cell cell, boolean open) {
         BlockPos pos = cell.door();
         if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) {
             return;

@@ -614,6 +614,14 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** What a player has had to do with Azkaban's prisoners ({@code azkaban.inmate.InmateRecord}). */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.azkaban.inmate.InmateRecord>> INMATES =
+            ATTACHMENTS.register("inmates", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.azkaban.inmate.InmateRecord.EMPTY)
+                    .serialize(at.koopro.wizardsandbeasts.azkaban.inmate.InmateRecord.CODEC.fieldOf("data"))
+                    .copyOnDeath()
+                    .build());
+
     /** Where the Knight Bus takes a player, and when it last did ({@code travel.knightbus.BusPass}). */
     public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.travel.knightbus.BusPass>> BUS_PASS =
             ATTACHMENTS.register("bus_pass", () -> AttachmentType.builder(
