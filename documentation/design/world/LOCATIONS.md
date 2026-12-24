@@ -423,6 +423,28 @@ One location, `travellers`, on the Settlements module.
 `TravellerTests` (GameTests, `traveller_*`), `TravellerDataTest`; `WB_DIAGON_WALK=road` waits for each of the five where they really
 come out.
 
+### 4k. The Knight Bus (2026-12-24)
+
+`travel/knightbus`. The bus is an entity that is only there while somebody needs it; the board is a location like any other, kept by the
+conductor on its platform (`locations/knight_bus.json`, Settlements module).
+
+- `KnightBusKey` says when the key goes down and up; `KnightBus.hail` counts two seconds on the server while everybody sees the gesture
+  (`PlayerGesture.HAIL`), then looks for a place with `BusGround`: dry, level within a block, under the sky, the platform to the caller.
+- `KnightBusEntity` comes from 24 blocks off, stands for a minute, and goes. Whoever is in its way is pushed aside. Never saved, nor is
+  the conductor.
+- A seat costs nothing until the bus leaves, two seconds after the first rider sat down. Then everybody on board pays (`BusFare`), sees
+  the ride (`KnightBusScreen`, shaken as much as the player's own Distortion Effects setting says), and with the bang is back at the kerb,
+  unseen and unhurt, until the chunks of the other end are there: at least four seconds, at most thirty. Then a place to stand is sought within
+  40 blocks of the stop, on natural ground and never on a roof.
+- Cut off on the way, a rider is where they got on, with their money. The same when the stop cannot be reached.
+- `BusPass` (player attachment `bus_pass`) keeps the places somebody has been to, looked at every two seconds, and the last ride.
+- It does not come for: no wand in the main hand, a roof, another dimension, a fight in the last ten seconds, a captive of the Snatchers, a
+  prisoner, a fugitive still by Azkaban, somebody mounted or with an animal on a lead. Each says why. Pets that sit stay where they are.
+
+The item `knight_bus` is a souvenir as before and does nothing.
+
+`KnightBusTests` (GameTests, `knight_bus_*`), `KnightBusDataTest`; `WB_DIAGON_WALK=bus` hails one, looks at it and rides it.
+
 ## 5. Roadmap for the remaining places
 
 Each row is what the place needs **in the framework's terms**. Blockers come first; the module stays where it is.

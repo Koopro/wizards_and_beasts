@@ -91,6 +91,11 @@ public final class ClientScreenHooks {
                 new at.koopro.wizardsandbeasts.client.ministry.gui.BoxDepartureScreen(false, () -> {}));
     }
 
+    /** The Knight Bus: the board closes, the ride is dark, the ride is over. */
+    public static void showBusRide(at.koopro.wizardsandbeasts.network.travel.BusRideS2CPayload.Part part) {
+        at.koopro.wizardsandbeasts.client.travel.KnightBusScreen.show(part);
+    }
+
     /** Snatchers have the player, or the player comes to in their camp. */
     public static void showCarriedOff(boolean waking) {
         at.koopro.wizardsandbeasts.client.snatcher.CarriedOffScreen.show(waking);

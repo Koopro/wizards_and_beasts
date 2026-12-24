@@ -1,0 +1,73 @@
+{
+  "_comment": "The Knight Bus (travel/knightbus): the conductor on its platform keeps the board. The ticket turns through three fares, a stop is somewhere the player has been. What it costs is BusFare; money is taken when the bus leaves.",
+  "module": "settlements",
+  "skin": "field_notebook",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_roles": {
+      "wizards_and_beasts:traveller_conductor": []
+    },
+    "host_reach": 8.0
+  },
+  "standing": {
+    "ranks": [
+      {
+        "id": "passenger",
+        "xp": 0
+      }
+    ]
+  },
+  "services": [
+    {
+      "service": "wizards_and_beasts:bus_ticket",
+      "desks": [
+        "wizards_and_beasts:traveller_conductor"
+      ],
+      "min_tier": "passenger"
+    },
+    {
+      "service": "wizards_and_beasts:bus_leaky_cauldron",
+      "desks": [
+        "wizards_and_beasts:traveller_conductor"
+      ],
+      "min_tier": "passenger"
+    },
+    {
+      "service": "wizards_and_beasts:bus_hogsmeade",
+      "desks": [
+        "wizards_and_beasts:traveller_conductor"
+      ],
+      "min_tier": "passenger"
+    },
+    {
+      "service": "wizards_and_beasts:bus_telephone_box",
+      "desks": [
+        "wizards_and_beasts:traveller_conductor"
+      ],
+      "min_tier": "passenger"
+    },
+    {
+      "service": "wizards_and_beasts:bus_hamlet",
+      "desks": [
+        "wizards_and_beasts:traveller_conductor"
+      ],
+      "min_tier": "passenger"
+    },
+    {
+      "service": "wizards_and_beasts:bus_bed",
+      "desks": [
+        "wizards_and_beasts:traveller_conductor"
+      ],
+      "min_tier": "passenger"
+    },
+    {
+      "service": "wizards_and_beasts:bus_spawn",
+      "desks": [
+        "wizards_and_beasts:traveller_conductor"
+      ],
+      "min_tier": "passenger"
+    }
+  ]
+}

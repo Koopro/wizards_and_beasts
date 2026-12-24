@@ -1,0 +1,40 @@
+{
+  "location": "wizards_and_beasts:knight_bus",
+  "names": [
+    "npc.wizards_and_beasts.traveller_conductor.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:conductor_cap"
+    },
+    {
+      "item": "wizards_and_beasts:waistcoat_suit_chest",
+      "livery": "wizards_and_beasts:suit_conductor"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.traveller_conductor.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.traveller_conductor.greet.other"
+    }
+  ],
+  "topics": [
+    {
+      "id": "stops",
+      "label": "npc.wizards_and_beasts.traveller_conductor.topic.stops",
+      "reply": "npc.wizards_and_beasts.traveller_conductor.reply.stops"
+    },
+    {
+      "id": "fare",
+      "label": "npc.wizards_and_beasts.traveller_conductor.topic.fare",
+      "reply": "npc.wizards_and_beasts.traveller_conductor.reply.fare"
+    },
+    {
+      "id": "muggles",
+      "label": "npc.wizards_and_beasts.traveller_conductor.topic.muggles",
+      "reply": "npc.wizards_and_beasts.traveller_conductor.reply.muggles"
+    }
+  ]
+}

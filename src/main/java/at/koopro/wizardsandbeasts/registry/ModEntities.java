@@ -63,6 +63,11 @@ public class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<SpellClashEntity>> SPELL_CLASH =
             EntityHelper.registerMisc(ENTITY_TYPES, "spell_clash", SpellClashEntity::new, 0.6f, 0.6f, 32, 2);
 
+    /** The Knight Bus: comes, stands and goes, never saved. Moves every tick, so it is told every tick. */
+    public static final DeferredHolder<EntityType<?>, EntityType<at.koopro.wizardsandbeasts.travel.knightbus.KnightBusEntity>> KNIGHT_BUS =
+            EntityHelper.registerMisc(ENTITY_TYPES, "knight_bus", at.koopro.wizardsandbeasts.travel.knightbus.KnightBusEntity::new,
+                    2.7f, 6.5f, 10, 1);
+
     /** Fiendfyre's roaming fire (B3): short-lived, never saved, drawn by server particles. */
     public static final DeferredHolder<EntityType<?>, EntityType<at.koopro.wizardsandbeasts.entity.spell.FiendfyreEntity>> FIENDFYRE =
             EntityHelper.registerMisc(ENTITY_TYPES, "fiendfyre", at.koopro.wizardsandbeasts.entity.spell.FiendfyreEntity::new,

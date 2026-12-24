@@ -946,6 +946,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("livery.wizards_and_beasts.suit_tweed", "Tweed");
         add("livery.wizards_and_beasts.suit_charcoal", "Charcoal");
         add("livery.wizards_and_beasts.suit_plum", "Plum");
+        add("livery.wizards_and_beasts.suit_conductor", "Conductor purple");
+        add("livery.wizards_and_beasts.conductor_purple", "Knight Bus");
+        add("item.wizards_and_beasts.conductor_cap", "Conductor's Cap");
+        add("item.wizards_and_beasts.conductor_cap.desc", "Purple, peaked and a little too big. The badge says whose it is.");
         add("item.wizards_and_beasts.knit_jumper_chest", "Knitted Jumper");
         add("item.wizards_and_beasts.knit_jumper_chest.desc", "A chunky hand-knitted jumper with cables down the front, the kind a family knits for Christmas.");
         add("livery.wizards_and_beasts.knit_maroon", "Maroon");

@@ -254,6 +254,12 @@ public final class GesturePoseConstants {
             k(0f, r(-80f, -10f, 0f), 1f, r(-80f, 10f, 0f), 1f, 30f, 0.7f),
             k(1f, r(0f, 0f, 0f), 1f, r(0f, 0f, 0f), 1f, 0f, 0f)}, 0f, 0f, 0f);
 
+    /** The wand arm straight out to the side, held there. */
+    static final Clip HAIL = new Clip(new Key[]{
+            k(0f, r(0f, 0f, 10f), 1f, DOWN, 0f, 0f, 0f),
+            k(0.2f, r(-12f, 0f, 96f), 1f, DOWN, 0f, 0f, 0f),
+            k(1f, r(-10f, 0f, 92f), 1f, DOWN, 0f, 0f, 0f)}, 0f, 0f, 0f);
+
     /** The clip a keyframed gesture plays; null for one with its own code (the inspect). */
     public static @org.jspecify.annotations.Nullable Clip clip(at.koopro.wizardsandbeasts.pose.PlayerGesture gesture) {
         return switch (gesture) {
@@ -278,6 +284,7 @@ public final class GesturePoseConstants {
             case OBSCURUS_SPENT -> OBSCURUS_SPENT;
             case ANIMAGUS_DROP -> ANIMAGUS_DROP;
             case ANIMAGUS_RISE -> ANIMAGUS_RISE;
+            case HAIL -> HAIL;
         };
     }
 

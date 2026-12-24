@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "PPP",
+    "PGP",
+    "LL "
+  ],
+  "key": {
+    "P": "minecraft:purple_wool",
+    "G": "minecraft:gold_nugget",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "wizards_and_beasts:conductor_cap",
+    "count": 1
+  }
+}

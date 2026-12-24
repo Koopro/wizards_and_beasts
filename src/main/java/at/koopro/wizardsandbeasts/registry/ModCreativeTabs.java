@@ -381,6 +381,7 @@ public class ModCreativeTabs {
                         output.accept(ArmorItemRegistry.SPEW_BADGE.get());
                         output.accept(outfit(ArmorItemRegistry.WAISTCOAT_SUIT_CHEST.get(), "suit_charcoal", 0));
                         output.accept(outfit(ArmorItemRegistry.WAISTCOAT_SUIT_CHEST.get(), "suit_plum", 0));
+                        output.accept(outfit(ArmorItemRegistry.WAISTCOAT_SUIT_CHEST.get(), "suit_conductor", 0));
                         output.accept(outfit(ArmorItemRegistry.KNIT_JUMPER_CHEST.get(), "knit_forest", 0));
                         output.accept(outfit(ArmorItemRegistry.KNIT_JUMPER_CHEST.get(), "knit_navy", 0));
                         output.accept(outfit(ArmorItemRegistry.KNIT_JUMPER_CHEST.get(), "knit_mustard", 0));
@@ -466,6 +467,7 @@ public class ModCreativeTabs {
                         output.accept(outfit(ArmorItemRegistry.PROFESSOR_HAT.get(), "faculty_potions", 0));
                         output.accept(ArmorItemRegistry.TRAVEL_HAT.get());
                         output.accept(outfit(ArmorItemRegistry.TRAVEL_HAT.get(), "slate", 0));
+                        output.accept(ArmorItemRegistry.CONDUCTOR_CAP.get());
                     })
                     .build());
 

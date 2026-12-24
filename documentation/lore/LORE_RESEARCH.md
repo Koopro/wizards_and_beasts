@@ -579,3 +579,16 @@ species gets look or ability work, add its table here first.
 | A yellow and black scarf for the Magizoologist | ORIGINAL DESIGN | a nod to Newt Scamander, who was in Hufflepuff; the traveller is somebody else |
 | Dittany closes wounds; a bezoar works against most poisons | CANON | DH ch. 14, HBP ch. 18 (from the books; not looked up online) |
 | Healers, pedlars and hermits on the open road, their prices, shifts and wants | ORIGINAL DESIGN | |
+
+## The Knight Bus (2026-12-24)
+
+| Claim | Class | Source |
+|---|---|---|
+| A violently purple triple-decker with gold letters over the windscreen, there out of thin air when a stranded witch or wizard holds out their wand hand | CANON | PoA ch. 3; https://www.hp-lexicon.org/thing-category/transportation/?letter=K ; https://www.harrypotter.com/fact-file/objects/the-knight-bus |
+| Eleven Sickles whatever the distance, thirteen with hot chocolate, fifteen with a hot-water bottle and a toothbrush | CANON | PoA ch. 3; https://harrypotter.fandom.com/wiki/Wizarding_currency . One wiki page has seventeen for the last; the others and the book have fifteen |
+| Brass beds and candles by night, chairs by day | CANON | PoA ch. 3, OotP ch. 24 (from the books; not looked up online) |
+| It goes anywhere on land, nothing underwater; things jump out of its way; Muggles do not notice | CANON | PoA ch. 3 (from the book) |
+| Harry rides under a false name with half the Ministry after him: nobody asks a wanted person | CANON | PoA ch. 3 (from the book) |
+| Stan Shunpike is the conductor. Ours has another shift and no name | CANON / ORIGINAL DESIGN | PoA ch. 3 |
+| Only to places the rider knows, five minutes between two rides, not out of a fight | ORIGINAL DESIGN | |
+| The cocoa warms, the bed lets you arrive rested | INTERPRETATION | |

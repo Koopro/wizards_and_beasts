@@ -21,5 +21,13 @@ public final class ModNetworkTravel {
                 TravelProfileS2CPayload.TYPE,
                 TravelProfileS2CPayload.STREAM_CODEC,
                 ClientPayloadHandlers::handleTravelProfile);
+        registrar.playToServer(
+                BusHailC2SPayload.TYPE,
+                BusHailC2SPayload.STREAM_CODEC,
+                BusHailC2SPayload::handleServer);
+        registrar.playToClient(
+                BusRideS2CPayload.TYPE,
+                BusRideS2CPayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleBusRide);
     }
 }

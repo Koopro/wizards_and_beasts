@@ -60,7 +60,9 @@ public enum PlayerGesture {
     /** An Animagus going down into the animal: a quick drop forward (McGonagall changes mid-leap). */
     ANIMAGUS_DROP("animagus_drop", 12),
     /** An Animagus coming back up out of the animal. */
-    ANIMAGUS_RISE("animagus_rise", 12);
+    ANIMAGUS_RISE("animagus_rise", 12),
+    /** The wand hand held out over the kerb, high enough to be seen: hailing the Knight Bus (PoA ch. 3). */
+    HAIL("hail", 44);
 
     private final String id;
     private final int ticks;

@@ -267,6 +267,12 @@
         "head"
       ]
     },
+    "wizards_and_beasts:conductor_cap": {
+      "equipment_type": "headwear",
+      "hides": [
+        "head"
+      ]
+    },
     "wizards_and_beasts:travel_hat": {
       "equipment_type": "headwear",
       "hides": [

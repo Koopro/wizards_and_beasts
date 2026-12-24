@@ -93,6 +93,7 @@ public class WizardsAndBeastsClient {
         modEventBus.addListener(at.koopro.wizardsandbeasts.client.ability.AbilityFrameworkKeyBindings::register);
         modEventBus.addListener(at.koopro.wizardsandbeasts.client.armor.WardrobeKeyBindings::register);
         modEventBus.addListener(at.koopro.wizardsandbeasts.client.journey.JournalKeyBindings::register);
+        modEventBus.addListener(at.koopro.wizardsandbeasts.client.travel.KnightBusKey::register);
         modEventBus.addListener(
                 at.koopro.wizardsandbeasts.client.trinket.OmniocularsClientExtensions::register);
         modEventBus.addListener(this::registerGuiLayers);
@@ -107,6 +108,7 @@ public class WizardsAndBeastsClient {
         NeoForge.EVENT_BUS.addListener(at.koopro.wizardsandbeasts.client.armor.WardrobeInputHandler::onClientTick);
         NeoForge.EVENT_BUS.addListener(at.koopro.wizardsandbeasts.client.pose.WandInspectInput::onClientTick);
         NeoForge.EVENT_BUS.addListener(at.koopro.wizardsandbeasts.client.journey.JournalKeyBindings::onClientTick);
+        NeoForge.EVENT_BUS.addListener(at.koopro.wizardsandbeasts.client.travel.KnightBusKey::onClientTick);
         // The wardrobe takes over Curios' screen (Shift keeps Curios' own).
         NeoForge.EVENT_BUS.addListener(
                 at.koopro.wizardsandbeasts.client.equipment.curios.WardrobeCuriosClient::onScreenOpening);

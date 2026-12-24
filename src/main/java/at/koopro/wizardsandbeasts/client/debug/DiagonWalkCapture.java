@@ -612,6 +612,136 @@ public final class DiagonWalkCapture {
         }
     }
 
+    private static final List<Step> BUS = bus();
+    private static final String BUS_STOP = "spawn";
+
+    /** The Knight Bus: hailed, arriving, from all sides by day and by night, its board, the ride and the other end. */
+    private static List<Step> bus() {
+        return List.of(
+                new Step("", 300, DiagonWalkCapture::toThePlains),
+                new Step("", 160, DiagonWalkCapture::toTheKerb),
+                new Step("", 24, p -> {
+                    camera(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                    LOGGER.info("Diagon walk: why not: {}", at.koopro.wizardsandbeasts.travel.knightbus.KnightBus.notHere(p));
+                    at.koopro.wizardsandbeasts.travel.knightbus.KnightBus.hail(p, true);
+                }),
+                new Step("bus_hail", 3, p -> {}),
+                new Step("", 18, p -> camera(net.minecraft.client.CameraType.FIRST_PERSON)),
+                new Step("", 8, p -> busView(p, 26, 7, 2.5, 2.5)),
+                new Step("bus_arriving", 2, p -> {}),
+                new Step("", 60, p -> busView(p, 14, 1, 2.6, 3.2)),
+                new Step("bus_front", 5, p -> {}),
+                new Step("", 30, p -> busView(p, -1, 11, 2.6, 3.2)),
+                new Step("bus_left", 5, p -> {}),
+                new Step("", 30, p -> busView(p, -11, 1, 2.6, 3.2)),
+                new Step("bus_back", 5, p -> {}),
+                new Step("", 30, p -> busView(p, 1, -11, 2.6, 3.2)),
+                new Step("bus_right", 5, p -> {}),
+                new Step("", 30, p -> busView(p, -5.5, 4, 1.7, 1.6)),
+                new Step("bus_platform", 5, p -> {}),
+                new Step("", 20, p -> {
+                    level(p).setDayTime(18000);
+                    busView(p, 9, 7, 3, 3);
+                }),
+                new Step("bus_night_front", 5, p -> {}),
+                new Step("", 30, p -> busView(p, -8, 8, 3, 3)),
+                new Step("bus_night_back", 5, p -> {}),
+                new Step("", 30, p -> {
+                    busView(p, -4, 4, 1, 1.6);
+                    var bus = theBus(p);
+                    p.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.VAULT_DATA.get()).depositGalleons(5);
+                    if (bus != null) {
+                        p.setData(at.koopro.wizardsandbeasts.registry.ModAttachments.BUS_PASS.get(),
+                                at.koopro.wizardsandbeasts.travel.knightbus.BusPass.EMPTY.been(
+                                        at.koopro.wizardsandbeasts.travel.knightbus.BusStop.HOGSMEADE,
+                                        p.blockPosition().offset(500, 0, 300)));
+                        LOGGER.info("Diagon walk: the bus answers {}", p.interactOn(bus, net.minecraft.world.InteractionHand.MAIN_HAND));
+                    }
+                }),
+                new Step("bus_board", 5, p -> {}),
+                new Step("", 24, p -> {
+                    camera(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                    LOGGER.info("Diagon walk: a ticket: {}", at.koopro.wizardsandbeasts.location.LocationProgression.useService(p,
+                            at.koopro.wizardsandbeasts.travel.knightbus.KnightBus.LOCATION,
+                            Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "bus_" + BUS_STOP)));
+                }),
+                new Step("bus_aboard", 4, p -> {}),
+                new Step("", 62, p -> camera(net.minecraft.client.CameraType.FIRST_PERSON)),
+                new Step("bus_ride", 3, p -> {}),
+                new Step("", 95, p -> level(p).setDayTime(23600)),
+                new Step("", 10, DiagonWalkCapture::busInTheOpen),
+                new Step("bus_stop", 5, p -> LOGGER.info("Diagon walk: off at {}", p.blockPosition())));
+    }
+
+    private static ServerLevel level(ServerPlayer p) {
+        return p.level().getServer().overworld();
+    }
+
+    /** The bus from the first side from which it is seen whole. */
+    private static void busInTheOpen(ServerPlayer p) {
+        for (double[] at : new double[][]{{9, 8, 3}, {-9, 8, 3}, {9, 8, 6}, {-9, 8, 6}, {-4, 6, 2}, {9, -8, 6}, {0, 11, 9}, {-12, 3, 9}}) {
+            busView(p, at[0], at[1], at[2], 3);
+            var bus = theBus(p);
+            if (bus != null && p.level().clip(new net.minecraft.world.level.ClipContext(p.getEyePosition(), bus.position().add(0, 1.5, 0),
+                    net.minecraft.world.level.ClipContext.Block.OUTLINE, net.minecraft.world.level.ClipContext.Fluid.NONE, p))
+                    .getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+                return;
+            }
+        }
+    }
+
+    private static void camera(net.minecraft.client.CameraType type) {
+        Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.setCameraType(type));
+    }
+
+    private static void toTheKerb(ServerPlayer p) {
+        p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        level(p).setWeatherParameters(24000, 0, false, false);
+        level(p).setDayTime(4000);
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.item.ItemStack(at.koopro.wizardsandbeasts.registry.WandItemRegistry.WAND.get()));
+        // A meadow big enough for the run-up, so that nothing stands before the camera.
+        BlockPos middle = level(p).getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.blockPosition()).below();
+        BlockPos.betweenClosed(middle.offset(-32, 0, -32), middle.offset(32, 20, 32)).forEach(pos -> level(p).setBlock(pos,
+                pos.getY() == middle.getY() ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState()
+                        : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16));
+        var stand = at.koopro.wizardsandbeasts.travel.knightbus.BusGround.near(level(p), middle);
+        LOGGER.info("Diagon walk: a stand for the bus: {}", stand);
+        if (stand != null) {
+            Vec3 at = stand.kerb();
+            p.teleportTo(level(p), at.x, at.y, at.z, Set.of(), stand.yaw() - 90f, 0f, false);
+        }
+    }
+
+    private static void toThePlains(ServerPlayer p) {
+        p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        var found = level(p).findClosestBiome3d(biome -> biome.is(net.minecraft.world.level.biome.Biomes.PLAINS), p.blockPosition(), 3200, 32, 64);
+        BlockPos at = found == null ? p.blockPosition() : found.getFirst();
+        level(p).getChunk(at);
+        BlockPos top = level(p).getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+        LOGGER.info("Diagon walk: the plains are at {}", top);
+        p.teleportTo(level(p), top.getX() + 0.5, top.getY(), top.getZ() + 0.5, Set.of(), 0f, 0f, false);
+    }
+
+    private static at.koopro.wizardsandbeasts.travel.knightbus.@org.jspecify.annotations.Nullable KnightBusEntity theBus(ServerPlayer p) {
+        return p.level().getEntitiesOfClass(at.koopro.wizardsandbeasts.travel.knightbus.KnightBusEntity.class,
+                p.getBoundingBox().inflate(48)).stream().findFirst().orElse(null);
+    }
+
+    /** From {@code along} blocks before the bus, {@code across} to its left and {@code up}, looking at its middle. */
+    private static void busView(ServerPlayer p, double along, double across, double up, double at) {
+        var bus = theBus(p);
+        if (bus == null) {
+            LOGGER.warn("Diagon walk: no bus");
+            return;
+        }
+        p.getAbilities().flying = true;
+        p.onUpdateAbilities();
+        Vec3 from = bus.position().add(Vec3.directionFromRotation(0f, bus.getYRot()).scale(along))
+                .add(Vec3.directionFromRotation(0f, bus.getYRot() - 90f).scale(across)).add(0, up - p.getEyeHeight(), 0);
+        turn(p, from, bus.position().add(0, at, 0));
+    }
+
     private static final List<Step> SCRIPT = switch (System.getenv().getOrDefault("WB_DIAGON_WALK", "")) {
         case "find" -> FIND;
         case "verify" -> VERIFY;
@@ -619,6 +749,7 @@ public final class DiagonWalkCapture {
         case "knockturn" -> KNOCKTURN;
         case "street" -> STREET;
         case "road" -> ROAD;
+        case "bus" -> BUS;
         default -> WALK;
     };
     private static net.minecraft.world.level.block.Rotation rotation = net.minecraft.world.level.block.Rotation.NONE;
@@ -975,6 +1106,7 @@ public final class DiagonWalkCapture {
         // A new character meets the heritage screen, and a world may ask before it opens: press on through either.
         if (SCRIPT != WALK && mc.screen != null
                 && !(mc.screen instanceof at.koopro.wizardsandbeasts.client.diagon.DiagonPassageScreen)
+                && !(mc.screen instanceof at.koopro.wizardsandbeasts.client.travel.KnightBusScreen)
                 && !(mc.screen instanceof at.koopro.wizardsandbeasts.client.location.LocationScreen)) {
             for (var child : mc.screen.children()) {
                 if (child instanceof net.minecraft.client.gui.components.Button button

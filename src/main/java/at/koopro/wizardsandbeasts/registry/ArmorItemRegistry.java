@@ -177,6 +177,9 @@ public final class ArmorItemRegistry {
             props -> new AccessoryItem(props, "gloves", "dragonhide", ArmorType.CHESTPLATE));
     public static final DeferredItem<AccessoryItem> PROFESSOR_HAT = ModItems.ITEMS.registerItem("professor_hat",
             props -> new AccessoryItem(props, "professor_hat", "faculty", ArmorType.HELMET));
+    /** The Knight Bus's own: a purple peaked cap with a brass badge. */
+    public static final DeferredItem<AccessoryItem> CONDUCTOR_CAP = ModItems.ITEMS.registerItem("conductor_cap",
+            props -> new AccessoryItem(props, "conductor_cap", "conductor_purple", ArmorType.HELMET));
     public static final DeferredItem<AccessoryItem> TRAVEL_HAT = ModItems.ITEMS.registerItem("travel_hat",
             props -> new AccessoryItem(props, "travel_hat", "umber", ArmorType.HELMET));
 
@@ -225,7 +228,7 @@ public final class ArmorItemRegistry {
             DEATH_EATER_ROBE_CHEST, DEATH_EATER_ROBE_LEGS, DEATH_EATER_ROBE_BOOTS,
             WIZARD_ROBE_CHEST, SCHOLAR_GOWN_CHEST, SCHOOL_CAPE, TRAVEL_CLOAK,
             TRAVEL_COAT_CHEST, HEALER_COAT_CHEST, MINISTRY_ROBE_CHEST, MASTER_MANTLE_CHEST,
-            LEATHER_BELT, DUTY_BELT, SNATCHER_ARMBAND, POACHER_PACK, WAYFARER_PACK, PEDLAR_TRAY, SCARF, GLOVES, PROFESSOR_HAT, TRAVEL_HAT, SPECTACLES,
+            LEATHER_BELT, DUTY_BELT, SNATCHER_ARMBAND, POACHER_PACK, WAYFARER_PACK, PEDLAR_TRAY, SCARF, GLOVES, PROFESSOR_HAT, TRAVEL_HAT, CONDUCTOR_CAP, SPECTACLES,
             DEATH_EATER_MASK, DEATH_EATER_MASK_1, DEATH_EATER_MASK_2,
             DEATH_EATER_MASK_3, DEATH_EATER_MASK_4, DEATH_EATER_MASK_5);
 

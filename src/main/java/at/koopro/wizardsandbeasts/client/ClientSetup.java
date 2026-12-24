@@ -35,6 +35,8 @@ public class ClientSetup {
         event.registerEntityRenderer(ModEntities.CREATURE_SPIT.get(), context -> new ThrownItemRenderer<>(context, 0.6f, false));
         event.registerEntityRenderer(ModEntities.PATRONUS.get(), PatronusRenderer::new);
         event.registerEntityRenderer(ModEntities.PROTEGO_SHIELD.get(), ProtegoShieldRenderer::new);
+        event.registerEntityRenderer(ModEntities.KNIGHT_BUS.get(),
+                at.koopro.wizardsandbeasts.client.travel.KnightBusRenderer.provider());
         // Movie-style spell clash: jagged bolts drawn with the beam system's Lightning shape.
         event.registerEntityRenderer(ModEntities.SPELL_CLASH.get(),
                 at.koopro.wizardsandbeasts.client.spell.clash.SpellClashRenderer::new);

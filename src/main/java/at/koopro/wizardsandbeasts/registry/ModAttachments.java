@@ -614,6 +614,14 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** Where the Knight Bus takes a player, and when it last did ({@code travel.knightbus.BusPass}). */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.travel.knightbus.BusPass>> BUS_PASS =
+            ATTACHMENTS.register("bus_pass", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.travel.knightbus.BusPass.EMPTY)
+                    .serialize(at.koopro.wizardsandbeasts.travel.knightbus.BusPass.CODEC.fieldOf("data"))
+                    .copyOnDeath()
+                    .build());
+
     /** Spell-trace retry waits and the Steady hand setting, kept across logouts and deaths. */
     public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.spell.learning.tracing.TraceMemory>> TRACE_MEMORY =
             ATTACHMENTS.register("trace_memory", () -> AttachmentType.builder(
