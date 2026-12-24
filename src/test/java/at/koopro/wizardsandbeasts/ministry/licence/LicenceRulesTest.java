@@ -1,6 +1,5 @@
 package at.koopro.wizardsandbeasts.ministry.licence;
 
-import at.koopro.wizardsandbeasts.broom.BroomTier;
 import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
 import org.junit.jupiter.api.Test;
 
@@ -14,40 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The licence's tariff, pinned rather than described.
  *
  * <p>What is worth testing here is the set of things a player would feel immediately if they broke:
- * a starter broom that suddenly needs papers, an endorsement ladder that can be climbed in one step,
+ * an endorsement ladder that can be climbed in one step,
  * a forgery that is either never caught or always caught.
  */
 class LicenceRulesTest {
-
-    @Test
-    void theStarterBroomNeverNeedsPapers() {
-        // The broom every player gets first must not be gated, or the licence stops being something
-        // you grow into and becomes a wall in front of the flight module.
-        assertFalse(LicenceRules.requiresBroomLicence(BroomTier.SCHOOL));
-        assertFalse(LicenceRules.requiresBroomLicence(BroomTier.STANDARD));
-    }
-
-    @Test
-    void everythingFromRacingUpwardsNeedsPapers() {
-        assertTrue(LicenceRules.requiresBroomLicence(BroomTier.RACING));
-        assertTrue(LicenceRules.requiresBroomLicence(BroomTier.ELITE));
-        assertTrue(LicenceRules.requiresBroomLicence(BroomTier.LEGENDARY));
-    }
-
-    @Test
-    void theBroomGateIsMonotonicInTier() {
-        // Once a tier needs papers, every faster tier must too — otherwise there is a broom that
-        // outruns an Auror and is somehow less regulated than the one below it.
-        boolean seenGated = false;
-        for (BroomTier tier : BroomTier.values()) {
-            boolean gated = LicenceRules.requiresBroomLicence(tier);
-            if (seenGated) {
-                assertTrue(gated, tier + " must need papers: a slower tier already does");
-            }
-            seenGated |= gated;
-        }
-        assertTrue(seenGated, "no tier needs a licence at all");
-    }
 
     @Test
     void theEndorsementLadderClimbsAndHasATop() {

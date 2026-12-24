@@ -311,6 +311,10 @@ public class WizardingCauldronBlock extends BaseEntityBlock {
                 level.playSound(null, pos, at.koopro.wizardsandbeasts.registry.ModSounds.BREW_BOTTLE.get(),
                         SoundSource.BLOCKS, 0.8f, 1.0f);
                 PlayerFeedback.toast(player, NoticeKind.SUCCESS, Component.translatable(KEY + "bottled"), name);
+                if (result.unschooled() != null) {
+                    PlayerFeedback.actionBar(player, Component.translatable(KEY + "unschooled",
+                            at.koopro.wizardsandbeasts.education.QualificationGates.describe(result.unschooled())));
+                }
             }
             case RUINED -> {
                 Brew sludge = Brews.byId(RUINED_BREW_ID);
@@ -327,15 +331,6 @@ public class WizardingCauldronBlock extends BaseEntityBlock {
                     .append(Component.literal("  ")).append(status(pot)).withStyle(ChatFormatting.GRAY));
             case NOTHING -> say(player, pot.isFilled() ? "nothing_brewing" : "needs_water");
             case DISABLED -> say(player, "brew_disabled");
-            case UNQUALIFIED -> {
-                String brewId = pot.brewing();
-                var unmet = brewId == null ? null : at.koopro.wizardsandbeasts.education.QualificationGates.firstUnmet(
-                        player, at.koopro.wizardsandbeasts.education.QualificationGates.Kind.BREW, brewId);
-                PlayerFeedback.actionBar(player, unmet == null
-                        ? Component.translatable(KEY + "unqualified_generic")
-                        : Component.translatable(KEY + "unqualified",
-                        at.koopro.wizardsandbeasts.education.QualificationGates.describe(unmet)));
-            }
         }
         return InteractionResult.SUCCESS;
     }

@@ -12,7 +12,9 @@ import at.koopro.wizardsandbeasts.network.spell.SpellDataDeltaS2CPayload;
 import at.koopro.wizardsandbeasts.network.SpellNetworkGuards;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
+import at.koopro.wizardsandbeasts.spell.learning.DarkStudy;
 import at.koopro.wizardsandbeasts.spell.proficiency.ProficiencyScaler;
+import at.koopro.wizardsandbeasts.spell.proficiency.SpellScalingProfile;
 import at.koopro.wizardsandbeasts.spell.gamp.GampViolationEvent;
 import at.koopro.wizardsandbeasts.spell.gamp.GampsLaw;
 import at.koopro.wizardsandbeasts.wand.cast.WandCastingAllegianceSystem;
@@ -59,8 +61,14 @@ public final class SpellCastService {
                 wandStats,
                 spell.getProficiency(player));
         WandCastingAllegianceSystem.applyLayer(castContext, serverLevel);
-        return castContext.withScalingProfile(
-                ProficiencyScaler.getProfileForPlayer(player, ProficiencyScaler.spellKey(spell.getId())));
+        SpellScalingProfile profile = ProficiencyScaler.getProfileForPlayer(player, ProficiencyScaler.spellKey(spell.getId()));
+        // Dark magic read out of a book and never studied: it works, at half its strength and for half as long.
+        float study = DarkStudy.power(player, spell);
+        if (study != 1.0f) {
+            castContext.modifiers().multiplyDamage(study, "dark_study");
+            profile = profile.withDuration(study);
+        }
+        return castContext.withScalingProfile(profile);
     }
 
     public static CastResult completeWandCastRelease(ServerPlayer player) {
@@ -237,6 +245,8 @@ public final class SpellCastService {
             debugReject(player, SpellRejectCodes.withDetail(SpellRejectCodes.CAST_FAILED, spellId));
             return CastResult.REJECTED;
         }
+
+        DarkStudy.explainWeakness(player, spell);
 
         // Presentation only, and deliberately outside the try: the animation describes a cast that
         // has already resolved, and a failure to describe it is not a failed cast. A spell with no

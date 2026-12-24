@@ -205,7 +205,7 @@ either a citation or that flag.
 | Unlicensed Apparition filed only for a splinch, an underage wizard or an official's eyes | **CANON-INSPIRED** | GoF ch.6 (splinch); the Trace breaks at seventeen (DH ch.4), so nothing watches an adult's jumps |
 | Wand confiscation; wand snapped on expulsion | **CANON** | Hagrid's wand snapped when he was expelled (PS ch.4 *(to verify chapter)*); the Ministry threatens to snap Harry's wand (OotP ch.2) |
 | Wizengamot hearings | **CANON-INSPIRED** | OotP ch.8. The verdict rules are ORIGINAL. |
-| Broom, dangerous-creature, restricted-substance and Ministry-access licences | **ORIGINAL** | Canon has registrations (Animagi, the Floo Network) but not these papers |
+| Dangerous-creature, restricted-substance and Ministry-access licences | **ORIGINAL** | Canon has registrations (Animagi, the Floo Network) but not these papers. The broom and commerce licences are gone, see §15 |
 | Floo registration and fee | **CANON-INSPIRED** | Floo Network Authority / Floo Regulation Panel (GoF ch.4, OotP) *(to verify naming)* |
 
 ## 9. Creature interactions
@@ -471,3 +471,17 @@ Tests that pinned the old rules were updated to the new ones:
 
 **Mutation check.** The C-2, C-7, C-8 and C-9 rulings were each reverted and each broke its own scenario, then were
 restored. Full suite: 177 required tests pass.
+
+## 15. Rulings applied (2026-12-24): forbidden is not impossible
+
+The owner approved six proposals after the question whether one can Apparate without a licence. Checked against the
+Harry Potter Wiki (harrypotter.fandom.com) with the book chapters it cites.
+
+| Rule before | Now | Basis |
+|---|---|---|
+| A licence to mount a racing broom | None; Muggles seeing a rider breach secrecy | CANON: a Broom Regulatory Control exists, a licence is never mentioned; Harry and the Order fly Disillusioned (OotP ch. 3). WIKI: *Broom Regulatory Control* |
+| Advanced potions cannot be bottled without the grade | They can, a quarter weaker | CANON: Hermione brews Polyjuice in second year (CoS ch. 12). The 25 points are ORIGINAL |
+| Unicorn hair and dragon blood need papers | Ordinary goods | OFFICIAL SUPPLEMENTARY: on the apothecary's shelves (Pottermore; WIKI: *Apothecary*); PS ch. 5 has unicorn horns for sale at 21 Galleons |
+| 20 Galleons a week without a commerce licence | No limit | Was ORIGINAL with no canon behind it |
+| No dark spell from a book without the Dark Arts tree | Learned, at half strength | CANON: Sectumsempra from a margin (HBP ch. 21, 24); "you need to mean them" (OotP ch. 36); a nosebleed at best (GoF ch. 14). The half is INTERPRETATION |
+| Handbook: Unforgivables registered the instant they are cast | Witnesses, officials, wand examination | CANON: the Trace covers under-seventeens (DH ch. 4); Prior Incantato shows what a wand did (GoF ch. 9) |

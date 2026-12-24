@@ -179,7 +179,7 @@ What a deal is, is decided per stack on the server (`MarketGoods.classify`):
 | Class | What | Lawful counter | Fence | Offence when reported (fine) |
 |---|---|---|---|---|
 | LEGAL | everything else | yes | yes, no risk | — |
-| RESTRICTED | item tag `restricted_ingredient` | with the Restricted Substances licence (Ministry on) | yes | `trafficking_restricted` (4 G) |
+| RESTRICTED | item tag `restricted_ingredient` | with the Restricted Substances licence (Ministry on); unicorn hair and dragon blood are not on it, canon apothecaries sell them openly | yes | `trafficking_restricted` (4 G) |
 | CONTRABAND | item tag `contraband` (basilisk fang, Hand of Glory, blood-pact vial, Dark Mark brand, counterfeit Galleon) | refused | yes | `dealing_contraband` (12 G) |
 | STOLEN | a wand another wizard is master of; treasure sold past the Gringotts claim | refused | yes | `handling_stolen_goods` (6 G) |
 | SERVICE | memory charm, forged papers | — | yes | `procuring_illegal_magic` (8 G) |

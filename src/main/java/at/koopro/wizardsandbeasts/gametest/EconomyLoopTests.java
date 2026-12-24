@@ -380,14 +380,20 @@ final class EconomyLoopTests {
         try {
             LocationProgression.openAtHost(player, apothecary(helper));
             tier(player, APOTHECARY, 1);
-            player.getInventory().add(new ItemStack(item("unicorn_hair"), 2));
+            player.getInventory().add(new ItemStack(item("erumpent_horn"), 2));
             long before = vault(player).getTotalInKnuts();
-            MarketTrade.Result result = MarketTrade.sell(player, APOTHECARY, "unicorn_hair", 2);
+            MarketTrade.Result result = MarketTrade.sell(player, APOTHECARY, "erumpent_horn", 2);
             check(helper, result == MarketTrade.Result.NO_PAPERS, () -> "restricted goods sold without papers: " + result);
-            check(helper, carried(player, item("unicorn_hair")) == 2 && vault(player).getTotalInKnuts() == before,
+            check(helper, carried(player, item("erumpent_horn")) == 2 && vault(player).getTotalInKnuts() == before,
                     () -> "the refusal moved goods or money");
-            check(helper, line(player, APOTHECARY, true, "unicorn_hair").deal() == DealClass.RESTRICTED,
-                    () -> "the board does not mark unicorn hair as restricted");
+            check(helper, line(player, APOTHECARY, true, "erumpent_horn").deal() == DealClass.RESTRICTED,
+                    () -> "the board does not mark erumpent horn as restricted");
+            // Unicorn hair is ordinary stock in canon (Pottermore's apothecary list): nobody asks for papers.
+            player.getInventory().add(new ItemStack(item("unicorn_hair"), 1));
+            check(helper, line(player, APOTHECARY, true, "unicorn_hair").deal() == DealClass.LEGAL,
+                    () -> "unicorn hair is marked as restricted");
+            check(helper, MarketTrade.sell(player, APOTHECARY, "unicorn_hair", 1) == MarketTrade.Result.DONE,
+                    () -> "the apothecary would not buy unicorn hair without papers");
             helper.succeed();
         } finally {
             retire(helper, player);
@@ -409,9 +415,9 @@ final class EconomyLoopTests {
 
             // Unreported: no licence asked, paid as illicit income, nothing on file.
             IllicitDealing.setTestOutcome(false);
-            player.getInventory().add(new ItemStack(item("unicorn_hair"), 1));
+            player.getInventory().add(new ItemStack(item("acromantula_venom"), 1));
             long illicit = ledger(helper, MoneyFlow.ILLICIT_SALE);
-            check(helper, MarketTrade.sell(player, FENCE, "unicorn_hair", 1) == MarketTrade.Result.DONE,
+            check(helper, MarketTrade.sell(player, FENCE, "acromantula_venom", 1) == MarketTrade.Result.DONE,
                     () -> "the fence refused restricted goods");
             check(helper, ledger(helper, MoneyFlow.ILLICIT_SALE) > illicit, () -> "not booked as an illicit sale");
             check(helper, MinistryRecords.get(player).offenceCount(MagicalOffence.TRAFFICKING_RESTRICTED) == 0,

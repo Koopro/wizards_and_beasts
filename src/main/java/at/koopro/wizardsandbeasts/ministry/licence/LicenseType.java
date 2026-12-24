@@ -20,7 +20,10 @@ public enum LicenseType implements StringRepresentable {
 
     /** Apparating lawfully. Without one it still works; {@code UNLICENSED_APPARITION} is filed when it is noticed. */
     APPARITION("apparition", OWLSubject.CHARMS),
-    /** Riding the brooms the Ministry considers too fast for an unsupervised wizard. */
+    /**
+     * Not issued any more: every wizard may ride every broom, and the law only minds Muggles seeing it
+     * ({@code BroomSighting}). Kept because scrolls in old saves name it and the wire codec sends the ordinal.
+     */
     BROOM("broom", OWLSubject.CHARMS),
     /**
      * Registration as an Animagus.
@@ -46,8 +49,8 @@ public enum LicenseType implements StringRepresentable {
      */
     RESTRICTED_MAGIC("restricted_magic", OWLSubject.DEFENCE_AGAINST_DARK_ARTS),
     /**
-     * Trading across a counter past the weekly allowance an unlicensed seller is given. Examined on History of
-     * Magic (goblin-wizard trade law) because Arithmancy is not sat at all.
+     * Not issued any more: a counter buys from anybody, as much as it wants. Kept for scrolls in old saves and
+     * because the wire codec sends the ordinal.
      */
     MAGICAL_COMMERCE("magical_commerce", OWLSubject.HISTORY_OF_MAGIC);
 

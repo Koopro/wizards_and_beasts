@@ -8,7 +8,7 @@ import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.skill.SkillSystemAPI;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
-import at.koopro.wizardsandbeasts.spell.learning.SpellLawLearningGate;
+import at.koopro.wizardsandbeasts.spell.learning.DarkStudy;
 import at.koopro.wizardsandbeasts.spell.learning.SpellLearningService;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,14 +17,10 @@ import net.minecraft.world.level.GameType;
 /**
  * Wizarding law reaches the books, not only the courtroom.
  *
- * <p>{@code spell_law} has classified spells since the Ministry layer landed and nothing on the
- * learning path ever read it, so a first-year who found the right book could read the Killing Curse
- * out of it as easily as Lumos. The classification was decorative.
- *
- * <p>What these scenarios pin is the shape of the rule rather than its numbers. Dark magic is not
- * forbidden to learn — plenty of people in the books learned things they should not have — but an
- * Unforgivable is not something anyone stumbles into, so the gate asks for study the skill web
- * already charges for, and it asks in proportion to what the law says about the spell.
+ * <p>What these scenarios pin is the shape of the rule rather than its numbers. Dark magic is not forbidden to
+ * learn: Harry had Sectumsempra out of the margin of a schoolbook. What a book does not give is the strength behind
+ * a curse, so study of the Dark Arts decides how well it works, not whether it may be read, and reading it leaves
+ * its stain.
  */
 public final class SpellLawLearningTests {
 
@@ -34,12 +30,12 @@ public final class SpellLawLearningTests {
         tests.add("spell_law_ordinary_magic_is_freely_learnable",
                 "spell law: an unrestricted spell is taught with no extra friction",
                 SpellLawLearningTests::ordinaryMagicIsFree);
-        tests.add("spell_law_unforgivable_refused_without_study",
-                "spell law: a book will not teach an Unforgivable to an untrained student",
-                SpellLawLearningTests::unforgivableRefusedWithoutStudy);
-        tests.add("spell_law_unforgivable_opens_after_curse_control",
-                "spell law: the same book teaches once the study behind it is done",
-                SpellLawLearningTests::unforgivableOpensAfterStudy);
+        tests.add("spell_law_book_teaches_dark_magic_without_study",
+                "spell law: a book teaches a dark spell to a student who never studied the Dark Arts",
+                SpellLawLearningTests::bookTeachesWithoutStudy);
+        tests.add("spell_law_study_gives_a_curse_its_strength",
+                "spell law: a dark spell is half as strong until the study behind it is done",
+                SpellLawLearningTests::studyGivesStrength);
         tests.add("spell_law_inspecting_a_book_costs_nothing",
                 "spell law: a refused read leaves the reader unstained",
                 SpellLawLearningTests::refusedReadCostsNothing);
@@ -65,24 +61,27 @@ public final class SpellLawLearningTests {
         }
     }
 
-    /**
-     * The contradiction this whole change exists to remove: no study, no Unforgivable, however good
-     * the book is.
-     */
-    private static void unforgivableRefusedWithoutStudy(GameTestHelper helper) {
+    /** Sectumsempra out of a book, as Harry had it: no study asked, the stain charged. */
+    private static void bookTeachesWithoutStudy(GameTestHelper helper) {
         ServerPlayer student = student(helper, "UntrainedStudent");
         Runnable darkArts = WizardTestSupport.leaseModule(Module.DARK_ARTS);
         try {
-            Spell crucio = Spells.byId("crucio");
-            WizardTestSupport.check(helper, crucio != null, () -> "crucio is not registered");
+            Spell sectumsempra = Spells.byId("sectumsempra");
+            WizardTestSupport.check(helper, sectumsempra != null, () -> "sectumsempra is not registered");
+            WizardTestSupport.check(helper, !DarkStudy.studied(student, sectumsempra),
+                    () -> "a fresh student counts as having studied the Dark Arts");
+            // The book's own order still holds: Diffindo first, and practised.
+            String diffindo = Spells.byId("diffindo").getId();
+            WizardTestSupport.spellData(student).learnSpell(diffindo);
+            WizardTestSupport.spellData(student).setSuccessfulHits(diffindo, 50);
+            float before = DarkCorruptionService.get(student);
 
-            SpellLearningService.LearnResult result =
-                    SpellLearningService.tryLearnSpell(student, "crucio");
-            WizardTestSupport.check(helper, !result.success(),
-                    () -> "an untrained student learned an Unforgivable from a book");
-            WizardTestSupport.check(helper,
-                    !WizardTestSupport.spellData(student).knowsSpell(crucio.getId()),
-                    () -> "the refusal was reported but the spell was learned anyway");
+            SpellLearningService.LearnResult result = SpellLearningService.tryLearnSpell(student, "sectumsempra");
+            WizardTestSupport.check(helper, result.success(), () -> "the book refused: " + result.message());
+            WizardTestSupport.check(helper, WizardTestSupport.spellData(student).knowsSpell(sectumsempra.getId()),
+                    () -> "the lesson was reported but nothing was learned");
+            WizardTestSupport.check(helper, DarkCorruptionService.get(student) > before,
+                    () -> "reading dark magic left no stain");
 
             helper.succeed();
         } finally {
@@ -91,32 +90,28 @@ public final class SpellLawLearningTests {
         }
     }
 
-    /**
-     * The other half, and the reason this is a gate rather than a ban: once the study behind it is
-     * done, the same book teaches. The skill web already puts every Unforgivable node behind
-     * {@code curse_control}; this makes a book ask for the same thing rather than route around it.
-     */
-    private static void unforgivableOpensAfterStudy(GameTestHelper helper) {
+    /** What the skill web is for: the same curse at half its strength before the study, whole after it. */
+    private static void studyGivesStrength(GameTestHelper helper) {
         ServerPlayer student = student(helper, "TrainedStudent");
         Runnable darkArts = WizardTestSupport.leaseModule(Module.DARK_ARTS);
         try {
+            Spell sectumsempra = Spells.byId("sectumsempra");
             Spell crucio = Spells.byId("crucio");
+            Spell lumos = Spells.byId("lumos");
+            WizardTestSupport.check(helper, DarkStudy.power(student, lumos) == 1.0f, () -> "Lumos asks for the Dark Arts");
+            WizardTestSupport.check(helper, DarkStudy.power(student, sectumsempra) == DarkStudy.UNSTUDIED_POWER
+                            && DarkStudy.power(student, crucio) == DarkStudy.UNSTUDIED_POWER,
+                    () -> "a curse is at full strength in untrained hands");
 
-            // Before the study, the law itself is what stands in the way.
-            WizardTestSupport.check(helper,
-                    SpellLawLearningGate.refusal(student, crucio) != null,
-                    () -> "the law raised no objection before any study was done");
+            SkillSystemAPI.forceUnlock(student, DarkStudy.STUDY_DARK_ARTS);
+            WizardTestSupport.check(helper, DarkStudy.power(student, sectumsempra) == 1.0f,
+                    () -> "Sectumsempra is still weak after the Dark Arts were begun");
+            WizardTestSupport.check(helper, DarkStudy.power(student, crucio) == DarkStudy.UNSTUDIED_POWER,
+                    () -> "an Unforgivable asks for no more than any dark spell");
 
-            SkillSystemAPI.forceUnlock(student, SpellLawLearningGate.STUDY_DARK_ARTS);
-            SkillSystemAPI.forceUnlock(student, SpellLawLearningGate.STUDY_CURSE_CONTROL);
-
-            // After it, the law is satisfied. Asserted against the gate rather than against the whole
-            // learn attempt on purpose: Crucio also carries an authored proficiency requirement
-            // ("Mastered in Incendio") that has nothing to do with legality, and asserting on the
-            // combined result would make this scenario a test of that requirement instead of this one.
-            WizardTestSupport.check(helper,
-                    SpellLawLearningGate.refusal(student, crucio) == null,
-                    () -> "a student who has studied curse control is still refused by the law");
+            SkillSystemAPI.forceUnlock(student, DarkStudy.STUDY_CURSE_CONTROL);
+            WizardTestSupport.check(helper, DarkStudy.power(student, crucio) == 1.0f,
+                    () -> "curse control did not give the curse its strength");
 
             helper.succeed();
         } finally {

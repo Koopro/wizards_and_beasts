@@ -1,5 +1,5 @@
 {
-  "_comment": "What a qualification opens beyond careers (education.QualificationGates). Advanced brews are N.E.W.T. work (Felix Felicis, Amortentia and the Draught of Living Death are Slughorn's N.E.W.T. class, HBP ch. 9); Polyjuice is restricted-section brewing, so an O.W.L. Exceeds Expectations. Each build's capstone is advanced training and asks for the N.E.W.T. in its discipline. Everyday brews and the rest of the web carry no gate. With the O.W.L. module off, none is checked.",
+  "_comment": "What a qualification is good for beyond careers (education.QualificationGates). A brew entry never refuses: without the grade the potion comes out weaker (BrewQuality.UNSCHOOLED), as Hermione could brew Polyjuice in her second year. A skill_node entry does refuse. Advanced brews are N.E.W.T. work (Felix Felicis, Amortentia and the Draught of Living Death are Slughorn's N.E.W.T. class, HBP ch. 9); Polyjuice is restricted-section brewing, so an O.W.L. Exceeds Expectations. Each build's capstone is advanced training and asks for the N.E.W.T. in its discipline. Everyday brews and the rest of the web carry no gate. With the O.W.L. module off, none is checked.",
   "gates": [
     { "kind": "brew", "id": "wizards_and_beasts:felix_felicis",
       "requires": [ { "level": "newt", "subject": "potions", "grade": "A" } ] },

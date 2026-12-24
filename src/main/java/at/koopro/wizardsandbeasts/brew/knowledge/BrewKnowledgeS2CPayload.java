@@ -32,11 +32,11 @@ import java.util.Map;
  *
  * @param books  textbook item path -> recipe ids
  * @param brewed good batches this player has made
- * @param barred recipe id -> the grade the pot will ask this player for before it lets them bottle it
+ * @param unschooled recipe id -> the grade this player lacks for it; without it the potion comes out weaker
  */
 @NullMarked
 public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<String>> books, List<Line> lines,
-                                      int brewed, Map<String, Component> barred)
+                                      int brewed, Map<String, Component> unschooled)
         implements CustomPacketPayload {
 
     /**
@@ -65,7 +65,7 @@ public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<Strin
             ByteBufCodecs.VAR_INT, BrewKnowledgeS2CPayload::brewed,
             ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8,
                     ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC, BrewProcedure.MAX_RECIPES),
-            BrewKnowledgeS2CPayload::barred,
+            BrewKnowledgeS2CPayload::unschooled,
             BrewKnowledgeS2CPayload::new);
 
     @Override
@@ -80,7 +80,7 @@ public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<Strin
         Map<String, List<String>> books = new HashMap<>();
         RecipeSources.all().forEach((id, source) -> books.put(id.getPath(), source.recipes()));
         List<Line> lines = new ArrayList<>();
-        Map<String, Component> barred = new HashMap<>();
+        Map<String, Component> unschooled = new HashMap<>();
         // One line per brewing procedure: what goes in (its add steps) and the pot it needs ("any" unless it names
         // one). The brewing page (remake P5) replaces this summary with the steps themselves.
         for (BrewProcedure recipe : BrewProcedures.all()) {
@@ -90,12 +90,12 @@ public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<Strin
                     .toList();
             String pot = recipe.requires().map(m -> m.getSerializedName()).orElse("any");
             Requirement unmet = QualificationGates.firstUnmet(player, QualificationGates.Kind.BREW, recipe.brew());
-            if (unmet != null) barred.put(recipe.id(), QualificationGates.describe(unmet));
+            if (unmet != null) unschooled.put(recipe.id(), QualificationGates.describe(unmet));
             lines.add(new Line(recipe.id(), recipe.brew(), pot, ingredients, ""));
         }
         List<String> liveKnown = lines.stream().map(Line::recipe).filter(known::contains).toList();
         PacketDistributor.sendToPlayer(player, new BrewKnowledgeS2CPayload(liveKnown, books, lines,
-                BrewKnowledge.book(player).brewed(), barred));
+                BrewKnowledge.book(player).brewed(), unschooled));
     }
 
     public static void broadcast(MinecraftServer server) {
@@ -104,6 +104,6 @@ public record BrewKnowledgeS2CPayload(List<String> known, Map<String, List<Strin
 
     public static void handle(BrewKnowledgeS2CPayload payload, IPayloadContext ctx) {
         ctx.enqueueWork(() -> KnownRecipesView.accept(payload.known(), payload.books(), payload.lines(),
-                payload.brewed(), payload.barred()));
+                payload.brewed(), payload.unschooled()));
     }
 }

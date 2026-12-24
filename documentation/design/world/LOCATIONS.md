@@ -258,8 +258,8 @@ them into the void dimension `wizards_and_beasts:ministry_of_magic` when a serve
 | 2 | Auror Headquarters, Improper Use of Magic, head of department | notices, Defence lessons; Animagus register, `restricted_magic` |
 | 3 | Obliviators, the Muggle-Worthy Excuse Committee | |
 | 4 | Beast Division, Werewolf Registry, the disposal room | notices, `dangerous_creatures` |
-| 5 | council table, trading standards | History lessons; notices, `restricted_substances`, `magical_commerce` |
-| 6 | Floo, brooms, Portkeys, Apparition | `broom`; the weekly Portkey; the Apparition test |
+| 5 | council table, trading standards | History lessons; notices, `restricted_substances` |
+| 6 | Floo, brooms, Portkeys, Apparition | the weekly Portkey; the Apparition test |
 | 7 | Games and Sports, Ludicrous Patents | |
 | 8 | Atrium: twelve fires, fountain, gates, wand desk, café, lifts | café |
 | 9 | the black door, the round room, prophecies, time, the veil | |

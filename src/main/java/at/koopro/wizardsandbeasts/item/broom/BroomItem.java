@@ -11,7 +11,6 @@ import at.koopro.wizardsandbeasts.broom.fitting.BroomTune;
 import at.koopro.wizardsandbeasts.broom.fitting.BroomWear;
 import at.koopro.wizardsandbeasts.broom.fitting.BroomWorkshop;
 import at.koopro.wizardsandbeasts.entity.broom.BroomEntity;
-import at.koopro.wizardsandbeasts.ministry.licence.BroomLicence;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
@@ -75,13 +74,10 @@ public class BroomItem extends Item implements AnimatedItem {
             if (player.getVehicle() instanceof BroomEntity) {
                 return InteractionResult.SUCCESS;
             }
-            // Papers, before anything is spawned or mounted. Checked off the stack's own definition so
-            // the refusal happens without a BroomEntity ever existing to clean up.
+            // Read off the stack's own definition, so a refusal happens without a BroomEntity ever existing to
+            // clean up. No licence is asked for on any broom; being seen by Muggles is what costs (BroomSighting).
             Identifier riddenId = stack.getOrDefault(ModDataComponents.BROOM_DEFINITION.get(), FALLBACK_ID);
             if (at.koopro.wizardsandbeasts.entity.broom.BroomSpeedGuard.refuseMount(player)) {
-                return InteractionResult.FAIL;
-            }
-            if (BroomLicence.refuse(player, BroomDefinitionRegistry.getOrFallback(riddenId))) {
                 return InteractionResult.FAIL;
             }
             // A broom the server has withdrawn is neither deployed nor mounted; the item is kept.

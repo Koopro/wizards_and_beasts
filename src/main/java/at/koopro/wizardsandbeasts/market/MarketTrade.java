@@ -261,19 +261,6 @@ public final class MarketTrade {
                     .withStyle(ChatFormatting.RED));
             return Result.VAULT_FULL;
         }
-        // A lawful counter buys only so much a week from a seller without a Magical Commerce licence.
-        boolean underAllowance = !counter.outsideTheLaw()
-                && at.koopro.wizardsandbeasts.ministry.licence.CommerceAllowance.applies(player);
-        if (underAllowance) {
-            long left = at.koopro.wizardsandbeasts.ministry.licence.CommerceAllowance.leftFor(player, now);
-            if (total > left) {
-                PlayerFeedback.actionBar(player, Component.translatable(
-                        "market.wizards_and_beasts.commerce_allowance",
-                        at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper.formatFromKnuts(left))
-                        .withStyle(ChatFormatting.RED));
-                return Result.WEEKLY_LIMIT;
-            }
-        }
 
         // Goods out, money in — the same tick, and the goods come back if the money cannot go in.
         List<ItemStack> removed = new ArrayList<>();
@@ -306,10 +293,6 @@ public final class MarketTrade {
         book.set(key, pressure, now);
         player.setData(ModAttachments.MARKET_RECORD.get(), player.getData(ModAttachments.MARKET_RECORD.get())
                 .traded(key, sold, total, false, week(player)));
-        if (underAllowance) {
-            at.koopro.wizardsandbeasts.ministry.licence.CommerceAllowance.get(player.level().getServer())
-                    .record(player.getUUID(), now, total);
-        }
 
         PlayerFeedback.toast(player, NoticeKind.SUCCESS,
                 Component.translatable("market.wizards_and_beasts.sold", sold, goodName(good, player)),

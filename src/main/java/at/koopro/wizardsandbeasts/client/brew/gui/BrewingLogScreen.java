@@ -74,7 +74,7 @@ public final class BrewingLogScreen extends Screen {
 
     /** One recipe as the page needs it, worked out when the list or the inventory changes rather than every frame. */
     private record Entry(BrewKnowledgeS2CPayload.Line line, Component name, int colour, List<BrewStep> steps,
-                         List<BrewNeeds.Need> needs, List<Boolean> met, @Nullable Component barred, Component status,
+                         List<BrewNeeds.Need> needs, List<Boolean> met, @Nullable Component unschooled, Component status,
                          boolean ready) {
     }
 
@@ -158,12 +158,12 @@ public final class BrewingLogScreen extends Screen {
         }
         List<Boolean> met = BrewNeeds.met(needs, this::carried);
         int missing = (int) met.stream().filter(m -> !m).count();
-        Component barred = KnownRecipesView.barred(line.recipe());
-        Component status = barred != null ? Component.translatable(KEY + "barred")
+        Component unschooled = KnownRecipesView.unschooled(line.recipe());
+        Component status = missing == 0 && unschooled != null ? Component.translatable(KEY + "unschooled")
                 : missing == 0 ? Component.translatable(KEY + "ready")
                 : missing == 1 ? Component.translatable(KEY + "missing.one")
                 : Component.translatable(KEY + "missing", missing);
-        return new Entry(line, name, colour, steps, needs, met, barred, status, barred == null && missing == 0);
+        return new Entry(line, name, colour, steps, needs, met, unschooled, status, missing == 0);
     }
 
     private int carried(String wanted, PrepForm prep) {
@@ -301,8 +301,8 @@ public final class BrewingLogScreen extends Screen {
                     : Component.translatable(KEY + "learn.book", bookName(books.getFirst()));
             return UiText.drawWrapped(g, font, S, UiText.Role.BODY, where, x, y + 2, w, 5);
         }
-        if (e.barred() != null) {
-            y = UiText.drawWrapped(g, font, S, UiText.Role.HEADING, e.barred(), x, y, w, 3) + 2;
+        if (e.unschooled() != null) {
+            y = UiText.drawWrapped(g, font, S, UiText.Role.LABEL, Component.translatable(KEY + "unschooled.hint", e.unschooled()), x, y, w, 3) + 2;
         }
         for (int i = 0; i < e.needs().size(); i++) {
             BrewNeeds.Need need = e.needs().get(i);

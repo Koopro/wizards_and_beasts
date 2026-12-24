@@ -50,6 +50,15 @@ public record CastScene(
                 dangerousCreatureSeen, wizardWitnesses, List.of(), false);
     }
 
+    /**
+     * The same scene for somebody flying rather than casting: the Trace does not feel a broom, so nobody is
+     * underage on one, and a beast that happens to be about is not the rider's doing.
+     */
+    public CastScene ofFlight() {
+        return new CastScene(false, inDanger, atHogwarts, muggleWitnesses, adultWizardsNearby, officialsWatching,
+                false, wizardWitnesses, witnessEntities, licensedPractice);
+    }
+
     /** An adult alone in the wilderness. */
     public static CastScene alone() {
         return new CastScene(false, false, false, 0, 0, 0, false, List.of());

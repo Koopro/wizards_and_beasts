@@ -5,7 +5,7 @@ import at.koopro.wizardsandbeasts.spell.core.Proficiency;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.SpellCategory;
 import at.koopro.wizardsandbeasts.spell.core.SpellRequirement;
-import at.koopro.wizardsandbeasts.spell.learning.SpellLawLearningGate;
+import at.koopro.wizardsandbeasts.spell.learning.DarkStudy;
 
 import org.jspecify.annotations.NullMarked;
 
@@ -147,7 +147,7 @@ public enum TraceDifficulty {
      * own spell gets a sensible difficulty without knowing this class exists.
      */
     public static TraceDifficulty forSpell(Spell spell) {
-        LegalClass legal = SpellLawLearningGate.lawFor(spell).legalClass();
+        LegalClass legal = DarkStudy.lawFor(spell).legalClass();
         boolean dark = spell.getCategory() == SpellCategory.DARK_ARTS
                 || legal == LegalClass.DARK || legal == LegalClass.UNFORGIVABLE;
         Proficiency highest = highestProficiency(spell.getRequirement());

@@ -107,10 +107,6 @@ public class Config {
             .comment("In-game days a licence issued or renewed at the licence office stays valid. 0 (the default)",
                     "issues licences that never expire. Licences already in the world are never changed.")
             .defineInRange("ministryLicenceTermDays", 0, 0, 3650);
-    private static final ModConfigSpec.IntValue MINISTRY_UNLICENSED_SALES_KNUTS_PER_WEEK = BUILDER
-            .comment("Knuts a wizard without a Magical Commerce licence may take at trader counters per in-game",
-                    "week. Past it the counter refuses to buy (never a crime). 9860 = 20 Galleons; 0 = no limit.")
-            .defineInRange("ministryUnlicensedSalesKnutsPerWeek", 9860, 0, 100000000);
     private static final ModConfigSpec.BooleanValue MINISTRY_PLAYER_AURORS = BUILDER
             .comment("Whether players with the Auror profession (or Ministry rank Auror) may work cases from the",
                     "Auror Office's board: examine scenes, question witnesses and apprehend suspects. The",
@@ -559,7 +555,6 @@ public class Config {
     public static int ministryAppealFeeKnuts = 2465;
     public static int ministryLicenceFeeKnuts = 986;
     public static int ministryLicenceTermDays = 0;
-    public static int ministryUnlicensedSalesKnutsPerWeek = 9860;
     public static boolean ministryPlayerAurors = true;
     public static boolean ministryNpcCases = true;
     public static int azkabanSentenceMinutes = 20;
@@ -726,7 +721,6 @@ public class Config {
         ministryAppealFeeKnuts = MINISTRY_APPEAL_FEE_KNUTS.get();
         ministryLicenceFeeKnuts = MINISTRY_LICENCE_FEE_KNUTS.get();
         ministryLicenceTermDays = MINISTRY_LICENCE_TERM_DAYS.get();
-        ministryUnlicensedSalesKnutsPerWeek = MINISTRY_UNLICENSED_SALES_KNUTS_PER_WEEK.get();
         ministryPlayerAurors = MINISTRY_PLAYER_AURORS.get();
         ministryNpcCases = MINISTRY_NPC_CASES.get();
         azkabanSentenceMinutes = AZKABAN_SENTENCE_MINUTES.get();

@@ -78,9 +78,9 @@ The sitting is saved on the player (`education_data` attachment), so a relog kee
 | Curse-Breaker | + N.E.W.T. Ancient Runes A (goblins: none — Gringotts trains its own) | same |
 | Master Magizoologist (track top rank) | + N.E.W.T. Care of Magical Creatures A | `career_tracks/magizoologist.json`, goal `newt_grade` |
 | Ministry "commended" standing | + N.E.W.T. Defence A | `locations/ministry.json` |
-| Felix Felicis, Amortentia, Draught of Living Death | N.E.W.T. Potions A | `qualification_gates/advanced_study.json` |
-| Veritaserum, Wolfsbane | N.E.W.T. Potions E | same |
-| Polyjuice | O.W.L. Potions E | same |
+| Felix Felicis, Amortentia, Draught of Living Death | N.E.W.T. Potions A, or the potion is weaker (`BrewQuality.UNSCHOOLED`) | `qualification_gates/advanced_study.json` |
+| Veritaserum, Wolfsbane | N.E.W.T. Potions E, or weaker | same |
+| Polyjuice | O.W.L. Potions E, or weaker | same |
 | Build capstones (Duelist, Healer, Beastmaster, Scholar, Wandmaster, Explorer) | N.E.W.T. in the discipline, A | same; checked in `SkillSystemAPI.evaluateUnlock` (`qualification_unmet`) |
 
 Existing O.W.L.-grade gates (apothecary/Ollivanders/Ministry ranks, licences) are unchanged.

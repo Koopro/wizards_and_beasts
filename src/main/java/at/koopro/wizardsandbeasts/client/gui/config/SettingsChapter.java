@@ -62,7 +62,6 @@ enum SettingsChapter {
     MONEY(new Entry("marketPriceScalePercent", Unit.PERCENT),
             new Entry("marketRecoveryScalePercent", Unit.PERCENT),
             new Entry("dragotGalleonRate", Unit.GALLEONS),
-            new Entry("ministryUnlicensedSalesKnutsPerWeek", Unit.COINS),
             new Entry("illicitDetectionScalePercent", Unit.PERCENT)),
     MINISTRY(new Entry("ministryFineScalePercent", Unit.PERCENT),
             new Entry("ministryNotorietyDecayPerSecond", Unit.NONE),

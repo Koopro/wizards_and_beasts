@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The legal way to the papers a gate asks for: the licence office, the commerce allowance, suspensions. */
+/** The legal way to the papers a gate asks for: the licence office and its suspensions. */
 class LicenceOfficeRulesTest {
 
     @Test
@@ -20,7 +20,7 @@ class LicenceOfficeRulesTest {
         assertFalse(LicenceRules.soldAtOffice(LicenseType.APPARITION));
         assertFalse(LicenceRules.soldAtOffice(LicenseType.ANIMAGUS));
         assertFalse(LicenceRules.soldAtOffice(LicenseType.AUROR_TRAINEE));
-        assertTrue(LicenceRules.soldAtOffice(LicenseType.MAGICAL_COMMERCE));
+        assertTrue(LicenceRules.soldAtOffice(LicenseType.RESTRICTED_SUBSTANCES));
         assertTrue(LicenceRules.soldAtOffice(LicenseType.RESTRICTED_MAGIC));
         assertTrue(LicenceRules.soldAtOffice(LicenseType.DANGEROUS_CREATURES));
         assertEquals(LicenceRules.Application.NOT_SOLD_HERE, LicenceRules.apply(LicenseType.APPARITION, OWLGrade.O,
@@ -28,20 +28,29 @@ class LicenceOfficeRulesTest {
     }
 
     @Test
+    void nobodyNeedsPapersToFlyOrToSell() {
+        assertFalse(LicenceRules.soldAtOffice(LicenseType.BROOM));
+        assertFalse(LicenceRules.soldAtOffice(LicenseType.MAGICAL_COMMERCE));
+        for (Profession profession : Profession.values()) {
+            assertFalse(CareerProfile.papersFor(Map.of(), profession).contains(LicenseType.BROOM), profession + " asks for a broom licence");
+        }
+    }
+
+    @Test
     void aSuspensionAnOpenCaseOrAManhuntRefuseBeforeAnythingElse() {
-        assertEquals(LicenceRules.Application.SUSPENDED, LicenceRules.apply(LicenseType.BROOM, OWLGrade.O,
+        assertEquals(LicenceRules.Application.SUSPENDED, LicenceRules.apply(LicenseType.DANGEROUS_CREATURES, OWLGrade.O,
                 true, true, true, true, true));
-        assertEquals(LicenceRules.Application.OPEN_CASE, LicenceRules.apply(LicenseType.BROOM, OWLGrade.O,
+        assertEquals(LicenceRules.Application.OPEN_CASE, LicenceRules.apply(LicenseType.DANGEROUS_CREATURES, OWLGrade.O,
                 false, true, true, false, false));
-        assertEquals(LicenceRules.Application.DISTRUSTED, LicenceRules.apply(LicenseType.BROOM, OWLGrade.O,
+        assertEquals(LicenceRules.Application.DISTRUSTED, LicenceRules.apply(LicenseType.DANGEROUS_CREATURES, OWLGrade.O,
                 false, false, true, false, false));
     }
 
     @Test
     void aHeldLicenceIsRenewedOnlyOnceItHasExpired() {
-        assertEquals(LicenceRules.Application.ALREADY_HELD, LicenceRules.apply(LicenseType.BROOM, OWLGrade.O,
+        assertEquals(LicenceRules.Application.ALREADY_HELD, LicenceRules.apply(LicenseType.DANGEROUS_CREATURES, OWLGrade.O,
                 false, false, false, true, false));
-        assertEquals(LicenceRules.Application.RENEW, LicenceRules.apply(LicenseType.BROOM, OWLGrade.P,
+        assertEquals(LicenceRules.Application.RENEW, LicenceRules.apply(LicenseType.DANGEROUS_CREATURES, OWLGrade.P,
                 false, false, false, true, true), "a renewal does not re-examine");
     }
 
@@ -51,9 +60,9 @@ class LicenceOfficeRulesTest {
                 false, false, false, false, false));
         assertEquals(LicenceRules.Application.ISSUE, LicenceRules.apply(LicenseType.RESTRICTED_MAGIC, OWLGrade.E,
                 false, false, false, false, false));
-        assertEquals(LicenceRules.Application.ISSUE, LicenceRules.apply(LicenseType.MAGICAL_COMMERCE, OWLGrade.A,
+        assertEquals(LicenceRules.Application.ISSUE, LicenceRules.apply(LicenseType.RESTRICTED_SUBSTANCES, OWLGrade.A,
                 false, false, false, false, false));
-        assertEquals(LicenceRules.Application.GRADE, LicenceRules.apply(LicenseType.MAGICAL_COMMERCE, OWLGrade.P,
+        assertEquals(LicenceRules.Application.GRADE, LicenceRules.apply(LicenseType.RESTRICTED_SUBSTANCES, OWLGrade.P,
                 false, false, false, false, false));
     }
 
@@ -61,13 +70,6 @@ class LicenceOfficeRulesTest {
     void aZeroTermIssuesALicenceThatNeverExpires() {
         assertEquals(LicenseData.NEVER_EXPIRES, LicenceRules.expiryFor(500L, 0));
         assertEquals(500L + 56 * 24000L, LicenceRules.expiryFor(500L, 56));
-    }
-
-    @Test
-    void theCommerceAllowanceRefusesOnlyPastItsLimit() {
-        assertEquals(Long.MAX_VALUE, CommerceAllowance.left(0L, 1_000_000L), "0 means no limit");
-        assertEquals(400L, CommerceAllowance.left(1000L, 600L));
-        assertEquals(0L, CommerceAllowance.left(1000L, 5000L));
     }
 
     @Test

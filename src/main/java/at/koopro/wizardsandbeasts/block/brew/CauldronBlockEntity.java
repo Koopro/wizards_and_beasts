@@ -18,6 +18,8 @@ import at.koopro.wizardsandbeasts.brew.process.PotState;
 import at.koopro.wizardsandbeasts.brew.process.StirDirection;
 import at.koopro.wizardsandbeasts.brew.tuning.BrewTuning;
 import at.koopro.wizardsandbeasts.brew.tuning.BrewTuningService;
+import at.koopro.wizardsandbeasts.career.ProfessionEligibility.Requirement;
+import at.koopro.wizardsandbeasts.education.QualificationGates;
 import at.koopro.wizardsandbeasts.feedback.NoticeKind;
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
@@ -321,10 +323,16 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
         return null;
     }
 
-    public enum BottleKind { BOTTLED, NOT_FINISHED, NOTHING, RUINED, DISABLED, UNQUALIFIED }
+    public enum BottleKind { BOTTLED, NOT_FINISHED, NOTHING, RUINED, DISABLED }
 
-    /** @param bottle the filled bottle to hand over, or empty */
-    public record BottleResult(BottleKind kind, ItemStack bottle) {
+    /**
+     * @param bottle     the filled bottle to hand over, or empty
+     * @param unschooled the grade the brewer lacked, said once as the batch is judged; {@code null} otherwise
+     */
+    public record BottleResult(BottleKind kind, ItemStack bottle, @Nullable Requirement unschooled) {
+        public BottleResult(BottleKind kind, ItemStack bottle) {
+            this(kind, bottle, null);
+        }
     }
 
     /**
@@ -345,11 +353,6 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
         }
         String brewId = r.procedure().brew();
         if (!BrewTuning.enabled(brewId)) return new BottleResult(BottleKind.DISABLED, ItemStack.EMPTY);
-        // An advanced brew asks for a qualification (education.QualificationGates); refusing costs nothing.
-        if (by != null && at.koopro.wizardsandbeasts.education.QualificationGates.firstUnmet(by,
-                at.koopro.wizardsandbeasts.education.QualificationGates.Kind.BREW, brewId) != null) {
-            return new BottleResult(BottleKind.UNQUALIFIED, ItemStack.EMPTY);
-        }
         events.add(new PotEvent.Bottle(now()));
         invalidate();
         PotReading judged = reading();
@@ -359,12 +362,17 @@ public class CauldronBlockEntity extends BlockEntity implements GeoBlockEntity {
             return new BottleResult(BottleKind.RUINED, ItemStack.EMPTY);
         }
         ServerPlayer brewer = brewer();
-        int own = brewer != null ? BrewQuality.of(brewer) : BrewQuality.PLAIN;
+        // An advanced brew asks for a grade (education.QualificationGates). Without it the potion still comes out,
+        // only weaker: the brewer's work, so the brewer's grade, whoever holds the bottle.
+        Requirement unschooled = brewer == null ? null
+                : QualificationGates.firstUnmet(brewer, QualificationGates.Kind.BREW, brewId);
+        int own = brewer != null ? BrewQuality.schooled(BrewQuality.of(brewer), unschooled == null) : BrewQuality.PLAIN;
         bottledQuality = BrewQuality.forBottle(own, BrewTuningService.scaledAccuracy(s.accuracy()));
         bottledBrew = refinedTo != null ? refinedTo : brewId;
         dosesLeft = Math.max(1, s.doses());
         if (brewer != null) reward(brewer, judged);
-        return nextDose();
+        BottleResult first = nextDose();
+        return new BottleResult(first.kind(), first.bottle(), unschooled);
     }
 
     private BottleResult nextDose() {

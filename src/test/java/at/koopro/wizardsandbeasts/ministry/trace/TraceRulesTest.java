@@ -79,6 +79,23 @@ class TraceRulesTest {
         assertEquals(Exposure.EXTREME, TraceRules.exposure(scene(false, false, 1, 0, 0, true), LUMOS));
     }
 
+    // ── brooms ──
+
+    @Test
+    void aBroomIsASightingAndNeverUnderageMagic() {
+        CastScene child = scene(true, false, 0, 0, 0, true).ofFlight();
+        assertFalse(TraceRules.underageBreach(child), "the Trace does not feel a broom");
+        assertTrue(reports(child, BroomSighting.law(false)).isEmpty(), "nobody saw it");
+
+        CastScene seen = scene(false, false, 1, 0, 0, true).ofFlight();
+        assertEquals(Exposure.MODERATE, TraceRules.exposure(seen, BroomSighting.law(false)),
+                "a beast nearby is not the rider's doing");
+        assertFalse(reports(seen, BroomSighting.law(false)).getFirst().identifiesCaster());
+        CastScene crowd = scene(false, false, TraceRules.CROWD, 0, 0, false).ofFlight();
+        assertEquals(Exposure.SEVERE, TraceRules.exposure(crowd, BroomSighting.law(true)));
+        assertTrue(BroomSighting.law(true).visibility() < BroomSighting.law(false).visibility(), "night hides a rider");
+    }
+
     // ── underage ──
 
     @Test

@@ -11,6 +11,7 @@ import at.koopro.wizardsandbeasts.network.spell.CrucioIntentFeedbackS2CPayload;
 import at.koopro.wizardsandbeasts.network.spell.SpellCastC2SPayload;
 import at.koopro.wizardsandbeasts.network.spell.SpellImpactBurstS2CPayload;
 import at.koopro.wizardsandbeasts.spell.lib.*;
+import at.koopro.wizardsandbeasts.spell.learning.DarkStudy;
 import at.koopro.wizardsandbeasts.spell.proficiency.*;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModSounds;
@@ -278,8 +279,12 @@ final class WandBeamSpellHandlers {
             return;
         }
         struck.invulnerableTime = 0;
-        struck.hurt(level.damageSources().playerAttack(caster), 1_000_000f);
-        if (!interposed && struck.isAlive()) {
+        Spell curse = Spells.byId(spellId);
+        boolean meant = curse == null || DarkStudy.studied(caster, curse);
+        struck.hurt(level.damageSources().playerAttack(caster),
+                meant ? 1_000_000f : DarkStudy.UNSTUDIED_KILLING_CURSE_DAMAGE);
+        // A curse without the study behind it is spent on whoever it struck, dead or not.
+        if (meant && !interposed && struck.isAlive()) {
             return;
         }
         level.playSound(null, struck.blockPosition(), ModSounds.SPELL_IMPACT_AVADA.get(), SoundSource.PLAYERS,
@@ -371,7 +376,7 @@ final class WandBeamSpellHandlers {
         float corruption = caster.getData(ModAttachments.DARK_CORRUPTION.get()) / 100.0f * 0.5f;
         float prof = spell.getProficiencyScalar(caster) * 0.4f;
         float darkArtsNodes = SkillSystemAPI.countUnlockedSkillsInTree(caster, SkillTreeId.DARK_ARTS) / 6.0f * 0.3f;
-        return Mth.clamp(baseIntent + corruption + prof + darkArtsNodes, 0.1f, 1.5f);
+        return Mth.clamp((baseIntent + corruption + prof + darkArtsNodes) * DarkStudy.power(caster, spell), 0.1f, 1.5f);
     }
 
     static void handleLeviosaChannel(ServerPlayer caster, String spellId, @Nullable Entity target,

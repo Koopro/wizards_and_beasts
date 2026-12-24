@@ -9,7 +9,7 @@ gets better at, and gives flying work to do. Plan and review: `tasks/todo.md` (a
 
 | System | Already there |
 |---|---|
-| Brooms | 8 datapack definitions; separate authored speed / acceleration / braking / turning / banking / stability / boost (multiplier, length, cooldown) / drift / momentum / wobble / crash / wear; four handling profiles (school, balanced, racing, tank); broom shop with tier-gated stock; polish and servicing; Ministry broom licence for racing tiers; `BroomSpeedGuard` |
+| Brooms | 8 datapack definitions; separate authored speed / acceleration / braking / turning / banking / stability / boost (multiplier, length, cooldown) / drift / momentum / wobble / crash / wear; four handling profiles (school, balanced, racing, tank); broom shop with tier-gated stock; polish and servicing; no licence for any of them, only trouble when Muggles see you (`BroomSighting`); `BroomSpeedGuard` |
 | Apparition | deterministic splinch ladder (no dice), licence test from practice, memorised points (only where you stood), wards, side-along, Trace offence, per-tier cooldowns, server-chosen destinations by index |
 | Floo | powder → light → speak → window ritual, ownership, private hearths with non-confirming refusals, seal, cooldown, misfires with a cause |
 | Portkey | one group journey to a fixed place |
@@ -71,7 +71,7 @@ gets better at, and gives flying work to do. Plan and review: `tasks/todo.md` (a
 - **Wards** close hearths: an Apparition ward refuses Floo arrivals too unless saved `"blocksFloo": false`.
 
 ### Travel tab
-Character Sheet ▸ **Travel**: brooms (licence, condition, fitted stats), Apparition (licence progress, test, memorised
+Character Sheet ▸ **Travel**: brooms (condition, fitted stats), Apparition (licence progress, test, memorised
 places with Forget, Memorise here), Floo (address book, tolls, toll button on your hearths), flying work (parcel and
 deadline, trial state, best times, tallies). Server-built, owner-only, throttled; buttons are offers the server
 re-checks.

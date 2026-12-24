@@ -19,7 +19,7 @@ public final class KnownRecipesView {
     private static volatile Map<String, List<String>> books = Map.of();
     private static volatile Map<String, BrewKnowledgeS2CPayload.Line> lines = Map.of();
     private static volatile int brewed;
-    private static volatile Map<String, Component> barred = Map.of();
+    private static volatile Map<String, Component> unschooled = Map.of();
 
     private KnownRecipesView() {}
 
@@ -47,9 +47,9 @@ public final class KnownRecipesView {
         return brewed;
     }
 
-    /** The grade this player still lacks to bottle {@code recipeId}, written out; null when nothing stands in the way. */
-    public static @org.jspecify.annotations.Nullable Component barred(String recipeId) {
-        return barred.get(recipeId);
+    /** The grade this player lacks for {@code recipeId}, written out; without it the potion is weaker. Null when none is. */
+    public static @org.jspecify.annotations.Nullable Component unschooled(String recipeId) {
+        return unschooled.get(recipeId);
     }
 
     /** Item paths of the textbooks that teach {@code recipeId}; empty when only a lesson or an experiment does. */
@@ -72,6 +72,6 @@ public final class KnownRecipesView {
         recipeLines.forEach(l -> byId.put(l.recipe(), l));
         lines = Map.copyOf(byId);
         brewed = batches;
-        barred = Map.copyOf(missingGrades);
+        unschooled = Map.copyOf(missingGrades);
     }
 }

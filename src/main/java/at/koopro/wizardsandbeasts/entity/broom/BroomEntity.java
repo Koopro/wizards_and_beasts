@@ -179,6 +179,8 @@ public class BroomEntity extends Entity implements GeoEntity {
                         && rider instanceof net.minecraft.server.level.ServerPlayer flyer) {
                     at.koopro.wizardsandbeasts.career.CareerWork.record(flyer,
                             at.koopro.wizardsandbeasts.career.CareerWork.Kind.FLYING);
+                    // A broom needs no licence, but a wizard on one is the plainest magic a Muggle can see.
+                    at.koopro.wizardsandbeasts.ministry.trace.BroomSighting.look(flyer);
                 }
             }
             // Vanilla's contract for a ridden vehicle, the one AbstractBoat#tick follows: simulate only
@@ -520,11 +522,7 @@ public class BroomEntity extends Entity implements GeoEntity {
         }
 
         if (!level().isClientSide() && getControllingPassenger() == null && !player.isPassenger()) {
-            // The other half of the broom licence gate; BroomItem.use covers the spawn-and-ride path.
             if (BroomSpeedGuard.refuseMount(player)) {
-                return InteractionResult.FAIL;
-            }
-            if (at.koopro.wizardsandbeasts.ministry.licence.BroomLicence.refuse(player, resolveDefinition())) {
                 return InteractionResult.FAIL;
             }
             if (!BroomRules.enabled(resolveDefinition().id())) {

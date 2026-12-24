@@ -18,9 +18,6 @@ import at.koopro.wizardsandbeasts.floo.FlooNetworkManager;
 import at.koopro.wizardsandbeasts.floo.FlooRegistryEntry;
 import at.koopro.wizardsandbeasts.item.broom.BroomItem;
 import at.koopro.wizardsandbeasts.location.LocationText;
-import at.koopro.wizardsandbeasts.ministry.law.TraceService;
-import at.koopro.wizardsandbeasts.ministry.licence.LicenseType;
-import at.koopro.wizardsandbeasts.ministry.licence.MinistryLicences;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.travel.TravelRecord;
 import at.koopro.wizardsandbeasts.travel.courier.CourierParcel;
@@ -76,11 +73,6 @@ public final class TravelProfiles {
     // -- brooms ---------------------------------------------------------------------------------------------
 
     private static void brooms(ServerPlayer player, TravelProfile.Builder b) {
-        if (TraceService.isActive()) {
-            boolean licensed = MinistryLicences.verdict(player, LicenseType.BROOM).allowed();
-            b.add(Section.BROOMS, Line.head(Component.translatable(KEY + (licensed ? "broom_licence.held" : "broom_licence.none")),
-                    licensed ? Tone.GOOD : Tone.MIXED));
-        }
         int listed = 0;
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < Inventory.INVENTORY_SIZE && listed < MAX_BROOMS; slot++) {

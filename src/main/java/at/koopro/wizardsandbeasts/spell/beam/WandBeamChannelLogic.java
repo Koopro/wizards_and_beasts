@@ -332,7 +332,8 @@ public final class WandBeamChannelLogic {
         SpellEffectContext ctx = target != null
                 ? SpellEffectContext.ofTarget(player, target, level)
                 : SpellEffectContext.ofSelf(player, level);
-        return ctx.withScaling(profile.damageMult() * wandDamage(player, spell, level), profile.durationMult(),
+        float study = at.koopro.wizardsandbeasts.spell.learning.DarkStudy.power(player, spell);
+        return ctx.withScaling(profile.damageMult() * wandDamage(player, spell, level) * study, profile.durationMult() * study,
                 profile.controlMult());
     }
 

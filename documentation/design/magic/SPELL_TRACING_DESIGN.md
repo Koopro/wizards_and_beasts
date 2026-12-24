@@ -195,4 +195,5 @@ prerequisites (game test `spell_learning_mastery_gate_reads_canonical_hits`).
   paid points for and does not always match the authored prerequisite (`expelliarmus_unlock` is reachable
   without `stupefy_unlock`; Frigora's spell requires Lumos). Applying them would strand points.
 - Consequence of the Spell Law gate: `quiet_casting` (which grants Imperio/Avada via `learn_spell` without
-  `curse_control`, an audit finding) now owes a lesson that is refused until `curse_control` is held.
+  `curse_control`, an audit finding) owed a lesson that was refused until `curse_control` was held.
+  Since 2026-12-24 the law refuses no lesson: without the study the curse is weaker (`DarkStudy`).

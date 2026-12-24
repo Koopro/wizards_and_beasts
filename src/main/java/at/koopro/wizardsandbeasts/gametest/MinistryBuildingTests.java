@@ -85,7 +85,7 @@ public final class MinistryBuildingTests {
                 "ministry building: a running summons is answered in Courtroom Ten and nowhere else",
                 MinistryBuildingTests::summonsIsAnsweredInCourt, 200);
         tests.addAlone("ministry_building_every_desk_its_own_business",
-                "ministry building: the broom office sells the broom licence and no other desk's papers",
+                "ministry building: the broom office sells no papers, and no desk does another's business",
                 MinistryBuildingTests::everyDeskItsOwnBusiness, 400);
         tests.addAlone("ministry_building_the_veil_takes",
                 "ministry building: whoever goes through the veil is dead whatever they hold, what they carried stays before "
@@ -302,7 +302,7 @@ public final class MinistryBuildingTests {
         helper.succeedWhen(() -> {
             LocationView broom = at(helper, pocket, visitor, "ministry_broom_regulator");
             Set<String> services = services(broom);
-            check(helper, services.equals(Set.of("licence_broom")), () -> "the broom office offers " + services);
+            check(helper, services.isEmpty(), () -> "the broom office offers " + services);
             check(helper, broom.offers().isEmpty() && broom.market().isEmpty(), () -> "the broom office trades or posts notices");
             check(helper, LocationProgression.useService(visitor, MINISTRY, Identifier.fromNamespaceAndPath(
                             WizardsAndBeastsMod.MODID, "apparition_test")) == LocationProgression.Result.NOT_THERE,

@@ -87,6 +87,9 @@ public final class PotTests {
                 PotTests::boilOverRaisesBoils);
         tests.add("pot_book_holds_the_pot_to_its_recipe", "pot: choosing a recipe on the brewing page locks the pot to it",
                 PotTests::bookHoldsThePot);
+        tests.add("pot_advanced_brew_without_the_grade_is_weaker",
+                "pot: Amortentia brewed without a N.E.W.T. still bottles, weaker than a graded brewer's, and says why once",
+                PotTests::advancedBrewWithoutTheGrade);
         tests.add("wolfsbane_one_cup_on_the_night_is_not_enough",
                 "wolfsbane: a dose counts for the mind only after doses on the days before (PA18)",
                 PotTests::wolfsbaneCourse);
@@ -116,6 +119,51 @@ public final class PotTests {
                 })
                 .thenExecute(() -> WizardTestSupport.retire(helper, p))
                 .thenSucceed();
+    }
+
+    private static void advancedBrewWithoutTheGrade(GameTestHelper helper) {
+        ServerPlayer novice = player(helper, "PotNovice");
+        ServerPlayer graded = player(helper, "PotGraded");
+        try {
+            // Amortentia wants a low heat, which is what a campfire gives.
+            CauldronBlockEntity a = pot(helper, new BlockPos(1, 1, 1), ModBlocks.WIZARDING_COPPER_CAULDRON.get(), Blocks.CAMPFIRE);
+            CauldronBlockEntity b = pot(helper, new BlockPos(4, 1, 1), ModBlocks.WIZARDING_COPPER_CAULDRON.get(), Blocks.CAMPFIRE);
+            brewAmortentia(a, novice);
+            brewAmortentia(b, graded);
+            // Only the N.E.W.T., no Potions O.W.L.: that grade already moves a brewer's quality on its own.
+            graded.setData(ModAttachments.OWL_DATA.get(), graded.getData(ModAttachments.OWL_DATA.get()).withNewtGrades(
+                    java.util.Map.of(at.koopro.wizardsandbeasts.education.exam.OWLSubject.POTIONS,
+                            at.koopro.wizardsandbeasts.education.exam.OWLGrade.A)));
+
+            CauldronBlockEntity.BottleResult thin = a.bottle(novice, false);
+            check(helper, thin.kind() == CauldronBlockEntity.BottleKind.BOTTLED && !thin.bottle().isEmpty(),
+                    () -> "a brewer without the grade got no bottle: " + thin.kind() + ", " + state(a));
+            check(helper, thin.unschooled() != null, () -> "nobody told the brewer why it is weak");
+            check(helper, a.bottle(novice, false).unschooled() == null, () -> "the second dose explained it again");
+
+            CauldronBlockEntity.BottleResult full = b.bottle(graded, false);
+            check(helper, full.kind() == CauldronBlockEntity.BottleKind.BOTTLED && full.unschooled() == null,
+                    () -> "a graded brewer: " + full.kind() + ", " + state(b));
+            check(helper, BrewQuality.of(thin.bottle()) < BrewQuality.of(full.bottle()),
+                    () -> "without the grade " + BrewQuality.of(thin.bottle()) + "%, with it " + BrewQuality.of(full.bottle()) + "%");
+            helper.succeed();
+        } finally {
+            WizardTestSupport.retire(helper, novice);
+            WizardTestSupport.retire(helper, graded);
+        }
+    }
+
+    private static void brewAmortentia(CauldronBlockEntity pot, ServerPlayer brewer) {
+        pot.fill();
+        // Mallowsweet is a plant with a block of its own, so its item is not one of the ingredient registry's.
+        for (Item item : List.of(ingredient("ashwinder_egg"), ingredient("pearl_dust"),
+                ModBlocks.MALLOWSWEET.get().asItem())) {
+            pot.add(new ItemStack(item), brewer);
+        }
+        for (int i = 0; i < 7; i++) {
+            pot.stir(at.koopro.wizardsandbeasts.brew.process.StirDirection.CLOCKWISE, brewer);
+        }
+        pot.ageBy(simmerTicks("wizards_and_beasts:amortentia", pot.metal()));
     }
 
     private static void refusesASword(GameTestHelper helper) {

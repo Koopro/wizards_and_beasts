@@ -11,8 +11,8 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.NullMarked;
 
 /**
- * The Trace. Illegal magic is registered the moment it is worked — there is no line of sight to dodge and
- * no wilderness to hide in, which is how the Ministry knows about Unforgivables in the books.
+ * Where an offence the Ministry has learned of is put on file. How it learns (witnesses, officials, the Trace on
+ * the underage, a wand examined) is {@code ministry.trace}'s business; nothing here detects a cast.
  *
  * <p>Every crime in the mod enters the system through {@link #report}: it is the one seam, so adding a new
  * offence never means teaching another subsystem how notoriety works. Reporting is idempotent per call —

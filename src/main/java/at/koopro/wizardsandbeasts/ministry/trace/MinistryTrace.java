@@ -118,7 +118,12 @@ public final class MinistryTrace {
         }
         MinecraftServer server = caster.level().getServer();
         long now = now(server);
-        CastScene scene = CastSurvey.survey(caster, law, now);
+        file(caster, spellId, law, CastSurvey.survey(caster, law, now), now);
+    }
+
+    /** Files what {@code scene} amounts to under {@code law}: the reports somebody will make, or nothing at all. */
+    static void file(ServerPlayer caster, String spellId, SpellLaw law, CastScene scene, long now) {
+        MinecraftServer server = caster.level().getServer();
         Exposure exposure = TraceRules.exposure(scene, law);
         List<TraceRules.PlannedReport> reports = TraceRules.reports(scene, law, exposure);
         boolean darkAct = law.legalClass().leavesResidue();
@@ -757,6 +762,9 @@ public final class MinistryTrace {
     public static Component spellName(String spellId) {
         if (spellId.isEmpty()) {
             return Component.empty();
+        }
+        if (BroomSighting.ACT.equals(spellId)) {
+            return Component.translatable("ministry.wizards_and_beasts.act.broom_flight");
         }
         Spell spell = Spells.byId(spellId);
         return spell == null ? Component.literal(spellId) : Component.translatable(spell.getDisplayName());

@@ -38,6 +38,12 @@ public final class BrewQuality {
     /** The most: a master's brew done the Prince's way. */
     public static final int CEILING = 160;
 
+    /**
+     * What an advanced brew loses to a brewer without the grade for it ({@code qualification_gates}). Nothing stops
+     * them brewing it: Hermione made Polyjuice in her second year (<i>Chamber of Secrets</i> ch. 12).
+     */
+    public static final int UNSCHOOLED = 25;
+
     private BrewQuality() {}
 
     /** Pure: the quality a brewer with this skill level and Potions O.W.L. grade (null: none) puts in a bottle. */
@@ -58,6 +64,11 @@ public final class BrewQuality {
                 brewer.getData(ModAttachments.OWL_DATA.get()).grades().get(OWLSubject.POTIONS));
         return withHealersFloor(made, at.koopro.wizardsandbeasts.skill.vocation.VocationHelper.hasGrantedAbility(
                 brewer, at.koopro.wizardsandbeasts.skill.vocation.HealersWard.BREW));
+    }
+
+    /** Pure: the brewer's own percentage on a brew they may ({@code schooled}) or may not have the grade for. */
+    public static int schooled(int percent, boolean schooled) {
+        return schooled ? percent : percent - UNSCHOOLED;
     }
 
     /** Pure: a Healer's bottle is at least {@code HealersWard.BREW_FLOOR}%. */

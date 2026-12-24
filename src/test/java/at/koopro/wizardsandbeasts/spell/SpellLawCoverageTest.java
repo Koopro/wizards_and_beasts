@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>Spell legality and spell acquisition used to disagree: {@code spell_law} classified spells and
  * the learning path read none of it, so a book could teach Avada Kedavra with no more friction than
- * Lumos. {@code SpellLawLearningGate} now reads the classification, which makes these files load
+ * Lumos. {@code DarkStudy} now reads the classification, which makes these files load
  * bearing in a way they were not before — a spell quietly dropping to {@code unrestricted} is now a
  * gate silently opening, not just a Ministry record that reads oddly.
  *

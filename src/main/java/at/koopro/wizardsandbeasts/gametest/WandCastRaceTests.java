@@ -367,6 +367,9 @@ public final class WandCastRaceTests {
         Runnable releaseDarkArts = WizardTestSupport.leaseModule(Module.DARK_ARTS);
         LeviosaThrowTests.clearTheLane(helper);
         ServerPlayer caster = laneCaster(helper, "wandb-race-avada", AVADA_ID, null, CASTER, TARGET);
+        // Without the study a Killing Curse only wounds (DarkStudy); this scenario is about the kill.
+        at.koopro.wizardsandbeasts.skill.SkillSystemAPI.forceUnlock(caster, at.koopro.wizardsandbeasts.spell.learning.DarkStudy.STUDY_DARK_ARTS);
+        at.koopro.wizardsandbeasts.skill.SkillSystemAPI.forceUnlock(caster, at.koopro.wizardsandbeasts.spell.learning.DarkStudy.STUDY_CURSE_CONTROL);
         Villager target = helper.spawn(EntityType.VILLAGER, TARGET);
         target.setNoAi(true);
         String avada = canonical(AVADA_ID);

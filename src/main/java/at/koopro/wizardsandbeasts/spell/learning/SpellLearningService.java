@@ -62,7 +62,7 @@ public final class SpellLearningService {
      * web no longer teaches spells; its nodes give a knack for one instead ({@code SkillEffect.SpellAptitude}).
      */
     public enum Route {
-        /** A book, page or notes. Reading dark writing stains the reader ({@link SpellLawLearningGate}). */
+        /** A book, page or notes. Reading dark writing stains the reader ({@link DarkStudy}). */
         BOOK
     }
 
@@ -131,7 +131,7 @@ public final class SpellLearningService {
         // Here rather than in validateLearnAttempt, which also answers the preview SpellSourceItem
         // runs on the first right-click: a player who picks a book up, reads the refusal and puts it
         // down again has not studied anything and must not be charged for it.
-        SpellLawLearningGate.stainForLearning(player, spell);
+        DarkStudy.stainForLearning(player, spell);
         awardFirstLessons(player);
         putOnEmptyWheel(data, spell);
         SpellDataSyncS2CPayload.syncToPlayer(player);

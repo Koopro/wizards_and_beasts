@@ -5,6 +5,7 @@ import at.koopro.wizardsandbeasts.map.MapLandmarkTags;
 import at.koopro.wizardsandbeasts.ministry.MinistryRecords;
 import at.koopro.wizardsandbeasts.ministry.law.MagicalOffence;
 import at.koopro.wizardsandbeasts.ministry.licence.MinistryArea;
+import at.koopro.wizardsandbeasts.ministry.trace.BroomSighting;
 import at.koopro.wizardsandbeasts.ministry.trace.CaseRules;
 import at.koopro.wizardsandbeasts.ministry.trace.CaseStage;
 import at.koopro.wizardsandbeasts.ministry.trace.Dossier;
@@ -96,6 +97,9 @@ public final class MinistryTraceTests {
         tests.addAlone("ministry_trace_muggles_see_magic",
                 "ministry: one Muggle is tidied up; a crowd opens an inquiry that names the caster",
                 MinistryTraceTests::mugglesSeeMagic);
+        tests.addAlone("ministry_trace_broom_over_muggles",
+                "ministry: flying asks for no licence; a Muggle seeing it is one report, an unseen or invisible rider none",
+                MinistryTraceTests::aBroomOverMuggles);
         tests.addAlone("ministry_trace_wand_examination_finds_an_unforgivable",
                 "ministry: an unseen Unforgivable is found when a later hearing examines the wand",
                 MinistryTraceTests::aWandExaminationFindsAnUnforgivable);
@@ -290,6 +294,44 @@ public final class MinistryTraceTests {
                 .thenExecute(() -> {
                     muggles.forEach(Villager::discard);
                     retire(helper, adult);
+                })
+                .thenSucceed();
+    }
+
+    // ── brooms ────────────────────────────────────────────────────────────────────────────────────
+
+    private static void aBroomOverMuggles(GameTestHelper helper) {
+        stage(helper, MUGGLES_Y, Blocks.STONE);
+        ServerPlayer flyer = wizard(helper, "wandb-trace-flyer", MUGGLES_Y, 2, 1, 12);
+        List<Villager> muggles = new ArrayList<>();
+
+        helper.startSequence()
+                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, min(MUGGLES_Y), max(MUGGLES_Y)))
+                .thenExecute(() -> {
+                    check(helper, !withMinistry(() -> BroomSighting.look(flyer)) && reportsAbout(helper, flyer).isEmpty(),
+                            () -> "a flight nobody saw was reported: " + reportsAbout(helper, flyer));
+                    muggles.add(muggle(helper, MUGGLES_Y, 2, 5));
+                })
+                .thenIdle(1)
+                .thenExecute(() -> {
+                    flyer.setInvisible(true);
+                    check(helper, !withMinistry(() -> BroomSighting.look(flyer)), () -> "a rider nobody can see was seen");
+                    flyer.setInvisible(false);
+
+                    check(helper, withMinistry(() -> BroomSighting.look(flyer)), () -> "a Muggle looked up and nothing came of it");
+                    List<PendingReport> reports = reportsAbout(helper, flyer);
+                    check(helper, reports.size() == 1 && reports.getFirst().channel() == ReportChannel.MUGGLE_REPORT
+                                    && !reports.getFirst().identifiesCaster(),
+                            () -> "one Muggle should produce one report without a name: " + reports);
+                    check(helper, !withMinistry(() -> BroomSighting.look(flyer)) && reportsAbout(helper, flyer).size() == 1,
+                            () -> "one flight was reported twice");
+                    process(helper, TraceRules.MUGGLE_REPORT_DELAY_TICKS, flyer);
+                    check(helper, dossier(helper, flyer).equals(Dossier.EMPTY),
+                            () -> "a broom seen by one Muggle put a name on file: " + dossier(helper, flyer));
+                })
+                .thenExecute(() -> {
+                    muggles.forEach(Villager::discard);
+                    retire(helper, flyer);
                 })
                 .thenSucceed();
     }

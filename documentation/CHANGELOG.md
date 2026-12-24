@@ -6,6 +6,22 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### The law forbids, it does not prevent (2026-12-24)
+
+- **Changed:** every witch and wizard may fly every broom. No broom licence is asked for or sold any more. What costs is being
+  seen: one Muggle brings the Obliviators, four an inquiry with your name, and an official who looks up knows it already. Night
+  hides a rider at a distance, invisibility altogether. A broom is no underage magic.
+- **Changed:** Polyjuice, Felix Felicis, Amortentia, the Draught of Living Death, Veritaserum and Wolfsbane can be bottled without
+  the O.W.L. or N.E.W.T. they are taught for. Without the grade the potion is a quarter weaker; the Brewing Log says so beforehand.
+- **Changed:** unicorn hair and dragon blood are ordinary goods. Acromantula venom, Erumpent horn, basilisk parts and the like still
+  need the Restricted Substances licence at a lawful counter.
+- **Removed:** the weekly limit on what a wizard without a Magical Commerce licence may sell, the setting for it, and that licence
+  at the office. Broom and commerce scrolls in old worlds stay readable.
+- **Changed:** a book teaches a dark spell to whoever can read it, stain included. Without study of the Dark Arts the spell does half
+  the damage for half as long, and a Killing Curse wounds instead of killing. The `dark_arts` module still ships off.
+- **Fixed:** the handbook on the Unforgivables, werewolves, Metamorphmagi, skill points, brooms and wands said things the game does not
+  do. The Ministry learns of a curse from witnesses and wands; the Trace is for wizards under seventeen.
+
 ### Apparating without a licence (2026-12-24)
 
 - **Fixed:** with the Ministry on, whoever had no licence could not Apparate at all, although the handbook calls it illegal, not
@@ -78,7 +94,7 @@ All notable changes to this project are documented in this file.
   creatures and thrown things are gone. Whoever has seen somebody die hears murmuring behind it.
 - **Added:** three lifts between levels one and nine. Level ten is reached on foot, down the steps from level nine.
 - **Added:** 37 Ministry people in 30 roles at their places, with names, clothes and talk of their own. Each desk does its own
-  business: broom licences on level six, the Apparition test two doors on, the Animagus register on level two. The villager
+  business: broom talk on level six, the Apparition test two doors on, the Animagus register on level two. The villager
   clerk still does everything.
 - **Added:** nine new colours for robes, coats, dress robes, fur and suit, seven of them craftable.
 - **Changed:** every case begins with a summons, an Unforgivable Curse's too. The letter says where the Ministry is. A summons is

@@ -159,8 +159,6 @@ public final class ConfigSettingCatalog {
             server("ministry_appeal_fee_knuts", "ministryAppealFeeKnuts", AdminCategory.MINISTRY, Danger.NONE),
             server("ministry_licence_fee_knuts", "ministryLicenceFeeKnuts", AdminCategory.MINISTRY, Danger.NONE),
             server("ministry_licence_term_days", "ministryLicenceTermDays", AdminCategory.MINISTRY, Danger.NONE),
-            server("ministry_unlicensed_sales_knuts_per_week", "ministryUnlicensedSalesKnutsPerWeek",
-                    AdminCategory.MINISTRY, Danger.NONE),
             // Off, players with the Auror profession lose their casework; the Ministry's own Aurors carry on.
             server("ministry_player_aurors", "ministryPlayerAurors", AdminCategory.MINISTRY, Danger.WHEN_TURNED_OFF),
             server("ministry_npc_cases", "ministryNpcCases", AdminCategory.MINISTRY, Danger.NONE),

@@ -57,7 +57,7 @@ public record CareerProfile(CareerWork.Kind work, int dailyWage, Set<LicenseType
             case OBLIVIATOR -> new CareerProfile(CareerWork.Kind.CHARMWORK, 15 * SICKLE, EnumSet.of(LicenseType.MINISTRY_ACCESS));
             case UNSPEAKABLE -> new CareerProfile(CareerWork.Kind.CHARMWORK, GALLEON, EnumSet.of(LicenseType.MINISTRY_ACCESS));
             case PROFESSOR -> new CareerProfile(CareerWork.Kind.TEACHING, 13 * SICKLE, EnumSet.noneOf(LicenseType.class));
-            case QUIDDITCH_PLAYER -> new CareerProfile(CareerWork.Kind.FLYING, 12 * SICKLE, EnumSet.of(LicenseType.BROOM));
+            case QUIDDITCH_PLAYER -> new CareerProfile(CareerWork.Kind.FLYING, 12 * SICKLE, EnumSet.noneOf(LicenseType.class));
             case JOURNALIST -> new CareerProfile(CareerWork.Kind.CORRESPONDENCE, 10 * SICKLE, EnumSet.noneOf(LicenseType.class));
             case ARITHMANCER -> new CareerProfile(CareerWork.Kind.CHARMWORK, 0, EnumSet.noneOf(LicenseType.class));
         };
@@ -69,8 +69,8 @@ public record CareerProfile(CareerWork.Kind work, int dailyWage, Set<LicenseType
      * each has its own test or register — and the Auror's warrant comes only with the career.
      */
     static final Set<LicenseType> ISSUED_ON_PASS = EnumSet.of(
-            LicenseType.BROOM, LicenseType.DANGEROUS_CREATURES,
-            LicenseType.MINISTRY_ACCESS, LicenseType.RESTRICTED_SUBSTANCES);
+            LicenseType.DANGEROUS_CREATURES, LicenseType.MINISTRY_ACCESS,
+            LicenseType.RESTRICTED_SUBSTANCES);
 
     /** Every licence a candidate with these grades and this career (may be null) is issued. */
     public static Set<LicenseType> papersFor(Map<OWLSubject, OWLGrade> grades, @Nullable Profession career) {

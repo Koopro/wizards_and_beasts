@@ -92,8 +92,9 @@ Standing re-syncs to the client whenever the Ministry band, rank or conduct move
 ## Licences
 
 New types (appended; wire codec is ordinal): `restricted_magic` (licensed dark practice out of Muggle sight is
-not convicted; given to Aurors and Curse-Breakers; office needs E in Defence), `magical_commerce` (lifts the
-`ministryUnlicensedSalesKnutsPerWeek` allowance at lawful counters — a refusal, never an offence).
+not convicted; given to Aurors and Curse-Breakers; office needs E in Defence).
+`broom` and `magical_commerce` are no longer issued (2026-12-24): canon knows neither, and nothing asks for them. The
+constants stay for the ordinal codec and for scrolls in old saves.
 `dangerous_creatures` now has teeth: breeding an XXXX+ beast without it in an official's sight files
 `unlicensed_dangerous_creature` (6 G).
 
@@ -101,9 +102,13 @@ not convicted; given to Aurors and Curse-Breakers; office needs E in Defence), `
 `unlicensed_apparition` (2 G) when it is noticed: any splinch, a wizard under seventeen, or an official who saw them leave
 or arrive. A learner needs that: the test asks for practice. The splinch margin is a quarter tighter without a licence.
 
-**Licence office**: Ministry clerk services `licence_<type>` for every type except Apparition, Animagus and Auror
-trainee. Fee `ministryLicenceFeeKnuts` (`MoneyFlow.LICENCE_FEE`); term `ministryLicenceTermDays` (0 = never
+**Licence office**: Ministry clerk services `licence_<type>` for every type except Apparition, Animagus, Auror
+trainee, broom and commerce. Fee `ministryLicenceFeeKnuts` (`MoneyFlow.LICENCE_FEE`); term `ministryLicenceTermDays` (0 = never
 expires, the default). Refused while suspended, with an open case, or to a wizard the Ministry is hunting.
+
+**Brooms** (`ministry.trace.BroomSighting`): flying needs no papers. Every five seconds in the air the rider is looked for
+by the same witness survey as a spell (visibility 2 by day, 1 at night, act `broom_flight`), at most one sighting in five
+minutes. It is never underage magic, and an invisible rider is not seen. One Muggle is `MODERATE`, four are `SEVERE`.
 
 **Suspensions** are on the Ministry record (`PlayerMinistryRecord.suspensions`), not the scroll, so they hold
 whatever copy is carried — the Apparition flag included. Dark convictions suspend restricted magic and Auror
@@ -142,7 +147,7 @@ glowing. The culprit is a `dark_wizard` of the template's `variant`, with the `e
 - Player → Ministry facet: conduct, suspensions, case number/stage/holder, each incident's evidence, last ruling
   and appeal. Actions **Close case** (no hearing, nothing filed) and **Lift suspensions**; the rollback snapshot
   now covers the dossier.
-- Settings: appeal window and fee, licence fee and term, unlicensed sales allowance, player Aurors, posted cases,
+- Settings: appeal window and fee, licence fee and term, player Aurors, posted cases,
   bribery.
 - Operator commands: `/wandb ministry dossier <player>`, `casework post <template>`.
 

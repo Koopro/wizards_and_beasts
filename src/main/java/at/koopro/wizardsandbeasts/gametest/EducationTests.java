@@ -346,7 +346,7 @@ final class EducationTests {
         try {
             String felix = "wizards_and_beasts:felix_felicis";
             check(helper, QualificationGates.firstUnmet(player, QualificationGates.Kind.BREW, felix) != null,
-                    () -> "Felix Felicis is open without a N.E.W.T. (did the gate data load?)");
+                    () -> "Felix Felicis asks for no N.E.W.T. (did the gate data load?)");
             check(helper, QualificationGates.firstUnmet(player, QualificationGates.Kind.BREW,
                     "wizards_and_beasts:pepperup_potion") == null, () -> "an everyday brew is gated");
             check(helper, QualificationGates.firstUnmet(player, QualificationGates.Kind.SKILL_NODE, "healers_hands") != null,

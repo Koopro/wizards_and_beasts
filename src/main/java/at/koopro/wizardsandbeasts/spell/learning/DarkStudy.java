@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.spell.learning;
 
 import at.koopro.wizardsandbeasts.corruption.DarkCorruptionService;
+import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.ministry.trace.LegalClass;
 import at.koopro.wizardsandbeasts.ministry.trace.SpellLaw;
 import at.koopro.wizardsandbeasts.ministry.trace.SpellLawRegistry;
@@ -8,36 +9,25 @@ import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.skill.SkillTrees;
 import at.koopro.wizardsandbeasts.skill.data.PlayerSkillData;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
+import at.koopro.wizardsandbeasts.util.PlayerScopedState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.Nullable;
 
 /**
- * What the law asks of someone before a book will teach them.
+ * What dark magic asks of the one who learns it, and what it does for the one who studied it.
  *
- * <p>Spell legality and spell acquisition disagreed: {@code spell_law} has classified spells since the
- * Ministry layer landed, and nothing on the learning path had ever read it. A first-year who found the
- * right book could read Avada Kedavra out of it with no more friction than Lumos, which makes the
- * classification decorative.
- *
- * <p>The rule is deliberately not "you may not learn dark magic". The Wizarding World is full of people
- * who learned things they should not have; Riddle read his way into most of it, and Snape invented
- * Sectumsempra as a schoolboy. What it is not full of is people who picked up an Unforgivable by
- * accident. So the gate asks for <em>study</em>, and reads that study off the Dark Arts web the player
- * has already been spending points in:
+ * <p>A book teaches anybody who can read it. Harry had Sectumsempra out of the margin of a schoolbook and cast it
+ * without knowing what it was for (<i>Half-Blood Prince</i> ch. 21, 24). What no book gives is the strength behind a
+ * curse: his Cruciatus only knocked Bellatrix off her feet, because "you need to <i>mean</i> them" (<i>Order of the
+ * Phoenix</i> ch. 36), and Moody doubted a whole class of Killing Curses would give him more than a nosebleed
+ * (<i>Goblet of Fire</i> ch. 14). So the Dark Arts web is no longer in front of the book, it is behind the wand:
  *
  * <ul>
- *   <li>{@link LegalClass#UNRESTRICTED} — nothing. Lumos is Lumos.</li>
- *   <li>{@link LegalClass#RESTRICTED} — nothing extra either, and that is a decision rather than an
- *       omission. Twelve spells are restricted, including Stupefy and Expelliarmus, and each already
- *       carries whatever prerequisite its author gave it. A blanket gate here would lock ordinary
- *       duelling behind the Dark Arts, which is precisely backwards: restricted means the Ministry
- *       regulates its <em>use</em>, not that the knowledge is hidden.</li>
- *   <li>{@link LegalClass#DARK} — the student must have begun studying the Dark Arts at all.</li>
- *   <li>{@link LegalClass#UNFORGIVABLE} — they must have learned to control a curse first. This is the
- *       same order the skill web already enforces on its own Unforgivable nodes, which sit behind
- *       {@code curse_control}; without this, a book was a way around the study the web charges for.</li>
+ *   <li>{@link LegalClass#UNRESTRICTED} and {@link LegalClass#RESTRICTED}: nothing. Restricted means the Ministry
+ *       minds how Stupefy is <em>used</em>.</li>
+ *   <li>{@link LegalClass#DARK}: at {@link #UNSTUDIED_POWER} until the caster has begun the Dark Arts.</li>
+ *   <li>{@link LegalClass#UNFORGIVABLE}: the same until they have learned to hold a curse steady.</li>
  * </ul>
  *
  * <p>Nothing here is a second morality system. The classification is the existing datapack's, the study
@@ -45,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * one the web's own {@code dark_study} nodes pay into.
  */
 @NullMarked
-public final class SpellLawLearningGate {
+public final class DarkStudy {
 
     /**
      * Having begun the Dark Arts at all: the entry node of that web, and the cheapest thing in it.
@@ -56,7 +46,7 @@ public final class SpellLawLearningGate {
     public static final String STUDY_DARK_ARTS = "dark_knowledge";
 
     /**
-     * Having learned to hold a curse steady. The web already puts every Unforgivable behind this.
+     * Having learned to hold a curse steady.
      */
     public static final String STUDY_CURSE_CONTROL = "curse_control";
 
@@ -71,36 +61,42 @@ public final class SpellLawLearningGate {
     private static final float STAIN_DARK = 1.0f;
     private static final float STAIN_UNFORGIVABLE = 4.0f;
 
-    private SpellLawLearningGate() {}
+    /** How strong dark magic is in the hands of somebody who only read about it. */
+    public static final float UNSTUDIED_POWER = 0.5f;
+
+    /** What a Killing Curse without the study behind it does: it hurts, and it does not kill a healthy man. */
+    public static final float UNSTUDIED_KILLING_CURSE_DAMAGE = 6.0f;
+
+    private static final long EXPLAIN_TICKS = 1200L;
+    private static final PlayerScopedState<Long> EXPLAINED = PlayerScopedState.create("dark_study_explained");
+
+    private DarkStudy() {}
 
     /** The law's reading of this spell, authored or derived from its category. Never null. */
     public static SpellLaw lawFor(Spell spell) {
         return SpellLawRegistry.lawFor(spell.getId(), spell.getCategory());
     }
 
-    /**
-     * Why the law refuses to let this player learn this spell, or null when it does not.
-     *
-     * <p>Pure: safe to call for a preview. {@code SpellSourceItem} asks before the player has read
-     * anything so the refusal can be shown on the first right-click, which means this must not charge
-     * anyone for picking a book up and putting it down again.
-     *
-     * @param player the student, or null where no player is in hand (the data-only validate overloads)
-     */
-    public static @Nullable Component refusal(@Nullable ServerPlayer player, Spell spell) {
-        if (player == null) {
-            return null;
-        }
-        LegalClass legalClass = lawFor(spell).legalClass();
-        return switch (legalClass) {
-            case UNRESTRICTED, RESTRICTED -> null;
-            case DARK -> hasStudied(player, STUDY_DARK_ARTS)
-                    ? null
-                    : Component.translatable("spell.wizards_and_beasts.learning.refused.dark");
-            case UNFORGIVABLE -> hasStudied(player, STUDY_CURSE_CONTROL)
-                    ? null
-                    : Component.translatable("spell.wizards_and_beasts.learning.refused.unforgivable");
+    /** Whether this caster has the study behind {@code spell} that it asks for; true for ordinary magic. */
+    public static boolean studied(ServerPlayer player, Spell spell) {
+        return switch (lawFor(spell).legalClass()) {
+            case UNRESTRICTED, RESTRICTED -> true;
+            case DARK -> hasStudied(player, STUDY_DARK_ARTS);
+            case UNFORGIVABLE -> hasStudied(player, STUDY_CURSE_CONTROL);
         };
+    }
+
+    /** What the caster's study leaves of the spell's damage and duration: 1, or {@link #UNSTUDIED_POWER}. */
+    public static float power(ServerPlayer player, Spell spell) {
+        return studied(player, spell) ? 1.0f : UNSTUDIED_POWER;
+    }
+
+    /** Tells a caster why their curse was so feeble; at most once a minute. */
+    public static void explainWeakness(ServerPlayer player, Spell spell) {
+        if (!studied(player, spell)
+                && PlayerScopedState.throttle(EXPLAINED, player, player.level().getGameTime(), EXPLAIN_TICKS)) {
+            PlayerFeedback.actionBar(player, Component.translatable("spell.wizards_and_beasts.unstudied"));
+        }
     }
 
     /**
@@ -129,8 +125,7 @@ public final class SpellLawLearningGate {
      * Whether the player has taken a named node.
      *
      * <p>Fails open when the node is not in the loaded datapack at all: a pack that strips the Dark
-     * Arts web should not leave dark spells permanently unlearnable by a gate pointing at something
-     * that no longer exists. The module switch and the spell's own requirements still apply.
+     * Arts web should not leave dark spells weak for want of something that no longer exists.
      */
     private static boolean hasStudied(ServerPlayer player, String skillId) {
         if (SkillTrees.byId(skillId) == null) {

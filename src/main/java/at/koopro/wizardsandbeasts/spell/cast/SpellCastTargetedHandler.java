@@ -127,7 +127,8 @@ final class SpellCastTargetedHandler {
             }
 
             if (props.controlsMob() && SpellCastSupport.isImperio(spell) && ModuleManager.isEnabled(Module.DARK_ARTS)) {
-                int dur = Math.min(600, 200 + (int) (spell.getProficiencyScalar(caster) * 400));
+                int dur = Math.round(Math.min(600, 200 + (int) (spell.getProficiencyScalar(caster) * 400))
+                        * at.koopro.wizardsandbeasts.spell.learning.DarkStudy.power(caster, spell));
                 ImperioServerLogic.beginControl(level, caster, target, dur);
                 successful = true;
             } else if (props.controlsMob() && target instanceof Mob mob) {

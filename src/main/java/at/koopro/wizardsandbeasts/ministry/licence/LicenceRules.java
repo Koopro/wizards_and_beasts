@@ -1,6 +1,5 @@
 package at.koopro.wizardsandbeasts.ministry.licence;
 
-import at.koopro.wizardsandbeasts.broom.BroomTier;
 import at.koopro.wizardsandbeasts.education.exam.OWLGrade;
 import org.jspecify.annotations.NullMarked;
 
@@ -8,7 +7,7 @@ import org.jspecify.annotations.NullMarked;
  * Every number and threshold the licence system is made of, with no game attached.
  *
  * <p>Same split as {@code SneakoscopeTuning} and {@code FineSchedule}: the parts a player experiences
- * — how likely a forgery is to be spotted, which broom needs papers, what grade buys which
+ * — how likely a forgery is to be spotted, what grade buys which
  * endorsement — are arithmetic, and arithmetic that cannot be unit-tested is arithmetic that drifts.
  * No Minecraft level, no {@code Config} read, no player.
  */
@@ -28,16 +27,6 @@ public final class LicenceRules {
     /** Blocks a Ministry official has to be within to be alerted by a detection. */
     public static final double ALERT_RADIUS = 24.0;
 
-    /**
-     * The lowest broom tier the Ministry does not care about. Anything at or above
-     * {@link BroomTier#RACING} needs papers.
-     *
-     * <p>School and standard brooms are transport; a racing broom is what somebody outruns an Auror
-     * on. Drawing the line here means the starter broom every player gets is never gated, which keeps
-     * the licence a thing you grow into rather than a wall in front of the flight module.
-     */
-    public static final BroomTier LICENSED_BROOM_TIER = BroomTier.RACING;
-
     /** Ministry-palette blocks within {@link #AREA_SCAN_RADIUS} that make a position "inside the Ministry". */
     public static final int AREA_BLOCK_THRESHOLD = 24;
     /** Half-extent of the cube sampled around a player when deciding whether they are in a Ministry area. */
@@ -50,11 +39,6 @@ public final class LicenceRules {
     public static final int AREA_CHECK_INTERVAL_TICKS = 40;
 
     private LicenceRules() {}
-
-    /** Whether riding a broom of this tier needs a {@link LicenseType#BROOM} licence. */
-    public static boolean requiresBroomLicence(BroomTier tier) {
-        return tier.sortIndex() >= LICENSED_BROOM_TIER.sortIndex();
-    }
 
     /**
      * The O.W.L. grade an examiner wants before endorsing {@code targetRank}.
@@ -100,10 +84,13 @@ public final class LicenceRules {
     /**
      * The licences a wizard may apply for over the counter. Apparition has its own test, Animagus its own
      * register, and the Auror's warrant comes only with the career; everything else is paperwork and a fee.
+     *
+     * <p>Broom and commerce licences are no longer issued: nobody needs papers to fly or to sell (canon knows
+     * neither). A scroll of either kind in an old save still reads as what it was.
      */
     public static boolean soldAtOffice(LicenseType type) {
         return switch (type) {
-            case APPARITION, ANIMAGUS, AUROR_TRAINEE -> false;
+            case APPARITION, ANIMAGUS, AUROR_TRAINEE, BROOM, MAGICAL_COMMERCE -> false;
             default -> true;
         };
     }

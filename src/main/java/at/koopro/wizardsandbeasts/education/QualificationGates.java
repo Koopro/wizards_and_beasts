@@ -30,7 +30,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * What a qualification unlocks beyond careers: advanced brews and the skill web's capstones.
+ * What a qualification is good for beyond careers: advanced brews and the skill web's capstones.
  *
  * <p>Data, in {@code data/<ns>/qualification_gates/*.json}:
  * <pre>{@code
@@ -38,8 +38,9 @@ import java.util.Map;
  *   { "kind": "brew", "id": "wizards_and_beasts:felix_felicis",
  *     "requires": [ { "level": "newt", "subject": "potions", "grade": "A" } ] } ] }
  * }</pre>
- * A brew gate is checked when the pot is put on the heat, a skill-node gate when the node is allocated
- * ({@code SkillSystemAPI.evaluateUnlock}). Ordinary brews and the web below its capstones carry no gate — grades
+ * A brew entry refuses nothing: a brewer without the grade gets a weaker potion ({@code BrewQuality.UNSCHOOLED}),
+ * settled as the batch is bottled. A skill-node gate is checked when the node is allocated
+ * ({@code SkillSystemAPI.evaluateUnlock}) and does refuse. Ordinary brews and the web below its capstones carry no gate — grades
  * open the advanced end of a discipline, never its everyday use. With the O.W.L. module off no gate is checked:
  * no examinations, no examination requirements.
  */
@@ -132,7 +133,7 @@ public final class QualificationGates {
         return firstUnmet(requires, record.grades(), record.newtGrades());
     }
 
-    /** "Needs N.E.W.T. Potions: Acceptable", for a refusal line. */
+    /** "needs N.E.W.T. Potions: Acceptable", for a refusal line or a hint. */
     public static Component describe(Requirement r) {
         return Component.translatable("education.gate.needs", Component.translatable(r.level().translationKey()),
                 Component.translatable(r.subject().translationKey()), Component.translatable(r.minGrade().translationKey()));
