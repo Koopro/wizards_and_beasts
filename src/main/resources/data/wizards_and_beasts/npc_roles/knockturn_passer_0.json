@@ -1,0 +1,33 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_passer_0.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:travel_cloak"
+    },
+    {
+      "item": "wizards_and_beasts:hood",
+      "livery": "wizards_and_beasts:hood_black"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_passer_0.greet.0"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_passer_0.greet.1"
+    }
+  ],
+  "faces": [
+    "face_00",
+    "face_05",
+    "face_10",
+    "face_15",
+    "face_20",
+    "face_25"
+  ],
+  "bystander": true
+}

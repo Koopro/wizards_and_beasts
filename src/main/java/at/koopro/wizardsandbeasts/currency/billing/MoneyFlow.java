@@ -64,6 +64,10 @@ public enum MoneyFlow {
     CERTIFICATION(Kind.SINK, false),
     /** A wand made to order at Ollivanders ({@code WandCommission}). */
     WAND_COMMISSION(Kind.SINK, false),
+    /** The stake of a duel in Knockturn Alley ({@code knockturn.WagerDuels}). */
+    WAGER_STAKE(Kind.SINK, false),
+    /** What a won duel pays: the stake and as much again. */
+    WAGER_WINNINGS(Kind.SOURCE, true),
 
     /** Galleons spent on Dragots: converted, not destroyed (the bank's commission is inside the rate). */
     DRAGOT_PURCHASE(Kind.EXCHANGE, false),

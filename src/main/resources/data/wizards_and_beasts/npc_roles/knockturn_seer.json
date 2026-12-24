@@ -1,0 +1,45 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_seer.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:scholar_gown_chest",
+      "livery": "wizards_and_beasts:gown_plum"
+    },
+    {
+      "item": "wizards_and_beasts:spectacles",
+      "livery": "wizards_and_beasts:spectacles_gold"
+    },
+    {
+      "item": "wizards_and_beasts:scarf"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_seer.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_seer.greet.gaze"
+    }
+  ],
+  "topics": [
+    {
+      "id": "true",
+      "label": "npc.wizards_and_beasts.knockturn_seer.topic.true",
+      "reply": "npc.wizards_and_beasts.knockturn_seer.reply.true"
+    },
+    {
+      "id": "grim",
+      "label": "npc.wizards_and_beasts.knockturn_seer.topic.grim",
+      "reply": "npc.wizards_and_beasts.knockturn_seer.reply.grim"
+    },
+    {
+      "id": "luck",
+      "label": "npc.wizards_and_beasts.knockturn_seer.topic.luck",
+      "reply": "npc.wizards_and_beasts.knockturn_seer.reply.luck"
+    }
+  ]
+}

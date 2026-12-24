@@ -65,6 +65,10 @@ final class SpellCastConeHandler {
                 if (expectoPatronum && !SpellCastSupport.isPatronusDarkAligned(living)) {
                     continue;
                 }
+                if (at.koopro.wizardsandbeasts.knockturn.InkWard.fizzles(living, caster, spell)) {
+                    successful = true;
+                    continue;
+                }
                 if (firstStruck == null) {
                     firstStruck = living;
                 }

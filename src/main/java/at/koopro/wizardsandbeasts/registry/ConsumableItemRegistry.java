@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.registry;
 
+import at.koopro.wizardsandbeasts.item.consumable.BloodLollipopItem;
 import at.koopro.wizardsandbeasts.item.consumable.PeppermintToadItem;
 import at.koopro.wizardsandbeasts.item.consumable.FizzingWhizzbeeItem;
 import at.koopro.wizardsandbeasts.item.consumable.PumpkinPastyItem;
@@ -111,6 +112,10 @@ public final class ConsumableItemRegistry {
     /** Novelty candy: it keeps hopping, and the mint settles you by one step. */
     public static final DeferredItem<PeppermintToadItem> PEPPERMINT_TOAD =
             ModItems.ITEMS.registerItem("peppermint_toad", PeppermintToadItem::new);
+
+    /** From Honeydukes' "Unusual Tastes" (PoA ch. 10): a little blood for a vampire, a sour mouth for anybody else. */
+    public static final DeferredItem<BloodLollipopItem> BLOOD_LOLLIPOP =
+            ModItems.ITEMS.registerItem("blood_lollipop", BloodLollipopItem::new);
 
     /** Applied to a wound, yours or somebody else's. Still the Wiggenweld ingredient. */
     public static final DeferredItem<DittanyItem> DITTANY =

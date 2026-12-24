@@ -1,0 +1,33 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_passer_1.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:wizard_robe_chest",
+      "livery": "wizards_and_beasts:robe_plum"
+    },
+    {
+      "item": "wizards_and_beasts:wizard_hat"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_passer_1.greet.0"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_passer_1.greet.1"
+    }
+  ],
+  "faces": [
+    "face_07",
+    "face_12",
+    "face_17",
+    "face_22",
+    "face_27",
+    "face_04"
+  ],
+  "bystander": true
+}

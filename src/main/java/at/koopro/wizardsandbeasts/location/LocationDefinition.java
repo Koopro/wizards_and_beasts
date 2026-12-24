@@ -191,6 +191,10 @@ public record LocationDefinition(Module module, Optional<LicenseType> papers, Pr
             Set<String> tiers = new HashSet<>();
             standing.ranks().forEach(rank -> tiers.add(rank.id()));
             problems.addAll(market.get().validate(tiers));
+            for (MarketDefinition.Side side : MarketDefinition.Side.values()) {
+                market.get().side(side).forEach(good -> good.desks().stream().filter(desk -> !presence.admits(desk))
+                        .forEach(desk -> problems.add("good " + good.id() + " names a desk nobody keeps: " + desk)));
+            }
         }
         if (risk.isPresent() && module != Module.MINISTRY) {
             // Crime without the law that punishes it would only be a better-paying shop.

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "wizards_and_beasts:pedlar_tray",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "wizards_and_beasts:pedlar_tray",
+    "count": 1
+  }
+}

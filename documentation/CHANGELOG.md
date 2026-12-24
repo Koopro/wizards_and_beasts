@@ -6,6 +6,26 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Knockturn Alley's people (2026-12-24)
+
+- **Added:** Knockturn Alley is inhabited: eleven traders, five of them there at a time, and two or three people who only walk
+  through. Who is there changes at dawn and at dusk, by the Overworld's clock, and never within 24 blocks of a player. The vampire
+  comes out by night only. Needs the Ministry module.
+- **Added:** a hag with a tray of cheap ingredients who buys raw meat; a seller of shrunken heads who buys skulls; a poison brewer
+  who asks for no licence and charges for it; a vampire who buys blood lollipops; a hunter with bounties on dark creatures.
+- **Added:** a fence who takes finds and stolen wands from anybody, for less than Mr Borgin, and sells a chart to the nearest
+  Snatchers' camp the buyer has none to. No camp, money back.
+- **Added:** a seer who tells one true thing a day, and one time in three a little luck comes with it; a tattooist whose rune takes the
+  first hostile spell of each day for three days, though never an Unforgivable; a dealer with one second-hand wand a shift, which
+  chose somebody else and serves a buyer accordingly.
+- **Added:** a warlock who duels for a Galleon, once a day, and pays two when he yields. Nobody dies. Leaving the lane or using an
+  Unforgivable Curse forfeits the stake; a server that stops in the middle of a duel returns it.
+- **Added:** a hooded stranger with one thing a shift, now and then a cursed one and very seldom a dragon's egg.
+- **Added:** blood lollipops at Honeydukes: a sip of blood to a vampire, a wry face to anybody else. A Pedlar's Tray to wear, and two
+  colours: umber for the master's mantle, plum for the scholar's gown.
+- **Added:** goods in a `locations` file can name the `desks` that deal in them, as services could already. `npc_roles` files know
+  `faces` (common faces to draw from) and `bystander` (says a line and keeps nothing).
+
 ### Snatchers and poachers (2026-12-24)
 
 - **Added:** Snatchers, nine kinds: four common ones, their chief, a pack leader who bites, a tracker, a heavy and a novice who runs

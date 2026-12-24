@@ -440,7 +440,8 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return !goingBack && !SnatcherCaptives.spares(this, target) && super.canAttack(target);
+        return !goingBack && !(target instanceof WagerWarlockEntity) // his duel is somebody else's
+                && !SnatcherCaptives.spares(this, target) && super.canAttack(target);
     }
 
     /** Answers a bolt flying at them, once per bolt, by the odds their kind has. Only runs while they duel. */
@@ -497,6 +498,11 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
     /** Whether they walk up to {@code target} instead of duelling them. */
     public boolean closesInOn(LivingEntity target) {
         return false;
+    }
+
+    /** Whether they Apparate away from whoever comes too near. */
+    public boolean apparates() {
+        return true;
     }
 
     /** Whether their nerve has gone: they run from {@code DuelGoal}'s target instead of standing up to it. */

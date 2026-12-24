@@ -1,0 +1,33 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_passer_7.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:waistcoat_suit_chest"
+    },
+    {
+      "item": "wizards_and_beasts:travel_cloak",
+      "livery": "wizards_and_beasts:cloak_midnight"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_passer_7.greet.0"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_passer_7.greet.1"
+    }
+  ],
+  "faces": [
+    "face_21",
+    "face_26",
+    "face_03",
+    "face_08",
+    "face_13",
+    "face_18"
+  ],
+  "bystander": true
+}

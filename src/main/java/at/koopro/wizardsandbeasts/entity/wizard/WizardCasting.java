@@ -116,6 +116,9 @@ public final class WizardCasting {
                     spell.getCategory() == SpellCategory.DARK_ARTS);
             return;
         }
+        if (at.koopro.wizardsandbeasts.knockturn.InkWard.fizzles(target, caster, spell)) {
+            return;
+        }
         float damage = caster.temper(target, spell.getBaseDamage() * power);
         if (damage > 0.0f) {
             target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), damage);

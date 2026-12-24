@@ -1,0 +1,22 @@
+{
+  "_comment": "Knockturn Alley's warlock in a wager (original design; the alley's warlocks are canon, CoS ch. 4). Nothing that burns, cuts or curses for good.",
+  "side": "duellist",
+  "outfit": [
+    { "item": "wizards_and_beasts:master_mantle_chest", "livery": "wizards_and_beasts:master_umber" },
+    { "item": "wizards_and_beasts:leather_belt" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:stupefy", "weight": 8 },
+    { "spell": "wizards_and_beasts:flipendo", "weight": 10 },
+    { "spell": "wizards_and_beasts:everte_statum", "weight": 8 },
+    { "spell": "wizards_and_beasts:rictusempra", "weight": 6 },
+    { "spell": "wizards_and_beasts:furnunculus", "weight": 2 },
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 3 }
+  ],
+  "faces": ["knockturn_warlock"],
+  "health": 30.0,
+  "power": 1.6,
+  "cast_interval": 30,
+  "shield": 0.35,
+  "weight": 0
+}

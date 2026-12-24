@@ -1,0 +1,37 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_tattooist.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:leather_belt"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_tattooist.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_tattooist.greet.ink"
+    }
+  ],
+  "topics": [
+    {
+      "id": "ward",
+      "label": "npc.wizards_and_beasts.knockturn_tattooist.topic.ward",
+      "reply": "npc.wizards_and_beasts.knockturn_tattooist.reply.ward"
+    },
+    {
+      "id": "killing",
+      "label": "npc.wizards_and_beasts.knockturn_tattooist.topic.killing",
+      "reply": "npc.wizards_and_beasts.knockturn_tattooist.reply.killing"
+    },
+    {
+      "id": "mark",
+      "label": "npc.wizards_and_beasts.knockturn_tattooist.topic.mark",
+      "reply": "npc.wizards_and_beasts.knockturn_tattooist.reply.mark"
+    }
+  ]
+}

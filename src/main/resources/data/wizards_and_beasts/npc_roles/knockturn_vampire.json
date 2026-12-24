@@ -1,0 +1,58 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_vampire.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:dress_robes_chest",
+      "livery": "wizards_and_beasts:dress_black"
+    },
+    {
+      "item": "wizards_and_beasts:travel_cloak",
+      "livery": "wizards_and_beasts:cloak_burgundy"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_vampire.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_vampire.greet.calm"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_vampire.greet.kin",
+      "weight": 6,
+      "when": [
+        {
+          "type": "condition",
+          "condition": "vampirism"
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "lollipops",
+      "label": "npc.wizards_and_beasts.knockturn_vampire.topic.lollipops",
+      "reply": "npc.wizards_and_beasts.knockturn_vampire.reply.lollipops"
+    },
+    {
+      "id": "daylight",
+      "label": "npc.wizards_and_beasts.knockturn_vampire.topic.daylight",
+      "reply": "npc.wizards_and_beasts.knockturn_vampire.reply.daylight"
+    },
+    {
+      "id": "kin",
+      "label": "npc.wizards_and_beasts.knockturn_vampire.topic.kin",
+      "reply": "npc.wizards_and_beasts.knockturn_vampire.reply.kin",
+      "when": [
+        {
+          "type": "condition",
+          "condition": "vampirism"
+        }
+      ]
+    }
+  ]
+}

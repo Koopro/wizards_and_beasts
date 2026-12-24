@@ -1,0 +1,41 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_banshee_hunter.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:travel_coat_chest",
+      "livery": "wizards_and_beasts:coat_charcoal"
+    },
+    {
+      "item": "wizards_and_beasts:leather_belt"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_banshee_hunter.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_banshee_hunter.greet.work"
+    }
+  ],
+  "topics": [
+    {
+      "id": "chin",
+      "label": "npc.wizards_and_beasts.knockturn_banshee_hunter.topic.chin",
+      "reply": "npc.wizards_and_beasts.knockturn_banshee_hunter.reply.chin"
+    },
+    {
+      "id": "banshee",
+      "label": "npc.wizards_and_beasts.knockturn_banshee_hunter.topic.banshee",
+      "reply": "npc.wizards_and_beasts.knockturn_banshee_hunter.reply.banshee"
+    },
+    {
+      "id": "bounties",
+      "label": "npc.wizards_and_beasts.knockturn_banshee_hunter.topic.bounties",
+      "reply": "npc.wizards_and_beasts.knockturn_banshee_hunter.reply.bounties"
+    }
+  ]
+}

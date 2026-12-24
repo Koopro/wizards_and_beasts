@@ -266,7 +266,7 @@ them into the void dimension `wizards_and_beasts:ministry_of_magic` when a serve
 | 10 | Courtroom Ten, holding cells; on foot from level nine | a summons (`MINISTRY_LAW.md`) |
 
 `locations/ministry.json` lists the roles under `presence.host_roles`, each with the parts of the board it deals in (`market`,
-`contracts`), and a service names its `desks`. A host without a role, the villager clerk, deals in everything.
+`contracts`), and a service or a good names its `desks`. A host without a role, the villager clerk, deals in everything.
 
 The way in is `structure_set/telephone_box` (`one_per_world`, 20 to 60 chunks out) or the Floo address "Ministry of Magic". The
 way out is the box in the Atrium, any of its fires, or a fall through a wall, which ends in the Atrium. Nobody but a creative
@@ -331,6 +331,38 @@ pair of traders against each other, so nothing bought at one sells for more at a
 Sources: harrypotter.fandom.com/wiki/Snatchers, /wiki/Scabior, /wiki/Fenrir_Greyback.
 `SnatcherCampTests` (GameTests, `camp_*`), `CampBlueprintTest` and `SnatcherCampRulesTest`; `WB_CAMP_WALK=1` finds four camps in a
 fresh world, holds each against its drawing and photographs the first.
+
+### 4h. Knockturn Alley's people (2026-12-24)
+
+`knockturn`. One location, `knockturn_alley`, one standing, eleven traders. `presence.host_roles` says which parts of the board each
+has; goods and services name their `desks`, so one file holds what would otherwise be eleven.
+
+**Shifts** (`KnockturnShifts`, rules without the game). A shift lasts from first light to nightfall or the reverse, by the Overworld's day
+clock, and is drawn from the world's seed and its own number: five traders on five of six places, two or three passers-by. Nothing
+about it is saved. `KnockturnPeople` compares who stands there with who should, once a second while somebody is in the pocket, and
+changes only places nobody is within 24 blocks of. The people are `SettlementNpcEntity.visitor`s and never saved, so no reload, restart
+or `/time set` can double one. The places are code: the alley's template and its layout number are unchanged, and
+`DiagonAlleyTemplateTest` walks past the traders to every keeper's door.
+
+**One of a kind.** The stranger's ware and the dealer's wand are drawn from the same seed; `KnockturnData` keeps in which shift each was
+last sold, for all players together. The stranger's odds are the `carry` values in `npc_roles/knockturn_stranger.json`. A find bought
+over the counter is still sealed and worth half its price, so it cannot be turned into money.
+
+**The duel** (`WagerDuels`). For its length the trader is a `WagerWarlockEntity`: only his opponent can hurt him, his spells stop at three
+health, and he yields at one. The customer loses at four, on leaving the lane for two seconds, on leaving the server, or by using an
+Unforgivable. After three minutes it is a draw. The stake lies on the player (`KnockturnRecord.stake`) until it is settled.
+
+**The rune** (`InkWard`) is asked wherever a hostile spell has found its victim, after the Shield Charm. Days count the server's running
+time, as on every board.
+
+| | |
+|---|---|
+| CANON | shrunken heads, poisonous candles, human fingernails and an old witch with a tray (*Chamber of Secrets* ch. 4); Flesh-Eating Slug Repellent (same); warlocks, a hag ordering raw liver (*Prisoner of Azkaban* ch. 4); blood-flavoured lollipops under "Unusual Tastes" (ch. 10); the hooded stranger with the dragon's egg (*Philosopher's Stone* ch. 16); a wand that did not choose its owner serves worse (*Deathly Hallows* ch. 24) |
+| INTERPRETATION | a hunter who takes bounties on banshees; vampires by night only |
+| ORIGINAL DESIGN | the shifts, all prices, the rune, the fortune, the wager and its terms, the passers-by |
+
+`KnockturnTests` (GameTests, `knockturn_*`), `KnockturnShiftsTest`, `KnockturnDataTest`; `WB_DIAGON_WALK=knockturn` walks the lane by day and by
+night, opens boards and duels the warlock.
 
 ## 5. Roadmap for the remaining places
 

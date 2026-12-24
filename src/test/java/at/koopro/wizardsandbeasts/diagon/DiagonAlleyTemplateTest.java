@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.diagon;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import at.koopro.wizardsandbeasts.knockturn.KnockturnPeople;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -118,8 +119,8 @@ class DiagonAlleyTemplateTest {
         keys.forEach(key -> assertTrue(lang.has(key), key));
     }
 
-    @Test
-    void everyShopkeeperCanBeWalkedToFromTheYard() {
+    /** Every cell somebody can stand in who starts at the yard's door, walks, climbs one block and goes around {@code taken}. */
+    private static Set<Cell> walkFromTheYard(Set<Cell> taken) {
         Cell start = new Cell(DiagonAlley.YARD_DOOR.getX() + 1, DiagonAlley.YARD_DOOR.getY(), DiagonAlley.YARD_DOOR.getZ());
         Set<Cell> seen = new HashSet<>(Set.of(start));
         Deque<Cell> queue = new ArrayDeque<>(seen);
@@ -127,12 +128,40 @@ class DiagonAlleyTemplateTest {
             Cell at = queue.poll();
             for (int[] step : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
                 Stream.of(0, 1, -1).map(dy -> at.plus(step[0], dy, step[1]))
-                        .filter(to -> open(to) && open(to.plus(0, 1, 0)) && !open(to.plus(0, -1, 0))
+                        .filter(to -> !taken.contains(to) && open(to) && open(to.plus(0, 1, 0)) && !open(to.plus(0, -1, 0))
                                 && (to.y() <= at.y() || open(at.plus(0, 2, 0)))
                                 && (to.y() >= at.y() || open(to.plus(0, 2, 0))))
                         .findFirst().filter(seen::add).ifPresent(queue::add);
             }
         }
+        return seen;
+    }
+
+    /** Knockturn Alley's traders stand on the floor, with room beside them, and leave every keeper's door open. */
+    @Test
+    void theTradersOfKnockturnAlleyBlockNobody() {
+        Set<Cell> taken = new HashSet<>();
+        for (KnockturnPeople.Place place : KnockturnPeople.PLACES) {
+            Cell feet = new Cell(place.feet().getX(), place.feet().getY(), place.feet().getZ());
+            assertTrue(open(feet) && open(feet.plus(0, 1, 0)) && !open(feet.plus(0, -1, 0)), "nobody can stand at " + feet);
+            int beside = place.yaw() < 0 ? 1 : -1;
+            assertTrue(open(feet.plus(beside, 0, 0)) && open(feet.plus(2 * beside, 0, 0)), "no way past " + feet);
+            taken.add(feet);
+        }
+        Set<Cell> seen = walkFromTheYard(taken);
+        posts().forEach((cell, role) -> {
+            if (!role.equals("teller")) {
+                assertTrue(seen.contains(cell.plus(0, 1, 0)), role + " cannot be reached at " + cell);
+            }
+        });
+        for (Cell feet : taken) {
+            assertTrue(seen.contains(feet.plus(0, 0, 1)) || seen.contains(feet.plus(0, 0, -1)), feet + " cannot be walked to");
+        }
+    }
+
+    @Test
+    void everyShopkeeperCanBeWalkedToFromTheYard() {
+        Set<Cell> seen = walkFromTheYard(Set.of());
         posts().forEach((cell, role) -> {
             if (!role.equals("teller")) {   // the tellers stand behind closed counters
                 assertTrue(seen.contains(cell.plus(0, 1, 0)), role + " cannot be reached at " + cell);

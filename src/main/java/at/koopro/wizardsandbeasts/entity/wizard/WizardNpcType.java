@@ -47,7 +47,9 @@ public record WizardNpcType(Side side, List<Piece> outfit, List<String> faces, O
         AUROR("auror"),
         DARK("dark"),
         SNATCHER("snatcher"),
-        POACHER("poacher");
+        POACHER("poacher"),
+        /** Fights whoever asked for it and nobody else (Knockturn Alley's warlock). */
+        DUELLIST("duellist");
 
         public static final Codec<Side> CODEC = StringRepresentable.fromEnum(Side::values);
 

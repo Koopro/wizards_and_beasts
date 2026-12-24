@@ -91,6 +91,9 @@ public final class MinistryTrace {
      */
     public static void onUnforgivableUse(ServerPlayer caster, String spellId, @Nullable SpellCategory category,
                                          net.minecraft.world.entity.LivingEntity victim) {
+        if (victim instanceof at.koopro.wizardsandbeasts.entity.wizard.WagerWarlockEntity warlock) {
+            warlock.foul();
+        }
         SpellLaw law = SpellLawRegistry.lawFor(spellId, category);
         if (law.legalClass() == LegalClass.UNFORGIVABLE && !isPerson(victim)) {
             law = new SpellLaw(LegalClass.DARK, law.visibility(), java.util.Optional.empty());

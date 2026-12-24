@@ -572,6 +572,7 @@ public class ModModelProvider extends ModelProvider {
         iconInSlotModelInHand(itemModels, ConsumableItemRegistry.PUMPKIN_PASTY.get());
         itemModels.generateFlatItem(ConsumableItemRegistry.FIZZING_WHIZZBEE.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ConsumableItemRegistry.PEPPERMINT_TOAD.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ConsumableItemRegistry.BLOOD_LOLLIPOP.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ConsumableItemRegistry.CHOCOLATE_RASPBERRY_ICE_CREAM.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ConsumableItemRegistry.STRAWBERRY_PEANUT_BUTTER_ICE_CREAM.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ConsumableItemRegistry.ICE_CREAM_SUNDAE.get(), ModelTemplates.FLAT_ITEM);

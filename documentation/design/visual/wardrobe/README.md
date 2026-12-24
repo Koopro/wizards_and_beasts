@@ -508,6 +508,9 @@ Added 2026-12-24: `snatcher_armband` (charm slot; red cloth on the left upper ar
 canvas rucksack with a snare, `poacher_canvas`). No recipe: they belong to their wearers. New colours `field_umber`, `knit_umber`
 and `knit_moss` (bobble hat).
 
+Also added 2026-12-24: `pedlar_tray` (necklace slot; a wooden tray on a strap, `tray_wares`, and `tray_heads` for the seller of shrunken
+heads). New colours `master_umber` (master's mantle) and `gown_plum` (scholar's gown), dyed like their neighbours.
+
 ## Phase E3 — Remaining cuts (2026-11-04)
 
 `travel_coat_chest` (buttoned canvas duster under a short shoulder cape, satchel, patched elbows;

@@ -590,6 +590,14 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** What a player has had of Knockturn Alley: fortunes, wagers, the ink on their skin ({@code knockturn.KnockturnRecord}). */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.knockturn.KnockturnRecord>> KNOCKTURN =
+            ATTACHMENTS.register("knockturn", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.knockturn.KnockturnRecord.EMPTY)
+                    .serialize(at.koopro.wizardsandbeasts.knockturn.KnockturnRecord.CODEC.fieldOf("data"))
+                    .copyOnDeath()
+                    .build());
+
     /** Spell-trace retry waits and the Steady hand setting, kept across logouts and deaths. */
     public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.spell.learning.tracing.TraceMemory>> TRACE_MEMORY =
             ATTACHMENTS.register("trace_memory", () -> AttachmentType.builder(

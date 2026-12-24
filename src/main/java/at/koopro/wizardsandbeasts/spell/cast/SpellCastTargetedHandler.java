@@ -70,6 +70,9 @@ final class SpellCastTargetedHandler {
         LivingEntity target = SpellTargetHelper.findTargetedEntity(level, caster, effectiveRange);
 
         boolean successful = false;
+        if (at.koopro.wizardsandbeasts.knockturn.InkWard.fizzles(target, caster, spell)) {
+            return true; // cast and landed, and gone out on their skin
+        }
         if (target != null) {
             float damage = spell.getBaseDamage() * damageMultiplier;
 

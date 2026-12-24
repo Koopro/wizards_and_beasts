@@ -63,6 +63,8 @@ public class ClientSetup {
                 at.koopro.wizardsandbeasts.client.settlement.WizardNpcRenderer::new);
         event.registerEntityRenderer(ModEntities.POACHER.get(),
                 at.koopro.wizardsandbeasts.client.settlement.WizardNpcRenderer::new);
+        event.registerEntityRenderer(ModEntities.WAGER_WARLOCK.get(),
+                at.koopro.wizardsandbeasts.client.settlement.WizardNpcRenderer::new);
         event.registerEntityRenderer(ModEntities.WIZARDING_THROWN.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.DEMENTOR.get(), DementorRenderer::new);
         event.registerEntityRenderer(ModEntities.INFERIUS.get(), at.koopro.wizardsandbeasts.client.entity.InferiusRenderer::new);

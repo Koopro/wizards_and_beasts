@@ -51,6 +51,9 @@ class SettlementNpcSkinTest {
                 if (text.contains("\"entity\"")) {
                     continue; // drawn by its own entity (the goblin teller)
                 }
+                if (text.contains("\"faces\"")) {
+                    continue; // nobody in particular: KnockturnDataTest holds these to the common faces
+                }
                 String role = json.getFileName().toString().replace(".json", "");
                 Matcher m = NAME.matcher(text);
                 while (m.find()) {

@@ -45,7 +45,8 @@ public class SettlementNpcRenderer extends LivingEntityRenderer<SettlementNpcEnt
     public void extractRenderState(SettlementNpcEntity npc, NpcRenderState state, float partialTick) {
         super.extractRenderState(npc, state, partialTick);
         HumanoidMobRenderer.extractHumanoidRenderState(npc, state, partialTick, this.itemModelResolver);
-        state.skin = skin(npc.roleId(), npc.getCustomName());
+        state.skin = npc.face().isEmpty() ? skin(npc.roleId(), npc.getCustomName())
+                : Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "textures/entity/wizard/" + npc.face() + ".png");
         state.wear(npc, npc.worn());
     }
 

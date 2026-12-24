@@ -1,0 +1,652 @@
+{
+  "_comment": "Knockturn Alley's people (Chamber of Secrets ch. 4): eleven traders, five of them there at a time (knockturn/KnockturnShifts), who share one standing. Each keeps their own part: a good, a service and the bounties carry the desk they belong to. Ministry module only, and every deal may be seen, like the travelling fence's. Nothing sold here can be sold on for more: MarketDataTest and EconomyLoopTests hold every counter to that. The hooded stranger shows one ware a shift (npc_roles/knockturn_stranger.json has the odds).",
+  "module": "ministry",
+  "skin": "marauders_map",
+  "risk": {
+    "chance": 0.06,
+    "watch_radius": 16.0
+  },
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_roles": {
+      "wizards_and_beasts:knockturn_hag": [
+        "market"
+      ],
+      "wizards_and_beasts:knockturn_heads_man": [
+        "market"
+      ],
+      "wizards_and_beasts:knockturn_fence": [
+        "market"
+      ],
+      "wizards_and_beasts:knockturn_poisoner": [
+        "market"
+      ],
+      "wizards_and_beasts:knockturn_vampire": [
+        "market"
+      ],
+      "wizards_and_beasts:knockturn_banshee_hunter": [
+        "contracts",
+        "market"
+      ],
+      "wizards_and_beasts:knockturn_seer": [],
+      "wizards_and_beasts:knockturn_tattooist": [],
+      "wizards_and_beasts:knockturn_wand_fence": [
+        "market"
+      ],
+      "wizards_and_beasts:knockturn_warlock": [],
+      "wizards_and_beasts:knockturn_stranger": [
+        "market"
+      ],
+      "wizards_and_beasts:knockturn_passer_0": [],
+      "wizards_and_beasts:knockturn_passer_1": [],
+      "wizards_and_beasts:knockturn_passer_2": [],
+      "wizards_and_beasts:knockturn_passer_3": [],
+      "wizards_and_beasts:knockturn_passer_4": [],
+      "wizards_and_beasts:knockturn_passer_5": [],
+      "wizards_and_beasts:knockturn_passer_6": [],
+      "wizards_and_beasts:knockturn_passer_7": []
+    },
+    "host_reach": 6.0
+  },
+  "standing": {
+    "max_active": 2,
+    "board_size": 3,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "goods_traded",
+          "species": [
+            "wizards_and_beasts:knockturn_alley"
+          ]
+        },
+        "xp": 8,
+        "daily_cap": 40
+      }
+    ],
+    "ranks": [
+      {
+        "id": "stranger",
+        "xp": 0
+      },
+      {
+        "id": "known_face",
+        "xp": 100
+      },
+      {
+        "id": "regular",
+        "xp": 300,
+        "requires": [
+          {
+            "type": "contracts_completed",
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "contracts": [
+      {
+        "id": "ghoul_attic",
+        "min_rank": "stranger",
+        "duration_days": 5,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "wizards_and_beasts:ghoul_slime",
+          "count": 8
+        },
+        "reward": {
+          "knuts": 145,
+          "xp": 30
+        }
+      },
+      {
+        "id": "walking_dead",
+        "min_rank": "stranger",
+        "duration_days": 4,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:rotten_flesh",
+          "count": 24
+        },
+        "reward": {
+          "knuts": 116,
+          "xp": 25
+        }
+      },
+      {
+        "id": "hidebehind",
+        "min_rank": "stranger",
+        "duration_days": 8,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "wizards_and_beasts:hidebehind_claw",
+          "count": 1
+        },
+        "reward": {
+          "knuts": 203,
+          "xp": 40
+        }
+      },
+      {
+        "id": "acromantula",
+        "min_rank": "known_face",
+        "duration_days": 8,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "wizards_and_beasts:acromantula_venom",
+          "count": 1
+        },
+        "reward": {
+          "knuts": 667,
+          "xp": 50
+        }
+      },
+      {
+        "id": "king_of_serpents",
+        "min_rank": "known_face",
+        "duration_days": 12,
+        "cooldown_days": 2,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "wizards_and_beasts:basilisk_fang",
+          "count": 1
+        },
+        "reward": {
+          "knuts": 1450,
+          "xp": 90
+        }
+      }
+    ]
+  },
+  "services": [
+    {
+      "service": "wizards_and_beasts:camp_chart",
+      "desks": [
+        "wizards_and_beasts:knockturn_fence"
+      ],
+      "min_tier": "stranger",
+      "fee_knuts": 493
+    },
+    {
+      "service": "wizards_and_beasts:fortune",
+      "desks": [
+        "wizards_and_beasts:knockturn_seer"
+      ],
+      "min_tier": "stranger",
+      "fee_knuts": 87
+    },
+    {
+      "service": "wizards_and_beasts:ink_ward",
+      "desks": [
+        "wizards_and_beasts:knockturn_tattooist"
+      ],
+      "min_tier": "stranger",
+      "fee_knuts": 1972
+    },
+    {
+      "service": "wizards_and_beasts:wager_duel",
+      "desks": [
+        "wizards_and_beasts:knockturn_warlock"
+      ],
+      "min_tier": "stranger",
+      "fee_knuts": 493
+    },
+    {
+      "service": "wizards_and_beasts:second_hand_wand",
+      "desks": [
+        "wizards_and_beasts:knockturn_wand_fence"
+      ],
+      "min_tier": "stranger",
+      "fee_knuts": 1233
+    }
+  ],
+  "market": {
+    "half_life_days": 3.0,
+    "demand_bonus": 0.2,
+    "buys": [
+      {
+        "id": "beef",
+        "item": "minecraft:beef",
+        "price_knuts": 2,
+        "depth": 48,
+        "desks": [
+          "wizards_and_beasts:knockturn_hag"
+        ]
+      },
+      {
+        "id": "porkchop",
+        "item": "minecraft:porkchop",
+        "price_knuts": 2,
+        "depth": 48,
+        "desks": [
+          "wizards_and_beasts:knockturn_hag"
+        ]
+      },
+      {
+        "id": "mutton",
+        "item": "minecraft:mutton",
+        "price_knuts": 2,
+        "depth": 48,
+        "desks": [
+          "wizards_and_beasts:knockturn_hag"
+        ]
+      },
+      {
+        "id": "chicken",
+        "item": "minecraft:chicken",
+        "price_knuts": 1,
+        "depth": 48,
+        "desks": [
+          "wizards_and_beasts:knockturn_hag"
+        ]
+      },
+      {
+        "id": "skeleton_skull",
+        "item": "minecraft:skeleton_skull",
+        "price_knuts": 58,
+        "depth": 6,
+        "desks": [
+          "wizards_and_beasts:knockturn_heads_man"
+        ]
+      },
+      {
+        "id": "zombie_head",
+        "item": "minecraft:zombie_head",
+        "price_knuts": 58,
+        "depth": 6,
+        "desks": [
+          "wizards_and_beasts:knockturn_heads_man"
+        ]
+      },
+      {
+        "id": "artefacts",
+        "kind": "treasure",
+        "condition": "any",
+        "rate": 0.7,
+        "depth": 6,
+        "desks": [
+          "wizards_and_beasts:knockturn_fence"
+        ]
+      },
+      {
+        "id": "stolen_wands",
+        "kind": "wand",
+        "condition": "stolen",
+        "price_knuts": 261,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:knockturn_fence"
+        ]
+      },
+      {
+        "id": "acromantula_venom",
+        "item": "wizards_and_beasts:acromantula_venom",
+        "price_knuts": 300,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:knockturn_poisoner"
+        ]
+      },
+      {
+        "id": "pukwudgie_venom_sac",
+        "item": "wizards_and_beasts:pukwudgie_venom_sac",
+        "price_knuts": 87,
+        "depth": 6,
+        "desks": [
+          "wizards_and_beasts:knockturn_poisoner"
+        ]
+      },
+      {
+        "id": "hidebehind_claw",
+        "item": "wizards_and_beasts:hidebehind_claw",
+        "price_knuts": 130,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:knockturn_poisoner"
+        ]
+      },
+      {
+        "id": "erumpent_horn",
+        "item": "wizards_and_beasts:erumpent_horn",
+        "price_knuts": 190,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:knockturn_poisoner"
+        ]
+      },
+      {
+        "id": "basilisk_fang",
+        "item": "wizards_and_beasts:basilisk_fang",
+        "price_knuts": 1044,
+        "depth": 2,
+        "min_tier": "known_face",
+        "desks": [
+          "wizards_and_beasts:knockturn_poisoner"
+        ]
+      },
+      {
+        "id": "blood_lollipop",
+        "item": "wizards_and_beasts:blood_lollipop",
+        "price_knuts": 14,
+        "depth": 24,
+        "desks": [
+          "wizards_and_beasts:knockturn_vampire"
+        ]
+      },
+      {
+        "id": "salamander_blood",
+        "item": "wizards_and_beasts:salamander_blood",
+        "price_knuts": 30,
+        "depth": 16,
+        "desks": [
+          "wizards_and_beasts:knockturn_vampire"
+        ]
+      },
+      {
+        "id": "blood_replenishing_potion",
+        "item": "wizards_and_beasts:blood_replenishing_potion",
+        "price_knuts": 58,
+        "depth": 8,
+        "desks": [
+          "wizards_and_beasts:knockturn_vampire"
+        ]
+      },
+      {
+        "id": "wands_with_a_past",
+        "kind": "wand",
+        "condition": "stolen",
+        "price_knuts": 290,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:knockturn_wand_fence"
+        ]
+      },
+      {
+        "id": "spare_wands",
+        "kind": "wand",
+        "condition": "unbonded",
+        "price_knuts": 232,
+        "depth": 6,
+        "desks": [
+          "wizards_and_beasts:knockturn_wand_fence"
+        ]
+      }
+    ],
+    "sells": [
+      {
+        "id": "leech",
+        "item": "wizards_and_beasts:leech",
+        "price_knuts": 5,
+        "depth": 32,
+        "desks": [
+          "wizards_and_beasts:knockturn_hag"
+        ]
+      },
+      {
+        "id": "lacewing_flies",
+        "item": "wizards_and_beasts:lacewing_flies",
+        "price_knuts": 7,
+        "depth": 32,
+        "desks": [
+          "wizards_and_beasts:knockturn_hag"
+        ]
+      },
+      {
+        "id": "horned_slug",
+        "item": "wizards_and_beasts:horned_slug",
+        "price_knuts": 5,
+        "depth": 32,
+        "desks": [
+          "wizards_and_beasts:knockturn_hag"
+        ]
+      },
+      {
+        "id": "snake_fang",
+        "item": "wizards_and_beasts:snake_fang",
+        "price_knuts": 8,
+        "depth": 24,
+        "desks": [
+          "wizards_and_beasts:knockturn_hag"
+        ]
+      },
+      {
+        "id": "caterpillar",
+        "item": "wizards_and_beasts:caterpillar",
+        "price_knuts": 3,
+        "depth": 32,
+        "desks": [
+          "wizards_and_beasts:knockturn_hag"
+        ]
+      },
+      {
+        "id": "scarab_beetle",
+        "item": "wizards_and_beasts:scarab_beetle",
+        "price_knuts": 7,
+        "depth": 32,
+        "desks": [
+          "wizards_and_beasts:knockturn_hag"
+        ]
+      },
+      {
+        "id": "horklump_juice",
+        "item": "wizards_and_beasts:horklump_juice",
+        "price_knuts": 8,
+        "depth": 24,
+        "desks": [
+          "wizards_and_beasts:knockturn_hag"
+        ]
+      },
+      {
+        "id": "knotgrass",
+        "item": "wizards_and_beasts:knotgrass",
+        "price_knuts": 7,
+        "depth": 24,
+        "desks": [
+          "wizards_and_beasts:knockturn_hag"
+        ]
+      },
+      {
+        "id": "flesh_eating_slug_repellent",
+        "item": "wizards_and_beasts:flesh_eating_slug_repellent",
+        "price_knuts": 58,
+        "depth": 8,
+        "desks": [
+          "wizards_and_beasts:knockturn_hag"
+        ]
+      },
+      {
+        "id": "shrunken_head",
+        "item": "wizards_and_beasts:shrunken_head",
+        "price_knuts": 290,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:knockturn_heads_man"
+        ]
+      },
+      {
+        "id": "hanging_shrunken_head",
+        "item": "wizards_and_beasts:hanging_shrunken_head",
+        "price_knuts": 319,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:knockturn_heads_man"
+        ]
+      },
+      {
+        "id": "shrunken_heads",
+        "item": "wizards_and_beasts:shrunken_heads",
+        "price_knuts": 435,
+        "depth": 3,
+        "desks": [
+          "wizards_and_beasts:knockturn_heads_man"
+        ]
+      },
+      {
+        "id": "specimen_jars",
+        "item": "wizards_and_beasts:specimen_jars",
+        "price_knuts": 116,
+        "depth": 6,
+        "desks": [
+          "wizards_and_beasts:knockturn_heads_man"
+        ]
+      },
+      {
+        "id": "specimen_jars_murky",
+        "item": "wizards_and_beasts:specimen_jars_murky",
+        "price_knuts": 116,
+        "depth": 6,
+        "desks": [
+          "wizards_and_beasts:knockturn_heads_man"
+        ]
+      },
+      {
+        "id": "acromantula_venom",
+        "item": "wizards_and_beasts:acromantula_venom",
+        "price_knuts": 1044,
+        "depth": 2,
+        "weekly_limit": 2,
+        "desks": [
+          "wizards_and_beasts:knockturn_poisoner"
+        ]
+      },
+      {
+        "id": "boomslang_skin",
+        "item": "wizards_and_beasts:boomslang_skin",
+        "price_knuts": 261,
+        "depth": 4,
+        "weekly_limit": 3,
+        "desks": [
+          "wizards_and_beasts:knockturn_poisoner"
+        ]
+      },
+      {
+        "id": "bicorn_horn",
+        "item": "wizards_and_beasts:bicorn_horn",
+        "price_knuts": 319,
+        "depth": 4,
+        "weekly_limit": 3,
+        "desks": [
+          "wizards_and_beasts:knockturn_poisoner"
+        ]
+      },
+      {
+        "id": "pukwudgie_venom_sac",
+        "item": "wizards_and_beasts:pukwudgie_venom_sac",
+        "price_knuts": 203,
+        "depth": 4,
+        "weekly_limit": 4,
+        "desks": [
+          "wizards_and_beasts:knockturn_poisoner"
+        ]
+      },
+      {
+        "id": "hidebehind_claw",
+        "item": "wizards_and_beasts:hidebehind_claw",
+        "price_knuts": 319,
+        "depth": 3,
+        "weekly_limit": 2,
+        "desks": [
+          "wizards_and_beasts:knockturn_poisoner"
+        ]
+      },
+      {
+        "id": "erumpent_horn",
+        "item": "wizards_and_beasts:erumpent_horn",
+        "price_knuts": 725,
+        "depth": 2,
+        "weekly_limit": 2,
+        "desks": [
+          "wizards_and_beasts:knockturn_poisoner"
+        ]
+      },
+      {
+        "id": "salamander_blood",
+        "item": "wizards_and_beasts:salamander_blood",
+        "price_knuts": 58,
+        "depth": 8,
+        "desks": [
+          "wizards_and_beasts:knockturn_poisoner"
+        ]
+      },
+      {
+        "id": "earmuffs",
+        "item": "wizards_and_beasts:earmuffs",
+        "price_knuts": 87,
+        "depth": 4,
+        "desks": [
+          "wizards_and_beasts:knockturn_banshee_hunter"
+        ]
+      },
+      {
+        "id": "sealed_casket",
+        "item": "wizards_and_beasts:sealed_casket",
+        "price_knuts": 1479,
+        "depth": 1,
+        "weekly_limit": 1,
+        "desks": [
+          "wizards_and_beasts:knockturn_stranger"
+        ]
+      },
+      {
+        "id": "dark_mirror",
+        "item": "wizards_and_beasts:dark_mirror",
+        "price_knuts": 696,
+        "depth": 1,
+        "weekly_limit": 1,
+        "desks": [
+          "wizards_and_beasts:knockturn_stranger"
+        ]
+      },
+      {
+        "id": "blood_pact_vial",
+        "item": "wizards_and_beasts:blood_pact_vial",
+        "price_knuts": 986,
+        "depth": 1,
+        "weekly_limit": 1,
+        "desks": [
+          "wizards_and_beasts:knockturn_stranger"
+        ]
+      },
+      {
+        "id": "opal_necklace",
+        "item": "wizards_and_beasts:opal_necklace",
+        "price_knuts": 1479,
+        "depth": 1,
+        "weekly_limit": 1,
+        "desks": [
+          "wizards_and_beasts:knockturn_stranger"
+        ]
+      },
+      {
+        "id": "hand_of_glory",
+        "item": "wizards_and_beasts:hand_of_glory",
+        "price_knuts": 1972,
+        "depth": 1,
+        "weekly_limit": 1,
+        "desks": [
+          "wizards_and_beasts:knockturn_stranger"
+        ]
+      },
+      {
+        "id": "norwegian_ridgeback_egg",
+        "item": "wizards_and_beasts:norwegian_ridgeback_egg",
+        "price_knuts": 14790,
+        "depth": 1,
+        "weekly_limit": 1,
+        "desks": [
+          "wizards_and_beasts:knockturn_stranger"
+        ]
+      }
+    ]
+  }
+}

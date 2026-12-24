@@ -1,0 +1,38 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_poisoner.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:potioneer_coat_chest",
+      "livery": "wizards_and_beasts:potioneer_bottle"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_poisoner.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_poisoner.greet.gloves"
+    }
+  ],
+  "topics": [
+    {
+      "id": "licence",
+      "label": "npc.wizards_and_beasts.knockturn_poisoner.topic.licence",
+      "reply": "npc.wizards_and_beasts.knockturn_poisoner.reply.licence"
+    },
+    {
+      "id": "venom",
+      "label": "npc.wizards_and_beasts.knockturn_poisoner.topic.venom",
+      "reply": "npc.wizards_and_beasts.knockturn_poisoner.reply.venom"
+    },
+    {
+      "id": "antidote",
+      "label": "npc.wizards_and_beasts.knockturn_poisoner.topic.antidote",
+      "reply": "npc.wizards_and_beasts.knockturn_poisoner.reply.antidote"
+    }
+  ]
+}

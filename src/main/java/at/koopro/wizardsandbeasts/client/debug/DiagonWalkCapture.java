@@ -276,10 +276,114 @@ public final class DiagonWalkCapture {
 
     private static final List<Step> KEEPERS = keepers();
 
+    /** The day or night, from now on, on which everybody of {@code roles} stands in Knockturn Alley: the clock is set to it. */
+    private static void knockturnShift(ServerPlayer p, boolean night, String... roles) {
+        ServerLevel overworld = p.level().getServer().overworld();
+        for (long day = 0; day < 4000; day++) {
+            long time = day * 24000L + (night ? 18000 : 6000);
+            var shift = at.koopro.wizardsandbeasts.knockturn.KnockturnShifts.at(overworld.getSeed(), time);
+            if (java.util.stream.Stream.of(roles).allMatch(shift::has)) {
+                overworld.setDayTime(time);
+                LOGGER.info("Diagon walk: Knockturn Alley on day {}: {}", day, shift);
+                return;
+            }
+        }
+        LOGGER.warn("Diagon walk: never a shift with {}", List.of(roles));
+    }
+
+    private static List<at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity>
+            knockturnPeople(ServerPlayer p) {
+        return p.level().getEntitiesOfClass(at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity.class,
+                new net.minecraft.world.phys.AABB(DiagonAlley.ORIGIN.offset(46, 5, 24)).expandTowards(6, 6, 46),
+                at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity::isVisitor);
+    }
+
+    private static void logKnockturn(ServerPlayer p) {
+        LOGGER.info("Diagon walk: Knockturn Alley at {}: {}", p.level().getServer().overworld().getDayTime(),
+                knockturnPeople(p).stream().map(npc -> npc.roleId() + " " + npc.blockPosition().subtract(DiagonAlley.ORIGIN)
+                        .toShortString()).toList());
+    }
+
+    /** Before one of the lane's traders, three blocks off, or close enough to talk to them. */
+    private static void beforeTrader(ServerPlayer p, String role, boolean talk) {
+        var npc = knockturnPeople(p).stream().filter(one -> one.roleId().endsWith(role)).findFirst().orElse(null);
+        if (npc == null) {
+            LOGGER.warn("Diagon walk: no {} in the lane", role);
+            return;
+        }
+        Vec3 out = Vec3.directionFromRotation(0f, npc.facing()).scale(2.0);
+        turn(p, npc.position().add(out), npc.getEyePosition().subtract(0, 0.4, 0));
+        if (talk) {
+            LOGGER.info("Diagon walk: {} answers {}", role, p.interactOn(npc, net.minecraft.world.InteractionHand.MAIN_HAND));
+        }
+    }
+
+    /** Knockturn Alley's people by day and by night, their boards, and the warlock's duel. */
+    private static List<Step> knockturn() {
+        List<Step> steps = new java.util.ArrayList<>(List.of(
+                new Step("", 100, DiagonWalkCapture::findPub),
+                new Step("", 25, p -> lookPub(p, 2, 1, 1, 180f)),
+                new Step("", 5, p -> knockturnShift(p, false, "knockturn_warlock", "knockturn_hag", "knockturn_heads_man")),
+                new Step("", 110, DiagonWalkCapture::useBackDoor),
+                new Step("", 80, p -> lookPocket(p, 49.5, 7, 30.5, 0f, 0f)),
+                new Step("", 5, DiagonWalkCapture::logKnockturn),
+                new Step("", 40, p -> lookPocket(p, 49.5, 7, 41.5, 0f, 2f)),
+                new Step("knockturn_day_north", 10, p -> {}),
+                new Step("", 40, p -> lookPocket(p, 49.5, 7, 68.5, 180f, 2f)),
+                new Step("knockturn_day_south", 10, p -> {})));
+        for (String role : List.of("knockturn_hag", "knockturn_heads_man")) {
+            steps.add(new Step("", 40, p -> beforeTrader(p, role, false)));
+            steps.add(new Step(role, 5, p -> {}));
+            steps.add(new Step("", 30, p -> beforeTrader(p, role, true)));
+            steps.add(new Step(role + "_board", 5, p -> {}));
+        }
+        steps.addAll(List.of(
+                // The duel, as a player asks for it.
+                new Step("", 20, p -> {
+                    p.level().getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+                    p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+                    p.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.VAULT_DATA.get()).depositGalleons(5);
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.core.registries.BuiltInRegistries
+                            .ITEM.stream().filter(item -> item instanceof at.koopro.wizardsandbeasts.item.wand.WandItem)
+                            .findFirst().map(net.minecraft.world.item.ItemStack::new).orElseThrow());
+                    beforeTrader(p, "knockturn_warlock", true);
+                }),
+                new Step("knockturn_warlock_board", 5, p -> {}),
+                new Step("", 70, p -> LOGGER.info("Diagon walk: duel {}", at.koopro.wizardsandbeasts.location.LocationProgression
+                        .useService(p, at.koopro.wizardsandbeasts.knockturn.KnockturnAlley.LOCATION,
+                                Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "wager_duel")))),
+                new Step("knockturn_duel_a", 8, p -> {}),
+                new Step("knockturn_duel_b", 8, p -> {}),
+                new Step("knockturn_duel_c", 8, p -> {}),
+                new Step("knockturn_duel_d", 8, p -> {}),
+                new Step("knockturn_duel_e", 8, p -> {}),
+                // Off, the shift changes unseen, and back by night.
+                new Step("", 80, p -> lookPocket(p, 80.5, 7, 25.0, 90f, 0f)),
+                new Step("", 100, p -> knockturnShift(p, true, "knockturn_vampire", "knockturn_stranger", "knockturn_seer")),
+                new Step("", 40, p -> {
+                    p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+                    lookPocket(p, 49.5, 7, 41.5, 0f, 2f);
+                }),
+                new Step("", 5, DiagonWalkCapture::logKnockturn),
+                new Step("knockturn_night_north", 10, p -> {}),
+                new Step("", 40, p -> lookPocket(p, 49.5, 7, 68.5, 180f, 2f)),
+                new Step("knockturn_night_south", 10, p -> {}),
+                new Step("", 40, p -> beforeTrader(p, "knockturn_vampire", false)),
+                new Step("knockturn_vampire", 5, p -> {}),
+                new Step("", 30, p -> beforeTrader(p, "knockturn_stranger", true)),
+                new Step("knockturn_stranger_board", 5, p -> {}),
+                new Step("", 30, p -> beforeTrader(p, "knockturn_seer", true)),
+                new Step("knockturn_seer_board", 5, p -> {})));
+        return List.copyOf(steps);
+    }
+
+    private static final List<Step> KNOCKTURN = knockturn();
+
     private static final List<Step> SCRIPT = switch (System.getenv().getOrDefault("WB_DIAGON_WALK", "")) {
         case "find" -> FIND;
         case "verify" -> VERIFY;
         case "keepers" -> KEEPERS;
+        case "knockturn" -> KNOCKTURN;
         default -> WALK;
     };
     private static net.minecraft.world.level.block.Rotation rotation = net.minecraft.world.level.block.Rotation.NONE;

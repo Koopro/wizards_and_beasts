@@ -1,0 +1,62 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_stranger.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:ritual_robe_chest"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_stranger.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_stranger.greet.one"
+    }
+  ],
+  "topics": [
+    {
+      "id": "who",
+      "label": "npc.wizards_and_beasts.knockturn_stranger.topic.who",
+      "reply": "npc.wizards_and_beasts.knockturn_stranger.reply.who"
+    },
+    {
+      "id": "dragon",
+      "label": "npc.wizards_and_beasts.knockturn_stranger.topic.dragon",
+      "reply": "npc.wizards_and_beasts.knockturn_stranger.reply.dragon"
+    }
+  ],
+  "shop": {
+    "carry": 1.0,
+    "stock": 1,
+    "goods": {
+      "sealed_casket": {
+        "carry": 1.0,
+        "stock": 1
+      },
+      "dark_mirror": {
+        "carry": 0.8,
+        "stock": 1
+      },
+      "blood_pact_vial": {
+        "carry": 0.5,
+        "stock": 1
+      },
+      "opal_necklace": {
+        "carry": 0.4,
+        "stock": 1
+      },
+      "hand_of_glory": {
+        "carry": 0.25,
+        "stock": 1
+      },
+      "norwegian_ridgeback_egg": {
+        "carry": 0.04,
+        "stock": 1
+      }
+    }
+  }
+}

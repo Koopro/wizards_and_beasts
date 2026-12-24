@@ -20,7 +20,7 @@ public final class HandWrittenLoot {
             "horned_serpent", "household_elf", "hungarian_horntail", "inferius", "lobalug", "matagot", "mooncalf",
             "murtlap", "niffler", "norwegian_ridgeback", "occamy", "peeves", "peruvian_vipertooth", "phoenix",
             "poacher", "pukwudgie", "romanian_longhorn", "rougarou", "runespoor", "snatcher", "streeler", "swedish_short_snout", "thestral",
-            "three_headed_dog", "thunderbird", "troll", "ukrainian_ironbelly", "unicorn", "wampus_cat", "werewolf",
+            "three_headed_dog", "thunderbird", "troll", "ukrainian_ironbelly", "unicorn", "wager_warlock", "wampus_cat", "werewolf",
             "yeti");
 
     private HandWrittenLoot() {}

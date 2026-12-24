@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.settlement.npc;
 
+import at.koopro.wizardsandbeasts.artefact.erised.ErisedService;
 import at.koopro.wizardsandbeasts.entity.wizard.WizardCasting;
 import at.koopro.wizardsandbeasts.location.LocationProgression;
 import at.koopro.wizardsandbeasts.location.RoleHost;
@@ -16,6 +17,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -40,8 +42,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -68,9 +72,15 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
     public static final int COUNTER_RADIUS = 2;
     /** How long they stand and listen after being spoken to. */
     private static final int LISTEN_TICKS = 200;
+    /** The same for somebody who was only passing. */
+    private static final int BYSTANDER_TICKS = 60;
 
     /** The role's id. Synced because the client picks the skin from it. */
     private static final EntityDataAccessor<String> DATA_ROLE =
+            SynchedEntityData.defineId(SettlementNpcEntity.class, EntityDataSerializers.STRING);
+
+    /** A common face, for a role that names some; empty for a person with a skin of their own. */
+    private static final EntityDataAccessor<String> DATA_FACE =
             SynchedEntityData.defineId(SettlementNpcEntity.class, EntityDataSerializers.STRING);
 
     /** The role's outfit. Synced because roles are server data; not saved, the role's file says it. */
@@ -82,6 +92,10 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
             SynchedEntityData.defineId(SettlementNpcEntity.class, EntityDataSerializers.ITEM_STACK));
 
     private long listeningUntil;
+    /** Here for a while and never saved ({@link #visitor}); a visitor with a walk strolls over it, any other stands still. */
+    private boolean visitor;
+    private @Nullable BoundingBox walk;
+    private float facing;
 
     public SettlementNpcEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -122,6 +136,41 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         return npc;
     }
 
+    /**
+     * Somebody who is only here for a while: placed by whoever keeps count of them and never saved, so no reload can bring
+     * one twice. They stand on {@code feet} looking along {@code yaw}, or, given a {@code walk}, stroll over that ground.
+     */
+    public static @Nullable SettlementNpcEntity visitor(ServerLevelAccessor level, String role, BlockPos feet, float yaw,
+                                                        @Nullable BoundingBox walk) {
+        SettlementNpcEntity npc = keeper(level, role, feet, yaw);
+        if (npc != null) {
+            npc.visitor = true;
+            npc.walk = walk;
+            npc.facing = yaw;
+            if (walk != null) {
+                npc.clearHome();
+            }
+            if (npc.getNavigation() instanceof GroundPathNavigation ground) {
+                ground.setCanOpenDoors(false);
+            }
+        }
+        return npc;
+    }
+
+    public boolean isVisitor() {
+        return visitor;
+    }
+
+    /** The way they look when nobody holds their eye. */
+    public float facing() {
+        return facing;
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return !visitor && super.shouldBeSaved();
+    }
+
     @Override
     protected PathNavigation createNavigation(Level level) {
         return new ShopkeeperNavigation(this, level);
@@ -137,6 +186,7 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_ROLE, "");
+        builder.define(DATA_FACE, "");
         DATA_WORN.forEach(piece -> builder.define(piece, ItemStack.EMPTY));
     }
 
@@ -152,7 +202,15 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
                 this.entityData.set(DATA_WORN.get(i),
                         i < role.outfit().size() ? role.outfit().get(i).stack() : ItemStack.EMPTY);
             }
+            if (!role.faces().contains(face())) {
+                this.entityData.set(DATA_FACE, role.faces().isEmpty() ? "" : Util.getRandom(role.faces(), getRandom()));
+            }
         }
+    }
+
+    /** The common face they were given, or empty. */
+    public String face() {
+        return this.entityData.get(DATA_FACE);
     }
 
     /** What they wear over their skin, in the order it is drawn. */
@@ -181,11 +239,15 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putString("Role", roleId());
+        if (!face().isEmpty()) {
+            output.putString("Face", face());
+        }
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
+        input.getString("Face").ifPresent(face -> this.entityData.set(DATA_FACE, face));
         input.getString("Role").ifPresent(this::setRoleId);
     }
 
@@ -195,9 +257,21 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         goalSelector.addGoal(1, new ListenGoal());
         goalSelector.addGoal(2, new OpenDoorGoal(this, true));
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 0.6));
-        goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.5));
+        goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.5) {
+            @Override
+            public boolean canUse() {
+                return !visitor && super.canUse();
+            }
+        });
+        goalSelector.addGoal(4, new WalkGoal());
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0f));
-        goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+        goalSelector.addGoal(6, new RandomLookAroundGoal(this) {
+            @Override
+            public boolean canUse() {
+                return (!visitor || walk != null) && super.canUse();
+            }
+        });
+        goalSelector.addGoal(7, new FaceOutGoal());
     }
 
     @Override
@@ -213,6 +287,16 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
             serverPlayer.sendSystemMessage(Component.translatable("npc.wizards_and_beasts.shady.busy", getDisplayName()));
             return InteractionResult.SUCCESS;
         }
+        if (role != null && role.bystander()) {
+            listeningUntil = level().getGameTime() + BYSTANDER_TICKS;
+            getNavigation().stop();
+            getLookControl().setLookAt(serverPlayer);
+            NpcRole.Line line = NpcTalk.greet(role, ErisedService.gazer(serverPlayer), getRandom().nextLong());
+            if (line != null) {
+                say(serverPlayer, Component.translatable(line.text()));
+            }
+            return InteractionResult.SUCCESS;
+        }
         listeningUntil = level().getGameTime() + LISTEN_TICKS;
         getNavigation().stop();
         if (ModuleManager.isEnabled(Module.SETTLEMENTS)) {
@@ -225,6 +309,11 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         serverPlayer.sendSystemMessage(Component.translatable("npc.wizards_and_beasts.closed", getDisplayName(),
                 SettlementNames.of(serverPlayer, this)));
         return InteractionResult.SUCCESS;
+    }
+
+    /** Says something to one player, in the chat, under their own name. */
+    public void say(ServerPlayer player, Component line) {
+        player.sendSystemMessage(Component.translatable("npc.wizards_and_beasts.says", getDisplayName(), line));
     }
 
     /** Whoever deals in the woods does not duel: struck by somebody, they are gone, and their goods with them. */
@@ -252,6 +341,60 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
     @Override
     public boolean canBeLeashed() {
         return false;
+    }
+
+    /** Up and down a stretch of ground, with a stop now and then. */
+    private final class WalkGoal extends Goal {
+
+        private int pause;
+
+        private WalkGoal() {
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return walk != null && --pause <= 0;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            BoundingBox ground = walk;
+            if (ground != null) {
+                int x = ground.minX() + getRandom().nextInt(ground.getXSpan());
+                int z = ground.minZ() + getRandom().nextInt(ground.getZSpan());
+                getNavigation().moveTo(x + 0.5, ground.minY(), z + 0.5, 0.5);
+            }
+        }
+
+        @Override
+        public void stop() {
+            pause = 20 + getRandom().nextInt(80);
+        }
+    }
+
+    /** Somebody who stands still looks across the lane again when nobody holds their eye. */
+    private final class FaceOutGoal extends Goal {
+
+        private FaceOutGoal() {
+            setFlags(EnumSet.of(Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return visitor && walk == null;
+        }
+
+        @Override
+        public void tick() {
+            Vec3 out = Vec3.directionFromRotation(0.0f, facing).scale(4.0).add(getEyePosition());
+            getLookControl().setLookAt(out.x, out.y, out.z);
+        }
     }
 
     /** Stands still and faces whoever spoke, rather than strolling out of reach of their own counter. */

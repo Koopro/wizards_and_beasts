@@ -1,0 +1,30 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_passer_5.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:master_mantle_chest",
+      "livery": "wizards_and_beasts:master_umber"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_passer_5.greet.0"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_passer_5.greet.1"
+    }
+  ],
+  "faces": [
+    "face_07",
+    "face_12",
+    "face_17",
+    "face_22",
+    "face_27",
+    "face_04"
+  ],
+  "bystander": true
+}

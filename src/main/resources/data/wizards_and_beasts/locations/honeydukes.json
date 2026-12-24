@@ -107,6 +107,12 @@
         "item": "wizards_and_beasts:droobles_best_blowing_gum",
         "price_knuts": 10,
         "depth": 24
+      },
+      {
+        "id": "blood_lollipop",
+        "item": "wizards_and_beasts:blood_lollipop",
+        "price_knuts": 20,
+        "depth": 16
       }
     ]
   }

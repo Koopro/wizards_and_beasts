@@ -24,8 +24,20 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public final class SettlementShops {
 
+    /** What stands behind a counter that does not sell without end. */
+    public interface Shelves {
+        /** Whether this counter has the good at all. */
+        boolean carries(String good);
+
+        int left(String good);
+
+        /** Takes {@code count} off the shelf. Called between the charge and the hand-over, once per trade. */
+        void take(String good, int count);
+    }
+
     /** A counter with shelves, for the length of one read or one trade. */
-    public record Counter(ServerLevel level, String site, long seed, Identifier location, NpcRole.Shop shop) {
+    public record Counter(ServerLevel level, String site, long seed, Identifier location, NpcRole.Shop shop)
+            implements Shelves {
 
         private SettlementData.@Nullable Shelf shelf(String good) {
             SettlementData.Site found = SettlementData.get(level).site(site);
@@ -36,15 +48,17 @@ public final class SettlementShops {
             return ShelfRules.capacity(seed, location.toString(), good, shop.rule(good).stock());
         }
 
+        @Override
         public boolean carries(String good) {
             return ShelfRules.carries(seed, location.toString(), good, shop.rule(good).carry());
         }
 
+        @Override
         public int left(String good) {
             return ShelfRules.left(shelf(good), capacity(good), shop.restockDays(), level.getGameTime());
         }
 
-        /** Takes {@code count} off the shelf. Called between the charge and the hand-over, once per trade. */
+        @Override
         public void take(String good, int count) {
             SettlementData.get(level).setShelf(site, location + "|" + good,
                     ShelfRules.after(shelf(good), capacity(good), shop.restockDays(), level.getGameTime(), count));
@@ -54,8 +68,11 @@ public final class SettlementShops {
     private SettlementShops() {}
 
     /** The shelves {@code player} stands at for this location, or null at any counter that has none. */
-    public static @Nullable Counter at(ServerPlayer player, Identifier location, LocationDefinition def) {
+    public static @Nullable Shelves at(ServerPlayer player, Identifier location, LocationDefinition def) {
         Entity host = LocationPresence.host(player, def);
+        if (host instanceof SettlementNpcEntity visitor && visitor.isVisitor()) {
+            return at.koopro.wizardsandbeasts.knockturn.KnockturnShelves.at(visitor);
+        }
         if (!(host instanceof SettlementNpcEntity npc) || npc.role() == null || npc.role().shop().isEmpty()
                 || !(npc.level() instanceof ServerLevel level) || !npc.hasData(ModAttachments.SETTLEMENT_POST.get())) {
             return null;

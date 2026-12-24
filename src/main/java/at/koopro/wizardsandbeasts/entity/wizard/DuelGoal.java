@@ -149,7 +149,7 @@ final class DuelGoal extends Goal {
             if (distance < BLOW_REACH + 1.0) {
                 return;
             }
-        } else if (distance < SWORD_REACH && blinkCooldown == 0 && !wizard.silenced()) {
+        } else if (distance < SWORD_REACH && blinkCooldown == 0 && !wizard.silenced() && wizard.apparates()) {
             blinkCooldown = BLINK_COOLDOWN;
             if (WizardCasting.blink(level, wizard, target.position(), 8.0, 13.0)) {
                 spellId = null;

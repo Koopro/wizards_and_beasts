@@ -40,7 +40,7 @@ class WardrobeRecipeTest {
 
     /** Issued by a career rank or taken from its wearers, never made: no base recipe on purpose. */
     private static final Set<String> ISSUED = Set.of("auror_robe_chest", "duty_belt", "master_mantle_chest",
-            "snatcher_armband", "poacher_pack");
+            "snatcher_armband", "poacher_pack", "pedlar_tray");
 
     /** Vanilla's armour shapes; a single-material wardrobe recipe in one of these would collide with it. */
     private static final List<List<String>> VANILLA_SHAPES = List.of(

@@ -1,0 +1,41 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_warlock.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:master_mantle_chest",
+      "livery": "wizards_and_beasts:master_umber"
+    },
+    {
+      "item": "wizards_and_beasts:leather_belt"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_warlock.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_warlock.greet.bow"
+    }
+  ],
+  "topics": [
+    {
+      "id": "rules",
+      "label": "npc.wizards_and_beasts.knockturn_warlock.topic.rules",
+      "reply": "npc.wizards_and_beasts.knockturn_warlock.reply.rules"
+    },
+    {
+      "id": "stake",
+      "label": "npc.wizards_and_beasts.knockturn_warlock.topic.stake",
+      "reply": "npc.wizards_and_beasts.knockturn_warlock.reply.stake"
+    },
+    {
+      "id": "warlock",
+      "label": "npc.wizards_and_beasts.knockturn_warlock.topic.warlock",
+      "reply": "npc.wizards_and_beasts.knockturn_warlock.reply.warlock"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_passer_2.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:ritual_robe_chest",
+      "livery": "wizards_and_beasts:ritual_ash"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_passer_2.greet.0"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_passer_2.greet.1"
+    }
+  ],
+  "faces": [
+    "face_14",
+    "face_19",
+    "face_24",
+    "face_01",
+    "face_06",
+    "face_11"
+  ],
+  "bystander": true
+}

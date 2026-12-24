@@ -1,0 +1,43 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_wand_fence.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:waistcoat_suit_chest",
+      "livery": "wizards_and_beasts:suit_plum",
+      "rank": 1
+    },
+    {
+      "item": "wizards_and_beasts:travel_hat",
+      "livery": "wizards_and_beasts:slate"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_wand_fence.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_wand_fence.greet.owner"
+    }
+  ],
+  "topics": [
+    {
+      "id": "choice",
+      "label": "npc.wizards_and_beasts.knockturn_wand_fence.topic.choice",
+      "reply": "npc.wizards_and_beasts.knockturn_wand_fence.reply.choice"
+    },
+    {
+      "id": "one",
+      "label": "npc.wizards_and_beasts.knockturn_wand_fence.topic.one",
+      "reply": "npc.wizards_and_beasts.knockturn_wand_fence.reply.one"
+    },
+    {
+      "id": "stolen",
+      "label": "npc.wizards_and_beasts.knockturn_wand_fence.topic.stolen",
+      "reply": "npc.wizards_and_beasts.knockturn_wand_fence.reply.stolen"
+    }
+  ]
+}

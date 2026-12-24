@@ -105,8 +105,12 @@ public final class LocationPresence {
 
     /** Whether the host the player stands at gives this service; true where no host decides it. */
     public static boolean gives(ServerPlayer player, LocationDefinition def, ServiceOffer offer) {
-        return offer.desks().isEmpty() || !(host(player, def) instanceof RoleHost host)
-                || offer.desks().contains(host.hostRole());
+        return has(player, def, offer.desks());
+    }
+
+    /** Whether the host the player stands at is one of {@code desks}; true for no desks and where no host decides it. */
+    public static boolean has(ServerPlayer player, LocationDefinition def, java.util.List<String> desks) {
+        return desks.isEmpty() || !(host(player, def) instanceof RoleHost host) || desks.contains(host.hostRole());
     }
 
     /** Whether the host the player stands at deals in {@code part} of the board; true where no host decides it. */

@@ -113,6 +113,11 @@ public final class MarketTrade {
                     LocationText.name(counter.location())).withStyle(ChatFormatting.RED));
             return Result.NOT_THERE;
         }
+        if (!LocationPresence.has(player, counter.def(), good.desks())) {
+            PlayerFeedback.actionBar(player, Component.translatable("location.wizards_and_beasts.other_desk")
+                    .withStyle(ChatFormatting.RED));
+            return Result.NOT_THERE;
+        }
         if (!good.minTier().isEmpty() && LocationProgression.tier(player, counter.location())
                 < counter.def().standing().rankIndex(good.minTier())) {
             PlayerFeedback.refuse(player, Component.translatable("market.wizards_and_beasts.refused"),
@@ -354,7 +359,7 @@ public final class MarketTrade {
             count = Math.min(count, left);
         }
         // At a settlement counter, what this shop has: global prices, its own shelves.
-        SettlementShops.Counter shelves = SettlementShops.at(player, location, counter.def());
+        SettlementShops.Shelves shelves = SettlementShops.at(player, location, counter.def());
         if (shelves != null) {
             int onShelf = shelves.carries(good.id()) ? shelves.left(good.id()) : 0;
             if (onShelf <= 0) {
@@ -488,6 +493,9 @@ public final class MarketTrade {
         PlayerMarketRecord record = player.getData(ModAttachments.MARKET_RECORD.get());
         DragotAcceptance policy = dragotPolicy(player, def);
         for (MarketGood good : market.buys()) {
+            if (!LocationPresence.has(player, def, good.desks())) {
+                continue; // somebody else's trade
+            }
             String key = MarketBook.key(location.toString(), MarketDefinition.Side.BUYS, good.id());
             double pressure = book.pressure(key, now, halfLife(market));
             boolean demand = inDemand(location, market, good, day);
@@ -511,9 +519,9 @@ public final class MarketTrade {
                     unlocked ? Component.empty() : Component.translatable("location.wizards_and_beasts.tier_required",
                             LocationText.tier(location, good.minTier())), 0, false));
         }
-        SettlementShops.Counter shelves = SettlementShops.at(player, location, def);
+        SettlementShops.Shelves shelves = SettlementShops.at(player, location, def);
         for (MarketGood good : market.sells()) {
-            if (shelves != null && !shelves.carries(good.id())) {
+            if (!LocationPresence.has(player, def, good.desks()) || shelves != null && !shelves.carries(good.id())) {
                 continue; // this hamlet's shop does not stock it; another might
             }
             String key = MarketBook.key(location.toString(), MarketDefinition.Side.SELLS, good.id());

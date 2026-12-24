@@ -444,6 +444,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add("item.wizards_and_beasts.fizzing_whizzbee.desc", "Honey candy that gives you a light spring in your step.");
         add("item.wizards_and_beasts.peppermint_toad", "Peppermint Toad");
         add("item.wizards_and_beasts.peppermint_toad.desc", "Minty chocolate sweet that leaves you feeling quick on your feet.");
+        add("item.wizards_and_beasts.blood_lollipop", "Blood-Flavoured Lollipop");
+        add("item.wizards_and_beasts.blood_lollipop.desc", "From the shelf of unusual tastes. Vampires like them.");
         add("item.wizards_and_beasts.dittany", "Dittany");
         add("item.wizards_and_beasts.dittany.desc", "Healing herb used in restorative remedies.");
         add("item.wizards_and_beasts.occamy_eggshell", "Occamy Eggshell");
@@ -1017,6 +1019,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("livery.wizards_and_beasts.suit_pinstripe", "Pinstripe");
         add("livery.wizards_and_beasts.master_crimson", "Crimson");
         add("livery.wizards_and_beasts.master_midnight", "Midnight");
+        add("livery.wizards_and_beasts.master_umber", "Umber");
         add("wardrobe.wizards_and_beasts.rank.healer_coat_chest.1", "Healer");
         add("wardrobe.wizards_and_beasts.rank.healer_coat_chest.2", "Senior Healer");
         add("wardrobe.wizards_and_beasts.rank.ministry_robe_chest.1", "Head of Office");
@@ -1036,6 +1039,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("item.wizards_and_beasts.poacher_pack.desc", "Canvas and old leather, with a snare hung at the side. It smells of something that was alive.");
         add("livery.wizards_and_beasts.snatcher_red", "Snatcher red");
         add("livery.wizards_and_beasts.poacher_canvas", "Worn canvas");
+        add("item.wizards_and_beasts.pedlar_tray", "Pedlar's Tray");
+        add("item.wizards_and_beasts.pedlar_tray.desc", "A wooden tray on a neck strap, with everything on it that no shop window would show.");
+        add("livery.wizards_and_beasts.tray_wares", "Odds and ends");
+        add("livery.wizards_and_beasts.tray_heads", "Shrunken heads");
         add("item.wizards_and_beasts.scarf", "Scarf");
         add("item.wizards_and_beasts.scarf.desc", "A knitted scarf. Stitched in a house's colours, it carries that house's stripes.");
         add("item.wizards_and_beasts.gloves", "Gloves");
@@ -1059,6 +1066,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("livery.wizards_and_beasts.moss", "Moss");
         add("livery.wizards_and_beasts.faculty", "Faculty");
         add("livery.wizards_and_beasts.faculty_potions", "Faculty of Potions");
+        add("livery.wizards_and_beasts.gown_plum", "Plum");
         add("wardrobe.wizards_and_beasts.rank.winter_uniform_chest.1", "Senior student (Year 4-7)");
         add("wardrobe.wizards_and_beasts.rank.winter_uniform_chest.2", "Graduate");
         add("wardrobe.wizards_and_beasts.rank.winter_uniform_chest.3", "Formal");

@@ -1,0 +1,44 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_hag.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:wizard_robe_chest",
+      "livery": "wizards_and_beasts:blighted"
+    },
+    {
+      "item": "wizards_and_beasts:wizard_hat"
+    },
+    {
+      "item": "wizards_and_beasts:pedlar_tray"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_hag.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_hag.greet.tray"
+    }
+  ],
+  "topics": [
+    {
+      "id": "nails",
+      "label": "npc.wizards_and_beasts.knockturn_hag.topic.nails",
+      "reply": "npc.wizards_and_beasts.knockturn_hag.reply.nails"
+    },
+    {
+      "id": "liver",
+      "label": "npc.wizards_and_beasts.knockturn_hag.topic.liver",
+      "reply": "npc.wizards_and_beasts.knockturn_hag.reply.liver"
+    },
+    {
+      "id": "slugs",
+      "label": "npc.wizards_and_beasts.knockturn_hag.topic.slugs",
+      "reply": "npc.wizards_and_beasts.knockturn_hag.reply.slugs"
+    }
+  ]
+}

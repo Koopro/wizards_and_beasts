@@ -109,6 +109,11 @@ public class SpellProjectileEntity extends ThrowableProjectile {
             discard();
             return;
         }
+        if (hit instanceof LivingEntity inked
+                && at.koopro.wizardsandbeasts.knockturn.InkWard.fizzles(inked, getOwner(), cachedSpell)) {
+            discard();
+            return;
+        }
 
         SpellProperties props = cachedSpell.getProperties();
 

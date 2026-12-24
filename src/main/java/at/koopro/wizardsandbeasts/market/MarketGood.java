@@ -39,13 +39,22 @@ import java.util.Optional;
  *                    picked at the full moon, CS10)
  * @param pet         for a pet carrier, the animal in it
  * @param livery      for a wearable, the livery it is sold in
+ * @param desks       the roles that deal in it, in a place kept by several ({@code ServiceOffer#desks}); empty for any host
  */
 @NullMarked
 public record MarketGood(String id, Kind kind, Optional<Identifier> item, Optional<String> brew, long priceKnuts,
                          float rate, int depth, String minTier, int weeklyLimit, Optional<String> condition,
                          Optional<String> spellBook,
                          Optional<at.koopro.wizardsandbeasts.brew.process.PrepForm> prep,
-                         Optional<at.koopro.wizardsandbeasts.item.pet.PetChoice> pet, Optional<Identifier> livery) {
+                         Optional<at.koopro.wizardsandbeasts.item.pet.PetChoice> pet, Optional<Identifier> livery,
+                         List<String> desks) {
+
+    public MarketGood {
+        desks = List.copyOf(desks);
+    }
+
+    /** Artefacts nobody has valued yet are worth this share of what a counter asks for them. */
+    private static final double ARTEFACT_SHARE = 0.5;
 
     /** Writes this good's brew, spell book, animal or livery onto a stack of its item. */
     public void stamp(net.minecraft.world.item.ItemStack stack) {
@@ -56,6 +65,14 @@ public record MarketGood(String id, Kind kind, Optional<Identifier> item, Option
         livery.ifPresent(l -> stack.set(at.koopro.wizardsandbeasts.registry.ModDataComponents.OUTFIT.get(),
                 new at.koopro.wizardsandbeasts.equipment.wardrobe.Outfit(livery, 0,
                         at.koopro.wizardsandbeasts.equipment.wardrobe.Outfit.Fit.TROUSERS)));
+        // A find over a counter is still cursed and unread, and worth less than was paid: otherwise it is a coin press.
+        if (stack.getItem() instanceof at.koopro.wizardsandbeasts.treasure.TreasureArtefactItem) {
+            at.koopro.wizardsandbeasts.treasure.TreasureArtefacts.set(stack,
+                    new at.koopro.wizardsandbeasts.treasure.TreasureArtefact(
+                            Identifier.fromNamespaceAndPath("wizards_and_beasts", "desert_tomb"),
+                            Optional.of(at.koopro.wizardsandbeasts.treasure.CurseKind.SEALING), 2, false,
+                            Math.round(priceKnuts * ARTEFACT_SHARE)));
+        }
     }
 
     /** What a good is. */
@@ -94,9 +111,11 @@ public record MarketGood(String id, Kind kind, Optional<Identifier> item, Option
             Codec.STRING.optionalFieldOf("spell_book").forGetter(MarketGood::spellBook),
             at.koopro.wizardsandbeasts.brew.process.PrepForm.CODEC.optionalFieldOf("prep").forGetter(MarketGood::prep),
             at.koopro.wizardsandbeasts.item.pet.PetChoice.CODEC.optionalFieldOf("pet").forGetter(MarketGood::pet),
-            Identifier.CODEC.optionalFieldOf("livery").forGetter(MarketGood::livery)
-    ).apply(i, (id, kind, item, brew, price, rate, depth, tier, limit, condition, spellBook, prep, pet, livery) ->
-            new MarketGood(id, kind, item, brew, price, rate, depth, tier, limit, condition, spellBook, prep, pet, livery)))
+            Identifier.CODEC.optionalFieldOf("livery").forGetter(MarketGood::livery),
+            Codec.STRING.listOf().optionalFieldOf("desks", List.of()).forGetter(MarketGood::desks)
+    ).apply(i, (id, kind, item, brew, price, rate, depth, tier, limit, condition, spellBook, prep, pet, livery, desks) ->
+            new MarketGood(id, kind, item, brew, price, rate, depth, tier, limit, condition, spellBook, prep, pet, livery,
+                    desks)))
             .validate(MarketGood::checked);
 
     private static DataResult<MarketGood> checked(MarketGood good) {

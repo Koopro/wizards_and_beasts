@@ -183,6 +183,7 @@ public class ModCreativeTabs {
                         output.accept(ConsumableItemRegistry.ICE_CREAM_SUNDAE.get());
                         output.accept(ConsumableItemRegistry.FIZZING_WHIZZBEE.get());
                         output.accept(ConsumableItemRegistry.PEPPERMINT_TOAD.get());
+                        output.accept(ConsumableItemRegistry.BLOOD_LOLLIPOP.get());
                         output.accept(ConsumableItemRegistry.DITTANY.get());
                         // Magizoology & materials
                         output.accept(ConsumableItemRegistry.OCCAMY_EGGSHELL.get());
@@ -416,6 +417,7 @@ public class ModCreativeTabs {
                         output.accept(outfit(ArmorItemRegistry.WIZARD_ROBE_CHEST.get(), "moss", 0));
                         output.accept(outfit(ArmorItemRegistry.SCHOLAR_GOWN_CHEST.get(), "faculty", 1));
                         output.accept(outfit(ArmorItemRegistry.SCHOLAR_GOWN_CHEST.get(), "faculty_potions", 1));
+                        output.accept(outfit(ArmorItemRegistry.SCHOLAR_GOWN_CHEST.get(), "gown_plum", 0));
                         output.accept(ArmorItemRegistry.TRAVEL_COAT_CHEST.get());
                         output.accept(outfit(ArmorItemRegistry.TRAVEL_COAT_CHEST.get(), "field_olive", 0));
                         output.accept(ArmorItemRegistry.HEALER_COAT_CHEST.get());
@@ -434,6 +436,7 @@ public class ModCreativeTabs {
                         output.accept(outfit(ArmorItemRegistry.FUR_MANTLE.get(), "fur_rose", 0));
                         output.accept(ArmorItemRegistry.MASTER_MANTLE_CHEST.get());
                         output.accept(outfit(ArmorItemRegistry.MASTER_MANTLE_CHEST.get(), "master_midnight", 0));
+                        output.accept(outfit(ArmorItemRegistry.MASTER_MANTLE_CHEST.get(), "master_umber", 0));
                         output.accept(ArmorItemRegistry.SCHOOL_CAPE.get());
                         for (String house : new String[]{"house_lion", "house_serpent", "house_eagle", "house_badger"}) {
                             output.accept(outfit(ArmorItemRegistry.SCHOOL_CAPE.get(), house, 0));
@@ -445,6 +448,8 @@ public class ModCreativeTabs {
                         output.accept(ArmorItemRegistry.DUTY_BELT.get());
                         output.accept(ArmorItemRegistry.SNATCHER_ARMBAND.get());
                         output.accept(ArmorItemRegistry.POACHER_PACK.get());
+                        output.accept(ArmorItemRegistry.PEDLAR_TRAY.get());
+                        output.accept(outfit(ArmorItemRegistry.PEDLAR_TRAY.get(), "tray_heads", 0));
                         output.accept(ArmorItemRegistry.SCARF.get());
                         for (String house : new String[]{"house_lion", "house_serpent", "house_eagle", "house_badger"}) {
                             output.accept(outfit(ArmorItemRegistry.SCARF.get(), house, 0));

@@ -24,6 +24,7 @@ public final class LocationServices {
         OllivanderServices.register(LocationServices::register);
         at.koopro.wizardsandbeasts.location.apothecary.ApothecaryServices.register(LocationServices::register);
         at.koopro.wizardsandbeasts.location.knockturn.FenceServices.register(LocationServices::register);
+        at.koopro.wizardsandbeasts.knockturn.KnockturnServices.register(LocationServices::register);
         at.koopro.wizardsandbeasts.ministry.licence.LicenceOffice.register(LocationServices::register);
         at.koopro.wizardsandbeasts.education.LessonServices.register(LocationServices::register);
         at.koopro.wizardsandbeasts.travel.TravelServices.register(LocationServices::register);

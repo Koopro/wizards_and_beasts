@@ -532,3 +532,20 @@ species gets look or ability work, add its table here first.
 | Snatchers leave Death Eaters and deep Dark wizards alone: both serve the same Ministry | INTERPRETATION | DH ch. 23 |
 | Snatchers and poachers leave each other alone; a poacher lets whoever keeps ten blocks away be | ORIGINAL DESIGN | |
 | The nine and three kinds, their ranks and manners | ORIGINAL DESIGN | |
+
+## Knockturn Alley's people (2026-12-24)
+
+| Claim | Class | Source |
+|---|---|---|
+| Shops and street sellers there offer shrunken heads, poisonous candles, what look like human fingernails and Flesh-Eating Slug Repellent | CANON | CoS ch. 4; https://www.hp-lexicon.org/?p=2561 |
+| An old witch with a tray of the fingernails speaks to Harry | CANON | CoS ch. 4 (from the book; not found again online on 2026-12-24) |
+| The alley leads off Diagon Alley and is given over to the Dark Arts | CANON | CoS ch. 4; https://www.harrypotter.com/fact-file/locations/knockturn-alley |
+| "Warlock" once meant a wizard trained in duelling and martial magic | OFFICIAL SUPPLEMENTARY | https://harry-potter-compendium.fandom.com/wiki/Warlock ; https://www.hp-lexicon.org/thing/warlock/ |
+| Blood-flavoured lollipops lie under "Unusual Tastes" at Honeydukes, for vampires as Hermione supposes | CANON | PoA ch. 10; https://www.hp-lexicon.org/?p=10512 |
+| Vampires cannot go out in daylight | OFFICIAL SUPPLEMENTARY | https://harry-potter-compendium.fandom.com/wiki/Vampire |
+| A tattooist in the alley, after a shop front called Markus Scarr's Indelible Tattoos | UNKNOWN | said to be film set dressing; no source found on 2026-12-24. The game does not use the name |
+| Ink that takes a spell a day | ORIGINAL DESIGN | |
+| Nothing stops the Killing Curse, and the rune stops none of the three Unforgivables | CANON / ORIGINAL DESIGN | GoF ch. 14 |
+| A wand that chose somebody else serves its buyer worse | CANON | DH ch. 24 |
+| Bounties on banshees and other dark creatures | INTERPRETATION | the Bandon Banshee and the witch with the hairy chin, CoS ch. 16 |
+| Shifts, passers-by, fortunes, the wager, every price | ORIGINAL DESIGN | |

@@ -249,6 +249,9 @@
     "wizards_and_beasts:poacher_pack": {
       "equipment_type": "back"
     },
+    "wizards_and_beasts:pedlar_tray": {
+      "equipment_type": "necklace"
+    },
     "wizards_and_beasts:scarf": {
       "equipment_type": "necklace"
     },

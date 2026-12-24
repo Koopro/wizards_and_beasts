@@ -1,0 +1,42 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_heads_man.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:wizard_robe_chest",
+      "livery": "wizards_and_beasts:robe_plum"
+    },
+    {
+      "item": "wizards_and_beasts:pedlar_tray",
+      "livery": "wizards_and_beasts:tray_heads"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_heads_man.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_heads_man.greet.head"
+    }
+  ],
+  "topics": [
+    {
+      "id": "origin",
+      "label": "npc.wizards_and_beasts.knockturn_heads_man.topic.origin",
+      "reply": "npc.wizards_and_beasts.knockturn_heads_man.reply.origin"
+    },
+    {
+      "id": "head",
+      "label": "npc.wizards_and_beasts.knockturn_heads_man.topic.head",
+      "reply": "npc.wizards_and_beasts.knockturn_heads_man.reply.head"
+    },
+    {
+      "id": "skulls",
+      "label": "npc.wizards_and_beasts.knockturn_heads_man.topic.skulls",
+      "reply": "npc.wizards_and_beasts.knockturn_heads_man.reply.skulls"
+    }
+  ]
+}

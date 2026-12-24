@@ -36,11 +36,14 @@ import java.util.Optional;
  * @param outfit    wearables from the wardrobe, drawn over the skin; none for a role whose clothes are painted on it
  * @param shady     keeps company with outlaws: no deals while those fight the customer, and struck once, they
  *                  Disapparate for good
+ * @param faces     common faces ({@code textures/entity/wizard/<face>.png}) one of which each of them is given, for
+ *                  people who are nobody in particular; none for a role with skins of its own
+ * @param bystander keeps nothing: spoken to, they say one of their greetings and that is all
  */
 @NullMarked
 public record NpcRole(Identifier location, Optional<Identifier> entity, List<String> names, List<Line> greetings,
                       List<Topic> topics, Optional<Shop> shop, List<WizardNpcType.Piece> outfit,
-                      boolean shady) {
+                      boolean shady, List<String> faces, boolean bystander) {
 
     /** As many pieces as an NPC can be drawn in. */
     public static final int MAX_OUTFIT = 5;
@@ -118,6 +121,8 @@ public record NpcRole(Identifier location, Optional<Identifier> entity, List<Str
             Topic.CODEC.listOf().optionalFieldOf("topics", List.of()).forGetter(NpcRole::topics),
             Shop.CODEC.optionalFieldOf("shop").forGetter(NpcRole::shop),
             WizardNpcType.Piece.CODEC.listOf(0, MAX_OUTFIT).optionalFieldOf("outfit", List.of()).forGetter(NpcRole::outfit),
-            Codec.BOOL.optionalFieldOf("shady", false).forGetter(NpcRole::shady)
+            Codec.BOOL.optionalFieldOf("shady", false).forGetter(NpcRole::shady),
+            Codec.STRING.listOf().optionalFieldOf("faces", List.of()).forGetter(NpcRole::faces),
+            Codec.BOOL.optionalFieldOf("bystander", false).forGetter(NpcRole::bystander)
     ).apply(i, NpcRole::new));
 }

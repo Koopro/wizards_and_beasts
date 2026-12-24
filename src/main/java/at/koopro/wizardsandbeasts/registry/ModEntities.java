@@ -112,6 +112,10 @@ public class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<at.koopro.wizardsandbeasts.entity.wizard.PoacherEntity>>
             POACHER = EntityHelper.register(ENTITY_TYPES, "poacher",
                     at.koopro.wizardsandbeasts.entity.wizard.PoacherEntity::new, MobCategory.MONSTER, 0.6f, 1.8f);
+    /** Knockturn Alley's warlock while he duels for money; at any other time he is a settlement NPC. */
+    public static final DeferredHolder<EntityType<?>, EntityType<at.koopro.wizardsandbeasts.entity.wizard.WagerWarlockEntity>>
+            WAGER_WARLOCK = EntityHelper.register(ENTITY_TYPES, "wager_warlock",
+                    at.koopro.wizardsandbeasts.entity.wizard.WagerWarlockEntity::new, MobCategory.MISC, 0.6f, 1.8f);
     static {
         EntityAttributeBindings.queue(AUROR,
                 at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity::createAttributes);
@@ -120,6 +124,8 @@ public class ModEntities {
         EntityAttributeBindings.queue(SNATCHER,
                 at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity::createAttributes);
         EntityAttributeBindings.queue(POACHER,
+                at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity::createAttributes);
+        EntityAttributeBindings.queue(WAGER_WARLOCK,
                 at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity::createAttributes);
     }
 

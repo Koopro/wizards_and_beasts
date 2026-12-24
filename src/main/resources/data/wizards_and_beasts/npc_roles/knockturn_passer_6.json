@@ -1,0 +1,34 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_passer_6.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:wizard_robe_chest",
+      "livery": "wizards_and_beasts:moss"
+    },
+    {
+      "item": "wizards_and_beasts:hood",
+      "livery": "wizards_and_beasts:hood_green"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_passer_6.greet.0"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_passer_6.greet.1"
+    }
+  ],
+  "faces": [
+    "face_14",
+    "face_19",
+    "face_24",
+    "face_01",
+    "face_06",
+    "face_11"
+  ],
+  "bystander": true
+}

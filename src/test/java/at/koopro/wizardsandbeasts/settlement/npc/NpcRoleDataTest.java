@@ -73,6 +73,8 @@ class NpcRoleDataTest {
         Set<String> settled = new HashSet<>(ALL.keySet());
         // The Ministry's people are the building's: MinistryBlueprintTest holds them to its posts.
         settled.removeIf(id -> id.startsWith("ministry_"));
+        // Knockturn Alley's come and go by shifts: KnockturnDataTest holds them to the list those are drawn from.
+        settled.removeIf(id -> id.startsWith("knockturn_"));
         assertEquals(Set.of("keeper", "wandmaker", "apothecary", "scholar", "teller", "borgin", "robemaker", "jokeshop",
                         // Hogsmeade's keepers (H3, 2026-11-25)
                         "honeydukes", "three_broomsticks", "hogs_head", "zonkos", "scrivenshafts",

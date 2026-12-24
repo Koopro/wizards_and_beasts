@@ -1,0 +1,41 @@
+{
+  "location": "wizards_and_beasts:knockturn_alley",
+  "names": [
+    "npc.wizards_and_beasts.knockturn_fence.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:waistcoat_suit_chest",
+      "rank": 1
+    },
+    {
+      "item": "wizards_and_beasts:travel_cloak"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.knockturn_fence.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.knockturn_fence.greet.trade"
+    }
+  ],
+  "topics": [
+    {
+      "id": "goods",
+      "label": "npc.wizards_and_beasts.knockturn_fence.topic.goods",
+      "reply": "npc.wizards_and_beasts.knockturn_fence.reply.goods"
+    },
+    {
+      "id": "snatchers",
+      "label": "npc.wizards_and_beasts.knockturn_fence.topic.snatchers",
+      "reply": "npc.wizards_and_beasts.knockturn_fence.reply.snatchers"
+    },
+    {
+      "id": "order",
+      "label": "npc.wizards_and_beasts.knockturn_fence.topic.order",
+      "reply": "npc.wizards_and_beasts.knockturn_fence.reply.order"
+    }
+  ]
+}

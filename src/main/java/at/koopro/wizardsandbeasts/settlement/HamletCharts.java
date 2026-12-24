@@ -96,7 +96,7 @@ public final class HamletCharts {
     }
 
     /** One tick's share of a walk: until it ends, the budget does, or it is waiting on the world. */
-    static void advance(SiteSearch.Walk walk, long deadline) {
+    public static void advance(SiteSearch.Walk walk, long deadline) {
         while (!walk.finished() && System.nanoTime() < deadline) {
             walk.step();
             if (walk.waiting()) {

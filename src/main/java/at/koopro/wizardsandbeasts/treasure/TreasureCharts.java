@@ -147,6 +147,12 @@ public final class TreasureCharts {
 
     /** The same search as {@link #nearest}, one cell at a time; null when {@code tag} has no walkable grid. */
     public static SiteSearch.@Nullable Walk walk(ServerLevel level, TagKey<Structure> tag, BlockPos origin, int rings) {
+        return walk(level, tag, origin, rings, site -> false);
+    }
+
+    /** As {@link #walk(ServerLevel, TagKey, BlockPos, int)}, walking past every site {@code passOver} rejects. */
+    public static SiteSearch.@Nullable Walk walk(ServerLevel level, TagKey<Structure> tag, BlockPos origin, int rings,
+                                                 java.util.function.Predicate<SiteSearch.Site> passOver) {
         var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(tag);
         if (structures.isEmpty()) {
             return null;
@@ -155,9 +161,12 @@ public final class TreasureCharts {
         for (Holder<Structure> holder : structures.get()) {
             for (StructurePlacement placement : state.getPlacementsForStructure(holder)) {
                 if (placement instanceof RandomSpreadStructurePlacement spread) {
+                    SiteSearch.Probe cells = new AskedCell(level, holder, spread, state);
                     return new SiteSearch.Walk(SectionPos.blockToSectionCoord(origin.getX()),
-                            SectionPos.blockToSectionCoord(origin.getZ()), spread.spacing(), rings,
-                            new AskedCell(level, holder, spread, state));
+                            SectionPos.blockToSectionCoord(origin.getZ()), spread.spacing(), rings, (grid, x, z) -> {
+                                SiteSearch.Site site = cells.at(grid, x, z);
+                                return site == null || site == SiteSearch.PENDING || !passOver.test(site) ? site : null;
+                            });
                 }
             }
         }
