@@ -999,6 +999,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add("item.wizards_and_beasts.master_mantle_chest.desc", "A heavy robe under a fur mantle, a brocade panel down the front.");
         add("livery.wizards_and_beasts.canvas_umber", "Umber canvas");
         add("livery.wizards_and_beasts.field_olive", "Field olive");
+        add("livery.wizards_and_beasts.field_umber", "Field umber");
+        add("livery.wizards_and_beasts.knit_umber", "Umber");
+        add("livery.wizards_and_beasts.knit_moss", "Moss");
         add("livery.wizards_and_beasts.ward_green", "Green ward");
         add("livery.wizards_and_beasts.ward_crimson", "Crimson ward");
         add("livery.wizards_and_beasts.ministry_plum", "Ministry plum");
@@ -1027,6 +1030,12 @@ public class ModLanguageProvider extends LanguageProvider {
         add("item.wizards_and_beasts.leather_belt.desc", "A plain leather belt with two pouches at the hips.");
         add("item.wizards_and_beasts.duty_belt", "Auror Duty Belt");
         add("item.wizards_and_beasts.duty_belt.desc", "Three phial loops across the front and a wand holster on the wand side.");
+        add("item.wizards_and_beasts.snatcher_armband", "Snatcher's Armband");
+        add("item.wizards_and_beasts.snatcher_armband.desc", "Red cloth, knotted on the left arm. Those who wear it are paid by the head.");
+        add("item.wizards_and_beasts.poacher_pack", "Poacher's Pack");
+        add("item.wizards_and_beasts.poacher_pack.desc", "Canvas and old leather, with a snare hung at the side. It smells of something that was alive.");
+        add("livery.wizards_and_beasts.snatcher_red", "Snatcher red");
+        add("livery.wizards_and_beasts.poacher_canvas", "Worn canvas");
         add("item.wizards_and_beasts.scarf", "Scarf");
         add("item.wizards_and_beasts.scarf.desc", "A knitted scarf. Stitched in a house's colours, it carries that house's stripes.");
         add("item.wizards_and_beasts.gloves", "Gloves");

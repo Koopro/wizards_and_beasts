@@ -28,7 +28,7 @@ import java.util.UUID;
 /**
  * An Auror: "a highly trained, specialised officer" who hunts Dark wizards (<i>Goblet of Fire</i> ch. 11, 14).
  *
- * <p>They leave ordinary people alone. They go for Dark wizards and the Inferi those raise, for whoever strikes one
+ * <p>They leave ordinary people alone. They go for Dark wizards, Snatchers, poachers and the Inferi Dark wizards raise, for whoever strikes one
  * of them, and for the one wizard they were sent to bring in ({@link #sendAfter}). They take people alive: their
  * spells never finish anybody. Beaten, they Disapparate instead of dying, and attacking one is a charge of its own.
  */
@@ -58,7 +58,8 @@ public class AurorEntity extends DuellingWizardEntity {
     protected void registerGoals() {
         super.registerGoals();
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, DarkWizardEntity.class, true));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, DuellingWizardEntity.class, true,
+                (wizard, level) -> !(wizard instanceof AurorEntity)));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, InferiusEntity.class, true));
     }
 

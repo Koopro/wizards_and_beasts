@@ -1,0 +1,23 @@
+{
+  "_comment": "One of a pack that hunts with the Snatchers. In human shape his bite wounds and slows; it makes nobody a werewolf (Bill Weasley, HBP ch. 29).",
+  "side": "snatcher",
+  "outfit": [
+    { "item": "wizards_and_beasts:travel_coat_chest", "livery": "wizards_and_beasts:coat_charcoal" },
+    { "item": "wizards_and_beasts:leather_belt", "livery": "wizards_and_beasts:leather_black" },
+    { "item": "wizards_and_beasts:snatcher_armband" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 12 },
+    { "spell": "wizards_and_beasts:stupefy", "weight": 6 }
+  ],
+  "faces": ["snatcher_werewolf"],
+  "health": 30.0,
+  "cast_interval": 60,
+  "shield": 0.15,
+  "scale": 1.08,
+  "weight": 3,
+  "manner": {
+    "melee": 5.0,
+    "speed": 0.33
+  }
+}

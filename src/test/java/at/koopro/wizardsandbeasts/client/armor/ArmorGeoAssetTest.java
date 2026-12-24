@@ -72,7 +72,7 @@ class ArmorGeoAssetTest {
 
     /** Accessories in their own Curios slots: belts, scarf and gloves on the body and arms, hats on the head. */
     private static final List<String> ACCESSORY_SETS =
-            List.of("leather_belt", "duty_belt", "scarf", "gloves", "professor_hat", "travel_hat");
+            List.of("leather_belt", "duty_belt", "snatcher_armband", "poacher_pack", "scarf", "gloves", "professor_hat", "travel_hat");
 
     /** Sets that only ever occupy the head slot. */
     private static final List<String> HEAD_SETS = List.of("wizard_hat", "sorting_hat", "death_eater_mask");

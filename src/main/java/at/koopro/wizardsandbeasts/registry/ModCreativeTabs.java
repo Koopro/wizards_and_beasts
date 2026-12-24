@@ -162,6 +162,8 @@ public class ModCreativeTabs {
                         output.accept(MiscItemRegistry.INFERIUS_SPAWN_EGG.get());
                         output.accept(MiscItemRegistry.AUROR_SPAWN_EGG.get());
                         output.accept(MiscItemRegistry.DARK_WIZARD_SPAWN_EGG.get());
+                        output.accept(MiscItemRegistry.SNATCHER_SPAWN_EGG.get());
+                        output.accept(MiscItemRegistry.POACHER_SPAWN_EGG.get());
 
                         // Wizarding World — food & drink
                         output.accept(ConsumableItemRegistry.BUTTERBEER.get());
@@ -350,6 +352,7 @@ public class ModCreativeTabs {
                         }
                         output.accept(ArmorItemRegistry.FIELD_COAT_CHEST.get());
                         output.accept(outfit(ArmorItemRegistry.FIELD_COAT_CHEST.get(), "field_olive", 0));
+                        output.accept(outfit(ArmorItemRegistry.FIELD_COAT_CHEST.get(), "field_umber", 0));
                         output.accept(ArmorItemRegistry.POTIONEER_COAT_CHEST.get());
                         output.accept(outfit(ArmorItemRegistry.POTIONEER_COAT_CHEST.get(), "potioneer_bottle", 0));
                         output.accept(outfit(ArmorItemRegistry.HEALER_COAT_CHEST.get(), "mungo_lime", 1));
@@ -378,6 +381,7 @@ public class ModCreativeTabs {
                         output.accept(outfit(ArmorItemRegistry.KNIT_JUMPER_CHEST.get(), "knit_navy", 0));
                         output.accept(outfit(ArmorItemRegistry.KNIT_JUMPER_CHEST.get(), "knit_mustard", 0));
                         output.accept(outfit(ArmorItemRegistry.KNIT_JUMPER_CHEST.get(), "knit_festive", 0));
+                        output.accept(outfit(ArmorItemRegistry.KNIT_JUMPER_CHEST.get(), "knit_umber", 0));
                         output.accept(outfit(ArmorItemRegistry.FOUNDER_ROBE_CHEST.get(), "house_serpent", 0));
                         output.accept(outfit(ArmorItemRegistry.FOUNDER_ROBE_CHEST.get(), "house_eagle", 0));
                         output.accept(outfit(ArmorItemRegistry.FOUNDER_ROBE_CHEST.get(), "house_badger", 0));
@@ -392,6 +396,7 @@ public class ModCreativeTabs {
                         output.accept(outfit(ArmorItemRegistry.BOBBLE_HAT.get(), "house_serpent", 0));
                         output.accept(outfit(ArmorItemRegistry.BOBBLE_HAT.get(), "house_eagle", 0));
                         output.accept(outfit(ArmorItemRegistry.BOBBLE_HAT.get(), "house_badger", 0));
+                        output.accept(outfit(ArmorItemRegistry.BOBBLE_HAT.get(), "knit_moss", 0));
                         output.accept(outfit(ArmorItemRegistry.BOBBLE_HAT.get(), "knit_festive", 0));
                         output.accept(outfit(ArmorItemRegistry.TRAVEL_CLOAK.get(), "cloak_forest", 0));
                         output.accept(outfit(ArmorItemRegistry.TRAVEL_CLOAK.get(), "cloak_burgundy", 0));
@@ -438,6 +443,8 @@ public class ModCreativeTabs {
                         output.accept(ArmorItemRegistry.LEATHER_BELT.get());
                         output.accept(outfit(ArmorItemRegistry.LEATHER_BELT.get(), "leather_black", 0));
                         output.accept(ArmorItemRegistry.DUTY_BELT.get());
+                        output.accept(ArmorItemRegistry.SNATCHER_ARMBAND.get());
+                        output.accept(ArmorItemRegistry.POACHER_PACK.get());
                         output.accept(ArmorItemRegistry.SCARF.get());
                         for (String house : new String[]{"house_lion", "house_serpent", "house_eagle", "house_badger"}) {
                             output.accept(outfit(ArmorItemRegistry.SCARF.get(), house, 0));

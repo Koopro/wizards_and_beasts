@@ -112,6 +112,14 @@ public final class MiscItemRegistry {
             ModItems.ITEMS.registerItem("dark_wizard_spawn_egg",
                     properties -> new SpawnEggItem(properties.spawnEgg(ModEntities.DARK_WIZARD.get())));
 
+    public static final DeferredItem<SpawnEggItem> SNATCHER_SPAWN_EGG =
+            ModItems.ITEMS.registerItem("snatcher_spawn_egg",
+                    properties -> new SpawnEggItem(properties.spawnEgg(ModEntities.SNATCHER.get())));
+
+    public static final DeferredItem<SpawnEggItem> POACHER_SPAWN_EGG =
+            ModItems.ITEMS.registerItem("poacher_spawn_egg",
+                    properties -> new SpawnEggItem(properties.spawnEgg(ModEntities.POACHER.get())));
+
     public static final DeferredItem<SpawnEggItem> AUGUREY_SPAWN_EGG =
             ModItems.ITEMS.registerItem("augurey_spawn_egg",
                     properties -> new SpawnEggItem(properties.spawnEgg(ModEntities.AUGUREY.get())));

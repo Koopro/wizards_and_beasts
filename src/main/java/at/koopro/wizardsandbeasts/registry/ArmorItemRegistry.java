@@ -160,6 +160,11 @@ public final class ArmorItemRegistry {
             props -> new AccessoryItem(props, "leather_belt", "leather_brown", ArmorType.CHESTPLATE));
     public static final DeferredItem<AccessoryItem> DUTY_BELT = ModItems.ITEMS.registerItem("duty_belt",
             props -> new AccessoryItem(props, "duty_belt", "auror_office", ArmorType.CHESTPLATE));
+    /** The red cloth of the films' Snatchers, on the left upper arm. */
+    public static final DeferredItem<AccessoryItem> SNATCHER_ARMBAND = ModItems.ITEMS.registerItem("snatcher_armband",
+            props -> new AccessoryItem(props, "snatcher_armband", "snatcher_red", ArmorType.CHESTPLATE));
+    public static final DeferredItem<AccessoryItem> POACHER_PACK = ModItems.ITEMS.registerItem("poacher_pack",
+            props -> new AccessoryItem(props, "poacher_pack", "poacher_canvas", ArmorType.CHESTPLATE));
     public static final DeferredItem<AccessoryItem> SCARF = ModItems.ITEMS.registerItem("scarf",
             props -> new AccessoryItem(props, "scarf", "school_plain", ArmorType.CHESTPLATE));
     public static final DeferredItem<AccessoryItem> GLOVES = ModItems.ITEMS.registerItem("gloves",
@@ -214,7 +219,7 @@ public final class ArmorItemRegistry {
             DEATH_EATER_ROBE_CHEST, DEATH_EATER_ROBE_LEGS, DEATH_EATER_ROBE_BOOTS,
             WIZARD_ROBE_CHEST, SCHOLAR_GOWN_CHEST, SCHOOL_CAPE, TRAVEL_CLOAK,
             TRAVEL_COAT_CHEST, HEALER_COAT_CHEST, MINISTRY_ROBE_CHEST, MASTER_MANTLE_CHEST,
-            LEATHER_BELT, DUTY_BELT, SCARF, GLOVES, PROFESSOR_HAT, TRAVEL_HAT, SPECTACLES,
+            LEATHER_BELT, DUTY_BELT, SNATCHER_ARMBAND, POACHER_PACK, SCARF, GLOVES, PROFESSOR_HAT, TRAVEL_HAT, SPECTACLES,
             DEATH_EATER_MASK, DEATH_EATER_MASK_1, DEATH_EATER_MASK_2,
             DEATH_EATER_MASK_3, DEATH_EATER_MASK_4, DEATH_EATER_MASK_5);
 

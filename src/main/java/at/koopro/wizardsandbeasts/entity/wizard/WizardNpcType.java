@@ -35,15 +35,19 @@ import java.util.Optional;
  * @param weight       how often this kind is drawn, relative to its side's others; 0 = only when named
  * @param minWanted    lowest {@code WantedLevel} ordinal this kind of Auror is sent against
  * @param callsInferi  raises two Inferi when hurt
+ * @param manner       how they move, strike and stand their ground
  */
 @NullMarked
 public record WizardNpcType(Side side, List<Piece> outfit, List<String> faces, Optional<Identifier> offhand,
                             List<SpellChoice> spells, float health, float power, int castInterval, float shield,
-                            float scale, int weight, int minWanted, boolean callsInferi) {
+                            float scale, int weight, int minWanted, boolean callsInferi,
+                            Manner manner) {
 
     public enum Side implements StringRepresentable {
         AUROR("auror"),
-        DARK("dark");
+        DARK("dark"),
+        SNATCHER("snatcher"),
+        POACHER("poacher");
 
         public static final Codec<Side> CODEC = StringRepresentable.fromEnum(Side::values);
 
@@ -57,6 +61,59 @@ public record WizardNpcType(Side side, List<Piece> outfit, List<String> faces, O
         public String getSerializedName() {
             return name;
         }
+
+        /**
+         * Whether these two leave each other alone: neither goes for the other, and a stray spell starts nothing.
+         * Snatchers work for the Death Eaters' Ministry and buy from poachers.
+         */
+        public boolean atPeaceWith(Side other) {
+            return this == other || this == SNATCHER && (other == DARK || other == POACHER)
+                    || other == SNATCHER && (this == DARK || this == POACHER);
+        }
+    }
+
+    /** When a wizard turns and runs from whoever they face. */
+    public enum Nerve implements StringRepresentable {
+        /** Stands and duels. */
+        STEADY("steady"),
+        /** Duels as long as somebody of their side stands near. */
+        IN_COMPANY("in_company"),
+        /** Runs from the start, and throws spells over the shoulder. */
+        NEVER("never");
+
+        public static final Codec<Nerve> CODEC = StringRepresentable.fromEnum(Nerve::values);
+
+        private final String name;
+
+        Nerve(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+    }
+
+    /**
+     * How a kind moves and fights besides casting.
+     *
+     * @param speed       walking speed
+     * @param followRange how far they notice somebody and keep after them
+     * @param melee       damage of a blow at arm's length; above 0 they walk up to whoever they fight
+     * @param nerve       when they run
+     */
+    public record Manner(float speed, float followRange, float melee, Nerve nerve) {
+
+        public static final Manner USUAL = new Manner(0.3f, 28.0f, 0.0f, Nerve.STEADY);
+
+        public static final Codec<Manner> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.floatRange(0.1f, 1.0f).optionalFieldOf("speed", USUAL.speed).forGetter(Manner::speed),
+                Codec.floatRange(4.0f, 64.0f).optionalFieldOf("follow_range", USUAL.followRange)
+                        .forGetter(Manner::followRange),
+                Codec.floatRange(0.0f, 40.0f).optionalFieldOf("melee", USUAL.melee).forGetter(Manner::melee),
+                Nerve.CODEC.optionalFieldOf("nerve", USUAL.nerve).forGetter(Manner::nerve)
+        ).apply(i, Manner::new));
     }
 
     /** A wearable as this kind wears it. */
@@ -107,6 +164,7 @@ public record WizardNpcType(Side side, List<Piece> outfit, List<String> faces, O
             Codec.floatRange(0.5f, 1.5f).optionalFieldOf("scale", 1.0f).forGetter(WizardNpcType::scale),
             Codec.intRange(0, 1000).optionalFieldOf("weight", 10).forGetter(WizardNpcType::weight),
             Codec.intRange(0, 4).optionalFieldOf("min_wanted", 0).forGetter(WizardNpcType::minWanted),
-            Codec.BOOL.optionalFieldOf("calls_inferi", false).forGetter(WizardNpcType::callsInferi)
+            Codec.BOOL.optionalFieldOf("calls_inferi", false).forGetter(WizardNpcType::callsInferi),
+            Manner.CODEC.optionalFieldOf("manner", Manner.USUAL).forGetter(WizardNpcType::manner)
     ).apply(i, WizardNpcType::new));
 }

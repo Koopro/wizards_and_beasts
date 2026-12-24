@@ -1,0 +1,20 @@
+{
+  "_comment": "Has the burns to show for it.",
+  "side": "poacher",
+  "outfit": [
+    { "item": "wizards_and_beasts:field_coat_chest", "livery": "wizards_and_beasts:field_umber" },
+    { "item": "wizards_and_beasts:gloves" },
+    { "item": "wizards_and_beasts:hood", "livery": "wizards_and_beasts:hood_brown" },
+    { "item": "wizards_and_beasts:poacher_pack" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:confringo", "weight": 9 },
+    { "spell": "wizards_and_beasts:stupefy", "weight": 9 },
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 6 }
+  ],
+  "faces": ["poacher_dragon"],
+  "health": 34.0,
+  "power": 0.95,
+  "cast_interval": 50,
+  "weight": 5
+}

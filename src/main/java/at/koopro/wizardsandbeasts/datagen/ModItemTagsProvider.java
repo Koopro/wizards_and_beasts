@@ -109,7 +109,8 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
                 MiscItemRegistry.AUGUREY_SPAWN_EGG.get(), MiscItemRegistry.MOONCALF_SPAWN_EGG.get(),
                 MiscItemRegistry.STREELER_SPAWN_EGG.get(), MiscItemRegistry.RUNESPOOR_SPAWN_EGG.get(),
                 MiscItemRegistry.HIDEBEHIND_SPAWN_EGG.get(), MiscItemRegistry.INFERIUS_SPAWN_EGG.get(),
-                MiscItemRegistry.AUROR_SPAWN_EGG.get(), MiscItemRegistry.DARK_WIZARD_SPAWN_EGG.get());
+                MiscItemRegistry.AUROR_SPAWN_EGG.get(), MiscItemRegistry.DARK_WIZARD_SPAWN_EGG.get(),
+                MiscItemRegistry.SNATCHER_SPAWN_EGG.get(), MiscItemRegistry.POACHER_SPAWN_EGG.get());
 
         // Wand cores sit with WANDS, not MAGIZOOLOGY: a core is only ever an input to wandmaking, and the
         // creative menu already files them under "Wand Cores".

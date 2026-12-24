@@ -504,6 +504,10 @@ Time-Turner (size 1); raising the slot to 2 is a data change if both should be w
 
 Sheets: `e2_accessories.jpg` (offline), `e2_ingame_accessories.jpg` (game, slim arms).
 
+Added 2026-12-24: `snatcher_armband` (charm slot; red cloth on the left upper arm, `snatcher_red`) and `poacher_pack` (back slot;
+canvas rucksack with a snare, `poacher_canvas`). No recipe: they belong to their wearers. New colours `field_umber`, `knit_umber`
+and `knit_moss` (bobble hat).
+
 ## Phase E3 — Remaining cuts (2026-11-04)
 
 `travel_coat_chest` (buttoned canvas duster under a short shoulder cape, satchel, patched elbows;

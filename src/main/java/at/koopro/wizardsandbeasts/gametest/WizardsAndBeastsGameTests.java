@@ -108,6 +108,7 @@ public final class WizardsAndBeastsGameTests {
         FiendfyreTests.contribute(registrar);
         ObliviatorTests.contribute(registrar);
         WizardDuelTests.contribute(registrar);
+        OutlawTests.contribute(registrar);
         AmortentiaTests.contribute(registrar);
         HealersWardTests.contribute(registrar);
         FormalDuelTests.contribute(registrar);

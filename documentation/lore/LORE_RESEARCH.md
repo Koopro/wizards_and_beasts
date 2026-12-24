@@ -519,3 +519,16 @@ Styles: brute melee · ambusher (waits then commits) · harrier (hit-and-withdra
 
 Anything not listed above or in the three earlier documents has not been researched with sources. Before a
 species gets look or ability work, add its table here first.
+
+## Snatchers and poachers (2026-12-24)
+
+| Claim | Class | Source |
+|---|---|---|
+| Snatchers are roaming gangs paid by the Ministry for rounding up Muggle-borns and blood traitors | CANON | DH ch. 19, 23; https://www.hp-lexicon.org/?p=16259 |
+| Scabior and Greyback are among those who catch Harry, Ron and Hermione | CANON | DH ch. 23; https://hp-lexicon.org/source/the-harry-potter-novels/dh/dh23 |
+| The strip of red cloth on the left arm | films only | https://harrypotter.fandom.com/wiki/Snatchers |
+| A werewolf's bite in human shape scars and leaves wolfish habits, but makes no werewolf (Bill Weasley) | CANON | HBP ch. 29; `CANON_PEOPLES.md` §1; https://harry-potter-compendium.fandom.com/wiki/Bill_Weasley |
+| The bite slows for four seconds | ORIGINAL DESIGN | |
+| Snatchers leave Death Eaters and deep Dark wizards alone: both serve the same Ministry | INTERPRETATION | DH ch. 23 |
+| Snatchers and poachers leave each other alone; a poacher lets whoever keeps ten blocks away be | ORIGINAL DESIGN | |
+| The nine and three kinds, their ranks and manners | ORIGINAL DESIGN | |

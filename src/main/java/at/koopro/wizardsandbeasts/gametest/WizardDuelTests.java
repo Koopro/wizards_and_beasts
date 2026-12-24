@@ -46,7 +46,7 @@ import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 public final class WizardDuelTests {
 
     /** Height above the test cell. The cells lie at -59 and the world ends at 319, so walls and floor must stay under 378. */
-    private static final int Y = 370;
+    static final int Y = 370;
     private static final int SIZE = 24;
     private static final int LONG = 900;
 
@@ -266,7 +266,7 @@ public final class WizardDuelTests {
         return wizard;
     }
 
-    private static void lease(GameTestHelper helper, Module... modules) {
+    static void lease(GameTestHelper helper, Module... modules) {
         for (Module module : modules) {
             WizardTestSupport.atEnd(helper, WizardTestSupport.leaseModule(module));
             helper.onEachTick(() -> keep(module));
@@ -277,24 +277,24 @@ public final class WizardDuelTests {
         WizardTestSupport.keepLeased(module);
     }
 
-    private static AurorEntity auror(GameTestHelper helper, String kind, int x, int z) {
+    static AurorEntity auror(GameTestHelper helper, String kind, int x, int z) {
         return become(helper.spawn(ModEntities.AUROR.get(), new BlockPos(x, Y, z)), kind);
     }
 
-    private static DarkWizardEntity dark(GameTestHelper helper, String kind, int x, int z) {
+    static DarkWizardEntity dark(GameTestHelper helper, String kind, int x, int z) {
         return become(helper.spawn(ModEntities.DARK_WIZARD.get(), new BlockPos(x, Y, z)), kind);
     }
 
-    private static <T extends DuellingWizardEntity> T become(T wizard, String kind) {
+    static <T extends DuellingWizardEntity> T become(T wizard, String kind) {
         wizard.become(id(kind));
         return wizard;
     }
 
-    private static Identifier id(String path) {
+    static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, path);
     }
 
-    private static ServerPlayer player(GameTestHelper helper, String name, int x, int z, GameType mode) {
+    static ServerPlayer player(GameTestHelper helper, String name, int x, int z, GameType mode) {
         ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, name, mode);
         WizardTestSupport.atEnd(helper, () -> WizardTestSupport.retire(helper, player));
         BlockPos at = helper.absolutePos(new BlockPos(x, Y, z));
@@ -303,7 +303,7 @@ public final class WizardDuelTests {
         return player;
     }
 
-    private static <T extends net.minecraft.world.entity.Entity> List<T> around(GameTestHelper helper, Class<T> type) {
+    static <T extends net.minecraft.world.entity.Entity> List<T> around(GameTestHelper helper, Class<T> type) {
         BlockPos min = helper.absolutePos(new BlockPos(-8, Y - 6, -8));
         BlockPos max = helper.absolutePos(new BlockPos(SIZE + 8, Y + 12, SIZE + 8));
         return helper.getLevel().getEntitiesOfClass(type, AABB.encapsulatingFullBlocks(min, max),
@@ -311,7 +311,7 @@ public final class WizardDuelTests {
     }
 
     /** A walled floor high up, chunks forced: room for a duel, and nothing for anybody to fall off. */
-    private static void stage(GameTestHelper helper) {
+    static void stage(GameTestHelper helper) {
         WizardTestSupport.forceChunks(helper, new BlockPos(-8, Y, -8), new BlockPos(SIZE + 8, Y, SIZE + 8));
         WizardTestSupport.atEnd(helper, () -> clearStage(helper));
         for (int x = 0; x <= SIZE; x++) {

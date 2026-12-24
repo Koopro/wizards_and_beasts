@@ -19,7 +19,7 @@ public final class HandWrittenLoot {
             "giant_squid", "golden_snidget", "granian", "hebridean_black", "hidebehind", "hippogriff",
             "horned_serpent", "household_elf", "hungarian_horntail", "inferius", "lobalug", "matagot", "mooncalf",
             "murtlap", "niffler", "norwegian_ridgeback", "occamy", "peeves", "peruvian_vipertooth", "phoenix",
-            "pukwudgie", "romanian_longhorn", "rougarou", "runespoor", "streeler", "swedish_short_snout", "thestral",
+            "poacher", "pukwudgie", "romanian_longhorn", "rougarou", "runespoor", "snatcher", "streeler", "swedish_short_snout", "thestral",
             "three_headed_dog", "thunderbird", "troll", "ukrainian_ironbelly", "unicorn", "wampus_cat", "werewolf",
             "yeti");
 

@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.entity.wizard;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.creature.bond.BondableBeast;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.entity.spell.SpellClashEntity;
 import at.koopro.wizardsandbeasts.entity.spell.SpellProjectileEntity;
@@ -23,6 +24,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -32,6 +34,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -73,6 +76,8 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
     public static final int MAX_PIECES = 5;
     /** How long somebody stays without a wand that was struck from their hand. */
     static final int REARM_TICKS = 160;
+    /** Within this distance somebody of their own side keeps a weak nerve up. */
+    private static final double COMPANY_RADIUS = 24.0;
     /** From the first jinx one shield can be raised every this many ticks. */
     private static final int SHIELD_COOLDOWN = 90;
     /** The shortest and longest a wizard holds their side of a spell clash, in ticks, before the wand gives. */
@@ -222,6 +227,8 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
         }
         base(Attributes.MAX_HEALTH, type.health());
         base(Attributes.SCALE, type.scale());
+        base(Attributes.MOVEMENT_SPEED, type.manner().speed());
+        base(Attributes.FOLLOW_RANGE, type.manner().followRange());
     }
 
     private void base(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
@@ -413,6 +420,35 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
         return false;
     }
 
+    /** Whether their nerve has gone: they run from {@code DuelGoal}'s target instead of standing up to it. */
+    public boolean runs() {
+        WizardNpcType kind = kind();
+        return kind != null && switch (kind.manner().nerve()) {
+            case STEADY -> false;
+            case NEVER -> true;
+            case IN_COMPANY -> level().getEntitiesOfClass(DuellingWizardEntity.class,
+                    getBoundingBox().inflate(COMPANY_RADIUS), other -> other != this && other.isAlive()
+                            && other.side() == side()).isEmpty();
+        };
+    }
+
+    /** A blow at arm's length. */
+    void strike(ServerLevel level, LivingEntity target, float damage) {
+        swing(InteractionHand.MAIN_HAND);
+        if (target.hurtServer(level, level.damageSources().mobAttack(this), damage)) {
+            wound(target);
+        }
+    }
+
+    /** What a blow of theirs leaves behind besides the hurt. */
+    protected void wound(LivingEntity target) {}
+
+    /** Somebody's pet or bonded creature. */
+    static boolean belongsToSomebody(LivingEntity creature) {
+        return creature instanceof BondableBeast beast && beast.bondOwner() != null
+                || creature instanceof TamableAnimal pet && pet.isTame();
+    }
+
     /** Whether a bolt of theirs flies past {@code other} instead of striking them. */
     public boolean sparesFromBolts(Entity other) {
         return other != getTarget() && isAlliedTo(other);
@@ -426,7 +462,7 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
     @Override
     protected boolean considersEntityAsAlly(Entity other) {
         return super.considersEntityAsAlly(other)
-                || other instanceof DuellingWizardEntity wizard && wizard.side() == side();
+                || other instanceof DuellingWizardEntity wizard && wizard.side().atPeaceWith(side());
     }
 
     @Override

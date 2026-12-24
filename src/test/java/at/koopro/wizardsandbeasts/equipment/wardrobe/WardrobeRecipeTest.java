@@ -38,8 +38,9 @@ class WardrobeRecipeTest {
     private static final Path ITEM_DEFINITIONS =
             Path.of("src", "generated", "resources", "assets", MOD, "items");
 
-    /** Issued by a career rank, never made: no base recipe on purpose. */
-    private static final Set<String> ISSUED = Set.of("auror_robe_chest", "duty_belt", "master_mantle_chest");
+    /** Issued by a career rank or taken from its wearers, never made: no base recipe on purpose. */
+    private static final Set<String> ISSUED = Set.of("auror_robe_chest", "duty_belt", "master_mantle_chest",
+            "snatcher_armband", "poacher_pack");
 
     /** Vanilla's armour shapes; a single-material wardrobe recipe in one of these would collide with it. */
     private static final List<List<String>> VANILLA_SHAPES = List.of(

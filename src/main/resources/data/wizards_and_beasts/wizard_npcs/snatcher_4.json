@@ -1,0 +1,15 @@
+{
+  "_comment": "A suit gone at the elbows.",
+  "side": "snatcher",
+  "outfit": [
+    { "item": "wizards_and_beasts:waistcoat_suit_chest", "livery": "wizards_and_beasts:suit_charcoal", "rank": 1 },
+    { "item": "wizards_and_beasts:scarf" },
+    { "item": "wizards_and_beasts:snatcher_armband" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:petrificus_totalus", "weight": 9 },
+    { "spell": "wizards_and_beasts:stupefy", "weight": 9 },
+    { "spell": "wizards_and_beasts:langlock", "weight": 7 },
+    { "spell": "wizards_and_beasts:expelliarmus", "weight": 7 }
+  ]
+}

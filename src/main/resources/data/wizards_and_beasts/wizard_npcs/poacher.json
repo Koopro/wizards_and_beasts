@@ -1,0 +1,17 @@
+{
+  "_comment": "Feathers, horn and hide, and no questions.",
+  "side": "poacher",
+  "outfit": [
+    { "item": "wizards_and_beasts:field_coat_chest", "livery": "wizards_and_beasts:field_olive" },
+    { "item": "wizards_and_beasts:travel_hat" },
+    { "item": "wizards_and_beasts:gloves" },
+    { "item": "wizards_and_beasts:poacher_pack" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:stupefy", "weight": 10 },
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 9 },
+    { "spell": "wizards_and_beasts:flipendo", "weight": 7 },
+    { "spell": "wizards_and_beasts:diffindo", "weight": 4 }
+  ],
+  "faces": ["poacher"]
+}

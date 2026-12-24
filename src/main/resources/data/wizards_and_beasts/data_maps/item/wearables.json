@@ -243,6 +243,12 @@
     "wizards_and_beasts:duty_belt": {
       "equipment_type": "belt"
     },
+    "wizards_and_beasts:snatcher_armband": {
+      "equipment_type": "trinket"
+    },
+    "wizards_and_beasts:poacher_pack": {
+      "equipment_type": "back"
+    },
     "wizards_and_beasts:scarf": {
       "equipment_type": "necklace"
     },

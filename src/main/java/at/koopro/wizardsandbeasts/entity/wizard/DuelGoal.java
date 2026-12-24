@@ -26,12 +26,19 @@ final class DuelGoal extends Goal {
     private static final int WINDUP = 12;
     private static final int BLINK_COOLDOWN = 160;
     private static final int CLOSE_IN_COOLDOWN = 40;
+    /** Arm's length, and the ticks between two blows. */
+    private static final double BLOW_REACH = 2.4;
+    private static final int BLOW_COOLDOWN = 25;
+    /** How often a weak nerve looks round for company. */
+    private static final int NERVE_CHECK = 10;
 
     private final DuellingWizardEntity wizard;
     private @Nullable String spellId;
     private int windup;
     private int cooldown;
     private int blinkCooldown;
+    private int blowCooldown;
+    private boolean running;
     private int side = 1;
     private int sideTicks;
 
@@ -54,6 +61,7 @@ final class DuelGoal extends Goal {
 
     @Override
     public void stop() {
+        running = false;
         spellId = null;
         windup = 0;
         wizard.setStance(DuellingWizardEntity.Stance.IDLE);
@@ -76,6 +84,9 @@ final class DuelGoal extends Goal {
         }
         if (blinkCooldown > 0) {
             blinkCooldown--;
+        }
+        if (blowCooldown > 0) {
+            blowCooldown--;
         }
         if (wizard.silenced()) {
             // The spell is lost with the breath it needed.
@@ -120,7 +131,25 @@ final class DuelGoal extends Goal {
             }
             return;
         }
-        if (distance < SWORD_REACH && blinkCooldown == 0 && !wizard.silenced()) {
+        if (wizard.tickCount % NERVE_CHECK == 0) {
+            running = wizard.runs();
+        }
+        boolean brawls = kind.manner().melee() > 0.0f;
+        if (running) {
+            retreat(target, distance);
+            if (kind.manner().nerve() != WizardNpcType.Nerve.NEVER || distance < NEAR) {
+                // Too frightened, or too close, to aim.
+                spellId = null;
+                windup = 0;
+                wizard.setStance(DuellingWizardEntity.Stance.IDLE);
+                return;
+            }
+        } else if (brawls && distance < FAR) {
+            closeToBlows(level, target, distance, kind.manner().melee());
+            if (distance < BLOW_REACH + 1.0) {
+                return;
+            }
+        } else if (distance < SWORD_REACH && blinkCooldown == 0 && !wizard.silenced()) {
             blinkCooldown = BLINK_COOLDOWN;
             if (WizardCasting.blink(level, wizard, target.position(), 8.0, 13.0)) {
                 spellId = null;
@@ -129,7 +158,9 @@ final class DuelGoal extends Goal {
                 return;
             }
         }
-        move(target, distance, sees);
+        if (!running && !(brawls && distance < FAR)) {
+            move(target, distance, sees);
+        }
         if (wizard.silenced()) {
             return;
         }
@@ -173,6 +204,21 @@ final class DuelGoal extends Goal {
         }
         wizard.getMoveControl().strafe(distance < NEAR ? -0.6f : distance > FAR - 3.0 ? 0.35f : 0.0f, side * 0.45f);
         wizard.setYRot(wizard.getYHeadRot());
+    }
+
+    /** Walks up to them, spell or no spell, and strikes when in reach. */
+    private void closeToBlows(ServerLevel level, LivingEntity target, double distance, float damage) {
+        if (distance > BLOW_REACH - 0.6) {
+            if (wizard.tickCount % 5 == 0 || wizard.getNavigation().isDone()) {
+                wizard.getNavigation().moveTo(target, 1.15);
+            }
+        } else {
+            wizard.getNavigation().stop();
+        }
+        if (distance <= BLOW_REACH && blowCooldown == 0 && !wizard.incapacitated()) {
+            blowCooldown = BLOW_COOLDOWN;
+            wizard.strike(level, target, damage);
+        }
     }
 
     private void retreat(LivingEntity target, double distance) {

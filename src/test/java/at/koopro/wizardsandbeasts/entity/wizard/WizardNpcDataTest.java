@@ -99,6 +99,42 @@ class WizardNpcDataTest {
     }
 
     @Test
+    void outlawsWearTheirMarkAndTakePeopleAlive() throws IOException {
+        List<String> alive = List.of("stupefy", "impedimenta", "petrificus_totalus", "expelliarmus", "langlock");
+        List<String> wrong = new ArrayList<>();
+        for (Map.Entry<String, JsonObject> entry : kinds().entrySet()) {
+            String side = entry.getValue().get("side").getAsString();
+            String mark = side.equals("snatcher") ? "snatcher_armband" : side.equals("poacher") ? "poacher_pack" : null;
+            if (mark == null) {
+                continue;
+            }
+            if (!entry.getValue().getAsJsonArray("outfit").toString().contains(NS + mark)) {
+                wrong.add(entry.getKey() + " wears no " + mark);
+            }
+            for (JsonElement choice : entry.getValue().getAsJsonArray("spells")) {
+                String spell = choice.getAsJsonObject().get("spell").getAsString().substring(NS.length());
+                if (side.equals("snatcher") && !alive.contains(spell) && !entry.getKey().equals("snatcher_chief")) {
+                    wrong.add(entry.getKey() + " casts " + spell);
+                }
+            }
+        }
+        assertTrue(wrong.isEmpty(), () -> String.join("\n", wrong));
+    }
+
+    @Test
+    void sidesAreAtPeaceBothWaysOrNotAtAll() {
+        for (WizardNpcType.Side one : WizardNpcType.Side.values()) {
+            for (WizardNpcType.Side other : WizardNpcType.Side.values()) {
+                assertTrue(one.atPeaceWith(other) == other.atPeaceWith(one), one + " and " + other);
+                assertTrue(one == other || !one.atPeaceWith(other) || one != WizardNpcType.Side.AUROR,
+                        "Aurors are at peace with " + other);
+            }
+        }
+        assertTrue(WizardNpcType.Side.SNATCHER.atPeaceWith(WizardNpcType.Side.DARK)
+                && WizardNpcType.Side.SNATCHER.atPeaceWith(WizardNpcType.Side.POACHER));
+    }
+
+    @Test
     void casesNameRealKinds() throws IOException {
         Map<String, JsonObject> kinds = kinds();
         List<String> wrong = new ArrayList<>();

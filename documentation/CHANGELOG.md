@@ -6,6 +6,19 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Snatchers and poachers (2026-12-24)
+
+- **Added:** Snatchers, nine kinds: four common ones, their chief, a pack leader who bites, a tracker, a heavy and a novice who runs
+  once the others are gone. They want people alive, so they stun, slow, bind and disarm. All wear the red armband of the films.
+- **Added:** poachers, three kinds: one for feathers and horn, one for dragons, and an egg thief who would rather run. Whoever keeps
+  ten blocks away is let be. Nearer than that, or once struck, they duel.
+- **Added:** Aurors go for both. Snatchers leave Death Eaters and poachers alone, and are left alone. Neither ever turns on
+  somebody's pet or bonded creature. No natural spawn yet: two spawn eggs.
+- **Added:** the pack leader walks up and strikes; his wound slows and makes nobody a werewolf (*Half-Blood Prince* ch. 29).
+- **Added:** a Snatcher's Armband and a Poacher's Pack to wear, and three colours: umber for field coat and knit jumper, moss for the
+  bobble hat.
+- **Added:** `wizard_npcs` files can say how a kind moves and holds its ground (`manner`: `speed`, `follow_range`, `melee`, `nerve`).
+
 ### Gringotts serves everybody (2026-12-24)
 
 - **Fixed:** in a new world the goblins turned everybody away who held no Ministry access papers, because the Ministry is on

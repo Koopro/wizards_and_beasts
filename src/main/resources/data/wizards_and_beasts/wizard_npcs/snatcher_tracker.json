@@ -1,0 +1,20 @@
+{
+  "_comment": "Finds the camp behind the enchantments.",
+  "side": "snatcher",
+  "outfit": [
+    { "item": "wizards_and_beasts:travel_coat_chest" },
+    { "item": "wizards_and_beasts:hood", "livery": "wizards_and_beasts:hood_brown" },
+    { "item": "wizards_and_beasts:snatcher_armband" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 12 },
+    { "spell": "wizards_and_beasts:petrificus_totalus", "weight": 7 },
+    { "spell": "wizards_and_beasts:stupefy", "weight": 7 },
+    { "spell": "wizards_and_beasts:langlock", "weight": 5 }
+  ],
+  "faces": ["snatcher_tracker"],
+  "weight": 6,
+  "manner": {
+    "follow_range": 40.0
+  }
+}

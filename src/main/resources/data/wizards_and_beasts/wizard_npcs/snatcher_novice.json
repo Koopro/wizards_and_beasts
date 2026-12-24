@@ -1,0 +1,23 @@
+{
+  "_comment": "Brave as long as the others are there.",
+  "side": "snatcher",
+  "outfit": [
+    { "item": "wizards_and_beasts:knit_jumper_chest", "livery": "wizards_and_beasts:knit_umber" },
+    { "item": "wizards_and_beasts:bobble_hat", "livery": "wizards_and_beasts:knit_moss" },
+    { "item": "wizards_and_beasts:snatcher_armband" }
+  ],
+  "spells": [
+    { "spell": "wizards_and_beasts:impedimenta", "weight": 10 },
+    { "spell": "wizards_and_beasts:expelliarmus", "weight": 8 },
+    { "spell": "wizards_and_beasts:stupefy", "weight": 4 }
+  ],
+  "faces": ["snatcher_novice"],
+  "health": 18.0,
+  "power": 0.55,
+  "cast_interval": 65,
+  "shield": 0.1,
+  "weight": 6,
+  "manner": {
+    "nerve": "in_company"
+  }
+}
