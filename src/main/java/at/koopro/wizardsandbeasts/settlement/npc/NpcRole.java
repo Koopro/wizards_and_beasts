@@ -34,10 +34,13 @@ import java.util.Optional;
  * @param topics    what can be asked of them, shown only when eligible
  * @param shop      how this role stocks a shop at a site; none for a role that sells nothing or sells without limit
  * @param outfit    wearables from the wardrobe, drawn over the skin; none for a role whose clothes are painted on it
+ * @param shady     keeps company with outlaws: no deals while those fight the customer, and struck once, they
+ *                  Disapparate for good
  */
 @NullMarked
 public record NpcRole(Identifier location, Optional<Identifier> entity, List<String> names, List<Line> greetings,
-                      List<Topic> topics, Optional<Shop> shop, List<WizardNpcType.Piece> outfit) {
+                      List<Topic> topics, Optional<Shop> shop, List<WizardNpcType.Piece> outfit,
+                      boolean shady) {
 
     /** As many pieces as an NPC can be drawn in. */
     public static final int MAX_OUTFIT = 5;
@@ -114,6 +117,7 @@ public record NpcRole(Identifier location, Optional<Identifier> entity, List<Str
             Line.CODEC.listOf().optionalFieldOf("greetings", List.of()).forGetter(NpcRole::greetings),
             Topic.CODEC.listOf().optionalFieldOf("topics", List.of()).forGetter(NpcRole::topics),
             Shop.CODEC.optionalFieldOf("shop").forGetter(NpcRole::shop),
-            WizardNpcType.Piece.CODEC.listOf(0, MAX_OUTFIT).optionalFieldOf("outfit", List.of()).forGetter(NpcRole::outfit)
+            WizardNpcType.Piece.CODEC.listOf(0, MAX_OUTFIT).optionalFieldOf("outfit", List.of()).forGetter(NpcRole::outfit),
+            Codec.BOOL.optionalFieldOf("shady", false).forGetter(NpcRole::shady)
     ).apply(i, NpcRole::new));
 }

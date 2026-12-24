@@ -91,6 +91,11 @@ public final class ClientScreenHooks {
                 new at.koopro.wizardsandbeasts.client.ministry.gui.BoxDepartureScreen(false, () -> {}));
     }
 
+    /** Snatchers have the player, or the player comes to in their camp. */
+    public static void showCarriedOff(boolean waking) {
+        at.koopro.wizardsandbeasts.client.snatcher.CarriedOffScreen.show(waking);
+    }
+
     public static void openErisedScreen(at.koopro.wizardsandbeasts.artefact.erised.ErisedVisionS2CPayload vision) {
         Minecraft.getInstance().setScreen(new at.koopro.wizardsandbeasts.client.artefact.ErisedScreen(vision));
     }

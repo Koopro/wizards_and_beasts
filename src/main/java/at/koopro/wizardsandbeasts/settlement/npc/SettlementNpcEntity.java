@@ -1,20 +1,24 @@
 package at.koopro.wizardsandbeasts.settlement.npc;
 
+import at.koopro.wizardsandbeasts.entity.wizard.WizardCasting;
 import at.koopro.wizardsandbeasts.location.LocationProgression;
 import at.koopro.wizardsandbeasts.location.RoleHost;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
 import at.koopro.wizardsandbeasts.settlement.SettlementNames;
+import at.koopro.wizardsandbeasts.snatcher.camp.SnatcherCaptives;
 import at.koopro.wizardsandbeasts.travel.courier.CourierService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Leashable;
@@ -204,6 +208,11 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         if (level().isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.SUCCESS_SERVER;
         }
+        NpcRole role = role();
+        if (role != null && role.shady() && SnatcherCaptives.fighting(serverPlayer, position())) {
+            serverPlayer.sendSystemMessage(Component.translatable("npc.wizards_and_beasts.shady.busy", getDisplayName()));
+            return InteractionResult.SUCCESS;
+        }
         listeningUntil = level().getGameTime() + LISTEN_TICKS;
         getNavigation().stop();
         if (ModuleManager.isEnabled(Module.SETTLEMENTS)) {
@@ -216,6 +225,18 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         serverPlayer.sendSystemMessage(Component.translatable("npc.wizards_and_beasts.closed", getDisplayName(),
                 SettlementNames.of(serverPlayer, this)));
         return InteractionResult.SUCCESS;
+    }
+
+    /** Whoever deals in the woods does not duel: struck by somebody, they are gone, and their goods with them. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        NpcRole role = role();
+        if (role != null && role.shady() && amount > 0.0f && source.getEntity() instanceof Player && !isRemoved()) {
+            WizardCasting.crack(level, position());
+            discard();
+            return true;
+        }
+        return super.hurtServer(level, source, amount);
     }
 
     @Override

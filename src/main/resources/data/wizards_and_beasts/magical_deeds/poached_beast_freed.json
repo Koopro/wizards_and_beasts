@@ -1,0 +1,7 @@
+{
+  "trigger": "beast_freed",
+  "effects": {
+    "alignment": 1.0
+  },
+  "cooldownSeconds": 0
+}

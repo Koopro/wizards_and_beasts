@@ -33,7 +33,9 @@ class SettlementNpcSkinTest {
     private static final Path ROLES = Path.of("src/main/resources/data/wizards_and_beasts/npc_roles");
     private static final List<String> MARKERS = List.of("Generator\0wizards_and_beasts/tools/gen_npc_skins.py",
             "Generator\0wizards_and_beasts/tools/gen_keeper_faces.py",
-            "Generator\0wizards_and_beasts/tools/gen_ministry_people.py");
+            "Generator\0wizards_and_beasts/tools/gen_ministry_people.py",
+            // The two traders of a Snatcher camp belong to the outlaws and share their generator
+            "Generator\0wizards_and_beasts/tools/gen_wizard_faces.py");
     private static final Pattern NAME = Pattern.compile("\"npc\\.[a-z_]+\\.[a-z_]+\\.name\\.(\\d+)\"");
     /** The base layer's boxes, (u, v, w, h, d): head, body, right arm, right leg, left arm, left leg. */
     private static final int[][] BASE = {

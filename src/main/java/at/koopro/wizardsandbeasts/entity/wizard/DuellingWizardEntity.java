@@ -6,11 +6,13 @@ import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.entity.spell.SpellClashEntity;
 import at.koopro.wizardsandbeasts.entity.spell.SpellProjectileEntity;
 import at.koopro.wizardsandbeasts.item.wand.WandItem;
+import at.koopro.wizardsandbeasts.snatcher.camp.SnatcherCaptives;
 import at.koopro.wizardsandbeasts.util.WandHelper;
 import at.koopro.wizardsandbeasts.wand.stat.WandCore;
 import at.koopro.wizardsandbeasts.wand.stat.WandFlexibility;
 import at.koopro.wizardsandbeasts.wand.stat.WandLength;
 import at.koopro.wizardsandbeasts.wand.stat.WandWood;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -40,6 +42,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -49,6 +52,7 @@ import net.minecraft.world.entity.npc.Npc;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -76,6 +80,11 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
     public static final int MAX_PIECES = 5;
     /** How long somebody stays without a wand that was struck from their hand. */
     static final int REARM_TICKS = 160;
+    /** How far somebody of a camp strolls from their post, and how far they follow somebody away from it. */
+    private static final int POST_RADIUS = 6;
+    private static final double CHASE = 40.0;
+    /** How long a noise holds their eye. */
+    private static final int LISTEN_TICKS = 60;
     /** Within this distance somebody of their own side keeps a weak nerve up. */
     private static final double COMPANY_RADIUS = 24.0;
     /** From the first jinx one shield can be raised every this many ticks. */
@@ -111,6 +120,12 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
     /** The spell clash this wizard is locked in, and the tick at which they can hold it no longer. */
     private @Nullable SpellClashEntity clash;
     private int clashHeldUntil;
+    /** The Snatcher camp they belong to, by its name in {@code SnatcherCampData}; null for everybody else. */
+    private @Nullable BlockPos camp;
+    /** Went too far after somebody and is on the way back to their post. */
+    private boolean goingBack;
+    private @Nullable Vec3 heard;
+    private int listening;
 
     protected DuellingWizardEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -276,6 +291,7 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
         if (!lostWand.isEmpty()) {
             output.store("LostWand", ItemStack.CODEC, lostWand);
         }
+        output.storeNullable("Camp", BlockPos.CODEC, camp);
     }
 
     @Override
@@ -292,6 +308,7 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
             }
         });
         lostWand = input.read("LostWand", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        camp = input.read("Camp", BlockPos.CODEC).orElse(null);
     }
 
     // ── what they do ──
@@ -301,6 +318,7 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(2, new DuelGoal(this));
         goalSelector.addGoal(3, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1.0));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.7));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 10.0f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -358,6 +376,9 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
         if (shieldCooldown > 0) {
             shieldCooldown--;
         }
+        if (camp != null) {
+            mindThePost();
+        }
         LivingEntity target = getTarget();
         if (target != null && isAlliedTo(target)) {
             setTarget(null);
@@ -365,6 +386,61 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
                 && !inClash()) {
             watchForBolts(level);
         }
+    }
+
+    /** Gives up on whoever leads them too far from their post, and looks where something rattled. */
+    private void mindThePost() {
+        double away = Math.sqrt(getHomePosition().distToCenterSqr(position()));
+        if (away > CHASE && !goingBack) {
+            goingBack = true;
+            setLastHurtByMob(null);
+        } else if (goingBack && away <= POST_RADIUS + 2) {
+            goingBack = false;
+        }
+        if (goingBack && getTarget() != null) {
+            setTarget(null);
+        }
+        if (listening > 0) {
+            listening--;
+            if (getTarget() == null && heard != null && !incapacitated()) {
+                getNavigation().stop();
+                getLookControl().setLookAt(heard.x, heard.y, heard.z, 40.0f, 40.0f);
+                setYBodyRot(getYHeadRot());
+            }
+        }
+    }
+
+    /** Makes them one of a camp's people, with {@code post} as the place they keep. */
+    public void joinCamp(BlockPos camp, BlockPos post) {
+        this.camp = camp.immutable();
+        setHomeTo(post, POST_RADIUS);
+    }
+
+    /** The name of the camp they belong to, or null. */
+    public @Nullable BlockPos camp() {
+        return camp;
+    }
+
+    /** A noise: they turn and look there for a while. */
+    public void listenTo(Vec3 at) {
+        heard = at;
+        listening = LISTEN_TICKS;
+    }
+
+    /** People of a camp keep off the roofs of its tents, which are stairs to anybody looking for somewhere to stroll. */
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return camp != null && pos.getY() > getHomePosition().getY() + 1 ? -1.0f : super.getWalkTargetValue(pos, level);
+    }
+
+    /** Whether a noise holds their eye just now. */
+    public boolean isListening() {
+        return listening > 0;
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return !goingBack && !SnatcherCaptives.spares(this, target) && super.canAttack(target);
     }
 
     /** Answers a bolt flying at them, once per bolt, by the odds their kind has. Only runs while they duel. */
@@ -410,6 +486,9 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
 
     /** A spell of {@code attacker}'s reached them, whether or not it hurt. */
     public void struckBy(LivingEntity attacker) {
+        if (camp != null) {
+            SnatcherCaptives.provoked(this, attacker);
+        }
         if (attacker != this && !isAlliedTo(attacker) && canAttack(attacker)) {
             setLastHurtByMob(attacker);
         }
@@ -470,6 +549,9 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
         if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && source.getEntity() instanceof LivingEntity attacker
                 && attacker != this && isAlliedTo(attacker)) {
             return false;
+        }
+        if (camp != null && source.getEntity() instanceof LivingEntity attacker) {
+            SnatcherCaptives.provoked(this, attacker);
         }
         return super.hurtServer(level, source, amount);
     }

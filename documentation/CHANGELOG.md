@@ -13,7 +13,20 @@ All notable changes to this project are documented in this file.
 - **Added:** poachers, three kinds: one for feathers and horn, one for dragons, and an egg thief who would rather run. Whoever keeps
   ten blocks away is let be. Nearer than that, or once struck, they duel.
 - **Added:** Aurors go for both. Snatchers leave Death Eaters and poachers alone, and are left alone. Neither ever turns on
-  somebody's pet or bonded creature. No natural spawn yet: two spawn eggs.
+  somebody's pet or bonded creature. They live in camps; two spawn eggs besides.
+- **Added:** the Snatchers' camp, in forests, birch and dark forests and taigas: tents round a fire, the chief with their guards,
+  two poachers at the pens, a smuggler with a cart and a patron in the better tent. It needs the Creatures and the Wands and
+  Spells modules. Whoever is cleared out does not come back.
+- **Added:** Snatchers with a camp kill nobody. Whoever lies stunned or badly hurt beside one for three seconds, or takes a blow of
+  theirs that would kill, wakes in the camp's cage with six hearts. Their wands lie in the chest in the chief's tent, unchanged; a
+  wand the chest has no room for stays with its owner. Nothing else is taken.
+- **Added:** a way out: two bars at the back are loose. An empty hand works them out in five seconds crouching, unheard, or in
+  two standing, which rattles. Nobody attacks a prisoner in the cage; outside, whoever sees or hears them does. Sixty-four blocks
+  away it is over, and that gang carries nobody off for ten minutes. Survival and Adventure only.
+- **Added:** the poachers' pens hold a creature each. Open the gate and it runs, which counts as a small good deed; poachers who see it
+  take it badly.
+- **Added:** two traders who ask no questions: the smuggler sells eggs and young, the patron pays best for hair, horn and shell.
+  Both need the Ministry module, both risk its attention, and struck once they Disapparate for good.
 - **Added:** the pack leader walks up and strikes; his wound slows and makes nobody a werewolf (*Half-Blood Prince* ch. 29).
 - **Added:** a Snatcher's Armband and a Poacher's Pack to wear, and three colours: umber for field coat and knit jumper, moss for the
   bobble hat.

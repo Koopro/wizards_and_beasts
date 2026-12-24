@@ -44,6 +44,11 @@ public final class DeedService {
         fire(player, DeedTrigger.OFFENCE, offenceName, null);
     }
 
+    /** A caught creature was let go. */
+    public static void onBeastFreed(ServerPlayer player, Identifier creature) {
+        fire(player, DeedTrigger.BEAST_FREED, creature.toString(), null);
+    }
+
     /** A Bestiary entry advanced. */
     public static void onBestiaryTier(ServerPlayer player, Identifier entryId, DiscoveryTier reached) {
         fire(player, DeedTrigger.BESTIARY_TIER, entryId.toString(), reached);

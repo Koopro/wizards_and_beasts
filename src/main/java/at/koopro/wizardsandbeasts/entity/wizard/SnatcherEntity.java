@@ -1,6 +1,10 @@
 package at.koopro.wizardsandbeasts.entity.wizard;
 
 import at.koopro.wizardsandbeasts.entity.inferius.InferiusRising;
+import at.koopro.wizardsandbeasts.ministry.trace.MinistryCasework;
+import at.koopro.wizardsandbeasts.snatcher.camp.CaptureRules;
+import at.koopro.wizardsandbeasts.snatcher.camp.SnatcherCaptives;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -19,13 +23,17 @@ import org.jspecify.annotations.NullMarked;
  * 23). They want people alive, since the Ministry pays for them, so what they cast stuns, slows and binds.
  *
  * <p>They leave Death Eaters and poachers alone, and any wizard as deep in the Dark Arts as a Death Eater. The red
- * armband is the films'. They have no spawn of their own in the world.
+ * armband is the films'. They live in camps in the woods ({@code snatcher.camp}); one with a camp carries people off.
  */
 @NullMarked
 public class SnatcherEntity extends DuellingWizardEntity implements Enemy {
 
     /** How long a pack leader's bite or claws slow somebody. */
     private static final int WOUND_TICKS = 80;
+
+    /** Whether the one they are after could be put into the cage, asked now and then: it looks at the cage itself. */
+    private boolean takes;
+    private int asksAgain;
 
     public SnatcherEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -43,6 +51,29 @@ public class SnatcherEntity extends DuellingWizardEntity implements Enemy {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, AurorEntity.class, true));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true,
                 (player, level) -> !(player instanceof ServerPlayer wizard) || !InferiusRising.isDarkWizard(wizard)));
+    }
+
+    /** Whoever lies stunned at their feet is as good as sold ({@link SnatcherCaptives#press}). */
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (camp() != null && level.getServer().getTickCount() % CaptureRules.INTERVAL_TICKS == 0
+                && getTarget() instanceof ServerPlayer player) {
+            SnatcherCaptives.press(this, player);
+        }
+    }
+
+    /** Goes up to whoever is down and holds them, instead of stunning them from afar for ever. */
+    @Override
+    public boolean closesInOn(LivingEntity target) {
+        if (camp() == null || !(target instanceof ServerPlayer player) || !MinistryCasework.downed(player)) {
+            return false;
+        }
+        if (tickCount >= asksAgain) {
+            asksAgain = tickCount + 10;
+            takes = SnatcherCaptives.mayTake(this, player);
+        }
+        return takes;
     }
 
     @Override

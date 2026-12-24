@@ -300,6 +300,38 @@ rooms of the Department of Mysteries chapters 34 and 35 (CANON). The black and g
 SUPPLEMENTARY). Which office stands beside which, the furniture, a wizard at the lift and who sells which licence
 are ORIGINAL DESIGN.
 
+### 4g. The Snatchers' camp (2026-12-24)
+
+`snatcher/camp`. One structure, `snatcher_camp`: 35 by 35 blocks in the woods (`has_structure/snatcher_camp`), about every 44
+chunks and at least 20 apart, never within 12 chunks of Hogsmeade. It needs the modules CREATURES and WANDS_AND_SPELLS. Ground with
+more than five blocks between its highest and lowest sample, or with water on it, is refused. `CampBlueprint` draws it from a seed
+without the game; `SnatcherCampPiece` builds it after the trees, takes down the trunks in the clearing with the leaves only they
+held, and fills in below. A plain `StructurePiece`, not a jigsaw: NeoForge's `Beardifier` does not widen its box for pieces with
+their own adjustment.
+
+People come once, with the chunk: the chief, five guards (always a tracker or a heavy, a pack leader in every second camp), two
+poachers, the two traders, a beast in each pen (`poached_beasts`). Each keeps a post (`DuellingWizardEntity.joinCamp`): six
+blocks of strolling, forty of pursuit. `SnatcherCampData` keeps, per level, where the camps are and who is a prisoner.
+
+**Being carried off** (`SnatcherCaptives`, rules in `CaptureRules`). A Snatcher walks up to whoever is down; three seconds within five
+blocks, or a blow that would kill, and the player is taken. Everything is checked first: a whole cage with room in it, the same
+dimension, Survival or Adventure, nobody in Azkaban's custody. Otherwise it is an ordinary defeat. The wands go into the chest one by
+one, each leaving the pocket only once it has a slot, and both are saved together. Poachers kill like anybody else.
+
+| | |
+|---|---|
+| CANON, *Deathly Hallows* ch. 19 and 23 | gangs who round up Muggle-borns and blood traitors for gold; they take people alive, take their wands, ask for names and look them up in a list; Scabior; Fenrir Greyback runs with them without being a Death Eater |
+| CANON, *Philosopher's Stone* ch. 14 and 16 | dragon breeding outlawed by the Warlocks' Convention of 1709; an egg changes hands with a hooded stranger who asks questions |
+| Film | the red armband, the camp in the forest |
+| ORIGINAL DESIGN | the cage and its loose bars, the chest, the pens, both traders and their prices, the escape's distances and times |
+
+Prices of `poacher_smuggler` and `poacher_patron` lie between the Menagerie's and Knockturn Alley's; `MarketDataTest` holds every
+pair of traders against each other, so nothing bought at one sells for more at another.
+
+Sources: harrypotter.fandom.com/wiki/Snatchers, /wiki/Scabior, /wiki/Fenrir_Greyback.
+`SnatcherCampTests` (GameTests, `camp_*`), `CampBlueprintTest` and `SnatcherCampRulesTest`; `WB_CAMP_WALK=1` finds four camps in a
+fresh world, holds each against its drawing and photographs the first.
+
 ## 5. Roadmap for the remaining places
 
 Each row is what the place needs **in the framework's terms**. Blockers come first; the module stays where it is.

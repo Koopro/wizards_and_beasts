@@ -1,0 +1,7 @@
+{
+  "type": "wizards_and_beasts:snatcher_camp",
+  "biomes": "#wizards_and_beasts:has_structure/snatcher_camp",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

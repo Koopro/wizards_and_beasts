@@ -1,0 +1,134 @@
+{
+  "_comment": "The patron at a Snatcher camp: somebody with money who collects what is cut from rare beasts and does not ask how (original design). Pays better than anybody and sells nothing.",
+  "module": "ministry",
+  "skin": "marauders_map",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_role": "wizards_and_beasts:poacher_patron",
+    "host_reach": 6.0
+  },
+  "risk": {
+    "chance": 0.05,
+    "watch_radius": 16.0
+  },
+  "standing": {
+    "max_active": 1,
+    "board_size": 1,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "goods_traded",
+          "species": [
+            "wizards_and_beasts:poacher_patron"
+          ]
+        },
+        "xp": 8,
+        "daily_cap": 40
+      }
+    ],
+    "ranks": [
+      {
+        "id": "stranger",
+        "xp": 0
+      },
+      {
+        "id": "known_face",
+        "xp": 100
+      }
+    ],
+    "contracts": [
+      {
+        "id": "silver_shells",
+        "min_rank": "stranger",
+        "duration_days": 5,
+        "cooldown_days": 3,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "wizards_and_beasts:occamy_eggshell",
+          "count": 2
+        },
+        "reward": {
+          "knuts": 493,
+          "xp": 35
+        }
+      }
+    ]
+  },
+  "services": [],
+  "market": {
+    "half_life_days": 4.0,
+    "demand_bonus": 0.25,
+    "buys": [
+      {
+        "id": "unicorn_hair",
+        "item": "wizards_and_beasts:unicorn_hair",
+        "price_knuts": 130,
+        "depth": 6
+      },
+      {
+        "id": "granian_hair",
+        "item": "wizards_and_beasts:granian_hair",
+        "price_knuts": 120,
+        "depth": 6
+      },
+      {
+        "id": "demiguise_hair",
+        "item": "wizards_and_beasts:demiguise_hair",
+        "price_knuts": 125,
+        "depth": 6
+      },
+      {
+        "id": "occamy_eggshell",
+        "item": "wizards_and_beasts:occamy_eggshell",
+        "price_knuts": 175,
+        "depth": 6
+      },
+      {
+        "id": "thestral_tail_hair",
+        "item": "wizards_and_beasts:thestral_tail_hair",
+        "price_knuts": 200,
+        "depth": 4
+      },
+      {
+        "id": "erumpent_horn",
+        "item": "wizards_and_beasts:erumpent_horn",
+        "price_knuts": 275,
+        "depth": 4
+      },
+      {
+        "id": "dragon_heartstring",
+        "item": "wizards_and_beasts:dragon_heartstring",
+        "price_knuts": 270,
+        "depth": 4
+      },
+      {
+        "id": "thunderbird_tail_feather",
+        "item": "wizards_and_beasts:thunderbird_tail_feather",
+        "price_knuts": 270,
+        "depth": 4
+      },
+      {
+        "id": "acromantula_venom",
+        "item": "wizards_and_beasts:acromantula_venom",
+        "price_knuts": 400,
+        "depth": 4
+      },
+      {
+        "id": "golden_snidget_feather",
+        "item": "wizards_and_beasts:golden_snidget_feather",
+        "price_knuts": 870,
+        "depth": 2
+      },
+      {
+        "id": "basilisk_fang",
+        "item": "wizards_and_beasts:basilisk_fang",
+        "price_knuts": 1160,
+        "depth": 2,
+        "min_tier": "known_face"
+      }
+    ]
+  }
+}

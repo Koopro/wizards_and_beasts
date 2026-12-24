@@ -34,7 +34,10 @@ public enum DeedTrigger implements StringRepresentable {
      * matched separately by {@code minTier}, because "studied anything" and "mastered a Nundu" are
      * both things content wants to say.
      */
-    BESTIARY_TIER("bestiary_tier");
+    BESTIARY_TIER("bestiary_tier"),
+
+    /** A caught creature was let out of a poacher's pen. {@code match} is the creature's entity id. */
+    BEAST_FREED("beast_freed");
 
     public static final Codec<DeedTrigger> CODEC = StringRepresentable.fromEnum(DeedTrigger::values);
 

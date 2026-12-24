@@ -1,0 +1,47 @@
+{
+  "location": "wizards_and_beasts:poacher_patron",
+  "names": [
+    "npc.wizards_and_beasts.poacher_patron.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:dress_robes_chest",
+      "livery": "wizards_and_beasts:dress_burgundy"
+    },
+    {
+      "item": "wizards_and_beasts:fur_mantle",
+      "livery": "wizards_and_beasts:fur_sable"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.poacher_patron.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.poacher_patron.greet.seen"
+    }
+  ],
+  "topics": [
+    {
+      "id": "collection",
+      "label": "npc.wizards_and_beasts.poacher_patron.topic.collection",
+      "reply": "npc.wizards_and_beasts.poacher_patron.reply.collection"
+    },
+    {
+      "id": "snatchers",
+      "label": "npc.wizards_and_beasts.poacher_patron.topic.snatchers",
+      "reply": "npc.wizards_and_beasts.poacher_patron.reply.snatchers"
+    },
+    {
+      "id": "price",
+      "label": "npc.wizards_and_beasts.poacher_patron.topic.price",
+      "reply": "npc.wizards_and_beasts.poacher_patron.reply.price"
+    },
+    {
+      "id": "dragons",
+      "label": "npc.wizards_and_beasts.poacher_patron.topic.dragons",
+      "reply": "npc.wizards_and_beasts.poacher_patron.reply.dragons"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "_comment": "Snatchers' camps in the woods (DH ch. 19, 23). Kept off Hogsmeade, the only other place here that recurs; the Leaky Cauldron and the telephone box stand once per world, in open country.",
+  "structures": [
+    {
+      "structure": "wizards_and_beasts:snatcher_camp",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 190723119,
+    "spacing": 44,
+    "separation": 20,
+    "spread_type": "linear",
+    "exclusion_zone": {
+      "other_set": "wizards_and_beasts:hogsmeade",
+      "chunk_count": 12
+    }
+  }
+}

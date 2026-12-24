@@ -42,6 +42,8 @@ public final class SpellCombatControlHandler {
                 target.getX(), target.getEyeY() - 0.15, target.getZ(), dropped);
         Vec3 throwDir = target.getLookAngle().scale(0.35).add(0, 0.2, 0);
         itemEntity.setDeltaMovement(throwDir);
+        // Whose it is stays known: Snatchers collect the wand of somebody they carry off, and nobody else's.
+        itemEntity.setThrower(target);
         level.addFreshEntity(itemEntity);
 
         if (target instanceof ServerPlayer player) {

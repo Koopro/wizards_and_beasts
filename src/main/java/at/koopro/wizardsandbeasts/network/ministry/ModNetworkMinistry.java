@@ -20,6 +20,10 @@ public final class ModNetworkMinistry {
                 MinistryScreenS2CPayload.TYPE,
                 MinistryScreenS2CPayload.STREAM_CODEC,
                 ClientPayloadHandlers::handleMinistryScreen);
+        registrar.playToClient(
+                at.koopro.wizardsandbeasts.network.snatcher.CarriedOffS2CPayload.TYPE,
+                at.koopro.wizardsandbeasts.network.snatcher.CarriedOffS2CPayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleCarriedOff);
         registrar.playToServer(
                 TelephoneDialC2SPayload.TYPE,
                 TelephoneDialC2SPayload.STREAM_CODEC,

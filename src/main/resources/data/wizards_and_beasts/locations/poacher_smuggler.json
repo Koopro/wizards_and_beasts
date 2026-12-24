@@ -1,0 +1,183 @@
+{
+  "_comment": "The smuggler at a Snatcher camp (original design; the trade in eggs and young is canon, PS ch. 14 and 16, FB). Prices lie between the Menagerie's and Knockturn's. Ministry module only: crime without the law that punishes it would only be a better-paying shop.",
+  "module": "ministry",
+  "skin": "marauders_map",
+  "presence": {
+    "hosts": [
+      "wizards_and_beasts:settlement_npc"
+    ],
+    "host_role": "wizards_and_beasts:poacher_smuggler",
+    "host_reach": 6.0
+  },
+  "risk": {
+    "chance": 0.05,
+    "watch_radius": 16.0
+  },
+  "standing": {
+    "max_active": 1,
+    "board_size": 1,
+    "xp_rules": [
+      {
+        "when": {
+          "activity": "goods_traded",
+          "species": [
+            "wizards_and_beasts:poacher_smuggler"
+          ]
+        },
+        "xp": 8,
+        "daily_cap": 40
+      }
+    ],
+    "ranks": [
+      {
+        "id": "stranger",
+        "xp": 0
+      },
+      {
+        "id": "known_face",
+        "xp": 100
+      }
+    ],
+    "contracts": [
+      {
+        "id": "warm_ashes",
+        "min_rank": "stranger",
+        "duration_days": 5,
+        "cooldown_days": 3,
+        "weight": 10,
+        "objective": {
+          "type": "delivery",
+          "item": "minecraft:magma_block",
+          "count": 6
+        },
+        "reward": {
+          "knuts": 174,
+          "xp": 35
+        }
+      }
+    ]
+  },
+  "services": [],
+  "market": {
+    "half_life_days": 4.0,
+    "demand_bonus": 0.25,
+    "buys": [
+      {
+        "id": "griffin_claw",
+        "item": "wizards_and_beasts:griffin_claw",
+        "price_knuts": 34,
+        "depth": 8
+      },
+      {
+        "id": "yeti_fur",
+        "item": "wizards_and_beasts:yeti_fur",
+        "price_knuts": 50,
+        "depth": 8
+      },
+      {
+        "id": "salamander_blood",
+        "item": "wizards_and_beasts:salamander_blood",
+        "price_knuts": 20,
+        "depth": 12
+      },
+      {
+        "id": "murtlap_tentacle",
+        "item": "wizards_and_beasts:murtlap_tentacle",
+        "price_knuts": 16,
+        "depth": 12
+      },
+      {
+        "id": "jobberknoll_feather",
+        "item": "wizards_and_beasts:jobberknoll_feather",
+        "price_knuts": 64,
+        "depth": 8
+      },
+      {
+        "id": "demiguise_hair",
+        "item": "wizards_and_beasts:demiguise_hair",
+        "price_knuts": 96,
+        "depth": 6
+      },
+      {
+        "id": "occamy_eggshell",
+        "item": "wizards_and_beasts:occamy_eggshell",
+        "price_knuts": 130,
+        "depth": 6
+      },
+      {
+        "id": "erumpent_horn",
+        "item": "wizards_and_beasts:erumpent_horn",
+        "price_knuts": 200,
+        "depth": 4
+      }
+    ],
+    "sells": [
+      {
+        "id": "ashwinder_egg",
+        "item": "wizards_and_beasts:ashwinder_egg",
+        "price_knuts": 48,
+        "depth": 6
+      },
+      {
+        "id": "basket_crup",
+        "item": "wizards_and_beasts:pet_basket",
+        "price_knuts": 1450,
+        "depth": 1,
+        "pet": {
+          "entity": "wizards_and_beasts:crup"
+        },
+        "weekly_limit": 1
+      },
+      {
+        "id": "basket_kneazle",
+        "item": "wizards_and_beasts:pet_basket",
+        "price_knuts": 1740,
+        "depth": 1,
+        "pet": {
+          "entity": "wizards_and_beasts:kneazle"
+        },
+        "weekly_limit": 1
+      },
+      {
+        "id": "basket_baby_niffler",
+        "item": "wizards_and_beasts:pet_basket",
+        "price_knuts": 2320,
+        "depth": 1,
+        "pet": {
+          "entity": "wizards_and_beasts:baby_niffler"
+        },
+        "weekly_limit": 1
+      },
+      {
+        "id": "basket_fire_crab",
+        "item": "wizards_and_beasts:pet_basket",
+        "price_knuts": 2610,
+        "depth": 1,
+        "pet": {
+          "entity": "wizards_and_beasts:fire_crab"
+        },
+        "weekly_limit": 1,
+        "min_tier": "known_face"
+      },
+      {
+        "id": "basket_golden_snidget",
+        "item": "wizards_and_beasts:pet_basket",
+        "price_knuts": 3480,
+        "depth": 1,
+        "pet": {
+          "entity": "wizards_and_beasts:golden_snidget"
+        },
+        "weekly_limit": 1,
+        "min_tier": "known_face"
+      },
+      {
+        "id": "norwegian_ridgeback_egg",
+        "item": "wizards_and_beasts:norwegian_ridgeback_egg",
+        "price_knuts": 9860,
+        "depth": 1,
+        "weekly_limit": 1,
+        "min_tier": "known_face"
+      }
+    ]
+  }
+}

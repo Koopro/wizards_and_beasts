@@ -121,6 +121,8 @@ public class WizardsAndBeastsMod {
         AzkabanStructures.STRUCTURE_PIECE_TYPES.register(modEventBus);
         AzkabanStructures.STRUCTURE_PLACEMENT_TYPES.register(modEventBus);
         ChamberOfSecretsStructures.STRUCTURE_TYPES.register(modEventBus);
+        at.koopro.wizardsandbeasts.snatcher.camp.SnatcherCamps.STRUCTURE_TYPES.register(modEventBus);
+        at.koopro.wizardsandbeasts.snatcher.camp.SnatcherCamps.STRUCTURE_PIECE_TYPES.register(modEventBus);
         SettlementStructures.STRUCTURE_TYPES.register(modEventBus);
         at.koopro.wizardsandbeasts.loot.ModLootModifiers.GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
 

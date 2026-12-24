@@ -82,7 +82,9 @@ class NpcRoleDataTest {
                         "fortescue", "quidditch_supplies", "owl_emporium", "cauldron_shop", "menagerie", "prophet_office",
                         "twilfitt", "obscurus", "weasleys",
                         // Azkaban's gate desk, placed by the prison itself
-                        "azkaban_warden"),
+                        "azkaban_warden",
+                        // The two who deal at a Snatcher camp, placed by the camp itself
+                        "poacher_smuggler", "poacher_patron"),
                 settled);
     }
 

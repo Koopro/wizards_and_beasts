@@ -76,6 +76,7 @@ public final class WizardsAndBeastsGameTests {
         MinistryCaseworkTests.contribute(registrar);
         MinistryBuildingTests.contribute(registrar);
         AzkabanSentenceTests.contribute(registrar);
+        SnatcherCampTests.contribute(registrar);
         CreatureWildlifeTests.contribute(registrar);
         CreatureIdentityTests.contribute(registrar);
         ProgressionTests.contribute(registrar);

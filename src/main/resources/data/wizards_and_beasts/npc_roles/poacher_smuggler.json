@@ -1,0 +1,44 @@
+{
+  "location": "wizards_and_beasts:poacher_smuggler",
+  "names": [
+    "npc.wizards_and_beasts.poacher_smuggler.name.0"
+  ],
+  "shady": true,
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:travel_coat_chest"
+    },
+    {
+      "item": "wizards_and_beasts:hood",
+      "livery": "wizards_and_beasts:hood_brown"
+    },
+    {
+      "item": "wizards_and_beasts:poacher_pack"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.poacher_smuggler.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.poacher_smuggler.greet.quiet"
+    }
+  ],
+  "topics": [
+    {
+      "id": "eggs",
+      "label": "npc.wizards_and_beasts.poacher_smuggler.topic.eggs",
+      "reply": "npc.wizards_and_beasts.poacher_smuggler.reply.eggs"
+    },
+    {
+      "id": "law",
+      "label": "npc.wizards_and_beasts.poacher_smuggler.topic.law",
+      "reply": "npc.wizards_and_beasts.poacher_smuggler.reply.law"
+    },
+    {
+      "id": "camp",
+      "label": "npc.wizards_and_beasts.poacher_smuggler.topic.camp",
+      "reply": "npc.wizards_and_beasts.poacher_smuggler.reply.camp"
+    }
+  ]
+}

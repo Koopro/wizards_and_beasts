@@ -611,6 +611,11 @@ public final class ClientPayloadHandlers {
                 ClientScreenHooksInvoker.invoke("openLicenceScreen", boolean.class, pkt.offHand()));
     }
 
+    public static void handleCarriedOff(at.koopro.wizardsandbeasts.network.snatcher.CarriedOffS2CPayload pkt,
+                                        IPayloadContext ctx) {
+        ctx.enqueueWork(() -> ClientScreenHooksInvoker.invoke("showCarriedOff", boolean.class, pkt.waking()));
+    }
+
     public static void handleMinistryScreen(at.koopro.wizardsandbeasts.network.ministry.MinistryScreenS2CPayload pkt,
                                             IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
