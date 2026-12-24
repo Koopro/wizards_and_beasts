@@ -24,10 +24,15 @@ public final class Road {
     public static final String CURSE_BREAKER = "traveller_curse_breaker";
     public static final String PEDLAR = "traveller_pedlar";
     public static final String HERMIT = "traveller_hermit";
+    /** Out of Azkaban, and never drawn like the others: see {@link #who(long, Cell, long, Land, boolean)}. */
+    public static final String ESCAPEE = "azkaban_escapee";
 
     /** The four met anywhere on dry land. */
     private static final List<String> WAYFARERS = List.of(HEALER, MAGIZOOLOGIST, CURSE_BREAKER, PEDLAR);
-    public static final List<String> EVERYBODY = List.of(HEALER, MAGIZOOLOGIST, CURSE_BREAKER, PEDLAR, HERMIT);
+    private static final List<String> WILD_FOLK = List.of(HEALER, MAGIZOOLOGIST, CURSE_BREAKER, PEDLAR, HERMIT);
+    public static final List<String> EVERYBODY = List.of(HEALER, MAGIZOOLOGIST, CURSE_BREAKER, PEDLAR, HERMIT, ESCAPEE);
+    /** One in so many of those in wild country is somebody who ought to be in Azkaban. */
+    static final int ESCAPEE_ODDS = 12;
 
     /** What lies in the middle of a square, as far as a traveller cares. */
     public enum Land {
@@ -91,13 +96,23 @@ public final class Road {
 
     private Road() {}
 
+    /**
+     * The same with {@code escapees} about: some of those who would be met in wild country are the man in a stolen cloak
+     * instead. Everybody else is where they are without him.
+     */
+    public static @Nullable String who(long world, Cell cell, long shift, Land land, boolean escapees) {
+        String usual = who(world, cell, shift, land);
+        return usual != null && escapees && land == Land.WILD && random(world, cell, shift, 46).nextInt(ESCAPEE_ODDS) == 0
+                ? ESCAPEE : usual;
+    }
+
     /** Who crosses {@code cell} in this shift, or null: about every other square has somebody. */
     public static @Nullable String who(long world, Cell cell, long shift, Land land) {
         Random random = random(world, cell, shift, 40);
         if (random.nextBoolean() || land == Land.WATER) {
             return null;
         }
-        List<String> there = land == Land.WILD ? EVERYBODY : WAYFARERS;
+        List<String> there = land == Land.WILD ? WILD_FOLK : WAYFARERS;
         return there.get(random.nextInt(there.size()));
     }
 

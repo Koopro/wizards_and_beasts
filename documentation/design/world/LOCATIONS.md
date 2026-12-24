@@ -431,9 +431,21 @@ One location, `travellers`, on the Settlements module.
 | Magizoologist | pays once for each species studied (half the Ministry's fee for the sighting); treats creatures; names one you have no page on and a biome it spawns in |
 | Curse-Breaker | the bank's own service at 5 Sickles or half the value (Gringotts: 3, or two fifths); one chart a shift for a Galleon, to a site nobody has emptied |
 | Pedlar | six wares a shift out of 34, a tenth above the cheapest shop; three odd finds no shop has; buys nine ingredients below shop price |
+| Man in a Stolen Cloak | see below |
 | Hermit | for bread, candles, wool or logs, a page on a spell that is on no school year's book list, that works, is not dark and that you may learn; it still has to be traced. One a week |
 
-`TravellerRecord` (player attachment `traveller`) keeps the species copied and the hermit's day; `TravellerData` keeps the shift's sales.
+`TravellerRecord` (player attachment `traveller`) keeps the species copied, the hermit's day and the day of the last escaped man; `TravellerData`
+keeps the shift's sales.
+
+**The man in a stolen cloak** (`azkaban_escapee`, `Escapee`; needs `AZKABAN` and `MINISTRY`). One in twelve of those due in wild country is he
+instead; everybody else is where they are without him. He backs off to seven blocks, stays for food in either hand, and comes to
+somebody who has not moved for two seconds. One of two things, and then none for seven days:
+
+- *Help*: food and a cloak or coat (`escapee_cloak`), or food and 5 Sickles (`escapee_coins`). He takes what is held out first, never what is
+  worn or enchanted. A chart as the curse-breaker's, or 15 Sickles. Seen by an Auror, a Hit Wizard, a goblin teller or one of the Ministry's own
+  people (32 blocks, line of sight) it is `HANDLING_STOLEN_GOODS`: the mildest offence on the books that is true of it.
+- *Hand in*: Stupefy, Petrificus Totalus or Expelliarmus holds him for three seconds, then he is fetched. 2 to 3 Galleons as `MINISTRY_BOUNTY`, and
+  one point of conduct. Struck, he runs, and it pays nothing.
 
 `TravellerTests` (GameTests, `traveller_*`), `TravellerDataTest`; `WB_DIAGON_WALK=road` waits for each of the five where they really
 come out.

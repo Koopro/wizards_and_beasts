@@ -78,6 +78,9 @@ public final class Travellers {
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
+        if (server.getTickCount() % Escapee.LOOK_TICKS == 0) {
+            Escapee.look(server.overworld(), people());
+        }
         // The test server is one square with a hundred scenarios in it; those about travellers ask for them.
         if (server.getTickCount() % LOOK_TICKS == 0 && !(server instanceof GameTestServer)) {
             look(server.overworld(), Shifts.now(server), ModuleManager.isEnabled(Module.SETTLEMENTS));
@@ -94,7 +97,8 @@ public final class Travellers {
         for (ServerPlayer player : players) {
             Cell cell = Cell.of(player.blockPosition());
             String role = WALKERS.containsKey(cell) ? null : due(level, cell, shift);
-            if (role == null) {
+            // Nobody who has had to do with one meets the next so soon, not even as a shape between the trees.
+            if (role == null || role.equals(Road.ESCAPEE) && Escapee.wait(player) > 0) {
                 continue;
             }
             for (int i = 0; i < Math.max(1, TRIES / players.size()); i++) {
@@ -143,7 +147,7 @@ public final class Travellers {
     /** Who crosses {@code cell} in this shift and has not been driven off; null for nobody. */
     public static @Nullable String due(ServerLevel level, Cell cell, long shift) {
         return TravellerData.get(level.getServer()).gone(cell, shift) ? null
-                : Road.who(level.getSeed(), cell, shift, land(level, cell.middle()));
+                : Road.who(level.getSeed(), cell, shift, land(level, cell.middle()), Escapee.about());
     }
 
     /** Where whoever crosses {@code cell} is now, or null while they are not in the world. */
@@ -184,8 +188,8 @@ public final class Travellers {
         if (Math.abs(feet.getY() - player.getBlockY()) > NEAREST) {
             return null; // the player is down a mine or up a tower, and would never meet them
         }
-        boolean hermit = role.equals(Road.HERMIT);
-        // A hermit lives under the trees; anybody else is met in the open.
+        boolean hermit = role.equals(Road.HERMIT) || role.equals(Road.ESCAPEE);
+        // A hermit lives under the trees, and a hunted man hides there; anybody else is met in the open.
         return level.players().stream().noneMatch(other -> !other.isSpectator() && other.blockPosition().closerThan(feet, NEAREST))
                 && (hermit ? land(level, feet) == Road.Land.WILD : level.canSeeSky(feet)) && open(level, feet) ? feet : null;
     }
@@ -252,6 +256,7 @@ public final class Travellers {
     public static void clear() {
         WALKERS.values().forEach(walker -> walker.people().close());
         WALKERS.clear();
+        Escapee.clear();
     }
 
     @SubscribeEvent

@@ -10,6 +10,7 @@ import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
 import at.koopro.wizardsandbeasts.settlement.SettlementNames;
+import at.koopro.wizardsandbeasts.settlement.road.Escapee;
 import at.koopro.wizardsandbeasts.settlement.road.Travellers;
 import at.koopro.wizardsandbeasts.settlement.street.StreetTalk;
 import at.koopro.wizardsandbeasts.snatcher.camp.SnatcherCaptives;
@@ -335,6 +336,11 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         return InteractionResult.SUCCESS;
     }
 
+    /** Minds somebody for so many ticks, instead of strolling on. */
+    public void heed(int ticks) {
+        listeningUntil = Math.max(listeningUntil, level().getGameTime() + ticks);
+    }
+
     /** Says something to one player, in the chat, under their own name. */
     public void say(ServerPlayer player, Component line) {
         player.sendSystemMessage(Component.translatable("npc.wizards_and_beasts.says", getDisplayName(), line));
@@ -356,7 +362,11 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
             if (traveller) {
                 Travellers.struck(level, this);
             }
-            WizardCasting.crack(level, position());
+            if (Escapee.is(this)) { // he has no wand to be gone with
+                Escapee.runs(level, this);
+            } else {
+                WizardCasting.crack(level, position());
+            }
             discard();
             return true;
         }

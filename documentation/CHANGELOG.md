@@ -17,6 +17,14 @@ All notable changes to this project are documented in this file.
   rooms of the old fortress hold a chest. A player serving a sentence within hearing is told one for nothing, once a sentence.
 - **Added:** the Death Eater grabs whoever comes too close to her bars, and gives away the hiding place of a posted case nobody has taken.
 
+### The man in a stolen cloak (2026-12-24)
+
+- **Added:** in wild country about one traveller in twelve is a man out of Azkaban, with no wand. He backs off from whoever walks up, and
+  waits for food in the hand or somebody who stands still. Needs the Azkaban and the Ministry module.
+- **Added:** help him, with food and a cloak or coat, or food and five Sickles, and he gives you a chart to something he hid, or fifteen
+  Sickles when no site is left. If somebody of the Ministry sees it within 32 blocks, a case of handling stolen goods is filed. Or stun, bind
+  or disarm him: the Ministry pays two to three Galleons. Struck, he runs and nobody pays. Then seven days without another.
+
 ### The Knight Bus (2026-12-24)
 
 - **Ships off.** The bus has a module of its own, `KNIGHT_BUS`, disabled in new and in existing worlds. An operator turns it on with

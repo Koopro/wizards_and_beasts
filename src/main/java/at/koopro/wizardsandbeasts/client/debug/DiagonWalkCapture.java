@@ -536,13 +536,21 @@ public final class DiagonWalkCapture {
 
     private static final List<Step> STREET = street();
 
-    private static final List<Step> ROAD = road();
+    private static final List<Step> ROAD = road(at.koopro.wizardsandbeasts.settlement.road.Road.EVERYBODY);
+    /** Only the man in a stolen cloak: the others are known. */
+    private static final List<Step> ESCAPEE = road(List.of(at.koopro.wizardsandbeasts.settlement.road.Road.ESCAPEE));
 
     /** Everybody on the road, met where they really come out: found by square, waited for, walked up to. */
-    private static List<Step> road() {
+    private static List<Step> road(List<String> roles) {
         List<Step> steps = new java.util.ArrayList<>();
-        steps.add(new Step("", 60, p -> p.setGameMode(net.minecraft.world.level.GameType.CREATIVE)));
-        for (String role : at.koopro.wizardsandbeasts.settlement.road.Road.EVERYBODY) {
+        steps.add(new Step("", 60, p -> {
+            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            // What the man in a stolen cloak asks for, so that his board has something to offer.
+            p.getInventory().setItem(3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD));
+            p.getInventory().setItem(4, new net.minecraft.world.item.ItemStack(
+                    at.koopro.wizardsandbeasts.registry.ArmorItemRegistry.TRAVEL_CLOAK.get()));
+        }));
+        for (String role : roles) {
             steps.addAll(List.of(
                     new Step("", 900, p -> toSquareOf(p, role)),
                     new Step("", 60, p -> beforeTraveller(p, role, 7.0, false)),
@@ -593,6 +601,8 @@ public final class DiagonWalkCapture {
         LOGGER.info("Diagon walk: {} is at {}", role, npc.blockPosition());
         // Held still for the picture, and seen from the first side nothing stands in the way of.
         npc.setNoAi(true);
+        npc.setYBodyRot(npc.getYRot());
+        npc.setYHeadRot(npc.getYRot());
         Vec3 look = npc.getEyePosition().subtract(0, 0.4, 0);
         Vec3 from = npc.position();
         for (float side : new float[]{20f, -25f, 60f, -65f, 110f, -110f, 160f, -160f}) {
@@ -752,6 +762,7 @@ public final class DiagonWalkCapture {
         case "knockturn" -> KNOCKTURN;
         case "street" -> STREET;
         case "road" -> ROAD;
+        case "escapee" -> ESCAPEE;
         case "bus" -> BUS;
         default -> WALK;
     };

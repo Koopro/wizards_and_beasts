@@ -588,6 +588,8 @@ species gets look or ability work, add its table here first.
 | Prisoners name others to shorten a sentence; what they say is suspect and still used as evidence | CANON | Karkaroff's hearing, GoF ch. 30 (from the book; not looked up online) |
 | Chocolate helps against what a Dementor does | CANON | PoA ch. 5 (from the book) |
 | Striped uniform with a number | FILM (OFFICIAL SUPPLEMENTARY) | third and fifth film |
+| Sirius Black got out and swam to the mainland as a dog; no other prisoner was known to have done it | CANON | PoA ch. 19 (from the book; not looked up online) |
+| A man out of Azkaban in the woods, in a cloak off a washing line | ORIGINAL DESIGN | he is not Sirius, and he is guilty |
 | The three prisoners, their stories, the petition, what they know and do | ORIGINAL DESIGN | none of them is somebody from the books |
 
 ## The Knight Bus (2026-12-24)

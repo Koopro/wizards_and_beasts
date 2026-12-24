@@ -19,6 +19,7 @@ import at.koopro.wizardsandbeasts.location.LocationServices;
 import at.koopro.wizardsandbeasts.ministry.trace.LegalClass;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
+import at.koopro.wizardsandbeasts.registry.ArmorItemRegistry;
 import at.koopro.wizardsandbeasts.registry.MiscItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
@@ -64,7 +65,9 @@ import java.util.function.Predicate;
  *   <li><b>field_healing</b>: wounds, poisons and splinching, for nothing when it is bad;</li>
  *   <li><b>field_notes</b>: the Magizoologist pays for a copy of a page that goes deeper than a sighting, once each;</li>
  *   <li><b>site_chart</b>: the curse-breaker's one chart a shift, to a site nobody has emptied;</li>
- *   <li><b>hermit_notes</b>: a spell hardly anybody teaches, for bread or candles, once in seven days.</li>
+ *   <li><b>hermit_notes</b>: a spell hardly anybody teaches, for bread or candles, once in seven days;</li>
+ *   <li><b>escapee_cloak</b>, <b>escapee_coins</b>: food, and something to wear or five Sickles, for what a man out of
+ *       Azkaban has hidden ({@link Escapee}).</li>
  * </ul>
  */
 @NullMarked
@@ -79,6 +82,8 @@ public final class TravellerServices {
         sink.register("field_notes", new FieldNotes());
         sink.register("site_chart", new SiteChart());
         sink.register("hermit_notes", new HermitNotes());
+        sink.register("escapee_cloak", new HelpEscapee(true));
+        sink.register("escapee_coins", new HelpEscapee(false));
     }
 
     private static TravellerRecord record(ServerPlayer player) {
@@ -199,10 +204,10 @@ public final class TravellerServices {
             return TravellerData.get(player.level().getServer()).sold(cell(player, use), WARE, shift(player)) > 0;
         }
 
-        private static @Nullable ItemStack draw(ServerPlayer player, Use use) {
+        /** A chart to one of {@link #SITES}, the same one all shift for {@code cell}; null when there is none left to rob. */
+        static @Nullable ItemStack draw(ServerPlayer player, Cell cell) {
             List<String> sites = new ArrayList<>(SITES);
-            Collections.shuffle(sites, Road.random(player.level().getServer().overworld().getSeed(), cell(player, use),
-                    shift(player), 43));
+            Collections.shuffle(sites, Road.random(player.level().getServer().overworld().getSeed(), cell, shift(player), 43));
             for (String name : sites) {
                 Identifier id = Identifier.fromNamespaceAndPath("wizards_and_beasts", name);
                 TreasureSite site = TreasureSites.get(id);
@@ -225,7 +230,7 @@ public final class TravellerServices {
             if (sold(player, use) || player.level().dimension() != Level.OVERWORLD || !use.charge(player, use.fee())) {
                 return false;
             }
-            ItemStack chart = draw(player, use);
+            ItemStack chart = draw(player, cell(player, use));
             if (chart == null) {
                 if (Use.billed()) {
                     GringottsBilling.refund(player, MoneyFlow.LOCATION_SERVICE, use.fee());
@@ -236,6 +241,78 @@ public final class TravellerServices {
             TravellerData.get(player.level().getServer()).sell(cell(player, use), WARE, 1, shift(player));
             InventoryHandover.giveOrDrop(player, chart);
             say(player, use, Component.translatable(KEY + "chart.done"));
+            return true;
+        }
+    }
+
+    /**
+     * Food, and either a cloak or a few coins. He pays with what he hid before they came for him.
+     *
+     * @param dressed whether it is a cloak that is given; the fee is asked otherwise
+     */
+    record HelpEscapee(boolean dressed) implements LocationService {
+
+        /** What he gives out of his own pocket when no hiding place is left: fifteen Sickles. */
+        static final long OWN_COINS = 15 * CurrencyHelper.KNUTS_PER_SICKLE;
+
+        private static boolean cloak(ItemStack stack) {
+            return !stack.isEnchanted() && (stack.is(ArmorItemRegistry.SCHOOL_CAPE.get()) || stack.is(ArmorItemRegistry.TRAVEL_CLOAK.get())
+                    || stack.is(ArmorItemRegistry.TRAVEL_COAT_CHEST.get()) || stack.is(ArmorItemRegistry.FIELD_COAT_CHEST.get())
+                    || stack.is(ArmorItemRegistry.POTIONEER_COAT_CHEST.get()) || stack.is(ArmorItemRegistry.HEALER_COAT_CHEST.get()));
+        }
+
+        /** What of {@code player}'s he would take, what they hold out to him first; empty for nothing. Never what they wear. */
+        private static ItemStack find(ServerPlayer player, Predicate<ItemStack> wanted) {
+            if (wanted.test(player.getMainHandItem())) {
+                return player.getMainHandItem();
+            }
+            if (wanted.test(player.getOffhandItem())) {
+                return player.getOffhandItem();
+            }
+            return player.getInventory().getNonEquipmentItems().stream().filter(wanted).findFirst().orElse(ItemStack.EMPTY);
+        }
+
+        private @Nullable Component refusal(ServerPlayer player, Use use) {
+            if (!(LocationPresence.host(player, use.def()) instanceof SettlementNpcEntity npc) || !Escapee.is(npc)
+                    || Escapee.held(npc) || !Escapee.about()) {
+                return Component.translatable(Escapee.KEY + "gone");
+            }
+            if (Escapee.wait(player) > 0) {
+                return Component.translatable(Escapee.KEY + "wait");
+            }
+            if (find(player, Escapee::food).isEmpty()) {
+                return Component.translatable(Escapee.KEY + "wants.food");
+            }
+            return dressed && find(player, HelpEscapee::cloak).isEmpty()
+                    ? Component.translatable(Escapee.KEY + "wants.cloak") : null;
+        }
+
+        @Override
+        public Quote quote(ServerPlayer player, Use use) {
+            Component refusal = refusal(player, use);
+            return refusal != null ? Quote.no(refusal) : Quote.yes(Component.translatable(Escapee.KEY + "quote",
+                    find(player, Escapee::food).getHoverName(),
+                    dressed ? find(player, HelpEscapee::cloak).getHoverName() : money(use.fee())));
+        }
+
+        @Override
+        public boolean perform(ServerPlayer player, Use use) {
+            if (refusal(player, use) != null || !dressed && !use.charge(player, use.fee())
+                    || !(LocationPresence.host(player, use.def()) instanceof SettlementNpcEntity npc)) {
+                return false;
+            }
+            find(player, Escapee::food).shrink(1);
+            if (dressed) {
+                find(player, HelpEscapee::cloak).shrink(1);
+            }
+            ItemStack chart = player.level().dimension() == Level.OVERWORLD ? SiteChart.draw(player, Cell.of(npc.blockPosition())) : null;
+            if (chart != null) {
+                InventoryHandover.giveOrDrop(player, chart);
+            } else if (Use.billed()) {
+                GringottsBilling.credit(player, MoneyFlow.TREASURE_FINDERS_FEE, OWN_COINS);
+            }
+            npc.say(player, Component.translatable(Escapee.KEY + (chart != null ? "helped.chart" : "helped.coins")));
+            Escapee.helped(npc, player);
             return true;
         }
     }

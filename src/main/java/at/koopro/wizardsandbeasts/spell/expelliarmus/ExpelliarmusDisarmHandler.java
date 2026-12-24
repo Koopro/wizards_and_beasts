@@ -3,6 +3,8 @@ package at.koopro.wizardsandbeasts.spell.expelliarmus;
 import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.item.wand.ExpelliarmusDropTag;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
+import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
+import at.koopro.wizardsandbeasts.settlement.road.Escapee;
 import at.koopro.wizardsandbeasts.util.WandHelper;
 import at.koopro.wizardsandbeasts.wand.WandComponents;
 import at.koopro.wizardsandbeasts.wand.allegiance.WandAllegianceService;
@@ -33,6 +35,10 @@ public final class ExpelliarmusDisarmHandler {
         if (target instanceof at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity wizard) {
             // Not a wand to farm: it spins off and they get it back.
             wizard.disarm(level, caster.getLookAngle());
+            return;
+        }
+        if (target instanceof SettlementNpcEntity npc && Escapee.is(npc)) {
+            Escapee.taken(npc, caster); // no wand to lose: it is he who goes down
             return;
         }
         ItemStack held = target.getMainHandItem();

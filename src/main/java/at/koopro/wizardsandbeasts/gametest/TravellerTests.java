@@ -10,10 +10,12 @@ import at.koopro.wizardsandbeasts.location.Locations;
 import at.koopro.wizardsandbeasts.market.MarketBook;
 import at.koopro.wizardsandbeasts.market.MarketLine;
 import at.koopro.wizardsandbeasts.market.MarketTrade;
+import at.koopro.wizardsandbeasts.ministry.law.MagicalOffence;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.registry.MiscItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
+import at.koopro.wizardsandbeasts.settlement.road.Escapee;
 import at.koopro.wizardsandbeasts.settlement.road.Road;
 import at.koopro.wizardsandbeasts.settlement.road.Road.Cell;
 import at.koopro.wizardsandbeasts.settlement.road.TravellerData;
@@ -23,6 +25,7 @@ import at.koopro.wizardsandbeasts.settlement.road.TravellerTalk;
 import at.koopro.wizardsandbeasts.settlement.road.Travellers;
 import at.koopro.wizardsandbeasts.settlement.street.Shifts;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
+import at.koopro.wizardsandbeasts.spell.expelliarmus.ExpelliarmusDisarmHandler;
 import at.koopro.wizardsandbeasts.spell.learning.SpellSource;
 import at.koopro.wizardsandbeasts.spell.learning.tracing.SpellTraceService;
 import net.minecraft.core.BlockPos;
@@ -106,6 +109,22 @@ final class TravellerTests {
         tests.addAlone("traveller_hermit_notes_need_the_trace",
                 "road: the hermit takes what he needs and gives a page once in seven days, and the page teaches nobody untraced",
                 TravellerTests::hermit, LONG);
+        tests.addAlone("escapee_keeps_his_distance",
+                "road: a man out of Azkaban backs off from whoever walks up, waits for food, and comes to somebody who keeps still",
+                TravellerTests::escapeeIsShy, LONG);
+        tests.addAlone("escapee_helped",
+                "road: food and a cloak, or five Sickles, buy what he hid; he is gone, and seven days pass before another; a "
+                        + "Dementor feels none of them",
+                TravellerTests::escapeeHelped, LONG);
+        tests.addAlone("escapee_helped_before_an_official",
+                "road: an Auror who sees it files a case, one who does not files none",
+                TravellerTests::escapeeSeen, LONG);
+        tests.addAlone("escapee_handed_in",
+                "road: stunned, bound or disarmed he is held and fetched, and the Ministry pays two to three Galleons once a week",
+                TravellerTests::escapeeHandedIn, LONG);
+        tests.addAlone("escapee_struck_pays_nothing",
+                "road: struck he runs, and nobody pays for that",
+                TravellerTests::escapeeStruck, LONG);
     }
 
     // ---- the scene
@@ -546,5 +565,171 @@ final class TravellerTests {
             }
         }
         throw new IllegalStateException("he gave no page");
+    }
+
+    // ---- the man in a stolen cloak
+
+    private static void looks(GameTestHelper helper, SettlementNpcEntity npc) {
+        helper.onEachTick(() -> {
+            if (helper.getTick() % 5 == 0 && !npc.isRemoved() && WAITS.isEmpty()) {
+                Escapee.look(helper.getLevel(), List.of(npc));
+            }
+        });
+    }
+
+    private static void azkaban(GameTestHelper helper) {
+        scene(helper);
+        WizardDuelTests.lease(helper, Module.AZKABAN, Module.MINISTRY);
+    }
+
+    private static void escapeeIsShy(GameTestHelper helper) {
+        azkaban(helper);
+        BlockPos field = country(helper, own(helper));
+        ServerPlayer player = walker(helper, field.west(12), "Stranger");
+        after(helper, 5, () -> {
+            SettlementNpcEntity npc = somebody(helper, Road.ESCAPEE, field);
+            looks(helper, npc);
+            check(helper, !npc.shouldBeSaved(), () -> "would be saved");
+            check(helper, !at.koopro.wizardsandbeasts.entity.azkaban.DementorAura.canFeedOn(npc), () -> "a Dementor feels him");
+            after(helper, 6, () -> stand(player, field.west(4)));
+            // Shuffling about, as somebody who comes closer does.
+            for (int i = 7; i < 70; i++) {
+                int step = i;
+                after(helper, i, () -> player.setPos(field.getX() - 3.5 + step % 2 * 0.3, field.getY(), field.getZ() + 0.5));
+            }
+            after(helper, 69, () -> {
+                double off = npc.distanceTo(player);
+                check(helper, off > 5.5 && off < 14.0, () -> "somebody walked up, and he is " + off + " off");
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD));
+                stand(player, npc.blockPosition().west(4));
+                double before = npc.distanceTo(player);
+                after(helper, 20, () -> {
+                    check(helper, Math.abs(npc.distanceTo(player) - before) < 1.5, () -> "ran from bread: " + npc.distanceTo(player));
+                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                });
+                after(helper, 160, () -> {
+                    check(helper, npc.distanceTo(player) < 3.5, () -> "nobody moves, and he is " + npc.distanceTo(player) + " off");
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    private static void escapeeHelped(GameTestHelper helper) {
+        azkaban(helper);
+        ServerPlayer player = customer(helper, Road.ESCAPEE);
+        BlockPos feet = player.blockPosition().north(2);
+        after(helper, 5, () -> {
+            check(helper, !use(player, "escapee_cloak") && !use(player, "escapee_coins"), () -> "wanted nothing to eat");
+            player.getInventory().add(new ItemStack(Items.BREAD, 2));
+            long before = knuts(player);
+            check(helper, !use(player, "escapee_cloak"), () -> "wanted nothing to wear");
+            ItemStack good = new ItemStack(at.koopro.wizardsandbeasts.registry.ArmorItemRegistry.TRAVEL_CLOAK.get());
+            player.getInventory().add(good);
+            check(helper, use(player, "escapee_cloak"), () -> "bread and a cloak will not do");
+            int charts = player.getInventory().countItem(Items.FILLED_MAP);
+            long got = knuts(player) - before;
+            check(helper, charts == 1 ? got == 0 : got == 435, () -> "gave " + charts + " charts and " + got + " Knuts");
+            check(helper, player.getInventory().countItem(Items.BREAD) == 1 && player.getInventory().countItem(
+                    at.koopro.wizardsandbeasts.registry.ArmorItemRegistry.TRAVEL_CLOAK.get()) == 0, () -> "took the wrong things");
+            check(helper, visitors(helper, feet).isEmpty(), () -> "is still there");
+            check(helper, Escapee.wait(player) == 7, () -> "the next one in " + Escapee.wait(player) + " days");
+            check(helper, player.getData(ModAttachments.MINISTRY_RECORD.get()).offenceCount(MagicalOffence.HANDLING_STOLEN_GOODS) == 0,
+                    () -> "nobody saw it, and it is on file");
+            SettlementNpcEntity next = somebody(helper, Road.ESCAPEE, feet);
+            LocationProgression.openAtHost(player, next);
+            check(helper, !use(player, "escapee_coins") && !next.isRemoved(), () -> "a second one within the week");
+            next.discard();
+
+            ServerPlayer other = walker(helper, feet.south(2), "Generous");
+            other.getInventory().add(new ItemStack(Items.APPLE));
+            long purse = knuts(other);
+            LocationProgression.openAtHost(other, somebody(helper, Road.ESCAPEE, feet));
+            check(helper, use(other, "escapee_coins"), () -> "an apple and five Sickles will not do");
+            int maps = other.getInventory().countItem(Items.FILLED_MAP);
+            check(helper, knuts(other) - purse == (maps == 1 ? -145 : 290), () -> maps + " charts and " + (knuts(other) - purse));
+            helper.succeed();
+        });
+    }
+
+    private static List<SettlementNpcEntity> visitors(GameTestHelper helper, BlockPos around) {
+        return helper.getLevel().getEntitiesOfClass(SettlementNpcEntity.class, new AABB(around).inflate(12.0), one -> !one.isRemoved());
+    }
+
+    private static void escapeeSeen(GameTestHelper helper) {
+        azkaban(helper);
+        BlockPos feet = country(helper, own(helper));
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = walker(helper, feet.south(2), "Watched");
+        ServerPlayer lucky = walker(helper, feet.north(2), "Lucky");
+        after(helper, 5, () -> {
+            var auror = Objects.requireNonNull(at.koopro.wizardsandbeasts.registry.ModEntities.AUROR.get()
+                    .create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND));
+            auror.setNoAi(true);
+            auror.setPos(feet.getX() + 12.5, feet.getY(), feet.getZ() + 0.5);
+            level.addFreshEntity(auror);
+            for (ServerPlayer one : List.of(lucky, player)) {
+                one.getInventory().add(new ItemStack(Items.BREAD));
+            }
+            // A wall, and he sees nothing.
+            BlockPos.betweenClosed(feet.offset(8, 0, -FIELD), feet.offset(8, 4, FIELD)).forEach(pos ->
+                    level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2 | 16));
+            LocationProgression.openAtHost(lucky, somebody(helper, Road.ESCAPEE, feet));
+            check(helper, use(lucky, "escapee_coins"), () -> "no deal behind the wall");
+            BlockPos.betweenClosed(feet.offset(8, 0, -FIELD), feet.offset(8, 4, FIELD)).forEach(pos ->
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16));
+            LocationProgression.openAtHost(player, somebody(helper, Road.ESCAPEE, feet));
+            check(helper, use(player, "escapee_coins"), () -> "no deal in the open");
+            int filed = player.getData(ModAttachments.MINISTRY_RECORD.get()).offenceCount(MagicalOffence.HANDLING_STOLEN_GOODS);
+            int free = lucky.getData(ModAttachments.MINISTRY_RECORD.get()).offenceCount(MagicalOffence.HANDLING_STOLEN_GOODS);
+            check(helper, filed == 1 && free == 0, () -> "on file: seen " + filed + ", not seen " + free);
+            helper.succeed();
+        });
+    }
+
+    private static void escapeeHandedIn(GameTestHelper helper) {
+        azkaban(helper);
+        BlockPos feet = lookout(helper, own(helper));
+        ServerPlayer one = walker(helper, feet.south(2), "Stunner");
+        ServerPlayer two = walker(helper, feet.north(2), "Disarmer");
+        after(helper, 5, () -> {
+            SettlementNpcEntity npc = somebody(helper, Road.ESCAPEE, feet);
+            long purse = knuts(one);
+            float conduct = one.getData(ModAttachments.MINISTRY_RECORD.get()).conduct();
+            npc.addEffect(new MobEffectInstance(ModEffects.STUPEFY, 60), one);
+            long paid = knuts(one) - purse;
+            check(helper, paid >= 986 && paid <= 1479, () -> "stunned, he brought " + paid);
+            check(helper, one.getData(ModAttachments.MINISTRY_RECORD.get()).conduct() > conduct, () -> "no word of it in the file");
+            npc.addEffect(new MobEffectInstance(ModEffects.PETRIFICUS_TOTALUS, 60), two);
+            check(helper, knuts(two) == purse, () -> "paid for twice");
+            LocationProgression.openAtHost(two, npc);
+            two.getInventory().add(new ItemStack(Items.BREAD));
+            check(helper, !use(two, "escapee_coins"), () -> "does business in fetters");
+            after(helper, 30, () -> check(helper, npc.isAlive(), () -> "gone before they came"));
+            after(helper, 80, () -> {
+                check(helper, npc.isRemoved(), () -> "nobody fetched him");
+                SettlementNpcEntity next = somebody(helper, Road.ESCAPEE, feet);
+                ExpelliarmusDisarmHandler.apply(helper.getLevel(), next, one, 0.5f);
+                check(helper, knuts(one) == purse + paid, () -> "a second reward within the week");
+                SettlementNpcEntity last = somebody(helper, Road.ESCAPEE, feet);
+                ExpelliarmusDisarmHandler.apply(helper.getLevel(), last, two, 0.5f);
+                check(helper, knuts(two) >= purse + 986 && Escapee.wait(two) == 7, () -> "disarmed, he brought " + (knuts(two) - purse));
+                helper.succeed();
+            });
+        });
+    }
+
+    private static void escapeeStruck(GameTestHelper helper) {
+        azkaban(helper);
+        BlockPos feet = lookout(helper, own(helper));
+        ServerPlayer player = walker(helper, feet.south(2), "Brute");
+        after(helper, 5, () -> {
+            SettlementNpcEntity npc = somebody(helper, Road.ESCAPEE, feet);
+            long purse = knuts(player);
+            npc.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 40.0f);
+            check(helper, npc.isRemoved() && knuts(player) == purse && Escapee.wait(player) == 0,
+                    () -> "gone " + npc.isRemoved() + ", paid " + (knuts(player) - purse) + ", waits " + Escapee.wait(player));
+            helper.succeed();
+        });
     }
 }

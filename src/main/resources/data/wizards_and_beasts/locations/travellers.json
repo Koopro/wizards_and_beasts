@@ -15,7 +15,8 @@
       "wizards_and_beasts:traveller_pedlar": [
         "market"
       ],
-      "wizards_and_beasts:traveller_hermit": []
+      "wizards_and_beasts:traveller_hermit": [],
+      "wizards_and_beasts:azkaban_escapee": []
     },
     "host_reach": 6.0
   },
@@ -67,6 +68,21 @@
       ],
       "min_tier": "wayfarer",
       "fee_knuts": 493
+    },
+    {
+      "service": "wizards_and_beasts:escapee_cloak",
+      "desks": [
+        "wizards_and_beasts:azkaban_escapee"
+      ],
+      "min_tier": "wayfarer"
+    },
+    {
+      "service": "wizards_and_beasts:escapee_coins",
+      "desks": [
+        "wizards_and_beasts:azkaban_escapee"
+      ],
+      "min_tier": "wayfarer",
+      "fee_knuts": 145
     },
     {
       "service": "wizards_and_beasts:hermit_notes",

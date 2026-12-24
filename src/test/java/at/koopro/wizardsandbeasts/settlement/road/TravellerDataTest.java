@@ -74,8 +74,8 @@ class TravellerDataTest {
             for (int z = -10; z < 10; z++) {
                 for (long shift = 0; shift < 20; shift++) {
                     Cell cell = new Cell(x, z);
-                    String role = Road.who(SEED, cell, shift, Land.WILD);
-                    assertEquals(role, Road.who(SEED, cell, shift, Land.WILD), "asked twice, " + cell + " differs");
+                    String role = Road.who(SEED, cell, shift, Land.WILD, true);
+                    assertEquals(role, Road.who(SEED, cell, shift, Land.WILD, true), "asked twice, " + cell + " differs");
                     asked++;
                     if (role != null) {
                         out++;
@@ -97,6 +97,30 @@ class TravellerDataTest {
                 assertEquals(null, Road.who(SEED, cell, shift, Land.WATER), cell + " in " + shift);
             }
         }
+    }
+
+    @Test
+    void anEscapedManIsSeldomMetAndTakesNobodyElsesPlaceButTheOneHeIsIn() {
+        int met = 0;
+        int escaped = 0;
+        for (int x = 0; x < 200; x++) {
+            for (long shift = 0; shift < 60; shift++) {
+                Cell cell = new Cell(x, 7 - x);
+                String usual = Road.who(SEED, cell, shift, Land.WILD, false);
+                assertEquals(Road.who(SEED, cell, shift, Land.WILD), usual);
+                assertNotEquals(Road.ESCAPEE, usual, "out with Azkaban shut");
+                assertNotEquals(Road.ESCAPEE, Road.who(SEED, cell, shift, Land.OPEN, true), "in the open");
+                String now = Road.who(SEED, cell, shift, Land.WILD, true);
+                assertEquals(usual == null, now == null, cell + " in " + shift);
+                met += now == null ? 0 : 1;
+                if (Road.ESCAPEE.equals(now)) {
+                    escaped++;
+                } else {
+                    assertEquals(usual, now);
+                }
+            }
+        }
+        assertTrue(escaped * 14 > met && escaped * 10 < met, escaped + " of " + met);
     }
 
     @Test
@@ -170,10 +194,24 @@ class TravellerDataTest {
                 TravellerRecord.CODEC.encodeStart(JsonOps.INSTANCE, record).getOrThrow()).getOrThrow());
     }
 
+    @Test
+    void aPlayerMeetsAnotherEscapedManAfterSevenDays() {
+        TravellerRecord record = TravellerRecord.EMPTY;
+        assertEquals(0, record.escapeeWait(3));
+        record = record.taught(4).met(10);
+        assertEquals(7, record.escapeeWait(10));
+        assertEquals(1, record.escapeeWait(16));
+        assertEquals(0, record.escapeeWait(17));
+        assertEquals(4, record.sold(List.of()).hermitDay());
+        assertEquals(10, record.taught(12).escapeeDay());
+        assertEquals(record, TravellerRecord.CODEC.parse(JsonOps.INSTANCE,
+                TravellerRecord.CODEC.encodeStart(JsonOps.INSTANCE, record).getOrThrow()).getOrThrow());
+    }
+
     // ---- the files
 
     @Test
-    void theFiveKeepTheRoadAndEveryWordIsWritten() {
+    void everybodyKeepsTheRoadAndEveryWordIsWritten() {
         LocationDefinition road = LOCATIONS.get("travellers");
         assertEquals(Road.EVERYBODY.stream().map(role -> NS + role).collect(Collectors.toSet()),
                 road.presence().hostRoles().keySet());
@@ -184,6 +222,13 @@ class TravellerDataTest {
             for (String part : List.of("rain.", "night.", "road.who.")) {
                 assertTrue(lang.has("traveller.wizards_and_beasts." + part + role), part + role);
             }
+        }
+        for (String key : List.of("startled", "taken", "wait", "gone", "wants.food", "wants.cloak", "quote", "helped.chart",
+                "helped.coins", "seen.title", "seen.body", "reward.title", "reward.paid", "reward.thanks")) {
+            assertTrue(lang.has(Escapee.KEY + key), key);
+        }
+        for (int i = 0; i < TravellerTalk.GUILTS; i++) {
+            assertTrue(lang.has(Escapee.KEY + "guilt." + i), "guilt " + i);
         }
         for (Road.Way way : Road.Way.values()) {
             assertTrue(lang.has("traveller.wizards_and_beasts.road.way." + way.id()), way.id());

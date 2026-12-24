@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.client.debug;
 
+import at.koopro.wizardsandbeasts.azkaban.inmate.InmatePeople;
 import at.koopro.wizardsandbeasts.azkaban.prison.AzkabanSentences;
 import at.koopro.wizardsandbeasts.azkaban.prison.AzkabanSite;
 import at.koopro.wizardsandbeasts.azkaban.prison.SentenceRules;
@@ -80,7 +81,7 @@ import java.util.function.Consumer;
  * fresh world with the module off and looks whether anything stands where Azkaban would, {@code prison} serves a
  * sentence there: cell, work, breakout, flight, surrender and release, each step logged. {@code rooms} takes only a cell,
  * a high-security cell, a guardroom and the laboratory. {@code warden} watches the gate desk for a minute and speaks to
- * whoever keeps it.
+ * whoever keeps it. {@code people} looks at the prisoners through their bars.
  */
 @EventBusSubscriber(modid = WizardsAndBeastsMod.MODID, value = Dist.CLIENT)
 public final class AzkabanWalkCapture {
@@ -138,6 +139,11 @@ public final class AzkabanWalkCapture {
                 act(20, AzkabanWalkCapture::generate);
                 act(200, AzkabanWalkCapture::arrive);
                 act(5, AzkabanWalkCapture::warden);
+            }
+            case "people" -> {
+                act(20, AzkabanWalkCapture::generate);
+                act(200, AzkabanWalkCapture::arrive);
+                act(5, AzkabanWalkCapture::people);
             }
             case "prison" -> {
                 act(20, AzkabanWalkCapture::generate);
@@ -290,6 +296,52 @@ public final class AzkabanWalkCapture {
         });
         script.add(new Step("warden_board", 1, q -> {}));
         act(5, q -> logWarden(-1, q));
+    }
+
+    /** Every kind of prisoner from the gallery, and their boards. */
+    private static void people(ServerPlayer p) {
+        MinecraftServer server = p.level().getServer();
+        AzkabanSite site = AzkabanSite.of(server);
+        if (site == null) {
+            LOGGER.error("Azkaban walk: the prison does not find its cells");
+            return;
+        }
+        p.setGameMode(GameType.CREATIVE);
+        p.getData(ModAttachments.VAULT_DATA.get()).depositGalleons(5);
+        Set<String> seen = new HashSet<>();
+        InmatePeople.who(server, site).forEach((number, role) -> {
+            if (!seen.add(role)) {
+                return;
+            }
+            AzkabanSite.Cell cell = site.cell(number);
+            Vec3 door = Vec3.atBottomCenterOf(cell.door());
+            Vec3 back = Vec3.atBottomCenterOf(cell.outside()).subtract(door);
+            Vec3 stand = door.add(back.normalize().scale(1.4));
+            act(80, q -> aim(q, stand, door.add(0, 1.2, 0)));
+            act(60, q -> {
+                SettlementNpcEntity npc = InmatePeople.in(number);
+                LOGGER.info("Azkaban walk: {} in cell {}: {}", role, number, npc == null ? "nobody" : npc.position());
+                if (npc != null) { // held still before the bars beside the door, and seen from close enough to look past those
+                    Vec3 out = back.normalize();
+                    Vec3 beside = door.add(out.yRot(Mth.HALF_PI));
+                    Vec3 stood = beside.subtract(out.scale(1.7));
+                    npc.setNoAi(true);
+                    npc.snapTo(stood.x, npc.getY(), stood.z, (float) (Mth.atan2(out.z, out.x) * Mth.RAD_TO_DEG) - 90f, 0f);
+                    npc.setYHeadRot(npc.getYRot());
+                    npc.setYBodyRot(npc.getYRot());
+                    Vec3 eye = beside.add(out.scale(0.85)).add(out.yRot(Mth.HALF_PI).scale(0.15));
+                    aim(q, new Vec3(eye.x, cell.outside().getY(), eye.z), npc.getEyePosition().subtract(0, 0.35, 0));
+                }
+            });
+            script.add(new Step("people_" + role, 5, q -> {}));
+            act(30, q -> {
+                SettlementNpcEntity npc = InmatePeople.in(number);
+                if (npc != null) {
+                    npc.interact(q, InteractionHand.MAIN_HAND);
+                }
+            });
+            script.add(new Step("people_" + role + "_board", 5, q -> {}));
+        });
     }
 
     private static List<SettlementNpcEntity> wardens(ServerPlayer p) {
@@ -696,6 +748,10 @@ public final class AzkabanWalkCapture {
         MinecraftServer server = mc.getSingleplayerServer();
         if (mc.player == null || server == null) {
             return;
+        }
+        if (stage == 2 && step > 0 && script.get(step - 1).shot().endsWith("_board")
+                && mc.screen instanceof at.koopro.wizardsandbeasts.client.location.LocationScreen) {
+            mc.setScreen(null);
         }
         if (mc.screen != null && !(mc.screen instanceof at.koopro.wizardsandbeasts.client.location.LocationScreen)) {
             mc.setScreen(null);

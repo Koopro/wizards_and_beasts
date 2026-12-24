@@ -35,6 +35,8 @@ public final class TravellerTalk {
     private static final String KEY = "traveller.wizards_and_beasts.";
     /** The most travellers an innkeeper bothers to name. */
     private static final int NAMED = 2;
+    /** The ways an escaped man does not say what he did. */
+    static final int GUILTS = 3;
 
     private TravellerTalk() {}
 
@@ -56,6 +58,9 @@ public final class TravellerTalk {
         return switch (role(npc) + "/" + topic) {
             case "keeper/road" -> onTheRoad(npc);
             case Road.MAGIZOOLOGIST + "/beast" -> beast(npc, player);
+            case Road.ESCAPEE + "/guilt" -> Component.translatable(KEY + "escapee.guilt."
+                    + Road.random(((ServerLevel) npc.level()).getSeed(), Cell.of(npc.blockPosition()),
+                            Shifts.now(player.level().getServer()), 47).nextInt(GUILTS));
             default -> null;
         };
     }

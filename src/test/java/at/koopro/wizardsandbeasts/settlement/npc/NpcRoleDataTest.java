@@ -81,6 +81,7 @@ class NpcRoleDataTest {
         settled.removeAll(at.koopro.wizardsandbeasts.azkaban.inmate.Inmates.EVERYBODY);
         // And the people on the road: TravellerDataTest.
         settled.removeIf(id -> id.startsWith("traveller_"));
+        settled.removeAll(at.koopro.wizardsandbeasts.settlement.road.Road.EVERYBODY);
         assertEquals(Set.of("keeper", "wandmaker", "apothecary", "scholar", "teller", "borgin", "robemaker", "jokeshop",
                         // Hogsmeade's keepers (H3, 2026-11-25)
                         "honeydukes", "three_broomsticks", "hogs_head", "zonkos", "scrivenshafts",

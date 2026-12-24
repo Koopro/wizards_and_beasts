@@ -1,0 +1,40 @@
+{
+  "location": "wizards_and_beasts:travellers",
+  "names": [
+    "npc.wizards_and_beasts.azkaban_escapee.name.0"
+  ],
+  "outfit": [
+    {
+      "item": "wizards_and_beasts:travel_cloak"
+    },
+    {
+      "item": "wizards_and_beasts:hood",
+      "livery": "wizards_and_beasts:hood_black"
+    }
+  ],
+  "greetings": [
+    {
+      "text": "npc.wizards_and_beasts.azkaban_escapee.greet.default"
+    },
+    {
+      "text": "npc.wizards_and_beasts.azkaban_escapee.greet.listen"
+    }
+  ],
+  "topics": [
+    {
+      "id": "cloak",
+      "label": "npc.wizards_and_beasts.azkaban_escapee.topic.cloak",
+      "reply": "npc.wizards_and_beasts.azkaban_escapee.reply.cloak"
+    },
+    {
+      "id": "guilt",
+      "label": "npc.wizards_and_beasts.azkaban_escapee.topic.guilt",
+      "reply": "npc.wizards_and_beasts.azkaban_escapee.reply.guilt"
+    },
+    {
+      "id": "trade",
+      "label": "npc.wizards_and_beasts.azkaban_escapee.topic.trade",
+      "reply": "npc.wizards_and_beasts.azkaban_escapee.reply.trade"
+    }
+  ]
+}
