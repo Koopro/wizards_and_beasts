@@ -143,7 +143,9 @@ public final class FlightFrameworkTests {
     }
 
     private static void startledFlierTakesOffAndLands(GameTestHelper helper) {
-        WizardTestSupport.forceChunks(helper, new BlockPos(-48, 1, -48), new BlockPos(56, 1, 56));
+        // As far as a flight goes: up to five waypoints and a landing, each at most 23 blocks on (14 + 5 x its width). With 48
+        // blocks it crossed the edge three times (2026-12-24) and hung in a chunk that does not tick, "never came down".
+        WizardTestSupport.forceChunks(helper, new BlockPos(-128, 1, -128), new BlockPos(136, 1, 136));
         Scene scene = new Scene(helper).floor(0, 0, 8, 8, 1);
         GenericFlyingBeastEntity granian = scene.flier("granian", new BlockPos(4, 2, 4));
         Cow cow = scene.spawn(EntityType.COW, new BlockPos(1, 2, 1));
