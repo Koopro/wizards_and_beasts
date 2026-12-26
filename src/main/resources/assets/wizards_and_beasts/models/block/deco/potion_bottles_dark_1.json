@@ -2,7 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "all": "wizards_and_beasts:block/deco/potion_bottles_dark",
-    "particle": "wizards_and_beasts:block/deco/potion_bottles_dark"
+    "particle": "wizards_and_beasts:block/deco/potion_bottles_dark",
+    "cork": "wizards_and_beasts:block/furniture/cork"
   },
   "elements": [
     {
@@ -206,6 +207,74 @@
             8.0
           ],
           "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        6.75,
+        6.05,
+        6.75
+      ],
+      "to": [
+        9.25,
+        7.2,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
         }
       }
     }

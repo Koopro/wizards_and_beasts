@@ -3,7 +3,8 @@
   "gui_light": "front",
   "textures": {
     "0": "wizards_and_beasts:item/card/newt_scamander",
-    "particle": "wizards_and_beasts:item/card/newt_scamander"
+    "particle": "wizards_and_beasts:item/card/newt_scamander",
+    "back": "wizards_and_beasts:item/constellation_back"
   },
   "elements": [
     {
@@ -29,12 +30,12 @@
         },
         "north": {
           "uv": [
-            15.0,
-            0.0,
-            11.0,
-            4.0
+            0,
+            0,
+            10,
+            15
           ],
-          "texture": "#0"
+          "texture": "#back"
         },
         "east": {
           "uv": [

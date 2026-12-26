@@ -2,7 +2,9 @@
   "parent": "minecraft:block/block",
   "textures": {
     "all": "wizards_and_beasts:block/deco/potion_bottles_dark",
-    "particle": "wizards_and_beasts:block/deco/potion_bottles_dark"
+    "particle": "wizards_and_beasts:block/deco/potion_bottles_dark",
+    "cork": "wizards_and_beasts:block/furniture/cork",
+    "brass": "wizards_and_beasts:block/furniture/brass"
   },
   "elements": [
     {
@@ -342,6 +344,210 @@
             8.0
           ],
           "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        6.75,
+        6.05,
+        6.75
+      ],
+      "to": [
+        9.25,
+        7.2,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.82,
+        0.1,
+        6.82
+      ],
+      "to": [
+        4.18,
+        1.1,
+        9.18
+      ],
+      "faces": {
+        "north": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#brass",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.75,
+        6.05,
+        6.75
+      ],
+      "to": [
+        4.25,
+        7.2,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#cork",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
         }
       }
     }

@@ -218,6 +218,39 @@ class CauldronItemModelTest {
         }
     }
 
+    @Test
+    void undersideUsesTheSpeckledFloorWithoutTheBrightRim() throws IOException {
+        for (String pot : P0_ITEMS) {
+            JsonObject item = model(NS + pot + "_item");
+            int floors = 0;
+            for (JsonElement element : item.getAsJsonArray("elements")) {
+                JsonObject box = element.getAsJsonObject();
+                if (box.getAsJsonArray("to").get(1).getAsDouble() != 8
+                        || box.getAsJsonArray("from").get(0).getAsDouble() > 2
+                        || box.getAsJsonArray("to").get(0).getAsDouble() < 14) {
+                    continue;
+                }
+                floors++;
+                JsonObject faces = box.getAsJsonObject("faces");
+                assertEquals(faces.get("up"), faces.get("down"), pot);
+                JsonObject down = faces.getAsJsonObject("down");
+                assertEquals("#top", down.get("texture").getAsString(), pot);
+                var uv = down.getAsJsonArray("uv");
+                String id = item.getAsJsonObject("textures").get("top").getAsString();
+                BufferedImage sheet = ImageIO.read(MAIN.resolve("textures/" + id.substring(id.indexOf(':') + 1)
+                        + ".png").toFile());
+                Set<Integer> colors = new HashSet<>();
+                for (int y = uv.get(1).getAsInt(); y < uv.get(3).getAsInt(); y++) {
+                    for (int x = uv.get(0).getAsInt(); x < uv.get(2).getAsInt(); x++) {
+                        colors.add(sheet.getRGB(x, y));
+                    }
+                }
+                assertEquals(2, colors.size(), pot);
+            }
+            assertEquals(1, floors, pot);
+        }
+    }
+
     /** Every face that looks into the pot is the dark inside, and each pot's inside is its own. */
     @Test
     void aP0ItemIsDarkInside() throws IOException {

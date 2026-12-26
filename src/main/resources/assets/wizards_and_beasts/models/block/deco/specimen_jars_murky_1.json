@@ -2,7 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "all": "wizards_and_beasts:block/deco/specimen_jars_murky",
-    "particle": "wizards_and_beasts:block/deco/specimen_jars_murky"
+    "particle": "wizards_and_beasts:block/deco/specimen_jars_murky",
+    "iron": "wizards_and_beasts:block/furniture/iron"
   },
   "elements": [
     {
@@ -138,6 +139,74 @@
             8.0
           ],
           "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        5.8,
+        4.05,
+        5.8
+      ],
+      "to": [
+        9.2,
+        5.05,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#iron",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            3,
+            3,
+            6,
+            6
+          ]
         }
       }
     }
