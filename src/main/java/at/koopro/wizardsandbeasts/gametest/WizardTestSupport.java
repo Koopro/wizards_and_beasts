@@ -207,7 +207,11 @@ public final class WizardTestSupport {
      * under the same id used to come back with an empty inventory.
      */
     public static ServerPlayer placeMockPlayer(GameTestHelper helper, String name, UUID id, GameType mode) {
-        ServerLevel level = helper.getLevel();
+        return placeMockPlayer(helper.getLevel(), name, id, mode);
+    }
+
+    /** The same player outside a game test, for the dev-only world probes. */
+    public static ServerPlayer placeMockPlayer(ServerLevel level, String name, UUID id, GameType mode) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(id, name), false);
         ServerPlayer player = new ServerPlayer(
                 level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {

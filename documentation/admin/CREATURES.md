@@ -1,6 +1,6 @@
 # Creature Lab and Entity Viewer
 
-> **Status:** Reference · last changed 2026-10-21. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2026-12-25. Describes the system as designed; where it disagrees with the code, the code wins.
 
 Phase 4 of the Control Center, built on `ADMIN_FRAMEWORK.md` and following the patterns of `ADMIN_MAGIC.md` and
 `ADMIN_HERITAGE.md`. It adds the **Creatures** section and a full-screen **Entity Viewer**:
@@ -23,7 +23,7 @@ reads, and the viewer draws each creature with the renderer the game uses.
 | Stats | `CreatureDefinition` datapack (`data/*/creatures/*.json`), applied by `GenericBeastEntity#applyDefinition` on spawn over the locomotion baseline | Shown exactly as applied. Anything the definition does not set (armour, knockback resistance, and every stat of a bespoke creature) comes from the type's registered attribute supplier. |
 | Classification, icon | `BestiaryEntry` (category, `mmRating`: absent means no Ministry grade, `iconTexture`) | Category filter, magical/non-magical, icon. |
 | Taming, breeding | `BondProfile` datapack (`creature_bonds`), `breeding` block | Tameable / breedable flags. |
-| Natural spawns | `neoforge:add_spawns` biome modifiers (weight, group, biomes) baked into biomes at world load, plus `BeastSpawnHandler` placement predicates (module, `creatureNaturalSpawns`, light, ground, per-creature conditions) | Entries read from the server's biome-modifier registry. Conditions are recorded beside each predicate (`SpawnConditionNotes`). There is a per-creature on/off rule. |
+| Natural spawns | `neoforge:add_spawns` biome modifiers (weight, group, biomes) baked into biomes at world load, plus the placement predicates `BeastSpawnHandler` registers from `creature/spawn/WildHabits` (module, `creatureNaturalSpawns`, place and hour, rarity, room for its kind, distance from spawn) | Entries read from the server's biome-modifier registry. Conditions are recorded beside each predicate (`SpawnConditionNotes`). There is a per-creature on/off rule. |
 | Variants | Coat enums on `HippogriffEntity`, `KelpieEntity`, `NifflerEntity` (synced, saved, rolled in `finalizeSpawn`) | `CreatureVariant` / `VariantHolder` read them, and one weighted roll honours the rules. |
 | Rendering | GeckoLib 5.4.5 `GeoEntityRenderer`s per creature | The viewer extracts a render state from the real renderer. |
 | Debug spawning | `/wandb creature summon | lineup` | Untouched. The lab adds validated, cleaned-up test spawns. |

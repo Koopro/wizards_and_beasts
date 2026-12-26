@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The conditions each creature's placement predicate checks, as lang keys, recorded where the predicate is
- * registered ({@code BeastSpawnHandler}, {@code NifflerSpawnHandler}).
+ * registered ({@code BeastSpawnHandler}).
  *
  * <p>A placement predicate is a lambda: nothing can read back what it tests. So the code that writes the predicate
  * also writes down, in the same place, what it tests — one line beside each registration — and the Creature Lab

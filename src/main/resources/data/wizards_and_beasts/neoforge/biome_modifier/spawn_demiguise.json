@@ -3,11 +3,11 @@
   "biomes": [
     "minecraft:bamboo_jungle",
     "minecraft:jungle",
-    "minecraft:dark_forest"
+    "minecraft:cherry_grove"
   ],
   "spawners": {
     "type": "wizards_and_beasts:demiguise",
-    "weight": 1,
+    "weight": 2,
     "minCount": 1,
     "maxCount": 1
   }

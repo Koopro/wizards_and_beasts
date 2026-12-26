@@ -7,7 +7,7 @@
   ],
   "spawners": {
     "type": "wizards_and_beasts:unicorn",
-    "weight": 1,
+    "weight": 2,
     "minCount": 1,
     "maxCount": 1
   }

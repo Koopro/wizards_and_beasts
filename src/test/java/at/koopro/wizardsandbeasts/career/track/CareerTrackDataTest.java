@@ -60,9 +60,7 @@ class CareerTrackDataTest {
     /** Alpha-roster creatures that also have a natural spawn: what a default world actually holds. */
     private static Set<String> reachable() {
         Set<String> out = new HashSet<>();
-        Set<String> candidates = new HashSet<>(AlphaRoster.SHIPPED);
-        candidates.addAll(AlphaRoster.PROGRESSION_CRITICAL);
-        for (String id : candidates) {
+        for (String id : AlphaRoster.SHIPPED) {
             if (Files.exists(DATA.resolve("neoforge/biome_modifier/spawn_" + id + ".json"))) {
                 out.add(id);
             }

@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:taiga"
+  ],
+  "spawners": {
+    "type": "wizards_and_beasts:jobberknoll",
+    "weight": 4,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

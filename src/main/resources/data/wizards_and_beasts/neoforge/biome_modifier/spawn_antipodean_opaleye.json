@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:meadow",
+    "minecraft:windswept_savanna"
+  ],
+  "spawners": {
+    "type": "wizards_and_beasts:antipodean_opaleye",
+    "weight": 1,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

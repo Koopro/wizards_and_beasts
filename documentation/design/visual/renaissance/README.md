@@ -82,6 +82,7 @@ Full table: `visual_renaissance/CREATURE_INVENTORY.md`.
 - **Roster**: 22 alpha creatures spawn naturally by default (`AlphaRoster.SHIPPED`: hippogriff, thestral, unicorn,
   phoenix, niffler, bowtruckle, mooncalf, occamy, basilisk, ghoul, obscurus, werewolf, the ten dragons) plus the
   demiguise and rougarou (`PROGRESSION_CRITICAL`). The other 83 are reachable by egg, command or specific content.
+  (Outdated since 2026-12-25: 107 creatures spawn, see [`WILD_SPAWNS.md`](../../creatures/WILD_SPAWNS.md).)
 - **By anatomy**: quadrupeds 25, winged quadrupeds 18 (dragons, hippogriff, thestral, griffin…), humanoids 17
   (biped/large/humanoid), aquatic 8, avian 7, serpents 6, arthropods 6, flying insects 5, blob/sphere spirits 9,
   others 4.

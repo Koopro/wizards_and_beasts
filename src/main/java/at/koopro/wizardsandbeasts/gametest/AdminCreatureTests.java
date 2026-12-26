@@ -45,7 +45,7 @@ public final class AdminCreatureTests {
 
     private static final AdminContext CONSOLE = AdminContext.detached(null, "game-test", EnumSet.allOf(AdminCapability.class));
     /** A creature with no placement predicate of its own, so the check's default result is "yes". */
-    private static final String UNGATED = "troll";
+    private static final String UNGATED = "pygmy_puff";
 
     private AdminCreatureTests() {}
 
@@ -78,22 +78,22 @@ public final class AdminCreatureTests {
 
     private static void naturalSpawnRule(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        EntityType<?> troll = CreatureAdminService.typeOf(UNGATED);
-        check(helper, troll != null, () -> "no troll entity type");
+        EntityType<?> ungated = CreatureAdminService.typeOf(UNGATED);
+        check(helper, ungated != null, () -> "no entity type for " + UNGATED);
         BlockPos pos = helper.absolutePos(new BlockPos(0, 1, 0));
         RandomSource random = RandomSource.create(1);
         try {
-            check(helper, SpawnPlacements.checkSpawnRules(troll, level, EntitySpawnReason.NATURAL, pos, random),
+            check(helper, SpawnPlacements.checkSpawnRules(ungated, level, EntitySpawnReason.NATURAL, pos, random),
                     () -> "the ungated creature failed its natural placement check with the rule on");
             AdminResult off = service().change(CONSOLE, CreatureRuleSettings.naturalSpawnId(UNGATED), "false");
             check(helper, off.applied() && !CreatureRules.naturalSpawn(UNGATED), () -> "switching natural spawning off did not apply: " + off);
-            check(helper, !SpawnPlacements.checkSpawnRules(troll, level, EntitySpawnReason.NATURAL, pos, random),
+            check(helper, !SpawnPlacements.checkSpawnRules(ungated, level, EntitySpawnReason.NATURAL, pos, random),
                     () -> "a creature whose natural spawning is off passed the natural placement check");
-            check(helper, !SpawnPlacements.checkSpawnRules(troll, level, EntitySpawnReason.CHUNK_GENERATION, pos, random),
+            check(helper, !SpawnPlacements.checkSpawnRules(ungated, level, EntitySpawnReason.CHUNK_GENERATION, pos, random),
                     () -> "a creature whose natural spawning is off passed the world-generation placement check");
-            check(helper, !CreatureRulesService.refuses(troll, EntitySpawnReason.SPAWN_ITEM_USE)
-                            && !CreatureRulesService.refuses(troll, EntitySpawnReason.COMMAND)
-                            && !CreatureRulesService.refuses(troll, EntitySpawnReason.BREEDING),
+            check(helper, !CreatureRulesService.refuses(ungated, EntitySpawnReason.SPAWN_ITEM_USE)
+                            && !CreatureRulesService.refuses(ungated, EntitySpawnReason.COMMAND)
+                            && !CreatureRulesService.refuses(ungated, EntitySpawnReason.BREEDING),
                     () -> "the natural-spawn rule refused an egg, command or breeding spawn");
             check(helper, !CreatureRulesService.refuses(EntityType.ZOMBIE, EntitySpawnReason.NATURAL),
                     () -> "the natural-spawn rule touched a vanilla mob");
@@ -266,7 +266,7 @@ public final class AdminCreatureTests {
         check(helper, acromantula.spawns().stream().anyMatch(e -> e.biomes().contains("dark_forest") && e.weight() == 2
                         && e.minCount() == 1 && e.maxCount() == 2),
                 () -> "the acromantula's biome-modifier spawn was not read: " + acromantula.spawns());
-        check(helper, acromantula.conditions().contains("colony_cap"),
+        check(helper, acromantula.conditions().contains("room_for_its_kind"),
                 () -> "the acromantula's placement conditions were not recorded: " + acromantula.conditions());
         var def = CreatureAdminService.definitionOf("acromantula");
         check(helper, def != null && acromantula.attributes().stream().anyMatch(f -> f.labelKey().endsWith("max_health")

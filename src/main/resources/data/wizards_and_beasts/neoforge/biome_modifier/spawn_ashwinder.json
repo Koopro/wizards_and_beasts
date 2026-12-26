@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:soul_sand_valley"
+  ],
+  "spawners": {
+    "type": "wizards_and_beasts:ashwinder",
+    "weight": 2,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

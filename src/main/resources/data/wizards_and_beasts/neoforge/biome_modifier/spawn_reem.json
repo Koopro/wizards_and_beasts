@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:sunflower_plains",
+    "minecraft:windswept_forest"
+  ],
+  "spawners": {
+    "type": "wizards_and_beasts:reem",
+    "weight": 1,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

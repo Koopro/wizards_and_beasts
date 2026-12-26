@@ -322,6 +322,12 @@ public class InferiusEntity extends Monster implements GeoEntity {
         return false;
     }
 
+    /** It lies under water, where the default check would turn every one of them away. */
+    @Override
+    public boolean checkSpawnObstruction(net.minecraft.world.level.LevelReader level) {
+        return level.isUnobstructed(this);
+    }
+
     // ── sound ────────────────────────────────────────────────────────────────
 
     @Override

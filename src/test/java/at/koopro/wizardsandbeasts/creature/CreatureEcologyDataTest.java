@@ -241,7 +241,7 @@ class CreatureEcologyDataTest {
                 "the Runespoor is native to Burkina Faso, not to every temperate wood");
         assertTrue(!biomes.getOrDefault("matagot", List.of()).contains("#minecraft:is_forest"),
                 "the Matagot haunts wizarding buildings; woodland is the habitat canon rules out."
-                        + " Its real gate is BeastSpawnHandler's stonework check, so the biome here is"
+                        + " Its real gate is WildHabits' stonework place, so the biome here is"
                         + " deliberately wide — but it must not be filed as a forest creature");
         assertTrue(!biomes.getOrDefault("golden_snidget", List.of()).contains("#minecraft:is_forest"),
                 "the Golden Snidget was hunted to the edge of extinction and is a protected species;"

@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.registry;
 
+import at.koopro.wizardsandbeasts.creature.spawn.WildCategory;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.creature.Locomotion;
 import at.koopro.wizardsandbeasts.entity.creature.DragonEntity;
@@ -13,7 +14,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.SpawnEggItem;
@@ -186,7 +186,7 @@ public final class ModCreatures {
     public static void register() {
         for (Spec spec : MANIFEST) {
             DeferredHolder<EntityType<?>, EntityType<GenericBeastEntity>> holder =
-                    ModEntities.ENTITY_TYPES.register(spec.id(), () -> EntityType.Builder.of(factory(spec), MobCategory.CREATURE)
+                    ModEntities.ENTITY_TYPES.register(spec.id(), () -> EntityType.Builder.of(factory(spec), WildCategory.WILD)
                             .sized(spec.width(), spec.height())
                             .clientTrackingRange(10)
                             .updateInterval(3)

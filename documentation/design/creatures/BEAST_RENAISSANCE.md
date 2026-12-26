@@ -1,6 +1,6 @@
 # Beast Renaissance — creature audit and plan
 
-> **Status:** Reference · last changed 2026-11-11. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2026-12-25. Describes the system as designed; where it disagrees with the code, the code wins.
 
 Revision 2026-11-05 · `dev` @ ef673f65 · audit only, nothing implemented yet.
 
@@ -60,6 +60,7 @@ Nine bespoke creatures (Niffler, Bowtruckle, Phoenix, Dementor, Acromantula, Bas
    - The default `creatureNaturalSpawns=ALPHA_ONLY` blocks 15 more that do have spawn files.
    - A default world spawns 13 species ✓, plus the Chamber basilisk and command-seeded Dementors.
    - Nine of the ten alpha dragons can't be met.
+   - **Fixed 2026-12-25:** 107 species spawn, with a budget of their own; see [`WILD_SPAWNS.md`](WILD_SPAWNS.md).
 2. **The day/night spawn rule checks shade, not time** ✓ (`BeastSpawnHandler.java:188`, `getRawBrightness(pos,0)` reads stored sky light). As a result:
    - Night species spawn only in caves or deep shade: mooncalf, niffler, thestral, ghoul, rougarou, werewolf.
    - Day species spawn at night too.

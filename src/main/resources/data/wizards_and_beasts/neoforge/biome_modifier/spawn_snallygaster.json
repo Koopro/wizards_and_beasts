@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:old_growth_birch_forest",
+    "minecraft:windswept_forest"
+  ],
+  "spawners": {
+    "type": "wizards_and_beasts:snallygaster",
+    "weight": 2,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

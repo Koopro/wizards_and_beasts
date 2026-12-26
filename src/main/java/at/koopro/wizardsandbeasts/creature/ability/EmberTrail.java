@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.NonNull;
 
 /**
@@ -41,7 +42,7 @@ public record EmberTrail(float chancePerTick, int emberParticles) implements Cre
         }
         BlockPos at = entity.blockPosition();
         BlockState below = level.getBlockState(at.below());
-        if (level.getBlockState(at).isAir() && below.isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) {
+        if (level.getBlockState(at).isAir() && EventHooks.canEntityGrief(level, entity) && below.isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) {
             level.setBlockAndUpdate(at, Blocks.FIRE.defaultBlockState());
             AbilitySupport.emitAt(level, AbilitySupport.Particle.ASH, entity.getX(), entity.getY() + 0.1, entity.getZ(), 6, 0.2, 0.02);
         }

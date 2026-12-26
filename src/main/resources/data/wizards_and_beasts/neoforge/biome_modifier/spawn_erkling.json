@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:dark_forest"
+  ],
+  "spawners": {
+    "type": "wizards_and_beasts:erkling",
+    "weight": 2,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

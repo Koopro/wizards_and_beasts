@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.creature;
 
+import at.koopro.wizardsandbeasts.registry.ModCreatures;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,9 @@ class AlphaRosterAssetTest {
     private static final Path ASSETS = Path.of("src", "main", "resources", "assets", "wizards_and_beasts");
     private static final Path DATA = Path.of("src", "main", "resources", "data", "wizards_and_beasts");
 
+    /** The Horklump is a fungus-like lump that only stands and bobs; its class binds no movement clip. */
+    private static final Set<String> ROOTED = Set.of("horklump");
+
     private static Path geo(String id) {
         return ASSETS.resolve(Path.of("geckolib", "models", "entity", id + ".geo.json"));
     }
@@ -61,8 +65,9 @@ class AlphaRosterAssetTest {
 
     @Test
     void rosterIsTheSizeItClaims() {
-        assertEquals(27, AlphaRoster.SHIPPED.size(),
-                "the alpha slice is 27 creatures; update KNOWN_ISSUES.md alongside this");
+        assertEquals(ModCreatures.ROSTER, AlphaRoster.SHIPPED,
+                "every creature of the roster is finished; a new one that is not needs a line in KNOWN_ISSUES.md"
+                        + " and this test told about it");
     }
 
     @Test
@@ -103,7 +108,7 @@ class AlphaRosterAssetTest {
             Set<String> clips = clipNames(id);
             assertTrue(clips.contains("idle"), id + ": no idle clip; every locomotion class binds one");
             boolean moves = clips.contains("walk") || clips.contains("fly") || clips.contains("swim");
-            assertTrue(moves, id + ": no walk/fly/swim clip, so the movement controller has nothing to bind");
+            assertTrue(moves || ROOTED.contains(id), id + ": no walk/fly/swim clip, so the movement controller has nothing to bind");
         }
     }
 

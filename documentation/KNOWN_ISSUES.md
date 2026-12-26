@@ -1,6 +1,6 @@
 # Known Issues — 0.1.0-alpha.1
 
-> **Status:** Live, updated as work lands · last changed 2026-12-15.
+> **Status:** Live, updated as work lands · last changed 2026-12-25.
 
 Player-facing limitations of the current build. Derived from
 [`ModuleDefaults`](../src/main/java/at/koopro/wizardsandbeasts/module/ModuleDefaults.java)
@@ -31,7 +31,7 @@ exist in the registry, which is why a `/give` can hand you something the module 
 |---|---|
 | `PROFICIENCY` | Per-spell proficiency accrues and scales casts. The stacking formula is now single-owned, clamped and test-locked (§4c, and the spell-power section of `DEVELOPER_REFERENCE.md`); the **numbers** in it are still unbalanced, which is why this stays `PREVIEW`. |
 | `PLAYER_ABILITIES` | The ability framework (wheel, quick slots, Apparition/Legilimency/Animagus/Obscurial) works; the roster is small and several abilities have placeholder VFX. |
-| `CREATURES` | 114 creatures are registered; **27 are alpha-ready** (the unicorn joined on 2026-09-17, the inferius and four Hogwarts creatures on 2026-12-22) (§4). Natural spawning defaults to the alpha slice only (`creatureNaturalSpawns`), and the creative tab hides placeholder spawn eggs (`showPlaceholderSpawnEggs`). Registration is never gated. |
+| `CREATURES` | 114 creatures are registered and all of them are finished (§4). 107 spawn naturally, each in its own biomes ([`WILD_SPAWNS.md`](design/creatures/WILD_SPAWNS.md)); how often each comes is measured but not yet judged in long play. Registration is never gated. |
 | `BESTIARY` | **114 entries ship** under `data/wizards_and_beasts/bestiary/entries/`. `UNKNOWN` entries are absent from tab lists/search and cannot be opened by `openAt`; `ENCOUNTERED` reveals the page and its silhouette (§4b). A limited live-client check covered the index and entry states at GUI scales 3 and 4. Five showcase creatures have bespoke plates; the rest use live models or shared icons. |
 | `PLAYER_ANIMATION` | The pose layer runs, but wave 1 ships one proving clip plus a command-driven flight pass. Poses may read wrong in edge cases (swimming, riding, elytra). |
 | `OWLS` | The O.W.L. **examination** system — grades, subjects, professions, the examination desk. It works; the grade curve is unbalanced and the profession roster is thin. The **owl post** (§5d) is new and shares this module's gate. |
@@ -61,19 +61,19 @@ recipes and creative tab filtering. The Chamber gate is tested with the module e
 
 No hand-authored advancement references disabled-module content, and that is now a test too.
 
-## 4. Creatures — alpha roster vs placeholder
+## 4. Creatures
 
 `Module.CREATURES` registers **114 creatures**: 102 driven by `data/wizards_and_beasts/creatures/*.json`
-through the four generic locomotion classes, plus 12 with their own entity class. They are not
-equally finished, and the difference is deliberate rather than accidental.
+through the four generic locomotion classes, plus 12 with their own entity class.
 
-### 4.1 Alpha-ready (22)
+### 4.1 The finished roster: all of them (since 2026-12-25)
 
-Named in [`creature/AlphaRoster.java`](../src/main/java/at/koopro/wizardsandbeasts/creature/AlphaRoster.java),
-which is the single source of truth every gate reads. A creature is listed here only when it has a
-hand-built rig, AI beyond wander-and-look, a loot table (or a stated reason it drops nothing), and a
-bestiary entry naming its `entityType`. All four are checked against the files on disk by
-`AlphaRosterAssetTest`, so the list cannot drift from what actually ships.
+[`creature/AlphaRoster.java`](../src/main/java/at/koopro/wizardsandbeasts/creature/AlphaRoster.java) is the single source of
+truth every gate reads, and it now names every creature. A creature is listed only when it has a hand-built rig with its
+clips, AI beyond wander-and-look, a loot table (or a stated reason it drops nothing), and a bestiary entry naming its
+`entityType`. The files are checked by `AlphaRosterAssetTest`, so the list cannot drift from what actually ships.
+
+The table below describes the creatures that were on it before; the paragraphs after it are the history of the list.
 
 **Eight dragon breeds joined the roster.** They already had hand-built 23–32 cube rigs,
 `DragonEntity`'s fire/venom kit and bestiary entries; the only one of the four tests they failed was
@@ -150,12 +150,7 @@ Changes outside the art:
   `CreatureRigGuardTest` replaces it: no placeholder marker anywhere (`creature_gen.py` re-emits it),
   and every definition's rig, animation and skin exist and agree.
 
-**Still true in a default install:** spawning and the creative tab are decided by
-`AlphaRoster.SHIPPED`, not by rig quality, and that list was not changed. So every creature rebuilt
-here still does not spawn naturally (`creatureNaturalSpawns = ALPHA_ONLY`) and its egg is hidden
-(`showPlaceholderSpawnEggs = false`) — except the Unicorn, which is exempt from the spawn gate as the
-only wild source of unicorn hair. `/wandb beast creature summon <id>` reaches all of them. Opening the
-roster is a separate decision; none of the rebuilt rigs has been checked in a running client yet.
+The roster was opened on 2026-12-25: spawning, eggs and rigs no longer disagree. See 4.1.
 
 ### 4.3 Named limitations
 
@@ -180,9 +175,6 @@ roster is a separate decision; none of the rebuilt rigs has been checked in a ru
   half the wand catalogue advertised a core nobody could hold. All eight are now reachable, and
   `CreatureMaterialObtainabilityTest` fails the build if one stops being.
 - **The Hippogriff bows** (fixed): bow etiquette is implemented in `HippogriffEntity` (respect list saved).
-- **Augurey, Cornish Pixie and Streeler are off the alpha roster** although their signatures now exist (the rain
-  cry, the snatch-and-hoist, the colour shift and venomous trail). Their spawn files do nothing under the default
-  `creatureNaturalSpawns=ALPHA_ONLY`; see `BEAST_RENAISSANCE.md` §2.
 - **The eight extra dragon breeds are on the roster now.** They were held back for a loot table and
   for the argument that "an alpha slice of twenty is not a slice". They have loot, and the count
   argument does not survive contact with what they are: one family sharing one implementation, not

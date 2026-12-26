@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/world/entity/MobCategory",
+      "name": "WIZARDS_AND_BEASTS_WILD",
+      "constructor": "(Ljava/lang/String;IZZI)V",
+      "parameters": [
+        "wizards_and_beasts:wild",
+        10,
+        true,
+        true,
+        128
+      ]
+    }
+  ]
+}

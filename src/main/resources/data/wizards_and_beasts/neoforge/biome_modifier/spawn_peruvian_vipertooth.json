@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:jungle",
+    "minecraft:sparse_jungle"
+  ],
+  "spawners": {
+    "type": "wizards_and_beasts:peruvian_vipertooth",
+    "weight": 1,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

@@ -94,9 +94,7 @@ class WandCoreReachabilityTest {
     private static Set<String> spawningCreatures() throws IOException {
         String modifiers = textOf(DATA.resolve("neoforge/biome_modifier"));
         Set<String> out = new TreeSet<>();
-        Set<String> allowed = new HashSet<>(AlphaRoster.SHIPPED);
-        allowed.addAll(AlphaRoster.PROGRESSION_CRITICAL);
-        for (String creature : allowed) {
+        for (String creature : AlphaRoster.SHIPPED) {
             if (modifiers.contains("\"" + NS + creature + "\"")) {
                 out.add(creature);
             }

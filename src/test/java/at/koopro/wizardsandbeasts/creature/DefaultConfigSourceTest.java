@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * works with nothing switched on:
  *
  * <ul>
- *   <li>a living creature -- on the alpha roster (or exempted as progression-critical) <em>and</em> given a spawn
+ *   <li>a living creature -- on the alpha roster <em>and</em> given a spawn
  *       rule -- through its loot table, harvest rules, shedding, grooming or bond gift;</li>
  *   <li>a shop whose location's module ships enabled;</li>
  *   <li>a chest loot table, a global loot modifier or a crafting recipe's result.</li>
@@ -63,11 +63,11 @@ class DefaultConfigSourceTest {
                 + "shop behind a module that ships off): " + missing);
     }
 
-    /** On the roster (or progression-critical) and given a spawn rule. */
+    /** On the roster and given a spawn rule. */
     private static Set<String> livingCreatures() throws IOException {
         String roster = Files.readString(JAVA.resolve(Path.of("creature", "AlphaRoster.java")));
         Set<String> allowed = new HashSet<>();
-        for (String field : List.of("SHIPPED", "PROGRESSION_CRITICAL")) {
+        for (String field : List.of("SHIPPED")) {
             int start = roster.indexOf(field + " = Set.of(");
             String block = roster.substring(start, roster.indexOf(");", start));
             Matcher id = Pattern.compile("\"([a-z_]+)\"").matcher(block.replaceAll("//[^\n]*", ""));

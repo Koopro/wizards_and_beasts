@@ -1,6 +1,6 @@
 # Alpha Smoke Checks — 0.1.0-alpha.1
 
-> **Status:** Live, updated as work lands · last changed 2026-12-14.
+> **Status:** Live, updated as work lands · last changed 2026-12-25.
 
 The vertical slice, by hand. Everything here is a scenario the automated gate
 (`test` → `runData` → `runGameTestServer` → `build`) does **not** cover, because it needs a
@@ -138,25 +138,20 @@ camera maths are now per-broom, and the bug they replaced only showed as a diffe
 
 `CREATURES` is `PREVIEW`, so the summon command is the intended access path.
 
-Two groups, and the whole point of this step is that they behave differently — see
-[`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) §4 for which creatures are in which, and
-`creature/AlphaRoster.java` for the four conditions an id has to meet to be called alpha-ready.
+Every creature is on the finished roster ([`KNOWN_ISSUES.md`](../KNOWN_ISSUES.md) §4). Where each one lives is in
+[`WILD_SPAWNS.md`](../design/creatures/WILD_SPAWNS.md).
 
 ```
 /wandb beast creature list
 ```
 
-1. **Expect:** the report distinguishes the alpha-ready roster from the placeholder ones.
-2. Summon one from the **alpha** roster: `/wandb beast creature summon hippogriff`.
-   **Expect:** a hand-built rig, AI beyond wander-and-look, and a loot table on death.
-3. Summon one **placeholder**: `/wandb beast creature summon kneazle`.
-   **Expect:** a six-to-nine-cube untextured box that idles and wanders, and drops nothing.
-   That is the documented state, not a failure.
-4. Summon `hungarian_horntail`. **Expect:** a real rig and the breed's fire/venom kit.
-5. Wander a fresh world without summoning anything. **Expect:** only alpha-roster creatures
-   spawn naturally (`creatureNaturalSpawns`), plus the few kept on for progression reasons.
-6. Open the creative tab. **Expect:** no spawn eggs for placeholder creatures
-   (`showPlaceholderSpawnEggs`, off by default).
+1. **Expect:** the report counts every creature as on the alpha roster.
+2. Summon three: `/wandb beast creature summon hippogriff`, `kneazle` and `hungarian_horntail`.
+   **Expect:** a hand-built rig, AI beyond wander-and-look, and a loot table on death; the dragon breathes fire.
+3. Open the creative tab. **Expect:** a spawn egg for every creature.
+4. In a fresh Survival world, stay ten minutes in a forest or on a plain without summoning anything, and look around.
+   **Expect:** a handful of beasts of that biome within sight range, none of them a dragon near the spawn point.
+5. Swim over a river or a sea for a while. **Expect:** water beasts in the water, none on the bank.
 
 ## S8 — Bestiary
 

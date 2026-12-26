@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.registry;
 
+import at.koopro.wizardsandbeasts.creature.spawn.WildCategory;
 import at.koopro.wizardsandbeasts.entity.frog.ChocolateFrogEntity;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.beam.BeamEntity;
@@ -135,11 +136,11 @@ public class ModEntities {
     }
 
     public static final DeferredHolder<EntityType<?>, EntityType<NifflerEntity>> NIFFLER =
-            EntityHelper.register(ENTITY_TYPES, "niffler", NifflerEntity::new, MobCategory.CREATURE, 0.6f, 0.6f);
+            EntityHelper.register(ENTITY_TYPES, "niffler", NifflerEntity::new, WildCategory.WILD, 0.6f, 0.6f);
     static { EntityAttributeBindings.queue(NIFFLER, NifflerEntity::createAttributes); }
 
     public static final DeferredHolder<EntityType<?>, EntityType<BabyNifflerEntity>> BABY_NIFFLER =
-            EntityHelper.register(ENTITY_TYPES, "baby_niffler", BabyNifflerEntity::new, MobCategory.CREATURE, 0.36f, 0.4f);
+            EntityHelper.register(ENTITY_TYPES, "baby_niffler", BabyNifflerEntity::new, WildCategory.WILD, 0.36f, 0.4f);
     static { EntityAttributeBindings.queue(BABY_NIFFLER, BabyNifflerEntity::createAttributes); }
 
     /** A Chocolate Frog that got away. An ItemEntity, so catching it is just picking it up. */
@@ -175,41 +176,41 @@ public class ModEntities {
     static { EntityAttributeBindings.queue(INFERIUS, InferiusEntity::createAttributes); }
 
     public static final DeferredHolder<EntityType<?>, EntityType<BowtruckleEntity>> BOWTRUCKLE =
-            EntityHelper.register(ENTITY_TYPES, "bowtruckle", BowtruckleEntity::new, MobCategory.CREATURE, 0.3f, 0.6f);
+            EntityHelper.register(ENTITY_TYPES, "bowtruckle", BowtruckleEntity::new, WildCategory.WILD, 0.3f, 0.6f);
     static { EntityAttributeBindings.queue(BOWTRUCKLE, BowtruckleEntity::createAttributes); }
 
     public static final DeferredHolder<EntityType<?>, EntityType<CornishPixieEntity>> CORNISH_PIXIE =
-            EntityHelper.register(ENTITY_TYPES, "cornish_pixie", CornishPixieEntity::new, MobCategory.CREATURE, 0.4f, 0.6f);
+            EntityHelper.register(ENTITY_TYPES, "cornish_pixie", CornishPixieEntity::new, WildCategory.WILD, 0.4f, 0.6f);
     static { EntityAttributeBindings.queue(CORNISH_PIXIE, CornishPixieEntity::createAttributes); }
 
     public static final DeferredHolder<EntityType<?>, EntityType<ThestralEntity>> THESTRAL =
-            EntityHelper.register(ENTITY_TYPES, "thestral", ThestralEntity::new, MobCategory.CREATURE, 1.4f, 1.8f);
+            EntityHelper.register(ENTITY_TYPES, "thestral", ThestralEntity::new, WildCategory.WILD, 1.4f, 1.8f);
     static { EntityAttributeBindings.queue(THESTRAL, ThestralEntity::createAttributes); }
 
     /** Bespoke — not part of the generic {@code CreatureDefinition} pipeline; see {@link RunespoorEntity}. */
     public static final DeferredHolder<EntityType<?>, EntityType<RunespoorEntity>> RUNESPOOR =
-            EntityHelper.register(ENTITY_TYPES, "runespoor", RunespoorEntity::new, MobCategory.CREATURE, 0.95f, 1.25f);
+            EntityHelper.register(ENTITY_TYPES, "runespoor", RunespoorEntity::new, WildCategory.WILD, 0.95f, 1.25f);
     static { EntityAttributeBindings.queue(RUNESPOOR, RunespoorEntity::createAttributes); }
 
     /** Bespoke — not part of the generic {@code CreatureDefinition} pipeline; see {@link HidebehindEntity}. */
     public static final DeferredHolder<EntityType<?>, EntityType<HidebehindEntity>> HIDEBEHIND =
-            EntityHelper.register(ENTITY_TYPES, "hidebehind", HidebehindEntity::new, MobCategory.CREATURE, 0.9f, 1.9f);
+            EntityHelper.register(ENTITY_TYPES, "hidebehind", HidebehindEntity::new, WildCategory.WILD, 0.9f, 1.9f);
     static { EntityAttributeBindings.queue(HIDEBEHIND, HidebehindEntity::createAttributes); }
 
     public static final DeferredHolder<EntityType<?>, EntityType<PhoenixEntity>> PHOENIX =
-            EntityHelper.register(ENTITY_TYPES, "phoenix", PhoenixEntity::new, MobCategory.CREATURE, 0.7f, 1.0f);
+            EntityHelper.register(ENTITY_TYPES, "phoenix", PhoenixEntity::new, WildCategory.WILD, 0.7f, 1.0f);
     static { EntityAttributeBindings.queue(PHOENIX, PhoenixEntity::createAttributes); }
 
     public static final DeferredHolder<EntityType<?>, EntityType<AugureyEntity>> AUGUREY =
-            EntityHelper.register(ENTITY_TYPES, "augurey", AugureyEntity::new, MobCategory.CREATURE, 0.5f, 0.7f);
+            EntityHelper.register(ENTITY_TYPES, "augurey", AugureyEntity::new, WildCategory.WILD, 0.5f, 0.7f);
     static { EntityAttributeBindings.queue(AUGUREY, AugureyEntity::createAttributes); }
 
     public static final DeferredHolder<EntityType<?>, EntityType<MooncalfEntity>> MOONCALF =
-            EntityHelper.register(ENTITY_TYPES, "mooncalf", MooncalfEntity::new, MobCategory.CREATURE, 0.7f, 1.2f);
+            EntityHelper.register(ENTITY_TYPES, "mooncalf", MooncalfEntity::new, WildCategory.WILD, 0.7f, 1.2f);
     static { EntityAttributeBindings.queue(MOONCALF, MooncalfEntity::createAttributes); }
 
     public static final DeferredHolder<EntityType<?>, EntityType<StreelerEntity>> STREELER =
-            EntityHelper.register(ENTITY_TYPES, "streeler", StreelerEntity::new, MobCategory.CREATURE, 0.7f, 0.7f);
+            EntityHelper.register(ENTITY_TYPES, "streeler", StreelerEntity::new, WildCategory.WILD, 0.7f, 0.7f);
     static { EntityAttributeBindings.queue(STREELER, StreelerEntity::createAttributes); }
 
     /**

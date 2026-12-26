@@ -1,5 +1,10 @@
 {
   "type": "neoforge:add_spawns",
   "biomes": "#minecraft:is_forest",
-  "spawners": { "type": "wizards_and_beasts:augurey", "weight": 5, "minCount": 1, "maxCount": 2 }
+  "spawners": {
+    "type": "wizards_and_beasts:augurey",
+    "weight": 4,
+    "minCount": 1,
+    "maxCount": 2
+  }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:windswept_forest",
+    "minecraft:old_growth_spruce_taiga"
+  ],
+  "spawners": {
+    "type": "wizards_and_beasts:romanian_longhorn",
+    "weight": 1,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

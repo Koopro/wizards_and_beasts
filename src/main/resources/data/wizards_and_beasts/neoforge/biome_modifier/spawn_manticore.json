@@ -1,0 +1,14 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:windswept_savanna",
+    "minecraft:savanna_plateau",
+    "minecraft:wooded_badlands"
+  ],
+  "spawners": {
+    "type": "wizards_and_beasts:manticore",
+    "weight": 1,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

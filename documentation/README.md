@@ -170,6 +170,7 @@ Why the game works the way it does. [`DESIGN_DECISIONS.md`](design/DESIGN_DECISI
 | [`design/creatures/CREATURES.md`](design/creatures/CREATURES.md) | Creatures |
 | [`design/creatures/CREATURE_ECOLOGY.md`](design/creatures/CREATURE_ECOLOGY.md) | Creature Ecology — the data-driven behaviour framework |
 | [`design/creatures/ENTITY_DESIGN_BIBLE.md`](design/creatures/ENTITY_DESIGN_BIBLE.md) | Entity Design Bible |
+| [`design/creatures/WILD_SPAWNS.md`](design/creatures/WILD_SPAWNS.md) | Creatures in the Wild — biomes, rarity and rules of natural spawning |
 
 ### Design — world, economy and law — [`design/world/`](design/world)
 

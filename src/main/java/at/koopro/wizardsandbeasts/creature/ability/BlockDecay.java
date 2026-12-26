@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.NonNull;
 
 /**
@@ -37,7 +38,7 @@ public record BlockDecay(int interval, int radius, float chance) implements Crea
         if (!(entity.level() instanceof ServerLevel level) || !AiCadence.every(entity, period)) {
             return;
         }
-        if (entity.getRandom().nextFloat() >= chance) {
+        if (entity.getRandom().nextFloat() >= chance || !EventHooks.canEntityGrief(level, entity)) {
             return;
         }
         BlockPos origin = entity.blockPosition();

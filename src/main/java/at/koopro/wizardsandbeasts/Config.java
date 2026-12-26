@@ -276,10 +276,8 @@ public class Config {
             .defineEnum("companionProtection", at.koopro.wizardsandbeasts.creature.companion.CompanionRules.Protection.OWNER_ONLY);
     private static final ModConfigSpec.EnumValue<CreatureSpawns> CREATURE_NATURAL_SPAWNS = BUILDER
             .comment("Which wizarding creatures may spawn naturally.",
-                    "  ALPHA_ONLY - only the creatures on the finished alpha roster, plus the ones the mod's",
-                    "               own progression needs (the Unicorn, sole wild source of unicorn hair).",
-                    "               This is the default: the rest of the roster still wears placeholder rigs.",
-                    "  ALL        - every creature with a spawn placement, placeholder rigs included.",
+                    "  ALPHA_ONLY - only the finished creatures (default). Today that is all of them.",
+                    "  ALL        - every creature with a spawn placement, any still in development included.",
                     "  NONE       - no wizarding creature spawns; summon them with a spawn egg or",
                     "               /wandb beast creature summon.",
                     "Registration and the Bestiary are unaffected either way.")
@@ -404,9 +402,9 @@ public class Config {
             .defineInRange("flooTicksPerCharge", 1200, 20, 24000);
 
     private static final ModConfigSpec.BooleanValue SHOW_PLACEHOLDER_SPAWN_EGGS = BUILDER
-            .comment("If true, the creative tab lists spawn eggs for creatures still on a placeholder rig.",
-                    "Off by default so the tab shows the alpha roster; /wandb beast creature summon reaches",
-                    "every creature regardless of this setting.")
+            .comment("If true, the creative tab also lists spawn eggs for creatures that are not on the finished",
+                    "roster. Today every creature is, so this changes nothing; /wandb beast creature summon",
+                    "reaches every creature regardless of this setting.")
             .define("showPlaceholderSpawnEggs", false);
 
     // --- Duelling dummy ------------------------------------------------------------

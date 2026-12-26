@@ -12,18 +12,16 @@ import java.util.Set;
 /**
  * Which creatures the mod claims are finished.
  *
- * <p>{@code Module.CREATURES} registers 111 entity types. Twelve of them are built; the rest are
- * data-complete but wear a bulk-generated box rig — six to nine cubes, a body, a head and four
- * sticks. Shipping all 111 as if they were equal is the difference between an alpha and a promise,
- * so this class is the single place that names the difference, and every surface that has to treat
- * the two groups differently reads it here: natural spawning, the creative-tab spawn eggs, the
- * {@code /wandb beast creature list} report and {@code documentation/KNOWN_ISSUES.md}.
+ * <p>For most of the alpha this list was short: a dozen creatures were built and the rest wore a bulk-generated box rig.
+ * The creature remake finished the last of those in December 2026, and since then every creature of the roster is on it.
+ * The list stays because it is still a claim, checked file by file, and because a new creature should have to earn its
+ * place: natural spawning, the creative-tab spawn eggs, the {@code /wandb beast creature list} report and
+ * {@code documentation/KNOWN_ISSUES.md} all read it here.
  *
  * <h2>What "alpha" means here</h2>
  * A creature is on this list when all four hold:
  * <ol>
- *   <li>a hand-built rig, not a generated box rig (the practical threshold is ~17 cubes; the box
- *       rigs top out at 9 and the built ones start at 17, so nothing sits near the line);</li>
+ *   <li>a hand-built rig with its clips, not a generated box rig;</li>
  *   <li>working AI beyond wander-and-look — either a bespoke entity class or a
  *       {@code CreatureDefinition} carrying real {@code abilities};</li>
  *   <li>a loot table, so killing it is not a no-op;</li>
@@ -33,26 +31,12 @@ import java.util.Set;
  * <p>Adding an id here is therefore a claim about four separate things being true, not a label, and
  * {@code AlphaRosterAssetTest} checks all four against the files on disk rather than trusting it.
  *
- * <h2>Why the eight extra dragon breeds joined</h2>
- * They failed exactly one of the four tests and it was the cheapest one. {@code antipodean_opaleye},
- * {@code chinese_fireball}, {@code hebridean_black}, {@code norwegian_ridgeback},
- * {@code peruvian_vipertooth}, {@code romanian_longhorn}, {@code swedish_short_snout} and
- * {@code ukrainian_ironbelly} carry hand-built 23–32 cube rigs, run {@code DragonEntity}'s
- * fire/venom kit, and have bestiary entries naming their {@code entityType} — they simply had no
- * loot table, so killing one was a no-op. They have one now.
- *
- * <p>The earlier reason for holding them back was that "an alpha slice of twenty is not a slice".
- * That argument is about the count, and the count is misleading here: these eight are one family
- * with one shared implementation, not eight unrelated creatures. Ten dragon breeds and ten
- * everything-else is a slice a player can tell the shape of.
+ * <p>Being on it does not mean a creature is wild. A few never are; {@code WildHabits.NEVER_WILD} says why for each.
  */
 @NullMarked
 public final class AlphaRoster {
 
-    /**
-     * The alpha slice. Ordered by how a player is likely to meet them: the companions and the quiet
-     * ones first, the things that fight back last.
-     */
+    /** The finished creatures. The first groups carry a note on their signature; the rest are listed by name. */
     public static final Set<String> SHIPPED = Set.of(
             // -- bespoke entity classes --
             "niffler",            // theft + pouch + bonding; wants gold most; digs in badlands
@@ -84,22 +68,20 @@ public final class AlphaRoster {
             "peruvian_vipertooth",
             "romanian_longhorn",
             "swedish_short_snout",
-            "ukrainian_ironbelly"
+            "ukrainian_ironbelly",
+            // -- the rest of the bestiary, remade between September and December 2026 --
+            "abraxan", "acromantula", "aethonan", "ashwinder", "augurey", "billywig", "blast_ended_skrewt",
+            "boggart", "bundimun", "centaur", "chimaera", "chizpurfle", "clabbert", "cornish_pixie", "crup",
+            "demiguise", "diricawl", "doxy", "dugbog", "erkling", "erumpent", "fairy", "fire_crab", "flobberworm",
+            "fwooper", "ghost", "giant", "glumbumble", "gnome", "golden_snidget", "granian", "graphorn", "griffin",
+            "grindylow", "hidebehind", "hippocampus", "hodag", "horklump", "horned_serpent", "imp", "jarvey",
+            "jobberknoll", "kappa", "kelpie", "knarl", "kneazle", "leprechaun", "lethifold", "lobalug",
+            "mackled_malaclaw", "maledictus", "manticore", "matagot", "merperson", "moke", "murtlap", "nogtail",
+            "nundu", "owl", "plimpy", "pogrebin", "porlock", "puffskein", "pukwudgie", "pygmy_puff", "qilin",
+            "quintaped", "ramora", "red_cap", "reem", "rougarou", "runespoor", "salamander", "sea_serpent", "shrake",
+            "snallygaster", "sphinx", "streeler", "swooping_evil", "tebo", "thunderbird", "toad", "troll",
+            "wampus_cat", "yeti", "zouwu"
     );
-
-    /**
-     * Creatures that keep spawning naturally even when the roster is restricted to the alpha slice,
-     * because the mod's own progression dead-ends without them.
-     *
-     * <p>The Demiguise is the only wild source of demiguise hair now that its hair is shed and given rather than
-     * taken from a body. Its rig is below the roster's cube bar, so it is exempted from the spawn gate here rather
-     * than claimed as finished. (The Unicorn was listed here until 2026-09-17, when it joined the roster.)
-     *
-     * <p>The Rougarou (swamps) joined on 2026-10-22 for the same reason: it is the wild source of rougarou hair, the
-     * Dark-leaning wand core, which would otherwise come only from a Knockturn trader. Its rig is not claimed as
-     * roster-standard either.
-     */
-    public static final Set<String> PROGRESSION_CRITICAL = Set.of("demiguise", "rougarou");
 
     private AlphaRoster() {}
 
@@ -123,6 +105,6 @@ public final class AlphaRoster {
         if (!WizardsAndBeastsMod.MODID.equals(id.getNamespace())) {
             return true;
         }
-        return isAlpha(id.getPath()) || PROGRESSION_CRITICAL.contains(id.getPath());
+        return isAlpha(id.getPath());
     }
 }

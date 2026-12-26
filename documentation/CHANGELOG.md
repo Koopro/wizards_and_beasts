@@ -1,10 +1,25 @@
 # Changelog
 
-> **Status:** Live, updated as work lands · last changed 2026-12-24.
+> **Status:** Live, updated as work lands · last changed 2026-12-25.
 
 All notable changes to this project are documented in this file.
 
 ## [Unreleased]
+
+### Creatures in the wild (2026-12-25)
+
+- **Changed:** 107 creatures now turn up in the world by themselves, each in biomes that fit where it comes from, at its own hour and as
+  rarely as it should. Before, 18 kinds could, and even those hardly ever did. Nine dragons, the centaur, the troll and the griffin are new
+  in the wild. The full list, with sources, is in `design/creatures/WILD_SPAWNS.md`.
+- **Fixed:** beasts no longer compete with cows and sheep for a place. They have a budget of ten around a player to themselves.
+- **Fixed:** no water creature had ever spawned: the game refused every kelpie, squid, horned serpent and Inferius for standing in water.
+- **Fixed:** a wild beast left alone for a minute was deleted. It now stays for five.
+- **Fixed:** night creatures no longer fill caves, and nothing spawns inside the suitcase.
+- **Changed:** the Streeler lives in Africa's savanna and thin jungle, the Demiguise in bamboo, jungle and cherry groves, the Lobalug in cold
+  seas, as their pages say. Fifty bestiary pages that said "most often found in remote magical regions" now name a real habitat.
+- **Changed:** dragons and other killers keep at least 200 blocks from the world's spawn point, and hostile ones stay away on Peaceful.
+- **Fixed:** Bundimun rot and Ashwinder fire respect the `mobGriefing` rule.
+- **Changed:** every creature is on the finished roster, so all spawn eggs are in the creative tab.
 
 ### Azkaban's prisoners (2026-12-24)
 
