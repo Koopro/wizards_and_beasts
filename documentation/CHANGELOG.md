@@ -11,6 +11,9 @@ All notable changes to this project are documented in this file.
 - **Fixed:** an axe strips the logs and wood of all nine wandwoods. The list of stripped blocks lay in a folder the game never reads.
 - **Fixed:** a wand blank says what it needs. Letting go of right-click too early, which used to do nothing without a word, now tells you to
   keep holding, and a shaped blank names its wood.
+- **Changed:** a wand blank is carved at the Wandmaker's Bench from a stripped log, and always has a wood. Lay the log where the blank goes
+  and press "Carve a blank". The recipe for a blank without a wood is gone; such blanks from older worlds can still be shaped at a log.
+- **Changed:** the blank's icon has the colour of its wood. Ollivanders sells stripped ash logs in place of woodless blanks.
 
 ### Creatures in the wild (2026-12-25)
 

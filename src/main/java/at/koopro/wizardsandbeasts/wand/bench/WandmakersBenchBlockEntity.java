@@ -339,6 +339,12 @@ public class WandmakersBenchBlockEntity extends BlockEntity implements GeoBlockE
         return scoredActs == 0 ? 0f : scoreSum / scoredActs;
     }
 
+    /** The log in the blank's place has been carved: the blank lies there instead. */
+    void layBlank(ItemStack blank) {
+        setSlotStack(0, blank);
+        changed();
+    }
+
     /** A blank of this wood is seated: the making begins, and the blank slot is locked until it ends. */
     void seat(Identifier wood) {
         stage = Stage.SEATED;

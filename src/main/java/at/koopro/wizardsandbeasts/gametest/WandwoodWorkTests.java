@@ -4,6 +4,9 @@ import at.koopro.wizardsandbeasts.registry.ModBlocks;
 import at.koopro.wizardsandbeasts.registry.WandItemRegistry;
 import at.koopro.wizardsandbeasts.registry.WoodSet;
 import at.koopro.wizardsandbeasts.wand.WandComponents;
+import at.koopro.wizardsandbeasts.wand.bench.BenchMaking;
+import at.koopro.wizardsandbeasts.wand.bench.WandmakersBenchBlockEntity;
+import at.koopro.wizardsandbeasts.wand.gui.WandmakersBenchMenu;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,6 +23,7 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 
@@ -40,6 +44,10 @@ public final class WandwoodWorkTests {
         tests.add("wandwood_shapes_a_blank",
                 "wandwood: a blank held to a log of any species, stripped or not, starts the carve and ends with that wood",
                 WandwoodWorkTests::shapes);
+        tests.add("wandwood_is_carved_at_the_bench",
+                "wandwood: the bench refuses a log in its bark, carves every stripped one into a blank of its wood, and is "
+                        + "then ready to turn it",
+                WandwoodWorkTests::carvedAtTheBench);
     }
 
     private static void strips(GameTestHelper helper) {
@@ -94,6 +102,39 @@ public final class WandwoodWorkTests {
         player.stopUsingItem();
         Identifier got = WandComponents.getWood(shaped);
         check(helper, got != null && got.getPath().equals(wood), () -> "a blank on " + log + " took " + got + ", not " + wood);
+    }
+
+    private static void carvedAtTheBench(GameTestHelper helper) {
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, "BenchCarver");
+        try {
+            helper.setBlock(LOG, ModBlocks.WANDMAKERS_BENCH.get());
+            BlockPos pos = helper.absolutePos(LOG);
+            player.teleportTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
+            WandmakersBenchBlockEntity bench = (WandmakersBenchBlockEntity) helper.getLevel().getBlockEntity(pos);
+            WandmakersBenchMenu menu = new WandmakersBenchMenu(1, player.getInventory(), bench);
+            for (WoodSet set : ModBlocks.ALL_WOOD_SETS) {
+                ItemStack barked = new ItemStack(set.log().get());
+                check(helper, menu.getSlot(0).mayPlace(barked), () -> "the bench does not take " + barked);
+                bench.getInventory().set(0, ItemResource.of(barked), 1);
+                check(helper, BenchMaking.begin(bench, player) == BenchMaking.Status.BARK && bench.slot(0).is(barked.getItem()),
+                        () -> set.name() + " in its bark left " + bench.slot(0));
+                bench.getInventory().set(0, ItemResource.of(new ItemStack(set.strippedLog().get())), 1);
+                check(helper, BenchMaking.begin(bench, player) == BenchMaking.Status.CARVE,
+                        () -> "stripped " + set.name() + " was not carved: " + bench.slot(0));
+                ItemStack blank = bench.slot(0);
+                Identifier wood = WandComponents.getWood(blank);
+                check(helper, blank.is(WandItemRegistry.WAND_BLANK.get()) && wood != null && wood.getPath().equals(set.name()),
+                        () -> "stripped " + set.name() + " became " + blank + " of " + wood);
+                check(helper, BenchMaking.next(bench, player).status() == BenchMaking.Status.READY,
+                        () -> "the bench cannot turn a blank of " + set.name());
+            }
+            check(helper, !menu.getSlot(0).mayPlace(new ItemStack(Items.STONE)), () -> "the bench took a stone for a log");
+            bench.getInventory().set(0, ItemResource.EMPTY, 0);
+            helper.succeed();
+        } finally {
+            helper.setBlock(LOG, Blocks.AIR);
+            WizardTestSupport.retire(helper, player);
+        }
     }
 
     private static UseOnContext click(GameTestHelper helper, ServerPlayer player, ItemStack stack) {

@@ -67,7 +67,7 @@ public final class ApprenticePathService {
     private static final Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
 
     /** Recipes unlocked on arrival. Ones a datapack removed are skipped. */
-    static final List<String> ARRIVAL_RECIPES = List.of("wandmakers_bench", "wand_blank", "ministry_handbook",
+    static final List<String> ARRIVAL_RECIPES = List.of("wandmakers_bench", "ministry_handbook",
             "blank_book_of_spells", "duelling_dummy", "pewter_cauldron",
             "carving_knife", "lathe_chisel", "boring_brace", "core_tongs", "varnish_pot");
 

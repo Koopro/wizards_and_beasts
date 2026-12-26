@@ -58,8 +58,8 @@ public final class WandDevKit implements FeatureDevKit {
 
         target.getInventory().add(new ItemStack(WandItemRegistry.DEBUG_WAND.get()));
         log.changed("debug wand", "given");
-        target.getInventory().add(new ItemStack(WandItemRegistry.WAND_BLANK.get(), 4));
-        log.changed("wand blanks", 4);
+        target.getInventory().add(new ItemStack(at.koopro.wizardsandbeasts.registry.ModBlocks.ALL_WOOD_SETS[0].strippedLogItem().get(), 4));
+        log.changed("stripped logs for blanks", 4);
     }
 
     /**

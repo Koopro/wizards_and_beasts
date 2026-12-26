@@ -43,9 +43,9 @@ skips all 22 size profiles.
 
 ## S2 — Wand obtain and bond
 
-1. Craft a **wandmaker's bench** (`wizards_and_beasts:wandmakers_bench`), a **wand blank**
-   (`wizards_and_beasts:wand_blank`), and one core material (e.g. `unicorn_hair`).
-2. Use the bench, pick a wood and core, craft.
+1. Craft a **wandmaker's bench** (`wizards_and_beasts:wandmakers_bench`), strip a wandwood log with an axe, and take one core
+   material (e.g. `unicorn_hair`).
+2. Use the bench, lay the stripped log on it, carve the blank, add the core, and make the wand act by act.
 3. **Expect:** a `wizards_and_beasts:wand` with wood/core/length/flexibility in its tooltip.
 4. Hold it. **Expect:** a bonding result — the wand either chooses you or does not, and says so.
 5. If it refused, craft a different wood/core pair and repeat.

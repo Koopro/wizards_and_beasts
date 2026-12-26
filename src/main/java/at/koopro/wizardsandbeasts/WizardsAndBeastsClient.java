@@ -67,6 +67,7 @@ public class WizardsAndBeastsClient {
                     at.koopro.wizardsandbeasts.client.bestiary.gui.FigureRenderer::new);
         });
         modEventBus.addListener(at.koopro.wizardsandbeasts.client.brew.BrewTintSource::register);
+        modEventBus.addListener(at.koopro.wizardsandbeasts.client.wand.WandWoodTintSource::register);
         modEventBus.addListener(BroomRiderRenderer::registerModifiers);
         modEventBus.addListener(at.koopro.wizardsandbeasts.client.pose.MovementPosePass::registerModifiers);
         modEventBus.addListener(at.koopro.wizardsandbeasts.client.form.FormBodyRenderer::registerModifier);

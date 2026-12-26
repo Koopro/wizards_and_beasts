@@ -25,6 +25,7 @@ import at.koopro.wizardsandbeasts.wand.refine.WandRefinement;
 import at.koopro.wizardsandbeasts.wand.rules.WandRules;
 import at.koopro.wizardsandbeasts.wand.stat.WandFlexibility;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import at.koopro.wizardsandbeasts.registry.ModSounds;
@@ -33,6 +34,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.NullMarked;
@@ -52,9 +54,12 @@ import java.util.Optional;
 @NullMarked
 public final class BenchMaking {
 
-    /** What the bench says about its next act. {@link #READY}: the act can begin. */
+    /**
+     * What the bench says about its next act. {@link #READY}: the act can begin. {@link #CARVE}: a stripped log lies
+     * where the blank goes, and the button carves it into one. {@link #BARK}: that log still wears its bark.
+     */
     public enum Status {
-        READY, NO_BLANK, BLANK_UNSHAPED, NO_CORE, NO_PAIR, WITHDRAWN, OUTPUT_FULL, BUSY;
+        READY, CARVE, BARK, NO_BLANK, BLANK_UNSHAPED, NO_CORE, NO_PAIR, WITHDRAWN, OUTPUT_FULL, BUSY;
 
         public String key() {
             return "wandcraft.bench.status." + name().toLowerCase(Locale.ROOT);
@@ -97,6 +102,9 @@ public final class BenchMaking {
         if (bench.stage() == Stage.NONE && bench.slot(0).isEmpty()) {
             return new Next(act, Status.NO_BLANK, Optional.empty());
         }
+        if (bench.stage() == Stage.NONE && WandBlankItem.wandWoodOf(bench.slot(0), level.registryAccess()) != null) {
+            return new Next(act, WandBlankItem.isStripped(bench.slot(0)) ? Status.CARVE : Status.BARK, Optional.empty());
+        }
         if (wood == null) {
             return new Next(act, Status.BLANK_UNSHAPED, Optional.empty());
         }
@@ -129,10 +137,15 @@ public final class BenchMaking {
 
     /**
      * Begins the next act for this player: seats a blank on a bare bench, fixes the odds, picks the seed, and sends
-     * the beat to the player's client. Returns the status; anything but {@link Status#READY} means nothing began.
+     * the beat to the player's client. Returns the status; anything but {@link Status#READY} means no act began. On
+     * {@link Status#CARVE} the log has become a blank, and the next press turns it.
      */
     public static Status begin(WandmakersBenchBlockEntity bench, ServerPlayer player) {
         Next next = next(bench, player);
+        if (next.status() == Status.CARVE) {
+            carve(bench);
+            return Status.CARVE;
+        }
         if (next.status() != Status.READY || next.odds().isEmpty()) {
             return next.status();
         }
@@ -148,6 +161,24 @@ public final class BenchMaking {
         PacketDistributor.sendToPlayer(player, new BenchBeatStartPayload(bench.getBlockPos(), seed, odds));
         level.playSound(null, bench.getBlockPos(), ModSounds.BENCH_KNOCK.get(), SoundSource.BLOCKS, 0.7f, 1.0f);
         return Status.READY;
+    }
+
+    /**
+     * Carves the stripped log on the bench into a blank of its wood. No beat and no risk: choosing the wood is the
+     * decision here, and the lathe is where it can go wrong.
+     */
+    private static void carve(WandmakersBenchBlockEntity bench) {
+        ServerLevel level = (ServerLevel) bench.getLevel();
+        ItemStack log = bench.slot(0);
+        Identifier wood = WandBlankItem.wandWoodOf(log, level.registryAccess());
+        if (wood == null || !(log.getItem() instanceof BlockItem block)) {
+            return;
+        }
+        bench.layBlank(WandBlankItem.of(wood));
+        BlockPos pos = bench.getBlockPos();
+        level.playSound(null, pos, ModSounds.BENCH_CUT.get(), SoundSource.BLOCKS, 0.8f, 0.9f);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, block.getBlock().defaultBlockState()),
+                pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 14, 0.2, 0.05, 0.2, 0.0);
     }
 
     /**

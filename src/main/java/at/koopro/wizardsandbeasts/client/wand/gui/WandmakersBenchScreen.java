@@ -6,7 +6,6 @@ import at.koopro.wizardsandbeasts.client.gui.ui.UiSurface;
 import at.koopro.wizardsandbeasts.client.gui.ui.UiText;
 import at.koopro.wizardsandbeasts.client.gui.widget.ThemedButton;
 import at.koopro.wizardsandbeasts.client.gui.widget.CyclerWidget;
-import at.koopro.wizardsandbeasts.item.wand.WandBlankItem;
 import at.koopro.wizardsandbeasts.item.wand.WandCoreMaterialItem;
 import at.koopro.wizardsandbeasts.network.wand.BenchActPayload;
 import at.koopro.wizardsandbeasts.network.wand.SetFlexibilityPayload;
@@ -96,10 +95,20 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
         flexCycler.setBounds(leftPos + BEND_CYCLER_X, topPos + FOOT_Y + 3, NOTE_X1 - BEND_CYCLER_X, 13);
         flexCycler.buttons().forEach(this::addRenderableWidget);
         begin = new ThemedButton(leftPos + NOTE_X0, topPos + FOOT_Y, BUTTON_W, 18,
-                Component.translatable(menu.getNextAct().key() + ".do"),
+                buttonLabel(),
                 () -> ClientPacketDistributor.sendToServer(new BenchActPayload(menu.containerId)));
-        begin.active = menu.getStatus() == BenchMaking.Status.READY;
+        begin.active = canPress();
         addRenderableWidget(begin);
+    }
+
+    private boolean canPress() {
+        return menu.getStatus() == BenchMaking.Status.READY || menu.getStatus() == BenchMaking.Status.CARVE;
+    }
+
+    /** What the button does now: carve the log that lies here, or the next act. */
+    private Component buttonLabel() {
+        return Component.translatable(menu.getStatus() == BenchMaking.Status.CARVE || menu.getStatus() == BenchMaking.Status.BARK
+                ? "wandcraft.bench.carve.do" : menu.getNextAct().key() + ".do");
     }
 
     @Override
@@ -109,8 +118,8 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
             rebuildWidgets();
         }
         if (begin != null) {
-            begin.active = menu.getStatus() == BenchMaking.Status.READY;
-            begin.setMessage(Component.translatable(menu.getNextAct().key() + ".do"));
+            begin.active = canPress();
+            begin.setMessage(buttonLabel());
         }
     }
 
@@ -163,10 +172,11 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
         }
     }
 
-    /** While a blank or a core is carried, its place on the bench is ringed. */
+    /** While a blank, a log or a core is carried, its place on the bench is ringed. */
     private void renderCarriedTarget(GuiGraphics g, int x, int y) {
         ItemStack carried = menu.getCarried();
-        if (carried.getItem() instanceof WandBlankItem) {
+        if (minecraft != null && minecraft.level != null
+                && WandmakersBenchMenu.isBlankOrLog(carried, minecraft.level.registryAccess())) {
             Ui.slotTarget(g, x + BLANK_X, y + BLANK_Y, 0, WizardsPalette.BOARD_BRASS_LIGHT);
         } else if (WandCoreMaterialItem.isBenchCore(carried)) {
             Ui.slotTarget(g, x + CORE_X, y + CORE_Y, 0, WizardsPalette.BOARD_BRASS_LIGHT);
@@ -189,7 +199,8 @@ public class WandmakersBenchScreen extends AbstractContainerScreen<WandmakersBen
         BenchMaking.Status status = menu.getStatus();
         boolean ready = status == BenchMaking.Status.READY && menu.getRiskPermille() >= 0;
         BenchCraft.Act act = menu.getNextAct();
-        Component heading = Component.translatable(ready ? act.key() : "wandcraft.bench.not_yet");
+        Component heading = Component.translatable(ready ? act.key()
+                : status == BenchMaking.Status.CARVE ? "wandcraft.bench.carve" : "wandcraft.bench.not_yet");
         int headingW = w;
         if (ready) {
             Component odds = odds(act);

@@ -144,13 +144,15 @@ public class ModModelProvider extends ModelProvider {
     protected java.util.stream.Stream<? extends net.minecraft.core.Holder<Item>> getKnownItems() {
         Set<Block> skip = handAuthoredBlocks();
         // Brewing ingredients and tools: sprites, models and the prep_form select are written by tools/brew_sprites.py.
-        Set<Item> brewItems = new java.util.HashSet<>();
-        at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry.ingredients().values().forEach(i -> brewItems.add(i.get()));
-        at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry.tools().forEach(i -> brewItems.add(i.get()));
+        Set<Item> handWritten = new java.util.HashSet<>();
+        at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry.ingredients().values().forEach(i -> handWritten.add(i.get()));
+        at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry.tools().forEach(i -> handWritten.add(i.get()));
         // Animagus ritual items: tools/animagus_ritual_sprites.py.
-        at.koopro.wizardsandbeasts.animagus.ritual.RitualItems.items().forEach(i -> brewItems.add(i.get()));
+        at.koopro.wizardsandbeasts.animagus.ritual.RitualItems.items().forEach(i -> handWritten.add(i.get()));
+        // Its items/ definition is hand-written: it is tinted by its wood.
+        handWritten.add(WandItemRegistry.WAND_BLANK.get());
         return super.getKnownItems().filter(holder -> !(holder.value() instanceof net.minecraft.world.item.BlockItem item
-                && skip.contains(item.getBlock())) && !brewItems.contains(holder.value()));
+                && skip.contains(item.getBlock())) && !handWritten.contains(holder.value()));
     }
 
     @Override
@@ -258,7 +260,9 @@ public class ModModelProvider extends ModelProvider {
         itemModels.generateFlatItem(CurrencyItemRegistry.LEPRECHAUN_GOLD.get(), net.minecraft.client.data.models.model.ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(CurrencyItemRegistry.DRAGOT.get(), net.minecraft.client.data.models.model.ModelTemplates.FLAT_ITEM);
 
-        itemModels.generateFlatItem(WandItemRegistry.WAND_BLANK.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        // Only the model: the items/ definition is hand-written (it carries a mod tint source, see the brew below), and
+        // getKnownItems leaves the blank out so that none is generated beside it.
+        itemModels.createFlatItemModel(WandItemRegistry.WAND_BLANK.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         for (var tool : java.util.List.of(WandItemRegistry.CARVING_KNIFE, WandItemRegistry.LATHE_CHISEL,
                 WandItemRegistry.BORING_BRACE, WandItemRegistry.CORE_TONGS, WandItemRegistry.VARNISH_POT)) {
             itemModels.generateFlatItem(tool.get(), ModelTemplates.FLAT_HANDHELD_ITEM);

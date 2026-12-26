@@ -70,7 +70,10 @@ public class ModCreativeTabs {
 
                         // Magical Tools
                         output.accept(WandItemRegistry.WAND.get());
-                        output.accept(WandItemRegistry.WAND_BLANK.get());
+                        // One blank per wood: a blank without a wood is of no use to anyone.
+                        parameters.holders().lookup(at.koopro.wizardsandbeasts.wand.registry.WandDatapackRegistries.WAND_WOOD_REGISTRY)
+                                .ifPresent(woods -> woods.listElementIds().map(net.minecraft.resources.ResourceKey::identifier).sorted()
+                                        .forEach(wood -> output.accept(at.koopro.wizardsandbeasts.item.wand.WandBlankItem.of(wood))));
                         output.accept(WandItemRegistry.CARVING_KNIFE.get());
                         output.accept(WandItemRegistry.LATHE_CHISEL.get());
                         output.accept(WandItemRegistry.BORING_BRACE.get());

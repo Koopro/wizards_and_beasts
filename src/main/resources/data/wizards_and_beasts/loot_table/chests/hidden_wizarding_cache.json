@@ -79,7 +79,41 @@
         {
           "type": "minecraft:item",
           "name": "wizards_and_beasts:wand_blank",
-          "weight": 3
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wizards_and_beasts:wand_wood": "wizards_and_beasts:ash"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wizards_and_beasts:wand_blank",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wizards_and_beasts:wand_wood": "wizards_and_beasts:holly"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "wizards_and_beasts:wand_blank",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "wizards_and_beasts:wand_wood": "wizards_and_beasts:walnut"
+              }
+            }
+          ]
         },
         {
           "type": "minecraft:empty",

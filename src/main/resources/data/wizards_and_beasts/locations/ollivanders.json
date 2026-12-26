@@ -287,9 +287,9 @@
         "depth": 64
       },
       {
-        "id": "wand_blank",
-        "item": "wizards_and_beasts:wand_blank",
-        "price_knuts": 87,
+        "id": "stripped_ash_log",
+        "item": "wizards_and_beasts:stripped_ash_log",
+        "price_knuts": 29,
         "depth": 8
       },
       {

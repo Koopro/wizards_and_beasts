@@ -65,6 +65,8 @@ public class WizardsAndBeastsJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(WandmakingCategory.TYPE, wandmakingRecipes());
         registration.addRecipes(CauldronBrewingCategory.TYPE, ClientBrewData.recipes());
+        registration.addIngredientInfo(at.koopro.wizardsandbeasts.registry.WandItemRegistry.WAND_BLANK.get(),
+                net.minecraft.network.chat.Component.translatable("jei.wizards_and_beasts.wand_blank"));
     }
 
     @Override

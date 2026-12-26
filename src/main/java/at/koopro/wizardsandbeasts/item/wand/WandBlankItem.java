@@ -4,6 +4,7 @@ import org.jspecify.annotations.Nullable;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
+import at.koopro.wizardsandbeasts.registry.WandItemRegistry;
 import at.koopro.wizardsandbeasts.wand.WandComponents;
 import at.koopro.wizardsandbeasts.wand.WandLoreNames;
 import at.koopro.wizardsandbeasts.wand.registry.WandDatapackRegistries;
@@ -22,6 +23,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -39,6 +41,10 @@ import java.util.function.Consumer;
 
 /**
  * A wand blank, and the log it is shaped against.
+ *
+ * <p>Since 2026-12-26 (owner's choice) a blank is carved at the wandmaker's bench from a stripped log
+ * ({@code BenchMaking.carve}) and always has its wood; nothing hands out a blank without one. The carving in the
+ * world described below stays for blanks from before then, which would otherwise be dead stock.
  *
  * <h2>Shaping is a channel, not a click</h2>
  *
@@ -198,6 +204,19 @@ public class WandBlankItem extends Item {
         PlayerFeedback.actionBar(player, Component.translatable("item.wizards_and_beasts.wand_blank.carve.done",
                 WandLoreNames.wood(level.registryAccess(), target.wood())));
         return stack;
+    }
+
+    /** A blank already carved from this wood. */
+    public static ItemStack of(Identifier wood) {
+        ItemStack blank = new ItemStack(WandItemRegistry.WAND_BLANK.get());
+        blank.set(WandComponents.WAND_WOOD.get(), wood);
+        return blank;
+    }
+
+    /** Whether this log has no bark left for an axe to take, so the bench can carve it. */
+    public static boolean isStripped(ItemStack log) {
+        return log.getItem() instanceof BlockItem block
+                && AxeItem.getAxeStrippingState(block.getBlock().defaultBlockState()) == null;
     }
 
     /** The wand wood a log item would shape a blank into, or null for anything else (refinement uses it too). */

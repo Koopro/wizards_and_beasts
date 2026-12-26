@@ -49,7 +49,7 @@ public final class ApprenticePathTests {
 
     static void contribute(WizardTestSupport.Registrar tests) {
         tests.add("path_arrival_pays_once",
-                "path: choosing a heritage pays the Ministry Handbook and unlocks the bench, wand blank and handbook "
+                "path: choosing a heritage pays the Ministry Handbook and unlocks the bench and handbook "
                         + "recipes; a second look pays nothing more",
                 ApprenticePathTests::arrivalPaysOnce);
         tests.add("path_wand_pays_the_book_list",
@@ -106,7 +106,7 @@ public final class ApprenticePathTests {
             check(helper, first.contains(PathStep.ARRIVE), () -> "arrival was not noticed: " + first);
             int books = player.getInventory().countItem(MiscItemRegistry.MINISTRY_HANDBOOK.get());
             check(helper, books == 1, () -> "arrival handed over " + books + " handbooks, not one");
-            for (String recipe : List.of("wandmakers_bench", "wand_blank", "ministry_handbook")) {
+            for (String recipe : List.of("wandmakers_bench", "ministry_handbook")) {
                 ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> key = ResourceKey.create(Registries.RECIPE,
                         Identifier.fromNamespaceAndPath("wizards_and_beasts", recipe));
                 check(helper, player.getRecipeBook().contains(key), () -> "the " + recipe + " recipe was not unlocked");

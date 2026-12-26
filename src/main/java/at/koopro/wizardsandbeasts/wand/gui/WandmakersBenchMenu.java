@@ -8,6 +8,7 @@ import at.koopro.wizardsandbeasts.wand.bench.BenchMaking;
 import at.koopro.wizardsandbeasts.wand.bench.WandmakersBenchBlockEntity;
 import at.koopro.wizardsandbeasts.wand.making.BenchCraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -205,7 +206,7 @@ public class WandmakersBenchMenu extends AbstractContainerMenu {
         if (serverPlayer != player) {
             return;
         }
-        // On success the act closes this menu; only a refusal leaves it open to say why.
+        // On success the act closes this menu; a refusal leaves it open to say why, and a carved log to show the blank.
         if (BenchMaking.begin(bench, serverPlayer) != BenchMaking.Status.READY) {
             refresh();
             broadcastChanges();
@@ -266,7 +267,7 @@ public class WandmakersBenchMenu extends AbstractContainerMenu {
                 }
                 slot.onQuickCraft(stack, itemstack);
             } else if (index >= 3) {
-                if (stack.getItem() instanceof WandBlankItem && slots.get(0).mayPlace(stack)) {
+                if (isBlankOrLog(stack, player.registryAccess()) && slots.get(0).mayPlace(stack)) {
                     if (!moveItemStackTo(stack, 0, 1, false)) {
                         return ItemStack.EMPTY;
                     }
@@ -300,6 +301,11 @@ public class WandmakersBenchMenu extends AbstractContainerMenu {
         return itemstack;
     }
 
+    /** What the first place on the bench takes: a blank, or a log of a wand wood to carve one from. */
+    public static boolean isBlankOrLog(ItemStack stack, RegistryAccess registries) {
+        return stack.getItem() instanceof WandBlankItem || WandBlankItem.wandWoodOf(stack, registries) != null;
+    }
+
     /** The blank. Locked while a making is under way: it is the wand being made. */
     private static class WandBlankSlot extends ResourceHandlerSlot {
         private final WandmakersBenchBlockEntity bench;
@@ -311,7 +317,19 @@ public class WandmakersBenchMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return stack.getItem() instanceof WandBlankItem && bench.stage() == BenchCraft.Stage.NONE;
+            return bench.stage() == BenchCraft.Stage.NONE && bench.getLevel() != null
+                    && isBlankOrLog(stack, bench.getLevel().registryAccess());
+        }
+
+        /** One log makes one blank, so one is all that lies here. */
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+
+        @Override
+        public int getMaxStackSize(ItemStack stack) {
+            return 1;
         }
 
         @Override
