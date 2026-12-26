@@ -6,6 +6,12 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Wandwood under the axe and the knife (2026-12-26)
+
+- **Fixed:** an axe strips the logs and wood of all nine wandwoods. The list of stripped blocks lay in a folder the game never reads.
+- **Fixed:** a wand blank says what it needs. Letting go of right-click too early, which used to do nothing without a word, now tells you to
+  keep holding, and a shaped blank names its wood.
+
 ### Creatures in the wild (2026-12-25)
 
 - **Changed:** 107 creatures now turn up in the world by themselves, each in biomes that fit where it comes from, at its own hour and as

@@ -160,6 +160,19 @@ public class WandBlankItem extends Item {
         }
     }
 
+    /**
+     * Let go too early: say so. A single click starts the carve and ends it a tick later, and without a word that
+     * looked exactly like a blank that takes no wood at all.
+     */
+    @Override
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int remainingTicks) {
+        if (!level.isClientSide() && entity instanceof Player player) {
+            PlayerFeedback.actionBar(player, Component.translatable(
+                    "item.wizards_and_beasts.wand_blank.carve.let_go"));
+        }
+        return false;
+    }
+
     /** One pass of the knife: a knock off the log and a chip of its own wood. */
     private static void stroke(ServerLevel level, Player player, CarveTarget target) {
         level.playSound(null, target.pos(), SoundEvents.BAMBOO_WOOD_HIT, SoundSource.PLAYERS,
@@ -182,6 +195,8 @@ public class WandBlankItem extends Item {
         player.setItemInHand(player.getUsedItemHand(), stack);
         level.playSound(null, target.pos(), SoundEvents.BAMBOO_WOOD_HIT, SoundSource.PLAYERS,
                 0.5f, 1.35f);
+        PlayerFeedback.actionBar(player, Component.translatable("item.wizards_and_beasts.wand_blank.carve.done",
+                WandLoreNames.wood(level.registryAccess(), target.wood())));
         return stack;
     }
 

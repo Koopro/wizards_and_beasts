@@ -47,8 +47,13 @@ class WandBlankWoodMappingTest {
     private static final Path BLOCK_TAGS = Path.of("src", "generated", "resources", "data",
             "wizards_and_beasts", "tags", "block");
 
+    /**
+     * In NeoForge's own namespace: the map is {@code neoforge:strippables}, and a data map is only read from
+     * {@code data/<the map's namespace>/data_maps/}. It lay under {@code data/wizards_and_beasts/neoforge/}
+     * until 2026-12-26, where nothing reads it and no axe stripped anything.
+     */
     private static final Path STRIPPABLES = Path.of("src", "main", "resources", "data",
-            "wizards_and_beasts", "neoforge", "data_maps", "block", "strippables.json");
+            "neoforge", "data_maps", "block", "strippables.json");
 
     private static final Path LANG = Path.of("src", "main", "resources", "assets",
             "wizards_and_beasts", "lang", "en_us.json");
@@ -198,6 +203,8 @@ class WandBlankWoodMappingTest {
         JsonObject language = JsonParser.parseString(Files.readString(LANG)).getAsJsonObject();
         assertTrue(language.has("item.wizards_and_beasts.wand_blank.carve.invalid_target"));
         assertTrue(language.has("item.wizards_and_beasts.wand_blank.carve.cancelled"));
+        assertTrue(language.has("item.wizards_and_beasts.wand_blank.carve.let_go"));
+        assertTrue(language.has("item.wizards_and_beasts.wand_blank.carve.done"));
     }
 
     /**

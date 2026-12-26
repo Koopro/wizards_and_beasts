@@ -150,6 +150,7 @@ public final class WizardsAndBeastsGameTests {
         BenchPersistenceTests.contribute(registrar);
         BenchTwoWideTests.contribute(registrar);
         BenchToolTests.contribute(registrar);
+        WandwoodWorkTests.contribute(registrar);
         BenchMakingTests.contribute(registrar);
         BenchTemplateTests.contribute(registrar);
         CuratedSpellTests.contribute(registrar);
