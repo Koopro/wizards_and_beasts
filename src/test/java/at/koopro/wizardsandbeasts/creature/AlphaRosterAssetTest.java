@@ -36,6 +36,8 @@ class AlphaRosterAssetTest {
 
     private static final Path ASSETS = Path.of("src", "main", "resources", "assets", "wizards_and_beasts");
     private static final Path DATA = Path.of("src", "main", "resources", "data", "wizards_and_beasts");
+    /** Where datagen writes; its tables ship too. */
+    private static final Path GENERATED = Path.of("src", "generated", "resources", "data", "wizards_and_beasts");
 
     /** The Horklump is a fungus-like lump that only stands and bobs; its class binds no movement clip. */
     private static final Set<String> ROOTED = Set.of("horklump");
@@ -190,8 +192,9 @@ class AlphaRosterAssetTest {
             if (dropsNothingOnPurpose.contains(id)) {
                 continue;
             }
-            Path table = DATA.resolve(Path.of("loot_table", "entities", id + ".json"));
-            assertTrue(Files.exists(table), "no loot table for alpha creature " + id + ": " + table);
+            Path table = Path.of("loot_table", "entities", id + ".json");
+            assertTrue(Files.exists(DATA.resolve(table)) || Files.exists(GENERATED.resolve(table)),
+                    "no loot table for alpha creature " + id + ": " + table);
         }
     }
 

@@ -36,6 +36,8 @@ class CreatureMaterialObtainabilityTest {
     private static final String NS = "wizards_and_beasts:";
 
     private static final Path DATA = Path.of("src", "main", "resources", "data", "wizards_and_beasts");
+    /** Where datagen writes; its tables ship too. */
+    private static final Path GENERATED = Path.of("src", "generated", "resources", "data", "wizards_and_beasts");
     private static final Path LANG = Path.of("src", "main", "resources", "assets", "wizards_and_beasts",
             "lang", "en_us.json");
 
@@ -180,7 +182,8 @@ class CreatureMaterialObtainabilityTest {
         Set<String> dropsNothingOnPurpose = Set.of("obscurus");
         List<String> missing = AlphaRoster.SHIPPED.stream()
                 .filter(id -> !dropsNothingOnPurpose.contains(id))
-                .filter(id -> !Files.exists(DATA.resolve(Path.of("loot_table", "entities", id + ".json"))))
+                .filter(id -> Stream.of(DATA, GENERATED)
+                        .noneMatch(root -> Files.exists(root.resolve(Path.of("loot_table", "entities", id + ".json")))))
                 .sorted()
                 .toList();
         assertEquals(List.of(), missing, "alpha creatures with no loot table: " + missing);
