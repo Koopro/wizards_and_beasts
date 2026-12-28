@@ -59,6 +59,9 @@ public final class WizardDuelTests {
         tests.addAlone("wizard_duel_disarmed_npc_gets_the_wand_back",
                 "duelling wizards: Expelliarmus takes the wand, nobody can pick it up, and it comes back",
                 WizardDuelTests::disarmed, LONG);
+        tests.addAlone("wizard_duel_casts_again_after_disarm_and_stun",
+                "duelling wizards: a Dark wizard can return fire after a disarm and a stun wear off",
+                WizardDuelTests::castsAgain, LONG);
         tests.addAlone("wizard_duel_aurors_kill_nobody_and_do_not_die",
                 "duelling wizards: an Auror's spell leaves its victim alive; a beaten Auror Disapparates",
                 WizardDuelTests::takenAlive, LONG);
@@ -89,11 +92,15 @@ public final class WizardDuelTests {
         DarkWizardEntity dark = dark(helper, "death_eater_masked", 16, 12);
         check(helper, auror.armed() && dark.armed() && !auror.worn().isEmpty() && !dark.worn().isEmpty(),
                 () -> "a duellist came without a wand or without clothes: " + auror.worn() + dark.worn());
+        // A random first disarm followed by repeated stuns can deny the other wizard every turn.
+        // Seed only these two mobs so both can finish a windup. Their AI still has to choose a target and cast.
+        auror.getRandom().setSeed(0L);
+        dark.getRandom().setSeed(1L);
         boolean[] cast = new boolean[2];
         helper.onEachTick(() -> {
             for (SpellProjectileEntity bolt : around(helper, SpellProjectileEntity.class)) {
-                cast[0] |= bolt.getOwner() == auror;
-                cast[1] |= bolt.getOwner() == dark;
+                cast[0] |= bolt.getOwner() == auror && auror.getTarget() == dark;
+                cast[1] |= bolt.getOwner() == dark && dark.getTarget() == auror;
             }
         });
         helper.succeedWhen(() -> check(helper, cast[0] && cast[1],
@@ -114,6 +121,23 @@ public final class WizardDuelTests {
         helper.succeedWhen(() -> {
             check(helper, dark.armed(), () -> "the wand has not come back");
             check(helper, around(helper, ItemEntity.class).isEmpty(), () -> "the knocked-away wand is still lying there");
+        });
+    }
+
+    private static void castsAgain(GameTestHelper helper) {
+        stage(helper);
+        lease(helper, Module.WANDS_AND_SPELLS, Module.DARK_ARTS);
+        AurorEntity auror = auror(helper, "auror", 6, 12);
+        auror.setNoAi(true); // A single interruption, with no follow-up spell to renew it.
+        DarkWizardEntity dark = dark(helper, "death_eater_masked", 16, 12);
+        dark.disarm(helper.getLevel(), auror.getLookAngle());
+        dark.addEffect(new MobEffectInstance(ModEffects.STUPEFY, 100));
+        check(helper, !dark.armed() && dark.incapacitated(), () -> "the opening disarm and stun did not take");
+        helper.succeedWhen(() -> {
+            check(helper, dark.armed() && !dark.silenced(), () -> "the wizard has not recovered");
+            check(helper, dark.getTarget() == auror && around(helper, SpellProjectileEntity.class).stream()
+                            .anyMatch(bolt -> bolt.getOwner() == dark),
+                    () -> "the recovered wizard has not cast at the Auror");
         });
     }
 
