@@ -39,10 +39,11 @@ Nothing above was duplicated. The two operator-command quirks found are document
 | Capability | `AdminCapability.MONEY` | creating or destroying money; split from `PLAYERS` so a role system can withhold it. Positions are shown only with `WORLD` |
 | Section | `AdminCategory.PLAYERS` (cap PLAYERS) | sidebar entry under Dashboard |
 | Actions | `admin/player/PlayerAdminAction` | the closed list of what may be done; each names its capability and whether it is destructive |
-| Service | `admin/player/PlayerAdminService` | `search`, `facet` (Overview, Heritage, Skills, Spells, Effects, Ministry, Economy, Debug), `perform` |
+| Service | `admin/player/PlayerAdminService` | Checks access and resolves online players for `search` and `facet`. Runs actions through `perform` with confirmation, rollback and logging. |
+| Player details | `admin/player/PlayerFacets` | Builds the 12 read-only facet replies from live player data. The overview and companion list show locations only with `WORLD` access. |
 | Log | `admin/player/PlayerActionLog` | world SavedData `wizards_and_beasts_admin_player_log`, last 2000 entries |
 | Network | `network/admin/AdminPlayerPayloads` | search / facet / action / log requests and replies |
-| Client | `client/admin/ClientAdminPlayerState`, `screen/PlayersPanel`, `screen/PlayerFacetPanel` | nine tabs over one shared player selection |
+| Client | `client/admin/ClientAdminPlayerState`, `screen/PlayersPanel`, `screen/PlayerFacetPanel` | 12 facets and an action log share one player selection |
 | Commands | `admin/command/AdminPlayerCommands` | `/wandb admin players list [query] | inspect <player> <facet> | log [player]` (read-only); `act <player> <action> [argument|amount] [confirm]` runs any action through `perform` (2026-10-07) |
 
 ## 3. Actions

@@ -257,8 +257,10 @@ public final class AdminPlayerTests {
             vault(subject).depositGalleons(4);
             subject.addEffect(new MobEffectInstance(MobEffects.SPEED, 600, 0));
             for (Facet facet : Facet.values()) {
-                check(helper, PlayerAdminService.facet(CONSOLE, server, subject.getUUID(), facet) != null,
-                        () -> "facet " + facet + " could not be read");
+                var view = PlayerAdminService.facet(CONSOLE, server, subject.getUUID(), facet);
+                check(helper, view != null && view.facet() == facet && view.player().equals(subject.getUUID())
+                                && view.playerName().equals(subject.getName().getString()) && !view.facts().isEmpty(),
+                        () -> "missing or misdirected reply for " + facet + ": " + view);
             }
             PlayerAdminService.FacetView economy = PlayerAdminService.facet(CONSOLE, server, subject.getUUID(), Facet.ECONOMY);
             check(helper, economy.facts().stream().anyMatch(f -> f.labelKey().endsWith("galleons") && f.value().equals("4")),
@@ -268,6 +270,15 @@ public final class AdminPlayerTests {
                             && effects.options().stream().noneMatch(o -> o.id().equals("minecraft:instant_damage")),
                     () -> "the effects facet: " + effects.items());
             AdminContext noWorld = AdminContext.detached(null, "no-world", EnumSet.of(AdminCapability.PLAYERS));
+            var hidden = PlayerAdminService.facet(noWorld, server, subject.getUUID(), Facet.OVERVIEW);
+            var visible = PlayerAdminService.facet(CONSOLE, server, subject.getUUID(), Facet.OVERVIEW);
+            String location = "admin.wizards_and_beasts.player_fact.location";
+            check(helper, hidden != null && hidden.facts().stream().anyMatch(f -> f.labelKey().equals(location)
+                            && f.valueTranslatable() && f.value().equals(location + "_hidden")),
+                    () -> "overview did not hide the position without world authority");
+            check(helper, visible != null && visible.facts().stream().anyMatch(f -> f.labelKey().equals(location)
+                            && !f.valueTranslatable() && f.value().startsWith(subject.level().dimension().identifier() + " ")),
+                    () -> "overview omitted the position for the console");
             check(helper, PlayerAdminService.search(noWorld, server, "PlayersFacets").stream().allMatch(r -> r.location().isEmpty())
                             && PlayerAdminService.search(CONSOLE, server, "PlayersFacets").stream()
                             .anyMatch(r -> !r.location().isEmpty()),

@@ -3,56 +3,39 @@ package at.koopro.wizardsandbeasts.admin.player;
 import at.koopro.wizardsandbeasts.admin.access.AdminCapability;
 import at.koopro.wizardsandbeasts.admin.access.AdminContext;
 import at.koopro.wizardsandbeasts.admin.heritage.HeritageAdminService;
-import at.koopro.wizardsandbeasts.command.debug.DebugModeService;
 import at.koopro.wizardsandbeasts.currency.billing.GringottsBilling;
 import at.koopro.wizardsandbeasts.currency.billing.MoneyFlow;
 import at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper;
 import at.koopro.wizardsandbeasts.currency.vault.PlayerVaultData;
-import at.koopro.wizardsandbeasts.heritage.Heritage;
 import at.koopro.wizardsandbeasts.heritage.HeritageAPI;
-import at.koopro.wizardsandbeasts.heritage.HeritageVariant;
 import at.koopro.wizardsandbeasts.heritage.data.PlayerHeritageData;
-import at.koopro.wizardsandbeasts.item.wand.WandItem;
 import at.koopro.wizardsandbeasts.ministry.MinistryRecords;
 import at.koopro.wizardsandbeasts.ministry.data.PlayerMinistryRecord;
-import at.koopro.wizardsandbeasts.ministry.law.MagicalOffence;
 import at.koopro.wizardsandbeasts.ministry.law.MinistryFines;
-import at.koopro.wizardsandbeasts.ministry.law.TraceService;
 import at.koopro.wizardsandbeasts.ministry.trace.MinistryCaseData;
-import at.koopro.wizardsandbeasts.ministry.trace.MinistryTrace;
-import at.koopro.wizardsandbeasts.module.Module;
-import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.network.admin.AdminSpellFact;
 import at.koopro.wizardsandbeasts.network.currency.VaultSyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.spell.SpellDataSyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.stats.PlayerStatsSyncPayload;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
-import at.koopro.wizardsandbeasts.skill.Skill;
 import at.koopro.wizardsandbeasts.skill.SkillSystemAPI;
-import at.koopro.wizardsandbeasts.skill.SkillTreeId;
-import at.koopro.wizardsandbeasts.skill.SkillTrees;
 import at.koopro.wizardsandbeasts.skill.data.PlayerSkillData;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
 import at.koopro.wizardsandbeasts.spell.data.PlayerSpellData;
 import at.koopro.wizardsandbeasts.spell.learning.SpellLearningService;
-import at.koopro.wizardsandbeasts.stats.PlayerStat;
 import at.koopro.wizardsandbeasts.stats.PlayerStatsAPI;
 import at.koopro.wizardsandbeasts.stats.PlayerStatsData;
 import at.koopro.wizardsandbeasts.sync.PlayerStateSyncService;
-import at.koopro.wizardsandbeasts.wand.allegiance.WandAllegianceService;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -61,7 +44,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -90,7 +72,6 @@ public final class PlayerAdminService {
     public static final int MAX_SKILL_POINTS = 60;
     /** How long a previewed effect lasts on the administrator. */
     public static final int PREVIEW_TICKS = 100;
-    private static final String FACT = "admin.wizards_and_beasts.player_fact.";
 
     /**
      * GameTests only: when set, {@link #perform} throws after the action ran and before it is reported, to prove the
@@ -195,7 +176,7 @@ public final class PlayerAdminService {
         return List.copyOf(rows);
     }
 
-    private static String where(ServerPlayer player) {
+    static String where(ServerPlayer player) {
         return player.level().dimension().identifier() + " " + player.blockPosition().getX() + " "
                 + player.blockPosition().getY() + " " + player.blockPosition().getZ();
     }
@@ -211,225 +192,7 @@ public final class PlayerAdminService {
         if (target == null) {
             return null;
         }
-        List<AdminSpellFact> facts = new ArrayList<>();
-        List<Item> items = new ArrayList<>();
-        List<Option> options = new ArrayList<>();
-        switch (facet) {
-            case OVERVIEW -> overview(actor, target, facts, items);
-            case HERITAGE -> heritage(target, facts, options);
-            case CONDITIONS -> PlayerFacets.conditions(target, facts);
-            case WAND -> PlayerFacets.wand(target, facts, items);
-            case PROFESSION -> PlayerFacets.profession(target, facts, items);
-            case CREATURES -> PlayerFacets.creatures(actor, target, facts, items);
-            case SKILLS -> skills(target, facts, items);
-            case SPELLS -> spells(target, facts, items, options);
-            case EFFECTS -> effects(target, facts, items, options);
-            case MINISTRY -> ministry(server, target, facts, items);
-            case ECONOMY -> economy(actor, target, facts, items);
-            case DEBUG -> debug(target, facts, items);
-        }
-        return new FacetView(facet, target.getUUID(), target.getName().getString(), List.copyOf(facts),
-                List.copyOf(items), List.copyOf(options));
-    }
-
-    private static void overview(AdminContext actor, ServerPlayer target, List<AdminSpellFact> facts, List<Item> items) {
-        PlayerHeritageData heritage = HeritageAPI.getData(target);
-        facts.add(text("uuid", target.getUUID().toString()));
-        facts.add(heritage.getSelectedHeritage() == null ? keyed("heritage", FACT + "none")
-                : text("heritage", heritage.getSelectedHeritage().getDisplayName()));
-        facts.add(heritage.getSelectedHeritageVariant() == null ? keyed("lineage", FACT + "none")
-                : text("lineage", heritage.getSelectedHeritageVariant().getDisplayName()));
-        facts.add(keyed("onboarding", FACT + (heritage.isLocked() ? "onboarding_done" : "onboarding_pending")));
-        facts.add(text("power", Integer.toString(PlayerStatsAPI.getStat(target, PlayerStat.POWER))));
-        PlayerSkillData skills = SkillSystemAPI.getSkillData(target);
-        facts.add(text("progression", skills.getUnlockedSkills().size() + " nodes · " + skills.getSkillPoints()
-                + " SP free · " + skills.getTotalPointsEarned() + " SP earned"));
-        facts.add(text("spells_known", Integer.toString(spellData(target).getKnownSpells().size())));
-        facts.add(text("health", String.format(Locale.ROOT, "%.1f / %.1f", target.getHealth(), target.getMaxHealth())));
-        facts.add(text("food", Integer.toString(target.getFoodData().getFoodLevel())));
-        facts.add(text("xp_level", Integer.toString(target.experienceLevel)));
-        facts.add(text("game_mode", target.gameMode().getName()));
-        facts.add(maySeeLocation(actor) ? text("location", where(target)) : keyed("location", FACT + "location_hidden"));
-        facts.add(keyed("wanted", wantedKey(MinistryRecords.get(target))));
-        facts.add(text("balance", money(vault(target).getTotalInKnuts())));
-        facts.add(text("effects", Integer.toString(target.getActiveEffects().size())));
-        facts.add(keyed("debug_mode", FACT + (DebugModeService.isEnabled(target) ? "on" : "off")));
-        for (int slot = 0; slot < target.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = target.getInventory().getItem(slot);
-            if (stack.getItem() instanceof WandItem) {
-                items.add(new Item("slot_" + slot, stack.getHoverName().getString(), false,
-                        WandAllegianceService.stateFor(target.getUUID(), stack).name().toLowerCase(Locale.ROOT), false));
-            }
-        }
-    }
-
-    private static void heritage(ServerPlayer target, List<AdminSpellFact> facts, List<Option> options) {
-        HeritageAdminService.Inspection inspection = HeritageAdminService.inspectUnchecked(target);
-        facts.addAll(inspection.identity());
-        facts.addAll(inspection.stats());
-        facts.addAll(inspection.derived());
-        for (Heritage heritage : Heritage.values()) {
-            for (HeritageVariant variant : heritage.getSubtypes()) {
-                options.add(new Option(heritage.getId() + "/" + variant.getId(),
-                        heritage.getDisplayName() + " · " + variant.getDisplayName(), false));
-            }
-        }
-    }
-
-    private static void skills(ServerPlayer target, List<AdminSpellFact> facts, List<Item> items) {
-        PlayerSkillData data = SkillSystemAPI.getSkillData(target);
-        int cap = SkillSystemAPI.pointCapFor(SkillTreeId.audienceForHeritage(
-                HeritageAPI.getPlayerHeritage(target), HeritageAPI.getPlayerHeritageVariant(target)));
-        facts.add(text("skill_points", Integer.toString(data.getSkillPoints())));
-        facts.add(text("skill_points_earned", data.getTotalPointsEarned() + " / " + cap));
-        facts.add(text("skill_nodes", Integer.toString(data.getUnlockedSkills().size())));
-        PlayerStatsData stats = PlayerStatsAPI.getData(target);
-        facts.add(text("power_growth", stats.powerGrowthAccumulated() + " (" + PlayerStatsAPI.getRemainingPowerGrowth(target)
-                + " left)"));
-        for (PlayerStat stat : PlayerStat.values()) {
-            Float progress = stats.trainingProgress().get(stat);
-            if (progress != null) {
-                facts.add(new AdminSpellFact(FACT + "training", "stat.wizards_and_beasts." + stat.getId(), true));
-                facts.add(new AdminSpellFact("stat.wizards_and_beasts." + stat.getId(),
-                        String.format(Locale.ROOT, "%d  (training %.2f)", PlayerStatsAPI.getStat(target, stat), progress), false));
-            }
-        }
-        data.getUnlockedSkills().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry -> {
-            Skill skill = SkillTrees.byId(entry.getKey());
-            String name = skill == null ? entry.getKey() : skill.getDisplayName();
-            String max = skill == null ? "?" : Integer.toString(skill.getMaxLevel());
-            items.add(new Item(entry.getKey(), name, false, "level " + entry.getValue() + " / " + max, false));
-        });
-    }
-
-    private static void spells(ServerPlayer target, List<AdminSpellFact> facts, List<Item> items, List<Option> options) {
-        PlayerSpellData data = spellData(target);
-        facts.add(text("spells_known", Integer.toString(data.getKnownSpells().size())));
-        facts.add(text("loadout", String.join(", ", java.util.Arrays.stream(data.getLoadout())
-                .map(id -> id == null ? "—" : id.substring(id.indexOf(':') + 1)).toList())));
-        data.getKnownSpells().stream().sorted().forEach(id -> {
-            Spell spell = Spells.byId(id);
-            String value = String.format(Locale.ROOT, "%.0f%% · %s · %d casts", data.getSpellProficiency(id) * 100f,
-                    data.getMasteryTier(id).name().toLowerCase(Locale.ROOT), data.getCastCount(id));
-            items.add(spell == null ? new Item(id, id, false, value, true)
-                    : new Item(id, spell.getDisplayName(), true, value, true));
-        });
-        Spells.all().stream().filter(spell -> !data.knowsSpell(spell.getId()))
-                .sorted(Comparator.comparing(Spell::getId))
-                .forEach(spell -> options.add(new Option(spell.getId(), spell.getDisplayName(), true)));
-    }
-
-    private static void effects(ServerPlayer target, List<AdminSpellFact> facts, List<Item> items, List<Option> options) {
-        facts.add(text("effects", Integer.toString(target.getActiveEffects().size())));
-        for (MobEffectInstance instance : target.getActiveEffects()) {
-            Identifier id = BuiltInRegistries.MOB_EFFECT.getKey(instance.getEffect().value());
-            String duration = instance.isInfiniteDuration() ? "∞" : (instance.getDuration() / 20) + "s";
-            items.add(new Item(id == null ? "" : id.toString(), instance.getEffect().value().getDescriptionId(), true,
-                    "level " + (instance.getAmplifier() + 1) + " · " + duration + (instance.isAmbient() ? " · ambient" : ""),
-                    id != null));
-        }
-        for (MobEffect effect : BuiltInRegistries.MOB_EFFECT) {
-            Identifier id = BuiltInRegistries.MOB_EFFECT.getKey(effect);
-            if (id != null && !effect.isInstantenous()) {
-                options.add(new Option(id.toString(), effect.getDescriptionId(), true));
-            }
-        }
-        options.sort(Comparator.comparing(Option::id));
-    }
-
-    private static void ministry(MinecraftServer server, ServerPlayer target, List<AdminSpellFact> facts, List<Item> items) {
-        PlayerMinistryRecord record = MinistryRecords.get(target);
-        facts.add(keyed("ministry_module", FACT + (ModuleManager.isEnabled(Module.MINISTRY) ? "on" : "off")));
-        facts.add(keyed("trace_active", FACT + (TraceService.isActive() ? "on" : "off")));
-        facts.add(keyed("wanted", wantedKey(record)));
-        facts.add(text("notoriety", String.format(Locale.ROOT, "%.1f / %.0f", record.notoriety(),
-                PlayerMinistryRecord.MAX_NOTORIETY)));
-        facts.add(keyed("rank", keyOf(record.rank().displayName())));
-        facts.add(keyed("fugitive", FACT + (record.fugitive() ? "yes" : "no")));
-        facts.add(text("sentence", record.isServingSentence() ? (record.sentenceTicks() / 20) + "s" : "—"));
-        facts.add(text("fine", money(MinistryFines.owed(target))));
-        facts.add(keyed("underage", FACT + (MinistryTrace.isUnderage(target) ? "yes" : "no")));
-        facts.add(keyed("wand_confiscated", FACT + (MinistryTrace.wandConfiscated(target) ? "yes" : "no")));
-        at.koopro.wizardsandbeasts.ministry.trace.Dossier dossier = MinistryCaseData.get(server).dossier(target.getUUID());
-        facts.add(keyed("open_case", FACT + (dossier.openCase().isPresent() ? "yes" : "no")));
-        facts.add(text("conduct", Integer.toString(record.conduct())));
-        long now = MinistryTrace.now(server);
-        StringBuilder suspended = new StringBuilder();
-        record.suspensions().forEach((type, until) -> {
-            if (now < until) {
-                suspended.append(suspended.isEmpty() ? "" : ", ").append(type.getSerializedName());
-            }
-        });
-        facts.add(text("suspensions", suspended.isEmpty() ? "—" : suspended.toString()));
-        dossier.openCase().ifPresent(open -> {
-            facts.add(text("case", "#" + open.caseId() + " · " + open.stage().getSerializedName()
-                    + (open.cold() ? " · cold" : "") + (open.failedToAppear() ? " · failed to appear" : "")
-                    + " · searches " + open.searches()));
-            facts.add(text("case_auror", open.aurorAt(now).map(id -> {
-                ServerPlayer holder = server.getPlayerList().getPlayer(id);
-                return holder == null ? id.toString() : holder.getGameProfile().name();
-            }).orElse("—")));
-            MinistryCaseData data = MinistryCaseData.get(server);
-            for (long id : open.incidents()) {
-                at.koopro.wizardsandbeasts.ministry.trace.Incident incident = data.incident(id);
-                if (incident == null) {
-                    continue;
-                }
-                StringBuilder provenance = new StringBuilder();
-                for (at.koopro.wizardsandbeasts.ministry.trace.Evidence item : data.evidence(id)) {
-                    provenance.append(provenance.isEmpty() ? "" : ", ").append(item.kind().getSerializedName())
-                            .append(item.sourceLabel().isEmpty() ? "" : "(" + item.sourceLabel() + ")");
-                }
-                items.add(new Item("incident_" + id, incident.spellId() + " #" + id, false,
-                        incident.legalClass().getSerializedName() + "/" + incident.exposure().getSerializedName()
-                                + " · evidence " + data.strength(id) + "/"
-                                + at.koopro.wizardsandbeasts.ministry.trace.EvidenceRules.standardFor(incident.legalClass())
-                                + (provenance.isEmpty() ? "" : " · " + provenance), false));
-            }
-        });
-        dossier.lastCase().ifPresent(closed -> facts.add(text("last_ruling", closed.ruling().verdict()
-                .getSerializedName() + (closed.appeal() == at.koopro.wizardsandbeasts.ministry.trace.ClosedCase.Appeal.NONE
-                ? "" : " · appeal " + closed.appeal().getSerializedName()))));
-        for (Map.Entry<MagicalOffence, Integer> offence : record.offencesByWeight().entrySet()) {
-            items.add(new Item(offence.getKey().name().toLowerCase(Locale.ROOT), keyOf(offence.getKey().displayName()), true,
-                    "×" + offence.getValue(), false));
-        }
-    }
-
-    private static void economy(AdminContext actor, ServerPlayer target, List<AdminSpellFact> facts, List<Item> items) {
-        PlayerVaultData vault = vault(target);
-        facts.add(keyed("gringotts_module", FACT + (ModuleManager.isEnabled(Module.GRINGOTTS) ? "on" : "off")));
-        facts.add(text("galleons", Long.toString(vault.getGalleons())));
-        facts.add(text("sickles", Long.toString(vault.getSickles())));
-        facts.add(text("knuts", Long.toString(vault.getKnuts())));
-        facts.add(text("balance", money(vault.getTotalInKnuts())));
-        facts.add(text("fine", money(MinistryFines.owed(target))));
-        facts.add(keyed("money_authority", FACT + (actor.canModify(AdminCapability.MONEY) ? "yes" : "no")));
-        // The player's last money movements, newest first: where a balance came from (currency.billing.MoneyJournal).
-        var journal = target.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.MONEY_JOURNAL.get()).entries();
-        for (int i = journal.size() - 1; i >= 0; i--) {
-            var entry = journal.get(i);
-            at.koopro.wizardsandbeasts.currency.billing.MoneyFlow flow =
-                    at.koopro.wizardsandbeasts.currency.billing.MoneyFlow.byId(entry.flow());
-            boolean in = flow != null && flow.credits() == entry.knuts() >= 0;
-            items.add(new Item("journal_" + i, flow == null ? entry.flow() : flow.translationKey(), flow != null,
-                    (in ? "+" : "−") + money(Math.abs(entry.knuts())), false));
-        }
-    }
-
-    private static void debug(ServerPlayer target, List<AdminSpellFact> facts, List<Item> items) {
-        PlayerSpellData spells = spellData(target);
-        PlayerHeritageData heritage = HeritageAPI.getData(target);
-        facts.add(text("uuid", target.getUUID().toString()));
-        facts.add(keyed("debug_mode", FACT + (DebugModeService.isEnabled(target) ? "on" : "off")));
-        facts.add(text("active_form", heritage.getActiveFormId() == null ? "—" : heritage.getActiveFormId()));
-        facts.add(keyed("consistency", FACT + (HeritageAPI.hasHeritageSelected(target) == heritage.hasHeritageSelected()
-                ? "consistent" : "mismatch")));
-        facts.add(text("sync_corrections", Integer.toString(spells.getSyncCorrections())));
-        facts.add(text("cooldowns", Integer.toString(spells.getCooldowns().size())));
-        facts.add(text("web_taught", Integer.toString(SkillSystemAPI.getSkillData(target).getWebTaughtSpells().size())));
-        spells.getRejectCounts().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(entry ->
-                items.add(new Item(entry.getKey(), entry.getKey(), false, "×" + entry.getValue(), false)));
+        return PlayerFacets.read(actor, server, target, facet);
     }
 
     // ── actions ──
@@ -781,33 +544,16 @@ public final class PlayerAdminService {
         PlayerStatsSyncPayload.syncToPlayer(player); // KNOWLEDGE derives from spells known
     }
 
-    private static PlayerSpellData spellData(ServerPlayer player) {
+    static PlayerSpellData spellData(ServerPlayer player) {
         return player.getData(ModAttachments.SPELL_DATA.get());
     }
 
-    private static PlayerVaultData vault(ServerPlayer player) {
+    static PlayerVaultData vault(ServerPlayer player) {
         return player.getData(ModAttachments.VAULT_DATA.get());
     }
 
     static String money(long knuts) {
         long[] coins = CurrencyHelper.fromKnuts(Math.max(0, knuts));
         return CurrencyHelper.formatCurrency(coins[0], coins[1], coins[2]);
-    }
-
-    private static String wantedKey(PlayerMinistryRecord record) {
-        return keyOf(record.wantedLevel().displayName());
-    }
-
-    static String keyOf(Component component) {
-        return component.getContents() instanceof TranslatableContents translatable ? translatable.getKey()
-                : component.getString();
-    }
-
-    static AdminSpellFact keyed(String label, String valueKey) {
-        return new AdminSpellFact(FACT + label, valueKey, true);
-    }
-
-    static AdminSpellFact text(String label, String value) {
-        return new AdminSpellFact(FACT + label, value, false);
     }
 }
