@@ -126,6 +126,9 @@ Previews stop when the panel changes or the screen closes (`AdminPanel.dispose`)
 - Screenshots: `WB_ADMIN_CAPTURE=<dir> WB_ADMIN_CAPTURE_PLAN=controls WB_ADMIN_CAPTURE_WORLD=<copy of a capture world>
   ./gradlew runClient` shoots the sidebar, Availability (unedited, filtered, drafts, confirm), Spawning, and the
   Players picker open and filtered.
+- For a new disposable world, set `WB_ADMIN_CAPTURE_FRESH=1` with `WB_ADMIN_CAPTURE=<dir>` and
+  `WB_ADMIN_CAPTURE_PLAN=players` before running `./gradlew runClient`. This ignores `WB_ADMIN_CAPTURE_WORLD`
+  and creates a uniquely named Creative world with the same seed on each run.
 
 ## 8. Limits
 

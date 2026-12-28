@@ -19,6 +19,13 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -39,7 +46,8 @@ import java.util.List;
  *
  * <p>Development only, and inert unless {@code WB_ADMIN_CAPTURE} names an output folder under
  * {@code screenshots/}. {@code WB_ADMIN_CAPTURE_WORLD} names the save to open (a disposable copy — steps change
- * spell state in it). The player must be an administrator — the {@code runClient} {@code Dev} account is on the
+ * spell state in it). Set {@code WB_ADMIN_CAPTURE_FRESH=1} to create a new world and ignore any save name.
+ * The player must be an administrator — the {@code runClient} {@code Dev} account is on the
  * shipped allow-list. The panel is opened the way a player opens it, through the server, and each step drives it
  * only through its public widgets and methods, so what is photographed is what a player gets. The client quits
  * after the last shot.
@@ -51,6 +59,7 @@ public final class AdminScreenCapture {
     private static final int LOAD_TICKS = 100;
     private static final int SETTLE_TICKS = 15;
     private static final String OUT = System.getenv("WB_ADMIN_CAPTURE");
+    private static final boolean FRESH = "1".equals(System.getenv("WB_ADMIN_CAPTURE_FRESH"));
     private static final String STUPEFY = "wizards_and_beasts:stupefy";
 
     /** One photograph: what to do, how long to let it settle, then the file it is saved as. */
@@ -84,6 +93,15 @@ public final class AdminScreenCapture {
         mc.options.guiScale().set(3);
         GLFW.glfwSetWindowSize(mc.getWindow().handle(), 1600, 900);
         steps = plan();
+        if (FRESH) {
+            String name = "admin_capture_" + java.util.UUID.randomUUID();
+            var config = WorldDataConfiguration.DEFAULT;
+            var settings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
+                    new GameRules(config.enabledFeatures()), config);
+            mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(271828182, true, false),
+                    WorldPresets::createNormalWorldDimensions, new TitleScreen());
+            return;
+        }
         mc.createWorldOpenFlows().openWorld(System.getenv().getOrDefault("WB_ADMIN_CAPTURE_WORLD", "wb_admin_capture"),
                 () -> LOGGER.warn("Admin capture: world did not open"));
     }
@@ -567,6 +585,9 @@ public final class AdminScreenCapture {
             return;
         }
         if (!requested) {
+            if (FRESH && mc.screen instanceof HeritageSelectionScreen) {
+                mc.setScreen(null);
+            }
             if (++wait < LOAD_TICKS) {
                 return;
             }
