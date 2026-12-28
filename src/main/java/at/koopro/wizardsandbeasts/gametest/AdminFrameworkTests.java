@@ -17,6 +17,8 @@ import at.koopro.wizardsandbeasts.network.admin.AdminNetworkService;
 import at.koopro.wizardsandbeasts.network.admin.AdminResetSettingC2SPayload;
 import at.koopro.wizardsandbeasts.network.admin.AdminSettingResultS2CPayload;
 import at.koopro.wizardsandbeasts.network.admin.AdminSnapshotS2CPayload;
+import at.koopro.wizardsandbeasts.spell.tuning.SpellTuning;
+import at.koopro.wizardsandbeasts.wand.rules.WandGlobals;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -28,6 +30,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.function.DoubleSupplier;
 
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
 
@@ -53,6 +56,9 @@ public final class AdminFrameworkTests {
         tests.add("admin_packet_from_an_admin_is_applied_and_echoed",
                 "admin: an administrator's change is validated, stored in Config, and echoed with the authoritative value",
                 AdminFrameworkTests::adminChangeIsAppliedAndEchoed);
+        tests.add("admin_config_groups_reload",
+                "admin: config changes reach live rules immediately and restore the old values",
+                AdminFrameworkTests::configGroupsReload);
         tests.add("admin_catalog_binds_to_config",
                 "admin: every catalog entry binds to a real Config key, with its range read from the spec",
                 AdminFrameworkTests::catalogBindsToConfig);
@@ -166,6 +172,33 @@ public final class AdminFrameworkTests {
             }
             WizardTestSupport.retire(helper, admin);
         }
+    }
+
+    private static void configGroupsReload(GameTestHelper helper) {
+        var actor = AdminContext.detached(null, "game-test", EnumSet.allOf(AdminCapability.class));
+        checkReload(helper, actor, "market_price_scale_percent", () -> Config.marketPriceScalePercent, "104", "105");
+        checkReload(helper, actor, "floo_travel_cooldown_ticks", () -> Config.flooTravelCooldownTicks, "64", "65");
+        checkReload(helper, actor, "dummy_scare_radius", () -> Config.dummyScareRadius, "13", "14");
+        checkReload(helper, actor, "wand_affinity_strength", () -> WandGlobals.local().affinityStrength(), "1.25", "1.5");
+        checkReload(helper, actor, "spell_damage_multiplier", () -> SpellTuning.local().globals().damageMultiplier(),
+                "1.25", "1.5");
+        helper.succeed();
+    }
+
+    private static void checkReload(GameTestHelper helper, AdminContext actor, String path, DoubleSupplier live,
+                                    String first, String second) {
+        Identifier key = id(path);
+        String original = AdminSettings.registry().get(key).currentText();
+        double before = live.getAsDouble();
+        String next = before == Double.parseDouble(first) ? second : first;
+        try {
+            AdminResult changed = AdminSettings.service().change(actor, key, next, true);
+            check(helper, changed.applied() && live.getAsDouble() == Double.parseDouble(next),
+                    () -> path + " did not reach gameplay: " + changed + ", live " + live.getAsDouble());
+        } finally {
+            AdminSettings.service().change(actor, key, original, true);
+        }
+        check(helper, live.getAsDouble() == before, () -> path + " was not restored");
     }
 
     private static void catalogBindsToConfig(GameTestHelper helper) {
