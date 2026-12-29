@@ -295,6 +295,29 @@ public final class WizardTestSupport {
     }
 
     /**
+     * Takes away every block from the box's floor to the top of the world, for an alone scenario that reads sky light
+     * or a heightmap. The grid is never cleared, and scenarios that build stages and houses high above their own cell
+     * leave them standing over the cells after it: an open field is then in the shade, and the highest solid block of a
+     * pond is somebody's floor. Scenarios run in a different order every time, so that shows only now and then. What was
+     * in the way is named in a WARN. The light follows on its own thread: wait for it with {@link #inRealTime}.
+     */
+    static void openTheSky(GameTestHelper helper, BlockPos relativeMin, BlockPos relativeMax) {
+        ServerLevel level = helper.getLevel();
+        BlockPos min = helper.absolutePos(relativeMin);
+        BlockPos max = helper.absolutePos(relativeMax).atY(level.getMaxY());
+        java.util.Map<String, Integer> found = new java.util.TreeMap<>();
+        for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
+            if (!level.getBlockState(pos).isAir()) {
+                found.merge(level.getBlockState(pos).getBlock().getDescriptionId() + " at y " + pos.getY(), 1, Integer::sum);
+                level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+            }
+        }
+        if (!found.isEmpty()) {
+            LogUtils.getLogger().warn("GameTest leftover over {}: removed blocks {}", helper.testInfo.id(), found);
+        }
+    }
+
+    /**
      * Real time forced chunks get to reach entity-ticking: twenty-four times the slowest wait seen (409 ms). Past it
      * a chunk is not slow but stuck, and {@link #forceChunksAt} logs, and {@link #checkChunksTick} fails with, what
      * it was doing.

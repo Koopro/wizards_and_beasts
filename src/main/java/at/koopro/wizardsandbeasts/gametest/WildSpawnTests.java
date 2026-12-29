@@ -124,6 +124,7 @@ public final class WildSpawnTests {
     private static void places(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         WizardTestSupport.forceChunks(helper, new BlockPos(-1, Y - 1, -1), new BlockPos(15, Y + 5, 8));
+        WizardTestSupport.openTheSky(helper, new BlockPos(-1, Y, -1), new BlockPos(15, Y, 8));
         for (int x = 0; x <= 14; x++) {
             for (int z = 0; z <= 4; z++) {
                 helper.setBlock(new BlockPos(x, Y - 1, z), Blocks.STONE);
@@ -143,8 +144,7 @@ public final class WildSpawnTests {
         BlockPos bed = helper.absolutePos(new BlockPos(10, Y, 2));
         BlockPos middle = bed.above();
         BlockPos top = bed.above(2);
-        // the light engine needs a moment
-        helper.runAfterDelay(20, () -> {
+        whenTheSkyIsOpen(helper, () -> {
             check(helper, WildSpawnRules.fits(Place.ANY, level, ground), () -> "open ground was refused");
             check(helper, !WildSpawnRules.fits(Place.UNDERGROUND, level, ground), () -> "open ground passed for a cave");
             check(helper, !WildSpawnRules.fits(Place.STONEWORK, level, ground), () -> "bare stone passed for a castle");
@@ -171,13 +171,13 @@ public final class WildSpawnTests {
             helper.setBlock(new BlockPos(3, Y, 3), Blocks.FIRE);
             check(helper, WildSpawnRules.fits(Place.FIRESIDE, level, ground), () -> "a flame beside it was not seen");
             helper.setBlock(new BlockPos(3, Y, 3), Blocks.AIR);
-            helper.succeed();
-        });
+        }, ground, farGround, top.above(2));
     }
 
     private static void crowds(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         WizardTestSupport.forceChunks(helper, new BlockPos(-1, Y - 1, -1), new BlockPos(15, Y + 5, 8));
+        WizardTestSupport.openTheSky(helper, new BlockPos(-1, Y, -1), new BlockPos(15, Y, 8));
         for (int x = 0; x <= 6; x++) {
             for (int z = 0; z <= 6; z++) {
                 helper.setBlock(new BlockPos(x, Y - 1, z), Blocks.STONE);
@@ -186,7 +186,7 @@ public final class WildSpawnTests {
         Habit toads = WildHabits.of("toad").orElseThrow();
         EntityType<?> type = type("toad");
         BlockPos pos = helper.absolutePos(new BlockPos(3, Y, 3));
-        helper.runAfterDelay(20, () -> {
+        whenTheSkyIsOpen(helper, () -> {
             check(helper, WildSpawnRules.allows(toads, type, level, EntitySpawnReason.SPAWNER, pos), () -> "a first toad was refused");
             for (int i = 0; i < toads.together(); i++) {
                 helper.spawn(ModCreatures.ENTITIES.get("toad").get(), new BlockPos(1 + i, Y, 1)).setNoAi(true);
@@ -196,8 +196,19 @@ public final class WildSpawnTests {
             ServerLevel suitcase = level.getServer().getLevel(ModDimensions.EXTENSION_REALM);
             check(helper, suitcase == null || !WildSpawnRules.allows(toads, type, suitcase, EntitySpawnReason.SPAWNER, pos),
                     () -> "a wild beast may appear inside a suitcase");
-            helper.succeed();
-        });
+        }, pos);
+    }
+
+    /** Runs {@code then} and succeeds, once the light engine, on its own thread, has let the sky down to each of {@code at}. */
+    private static void whenTheSkyIsOpen(GameTestHelper helper, Runnable then, BlockPos... at) {
+        helper.startSequence()
+                .thenWaitUntil(WizardTestSupport.inRealTime(() -> {
+                    for (BlockPos pos : at) {
+                        check(helper, helper.getLevel().canSeeSky(pos), () -> "setup: no open sky over " + pos.toShortString());
+                    }
+                }))
+                .thenExecute(then)
+                .thenSucceed();
     }
 
     /** What the game itself asks after the habit has said yes. The mobs are only asked, never added to the level. */
