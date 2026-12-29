@@ -42,6 +42,9 @@ public final class WildSpawnRules {
     /** How far below the top of the water still counts as "near the surface". */
     private static final int TOP_LAYER = 4;
 
+    /** Set by the dev-only probe to ask what can come at all: no rarity roll, no distance from spawn. */
+    static boolean surely;
+
     private WildSpawnRules() {}
 
     /** Everything a habit asks for. The rarity roll applies to the natural draw alone. */
@@ -51,7 +54,7 @@ public final class WildSpawnRules {
         if (world.dimension() == ModDimensions.EXTENSION_REALM) {
             return false;
         }
-        if (reason == EntitySpawnReason.NATURAL
+        if (reason == EntitySpawnReason.NATURAL && !surely
                 && !habit.rarity().comes(world.getSeed(), world.getGameTime(), habit.id(), pos.getX(), pos.getZ())) {
             return false;
         }
@@ -119,7 +122,7 @@ public final class WildSpawnRules {
     }
 
     private static boolean farEnough(ServerLevel level, BlockPos pos, int far) {
-        if (far <= 0) {
+        if (far <= 0 || surely) {
             return true;
         }
         LevelData.RespawnData spawn = level.getRespawnData();

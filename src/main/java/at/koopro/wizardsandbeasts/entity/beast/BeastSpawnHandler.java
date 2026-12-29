@@ -20,6 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.LightLayer;
@@ -100,13 +101,16 @@ public final class BeastSpawnHandler {
                 (entityType, level, reason, pos, random) -> ModuleManager.isEnabled(Module.CREATURES)
                         && spawnsNaturally(entityType)
                         && level.getDifficulty() != Difficulty.PEACEFUL
+                        && (reason != EntitySpawnReason.NATURAL || WildHabits.Rarity.UNCOMMON.comes(level.getLevel().getSeed(),
+                                level.getLevel().getGameTime(), "inferius", pos.getX(), pos.getZ()))
                         && level.getFluidState(pos).is(FluidTags.WATER)
                         && level.getFluidState(pos.above()).is(FluidTags.WATER)
                         && level.getBrightness(LightLayer.SKY, pos) == 0
                         && level.getBrightness(LightLayer.BLOCK, pos) <= INFERI_LIGHT
                         && level.getEntitiesOfClass(InferiusEntity.class, new AABB(pos).inflate(32)).size() < INFERI_TOGETHER,
                 RegisterSpawnPlacementsEvent.Operation.OR);
-        SpawnConditionNotes.note("inferius", "module_creatures", "roster_setting", "in_deep_water", "inferi_in_the_dark");
+        SpawnConditionNotes.note("inferius", "module_creatures", "roster_setting", "in_deep_water", "inferi_in_the_dark",
+                WildHabits.Rarity.UNCOMMON.condition());
     }
 
     /**

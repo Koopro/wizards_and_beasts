@@ -66,7 +66,7 @@ public final class WildHabits {
      * peak would come as often as everything in a forest put together.
      */
     public enum Rarity {
-        COMMON(5), UNCOMMON(8), RARE(14), VERY_RARE(32);
+        COMMON(3), UNCOMMON(5), RARE(8), VERY_RARE(20);
 
         private final int oneIn;
 
@@ -162,7 +162,7 @@ public final class WildHabits {
             habit("swedish_short_snout", ANY, VERY_RARE, 1, 256, 400),
             habit("ukrainian_ironbelly", ANY, VERY_RARE, 1, 256, 400),
             habit("ashwinder", FIRESIDE, RARE, 2, 64),
-            habit("salamander", FIRESIDE, UNCOMMON, 4, 48),
+            habit("salamander", FIRESIDE, COMMON, 4, 48),
             habit("billywig", DAY, UNCOMMON, 4, 64),
             habit("centaur", DAY, RARE, 4, 128),
             habit("chimaera", ANY, VERY_RARE, 1, 256, 400),

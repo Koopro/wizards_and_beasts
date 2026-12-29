@@ -45,6 +45,9 @@ import java.util.UUID;
  * ({@code build/wild-probe}). A stand-in player is put down in each biome for {@code WB_WILD_PROBE_TICKS} ticks (default
  * 24000), half of them by day and half by night, with the server sprinting. Results go to
  * {@code wild_probe_report.txt}.
+ *
+ * <p>With {@code WB_WILD_PROBE_SURE=1} rarity and distance are left out and every arrival is taken away again, which
+ * answers what can come at all rather than how often.
  */
 @EventBusSubscriber(modid = WizardsAndBeastsMod.MODID)
 public final class WildSpawnProbe {
@@ -60,11 +63,14 @@ public final class WildSpawnProbe {
     private static final int SETTLE_TICKS = 200;
     private static final int DAY = 1_000;
     private static final int NIGHT = 14_000;
+    /** Eight days on, so every night is a full moon and the werewolf has its chance. */
+    private static final long MOON = 8 * 24_000L;
 
     private static final List<String> lines = new ArrayList<>();
     private static final Deque<String> sites = new ArrayDeque<>();
     private static final Map<String, Integer> came = new TreeMap<>();
     private static final Map<String, Integer> total = new TreeMap<>();
+    private static final List<Entity> arrivals = new ArrayList<>();
     private static int half = 12_000;
     private static @Nullable ServerPlayer player;
     private static String site = "";
@@ -80,6 +86,7 @@ public final class WildSpawnProbe {
         if (MODE == null) {
             return;
         }
+        WildSpawnRules.surely = "1".equals(System.getenv("WB_WILD_PROBE_SURE"));
         String ticks = System.getenv("WB_WILD_PROBE_TICKS");
         half = ticks == null ? half : Integer.parseInt(ticks.trim()) / 2;
         sites.addAll("all".equals(MODE) ? COUNTRY : Arrays.asList(MODE.split(",")));
@@ -98,6 +105,9 @@ public final class WildSpawnProbe {
             String id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath();
             came.merge(id, 1, Integer::sum);
             total.merge(id, 1, Integer::sum);
+            if (WildSpawnRules.surely) {
+                arrivals.add(mob);
+            }
         }
     }
 
@@ -109,6 +119,8 @@ public final class WildSpawnProbe {
         MinecraftServer server = event.getServer();
         ServerLevel level = player.level();
         WizardTestSupport.drainClientbound(player);
+        arrivals.forEach(Entity::discard);
+        arrivals.clear();
         age++;
         if (age == SETTLE_TICKS) {
             // Chunks are there: stand on them, and start the count at sunrise.
@@ -177,7 +189,7 @@ public final class WildSpawnProbe {
 
     private static void hour(MinecraftServer server, int hour) {
         for (ServerLevel level : server.getAllLevels()) {
-            level.setDayTime(level.getDayTime() - Math.floorMod(level.getDayTime(), 24_000L) + 24_000L + hour);
+            level.setDayTime(level.getDayTime() - Math.floorMod(level.getDayTime(), MOON) + MOON + hour);
         }
     }
 

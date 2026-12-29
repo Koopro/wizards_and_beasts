@@ -24,7 +24,7 @@ spawn on Peaceful. Bundimun rot and Ashwinder fire now obey the `mobGriefing` ru
 
 Every 20 seconds the game picks spots around a player and draws a kind by the biome's weights. Then the habit decides:
 
-1. **Rarity.** A drawn beast comes one time in 5 (common), 8 (uncommon), 14 (rare) or 32 (very rare). The answer is the
+1. **Rarity.** A drawn beast comes one time in 3 (common), 5 (uncommon), 8 (rare) or 20 (very rare). The answer is the
    same for a whole group in one 64-block square, so herds arrive together. Weights alone cannot make anything rare: they
    only split the draws of one biome, so the only dragon of a bare peak would come as often as a forest's fairies.
 2. **Place and hour.** Day, night, any hour, underground, wizarding stone, beside a fire, or one layer of the water.
@@ -126,7 +126,7 @@ Minecraft has no Wales or Peru. "Room" reads: this many of its kind within this 
 | `romanian_longhorn` | Romania | windswept_forest, old_growth_spruce_taiga | any hour | very rare | 1 | 1 in 256, 400 from spawn |
 | `rougarou` | Swamps in Louisiana, United States of America | swamp, mangrove_swamp | night | uncommon | 1 | 1 in 96 |
 | `runespoor` | Burkina Faso, Africa | all savanna | day | rare | 1 | 1 in 96 |
-| `salamander` | Existing worldwide | nether_wastes, basalt_deltas | beside fire or lava | uncommon | 1-2 | 4 in 48 |
+| `salamander` | Existing worldwide | nether_wastes, basalt_deltas | beside fire or lava | common | 1-2 | 4 in 48 |
 | `sea_serpent` | Atlantic Ocean, Pacific Ocean, Mediterranean Sea, Great Lake | all deep_ocean | deep water | very rare | 1 | 1 in 256 |
 | `shrake` | Atlantic Ocean | ocean, deep_ocean, cold_ocean, deep_cold_ocean | water surface | uncommon | 1-3 | 5 in 64 |
 | `snallygaster` | United States of America | old_growth_birch_forest, windswept_forest | day | rare | 1 | 1 in 128, 200 from spawn |
@@ -147,7 +147,7 @@ Minecraft has no Wales or Peru. "Room" reads: this many of its kind within this 
 | `yeti` | Tibet | snowy_slopes, frozen_peaks, jagged_peaks, ice_spikes | any hour | rare | 1 | 1 in 128, 200 from spawn |
 | `zouwu` | China | bamboo_jungle, cherry_grove | any hour | very rare | 1 | 1 in 256 |
 
-`inferius` has a rule of its own: black cave water, no sky, block light 3 or lower, fewer than six within 32 blocks.
+`inferius` has a rule of its own: black cave water, no sky, block light 3 or lower, fewer than six within 32 blocks, uncommon.
 
 **Interpretation worth naming**
 
@@ -183,4 +183,5 @@ Minecraft has no Wales or Peru. "Room" reads: this many of its kind within this 
   there is water; groups fit their room; every condition has words; rarity comes out as stated.
 - GameTests `wild_*`: category and placement, a biome for every beast, how long one stays, the places, the room.
 - `WB_WILD_PROBE=all ./gradlew runWildProbe`: a dedicated server on generated land, a stand-in player in each biome, and a
-  count of what came (`build/wild-probe/wild_probe_report.txt`).
+  count of what came (`build/wild-probe/wild_probe_report.txt`). With `WB_WILD_PROBE_SURE=1` rarity and distance are left out and
+  every arrival is taken away again, which answers what can come at all rather than how often.
