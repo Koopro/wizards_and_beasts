@@ -18,10 +18,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.event.EventHooks;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -53,6 +55,9 @@ public final class WildSpawnTests {
         tests.addAlone("wild_no_crowds",
                 "wild spawns: a place with enough of a kind takes no more, and the suitcase takes none at all",
                 WildSpawnTests::crowds);
+        tests.addAlone("wild_every_land_beast_passes_the_last_check",
+                "wild spawns: with room and solid ground, the game's last check lets every land beast in",
+                WildSpawnTests::lastCheck);
     }
 
     private static EntityType<?> type(String id) {
@@ -191,6 +196,48 @@ public final class WildSpawnTests {
             ServerLevel suitcase = level.getServer().getLevel(ModDimensions.EXTENSION_REALM);
             check(helper, suitcase == null || !WildSpawnRules.allows(toads, type, suitcase, EntitySpawnReason.SPAWNER, pos),
                     () -> "a wild beast may appear inside a suitcase");
+            helper.succeed();
+        });
+    }
+
+    /** What the game itself asks after the habit has said yes. The mobs are only asked, never added to the level. */
+    private static void lastCheck(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        WizardTestSupport.forceChunks(helper, new BlockPos(-1, Y - 1, -1), new BlockPos(15, Y + 10, 15));
+        for (int x = 0; x <= 14; x++) {
+            for (int z = 0; z <= 14; z++) {
+                helper.setBlock(new BlockPos(x, Y - 1, z), Blocks.STONE);
+                for (int y = Y; y <= Y + 9; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                }
+            }
+        }
+        BlockPos pos = helper.absolutePos(new BlockPos(7, Y, 7));
+        double x = pos.getX() + 0.5;
+        double z = pos.getZ() + 0.5;
+        helper.runAfterDelay(20, () -> {
+            Set<String> problems = new TreeSet<>();
+            for (Habit habit : WildHabits.all()) {
+                if (habit.place().inWater()) {
+                    continue;
+                }
+                EntityType<?> type = type(habit.id());
+                if (!SpawnPlacements.isSpawnPositionOk(type, level, pos)) {
+                    problems.add(habit.id() + ": position");
+                }
+                if (!level.noCollision(type.getSpawnAABB(x, pos.getY(), z))) {
+                    problems.add(habit.id() + ": collision");
+                }
+                if (!(type.create(level, EntitySpawnReason.NATURAL) instanceof Mob mob)) {
+                    problems.add(habit.id() + ": not a mob");
+                    continue;
+                }
+                mob.snapTo(x, pos.getY(), z, 0, 0);
+                if (!EventHooks.checkSpawnPosition(mob, level, EntitySpawnReason.NATURAL)) {
+                    problems.add(habit.id() + ": last check");
+                }
+            }
+            check(helper, problems.isEmpty(), () -> "refused: " + problems);
             helper.succeed();
         });
     }
