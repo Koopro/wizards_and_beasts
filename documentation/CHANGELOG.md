@@ -26,6 +26,26 @@ All notable changes to this project are documented in this file.
 - **Fixed:** lessons the vault cannot pay for are not offered; Mandrake Seeds have their name; the light of Lumos no longer hangs in
   front of your eyes while the wand is put away.
 
+### A tent to walk into (2026-12-30)
+
+- **Added:** the tent's four bunks are eight beds to sleep in. They go by the night outside, count together with the players there, and
+  are a respawn point.
+- **Added:** the canvas tent can be made, carried and pitched. It takes three blocks each way outside and holds a furnished flat
+  inside, after Perkins's tent in the fourth book: a sitting room with a kitchen, a room with four double bunks and a bathroom.
+- **Added:** the room is seen through the entrance, and the country outside from within. Walking over the threshold leads straight
+  in and out, without a loading screen.
+- **Added:** players, creatures, dropped items, chests and the like on the other side are seen through the entrance, too.
+- **Added:** a Handbook entry, "The Canvas Tent"; the recipe is learned with the first ender chest.
+- **Added:** packed up, the tent keeps its room and everything in it. Whoever is still inside comes out where it stands next, or
+  where it last stood. Several players share one room.
+- **Added:** the tent's own sounds: unfolding, folding up, stepping through, the canvas in the wind, and rain on it when it rains
+  outside.
+- **Added:** a player who walks at the doorposts is led into the entrance. When a tent cannot be pitched, red dust marks the blocks in
+  its way, and a creature standing there is named.
+- **Added:** the setting "View into tents". Switched off, the entrance is empty and walking in works the same.
+- **Changed:** the canvas tent has a new, larger model with an entrance a player fits through. A tent placed by command before this
+  update becomes walkable by itself where there is room for it.
+
 ### Played through as a customer, an accused and a prisoner (2026-12-30)
 
 - **Fixed:** a wild dangerous creature that happened to be in a Muggle's sight turned any spell cast there into the gravest breach of

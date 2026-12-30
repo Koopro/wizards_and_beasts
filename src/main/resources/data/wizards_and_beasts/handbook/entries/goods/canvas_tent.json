@@ -1,0 +1,23 @@
+{
+  "category": "wizards_and_beasts:goods",
+  "title": "handbook.wizards_and_beasts.goods.canvas_tent.title",
+  "icon": "wizards_and_beasts:tent_canvas",
+  "sort_index": 70,
+  "map": [
+    3,
+    3
+  ],
+  "after": [
+    "wizards_and_beasts:goods/extension_charm"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.goods.canvas_tent.body"
+    },
+    {
+      "type": "recipe",
+      "recipe_id": "wizards_and_beasts:tent_canvas"
+    }
+  ]
+}

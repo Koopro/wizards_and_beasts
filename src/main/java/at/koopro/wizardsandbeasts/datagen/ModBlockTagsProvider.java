@@ -99,7 +99,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.ENCHANTED_TRUNK.get(), ModBlocks.EXPANDED_TRUNK.get(),
                 ModBlocks.MASTERS_TRUNK.get(), ModBlocks.MOODYS_TRUNK.get(),
                 ModBlocks.NEWTS_CASE.get(), ModBlocks.POCKET_CONFIGURATOR.get(),
-                ModBlocks.TENT_CANVAS.get(), ModBlocks.TENT_GRAND.get());
+                ModBlocks.TENT_CANVAS.get(), ModBlocks.TENT_PART.get(), ModBlocks.TENT_GRAND.get());
 
         for (WoodSet woodSet : ModBlocks.ALL_WOOD_SETS) {
             tag(ModuleTags.blocks(Module.WANDWOOD)).add(

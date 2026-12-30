@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "POCKET_DIMENSIONS"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "WEW",
+    "SCS"
+  ],
+  "key": {
+    "W": "minecraft:white_wool",
+    "E": "minecraft:ender_chest",
+    "S": "minecraft:stick",
+    "C": "minecraft:red_carpet"
+  },
+  "result": {
+    "id": "wizards_and_beasts:tent_canvas",
+    "count": 1
+  }
+}

@@ -182,6 +182,7 @@ public final class ConfigSettingCatalog {
 
             // ── Visuals: each player's own preference ──
             client("show_spell_hud_overlay", "showSpellHudOverlay", AdminCategory.VISUALS),
+            client("show_tent_interior", "showTentInterior", AdminCategory.VISUALS),
             client("reduce_screen_effects", "reduceScreenEffects", AdminCategory.VISUALS),
             client("broom_wind_volume", "broomWindVolume", AdminCategory.VISUALS),
             client("broom_fov_effect", "broomFovEffect", AdminCategory.VISUALS),

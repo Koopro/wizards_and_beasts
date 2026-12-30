@@ -263,6 +263,14 @@ public class ModDataComponents {
                             .networkSynchronized(ByteBufCodecs.INT)
                             .build());
 
+    /** The room a packed tent belongs to. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> TENT_ID =
+            DATA_COMPONENTS.register("tent_id", () ->
+                    DataComponentType.<UUID>builder()
+                            .persistent(net.minecraft.core.UUIDUtil.CODEC)
+                            .networkSynchronized(net.minecraft.core.UUIDUtil.STREAM_CODEC)
+                            .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> POCKET_CASE_ID =
             DATA_COMPONENTS.register("pocket_case_id", () ->
                     DataComponentType.<UUID>builder()

@@ -7,7 +7,8 @@
     "ChunkGeneratorLocateMixin",
     "LivingEntityDimensionsMixin",
     "MonsterRoomFeatureMixin",
-    "PlayerMovementLockMixin"
+    "PlayerMovementLockMixin",
+    "ServerLevelSleepMixin"
   ],
   "client": [
     "client.AvatarRendererMixin",
