@@ -23,6 +23,7 @@ All notable changes to this project are documented in this file.
 - **Fixed:** the darkness of a Dementor's cold and of a basilisk's gaze was a hard-edged box round the crosshair on small screens. It
   closes in softly from the edges now.
 - **Changed:** shop boards show what the vault holds, the goods' icons, and which of them it cannot pay for.
+- **Changed:** JEI leaves Ollivander's wand trial to itself.
 - **Added:** a notice when a Muggle has seen a spell; a letter in the cell that says how a sentence is served; the scales on a
   Gringotts counter answer for the goblin behind them.
 
