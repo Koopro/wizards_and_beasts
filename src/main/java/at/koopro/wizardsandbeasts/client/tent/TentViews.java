@@ -1,0 +1,144 @@
+package at.koopro.wizardsandbeasts.client.tent;
+
+import at.koopro.wizardsandbeasts.Config;
+import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.module.Module;
+import at.koopro.wizardsandbeasts.module.ModuleManager;
+import at.koopro.wizardsandbeasts.registry.ModBlocks;
+import at.koopro.wizardsandbeasts.tent.TentPassage;
+import at.koopro.wizardsandbeasts.tent.TentView;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Util;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+import java.util.Comparator;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+
+/** What this client was told lies behind the tent entrances around it, on both sides. */
+@NullMarked
+@EventBusSubscriber(modid = WizardsAndBeastsMod.MODID, value = Dist.CLIENT)
+public final class TentViews {
+
+    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
+    private static final double SIGHT = 34.0;
+    /** Entrances shown at once. */
+    private static final int AT_ONCE = 3;
+    private static final int KEPT = 12;
+
+    private record Door(ResourceKey<Level> dimension, Vec3 at) {}
+
+    /** One entrance; the picture before stays up until the next one is built. */
+    static final class Sight {
+        TentView view;
+        @Nullable TentView shown;
+        @Nullable TentMesh mesh;
+        @Nullable CompletableFuture<TentMesh.Draft> work;
+
+        Sight(TentView view) {
+            this.view = view;
+        }
+
+        void refresh() {
+            if (work == null && shown != view) {
+                TentView next = view;
+                work = CompletableFuture.supplyAsync(() -> TentMesh.draft(next), Util.backgroundExecutor());
+                building = next;
+            } else if (work != null && work.isDone()) {
+                try (TentMesh.Draft draft = work.join()) {
+                    TentMesh next = new TentMesh(draft);
+                    if (mesh != null) {
+                        mesh.close();
+                    }
+                    mesh = next;
+                } catch (RuntimeException e) {
+                    LOGGER.error("The view through a tent's entrance could not be built", e);
+                }
+                shown = building;
+                work = null;
+            }
+        }
+
+        private @Nullable TentView building;
+
+        void drop() {
+            if (work != null) {
+                work.thenAccept(TentMesh.Draft::close);
+            }
+            if (mesh != null) {
+                mesh.close();
+                mesh = null;
+            }
+        }
+    }
+
+    private static final Map<Door, Sight> SIGHTS = new LinkedHashMap<>();
+
+    private TentViews() {}
+
+    public static void accept(TentView view) {
+        Door door = new Door(view.dimension(), view.passage().here());
+        Sight sight = SIGHTS.remove(door);
+        if (sight == null) {
+            sight = new Sight(view);
+        } else {
+            sight.view = view;
+        }
+        SIGHTS.put(door, sight);
+        if (SIGHTS.size() > KEPT) {
+            Iterator<Sight> oldest = SIGHTS.values().iterator();
+            oldest.next().drop();
+            oldest.remove();
+        }
+    }
+
+    /** The entrances to draw for someone looking from {@code eye}, nearest last. */
+    static List<Sight> before(Level level, Vec3 eye) {
+        if (!Config.showTentInterior || !ModuleManager.isEnabled(Module.POCKET_DIMENSIONS)) {
+            return List.of();
+        }
+        List<Sight> near = SIGHTS.values().stream()
+                .filter(s -> s.view.dimension().equals(level.dimension()) && s.view.passage().here().distanceToSqr(eye) < SIGHT * SIGHT
+                        && s.view.passage().depth(eye) < TentWindow.depth(s.view) && stands(level, s.view))
+                .sorted(Comparator.comparingDouble(s -> s.view.passage().here().distanceToSqr(eye)))
+                .limit(AT_ONCE).toList();
+        near.forEach(Sight::refresh);
+        return near.stream().filter(s -> s.mesh != null).toList().reversed();
+    }
+
+    /** Whether the tent is still there. A room's own way out always is. */
+    private static boolean stands(Level level, TentView view) {
+        if (view.darken() >= 0 || level.dimension().equals(at.koopro.wizardsandbeasts.registry.ModDimensions.EXTENSION_REALM)) {
+            return true;
+        }
+        TentPassage passage = view.passage();
+        BlockPos centre = BlockPos.containing(passage.here().add(passage.into().getUnitVec3().scale(1.375)));
+        return level.getBlockState(centre).is(ModBlocks.TENT_CANVAS.get());
+    }
+
+    /** Whether {@code eye} is at an entrance, a step before or past the threshold. */
+    static boolean atDoor(Level level, Vec3 eye) {
+        return SIGHTS.values().stream().anyMatch(s -> s.view.dimension().equals(level.dimension())
+                && Math.abs(s.view.passage().depth(eye)) < 2.0 && s.view.passage().here().distanceToSqr(eye) < 9.0);
+    }
+
+    @SubscribeEvent
+    public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
+        Minecraft.getInstance().execute(() -> {
+            SIGHTS.values().forEach(Sight::drop);
+            SIGHTS.clear();
+        });
+    }
+}

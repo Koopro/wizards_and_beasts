@@ -252,6 +252,7 @@ public class ModCreativeTabs {
                         output.accept(TrinketItemRegistry.BLOOD_PACT_VIAL.get());
                         output.accept(ModBlocks.MOODYS_TRUNK_ITEM.get());
                         output.accept(ModBlocks.NEWTS_CASE_ITEM.get());
+                        output.accept(ModBlocks.TENT_CANVAS_ITEM.get());
 
                         // Wizarding blocks
                         output.accept(ModBlocks.WARDING_STONE_ITEM.get());

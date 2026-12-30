@@ -685,4 +685,8 @@ public final class ClientPayloadHandlers {
             }
         });
     }
+
+    public static void handleTentView(at.koopro.wizardsandbeasts.tent.TentView view, IPayloadContext context) {
+        context.enqueueWork(() -> at.koopro.wizardsandbeasts.client.tent.TentViews.accept(view));
+    }
 }

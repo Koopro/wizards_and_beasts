@@ -155,7 +155,7 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         add(Module.POCKET_DIMENSIONS,
                 ModBlocks.ENCHANTED_TRUNK_ITEM.get(), ModBlocks.EXPANDED_TRUNK_ITEM.get(),
                 ModBlocks.MASTERS_TRUNK_ITEM.get(), ModBlocks.MOODYS_TRUNK_ITEM.get(),
-                ModBlocks.NEWTS_CASE_ITEM.get(), ModBlocks.POCKET_CONFIGURATOR_ITEM.get());
+                ModBlocks.NEWTS_CASE_ITEM.get(), ModBlocks.TENT_CANVAS_ITEM.get(), ModBlocks.POCKET_CONFIGURATOR_ITEM.get());
 
         add(Module.FLOO_NETWORK,
                 MiscItemRegistry.FLOO_POWDER.get(), ModBlocks.FLOO_GRATE_ITEM.get(),

@@ -6,6 +6,18 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### A tent to walk into (2026-12-30)
+
+- **Added:** the canvas tent can be made, carried and pitched. It takes three blocks each way outside and holds a furnished room of
+  thirteen by thirteen inside, after Perkins's tent in the fourth book.
+- **Added:** the room is seen through the entrance, and the country outside from within. Walking over the threshold leads straight
+  in and out, without a loading screen.
+- **Added:** packed up, the tent keeps its room and everything in it. Whoever is still inside comes out where it stands next, or
+  where it last stood. Several players share one room.
+- **Added:** the setting "View into tents". Switched off, the entrance is empty and walking in works the same.
+- **Changed:** the canvas tent has a new, larger model with an entrance a player fits through. A tent placed by command before this
+  update becomes walkable by itself where there is room for it.
+
 ### Wand movements (2026-12-30)
 
 - **Changed:** spells are cast with one of six movements (thrust, slash, pull, parry, wave, lift) instead of one per category. Accio

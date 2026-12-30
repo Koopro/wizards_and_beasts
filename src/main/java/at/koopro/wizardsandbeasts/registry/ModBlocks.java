@@ -334,12 +334,22 @@ public class ModBlocks {
     public static final DeferredItem<BlockItem> NEWTS_CASE_ITEM =
             ModItems.ITEMS.registerItem("newts_case_item", props -> new BlockItem(NEWTS_CASE.get(), props.stacksTo(1)));
 
-    // --- Tent preview harness (exterior GeckoLib geometry only — see documentation/AUDIT_PUNCHLIST.md "Tent Models") ---
-    // Deliberately no BlockItem: this is a /setblock-only scaffold for viewing the two models in-world.
-    // Real item forms, crafting and pocket-space wiring are explicitly out of scope for this pass.
+    // Perkins's tent (canvas): pitched from its item, walked into, packed up with its room. The grand tent is still
+    // /setblock-only, an exterior without an inside.
     public static final DeferredBlock<TentCanvasBlock> TENT_CANVAS =
             BLOCKS.registerBlock("tent_canvas", TentCanvasBlock::new,
-                    () -> BlockBehaviour.Properties.of().strength(1.0f).sound(SoundType.WOOL).noOcclusion());
+                    () -> BlockBehaviour.Properties.of().strength(1.0f).sound(SoundType.WOOL).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    /** The rest of the space the canvas tent takes up. */
+    public static final DeferredBlock<at.koopro.wizardsandbeasts.block.trunk.TentPartBlock> TENT_PART =
+            BLOCKS.registerBlock("tent_part", at.koopro.wizardsandbeasts.block.trunk.TentPartBlock::new,
+                    () -> BlockBehaviour.Properties.of().strength(1.0f).sound(SoundType.WOOL).noOcclusion().noLootTable()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
+    public static final DeferredItem<BlockItem> TENT_CANVAS_ITEM =
+            ModItems.ITEMS.registerItem("tent_canvas", props -> new at.koopro.wizardsandbeasts.block.trunk.TentItem(
+                    TENT_CANVAS.get(), props.useBlockDescriptionPrefix().stacksTo(1)));
 
     public static final DeferredBlock<TentGrandBlock> TENT_GRAND =
             BLOCKS.registerBlock("tent_grand", TentGrandBlock::new,
