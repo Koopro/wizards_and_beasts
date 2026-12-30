@@ -536,9 +536,14 @@ public class BroomEntity extends Entity implements GeoEntity {
         return InteractionResult.SUCCESS;
     }
 
+    /**
+     * Not while somebody rides it. A ridden broom's box is its rider's, so their eyes are inside it and the crosshair
+     * found nothing but the broom: every use key went to {@link #interact} and no spell could be cast from the saddle.
+     * Anybody else who aims at the box gets the rider, which is what they mean.
+     */
     @Override
     public boolean isPickable() {
-        return !isRemoved();
+        return !isRemoved() && !isVehicle();
     }
 
     /**
