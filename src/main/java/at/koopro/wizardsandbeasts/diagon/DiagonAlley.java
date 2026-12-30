@@ -161,15 +161,16 @@ public final class DiagonAlley {
         // themselves. A copy still in a region file is refused on joining (SettlementEvents.onJoin).
         // Every site in the pocket, not only today's: posts of older layouts were filed under their own chunks.
         int sites = at.koopro.wizardsandbeasts.settlement.SettlementData.get(pocket).forgetDimension(LEVEL);
-        int staff = 0;
+        // Collected first: a discarded entity leaves the map that getAllEntities walks.
+        java.util.List<net.minecraft.world.entity.Entity> staff = new java.util.ArrayList<>();
         for (net.minecraft.world.entity.Entity entity : pocket.getAllEntities()) {
             if (entity.hasData(at.koopro.wizardsandbeasts.registry.ModAttachments.SETTLEMENT_POST.get())) {
-                entity.discard();
-                staff++;
+                staff.add(entity);
             }
         }
+        staff.forEach(net.minecraft.world.entity.Entity::discard);
         LOGGER.info("Diagon Alley: cleared {} blocks of the old layout, forgot {} sites, sent {} staff away", cleared,
-                sites, staff);
+                sites, staff.size());
         return true;
     }
 
