@@ -34,7 +34,8 @@ gets better at, and gives flying work to do. Plan and review: `tasks/todo.md` (a
 
 ### Flying work (`travel/`)
 - **Courier** (`courier_dispatch` service at the apothecary, Gringotts, Ollivanders, the Ministry and the broom shop):
-  a sealed parcel for any keeper of another place ≥ 96 blocks away. A day to deliver, eight minutes for express;
+  a sealed parcel for a place that sends parcels itself and is kept by one of our own people, ≥ 96 blocks away. Whoever stands
+  within that distance of the counter is not picked. Another dimension (Diagon Alley, the Ministry) counts as 320 blocks. A day to deliver, eight minutes for express;
   postage by distance (20–240 Knuts, ×1.5 express). Any way of getting there is legal.
 - **Time trials** (`time_trial` service at the broom shop): eight hoops in the sky around the counter, flown in order
   and back through the first. Par is the loop at 0.62 blocks/tick — a Cleansweep misses it at cruise, a Comet makes

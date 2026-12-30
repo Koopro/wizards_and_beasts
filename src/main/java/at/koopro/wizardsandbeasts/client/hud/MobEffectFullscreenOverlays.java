@@ -50,12 +50,7 @@ public final class MobEffectFullscreenOverlays {
             int amp = chillEffect.getAmplifier(); // 0–3
             // Dark blue-grey vignette scaled by amplifier (alpha 0x20..0x50)
             int alpha = 0x20 + amp * 0x10;
-            int color = (alpha << 24) | 0x1A2A4A;
-            int edge = Math.min(80 + amp * 24, w / 3);
-            graphics.fill(0, 0, w, edge, color);
-            graphics.fill(0, h - edge, w, h, color);
-            graphics.fill(0, edge, edge, h - edge, color);
-            graphics.fill(w - edge, edge, w, h - edge, color);
+            vignette(graphics, w, h, 80 + amp * 24, alpha, 0x1A2A4A);
         }
 
         if (player.hasEffect(ModEffects.SOUL_DRAINED)) {
@@ -71,11 +66,28 @@ public final class MobEffectFullscreenOverlays {
                     gazeLock.getDuration() / (float) at.koopro.wizardsandbeasts.effect.BasiliskGazeLockEffect.WINDUP_TICKS));
             int edge = (int) (60 + progress * 120);
             int pulse = (int) (Math.sin(tick * 0.6) * 0x20 + 0x60 + progress * 0x60);
-            int color = meetsGaze ? ((pulse << 24) | 0x8B0000) : ((pulse << 24) | 0x707070);
-            graphics.fill(0, 0, w, edge, color);
-            graphics.fill(0, h - edge, w, h, color);
-            graphics.fill(0, edge, edge, h - edge, color);
-            graphics.fill(w - edge, edge, w, h - edge, color);
+            vignette(graphics, w, h, edge, pulse, meetsGaze ? 0x8B0000 : 0x707070);
+        }
+    }
+
+    private static final int VIGNETTE_STEPS = 16;
+
+    /**
+     * Darkens the screen from its rim inwards, in rings that fade out towards the middle. One frame of a single shade
+     * left a hard-edged box around the crosshair, and where top and bottom met on a small screen, a bright band.
+     *
+     * @param alpha strength at the rim, 0 to 255
+     */
+    private static void vignette(GuiGraphics graphics, int w, int h, int reach, int alpha, int rgb) {
+        int depth = Math.min(reach, Math.min(w, h) / 2);
+        for (int step = 0; step < VIGNETTE_STEPS; step++) {
+            int from = depth * step / VIGNETTE_STEPS;
+            int to = depth * (step + 1) / VIGNETTE_STEPS;
+            int color = (Math.min(255, alpha * 2) * (VIGNETTE_STEPS - step) / (VIGNETTE_STEPS + 1) << 24) | rgb;
+            graphics.fill(from, from, w - from, to, color);
+            graphics.fill(from, h - to, w - from, h - from, color);
+            graphics.fill(from, to, to, h - to, color);
+            graphics.fill(w - to, to, w - from, h - to, color);
         }
     }
 }

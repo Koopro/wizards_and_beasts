@@ -38,6 +38,10 @@ public final class SentenceRules {
     public static final int HEARD_PENALTY = 600;
     /** Fastest pace of either work, in ticks per stroke. */
     public static final int STROKE_TICKS = 8;
+    /** Ticks after the warning that a Dementor is near in which scraping on is not heard yet. */
+    public static final int WARNING_GRACE = 25;
+    /** Ticks after which a warning is stale and the next stroke warns anew. */
+    public static final int WARNING_LASTS = 200;
 
     /** Brought back by a Dementor before getting out. */
     public static final int CAUGHT_PENALTY = 3 * TICKS_PER_MINUTE;

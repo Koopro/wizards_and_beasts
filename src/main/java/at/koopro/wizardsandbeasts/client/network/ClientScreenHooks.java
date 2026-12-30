@@ -77,6 +77,10 @@ public final class ClientScreenHooks {
                 new at.koopro.wizardsandbeasts.client.ministry.gui.MinistryLicenceScreen(offHand));
     }
 
+    public static void openCourtScreen(at.koopro.wizardsandbeasts.network.ministry.CourtOpenS2CPayload court) {
+        Minecraft.getInstance().setScreen(new at.koopro.wizardsandbeasts.client.ministry.gui.CourtScreen(court));
+    }
+
     public static void openLiftScreen() {
         Minecraft.getInstance().setScreen(new at.koopro.wizardsandbeasts.client.ministry.gui.LiftScreen());
     }

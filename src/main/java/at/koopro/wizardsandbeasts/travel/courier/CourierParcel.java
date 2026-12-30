@@ -10,6 +10,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NullMarked;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -28,10 +29,17 @@ import java.util.UUID;
  * @param dispatched game tick it was handed over
  * @param expressBy  game tick before which delivery is express
  * @param deadline   game tick at which it lapses
+ * @param originLevel the dimension it was handed over in
  */
 @NullMarked
 public record CourierParcel(UUID id, UUID courier, Identifier origin, Identifier destination, BlockPos originPos,
-                            long dispatched, long expressBy, long deadline) {
+                            long dispatched, long expressBy, long deadline, Optional<Identifier> originLevel) {
+
+    /** A parcel from before parcels knew which world they were sent from: taken as sent from the one it arrives in. */
+    public CourierParcel(UUID id, UUID courier, Identifier origin, Identifier destination, BlockPos originPos,
+                         long dispatched, long expressBy, long deadline) {
+        this(id, courier, origin, destination, originPos, dispatched, expressBy, deadline, Optional.empty());
+    }
 
     public static final Codec<CourierParcel> CODEC = RecordCodecBuilder.create(i -> i.group(
             UUIDUtil.CODEC.fieldOf("id").forGetter(CourierParcel::id),
@@ -41,7 +49,8 @@ public record CourierParcel(UUID id, UUID courier, Identifier origin, Identifier
             BlockPos.CODEC.fieldOf("origin_pos").forGetter(CourierParcel::originPos),
             Codec.LONG.fieldOf("dispatched").forGetter(CourierParcel::dispatched),
             Codec.LONG.fieldOf("express_by").forGetter(CourierParcel::expressBy),
-            Codec.LONG.fieldOf("deadline").forGetter(CourierParcel::deadline)
+            Codec.LONG.fieldOf("deadline").forGetter(CourierParcel::deadline),
+            Identifier.CODEC.optionalFieldOf("origin_level").forGetter(CourierParcel::originLevel)
     ).apply(i, CourierParcel::new));
 
     public static final StreamCodec<ByteBuf, CourierParcel> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);

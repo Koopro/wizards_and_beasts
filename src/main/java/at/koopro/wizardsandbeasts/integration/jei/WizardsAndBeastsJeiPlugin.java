@@ -69,6 +69,13 @@ public class WizardsAndBeastsJeiPlugin implements IModPlugin {
                 net.minecraft.network.chat.Component.translatable("jei.wizards_and_beasts.wand_blank"));
     }
 
+    /** A wand trial is a scene, not a workbench: no item list beside it. */
+    @Override
+    public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
+        registration.addGuiScreenHandler(at.koopro.wizardsandbeasts.client.wand.gui.OllivanderTrialScreen.class,
+                screen -> null);
+    }
+
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addCraftingStation(WandmakingCategory.TYPE, WandmakingCategory.benchItem());

@@ -374,9 +374,9 @@ public class DementorEntity extends Monster implements GeoEntity {
                     .orElse(this);
             if (closest != this || PatronusDetection.isWarded(sl, victim.position())) continue;
             int amplifier = DementorAura.amplifier(mine, near.size());
-            // Behind the bars the cold is always there, and never deep enough to die of.
-            chill(victim, victim instanceof ServerPlayer prisoner && AzkabanSentences.lockedUp(prisoner)
-                    ? Math.min(amplifier, 0) : amplifier);
+            // Behind the bars the cold is always there, and never deep enough to die of. The same goes for a prisoner on
+            // the run whom it does not feel: it cannot feed on somebody it does not know is there.
+            chill(victim, passedOver(victim) ? Math.min(amplifier, 0) : amplifier);
         }
     }
 

@@ -6,6 +6,26 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Played through as a customer, an accused and a prisoner (2026-12-30)
+
+- **Fixed:** a wild dangerous creature that happened to be in a Muggle's sight turned any spell cast there into the gravest breach of
+  secrecy, with Azkaban at the end of it. Only a creature the caster brought counts now.
+- **Fixed:** courier parcels were addressed to people nobody can call on (Azkaban's prisoners, poachers, travellers), and the way
+  between two dimensions was measured by their unrelated coordinates.
+- **Fixed:** the Leaky Cauldron was announced as "a wizarding hamlet" to whoever reached it from outside.
+- **Changed:** a summons, the Aurors' letters and rulings are letters to keep and reread. Appealing and giving oneself up are lines to
+  click in them, not commands to type.
+- **Changed:** in Courtroom Ten the charges are read out on a sheet, with the evidence for each and the two pleas.
+- **Changed:** working on a cell door near a Dementor first warns. The bar above says when one is close and how far the door is. Before,
+  one drifted by about every ten seconds and the door could hardly be opened at all.
+- **Fixed:** a prisoner on the run who crept past the Dementors unfelt was drained to death by them all the same. One that does not
+  feel somebody only chills them.
+- **Fixed:** the darkness of a Dementor's cold and of a basilisk's gaze was a hard-edged box round the crosshair on small screens. It
+  closes in softly from the edges now.
+- **Changed:** shop boards show what the vault holds, the goods' icons, and which of them it cannot pay for.
+- **Added:** a notice when a Muggle has seen a spell; a letter in the cell that says how a sentence is served; the scales on a
+  Gringotts counter answer for the goblin behind them.
+
 ### Wand movements (2026-12-30)
 
 - **Changed:** spells are cast with one of six movements (thrust, slash, pull, parry, wave, lift) instead of one per category. Accio

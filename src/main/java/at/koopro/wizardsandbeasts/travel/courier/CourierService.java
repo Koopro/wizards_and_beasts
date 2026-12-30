@@ -63,6 +63,8 @@ public final class CourierService {
     public static final long DEADLINE_TICKS = 24_000L;
     /** Ticks from dispatch within which delivery is express: eight minutes. */
     public static final long EXPRESS_TICKS = 9_600L;
+    /** What a journey into another dimension counts as (Diagon Alley and the Ministry lie in their own): coordinates there mean nothing here. */
+    public static final double CROSSING_DISTANCE = 320.0;
     /** Postage per block of distance between the two counters. */
     public static final double KNUTS_PER_BLOCK = 0.25;
     /** Least and most a delivery pays before the express bonus. */
@@ -87,20 +89,45 @@ public final class CourierService {
     }
 
     /**
-     * Places a parcel from {@code origin} can be addressed to: every open location kept by a host (a parcel is handed
-     * to a keeper), other than {@code origin} itself.
+     * Places a parcel from {@code origin} can be addressed to: every open location that sends parcels itself and is
+     * kept by one of the mod's own people, other than {@code origin}. Somebody in a cell, a poacher or a traveller on
+     * the road takes no post, and a shop that only a stray village craftsman could keep cannot be found on purpose.
      */
     public static List<Identifier> destinations(Identifier origin) {
         List<Identifier> out = new ArrayList<>();
         for (Map.Entry<Identifier, LocationDefinition> entry : Locations.all().entrySet()) {
             if (entry.getKey().equals(origin) || Locations.open(entry.getKey()) == null
-                    || entry.getValue().presence().hosts().isEmpty()) {
+                    || !takesPost(entry.getValue())) {
                 continue;
             }
             out.add(entry.getKey());
         }
         out.sort(Identifier::compareTo);
         return out;
+    }
+
+    private static boolean takesPost(LocationDefinition place) {
+        return place.presence().hosts().stream()
+                        .anyMatch(host -> host.getNamespace().equals(at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID))
+                && place.services().stream().anyMatch(offer -> offer.service().equals(Dispatch.id()));
+    }
+
+    /** {@link #destinations} less the places whose keeper stands right here, where a hand-over would be refused as too close. */
+    private static List<Identifier> destinations(ServerPlayer player, Identifier origin) {
+        List<Identifier> places = destinations(origin);
+        for (Entity host : player.level().getEntities(player, player.getBoundingBox().inflate(MIN_DISTANCE))) {
+            Identifier here = LocationPresence.hostedBy(host);
+            if (here != null) {
+                places.remove(here);
+            }
+        }
+        return places;
+    }
+
+    /** How far {@code to} lies from where the parcel was handed over. */
+    public static double distance(CourierParcel parcel, Identifier level, net.minecraft.core.BlockPos to) {
+        return parcel.originLevel().filter(from -> !from.equals(level)).isPresent() ? CROSSING_DISTANCE
+                : Math.sqrt(to.distSqr(parcel.originPos()));
     }
 
     private static TravelRecord record(ServerPlayer player) {
@@ -118,7 +145,7 @@ public final class CourierService {
             if (record(player).hasParcelInFlight(player.level().getGameTime())) {
                 return Quote.no(Component.translatable("travel.wizards_and_beasts.courier.already"));
             }
-            if (destinations(use.location()).isEmpty()) {
+            if (destinations(player, use.location()).isEmpty()) {
                 return Quote.no(Component.translatable("travel.wizards_and_beasts.courier.nowhere"));
             }
             return Quote.yes(Component.translatable("travel.wizards_and_beasts.courier.quote",
@@ -135,7 +162,7 @@ public final class CourierService {
                         Component.translatable("travel.wizards_and_beasts.courier.already"));
                 return false;
             }
-            List<Identifier> places = destinations(use.location());
+            List<Identifier> places = destinations(player, use.location());
             if (places.isEmpty()) {
                 PlayerFeedback.refuse(player, LocationText.service(id()),
                         Component.translatable("travel.wizards_and_beasts.courier.nowhere"));
@@ -146,7 +173,8 @@ public final class CourierService {
             }
             Identifier destination = places.get(player.getRandom().nextInt(places.size()));
             CourierParcel parcel = new CourierParcel(UUID.randomUUID(), player.getUUID(), use.location(), destination,
-                    player.blockPosition(), now, now + EXPRESS_TICKS, now + DEADLINE_TICKS);
+                    player.blockPosition(), now, now + EXPRESS_TICKS, now + DEADLINE_TICKS,
+                    java.util.Optional.of(player.level().dimension().identifier()));
             ItemStack stack = new ItemStack(TravelItems.COURIER_PARCEL.get());
             stack.set(ModDataComponents.COURIER_PARCEL.get(), parcel);
             save(player, record.withParcelInFlight(parcel.id(), parcel.deadline()));
@@ -154,7 +182,7 @@ public final class CourierService {
             PlayerFeedback.toast(player, NoticeKind.SUCCESS,
                     Component.translatable("travel.wizards_and_beasts.courier.dispatched"),
                     Component.translatable("travel.wizards_and_beasts.courier.dispatched.body",
-                            LocationText.name(destination), (int) MIN_DISTANCE));
+                            LocationText.name(destination)));
             return true;
         }
 
@@ -216,7 +244,7 @@ public final class CourierService {
     private static boolean deliver(ServerPlayer player, Entity host, ItemStack stack, CourierParcel parcel) {
         long now = player.level().getGameTime();
         TravelRecord record = record(player);
-        double distance = Math.sqrt(host.blockPosition().distSqr(parcel.originPos()));
+        double distance = distance(parcel, host.level().dimension().identifier(), host.blockPosition());
         Outcome outcome = judge(parcel, player.getUUID(), record, now, distance);
         if (outcome != Outcome.DELIVERED) {
             if (outcome == Outcome.LAPSED || outcome == Outcome.NOT_IN_FLIGHT) {

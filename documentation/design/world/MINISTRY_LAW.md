@@ -23,6 +23,7 @@ illegal act ─► incident (only if a channel will hear of it, or it is dark en
 |---|---|---|
 | A cast is never an offence by itself; only an incident with evidence reaches a hearing | `TraceRules`, `MinistryTrace.file` | `TraceRulesTest`, game test `ministry_trace_nobody_saw_it` |
 | Evidence is only ever something the server observed. No command or packet carries evidence content | `Evidence`, `MinistryTrace`, `MinistryCasework` | `CaseworkRulesTest` |
+| A dangerous creature in a Muggle's sight is a breach only when the caster brought it (bonded, tamed, ridden, on a lead); a wild one is nobody's | `CastSurvey.answersFor` | game test `ministry_trace_muggles_see_magic` |
 | One source, one voice: a witness counts once, residue once | `EvidenceRules.strength` | `EvidenceRulesTest` |
 | Players' testimony is capped at 45 and, with nothing the Ministry saw itself, never reaches IDENTIFY (50) | `EvidenceRules` | `EvidenceRulesTest`, game test `ministry_casework_players_alone_cannot_name_anyone` |
 | Only a player the server recorded as an eyewitness may testify, once; never about themselves; not if the public despises them | `CaseworkRules.testify` | same |
@@ -72,9 +73,16 @@ letter names the way to the Ministry (`MinistryBuilding.directions`): the teleph
 address where a world has no box.
 
 - **Answering**: `Courtroom.mayAnswer` lets a summons be answered only inside Courtroom Ten. Sitting down in the chained chair
-  puts the question with two buttons. In a world without the pocket dimension it may be answered anywhere.
+  opens the charge sheet (`CourtScreen`): each charge, how many Muggles saw it, whether the evidence would carry it, and the
+  two pleas. The question stays in the chat for whoever closes the sheet. In a world without the pocket dimension it may be answered anywhere.
 - **Not answering**: `FAILED_TO_APPEAR` moves the last known place to wherever the letter found the wizard
   (`OpenCase.seenAt`), so the Aurors come to them. From then on they may give themselves up anywhere.
+
+- **On paper**: the summons, the Aurors' letters and every ruling are letters (`MinistryLetter`, a written book with our own
+  envelope), so the way and the deadline can be read again. Giving oneself up and appealing are lines to click in them.
+
+That the Ministry writes by owl is CANON (Chamber of Secrets ch. 2, Order of the Phoenix ch. 2), and so is that the charges are
+read out first (Order of the Phoenix ch. 8). A plea of guilty or not guilty is ORIGINAL DESIGN: Harry is only asked questions.
 
 The chained chair and the plum robes are Goblet of Fire's and Order of the Phoenix's (CANON); an owl giving away where it
 was delivered is ORIGINAL DESIGN.
@@ -159,8 +167,8 @@ attachment, `AzkabanSite` reads the cells from the drawing. `MinistryTrace.impos
 | Phase | What happens |
 |---|---|
 | `TAKEN` | Three seconds of darkness while the island loads |
-| `CELL` | The only phase in which `sentenceTicks` runs, and only online. Belongings are stored whole. Eight strokes on the cauldron, the bunk or the bars take 45 s off. 75 strokes on the door open it; a Dementor within 8 blocks hears it: half the work lost, 30 s more |
-| `LOOSE` | Out of the cell. The gate is sealed for five minutes. A Dementor feels the prisoner from 14 blocks, 5 creeping, 3 as an animal; its Kiss brings them back (+3 min). Death does too |
+| `CELL` | The only phase in which `sentenceTicks` runs, and only online. Belongings are stored whole. Eight strokes on the cauldron, the bunk or the bars take 45 s off. 75 strokes on the door open it; a Dementor within 8 blocks hears it. The first stroke near one only warns (the bar above says so too); scraping on for more than 1.25 s costs half the work and 30 s more. A letter in the cell says how the days are served |
+| `LOOSE` | Out of the cell. The gate is sealed for five minutes. A Dementor feels the prisoner from 14 blocks, 5 creeping, 3 as an animal; its Kiss brings them back (+3 min). Death does too A Dementor that does not feel the prisoner (creeping, or as an animal) only chills them: `DementorEntity.passedOver` |
 | `ESCAPED` | More than 72 blocks from the shaft: `azkaban_breakout` filed, `fugitive` set, a case at `AURORS_ASSIGNED` without incidents. Arrest or surrender leads back to a cell without a trial (+6 or +3 min) |
 
 A pardon, a successful appeal, or switching off a module or `azkabanSentenceMinutes` frees prisoners with their belongings.

@@ -30,13 +30,14 @@ import java.util.List;
  * @param skin      the GUI skin to draw the board in; empty for plain parchment
  * @param market    the trader's goods at today's prices, when the place keeps a market
  * @param illicit   whether the place deals outside the law (its deals may reach the Ministry)
+ * @param purse     Knuts in the player's vault, which is what the place is paid from; -1 where nothing is paid for
  * @param talk      what the person at the counter says, when it is one of a settlement's people
  */
 @NullMarked
 public record LocationView(Identifier id, Component name, String skin, boolean present, Component tier, Component nextTier,
                            int rep, int nextRep, int tierIndex, int tierCount, int maxActive, List<GoalLine> goals,
                            List<ServiceLine> services, List<ContractLine> active, List<ContractLine> offers,
-                           List<MarketLine> market, boolean illicit, Talk talk) {
+                           List<MarketLine> market, boolean illicit, long purse, Talk talk) {
 
     private static final StreamCodec<ByteBuf, Component> TEXT = ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC;
 
@@ -110,7 +111,7 @@ public record LocationView(Identifier id, Component name, String skin, boolean p
             return new LocationView(id, name, skin, present, tier, nextTier, rep, nextRep, tierIndex, tierCount, maxActive,
                     list(buf, GoalLine.STREAM_CODEC), list(buf, ServiceLine.STREAM_CODEC),
                     list(buf, ContractLine.STREAM_CODEC), list(buf, ContractLine.STREAM_CODEC),
-                    list(buf, MarketLine.STREAM_CODEC), buf.readBoolean(), Talk.decode(buf));
+                    list(buf, MarketLine.STREAM_CODEC), buf.readBoolean(), buf.readLong(), Talk.decode(buf));
         }
 
         @Override
@@ -132,6 +133,7 @@ public record LocationView(Identifier id, Component name, String skin, boolean p
             writeList(buf, view.offers(), ContractLine.STREAM_CODEC);
             writeList(buf, view.market(), MarketLine.STREAM_CODEC);
             buf.writeBoolean(view.illicit());
+            buf.writeLong(view.purse());
             view.talk().encode(buf);
         }
     };
