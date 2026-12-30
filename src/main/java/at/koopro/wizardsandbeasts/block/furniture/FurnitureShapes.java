@@ -42,6 +42,19 @@ public final class FurnitureShapes {
         put("hogwarts_stone_column_shaft", box(4, 0, 4, 12, 16, 12));
         put("hogwarts_stone_column_single", box(2, 0, 2, 14, 2, 14), box(3, 2, 3, 13, 3, 13), box(4, 3, 4, 12, 12, 12), box(3, 12, 3, 13, 14, 13), box(2, 14, 2, 14, 16, 14));
         put("iron_wall_sconce", box(6, 5, 8, 10, 13, 16));
+        put("ministry_leaf_sconce", box(5, 0, 9, 11, 20, 16), box(2, 13, 2, 14, 27, 13));
+        put("ministry_clerk_desk", box(0, 0, 1, 16, 16, 16), box(1, 16, 2, 15, 23, 15));
+        put("ministry_seal_press", box(0, 0, 0, 16, 6, 16), box(1, 6, 4, 15, 26, 9), box(0, 26, 3, 16, 32, 10));
+        put("ministry_evidence_case", box(0, 0, 0, 16, 16, 16));
+        put("ministry_incubator", box(0, 0, 1, 16, 17, 16), box(0, 17, 2, 16, 20, 15));
+        put("ministry_map_stand", box(1, 0, 2, 15, 2, 15), box(1, 2, 5, 15, 32, 12));
+        put("ministry_broom_bench", box(0, 0, 1, 16, 16, 16), box(0, 16, 2, 16, 24, 12));
+        put("ministry_trophy_display", box(0, 0, 0, 16, 7, 16), box(1, 7, 1, 15, 22, 15));
+        put("ministry_wand_balance", box(0, 0, 2, 16, 3, 14), box(0, 3, 4, 16, 16, 12));
+        put("prophecy_shelf", box(0, 0, 2, 16, 1, 13), box(6, 1, 8, 10, 16, 12), box(1, 1, 1, 15, 12, 9));
+        put("ministry_memo", box(1, 0, 0, 15, 13, 15));
+        put("chained_chair", box(0, 0, 0, 16, 3, 16), box(2, 3, 2, 14, 14, 14), box(2, 14, 11, 14, 31, 15),
+                box(1, 14, 1, 5, 20, 14), box(11, 14, 1, 15, 20, 14));
         put("knockturn_throne", box(1, 0, 2, 15, 9, 14), box(1, 9, 12, 15, 26, 15));
         put("library_bookshelf_end", box(0, 0, 0, 16, 16, 16));
         put("library_bookshelf_middle", box(0, 0, 0, 16, 16, 16));

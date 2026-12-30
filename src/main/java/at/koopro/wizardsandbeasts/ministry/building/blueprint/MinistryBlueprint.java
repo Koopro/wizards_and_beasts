@@ -13,7 +13,8 @@ import java.util.Map;
  * telephone box that sinks into the Atrium; dark polished floor, peacock-blue ceiling with moving golden symbols, gilded
  * fireplaces along both long walls, the Fountain of Magical Brethren halfway down, golden gates and the security desk
  * before the lifts; level nine is one plain corridor and a black door; the courtrooms lie a flight of steps below it.
- * Which office stands beside which, and everything about its furniture, is this mod's own design.
+ * The two pools, glazed towers and shadowed dome follow the film of the fifth book; the peacock ceiling with its moving
+ * symbols is kept as the dome's crown.
  *
  * <p>Axes: x runs from the telephone box (west) to the lifts (east), rooms lie north of their corridor. A level's number
  * maps to the height of its floor, {@link #floor}: the first block a visitor's feet stand in.
@@ -153,8 +154,9 @@ public final class MinistryBlueprint {
             glow(90, 11, 93, 27, floor(level) + 2, 4, level == 9 ? 11 : 14);
         }
         int atrium = floor(8);
-        glow(HALL_WEST, NORTH_WALL + 1, EAST, SOUTH_WALL - 1, atrium + 2, 5, 15);
-        glow(HALL_WEST, NORTH_WALL + 2, EAST, SOUTH_WALL - 2, atrium + 12, 7, 14);
+        glow(HALL_WEST, NORTH_WALL + 1, EAST, SOUTH_WALL - 1, atrium + 3, 4, 15);
+        glow(HALL_WEST, NORTH_WALL + 2, EAST, SOUTH_WALL - 2, atrium + 12, 5, 15);
+        glow(32, 8, 52, 30, atrium + 19, 5, 14);
         int mysteries = floor(9);
         glow(69, 17, EAST, 19, mysteries + 2, 3, 14);
         glow(ROUND_X - 6, ROUND_Z - 6, ROUND_X + 6, ROUND_Z + 6, mysteries + 2, 3, 14);
@@ -316,7 +318,11 @@ public final class MinistryBlueprint {
         post("ministry_minister", 26, y, 9, 0);
 
         office(40, 60, y, PANEL, WALNUT, "purple_wool", 50);
-        desk(50, y, 11, 0);
+        put(47, y + 2, BACK, "wb:ministry_leaf_sconce[facing=south]");
+        put(53, y + 2, BACK, "wb:ministry_leaf_sconce[facing=south]");
+        put(50, y, 11, "wb:ministry_clerk_desk[facing=south,second=false]");
+        put(49, y, 11, "wb:ministry_clerk_desk[facing=south,second=true]");
+        put(50, y, 13, "wb:ministry_leather_chair[facing=north]");
         cabinets(41, 45, y, BACK, 2);
         shelves(56, 59, y, BACK, 3);
         for (int x : new int[] {42, 44, 56, 58}) {
@@ -406,7 +412,7 @@ public final class MinistryBlueprint {
             if (x % 3 == 1) {
                 put(x, y, 11, "wb:ministry_leather_chair[facing=south]");
                 put(x, y, 15, "wb:ministry_leather_chair[facing=north]");
-                put(x, y + 1, 13, "wb:scroll_pile[facing=north,count=" + (1 + x % 4) + "]");
+                put(x, y + 1, 13, x == 61 ? "wb:ministry_memo[facing=south]" : "wb:scroll_pile[facing=north,count=" + (1 + x % 4) + "]");
             } else if (x % 6 == 0) {
                 put(x, y + 1, 13, "wb:butterbeer_tankards[facing=north,count=3]");
             }
@@ -595,79 +601,128 @@ public final class MinistryBlueprint {
     private static final int HALL_WEST = 8;
     private static final int NORTH_WALL = 4;
     private static final int SOUTH_WALL = 34;
-    private static final int VAULT = 23;
-    private static final int FOUNTAIN_X = 37;
-    private static final int FOUNTAIN_Z = 19;
-    private static final int GATE_X = 78;
+    private static final int VAULT = 25;
+    private static final int GATE_X = 80;
+
+    private static final String GLAZE = "wb:ministry_bottle_glaze";
+    private static final String JADE = "wb:ministry_jade_glaze";
+    private static final String OXBLOOD = "wb:ministry_oxblood_glaze";
+    private static final String WINDOW = "wb:ministry_court_window";
+    private static final String PAVING = "wb:ministry_court_paving";
 
     private void atrium() {
         int y = floor(8);
-        room(HALL_WEST, y, NORTH_WALL + 1, EAST, VAULT, SOUTH_WALL - 1, TILES, "wb:walnut_parquet", SKY);
-        fill(HALL_WEST, y - 1, 17, EAST, y - 1, 21, BLACK);
-        fill(HALL_WEST, y - 1, 16, EAST, y - 1, 16, TRIM);
-        fill(HALL_WEST, y - 1, 22, EAST, y - 1, 22, TRIM);
-        vault(y);
-        longWall(y, NORTH_WALL, 1);
-        longWall(y, SOUTH_WALL, -1);
-        endWalls(y);
-        fountain(y);
-        gates(y);
-        cafe(y);
-        for (int x : new int[] {22, 32, 42, 52, 62, 72}) {
-            for (int z : new int[] {11, 27}) {
-                put(x, y, z, "wb:ministry_black_marble_wall");
-                put(x, y + 1, z, "wb:ministry_black_marble_wall");
-                put(x, y + 2, z, "wb:magical_lantern[hanging=false]");
+        room(HALL_WEST, y, 5, EAST, VAULT, 33, GLAZE, PAVING, DARK);
+        room(30, y, 1, 54, VAULT, 37, GLAZE, PAVING, DARK);
+        // The extra recesses must be closed even where the two shells meet.
+        for (int x : new int[] {29, 55}) {
+            fill(x, y, 0, x, y + VAULT, 4, GLAZE);
+            fill(x, y, 34, x, y + VAULT, 38, GLAZE);
+        }
+        for (int z : new int[] {16, 22}) {
+            fill(8, y - 1, z, EAST, y - 1, z, GILDED);
+        }
+        for (int x = 8; x <= EAST; x++) {
+            for (int z = x >= 30 && x <= 54 ? 1 : 5; z <= (x >= 30 && x <= 54 ? 37 : 33); z++) {
+                int dx = Math.abs(x - 42);
+                int dz = Math.abs(z - 19);
+                int h = dx > 15 ? 19 : VAULT - (int) Math.round(3.5 * (dx * dx / 225.0 + dz * dz / 361.0));
+                double crown = Math.hypot(dx, dz);
+                fill(x, y + h, z, x, y + VAULT, z, crown <= 5.3 ? SKY : crown <= 6.4 ? TRIM
+                        : dx == dz || dx == 0 || dz == 0 ? GLAZE : DARK);
             }
         }
-        for (int x : new int[] {23, 51, 69}) {
-            chandelier(x, y);
+        for (int x : new int[] {27, 57}) arch(true, x, 19, 9, 7, y);
+        for (int z : new int[] {5, 33}) arch(false, z, 42, 11, 9, y);
+        for (int x : new int[] {27, 57}) {
+            for (int z : new int[] {6, 32}) tower(x, y, z);
         }
+        for (int in : new int[] {1, -1}) {
+            for (int x : new int[] {17, 34, 42, 50, 65, 75}) {
+                int z = 19 - in * (x >= 34 && x <= 50 ? 18 : 15);
+                for (int up : new int[] {10, 14}) {
+                    for (int side : new int[] {-2, 0, 2}) {
+                        fill(x + side, y + up, z, x + side, y + up + 2, z,
+                                (x + side + up) % 7 == 0 ? "wb:ministry_office_window" : WINDOW);
+                    }
+                }
+                hearth(x, y, z, in, in == 1 ? "south" : "north");
+            }
+        }
+        endWalls(y);
+        for (int z : new int[] {11, 27}) basin(y, z);
+        CourtReliefs.figures(board, y);
+        bodies(y);
+        gates(y);
+        cafe(y);
         post("ministry_maintenance", 55, y, 14, 120);
         post("ministry_visitor_witch", 22, y, 20, -90);
         post("ministry_visitor_wizard", 47, y, 23, 60);
         post("ministry_auror", 76, y, 15, 90);
     }
 
-    /** The ceiling curves down to the long walls; a gilded rib springs from every pair of pillars. */
-    private void vault(int y) {
-        int[] drop = {6, 4, 3, 2, 1, 1};
-        for (int x = HALL_WEST; x <= EAST; x++) {
-            boolean rib = Math.floorMod(x - 12, 10) == 0 || Math.floorMod(x - 12, 10) == 9;
-            for (int z = NORTH_WALL + 1; z < SOUTH_WALL; z++) {
-                int edge = Math.min(z - NORTH_WALL - 1, SOUTH_WALL - 1 - z);
-                int down = edge < drop.length ? drop[edge] : 0;
-                for (int k = 0; k < down; k++) {
-                    put(x, y + VAULT - 1 - k, z, rib ? TRIM : SKY);
-                }
-                if (rib) {
-                    put(x, y + VAULT - 1 - down, z, TRIM);
+    /** Three-deep voussoirs, with a projecting glazed course on each face. */
+    private void arch(boolean east, int axis, int mid, int radius, int spring, int y) {
+        for (int i = -radius; i <= radius; i++) {
+            int underside = spring + (int) Math.round(Math.sqrt(radius * radius - i * i));
+            for (int depth = -2; depth <= 2; depth++) {
+                int x = east ? axis + depth : mid + i;
+                int z = east ? mid + i : axis + depth;
+                if (Math.abs(depth) < 2) fill(x, y + underside, z, x, y + VAULT, z, GLAZE);
+                put(x, y + underside, z, i == 0 ? TRIM : JADE);
+                put(x, y + underside + 1, z, BLACK);
+                put(x, y + underside + 2, z, JADE);
+            }
+        }
+    }
+
+    private void tower(int x, int y, int z) {
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                double r = Math.hypot(dx, dz);
+                if (r > 5.7) continue;
+                for (int up = 0; up <= VAULT; up++) {
+                    int course = (up - 7) % 5;
+                    boolean belt = up >= 7 && course == 0;
+                    if (r > (up < 6 ? 4.1 : up == 6 ? 5.2 : belt ? 5.7 : 5.49)) continue;
+                    String material = up == 6 ? TRIM : belt || up == 1 || up == 5 ? JADE : GLAZE;
+                    if (up >= 7 && up < 22 && !belt && r >= 4.4) {
+                        int pane = Math.min(Math.abs(dx), Math.abs(dz));
+                        material = course == 4 || pane % 3 == 2 ? OXBLOOD
+                                : (x + z + dx + dz + up / 5) % 6 == 0 ? "wb:ministry_office_window" : WINDOW;
+                    }
+                    put(x + dx, y + up, z + dz, material);
                 }
             }
         }
     }
 
-    private void longWall(int y, int z, int in) {
-        fill(HALL_WEST, y, z, EAST, y + VAULT - 1, z, DARK);
-        fill(HALL_WEST, y, z, EAST, y, z, GILDED);
-        fill(HALL_WEST, y + 8, z, EAST, y + 8, z, TRIM);
-        fill(HALL_WEST, y + 16, z, EAST, y + 16, z, TRIM);
-        for (int x = 12; x <= EAST; x += 10) {
-            for (int q : new int[] {0, 9}) {
-                if (x + q <= EAST) {
-                    fill(x + q, y + 1, z + in, x + q, y + 16, z + in, PILLAR);
-                    put(x + q, y, z + in, GILDED);
-                }
-            }
-            for (int q : new int[] {2, 3, 6, 7}) {
-                if (x + q <= EAST) {
-                    fill(x + q, y + 10, z, x + q, y + 14, z, "wb:ministry_office_window");
+    /** The figures are only models; what a visitor bumps into stands inside them, wherever no model has its cell. */
+    private void bodies(int y) {
+        int[][] boxes = {{42, 10, 43, 13, 8}, {41, 8, 41, 10, 5}, {42, 25, 43, 30, 4}, {42, 25, 43, 26, 6}, {40, 28, 40, 29, 3},
+                {40, 25, 40, 25, 2}};
+        for (int[] b : boxes) {
+            for (int x = b[0]; x <= b[2]; x++) {
+                for (int z = b[1]; z <= b[3]; z++) {
+                    for (int up = 0; up < b[4]; up++) {
+                        board.putIfAir(x, y + 2 + up, z, "barrier");
+                    }
                 }
             }
         }
-        String facing = in > 0 ? "south" : "north";
-        for (int x : new int[] {17, 27, 37, 47, 57, 67}) {
-            hearth(x, y, z, in, facing);
+    }
+
+    private void basin(int y, int z) {
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                double r = Math.hypot(dx, dz);
+                if (r > 5.2) continue;
+                int x = 42 + dx;
+                int row = z + dz;
+                put(x, y - 1, row, r <= 4.18 ? "wb:gilt_mosaic_floor" : BLACK);
+                put(x, y, row, r > 4.18 ? GILDED : r <= 3.05 ? BLACK : "water[level=0]");
+                if (r <= 3.05) put(x, y + 1, row, GILDED);
+            }
         }
     }
 
@@ -681,8 +736,8 @@ public final class MinistryBlueprint {
         fill(x - 2, y + 5, z, x + 2, y + 5, z, GREEN);
         fill(x - 1, y, z, x + 1, y + 3, z, AIR);
         put(x, y, z, "wb:floo_grate[facing=" + facing + ",fuel=true,fire=warm]");
-        put(x - 3, y, z + in, "wb:green_flame_lantern[hanging=false]");
-        put(x + 3, y, z + in, "wb:green_flame_lantern[hanging=false]");
+        fill(x - 3, y + 6, z, x + 3, y + 8, z, GLAZE);
+        CourtReliefs.grille(board, x, y, z, in);
         hearths.add(new Hearth(x, y, z, facing));
     }
 
@@ -723,38 +778,18 @@ public final class MinistryBlueprint {
         }
     }
 
-    private void fountain(int y) {
-        for (int dx = -6; dx <= 6; dx++) {
-            for (int dz = -6; dz <= 6; dz++) {
-                double r = Math.hypot(dx, dz);
-                if (r <= 6.3) {
-                    put(FOUNTAIN_X + dx, y, FOUNTAIN_Z + dz, r > 5.2 ? GILDED : "water[level=0]");
-                    put(FOUNTAIN_X + dx, y - 1, FOUNTAIN_Z + dz, r > 5.2 ? BLACK : "wb:gilt_mosaic_floor");
-                }
-            }
-        }
-        fill(FOUNTAIN_X - 2, y, FOUNTAIN_Z - 2, FOUNTAIN_X + 2, y, FOUNTAIN_Z + 2, BLACK);
-        fill(FOUNTAIN_X - 1, y + 1, FOUNTAIN_Z - 1, FOUNTAIN_X + 1, y + 1, FOUNTAIN_Z + 1, GILDED);
-        // The three tall figures reach from one block below their own up to one above it.
-        put(FOUNTAIN_X, y + 3, FOUNTAIN_Z, "wb:fountain_wizard[facing=west]");
-        put(FOUNTAIN_X - 2, y + 2, FOUNTAIN_Z - 2, "wb:fountain_witch[facing=west]");
-        put(FOUNTAIN_X - 2, y + 2, FOUNTAIN_Z + 2, "wb:fountain_centaur[facing=west]");
-        put(FOUNTAIN_X + 2, y + 1, FOUNTAIN_Z - 2, "wb:fountain_goblin[facing=west]");
-        put(FOUNTAIN_X + 2, y + 1, FOUNTAIN_Z + 2, "wb:fountain_elf[facing=west]");
-    }
-
     /** Golden gates across the hall, open in the middle, and the desk where wands are weighed. */
     private void gates(int y) {
-        fill(GATE_X, y, 5, GATE_X, y + 7, 33, BARS);
-        fill(GATE_X, y + 8, 5, GATE_X, y + 8, 33, TRIM);
-        fill(GATE_X, y, 17, GATE_X, y + 5, 21, AIR);
-        for (int z : new int[] {5, 11, 16, 22, 27, 33}) {
+        fill(GATE_X, y, 5, GATE_X, y + 6, 33, BARS);
+        fill(GATE_X, y + 7, 5, GATE_X, y + 7, 33, TRIM);
+        fill(GATE_X, y, 16, GATE_X, y + 6, 22, AIR);
+        for (int z : new int[] {5, 11, 15, 23, 27, 33}) {
             fill(GATE_X, y, z, GATE_X, y + 8, z, GILDED);
         }
         for (int x = 72; x <= 75; x++) {
             put(x, y, 12, "wb:refectory_table[facing=north]");
         }
-        put(72, y + 1, 12, "wb:gringotts_scales[facing=south]");
+        put(72, y + 1, 12, "wb:ministry_wand_balance[facing=south]");
         put(74, y + 1, 12, "wb:scroll_pile[facing=north,count=3]");
         put(75, y + 1, 12, "wb:wand_stand[facing=south]");
         put(71, y, 12, "wb:refectory_table[facing=north]");
@@ -781,20 +816,6 @@ public final class MinistryBlueprint {
             put(x + 1, y, 13, "wb:academy_chair[facing=west]");
         }
         post("ministry_cafe_witch", 64, y, 7, 0);
-    }
-
-    private void chandelier(int x, int y) {
-        for (int up = y + 14; up < y + VAULT; up++) {
-            put(x, up, 19, "iron_chain[axis=y]");
-        }
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                put(x + dx, y + 13, 19 + dz, TRIM);
-                if (dx != 0 && dz != 0) {
-                    put(x + dx, y + 12, 19 + dz, LAMP);
-                }
-            }
-        }
     }
 
     // ---- level nine
@@ -876,12 +897,9 @@ public final class MinistryBlueprint {
                 if (x == 41) {
                     continue;
                 }
-                for (int tier = 0; tier < 4; tier++) {
-                    put(x, y + tier * 2, z, "polished_blackstone_slab[type=top]");
-                    if ((x * 13 + z * 5 + tier * 7) % 9 != 0 && tier < 4) {
-                        String ball = (x + z + tier) % 3 == 0 ? "wb:crystal_ball" : "wb:crystal_ball_smoky";
-                        put(x, y + tier * 2 + 1, z, ball + "[facing=south]");
-                    }
+                for (int tier = 0; tier < 8; tier++) {
+                    String shelf = tier % 3 == 1 && x % 2 == 0 ? "wb:prophecy_shelf_banded" : "wb:prophecy_shelf";
+                    put(x, y + tier, z, shelf + (z < ROUND_Z ? "[facing=south]" : "[facing=north]"));
                 }
             }
         }

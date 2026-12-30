@@ -16,7 +16,7 @@ public final class Board {
 
     public static final int WIDTH = 102;
     public static final int HEIGHT = 128;
-    public static final int DEPTH = 42;
+    public static final int DEPTH = 82;
     public static final short UNTOUCHED = 0;
     static final String AIR = "air";
 

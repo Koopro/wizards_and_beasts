@@ -4,6 +4,9 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.heritage.Heritage;
 import at.koopro.wizardsandbeasts.heritage.HeritageAPI;
 import at.koopro.wizardsandbeasts.heritage.HeritageVariant;
+import at.koopro.wizardsandbeasts.ministry.building.DepartmentWings;
+import at.koopro.wizardsandbeasts.client.ministry.gui.LiftScreen;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import at.koopro.wizardsandbeasts.ministry.building.MinistryBuilding;
 import at.koopro.wizardsandbeasts.ministry.building.MinistryBuildingData;
 import at.koopro.wizardsandbeasts.ministry.building.MinistryLifts;
@@ -25,6 +28,7 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
+import at.koopro.wizardsandbeasts.registry.FurnitureBlocks;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -78,8 +82,10 @@ public final class MinistryWalkCapture {
 
     private record Step(String shot, int ticks, Consumer<ServerPlayer> server) {}
 
-    private static final List<Step> SCRIPT = script();
+    private static final List<Step> SCRIPT = new ArrayList<>(script());
     private static boolean opened;
+    private static boolean verifiedProbe;
+    private static String lastPrompt = "";
     private static int stage;
     private static int wait;
     private static int step;
@@ -87,7 +93,403 @@ public final class MinistryWalkCapture {
 
     private MinistryWalkCapture() {}
 
+    // Optional real-input court route. Camera-only inspections come after the walk.
+    private static Vec3 target;
+    private static int walkTicks;
+
+    private static void walk(List<Step> steps, double x, double z) {
+        steps.add(new Step("", 10, p -> Minecraft.getInstance().execute(() -> {
+            target = new Vec3(x + .5, 0, z + .5);
+            walkTicks = 0;
+        })));
+    }
+
+    private static void face(List<Step> steps, String name, float yaw, float pitch) {
+        steps.add(new Step("", 23, p -> Minecraft.getInstance().execute(() -> {
+            var player = Minecraft.getInstance().player;
+            player.setYRot(yaw);
+            player.setXRot(pitch);
+        })));
+        steps.add(new Step(name, 3, p -> {}));
+    }
+
+    private static void click(BlockPos pos, Direction side) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos).relative(side, .45), side, pos, false)));
+    }
+
+    private static List<Step> courtWalk() {
+        List<Step> steps = new ArrayList<>();
+        if ("study".equals(System.getenv("WB_MINISTRY_COURT"))) {
+            steps.add(new Step("", 22, p -> {
+                p.setGameMode(GameType.CREATIVE);
+                chooseHeritage(p);
+                Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.fov().set(70));
+            }));
+            look(steps, "door", 51.4, 17, 18.5, 90, -11, 90);
+            look(steps, "aisle", 46.5, 17, 18.5, 90, -7, 42);
+            look(steps, "rack", 45.4, 17.45, 16.65, 144, -5, 42);
+            look(steps, "band", 46.48, 17.08, 15.65, 178, 8, 42);
+            look(steps, "chair", 56.9, 3, 17.6, -29, 11, 50);
+            look(steps, "hearing", 58.5, 3, 25.5, 180, 0, 40);
+            look(steps, "desk", 61.5, 86, 16.4, 180, 9, 45);
+            look(steps, "memo-detail", 62.55, 87.6, 14.85, 142, 41, 32);
+            look(steps, "gallery", 46.5, 17, 18.5, 90, 0, 40);
+            steps.add(new Step("", 25, p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(
+                        at.koopro.wizardsandbeasts.registry.FurnitureBlocks.MINISTRY_MEMO.get()));
+            }));
+            steps.add(new Step("held-first", 20, p -> {}));
+            steps.add(new Step("", 12, p -> Minecraft.getInstance().execute(() ->
+                    Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT))));
+            steps.add(new Step("held-third", 20, p -> {}));
+            steps.add(new Step("", 12, p -> Minecraft.getInstance().execute(() -> {
+                var mc = Minecraft.getInstance();
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            })));
+            steps.add(new Step("held-inventory", 18, p -> {}));
+            steps.add(new Step("", 180, p -> {
+                p.setGameMode(GameType.CREATIVE);
+                Minecraft.getInstance().execute(() -> Minecraft.getInstance().reloadResourcePacks());
+            }));
+            look(steps, "rack-reloaded", 45.4, 17.45, 16.65, 144, -5, 42);
+            look(steps, "chair-reloaded", 56.9, 3, 17.6, -29, 11, 40);
+            look(steps, "memo-reloaded", 61.5, 86, 16.4, 180, 9, 35);
+            return List.copyOf(steps);
+        }
+        if ("fountain".equals(System.getenv("WB_MINISTRY_COURT"))) {
+            steps.add(new Step("", 22, p -> {
+                p.setGameMode(GameType.CREATIVE);
+                chooseHeritage(p);
+            }));
+            look(steps, "court_arrival", 9.5, 27, 19.5, -90, -10, 100);
+            look(steps, "court_figures", 29.5, 28, 19.5, -90, -12, 60);
+            look(steps, "court_mages", 34.5, 28, 17.5, -128, -14, 60);
+            look(steps, "court_beings", 34.5, 28, 21.5, -55, -8, 60);
+            look(steps, "court_pool", 36.5, 31, 29.5, -112, 22, 60);
+            look(steps, "court_dome", 38.5, 27, 19.5, -90, -62, 60);
+            look(steps, "court_back", 60.5, 29, 19.5, 90, -8, 60);
+            return List.copyOf(steps);
+        }
+        if (surveyOnly()) {
+            steps.add(new Step("", 90, p -> {
+                var world = p.level().getServer().getLevel(MinistryBuilding.LEVEL);
+                p.teleportTo(world, 49.5, 27, 19.5, Set.of(), 0, 0, false);
+            }));
+        }
+        boolean props = "props".equals(System.getenv("WB_MINISTRY_COURT"));
+        if (!props) steps.add(new Step("", 40, MinistryWalkCapture::survey));
+        if ("restart".equals(System.getenv("WB_MINISTRY_COURT")) && System.getenv("WB_MINISTRY_PROPS") != null) {
+            steps.add(new Step("", 20, MinistryWalkCapture::propStudy));
+            return List.copyOf(steps);
+        }
+        if ("rooms".equals(System.getenv("WB_MINISTRY_COURT"))) {
+            steps.add(new Step("", 35, p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                chooseHeritage(p);
+                p.teleportTo(p.level().getServer().getLevel(MinistryBuilding.LEVEL), 49.5, 94, 30.5, Set.of(), 0, 0, false);
+            }));
+            addVisits(steps);
+            return List.copyOf(steps);
+        }
+        if (surveyOnly()) {
+            steps.add(new Step("", 40, MinistryWalkCapture::logStaff));
+            return List.copyOf(steps);
+        }
+        steps.add(new Step("", 140, MinistryWalkCapture::findBox));
+        steps.add(new Step("", 70, p -> atBox(p, 3, 0, 0)));
+        steps.add(new Step("street", 5, p -> {}));
+        steps.add(new Step("", 35, p -> click(box(p), MinistryBuildingData.get(p.level().getServer()).boxFacing())));
+        steps.add(new Step("telephone", 3, p -> {}));
+        steps.add(new Step("", 125, p -> Minecraft.getInstance().execute(MinistryWalkCapture::dial)));
+        steps.add(new Step("", 30, p -> {
+            logArrival(p);
+            if (p.level().dimension() != MinistryBuilding.LEVEL) {
+                LOGGER.error("Ministry walk: telephone failed");
+                Minecraft.getInstance().execute(() -> Minecraft.getInstance().stop());
+                return;
+            }
+            p.setGameMode(GameType.SURVIVAL);
+        }));
+        face(steps, "arrival", -90, -14);
+        if (props) {
+            steps.add(new Step("", 40, MinistryWalkCapture::survey));
+            steps.add(new Step("", 20, MinistryWalkCapture::propStudy));
+            returnFromStudy(steps);
+            return List.copyOf(steps);
+        }
+        walk(steps, 16, 19);
+        face(steps, "hearth", 184, -9);
+        face(steps, "arch", -90, -19);
+        walk(steps, 28, 19);
+        face(steps, "court", -90, -12);
+        face(steps, "wizard", -124, -13);
+        face(steps, "centaur", -59, -10);
+        walk(steps, 46, 19);
+        face(steps, "tower", -137, -34);
+        walk(steps, 65, 19);
+        face(steps, "gate", -90, -7);
+        walk(steps, 91, 19);
+        face(steps, "landing", -90, 0);
+        walk(steps, 96, 19);
+        steps.add(new Step("", 24, p -> click(new BlockPos(96, 28, 18), Direction.SOUTH)));
+        steps.add(new Step("panel", 5, p -> {}));
+        steps.add(new Step("", 95, p -> Minecraft.getInstance().execute(() -> {
+            if (Minecraft.getInstance().screen instanceof LiftScreen screen) {
+                screen.keyPressed(new KeyEvent(GLFW.GLFW_KEY_2, 0, 0));
+            } else LOGGER.error("Ministry walk: missing lift screen");
+        })));
+        steps.add(new Step("", 8, p -> LOGGER.info("Ministry walk: lift arrival {}", p.position())));
+        walk(steps, 92, 19);
+        walk(steps, 92, 24);
+        walk(steps, 49, 24);
+        face(steps, "gallery", 0, -6);
+        walk(steps, 49, 30);
+        face(steps, "branch", 90, -5);
+        addVisits(steps);
+        position(steps, 96, MinistryBlueprint.floor(7), 19, 90);
+        steps.add(new Step("", 60, p -> LOGGER.info("Ministry walk: lift to nine {}", MinistryLifts.call(p, 9))));
+        walk(steps, 92, 19);
+        walk(steps, 92, 18);
+        walk(steps, 85, 18);
+        face(steps, "court_stairs", 0, 29);
+        walk(steps, 85, 35);
+        walk(steps, 58, 35);
+        face(steps, "court_cells", 100, 0);
+        walk(steps, 58, 31);
+        steps.add(new Step("", 14, p -> click(new BlockPos(58, 3, 29), Direction.SOUTH)));
+        walk(steps, 58, 26);
+        face(steps, "court_ten", 180, -10);
+        position(steps, 71, 17, 18, 90);
+        steps.add(new Step("", 14, p -> click(new BlockPos(68, 17, 18), Direction.EAST)));
+        walk(steps, 60, 18);
+        face(steps, "black_doors", 112, -5);
+        steps.add(new Step("", 8, p -> p.setGameMode(GameType.CREATIVE)));
+        look(steps, "prophecies", 50.5, 17, 18.5, 90, -12, 28);
+        look(steps, "time", 60.5, 17, 28.5, 0, -8, 28);
+        look(steps, "veil", 28.5, 17, 18.5, 90, 6, 28);
+        returnFromStudy(steps);
+        return List.copyOf(steps);
+    }
+
+    /** Or the choice of a heritage opens again in every new dimension, over whatever is to be seen. */
+    private static void chooseHeritage(ServerPlayer p) {
+        if (!HeritageAPI.hasHeritageSelected(p)) {
+            HeritageAPI.commit(p, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
+        }
+    }
+
+    private static void returnFromStudy(List<Step> steps) {
+        steps.add(new Step("", 30, MinistryWalkCapture::logStaff));
+        steps.add(new Step("", 40, MinistryWalkCapture::toTheBox));
+        steps.add(new Step("", 90, p -> click(MinistryBuilding.pos(MinistryBuilding.blueprint().spot("box")), Direction.EAST)));
+        steps.add(new Step("", 10, p -> LOGGER.info("Ministry walk: return {} {}, expected {}",
+                p.level().dimension().identifier(), p.blockPosition(),
+                box(p).relative(MinistryBuildingData.get(p.level().getServer()).boxFacing()))));
+        steps.add(new Step("returned", 4, p -> {}));
+    }
+
+    private static void propStudy(ServerPlayer player) {
+        ServerLevel level = player.level().getServer().getLevel(MinistryBuilding.LEVEL);
+        List<Step> shots = new ArrayList<>();
+        // Observe without altering the surveyed blocks, even when the window receives clicks.
+        player.setGameMode(GameType.SPECTATOR);
+        Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.fov().set(70));
+        propView(shots, "sconce", 47.5, 104.8, 7.6, Direction.NORTH);
+        propView(shots, "desk", 50, 103.02, 11.5, Direction.NORTH);
+        propView(shots, "balance", 72.5, 28.5, 12.5, Direction.NORTH);
+        for (var piece : DepartmentWings.plan(level, level.getSeed())) {
+            if (!piece.room()) continue;
+            var in = piece.inward();
+            double[] local = switch (piece.name()) {
+                case "decree_press" -> new double[]{3, 5, 1.0};
+                case "evidence_vault" -> new double[]{-4, 5, 1.6};
+                case "egg_nursery" -> new double[]{-.5, 10, 1.6};
+                case "border_maps" -> new double[]{-4, 5, 1.1};
+                case "broom_repairs" -> new double[]{-.5, 6, 1};
+                case "trophy_store" -> new double[]{0, 10, 1.7};
+                default -> null;
+            };
+            if (local == null) continue;
+            var side = in.getCounterClockWise();
+            var pos = piece.door().relative(in, (int)local[1]);
+            double x = pos.getX() + .5 + local[0] * side.getStepX();
+            double z = pos.getZ() + .5 + local[0] * side.getStepZ();
+            propView(shots, piece.name(), x, MinistryBlueprint.floor(piece.level()) + local[2], z, in);
+        }
+        if ("props".equals(System.getenv("WB_MINISTRY_COURT"))) {
+            shots.add(new Step("", 200, p -> Minecraft.getInstance().execute(() -> Minecraft.getInstance().reloadResourcePacks())));
+            look(shots, "balance_reload", 72.5, 28, 14.3, 180, 31, 35);
+            look(shots, "desk_reload", 50, 102.65, 14.4, 180, 22, 35);
+            look(shots, "gallery_props", 46.5, 27, 18.5, 90, 0, 40);
+            shots.add(new Step("", 25, p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                var fixtures = List.of(FurnitureBlocks.MINISTRY_WAND_BALANCE, FurnitureBlocks.MINISTRY_LEAF_SCONCE,
+                        FurnitureBlocks.MINISTRY_CLERK_DESK, FurnitureBlocks.MINISTRY_SEAL_PRESS,
+                        FurnitureBlocks.MINISTRY_EVIDENCE_CASE, FurnitureBlocks.MINISTRY_INCUBATOR,
+                        FurnitureBlocks.MINISTRY_MAP_STAND, FurnitureBlocks.MINISTRY_BROOM_BENCH,
+                        FurnitureBlocks.MINISTRY_TROPHY_DISPLAY);
+                for (int i = 0; i < fixtures.size(); i++) {
+                    p.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(fixtures.get(i).get()));
+                }
+                p.getInventory().setSelectedSlot(0);
+            }));
+            shots.add(new Step("held-first", 20, p -> {}));
+            shots.add(new Step("", 15, p -> Minecraft.getInstance().execute(() ->
+                    Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT))));
+            shots.add(new Step("held-third", 20, p -> {}));
+            shots.add(new Step("", 12, p -> Minecraft.getInstance().execute(() -> {
+                var mc = Minecraft.getInstance();
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            })));
+            shots.add(new Step("held-inventory", 18, p -> {}));
+            shots.add(new Step("", 8, p -> p.setGameMode(GameType.CREATIVE)));
+        }
+        Minecraft.getInstance().execute(() -> SCRIPT.addAll(step + 1, shots));
+    }
+
+    private static void propView(List<Step> shots, String name, double x, double y, double z, Direction in) {
+        var side = in.getClockWise();
+        for (boolean detail : new boolean[]{false, true}) {
+            double back = detail ? 1.55 : 3.65;
+            double offset = detail ? .67 : -.4;
+            double up = detail ? .85 : 1.2;
+            look(shots, name + (detail ? "_close" : "_room"),
+                    x - back * in.getStepX() + offset * side.getStepX(), y + up - 1.62,
+                    z - back * in.getStepZ() + offset * side.getStepZ(),
+                    in.toYRot() - (float)Math.toDegrees(Math.atan2(offset, back)),
+                    (float)Math.toDegrees(Math.atan2(up, Math.hypot(back, offset))), detail ? 20 : 37);
+        }
+    }
+
+    private static void addVisits(List<Step> steps) {
+        // Insert exact room approaches after the server has resolved the disposable world's pools.
+        steps.add(new Step("", 10, p -> {
+            List<Step> visits = new ArrayList<>();
+            var plan = DepartmentWings.plan(p.level(), p.level().getSeed());
+            for (int floor : new int[]{2, 1, 3, 4, 5, 6, 7}) {
+                int y = MinistryBlueprint.floor(floor);
+                if (floor != 2) {
+                    int x = DepartmentWings.gallery(p.level().getSeed(), floor) || floor % 2 == 1 ? 49 : 38;
+                    position(visits, x, y, 28, 0);
+                    face(visits, "hall_" + floor, 0, -5);
+                }
+                for (var piece : plan) {
+                    if (!piece.room() || piece.level() != floor) continue;
+                    var start = piece.door().relative(piece.inward().getOpposite(), 2);
+                    var stop = piece.door().relative(piece.inward(), 1);
+                    float yaw = piece.inward().toYRot();
+                    position(visits, start.getX(), y, start.getZ(), yaw);
+                    walk(visits, stop.getX(), stop.getZ());
+                    face(visits, "room_" + floor + "_" + piece.name(), yaw, piece.bounds().getYSpan() > 8 ? -14 : -4);
+                    if (piece.name().equals("habitat_maps") || piece.name().equals("broom_repairs")
+                            || piece.name().equals("trophy_store") || piece.name().equals("portkey_routes")) {
+                        var side = stop.relative(piece.inward().getClockWise(), 3);
+                        visits.add(new Step("", 4, player -> player.setGameMode(GameType.CREATIVE)));
+                        look(visits, "detail_" + piece.name(), side.getX() + .5, y + 2.45, side.getZ() + .5,
+                                yaw - 25, 16, 22);
+                        visits.add(new Step("", 6, player -> player.setGameMode(GameType.SURVIVAL)));
+                    }
+                    visits.add(new Step("", 3, player -> LOGGER.info("Ministry walk: inspected {} at {} in {}",
+                            piece.name(), player.blockPosition(), piece.bounds())));
+                }
+            }
+            Minecraft.getInstance().execute(() -> SCRIPT.addAll(step + 1, visits));
+        }));
+    }
+
+    private static void position(List<Step> steps, int x, int y, int z, float yaw) {
+        steps.add(new Step("", 18, p -> p.teleportTo(p.level(), x + 0.5, y, z + 0.5, Set.of(), yaw, 0, false)));
+    }
+
+    private static boolean surveyOnly() {
+        String mode = System.getenv("WB_MINISTRY_COURT");
+        return "survey".equals(mode) || "restart".equals(mode);
+    }
+
+    /** Export the installed floors, not the pre-placement diagram. */
+    private static void survey(ServerPlayer p) {
+        ServerLevel level = p.level().getServer().getLevel(MinistryBuilding.LEVEL);
+        var directory = Minecraft.getInstance().gameDirectory.toPath().resolve("screenshots/ministry_walk");
+        var rows = new ArrayList<String>();
+        if (System.getenv("WB_MINISTRY_PROPS") != null) {
+            for (var fixed : List.of(new BlockPos(47,104,7), new BlockPos(53,104,7), new BlockPos(49,102,11),
+                    new BlockPos(50,102,11), new BlockPos(72,28,12))) {
+                rows.add("fixture " + fixed + " " + level.getBlockState(fixed));
+            }
+        }
+        for (var piece : DepartmentWings.plan(level, level.getSeed())) {
+            if (piece.room()) {
+                BlockPos centre = piece.door();
+                String actual = level.getBlockEntity(piece.plaque()) instanceof SignBlockEntity plaque
+                        ? plaque.getFrontText().getMessage(1, false).getString() + "_" + plaque.getFrontText().getMessage(2, false).getString()
+                        : "missing";
+                LOGGER.info("Ministry walk: wing {} {} {} / {}", piece.level(), centre.getX(), piece.name(), actual);
+                rows.add("room " + piece.level() + " " + centre + " " + actual + " " + piece.bounds());
+            }
+        }
+        for (int i = 1; i <= 7; i++) {
+            for (int x = 13; x <= 98; x++) {
+                for (int z = 6; z <= 81; z++) {
+                    var pos = new BlockPos(x, MinistryBlueprint.floor(i), z);
+                    rows.add(i + " " + x + " " + z + " " + level.getBlockState(pos.below()) + " "
+                            + level.getBlockState(pos) + " " + level.getBlockState(pos.above()));
+                }
+            }
+        }
+        try {
+            Files.createDirectories(directory);
+            boolean restart = "restart".equals(System.getenv("WB_MINISTRY_COURT"));
+            Files.write(directory.resolve("floor-" + level.getSeed() + (restart ? "-restart" : "") + ".txt"), rows);
+            if (!restart) {
+                Path save = p.level().getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).normalize();
+                Files.writeString(save.resolve("ministry-probe.txt"), Long.toString(level.getSeed()));
+                Files.writeString(directory.resolve("disposable.txt"), save.getFileName().toString());
+            }
+        } catch (IOException e) {
+            LOGGER.error("Ministry walk: survey failed", e);
+        }
+    }
+
+    private static int frameIndex;
+
+    private static void move(Minecraft mc) {
+        if (System.getenv("WB_MINISTRY_FRAMES") != null && walkTicks % 4 == 0 && frameIndex < 260) {
+            Path frame = mc.gameDirectory.toPath().resolve("screenshots/ministry_walk/frames")
+                    .resolve(String.format(java.util.Locale.ROOT, "%04d.png", frameIndex++));
+            Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> Util.ioPool().execute(() -> {
+                try (image) {
+                    Files.createDirectories(frame.getParent());
+                    image.writeToFile(frame);
+                } catch (IOException e) {
+                    LOGGER.error("Ministry walk: frame", e);
+                }
+            }));
+        }
+        double dx = target.x - mc.player.getX(), dz = target.z - mc.player.getZ();
+        boolean moving = Math.hypot(dx, dz) > .27 && ++walkTicks < 600;
+        mc.options.keyUp.setDown(moving);
+        if (!moving) {
+            LOGGER.info("Ministry walk: reached {} in {} ticks, client {}", target, walkTicks, mc.player.position());
+            target = null;
+            if (walkTicks >= 600) {
+                LOGGER.error("Ministry walk: blocked");
+                mc.stop();
+            }
+            return;
+        }
+        mc.player.setYRot((float) Math.toDegrees(Math.atan2(-dx, dz)));
+        mc.player.setXRot(0);
+    }
+
+
+
     private static List<Step> script() {
+        if (System.getenv("WB_MINISTRY_COURT") != null) return courtWalk();
         List<Step> steps = new ArrayList<>();
         steps.add(new Step("", 160, MinistryWalkCapture::findBox));
         steps.add(new Step("", 60, p -> atBox(p, 8, 3, 2.5)));
@@ -191,6 +593,7 @@ public final class MinistryWalkCapture {
             ServerLevel pocket = p.level().getServer().getLevel(MinistryBuilding.LEVEL);
             if (pocket != null) {
                 hover(p);
+                if (p.isSpectator() && System.getenv("WB_MINISTRY_PROPS") != null) studyAngles = new float[]{yaw, pitch};
                 p.teleportTo(pocket, x, y, z, Set.of(), yaw, pitch, false);
             }
         }));
@@ -212,10 +615,7 @@ public final class MinistryWalkCapture {
         MinecraftServer server = p.level().getServer();
         ServerLevel level = server.overworld();
         p.setGameMode(GameType.CREATIVE);
-        if (!HeritageAPI.hasHeritageSelected(p)) {
-            // Or the choice of a heritage opens again in every new dimension, over the ride down.
-            HeritageAPI.commit(p, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
-        }
+        chooseHeritage(p);
         level.setDayTime(6000);
         BlockPos near = MinistryBuilding.locateBox(server);
         LOGGER.info("Ministry walk: letters say {}, module on {}", MinistryBuilding.directions(server).getString(),
@@ -354,10 +754,40 @@ public final class MinistryWalkCapture {
         var rules = new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures());
         stage = 1;
         wait = 200;
+        if ("restart".equals(System.getenv("WB_MINISTRY_COURT"))) {
+            try {
+                Path dir = mc.gameDirectory.toPath();
+                String probe = Files.readString(dir.resolve("screenshots/ministry_walk/disposable.txt"));
+                if (!probe.matches("ministry_walk_[0-9a-f]+") || !Long.toString(seed).equals(
+                        Files.readString(dir.resolve("saves").resolve(probe).resolve("ministry-probe.txt")))) {
+                    throw new IllegalStateException("Expected a disposable Ministry survey from this seed");
+                }
+                verifiedProbe = true;
+                mc.createWorldOpenFlows().openWorld(probe, mc::stop);
+                return;
+            } catch (IOException e) {
+                throw new IllegalStateException("No disposable Ministry survey", e);
+            }
+        }
         mc.createWorldOpenFlows().createFreshLevel(name, new LevelSettings(name, GameType.CREATIVE, false,
                         Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT),
                 new WorldOptions(seed, true, false), WorldPresets::createNormalWorldDimensions, new TitleScreen());
     }
+
+    @SubscribeEvent
+    public static void protectStudy(ClientTickEvent.Pre event) {
+        if (!ENABLED || stage != 2 || System.getenv("WB_MINISTRY_PROPS") == null) return;
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || mc.screen != null || !mc.player.isSpectator()) return;
+        mc.options.keyAttack.setDown(false);
+        while (mc.options.keyAttack.consumeClick()) { /* drain clicks while the survey owns the camera */ }
+        if (studyAngles != null) {
+            mc.player.setYRot(studyAngles[0]);
+            mc.player.setXRot(studyAngles[1]);
+        }
+    }
+
+    private static volatile float[] studyAngles;
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
@@ -367,6 +797,22 @@ public final class MinistryWalkCapture {
         Minecraft mc = Minecraft.getInstance();
         MinecraftServer server = mc.getSingleplayerServer();
         if (mc.player == null || server == null) {
+            if (verifiedProbe && mc.screen != null && !(mc.screen instanceof TitleScreen)) {
+                String prompt = mc.screen.getClass().getSimpleName() + " " + mc.screen.getTitle().getString();
+                if (!prompt.equals(lastPrompt)) {
+                    lastPrompt = prompt;
+                    LOGGER.info("Ministry walk: reopening disposable survey, screen {}", prompt);
+                }
+                for (var child : List.copyOf(mc.screen.children())) {
+                    if (child instanceof Button button && button.active
+                            && mc.screen.getClass().getSimpleName().equals("BackupConfirmScreen")
+                            && button.getMessage().getString().equalsIgnoreCase("Create Backup and Load")) {
+                        LOGGER.info("Ministry walk: disposable survey prompt {}", button.getMessage().getString());
+                        button.onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+                        break;
+                    }
+                }
+            }
             return;
         }
         if (mc.screen instanceof PauseScreen) {
@@ -381,6 +827,10 @@ public final class MinistryWalkCapture {
                 }
             }
             mc.setScreen(null);
+        }
+        if (target != null) {
+            move(mc);
+            return;
         }
         if (captureThisFrame || --wait > 0) {
             return;
@@ -436,12 +886,12 @@ public final class MinistryWalkCapture {
     private static void begin(Minecraft mc, MinecraftServer server) {
         Step current = SCRIPT.get(step);
         wait = current.ticks();
-        mc.options.hideGui = true;   // the places are the subject, not the HUD and the hand
+        mc.options.hideGui = !current.shot().equals("held-first") && !current.shot().equals("held-inventory");
         if (!current.shot().isEmpty()) {
             return;
         }
         if (mc.screen != null && !(mc.screen instanceof MinistryDescentScreen) && !(mc.screen instanceof BoxDepartureScreen)
-                && !(mc.screen instanceof TelephoneScreen)) {
+                && !(mc.screen instanceof TelephoneScreen) && !(mc.screen instanceof LiftScreen)) {
             mc.setScreen(null);
         }
         var uuid = mc.player.getUUID();

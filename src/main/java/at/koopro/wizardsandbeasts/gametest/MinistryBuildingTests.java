@@ -5,7 +5,10 @@ import at.koopro.wizardsandbeasts.location.LocationPresence;
 import at.koopro.wizardsandbeasts.location.LocationProgression;
 import at.koopro.wizardsandbeasts.location.LocationView;
 import at.koopro.wizardsandbeasts.ministry.building.Courtroom;
+import at.koopro.wizardsandbeasts.ministry.building.DepartmentWings;
+import at.koopro.wizardsandbeasts.floo.FlooNetworkManager;
 import at.koopro.wizardsandbeasts.ministry.building.MinistryBuilding;
+import at.koopro.wizardsandbeasts.ministry.building.MinistryBuildingData;
 import at.koopro.wizardsandbeasts.ministry.building.MinistryLifts;
 import at.koopro.wizardsandbeasts.ministry.building.TelephoneBoxBlock;
 import at.koopro.wizardsandbeasts.ministry.building.blueprint.MinistryBlueprint;
@@ -27,6 +30,7 @@ import at.koopro.wizardsandbeasts.ministry.building.veil.DeathVeilBlock;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import at.koopro.wizardsandbeasts.block.furniture.MinistryFixtureBlock;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -75,6 +79,10 @@ public final class MinistryBuildingTests {
         tests.addAlone("ministry_building_stands_and_is_staffed",
                 "ministry building: drawn blocks stand in the pocket, and everybody is at their post",
                 MinistryBuildingTests::standsAndIsStaffed, 400);
+        tests.addAlone("ministry_building_redrawn_on_an_operators_word",
+                "ministry building: a world with an older layout keeps it until the command, which clears the pocket, draws the "
+                        + "current one and leaves nobody at a post twice",
+                MinistryBuildingTests::redrawnOnWord, 400);
         tests.addAlone("ministry_building_telephone_box",
                 "ministry building: 62442 leads down, a wrong number or a dead line does not, and the box leads back up",
                 MinistryBuildingTests::telephoneBox, 200);
@@ -96,9 +104,53 @@ public final class MinistryBuildingTests {
     private static void standsAndIsStaffed(GameTestHelper helper) {
         ServerLevel pocket = pocket(helper);
         MinistryBlueprint drawing = MinistryBuilding.blueprint();
+        checkWings(pocket);
+        checkFixtures(pocket);
+        check(helper, MinistryBuilding.ensureBuilt(pocket), () -> "second visit failed");
+        for (var fire : drawing.hearths()) {
+            var grate = new BlockPos(fire.x(), fire.y(), fire.z());
+            check(helper, pocket.getBlockEntity(grate) instanceof at.koopro.wizardsandbeasts.block.floo.FlooGrateBlockEntity,
+                    () -> "missing hearth at " + grate);
+            boolean arrival = FlooNetworkManager.get(pocket).findByPos(MinistryBuilding.LEVEL.identifier(), grate) != null;
+            check(helper, arrival == grate.equals(new BlockPos(17, 27, 4)), () -> "wrong Floo registration at " + grate);
+        }
+        for (var at : List.of(new BlockPos(46, 18, 14), new BlockPos(45, 18, 22), new BlockPos(61, 87, 13))) {
+            var expected = at.getY() == 87 ? FurnitureBlocks.MINISTRY_MEMO
+                    : at.getZ() == 14 ? FurnitureBlocks.PROPHECY_SHELF_BANDED : FurnitureBlocks.PROPHECY_SHELF;
+            var state = pocket.getBlockState(at);
+            check(helper, state.is(expected.get()) && pocket.getBlockEntity(at) == null, () -> "wrong static prop at " + at);
+            check(helper, state.getValue(BlockStateProperties.HORIZONTAL_FACING)
+                    == (at.getZ() == 22 ? Direction.NORTH : Direction.SOUTH),
+                    () -> "wrong prop rotation at " + at);
+        }
+        for (int z = 10; z <= 26; z++) {
+            for (int y = 17; y <= 18; y++) {
+                var feet = new BlockPos(41, y, z);
+                check(helper, pocket.isEmptyBlock(feet), () -> "obstructed aisle at " + feet);
+            }
+        }
         BlockPos dock = MinistryBuilding.pos(drawing.spot("dock"));
         check(helper, pocket.getBlockState(dock.north()).is(FurnitureBlocks.CHAINED_CHAIR.get()),
                 () -> "no chained chair before the dock: " + pocket.getBlockState(dock.north()));
+        // Exercise all orientations at the actual destinations and restore the generated state.
+        for (BlockPos at : List.of(dock.north(), new BlockPos(46, 18, 14), new BlockPos(45, 18, 22), new BlockPos(61, 87, 13))) {
+            BlockState original = pocket.getBlockState(at);
+            try {
+                for (Direction face : Direction.Plane.HORIZONTAL) {
+                    BlockState rotated = original.setValue(BlockStateProperties.HORIZONTAL_FACING, face);
+                    pocket.setBlockAndUpdate(at, rotated);
+                    var shape = pocket.getBlockState(at).getCollisionShape(pocket, at);
+                    check(helper, pocket.getBlockState(at) == rotated && !shape.isEmpty()
+                                    && shape.min(Direction.Axis.X) >= 0 && shape.max(Direction.Axis.X) <= 1
+                                    && shape.min(Direction.Axis.Z) >= 0 && shape.max(Direction.Axis.Z) <= 1
+                                    && shape.max(Direction.Axis.Y) <= (at.equals(dock.north()) ? 2 : 1),
+                            () -> "prop exceeds clearance at " + at + " facing " + face);
+                }
+            } finally {
+                pocket.setBlockAndUpdate(at, original);
+            }
+        }
+        check(helper, pocket.isEmptyBlock(dock.north().above()), () -> "blocked chair back");
         check(helper, pocket.getBlockState(MinistryBuilding.pos(drawing.spot("box"))).is(FurnitureBlocks.TELEPHONE_BOX.get()),
                 () -> "no telephone box in the Atrium");
         for (MinistryBlueprint.Cage cage : drawing.cages()) {
@@ -118,6 +170,151 @@ public final class MinistryBuildingTests {
                         && Vec3.atBottomCenterOf(MinistryBuilding.pos(post.at())).distanceTo(somebody.position()) < 4),
                         () -> somebody.roleId() + " left their post: " + somebody.position());
             }
+        });
+    }
+
+    private static void checkFixtures(ServerLevel level) {
+        var fixtures = new java.util.HashMap<BlockPos, net.minecraft.world.level.block.Block>();
+        for (int x : new int[]{47, 53}) fixtures.put(new BlockPos(x, 104, 7), FurnitureBlocks.MINISTRY_LEAF_SCONCE.get());
+        for (int x : new int[]{49, 50}) fixtures.put(new BlockPos(x, 102, 11), FurnitureBlocks.MINISTRY_CLERK_DESK.get());
+        fixtures.put(new BlockPos(72, 28, 12), FurnitureBlocks.MINISTRY_WAND_BALANCE.get());
+        fixtures.forEach((at, block) -> checkFixture(level, at, block, Direction.SOUTH));
+        int count = 0;
+        for (var piece : DepartmentWings.plan(level, level.getSeed())) {
+            if (!piece.room()) continue;
+            var expected = switch (piece.name()) {
+                case "decree_press" -> FurnitureBlocks.MINISTRY_SEAL_PRESS.get();
+                case "evidence_vault" -> FurnitureBlocks.MINISTRY_EVIDENCE_CASE.get();
+                case "egg_nursery" -> FurnitureBlocks.MINISTRY_INCUBATOR.get();
+                case "border_maps" -> FurnitureBlocks.MINISTRY_MAP_STAND.get();
+                case "broom_repairs" -> FurnitureBlocks.MINISTRY_BROOM_BENCH.get();
+                case "trophy_store" -> FurnitureBlocks.MINISTRY_TROPHY_DISPLAY.get();
+                default -> null;
+            };
+            if (expected == null) continue;
+            var b = piece.bounds();
+            for (var at : BlockPos.betweenClosed(b.minX(), b.minY()+1, b.minZ(), b.maxX(), b.minY()+2, b.maxZ())) {
+                if (!level.getBlockState(at).is(expected)) continue;
+                checkFixture(level, at, expected, piece.inward().getOpposite());
+                count++;
+            }
+        }
+        if (count != 12) throw new AssertionError("Expected 12 room fixture cells, found " + count);
+    }
+
+    private static void checkFixture(ServerLevel level, BlockPos at, net.minecraft.world.level.block.Block block, Direction face) {
+        var state = level.getBlockState(at);
+        if (!state.is(block) || state.getValue(BlockStateProperties.HORIZONTAL_FACING) != face
+                || !state.canSurvive(level, at) || level.getBlockEntity(at) != null) {
+            throw new AssertionError("Fixture at " + at + " expected " + block + " facing " + face + ", got " + state);
+        }
+        if (state.getCollisionShape(level, at).max(Direction.Axis.Y) > 1
+                && !level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty()) {
+            throw new AssertionError("Fixture clips ceiling at " + at);
+        }
+        var second = MinistryFixtureBlock.Wide.SECOND;
+        if (state.hasProperty(second)) {
+            boolean right = state.getValue(second);
+            var pair = level.getBlockState(at.relative(right ? face.getCounterClockWise() : face.getClockWise()));
+            if (!pair.is(block) || pair.getValue(second) == right) throw new AssertionError("Unpaired fixture " + at);
+        }
+        for (var rotation : net.minecraft.world.level.block.Rotation.values()) {
+            if (state.rotate(rotation).getValue(BlockStateProperties.HORIZONTAL_FACING) != rotation.rotate(face)) {
+                throw new AssertionError("Rotation mismatch at " + at);
+            }
+        }
+    }
+
+    private static void checkWings(ServerLevel level) {
+        long seed = level.getSeed();
+        var plan = DepartmentWings.plan(level, seed);
+        var names = plan.stream().map(DepartmentWings.Piece::name).toList();
+        if (!names.equals(DepartmentWings.plan(level, seed).stream().map(DepartmentWings.Piece::name).toList())
+                || names.equals(DepartmentWings.plan(level, seed ^ 1).stream().map(DepartmentWings.Piece::name).toList())) {
+            throw new AssertionError("Ministry seed selection");
+        }
+        var unique = new java.util.HashSet<String>();
+        for (int floor = 1; floor <= 7; floor++) {
+            int y = MinistryBlueprint.floor(floor);
+            var queue = new java.util.ArrayDeque<BlockPos>();
+            var reached = new java.util.HashSet<BlockPos>();
+            queue.add(new BlockPos(92, y, 19));
+            while (!queue.isEmpty()) {
+                var feet = queue.removeFirst();
+                if (feet.getX() < 14 || feet.getX() > 93 || feet.getZ() < 11 || feet.getZ() > 81
+                        || !reached.add(feet)) continue;
+                if (!level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                        || !level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
+                        || level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty()) continue;
+                for (var dir : Direction.Plane.HORIZONTAL) queue.add(feet.relative(dir));
+            }
+            for (var piece : plan) {
+                if (piece.level() != floor) continue;
+                var box = piece.bounds();
+                for (var pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                    var state = level.getBlockState(pos);
+                    if (state.is(Blocks.JIGSAW)) throw new AssertionError("unconsumed port " + pos);
+                    if (!state.isAir()) continue;
+                    if (pos.getY() == box.minY() || pos.getY() == box.maxY()) {
+                        throw new AssertionError("missing floor or ceiling " + pos);
+                    }
+                    for (var dir : Direction.Plane.HORIZONTAL) {
+                        var outside = pos.relative(dir);
+                        if (!box.isInside(outside) && outside.getZ() >= 27
+                                && plan.stream().noneMatch(other -> other.bounds().isInside(outside))) {
+                            throw new AssertionError("exposed side " + piece.name() + " at " + pos);
+                        }
+                    }
+                }
+                if (!piece.room()) continue;
+                if (!unique.add(piece.name())) throw new AssertionError("duplicate room " + piece.name());
+                if (!(level.getBlockEntity(piece.plaque()) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign)
+                        || !sign.getFrontText().getMessage(1, false).getString().equalsIgnoreCase(piece.name().split("_")[0])) {
+                    throw new AssertionError("wrong room plaque for " + piece.name());
+                }
+                for (int i = 0; i <= 2; i++) {
+                    var pos = piece.door().relative(piece.inward(), i);
+                    clear(level, pos);
+                    if (!reached.contains(pos)) throw new AssertionError("disconnected room " + piece.name() + " at " + pos);
+                }
+            }
+        }
+        if (unique.size() != 21) throw new AssertionError("missing rooms " + unique);
+    }
+
+    private static void clear(ServerLevel level, BlockPos feet) {
+        if (!level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                || !level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
+                || level.getBlockState(feet.below()).isAir()) throw new AssertionError("blocked route " + feet);
+    }
+
+    private static void redrawnOnWord(GameTestHelper helper) {
+        ServerLevel pocket = pocket(helper);
+        MinistryBuildingData data = MinistryBuildingData.get(pocket.getServer());
+        int posts = MinistryBuilding.blueprint().posts().size();
+        BlockPos left = MinistryBuilding.pos(MinistryBuilding.blueprint().spot("arrival")).east(3);
+        boolean[] redrawn = new boolean[1];
+        WizardTestSupport.atEnd(helper, () -> data.markBuilt(MinistryBuilding.LAYOUT));
+        helper.succeedWhen(() -> {
+            if (!redrawn[0]) {
+                check(helper, staff(pocket).size() == posts, () -> "the staff has not come yet");
+                check(helper, MinistryBuilding.rebuild(pocket) == MinistryBuilding.Rebuild.CURRENT, () -> "redrew the current layout");
+                data.markBuilt(2);
+                for (SettlementNpcEntity somebody : staff(pocket)) {
+                    somebody.removeTag(MinistryBuilding.STAFF_TAG + MinistryBuilding.LAYOUT);
+                    somebody.addTag(MinistryBuilding.STAFF_TAG + 2);
+                }
+                pocket.setBlockAndUpdate(left, Blocks.GOLD_BLOCK.defaultBlockState());
+                check(helper, MinistryBuilding.ensureBuilt(pocket) && pocket.getBlockState(left).is(Blocks.GOLD_BLOCK),
+                        () -> "an older layout was redrawn without being asked");
+                var result = MinistryBuilding.rebuild(pocket);
+                redrawn[0] = true;
+                check(helper, result == MinistryBuilding.Rebuild.DONE, () -> "the redraw ended with " + result);
+            }
+            check(helper, data.built() == MinistryBuilding.LAYOUT && pocket.isEmptyBlock(left), () -> "the old layout still stands");
+            check(helper, staff(pocket).size() == posts, () -> staff(pocket).size() + " people at " + posts + " posts");
+            checkWings(pocket);
+            checkFixtures(pocket);
         });
     }
 

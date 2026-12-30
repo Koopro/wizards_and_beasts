@@ -1,10 +1,24 @@
 # Changelog
 
-> **Status:** Live, updated as work lands · last changed 2026-12-25.
+> **Status:** Live, updated as work lands · last changed 2026-12-30.
 
 All notable changes to this project are documented in this file.
 
 ## [Unreleased]
+
+### The Ministry's fountain court and department wings (2026-12-30)
+
+- **Changed:** the Atrium is a new hall after the film of the fifth book: green glazed tiles, glazed office towers with red window
+  frames, deep arches, gilded grilles before the twelve fires. The peacock ceiling with its moving symbols crowns the dome.
+- **Changed:** the Fountain of Magical Brethren has two pools and figures many times a visitor's height. Water springs from both
+  wands, the centaur's arrow, the point of the goblin's hat and the house-elf's ears, and can be heard.
+- **Added:** 21 rooms behind the corridors of levels one to seven, three to a department: Auror training, evidence vault, egg
+  nursery, memory laboratory, broom repairs, trophy store and more. Which door leads where depends on the world.
+- **Added:** furniture to build with: clerk's desk, seal press, evidence case, incubator, map stand, broom repair bench, trophy
+  display, wand balance, leaf sconce, prophecy shelves, Ministry memo, and five glazed and paved Ministry blocks. The accused's
+  chair in Courtroom Ten has a model of its own.
+- **Changed:** a world that already has a Ministry keeps it. After a backup, an operator gets the new one with
+  `/wandb ministry building rebuild confirm` while nobody is inside. Everything built or stored in the old one is lost.
 
 ### Wandwood under the axe and the knife (2026-12-26)
 

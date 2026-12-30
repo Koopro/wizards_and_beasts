@@ -1,6 +1,6 @@
 # Locations as gameplay hubs (2026-10-08)
 
-> **Status:** Reference · last changed 2026-11-14. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2026-12-30. Describes the system as designed; where it disagrees with the code, the code wins.
 
 A *location* is a place that gives a player something to do, not a structure. This document covers:
 
@@ -261,11 +261,13 @@ them (`InmatePeople.behind`), because a hand does not reach through.
 `InmateRecord` (player attachment `inmates`) keeps the petition, the day of the last truth and the cases named; the petition is no item.
 `InmateTests` (GameTests, `inmates_*`), `InmatesTest`; `WB_AZKABAN_WALK=people` photographs them.
 
-### 4f. The Ministry, drawn once (2026-12-24)
+### 4f. The Ministry, drawn once (2026-12-24, layout 3 since 2026-12-30)
 
-`ministry/building/blueprint/MinistryBlueprint` draws ten levels in plain Java (102 x 128 x 42 blocks); `MinistryBuilding` copies
+`ministry/building/blueprint/MinistryBlueprint` draws ten levels in plain Java (102 x 128 x 82 blocks); `MinistryBuilding` copies
 them into the void dimension `wizards_and_beasts:ministry_of_magic` when a server starts without them. Bump
-`MinistryBuilding.LAYOUT` when the drawing changes: the pocket is rebuilt and its staff replaced.
+`MinistryBuilding.LAYOUT` when the drawing changes. A world that already has a Ministry keeps the one it has, with whatever was
+built or stored in it, until an operator runs `/wandb ministry building rebuild confirm` with nobody inside; that clears the
+pocket, draws the current layout and replaces the staff.
 
 | Level | What stands there | Desks that do something |
 |---|---|---|
@@ -276,9 +278,26 @@ them into the void dimension `wizards_and_beasts:ministry_of_magic` when a serve
 | 5 | council table, trading standards | History lessons; notices, `restricted_substances` |
 | 6 | Floo, brooms, Portkeys, Apparition | the weekly Portkey; the Apparition test |
 | 7 | Games and Sports, Ludicrous Patents | |
-| 8 | Atrium: twelve fires, fountain, gates, wand desk, café, lifts | café |
+| 8 | Atrium: the fountain court with its two pools, four glazed office towers, twelve fires, gates, wand desk, café, lifts | café |
 | 9 | the black door, the round room, prophecies, time, the veil | |
 | 10 | Courtroom Ten, holding cells; on foot from level nine | a summons (`MINISTRY_LAW.md`) |
+
+**The fountain court** (level 8) follows the film of *Order of the Phoenix*: bottle-green glaze, oxblood window frames, bowed office
+fronts behind deep arches, gilded grilles before the fires. From the book it keeps all five golden figures, the water from both
+wands, the arrow, the point of the goblin's hat and the elf's ears (ch. 7), and the peacock ceiling with its moving symbols, here
+only as the crown of the dome. Two pools instead of one, so that the way from the telephone box to the lifts stays open, are this
+mod's own design. The figures and grilles are `ministry_relief`, one model cut into cells; `CourtReliefs`, the models and their
+block states are generated together by the local `tools/ministry/reliefs.cjs`. Hidden barriers make the figures solid.
+Sources: [film still HP5-TL2-0050](https://www.harrypotter.com/features/the-pros-and-cons-of-being-minister-for-magic),
+[studio tour set](https://www.harrypotter.com/news/warner-bros-studio-tour-tokyo-reveals-ministry-of-magic-set),
+[Atrium](https://www.hp-lexicon.org/place/great-britain-united-kingdom/england/london/ministry-of-magic-headquarters/m-o-m-level-eight/atrium/)
+and [Fountain](https://www.hp-lexicon.org/thing/fountain-of-magical-brethren/) in the Lexicon.
+
+**The department wings** (levels 1 to 7) lie south of the old corridor: three rooms a level, 21 in all, from the cabinet council to
+the trophy store. `DepartmentWings` joins them from templates (`structure/ministry/departments`) by their jigsaw ports, in one of
+two plans a level (a cross, or a gallery) chosen by the world's seed; everything is checked against its reserved space before the
+first block is placed. High halls only start behind the short floors above them. The rooms are scenery, with a sign at each door;
+their uses are this mod's own design, the departments are canon. The offices with people and services are unchanged.
 
 `locations/ministry.json` lists the roles under `presence.host_roles`, each with the parts of the board it deals in (`market`,
 `contracts`), and a service or a good names its `desks`. A host without a role, the villager clerk, deals in everything.

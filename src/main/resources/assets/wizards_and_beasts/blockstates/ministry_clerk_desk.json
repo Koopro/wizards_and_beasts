@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,second=false": {
+      "model": "wizards_and_beasts:block/ministry_clerk_desk_west",
+      "y": 0
+    },
+    "facing=east,second=false": {
+      "model": "wizards_and_beasts:block/ministry_clerk_desk_west",
+      "y": 90
+    },
+    "facing=south,second=false": {
+      "model": "wizards_and_beasts:block/ministry_clerk_desk_west",
+      "y": 180
+    },
+    "facing=west,second=false": {
+      "model": "wizards_and_beasts:block/ministry_clerk_desk_west",
+      "y": 270
+    },
+    "facing=north,second=true": {
+      "model": "wizards_and_beasts:block/ministry_clerk_desk_east",
+      "y": 0
+    },
+    "facing=east,second=true": {
+      "model": "wizards_and_beasts:block/ministry_clerk_desk_east",
+      "y": 90
+    },
+    "facing=south,second=true": {
+      "model": "wizards_and_beasts:block/ministry_clerk_desk_east",
+      "y": 180
+    },
+    "facing=west,second=true": {
+      "model": "wizards_and_beasts:block/ministry_clerk_desk_east",
+      "y": 270
+    }
+  }
+}

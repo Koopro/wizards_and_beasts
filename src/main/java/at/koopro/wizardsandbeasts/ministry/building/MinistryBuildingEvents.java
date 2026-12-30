@@ -54,7 +54,7 @@ public final class MinistryBuildingEvents {
     static void onServerStarted(ServerStartedEvent event) {
         ServerLevel pocket = event.getServer().getLevel(MinistryBuilding.LEVEL);
         if (pocket != null) {
-            MinistryBuilding.ensureBuilt(pocket);
+            MinistryBuilding.start(pocket);
         }
     }
 
@@ -126,10 +126,11 @@ public final class MinistryBuildingEvents {
         }
     }
 
-    /** Somebody from an older layout who was not loaded when the building changed. */
+    /** Somebody from an older layout who was not loaded when the building was redrawn. */
     @SubscribeEvent
     static void onJoin(EntityJoinLevelEvent event) {
-        if (!event.getLevel().isClientSide() && inside(event.getLevel()) && MinistryBuilding.isFormerStaff(event.getEntity())) {
+        if (event.getLevel() instanceof ServerLevel level && inside(level)
+                && MinistryBuilding.isFormerStaff(level, event.getEntity())) {
             event.setCanceled(true);
         }
     }
@@ -151,7 +152,8 @@ public final class MinistryBuildingEvents {
         }
         var feet = player.blockPosition();
         boolean out = feet.getY() < 2 || !Board.inside(feet.getX(), feet.getY(), feet.getZ())
-                || MinistryBuilding.blueprint().board().at(feet.getX(), feet.getY(), feet.getZ()) == Board.UNTOUCHED;
+                || (MinistryBuilding.blueprint().board().at(feet.getX(), feet.getY(), feet.getZ()) == Board.UNTOUCHED
+                && !(player.level() instanceof ServerLevel pocket && DepartmentWings.contains(pocket, feet)));
         if (out && player.level() instanceof ServerLevel level) {
             player.setDeltaMovement(Vec3.ZERO);
             player.fallDistance = 0;

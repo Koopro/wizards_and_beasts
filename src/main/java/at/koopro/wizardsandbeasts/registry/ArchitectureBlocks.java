@@ -167,6 +167,11 @@ public final class ArchitectureBlocks {
     // -- The Ministry underground: a ceiling that writes itself, and windows with weather of their own ---------------
 
     static {
+        cube("ministry_bottle_glaze", "Bottle Green Ministry Glaze", stone(MapColor.COLOR_GREEN));
+        cube("ministry_jade_glaze", "Jade Ministry Glaze", stone(MapColor.COLOR_GREEN));
+        cube("ministry_oxblood_glaze", "Oxblood Ministry Glaze", stone(MapColor.COLOR_RED));
+        cube("ministry_court_window", "Ministry Court Window", stone(MapColor.COLOR_CYAN).lightLevel(state -> 4));
+        cube("ministry_court_paving", "Polished Ministry Paving", stone(MapColor.COLOR_BLACK));
         cube("ministry_peacock_ceiling", "Ministry Peacock Ceiling", stone(MapColor.COLOR_CYAN).lightLevel(state -> 9));
         cube("ministry_office_window", "Ministry Office Window", stone(MapColor.COLOR_YELLOW).lightLevel(state -> 12));
         cube("ministry_sunny_window", "Enchanted Window (Sunny)", stone(MapColor.COLOR_LIGHT_BLUE).lightLevel(state -> 13));

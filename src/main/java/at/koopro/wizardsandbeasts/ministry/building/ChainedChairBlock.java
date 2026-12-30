@@ -21,7 +21,7 @@ import org.jspecify.annotations.NullMarked;
 public final class ChainedChairBlock extends FurnitureBlock {
 
     public ChainedChairBlock(Properties properties) {
-        super(properties, Spec.seat("knockturn_throne", 0.56f));
+        super(properties, Spec.seat("chained_chair", 0.875f));
     }
 
     @Override

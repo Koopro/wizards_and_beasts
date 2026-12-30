@@ -5,6 +5,7 @@ import at.koopro.wizardsandbeasts.block.furniture.ColumnBlock;
 import at.koopro.wizardsandbeasts.block.furniture.ConnectingFurnitureBlock;
 import at.koopro.wizardsandbeasts.block.furniture.FloatingCandlesBlock;
 import at.koopro.wizardsandbeasts.block.furniture.FurnitureBlock;
+import at.koopro.wizardsandbeasts.block.furniture.MinistryFixtureBlock;
 import at.koopro.wizardsandbeasts.block.furniture.FurnitureBlock.Spec;
 import at.koopro.wizardsandbeasts.block.furniture.MagicalLanternBlock;
 import at.koopro.wizardsandbeasts.block.furniture.MovingPropBlock;
@@ -176,6 +177,18 @@ public final class FurnitureBlocks {
     /** Beds drop from their head half only; two-high storage from its lower half. */
     public static final List<DeferredBlock<? extends Block>> BEDS = new ArrayList<>();
     public static final List<DeferredBlock<? extends Block>> TALL = new ArrayList<>();
+
+    /** Fixtures over two cells; only the first one drops. */
+    public static final List<DeferredBlock<MinistryFixtureBlock.Wide>> WIDE = new ArrayList<>();
+
+    private static DeferredBlock<MinistryFixtureBlock.Wide> wide(String id, String name,
+                                                                 Supplier<BlockBehaviour.Properties> properties) {
+        DeferredBlock<MinistryFixtureBlock.Wide> block = block(id, name,
+                p -> new MinistryFixtureBlock.Wide(p, Spec.of(id)), properties);
+        DROPS_SELF.remove(block);
+        WIDE.add(block);
+        return block;
+    }
 
     private static DeferredBlock<FourPosterBedBlock> bed(String id, String name, DyeColor colour) {
         DeferredBlock<FourPosterBedBlock> block = ModBlocks.BLOCKS.registerBlock(id, p -> new FourPosterBedBlock(colour, p),
@@ -357,9 +370,37 @@ public final class FurnitureBlocks {
 
     // -- The Ministry building (models: tools/ministry_assets.py) ------------------------------------------------------
 
+    public static final DeferredBlock<at.koopro.wizardsandbeasts.ministry.building.MinistryReliefBlock> MINISTRY_RELIEF =
+            block("ministry_relief", "Ministry Gilt Relief",
+                    at.koopro.wizardsandbeasts.ministry.building.MinistryReliefBlock::new, () -> metal(0));
     /** Gates and lift grilles. */
     public static final DeferredBlock<IronBarsBlock> MINISTRY_GILT_BARS = block("ministry_gilt_bars", "Ministry Gilt Bars",
             IronBarsBlock::new, () -> metal(0));
+    public static final DeferredBlock<MinistryFixtureBlock> MINISTRY_LEAF_SCONCE = block("ministry_leaf_sconce", "Ministry Leaf Sconce",
+            p -> new MinistryFixtureBlock(p, Spec.wall("ministry_leaf_sconce")), () -> metal(11));
+    public static final DeferredBlock<MinistryFixtureBlock.Wide> MINISTRY_CLERK_DESK = wide("ministry_clerk_desk", "Ministry Clerk’s Desk",
+            () -> wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<MinistryFixtureBlock> MINISTRY_SEAL_PRESS = block("ministry_seal_press", "Ministry Seal Press",
+            p -> new MinistryFixtureBlock(p, Spec.of("ministry_seal_press")), () -> metal(0));
+    public static final DeferredBlock<MinistryFixtureBlock> MINISTRY_EVIDENCE_CASE = block("ministry_evidence_case", "Ministry Evidence Case",
+            p -> new MinistryFixtureBlock(p, Spec.of("ministry_evidence_case")), () -> metal(0));
+    public static final DeferredBlock<MinistryFixtureBlock.Wide> MINISTRY_INCUBATOR = wide("ministry_incubator", "Ministry Incubator",
+            () -> metal(0));
+    public static final DeferredBlock<MinistryFixtureBlock> MINISTRY_MAP_STAND = block("ministry_map_stand", "Ministry Map Stand",
+            p -> new MinistryFixtureBlock(p, Spec.of("ministry_map_stand")), () -> wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<MinistryFixtureBlock.Wide> MINISTRY_BROOM_BENCH = wide("ministry_broom_bench", "Ministry Broom Repair Bench",
+            () -> wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<MinistryFixtureBlock> MINISTRY_TROPHY_DISPLAY = block("ministry_trophy_display", "Ministry Trophy Display",
+            p -> new MinistryFixtureBlock(p, Spec.of("ministry_trophy_display")), () -> metal(0));
+    public static final DeferredBlock<MinistryFixtureBlock> MINISTRY_WAND_BALANCE = block("ministry_wand_balance", "Ministry Wand Balance",
+            p -> new MinistryFixtureBlock(p, Spec.of("ministry_wand_balance")), () -> metal(0));
+    public static final DeferredBlock<FurnitureBlock> PROPHECY_SHELF = block("prophecy_shelf", "Prophecy Shelf",
+            p -> new FurnitureBlock(p, Spec.of("prophecy_shelf")), () -> metal(0));
+    public static final DeferredBlock<FurnitureBlock> PROPHECY_SHELF_BANDED = block("prophecy_shelf_banded", "Banded Prophecy Shelf",
+            p -> new FurnitureBlock(p, Spec.of("prophecy_shelf")), () -> metal(0));
+    public static final DeferredBlock<FurnitureBlock> MINISTRY_MEMO = block("ministry_memo", "Ministry Memo",
+            p -> new FurnitureBlock(p, Spec.of("ministry_memo")), () -> wood(MapColor.COLOR_BROWN));
+
     /** The accused's chair in Courtroom Ten: whoever sits in it may answer their summons. */
     public static final DeferredBlock<at.koopro.wizardsandbeasts.ministry.building.ChainedChairBlock> CHAINED_CHAIR =
             block("chained_chair", "Chained Chair", at.koopro.wizardsandbeasts.ministry.building.ChainedChairBlock::new,

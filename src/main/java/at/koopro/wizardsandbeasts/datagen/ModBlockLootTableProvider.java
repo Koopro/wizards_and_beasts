@@ -81,6 +81,14 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
                 net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier
                         .fromNamespaceAndPath(at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID, id))));
         at.koopro.wizardsandbeasts.registry.FurnitureBlocks.DROPS_SELF.forEach(block -> dropSelf(block.get()));
+        at.koopro.wizardsandbeasts.registry.FurnitureBlocks.WIDE.forEach(block -> add(block.get(),
+                b -> net.minecraft.world.level.storage.loot.LootTable.lootTable().withPool(applyExplosionCondition(b,
+                        net.minecraft.world.level.storage.loot.LootPool.lootPool()
+                                .setRolls(net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly(1))
+                                .add(net.minecraft.world.level.storage.loot.entries.LootItem.lootTableItem(b)
+                                        .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(b)
+                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(
+                                                        at.koopro.wizardsandbeasts.block.furniture.MinistryFixtureBlock.Wide.SECOND, false))))))));
         // A wand box keeps its wand and its velvet, as a shulker box keeps its contents; a stand spills its wand.
         // No explosion condition: the box never spills, so a blast that dropped nothing would destroy the wand.
         add(at.koopro.wizardsandbeasts.registry.WandDisplayBlocks.WAND_BOX.get(), box -> net.minecraft.world.level.storage.loot.LootTable.lootTable()

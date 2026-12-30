@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wizards_and_beasts:block/prophecy_shelf_banded"
+    },
+    "facing=east": {
+      "model": "wizards_and_beasts:block/prophecy_shelf_banded",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wizards_and_beasts:block/prophecy_shelf_banded",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wizards_and_beasts:block/prophecy_shelf_banded",
+      "y": 270
+    }
+  }
+}

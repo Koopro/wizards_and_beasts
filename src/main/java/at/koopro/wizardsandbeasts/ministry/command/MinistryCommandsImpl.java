@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.ministry.command;
 
 import at.koopro.wizardsandbeasts.ability.PlayerAbilityHelper;
 import at.koopro.wizardsandbeasts.ministry.MinistryRecords;
+import at.koopro.wizardsandbeasts.ministry.building.MinistryBuilding;
 import at.koopro.wizardsandbeasts.ministry.data.MinistryRank;
 import at.koopro.wizardsandbeasts.ministry.data.PlayerMinistryRecord;
 import at.koopro.wizardsandbeasts.ministry.law.MagicalOffence;
@@ -23,6 +24,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.NullMarked;
 
@@ -67,6 +69,14 @@ public final class MinistryCommandsImpl {
                                 .then(Commands.argument("ticks_ahead", IntegerArgumentType.integer(0))
                                         .executes(ctx -> processCases(ctx.getSource(),
                                                 IntegerArgumentType.getInteger(ctx, "ticks_ahead"))))))
+
+                // An older world keeps the Ministry it was built with until an operator has it redrawn.
+                .then(Commands.literal("building")
+                        .requires(MinistryPermissions.operatorOnly())
+                        .then(Commands.literal("rebuild")
+                                .executes(ctx -> warnOfRebuild(ctx.getSource()))
+                                .then(Commands.literal("confirm")
+                                        .executes(ctx -> rebuild(ctx.getSource())))))
 
                 // A birth record is authored, not policed: operators set it.
                 .then(Commands.literal("age")
@@ -474,6 +484,30 @@ public final class MinistryCommandsImpl {
     }
 
     // ── helpers ──
+
+    private static int warnOfRebuild(CommandSourceStack source) {
+        say(source, Component.literal("This draws the Ministry of Magic anew. Everything anybody built or stored inside it"
+                + " is lost. Back up the world first, then: /wandb ministry building rebuild confirm")
+                .withStyle(ChatFormatting.GOLD));
+        return 1;
+    }
+
+    private static int rebuild(CommandSourceStack source) {
+        ServerLevel pocket = source.getServer().getLevel(MinistryBuilding.LEVEL);
+        String refusal = pocket == null ? "There is no Ministry of Magic in this world." : switch (MinistryBuilding.rebuild(pocket)) {
+            case DONE -> null;
+            case CURRENT -> "The Ministry already has its current layout.";
+            case OCCUPIED -> "Somebody is still inside the Ministry. Everybody has to leave first.";
+            case FAILED -> "The Ministry could not be redrawn; the server log says why.";
+        };
+        if (refusal != null) {
+            source.sendFailure(Component.literal(refusal));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal("The Ministry of Magic stands in its new layout.")
+                .withStyle(ChatFormatting.GREEN), true);
+        return 1;
+    }
 
     private static void say(CommandSourceStack source, Component message) {
         source.sendSuccess(() -> message, false);

@@ -45,8 +45,8 @@ import java.util.Set;
  * The Ministry of Magic: ten levels under London, in a pocket dimension of their own.
  *
  * <p>The pocket ({@code data/wizards_and_beasts/dimension/ministry_of_magic.json}) is a void with no spawns. The building
- * is drawn by {@link MinistryBlueprint} and copied into it once, the first time a server starts without it or with an
- * older layout. Visitors come down in the telephone box or out of the Atrium's first fireplace, and leave the same way.
+ * is drawn by {@link MinistryBlueprint} and copied into it once, in a fresh pocket. A saved one stays as it is.
+ * Visitors come down in the telephone box or out of the Atrium's first fireplace, and leave the same way.
  * With {@link Module#MINISTRY} off the line is dead and nobody comes by Floo; whoever is inside can still leave.
  */
 @NullMarked
@@ -56,8 +56,8 @@ public final class MinistryBuilding {
 
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION,
             Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "ministry_of_magic"));
-    /** Bumped whenever the blueprint changes, so a saved world rebuilds its Ministry. */
-    public static final int LAYOUT = 1;
+    /** Bumped whenever the drawing changes. A saved Ministry is never redrawn by itself, only by {@link #rebuild}. */
+    public static final int LAYOUT = 3;
     /** The number for the Ministry, MAGIC on a telephone's keys (OotP ch. 7). */
     public static final String NUMBER = "62442";
     /** The Floo address of the Atrium's arrivals. */
@@ -88,37 +88,74 @@ public final class MinistryBuilding {
         return MinistryBlueprint.inMysteries(feet.getX(), feet.getY(), feet.getZ());
     }
 
+    static void start(ServerLevel pocket) {
+        int saved = MinistryBuildingData.get(pocket.getServer()).built();
+        if (saved != 0 && saved != LAYOUT) {
+            LOGGER.warn("Ministry: this world keeps its layout {}; the current one is {}. Back up the world, then"
+                    + " /wandb ministry building rebuild confirm draws it anew.", saved, LAYOUT);
+        }
+        ensureBuilt(pocket);
+    }
+
     // ---- building it
 
-    /** Builds the Ministry if it never was, or was built from an older drawing. */
-    public static boolean ensureBuilt(ServerLevel pocket) {
-        MinistryBuildingData data = MinistryBuildingData.get(pocket.getServer());
-        if (data.built() >= LAYOUT) {
-            return true;
+    static @Nullable BlockPos firstOccupied(java.util.function.Predicate<BlockPos> occupied) {
+        for (BlockPos cell : BlockPos.betweenClosed(0, 0, 0, Board.WIDTH - 1, Board.HEIGHT - 1, Board.DEPTH - 1)) {
+            if (occupied.test(cell)) return cell.immutable();
         }
+        return null;
+    }
+
+    /** Install once. Even a world with missing metadata must not lose occupied cells. */
+    public static boolean ensureBuilt(ServerLevel pocket) {
+        return MinistryBuildingData.get(pocket.getServer()).built() != 0 || build(pocket, false);
+    }
+
+    public enum Rebuild { DONE, CURRENT, OCCUPIED, FAILED }
+
+    /** Draws the current layout over an older one, on an operator's word only: whatever stood in the pocket is gone. */
+    public static Rebuild rebuild(ServerLevel pocket) {
+        int saved = MinistryBuildingData.get(pocket.getServer()).built();
+        if (saved == LAYOUT) {
+            return Rebuild.CURRENT;
+        }
+        if (!pocket.players().isEmpty()) {
+            return Rebuild.OCCUPIED;
+        }
+        return build(pocket, saved != 0) ? Rebuild.DONE : Rebuild.FAILED;
+    }
+
+    private static boolean build(ServerLevel pocket, boolean over) {
+        MinistryBuildingData data = MinistryBuildingData.get(pocket.getServer());
         long start = System.nanoTime();
         Board board = blueprint().board();
         BlockState[] states;
+        List<DepartmentWings.Piece> wings;
         try {
             states = states(pocket, board.palette());
-        } catch (CommandSyntaxException e) {
-            LOGGER.error("Ministry: the drawing names a block state that does not exist, nothing was built", e);
+            wings = DepartmentWings.plan(pocket, pocket.getSeed());
+        } catch (CommandSyntaxException | IllegalStateException e) {
+            LOGGER.error("Ministry: invalid drawing or department pool, nothing was built", e);
             return false;
         }
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS
                 | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
-        boolean rebuild = data.built() > 0;
+        BlockPos obstruction = over ? null : firstOccupied(cell -> !pocket.getBlockState(cell).isAir());
+        if (obstruction != null) {
+            LOGGER.warn("Ministry: occupied unversioned pocket at {}. Refusing installation. Back up the entire world.", obstruction);
+            return false;
+        }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int placed = 0;
         for (int x = 0; x < Board.WIDTH; x++) {
             for (int z = 0; z < Board.DEPTH; z++) {
                 for (int y = 0; y < Board.HEIGHT; y++) {
                     BlockState state = states[board.at(x, y, z)];
-                    if (!rebuild && state.isAir()) {
+                    if (!over && state.isAir()) {
                         continue;
                     }
                     pos.set(x, y, z);
-                    if (rebuild && pocket.getBlockState(pos) == state) {
+                    if (over && pocket.getBlockState(pos) == state) {
                         continue;
                     }
                     pocket.setBlock(pos, state, flags);
@@ -126,10 +163,12 @@ public final class MinistryBuilding {
                 }
             }
         }
+        DepartmentWings.install(pocket, wings);
         join(pocket, board);
+        // Marked first: from here on the people of any other layout are former staff, see isFormerStaff.
+        data.markBuilt(LAYOUT);
         staff(pocket);
         hearths(pocket);
-        data.markBuilt(LAYOUT);
         LOGGER.info("Ministry: built layout {} ({} blocks, {} ms)", LAYOUT, placed, (System.nanoTime() - start) / 1_000_000L);
         return true;
     }
@@ -172,11 +211,14 @@ public final class MinistryBuilding {
 
     /** Puts everybody at their place. The people of an older layout go: those loaded now, the rest when they load. */
     private static void staff(ServerLevel pocket) {
+        // Collected first: a discarded entity leaves the map that getAllEntities walks.
+        List<net.minecraft.world.entity.Entity> former = new java.util.ArrayList<>();
         for (var entity : pocket.getAllEntities()) {
-            if (isFormerStaff(entity)) {
-                entity.discard();
+            if (isFormerStaff(pocket, entity)) {
+                former.add(entity);
             }
         }
+        former.forEach(net.minecraft.world.entity.Entity::discard);
         java.util.Map<String, Integer> people = new java.util.HashMap<>();
         for (MinistryBlueprint.Post post : blueprint().posts()) {
             SettlementNpcEntity npc = SettlementNpcEntity.keeper(pocket, WizardsAndBeastsMod.MODID + ":" + post.role(),
@@ -188,9 +230,10 @@ public final class MinistryBuilding {
         }
     }
 
-    /** Whether somebody belongs to a layout that is no longer standing. */
-    static boolean isFormerStaff(net.minecraft.world.entity.Entity entity) {
-        return entity.getTags().stream().anyMatch(tag -> tag.startsWith(STAFF_TAG) && !tag.equals(STAFF_TAG + LAYOUT));
+    /** Whether somebody belongs to a layout that no longer stands in this world. */
+    static boolean isFormerStaff(ServerLevel pocket, net.minecraft.world.entity.Entity entity) {
+        String current = STAFF_TAG + MinistryBuildingData.get(pocket.getServer()).built();
+        return entity.getTags().stream().anyMatch(tag -> tag.startsWith(STAFF_TAG) && !tag.equals(current));
     }
 
     /**
