@@ -8,6 +8,8 @@ All notable changes to this project are documented in this file.
 
 ### A tent to walk into (2026-12-30)
 
+- **Added:** the tent's four bunks are eight beds to sleep in. They go by the night outside, count together with the players there, and
+  are a respawn point.
 - **Added:** the canvas tent can be made, carried and pitched. It takes three blocks each way outside and holds a furnished flat
   inside, after Perkins's tent in the fourth book: a sitting room with a kitchen, a room with four double bunks and a bathroom.
 - **Added:** the room is seen through the entrance, and the country outside from within. Walking over the threshold leads straight

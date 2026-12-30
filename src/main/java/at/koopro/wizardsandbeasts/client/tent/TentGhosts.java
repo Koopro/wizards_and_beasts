@@ -42,6 +42,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.BedBlock;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -200,6 +203,18 @@ final class TentGhosts {
         Minecraft.getInstance().execute(COMPANIES::clear);
     }
 
+    /** Which way a sleeper's bed points. The bed is over there, so the renderer finds none in the viewer's own level. */
+    private static @Nullable Direction bed(Entity body, TentView view) {
+        BlockPos at = body instanceof LivingEntity living ? living.getSleepingPos().orElse(null) : null;
+        if (at == null) {
+            return null;
+        }
+        BlockPos in = at.subtract(view.min());
+        return in.getX() >= 0 && in.getY() >= 0 && in.getZ() >= 0 && in.getX() < view.sizeX() && in.getY() < view.sizeY()
+                && in.getZ() < view.sizeZ()
+                ? view.stateAt(in.getX(), in.getY(), in.getZ()).getOptionalValue(BedBlock.FACING).orElse(null) : null;
+    }
+
     /** The chests, signs and the like in {@code view}, to be drawn by their own renderers. */
     static List<BlockEntity> fittings(TentView view) {
         Minecraft mc = Minecraft.getInstance();
@@ -260,6 +275,9 @@ final class TentGhosts {
                     state.nameTag = null;
                     state.outlineColor = 0;
                     state.shadowPieces.clear();
+                    if (state instanceof LivingEntityRenderState lying) {
+                        lying.bedOrientation = bed(ghost.body, view);
+                    }
                     mc.getEntityRenderDispatcher().submit(state, camera, state.x - far.x, state.y - far.y, state.z - far.z,
                             new PoseStack(), nodes);
                 });

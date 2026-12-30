@@ -8,6 +8,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -249,10 +250,10 @@ public final class TentRoom {
 
     /** Four double bunks round a rug, and somebody's trunk. */
     private static void bunkRoom(Builder b) {
-        bunk(b, -9, 4, Direction.SOUTH, Blocks.RED_CARPET, Blocks.GREEN_CARPET);
-        bunk(b, -9, 12, Direction.NORTH, Blocks.BLUE_CARPET, Blocks.BROWN_CARPET);
-        bunk(b, -3, 4, Direction.WEST, Blocks.YELLOW_CARPET, Blocks.RED_CARPET);
-        bunk(b, -3, 12, Direction.WEST, Blocks.GREEN_CARPET, Blocks.PURPLE_CARPET);
+        bunk(b, -9, 4, Direction.SOUTH, Blocks.RED_BED, Blocks.GREEN_BED);
+        bunk(b, -9, 12, Direction.NORTH, Blocks.BLUE_BED, Blocks.BROWN_BED);
+        bunk(b, -3, 4, Direction.SOUTH, Blocks.YELLOW_BED, Blocks.RED_BED);
+        bunk(b, -3, 12, Direction.NORTH, Blocks.GREEN_BED, Blocks.PURPLE_BED);
         for (int x = -7; x <= -1; x++) {
             for (int z = BUNKS_DOOR - 1; z <= BUNKS_DOOR + 1; z++) {
                 b.set(x, 0, z, (z == BUNKS_DOOR ? Blocks.BROWN_WOOL : Blocks.GREEN_WOOL).defaultBlockState());
@@ -301,19 +302,29 @@ public final class TentRoom {
         b.set(x, 1, z, stairs.setValue(BlockStateProperties.HORIZONTAL_FACING, back));
     }
 
-    /** Two beds, one over the other, from the pillow at x, z along {@code foot}. */
+    /**
+     * Two beds, one over the other, from the pillow at x, z along {@code foot}. The foot has to lie under the higher part
+     * of the slope: whoever gets up from the upper bed stands on it.
+     */
     private static void bunk(Builder b, int x, int z, Direction foot, Block lower, Block upper) {
-        for (int y : new int[]{1, 3}) {
-            for (int k = 0; k < 3; k++) {
-                int bx = x + foot.getStepX() * k;
-                int bz = z + foot.getStepZ() * k;
-                b.set(bx, y, bz, Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP));
-                b.set(bx, y + 1, bz, (k == 0 ? Blocks.WHITE_CARPET : y == 1 ? lower : upper).defaultBlockState());
-            }
+        for (int k = 0; k < 2; k++) {
+            int bx = x + foot.getStepX() * k;
+            int bz = z + foot.getStepZ() * k;
+            BedPart part = k == 0 ? BedPart.HEAD : BedPart.FOOT;
+            b.set(bx, 1, bz, bed(lower, foot, part));
+            b.set(bx, 2, bz, Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP));
+            b.set(bx, 3, bz, bed(upper, foot, part));
         }
-        for (int y = 1; y <= 4; y++) {
-            b.set(x + foot.getStepX() * 3, y, z + foot.getStepZ() * 3, Blocks.SPRUCE_FENCE.defaultBlockState());
+        // The end board carries the upper bed; it is an open trapdoor flush with both feet.
+        for (int y = 1; y <= 3; y++) {
+            b.set(x + foot.getStepX() * 2, y, z + foot.getStepZ() * 2, Blocks.SPRUCE_TRAPDOOR.defaultBlockState()
+                    .setValue(BlockStateProperties.HORIZONTAL_FACING, foot).setValue(BlockStateProperties.OPEN, true));
         }
+    }
+
+    private static BlockState bed(Block bed, Direction foot, BedPart part) {
+        return bed.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, foot.getOpposite())
+                .setValue(BlockStateProperties.BED_PART, part);
     }
 
     private static void hanging(Builder b, int x, int z, Block cloth, Direction into) {

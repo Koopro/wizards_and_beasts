@@ -8,6 +8,7 @@
 |---|---|
 | Small and shabby outside; inside an old-fashioned three-room flat with kitchen, bathroom, bunks and mismatched chairs; smells of cats | book, GF ch. 7 ([Lexicon](https://www.hp-lexicon.org/thing/perkins-old-tent/), [Wiki](https://harrypotter.fandom.com/wiki/Perkins's_tent)) |
 | Larger inside by an extension charm | official supplementary (Pottermore, after the Lexicon) |
+| Four bunk beds in the bedroom | book, GF ch. 7 ([Wiki](https://harrypotter.fandom.com/wiki/Perkins%27s_tent)) |
 | Patterned rugs and hangings, a table, a stove, a bathroom of its own, several sets of bunks | [Lexicon](https://www.potterlex.com/weasley_tent), no chapter given |
 | The film's tent (Goblet of Fire) is larger, on several levels and lavishly decorated | film, after the [Lexicon](https://www.potterlex.com/magical_tents); **not** followed here |
 | Which three rooms, their plan, cloth, patches, colours, sounds, recipe | our reading or invented; no source gives a plan, and the smell is not shown |
@@ -31,6 +32,10 @@
   fails without one is left out from then on and logged. Chests, signs and beds are drawn by their own renderers.
 - **The step itself** (`TentStep`): the last picture before the step stays up until the ground under the player is there. Outside, the
   view from within is drawn over the real country until that has come up, so the player walks on meanwhile.
+- **Sleeping** (`TentSleep`): the realm has neither day nor night, so a bunk asks the sky over the tent. Guests count among the
+  players of the level the tent stands in; when enough of them all sleep, the night passes there. The realm counts no sleepers of its
+  own (`ServerLevelSleepMixin`), or it would wake them after five seconds. A bunk is a respawn point like any bed.
+
 - **Outside stays loaded** (`TentService.keepOutside`): seven by seven chunks around an occupied tent.
 
 - **The entrance** is one block wide, and a player hits the posts 0.2 blocks off its middle. `TentPassage.lead` moves whoever walks at
@@ -38,6 +43,8 @@
 
 ## Traps
 
+- NeoForge gives a missing bed and the wrong hour as the same problem in `CanContinueSleepingEvent`; `TentSleep` looks at the bed.
+- Who gets up from an upper bunk stands on its foot, so that has to lie under the higher part of the slope.
 - A client stops every sound when it changes levels, so the step is played after the crossing, on the side the player comes to.
 
 - The picture on the screen has no opacity where the world was drawn, and the game's own GUI shader drops such pixels. Hence

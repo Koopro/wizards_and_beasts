@@ -16,11 +16,19 @@ import at.koopro.wizardsandbeasts.tent.TentService;
 import at.koopro.wizardsandbeasts.tent.TentView;
 import at.koopro.wizardsandbeasts.tent.TentCompany;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Items;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.animal.feline.Cat;
+import com.mojang.datafixers.util.Either;
 import io.netty.buffer.Unpooled;
+import net.minecraft.util.Unit;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -78,6 +86,9 @@ public final class TentTests {
         tests.add("tent_company_is_told",
                 "tent: who stands on the far side reaches a client with place, looks and what they wear, looks only once; "
                         + "spectators are left out", leased(TentTests::companyIsTold));
+        tests.addAlone("tent_bunks_sleep",
+                "tent: all eight beds can be slept in and got up from; by day they refuse; the night passes for the sleeper only "
+                        + "when those outside sleep too, and then it is morning outside", leased(TentTests::bunksSleep), 400);
         tests.add("tent_not_in_the_realm", "tent: no tent unfolds inside an enchanted space", leased(TentTests::notInTheRealm));
         tests.add("tent_module_off",
                 "tent: with pocket dimensions switched off nobody is carried inside", leased(TentTests::moduleOff));
@@ -310,6 +321,108 @@ public final class TentTests {
         done(helper, player);
     }
 
+    private static void bunksSleep(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // Alone scenarios share one spot, and what an earlier one built there may still stand.
+        WizardTestSupport.openTheSky(helper, CENTRE.offset(-1, 0, -1), CENTRE.offset(1, 0, 1));
+        ServerPlayer player = player(helper, "TentSleeper");
+        ServerPlayer awake = player(helper, "TentWatchman");
+        long day = level.getDayTime();
+        var rules = level.getGameRules();
+        int percentage = rules.get(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
+        Runnable release = WizardTestSupport.leaseModule(Module.POCKET_DIMENSIONS);
+        Runnable restore = () -> {
+            level.setDayTime(day);
+            rules.set(GameRules.PLAYERS_SLEEPING_PERCENTAGE, percentage, level.getServer());
+            release.run();
+            clear(helper);
+        };
+        long evening = day - day % 24000L + 24000L + 14_000L;
+        BlockPos[] pillow = new BlockPos[1];
+        guarded(restore, () -> {
+            TentRecord tent = pitched(helper, player);
+            stepIn(helper, player, tent, tent.inward().here().add(0.0, 0.0, 0.1));
+            rules.set(GameRules.PLAYERS_SLEEPING_PERCENTAGE, 100, level.getServer());
+            level.setDayTime(evening - 8_000L);
+        }).run();
+        // Mock players have no connection to tick them.
+        helper.onEachTick(() -> {
+            if (player.isSleeping()) {
+                player.doTick();
+            }
+        });
+        helper.startSequence()
+                // The sky follows the clock a tick later.
+                .thenExecuteAfter(2, guarded(restore, () -> {
+                    List<BlockPos> pillows = pillows(player);
+                    check(helper, pillows.size() == 8, () -> "beds: " + pillows);
+                    pillow[0] = pillows.getFirst();
+                    check(helper, lieDown(player, pillow[0]).left().isPresent() && !player.isSleeping(), () -> "slept at noon");
+                    level.setDayTime(evening);
+                }))
+                .thenExecuteAfter(2, guarded(restore, () -> {
+                    for (BlockPos bed : pillows(player)) {
+                        var slept = lieDown(player, bed);
+                        check(helper, slept.right().isPresent() && player.isSleeping(), () -> bed + " refused: " + slept.left());
+                        player.stopSleepInBed(true, true);
+                        check(helper, !player.isSleeping() && player.level().noCollision(player)
+                                && TentRoom.box(slot(player)).contains(player.position()), () -> "got up from " + bed + " at " + player.position());
+                    }
+                    lieDown(player, pillow[0]);
+                }))
+                .thenExecuteAfter(120, guarded(restore, () -> {
+                    check(helper, player.isSleeping() && player.isSleepingLongEnough(), () -> "woken while somebody outside was up: asleep "
+                            + player.isSleeping() + " for " + player.getSleepTimer() + ", " + (level.getDayTime() - evening) + " ticks after the evening");
+                    check(helper, level.getDayTime() < evening + 1_000L, () -> "the night passed for one sleeper of two");
+                    WizardTestSupport.retire(helper, awake);
+                    BlockState bed = player.level().getBlockState(pillow[0]);
+                    player.level().setBlock(pillow[0], Blocks.AIR.defaultBlockState(), 2 | 16);
+                    player.doTick();
+                    check(helper, !player.isSleeping(), () -> "asleep in a bed that is gone");
+                    player.level().setBlock(pillow[0], bed.setValue(BlockStateProperties.OCCUPIED, false), 2 | 16);
+                    lieDown(player, pillow[0]);
+                    // Only this sleeper is needed, whoever a previous scenario left on the server.
+                    rules.set(GameRules.PLAYERS_SLEEPING_PERCENTAGE, 0, level.getServer());
+                }))
+                .thenExecuteAfter(110, guarded(restore, () -> {
+                    check(helper, !player.isSleeping() && inRealm(player), () -> "still asleep, or not in the tent any more");
+                    long now = level.getDayTime() - evening;
+                    check(helper, now >= 10_000L && now < 10_200L, () -> "not the next morning but " + now + " ticks after the evening");
+                    restore.run();
+                    WizardTestSupport.retire(helper, player);
+                }))
+                .thenSucceed();
+    }
+
+    /** As a player does it: from the floor beside the bed. */
+    private static Either<Player.BedSleepingProblem, Unit> lieDown(ServerPlayer player, BlockPos pillow) {
+        int floor = BlockPos.containing(TentRoom.threshold(slot(player))).getY();
+        player.snapTo(pillow.getX() + 1.5, floor, pillow.getZ() + 0.5, 0.0f, 0.0f);
+        return player.startSleepInBed(pillow);
+    }
+
+    private static int slot(ServerPlayer player) {
+        return TentRoom.slotAt(player.blockPosition());
+    }
+
+    private static List<BlockPos> pillows(ServerPlayer player) {
+        AABB flat = TentRoom.box(slot(player));
+        return BlockPos.betweenClosedStream(flat.deflate(0.1)).filter(pos -> player.level().getBlockState(pos)
+                .getOptionalValue(BlockStateProperties.BED_PART).orElse(null) == BedPart.HEAD).map(BlockPos::immutable).toList();
+    }
+
+    /** Runs {@code step}; if it fails, {@code restore} runs first, so the server's clock is left alone. */
+    private static Runnable guarded(Runnable restore, Runnable step) {
+        return () -> {
+            try {
+                step.run();
+            } catch (RuntimeException | Error e) {
+                restore.run();
+                throw e;
+            }
+        };
+    }
+
     private static void notInTheRealm(GameTestHelper helper) {
         ServerPlayer player = player(helper, "TentNester");
         try {
@@ -391,7 +504,12 @@ public final class TentTests {
     private static TentRecord pitched(GameTestHelper helper, ServerPlayer player) {
         pitch(helper, player, new ItemStack(ModBlocks.TENT_CANVAS_ITEM.get()), CENTRE);
         BlockPos centre = helper.absolutePos(CENTRE);
-        check(helper, helper.getLevel().getBlockState(centre).is(ModBlocks.TENT_CANVAS.get()), () -> "no tent was pitched");
+        check(helper, helper.getLevel().getBlockState(centre).is(ModBlocks.TENT_CANVAS.get()), () -> "no tent was pitched; in the way: "
+                + BlockPos.betweenClosedStream(centre.offset(-1, 0, -1), centre.offset(1, 2, 1))
+                        .filter(pos -> !helper.getLevel().getBlockState(pos).canBeReplaced())
+                        .map(pos -> helper.getLevel().getBlockState(pos) + " at " + pos.immutable()).toList()
+                + helper.getLevel().getEntities((Entity) null, new AABB(centre).inflate(2.0)) + ", module "
+                + ModuleManager.state(Module.POCKET_DIMENSIONS));
         return TentRegistryData.get(helper.getLevel()).stands(tent(helper.getLevel(), centre).tentId(), helper.getLevel(), centre,
                 Direction.NORTH);
     }

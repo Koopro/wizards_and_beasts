@@ -867,7 +867,8 @@ Limitations:
 - **The canvas tent's view** shows players, creatures, dropped items and chests on the other side, but no name tags, paintings, boats
   or particles, no open chest lids, and players in another form (Animagus, werewolf) as themselves. The country outside goes into
   haze about 28 blocks from the tent, and its sky has no clouds. Not tried with Sodium or with shader packs.
-- Nobody can sleep in the tent's bunks: they are furniture, and beds do not work in the extension realm.
+- A guest who is awake in a tent does not keep the night from passing when everybody outside sleeps, just as with players in the
+  Nether.
 - A tent furnished before the bunk room and the bathroom were added keeps its single room.
 - In a flat whose doors stand open, the side rooms can come up a moment after the sitting room when one steps in.
 - The exit hint is a chat line on entry; it is not repeated, so a player who misses it has to find it
