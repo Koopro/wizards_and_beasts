@@ -106,7 +106,8 @@ public class ModBlocks {
 
     /** Registered here with {@link DeferredBlock} reference (no early {@code .get()}) to avoid init-order issues with wood sets. */
     public static final DeferredItem<net.minecraft.world.item.BlockItem> MANDRAKE_SEEDS =
-            ModItems.ITEMS.registerSimpleBlockItem("mandrake_seeds", MANDRAKE_CROP);
+            ModItems.ITEMS.registerItem("mandrake_seeds",
+                    properties -> new net.minecraft.world.item.BlockItem(MANDRAKE_CROP.get(), properties));
 
     // --- Wood sets ---
 

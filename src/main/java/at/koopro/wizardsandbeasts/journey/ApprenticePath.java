@@ -29,15 +29,32 @@ public final class ApprenticePath {
      * @param ownSpell   a spell beyond the starter charms is known
      * @param proficient any spell is at Proficient or better
      * @param studied    any creature's journal page is at OBSERVED or better
+     * @param trades     what is true of the player's work: wages, potions, brooms
      */
     public record Facts(boolean wandHand, boolean bestiary, boolean arrived, boolean ownsWand, boolean hasCast,
-                        boolean ownSpell, boolean proficient, boolean studied) {}
+                        boolean ownSpell, boolean proficient, boolean studied, Trades trades) {}
+
+    /**
+     * The part of the path that lies between the first spells and mastery.
+     *
+     * @param economy Gringotts is switched on
+     * @param brooms  broom flight is switched on
+     * @param waged   a contract was finished, a parcel delivered or something sold to a shop
+     * @param brewed  a batch of any potion was brought off
+     * @param flown   the player is in the air on a broom
+     */
+    public record Trades(boolean economy, boolean brooms, boolean waged, boolean brewed, boolean flown) {
+        /** Everything switched on and nothing done. */
+        public static final Trades NONE_YET = new Trades(true, true, false, false, false);
+    }
 
     public static boolean applies(PathStep step, Facts facts) {
         return switch (step.needs()) {
             case NOTHING -> true;
             case WAND_HAND -> facts.wandHand();
             case BESTIARY -> facts.bestiary();
+            case ECONOMY -> facts.trades().economy();
+            case BROOMS -> facts.wandHand() && facts.trades().brooms();
         };
     }
 
@@ -58,6 +75,9 @@ public final class ApprenticePath {
             case WAND -> facts.ownsWand();
             case FIRST_LIGHT -> facts.hasCast();
             case OWN_SPELL -> facts.ownSpell();
+            case FIRST_WAGE -> facts.trades().waged();
+            case FIRST_BREW -> facts.trades().brewed();
+            case FIRST_FLIGHT -> facts.trades().flown();
             case PRACTICE -> facts.proficient();
             case FIELD_STUDY -> facts.studied();
         };

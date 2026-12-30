@@ -163,6 +163,9 @@ public final class QuestJournal {
             case ARRIVE -> "sorting_hat";
             case WAND -> "wand";
             case FIRST_LIGHT, OWN_SPELL, PRACTICE -> "standard_book_of_spells";
+            case FIRST_WAGE -> "galleon";
+            case FIRST_BREW -> "pewter_cauldron";
+            case FIRST_FLIGHT -> "cleansweep_seven";
             case FIELD_STUDY -> "monster_book_of_monsters";
         };
     }

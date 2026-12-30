@@ -17,6 +17,7 @@ import at.koopro.wizardsandbeasts.career.track.ActivityType;
 import at.koopro.wizardsandbeasts.career.track.CareerProgression;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
+import at.koopro.wizardsandbeasts.settlement.KnownPlaces;
 import at.koopro.wizardsandbeasts.travel.TravelItems;
 import at.koopro.wizardsandbeasts.travel.TravelRecord;
 import at.koopro.wizardsandbeasts.util.InventoryHandover;
@@ -46,7 +47,7 @@ import java.util.UUID;
  * makes the express window.
  *
  * <p>Two halves, both server-side. {@link Dispatch} is a location service ({@code courier_dispatch}) — the board's
- * usual tier gate and presence check already ran. {@link #deliverAt} runs when the player sneak-uses a host, ahead of
+ * usual tier gate and presence check already ran. {@link #deliverAt} runs when the player uses a host, ahead of
  * the board opening. The finish records {@link ActivityType#COURIER_DELIVERED} (and {@link ActivityType#COURIER_EXPRESS})
  * through the one activity stream, so standing and contracts count it without a new contract kind.
  *
@@ -58,7 +59,9 @@ import java.util.UUID;
 public final class CourierService {
 
     /** Blocks between the dispatching counter and the receiving one, below which a hand-over is not a delivery. */
-    public static final double MIN_DISTANCE = 96.0;
+    public static final double MIN_DISTANCE = 40.0;
+    /** Below this the parcel is an errand down the same street: paid by the block, with no express bonus. */
+    public static final double ERRAND_DISTANCE = 96.0;
     /** Ticks from dispatch to lapse: one Minecraft day. */
     public static final long DEADLINE_TICKS = 24_000L;
     /** Ticks from dispatch within which delivery is express: eight minutes. */
@@ -68,7 +71,7 @@ public final class CourierService {
     /** Postage per block of distance between the two counters. */
     public static final double KNUTS_PER_BLOCK = 0.25;
     /** Least and most a delivery pays before the express bonus. */
-    public static final long MIN_POSTAGE = 20L;
+    public static final long MIN_POSTAGE = 10L;
     public static final long MAX_POSTAGE = 240L;
     /** Express multiplier on postage. */
     public static final double EXPRESS_BONUS = 1.5;
@@ -85,7 +88,7 @@ public final class CourierService {
      */
     public static long postage(double distance, boolean express) {
         long base = Math.max(MIN_POSTAGE, Math.min(MAX_POSTAGE, Math.round(distance * KNUTS_PER_BLOCK)));
-        return express ? Math.round(base * EXPRESS_BONUS) : base;
+        return express && distance >= ERRAND_DISTANCE ? Math.round(base * EXPRESS_BONUS) : base;
     }
 
     /**
@@ -112,10 +115,30 @@ public final class CourierService {
                 && place.services().stream().anyMatch(offer -> offer.service().equals(Dispatch.id()));
     }
 
-    /** {@link #destinations} less the places whose keeper stands right here, where a hand-over would be refused as too close. */
-    private static List<Identifier> destinations(ServerPlayer player, Identifier origin) {
+    /** How a keeper this player has dealt with is written down among their {@link KnownPlaces}. */
+    public static String metMark(Identifier location) {
+        return "keeper:" + location;
+    }
+
+    /** A player opened this place's board: from now on they can be sent there with a parcel. */
+    public static void meet(ServerPlayer player, Identifier location) {
+        KnownPlaces known = player.getData(ModAttachments.KNOWN_PLACES.get());
+        KnownPlaces next = known.with(metMark(location));
+        if (next != known) {
+            player.setData(ModAttachments.KNOWN_PLACES.get(), next);
+        }
+    }
+
+    /**
+     * {@link #destinations} this player has been to, less the places whose keeper stands right here, where a hand-over
+     * would be refused as too close. A parcel for somewhere never seen has no way of being found.
+     */
+    static List<Identifier> destinations(ServerPlayer player, Identifier origin) {
         List<Identifier> places = destinations(origin);
-        for (Entity host : player.level().getEntities(player, player.getBoundingBox().inflate(MIN_DISTANCE))) {
+        KnownPlaces known = player.getData(ModAttachments.KNOWN_PLACES.get());
+        places.removeIf(place -> !known.has(metMark(place)));
+        for (Entity host : player.level().getEntities(player, player.getBoundingBox().inflate(MIN_DISTANCE),
+                host -> host.distanceToSqr(player) < MIN_DISTANCE * MIN_DISTANCE)) {
             Identifier here = LocationPresence.hostedBy(host);
             if (here != null) {
                 places.remove(here);
@@ -193,7 +216,7 @@ public final class CourierService {
 
     /**
      * Hands every deliverable parcel the player carries to {@code host}, if it keeps the place the parcel is
-     * addressed to. Called on a sneak-use of a host, before its board opens; never cancels the board.
+     * addressed to. Called on a use of a host, before its board opens; never cancels the board.
      *
      * @return whether anything was delivered
      */
@@ -255,7 +278,7 @@ public final class CourierService {
                             + outcome.name().toLowerCase(java.util.Locale.ROOT)));
             return false;
         }
-        boolean express = parcel.express(now);
+        boolean express = parcel.express(now) && distance >= ERRAND_DISTANCE;
         long pay = postage(distance, express);
         stack.shrink(1);
         save(player, record.withParcelDelivered(express));

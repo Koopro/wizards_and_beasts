@@ -54,6 +54,11 @@ public final class MarketBook extends SavedData {
         return location + "|" + side.name().toLowerCase(java.util.Locale.ROOT) + "|" + good;
     }
 
+    /** Whether {@code key} counts goods the shop bought, so what a player earned there. */
+    public static boolean isSale(String key) {
+        return key.contains("|" + MarketDefinition.Side.BUYS.name().toLowerCase(java.util.Locale.ROOT) + "|");
+    }
+
     /** The pressure on {@code key} at {@code now}, decayed since it was last set. */
     public double pressure(String key, long now, double halfLifeDays) {
         Entry entry = entries.get(key);

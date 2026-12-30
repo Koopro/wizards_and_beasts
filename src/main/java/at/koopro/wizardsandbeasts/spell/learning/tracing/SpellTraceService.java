@@ -246,7 +246,8 @@ public final class SpellTraceService {
         PlayerFeedback.unlocked(player,
                 Component.translatable("spell.wizards_and_beasts.learning.learned",
                         SpellSource.writtenName(challenge.spellId())),
-                Component.translatable("spell.wizards_and_beasts.learning.learned.detail"));
+                SpellLearningService.whereToFind(player.getData(
+                        at.koopro.wizardsandbeasts.registry.ModAttachments.SPELL_DATA.get()), spell.getId()));
         send(player, challenge, TraceOutcome.PASSED, -1, verdict.accuracy(), !challenge.source().spendsSource(), "");
         // A textbook's page shows the chapter learned: the book screen behind the trace is sent its new state.
         if (challenge.source() instanceof TraceSource.Book src && SpellSource.bookIdOf(book) != null) {

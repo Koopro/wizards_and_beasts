@@ -6,6 +6,26 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Played on after the first spell (2026-12-30)
+
+- **Fixed:** walking into Florean Fortescue's cost a Galleon, again every minute, because its marble floor was taken for the Ministry.
+  Diagon Alley never asks for Ministry papers now.
+- **Fixed:** a shop's board ended after 64 lines. At the apothecary a third of the shelf, the tools among it, could not be seen or bought.
+- **Fixed:** an apothecary could be without an ingredient of a first-year potion for good. Those, and the tools for them, are always kept.
+- **Changed:** a shop shows first what it buys of the things you carry, then what the potions you know ask for, each with the potion's
+  name; what your standing does not allow yet stands last.
+- **Changed:** a newly learned spell takes the next free place on the spell diamond, and the notice names its key. Only the first did.
+- **Changed:** a textbook's chapter says what the spell does, a book let go too soon says it wants to be held, and the tracing
+  instruction fits its line.
+- **Changed:** the Apprentice's Path goes on after the first spells with first wages, a first brew and a first flight, each paying for
+  the next. The fifty casts of Practice come last. The Ministry Handbook's first steps say the same.
+- **Changed:** courier parcels go only to keepers you have met, and there are errands within Diagon Alley from 40 blocks. They pay by
+  the block, without the express bonus.
+- **Changed:** the Brewing Log counts the ladle, knife and mortar among what is missing.
+- **Changed:** the apothecary buys Cure for Boils and Burn-Healing Paste; a potion burner is made of any planks.
+- **Fixed:** lessons the vault cannot pay for are not offered; Mandrake Seeds have their name; the light of Lumos no longer hangs in
+  front of your eyes while the wand is put away.
+
 ### Played through as a customer, an accused and a prisoner (2026-12-30)
 
 - **Fixed:** a wild dangerous creature that happened to be in a Muggle's sight turned any spell cast there into the gravest breach of

@@ -76,6 +76,14 @@ class CourierAndSurveyTest {
     }
 
     @Test
+    void anErrandDownTheStreetPaysByTheBlockAndIsNeverExpress() {
+        double errand = CourierService.MIN_DISTANCE + 10;
+        assertTrue(errand < CourierService.ERRAND_DISTANCE);
+        assertEquals(CourierService.postage(errand, false), CourierService.postage(errand, true));
+        assertTrue(CourierService.postage(errand, false) < CourierService.postage(CourierService.ERRAND_DISTANCE, false));
+    }
+
+    @Test
     void postageGrowsWithDistanceWithinBounds() {
         assertEquals(CourierService.MIN_POSTAGE, CourierService.postage(0, false));
         assertEquals(CourierService.MAX_POSTAGE, CourierService.postage(1_000_000, false));

@@ -3,12 +3,15 @@ package at.koopro.wizardsandbeasts.brew.page;
 import at.koopro.wizardsandbeasts.brew.process.BrewStep;
 import at.koopro.wizardsandbeasts.brew.process.PrepForm;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * What a recipe asks for, held against what the brewer carries: the tick boxes in the Brewing Log and its "1 thing
@@ -43,6 +46,38 @@ public final class BrewNeeds {
                     (a, b) -> new Need(a.item(), a.prep(), a.count() + b.count()));
         }
         return List.copyOf(needs.values());
+    }
+
+    private static final String KNIFE = "wizards_and_beasts:potion_knife";
+    private static final String MORTAR = "wizards_and_beasts:mortar_and_pestle";
+    private static final String DAGGER = "wizards_and_beasts:silver_dagger";
+    private static final String LADLE = "wizards_and_beasts:ladle";
+
+    /**
+     * The tools the brewer still needs in hand: a ladle for a recipe that is stirred, and whatever prepares an
+     * ingredient they do not already carry prepared. Without this a recipe was called ready that could not be stirred.
+     */
+    public static List<Need> tools(List<BrewStep> steps, Carried carried) {
+        Set<String> tools = new LinkedHashSet<>();
+        for (Need need : of(steps)) {
+            if (carried.count(need.item(), need.prep()) < need.count()) {
+                String tool = toolFor(need.prep(), carried);
+                if (tool != null) tools.add(tool);
+            }
+        }
+        if (steps.stream().anyMatch(step -> step.kind() == BrewStep.Kind.STIR)) tools.add(LADLE);
+        return tools.stream().map(tool -> new Need(tool, PrepForm.RAW, 1)).toList();
+    }
+
+    private static @Nullable String toolFor(PrepForm prep, Carried carried) {
+        return switch (prep) {
+            case RAW, MOONPICKED -> null;
+            case CHOPPED, SLICED, SKINNED, SHREDDED -> KNIFE;
+            case POWDERED -> MORTAR;
+            // Either does it. The mortar is the one a beginner can pay for, so it is the one asked for.
+            case CRUSHED -> carried.count(DAGGER, PrepForm.RAW) > 0 ? DAGGER : MORTAR;
+            case JUICED -> DAGGER;
+        };
     }
 
     /** Whether each need is met, in the same order. Raw stock is spent once, never ticked for two needs. */

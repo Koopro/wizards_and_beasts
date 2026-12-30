@@ -246,6 +246,12 @@ public final class SpellBookScreen extends Screen {
         y += 15;
         Ui.hairline(g, S, x, y, w);
         y += 5;
+        int bottom = top + H - BookChrome.BORDER - PAGE_PAD - 20;
+        String what = "spell.wizards_and_beasts." + c.spellId().substring(c.spellId().indexOf(':') + 1) + ".description";
+        if (net.minecraft.client.resources.language.I18n.exists(what)) {
+            y = UiText.drawWrapped(g, font, S, UiText.Role.BODY, Component.translatable(what), x, y, w,
+                    Math.max(1, (bottom - y) / 20)) + 5;
+        }
         Component body;
         int colour;
         if (c.state() == SpellBookOpenS2CPayload.KNOWN) {
@@ -258,7 +264,6 @@ public final class SpellBookScreen extends Screen {
             body = SpellBookOpenS2CPayload.reasonText(c);
             colour = WizardsPalette.PAGE_RUBRIC;
         }
-        int bottom = top + H - BookChrome.BORDER - PAGE_PAD - 20;
         UiText.drawWrapped(g, font, S, UiText.Role.BODY, body.copy().withColor(colour & 0xFFFFFF), x, y, w,
                 Math.max(1, (bottom - y) / 10));
     }

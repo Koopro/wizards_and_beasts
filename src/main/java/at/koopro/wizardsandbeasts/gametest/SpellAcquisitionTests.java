@@ -47,6 +47,9 @@ public final class SpellAcquisitionTests {
                 "tracing: closing an advanced trace costs its retry wait, the wait is saved on the player, and the "
                         + "Steady hand setting is the server's and cannot change mid-trace",
                 SpellAcquisitionTests::cancelCostsTheWait);
+        tests.add("spell_acquisition_fills_the_diamond",
+                "acquisition: a new spell takes the next free slot, never changes what is selected, and a full diamond stays",
+                SpellAcquisitionTests::fillsTheDiamond);
         tests.add("spell_acquisition_refusals_and_wandless",
                 "spells: refusals are translatable sentences, not English strings; a goblin, who cannot use a wand, "
                         + "cannot learn a spell from a book",
@@ -55,6 +58,42 @@ public final class SpellAcquisitionTests {
                 "spells: allocating a spell node teaches nothing and gives a knack for the spell; a respec forgets no "
                         + "spell the old web once taught (grandfathered) and clears the old ledger",
                 SpellAcquisitionTests::webGivesAptitude);
+    }
+
+    private static void fillsTheDiamond(GameTestHelper helper) {
+        ServerPlayer student = player(helper, "DiamondFiller");
+        try {
+            HeritageAPI.commit(student, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
+            var spells = student.getData(ModAttachments.SPELL_DATA.get());
+            for (int slot = 0; slot < PlayerSpellData.LOADOUT_SIZE; slot++) {
+                spells.setLoadoutSpell(slot, null);
+            }
+            java.util.List<String> learned = new java.util.ArrayList<>();
+            for (String path : java.util.List.of("incendio", "stupefy", "expelliarmus", "flipendo", "reparo")) {
+                var spell = at.koopro.wizardsandbeasts.spell.core.Spells.byId("wizards_and_beasts:" + path);
+                spells.forgetSpell(spell.getId());
+                SpellLearningService.grantWithoutTrace(student, spell);
+                SpellLearningService.putInFreeSlot(spells, spell); // as a passed trace does
+                learned.add(spell.getId());
+            }
+            for (int slot = 0; slot < 4; slot++) {
+                int at = slot;
+                check(helper, learned.get(at).equals(spells.getLoadoutSpell(at)),
+                        () -> "slot " + at + " holds " + spells.getLoadoutSpell(at) + ", not " + learned.get(at));
+            }
+            check(helper, spells.getActiveSlot() == 0, () -> "learning changed the selected slot to " + spells.getActiveSlot());
+            check(helper, key(spells, learned.get(0)).endsWith(".detail") && key(spells, learned.get(2)).endsWith(".slot")
+                            && key(spells, learned.get(4)).endsWith(".full"),
+                    () -> "the toast sends the student to the wrong place");
+            helper.succeed();
+        } finally {
+            retire(helper, student);
+        }
+    }
+
+    private static String key(at.koopro.wizardsandbeasts.spell.data.PlayerSpellData spells, String id) {
+        return ((net.minecraft.network.chat.contents.TranslatableContents)
+                SpellLearningService.whereToFind(spells, id).getContents()).getKey();
     }
 
     private static void refusalsAndWandless(GameTestHelper helper) {

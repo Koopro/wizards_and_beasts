@@ -14,7 +14,7 @@
   ],
   "key": {
     "C": "minecraft:copper_ingot",
-    "P": "minecraft:dark_oak_planks",
+    "P": "#minecraft:planks",
     "S": "minecraft:stick"
   },
   "result": {
