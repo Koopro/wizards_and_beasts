@@ -174,6 +174,15 @@ public final class MinistryWalkCapture {
             look(steps, "court_back", 60.5, 29, 19.5, 90, -8, 60);
             return List.copyOf(steps);
         }
+        if ("maps".equals(System.getenv("WB_MINISTRY_COURT"))) {
+            steps.add(new Step("", 60, p -> {
+                p.setGameMode(GameType.CREATIVE);
+                chooseHeritage(p);
+                p.teleportTo(p.level().getServer().getLevel(MinistryBuilding.LEVEL), 49.5, 27, 19.5, Set.of(), 0, 0, false);
+            }));
+            steps.add(new Step("", 10, MinistryWalkCapture::wallMaps));
+            return List.copyOf(steps);
+        }
         if (surveyOnly()) {
             steps.add(new Step("", 90, p -> {
                 var world = p.level().getServer().getLevel(MinistryBuilding.LEVEL);
@@ -400,6 +409,30 @@ public final class MinistryWalkCapture {
             }
             Minecraft.getInstance().execute(() -> SCRIPT.addAll(step + 1, visits));
         }));
+    }
+
+    /** Every room with a painted wall map from its door, then each map from straight in front. */
+    private static void wallMaps(ServerPlayer player) {
+        List<Step> visits = new ArrayList<>();
+        for (var piece : DepartmentWings.plan(player.level(), player.level().getSeed())) {
+            if (!piece.room() || !List.of("border_maps", "habitat_maps", "portkey_routes").contains(piece.name())) continue;
+            var stop = piece.door().relative(piece.inward(), 1);
+            look(visits, piece.name() + "_door", stop.getX() + .5, MinistryBlueprint.floor(piece.level()), stop.getZ() + .5,
+                    piece.inward().toYRot(), -4, 60);
+            visits.add(new Step("", 10, p -> {
+                List<Step> close = new ArrayList<>();
+                for (var map : p.level().getEntitiesOfClass(net.minecraft.world.entity.decoration.painting.Painting.class,
+                        AABB.of(piece.bounds()))) {
+                    String variant = map.getVariant().unwrapKey().orElseThrow().identifier().getPath();
+                    var eye = map.getBoundingBox().getCenter().add(map.getDirection().getUnitVec3().scale(3.2));
+                    LOGGER.info("Ministry walk: {} in {} at {} facing {}, box {}", variant, piece.name(), map.blockPosition(),
+                            map.getDirection(), map.getBoundingBox());
+                    look(close, piece.name() + "_" + variant, eye.x, eye.y - 1.62, eye.z, map.getDirection().getOpposite().toYRot(), 0, 40);
+                }
+                Minecraft.getInstance().execute(() -> SCRIPT.addAll(step + 1, close));
+            }));
+        }
+        Minecraft.getInstance().execute(() -> SCRIPT.addAll(step + 1, visits));
     }
 
     private static void position(List<Step> steps, int x, int y, int z, float yaw) {

@@ -57,7 +57,7 @@ public final class MinistryBuilding {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION,
             Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "ministry_of_magic"));
     /** Bumped whenever the drawing changes. A saved Ministry is never redrawn by itself, only by {@link #rebuild}. */
-    public static final int LAYOUT = 3;
+    public static final int LAYOUT = 4;
     /** The number for the Ministry, MAGIC on a telephone's keys (OotP ch. 7). */
     public static final String NUMBER = "62442";
     /** The Floo address of the Atrium's arrivals. */
@@ -168,6 +168,7 @@ public final class MinistryBuilding {
         // Marked first: from here on the people of any other layout are former staff, see isFormerStaff.
         data.markBuilt(LAYOUT);
         staff(pocket);
+        DepartmentWings.hangMaps(pocket, wings, STAFF_TAG + LAYOUT);
         hearths(pocket);
         LOGGER.info("Ministry: built layout {} ({} blocks, {} ms)", LAYOUT, placed, (System.nanoTime() - start) / 1_000_000L);
         return true;

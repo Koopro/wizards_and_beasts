@@ -14,6 +14,7 @@ All notable changes to this project are documented in this file.
   wands, the centaur's arrow, the point of the goblin's hat and the house-elf's ears, and can be heard.
 - **Added:** 21 rooms behind the corridors of levels one to seven, three to a department: Auror training, evidence vault, egg
   nursery, memory laboratory, broom repairs, trophy store and more. Which door leads where depends on the world.
+- **Added:** painted wall maps in the map, border and Portkey rooms: Europe, the British Isles, creature habitats, Portkey routes.
 - **Added:** furniture to build with: clerk's desk, seal press, evidence case, incubator, map stand, broom repair bench, trophy
   display, wand balance, leaf sconce, prophecy shelves, Ministry memo, and five glazed and paved Ministry blocks. The accused's
   chair in Courtroom Ten has a model of its own.

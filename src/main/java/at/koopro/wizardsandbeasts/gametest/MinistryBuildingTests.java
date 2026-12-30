@@ -11,6 +11,7 @@ import at.koopro.wizardsandbeasts.ministry.building.MinistryBuilding;
 import at.koopro.wizardsandbeasts.ministry.building.MinistryBuildingData;
 import at.koopro.wizardsandbeasts.ministry.building.MinistryLifts;
 import at.koopro.wizardsandbeasts.ministry.building.TelephoneBoxBlock;
+import at.koopro.wizardsandbeasts.ministry.building.blueprint.Board;
 import at.koopro.wizardsandbeasts.ministry.building.blueprint.MinistryBlueprint;
 import at.koopro.wizardsandbeasts.ministry.trace.CaseRules;
 import at.koopro.wizardsandbeasts.ministry.trace.CaseStage;
@@ -158,6 +159,7 @@ public final class MinistryBuildingTests {
             check(helper, pocket.getBlockState(panel).is(FurnitureBlocks.LIFT_PANEL.get()), () -> "no panel in " + cage);
         }
         helper.succeedWhen(() -> {
+            checkMaps(helper, pocket);
             List<SettlementNpcEntity> people = staff(pocket);
             TreeMap<String, Long> there = people.stream().collect(Collectors.groupingBy(SettlementNpcEntity::roleId,
                     TreeMap::new, Collectors.counting()));
@@ -282,6 +284,20 @@ public final class MinistryBuildingTests {
         if (unique.size() != 21) throw new AssertionError("missing rooms " + unique);
     }
 
+    /** Every wall map hangs once. They are entities: a reloaded chunk brings them ticks after its blocks, so wait for them. */
+    private static void checkMaps(GameTestHelper helper, ServerLevel level) {
+        int maps = 0;
+        for (var piece : DepartmentWings.plan(level, level.getSeed())) {
+            for (var map : level.getEntitiesOfClass(net.minecraft.world.entity.decoration.painting.Painting.class,
+                    net.minecraft.world.phys.AABB.of(piece.bounds()))) {
+                maps++;
+                check(helper, map.survives(), () -> "loose wall map in " + piece.name() + " at " + map.blockPosition());
+            }
+        }
+        int found = maps;
+        check(helper, found == 5, () -> "expected 5 wall maps, found " + found);
+    }
+
     private static void clear(ServerLevel level, BlockPos feet) {
         if (!level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
                 || !level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
@@ -298,11 +314,25 @@ public final class MinistryBuildingTests {
         helper.succeedWhen(() -> {
             if (!redrawn[0]) {
                 check(helper, staff(pocket).size() == posts, () -> "the staff has not come yet");
+                checkMaps(helper, pocket);
                 check(helper, MinistryBuilding.rebuild(pocket) == MinistryBuilding.Rebuild.CURRENT, () -> "redrew the current layout");
+                for (int layout = DepartmentWings.FIRST_WINGS; layout <= MinistryBuilding.LAYOUT; layout++) {
+                    int saved = layout;
+                    data.markBuilt(saved);
+                    for (var piece : DepartmentWings.plan(pocket, pocket.getSeed())) {
+                        check(helper, !piece.room() || DepartmentWings.contains(pocket, piece.door().relative(piece.inward(), 2)),
+                                () -> "a world with layout " + saved + " throws visitors out of " + piece.name());
+                    }
+                }
                 data.markBuilt(2);
                 for (SettlementNpcEntity somebody : staff(pocket)) {
                     somebody.removeTag(MinistryBuilding.STAFF_TAG + MinistryBuilding.LAYOUT);
                     somebody.addTag(MinistryBuilding.STAFF_TAG + 2);
+                }
+                for (var map : pocket.getEntitiesOfClass(net.minecraft.world.entity.decoration.painting.Painting.class,
+                        new AABB(0, 0, 0, Board.WIDTH, Board.HEIGHT, Board.DEPTH))) {
+                    map.removeTag(MinistryBuilding.STAFF_TAG + MinistryBuilding.LAYOUT);
+                    map.addTag(MinistryBuilding.STAFF_TAG + 2);
                 }
                 pocket.setBlockAndUpdate(left, Blocks.GOLD_BLOCK.defaultBlockState());
                 check(helper, MinistryBuilding.ensureBuilt(pocket) && pocket.getBlockState(left).is(Blocks.GOLD_BLOCK),
@@ -313,6 +343,7 @@ public final class MinistryBuildingTests {
             }
             check(helper, data.built() == MinistryBuilding.LAYOUT && pocket.isEmptyBlock(left), () -> "the old layout still stands");
             check(helper, staff(pocket).size() == posts, () -> staff(pocket).size() + " people at " + posts + " posts");
+            checkMaps(helper, pocket);
             checkWings(pocket);
             checkFixtures(pocket);
         });

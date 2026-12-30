@@ -261,7 +261,7 @@ them (`InmatePeople.behind`), because a hand does not reach through.
 `InmateRecord` (player attachment `inmates`) keeps the petition, the day of the last truth and the cases named; the petition is no item.
 `InmateTests` (GameTests, `inmates_*`), `InmatesTest`; `WB_AZKABAN_WALK=people` photographs them.
 
-### 4f. The Ministry, drawn once (2026-12-24, layout 3 since 2026-12-30)
+### 4f. The Ministry, drawn once (2026-12-24, layout 4 since 2026-12-30)
 
 `ministry/building/blueprint/MinistryBlueprint` draws ten levels in plain Java (102 x 128 x 82 blocks); `MinistryBuilding` copies
 them into the void dimension `wizards_and_beasts:ministry_of_magic` when a server starts without them. Bump
@@ -298,6 +298,7 @@ the trophy store. `DepartmentWings` joins them from templates (`structure/minist
 two plans a level (a cross, or a gallery) chosen by the world's seed; everything is checked against its reserved space before the
 first block is placed. High halls only start behind the short floors above them. The rooms are scenery, with a sign at each door;
 their uses are this mod's own design, the departments are canon. The offices with people and services are unchanged.
+The wall maps are paintings (`ministry_map_*`), hung by `DepartmentWings.hangMaps`; their coastlines come from Natural Earth (public domain).
 
 `locations/ministry.json` lists the roles under `presence.host_roles`, each with the parts of the board it deals in (`market`,
 `contracts`), and a service or a good names its `desks`. A host without a role, the villager clerk, deals in everything.

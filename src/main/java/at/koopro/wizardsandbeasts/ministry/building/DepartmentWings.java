@@ -14,9 +14,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.JigsawBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.JigsawBlockInfo;
 
 /**
@@ -35,6 +38,17 @@ public final class DepartmentWings {
     private static final List<String> FLOORS = List.of("admin", "law", "accidents", "creatures",
             "cooperation", "transport", "games");
     private static final java.util.Map<ServerLevel, List<BoundingBox>> INSTALLED = new java.util.WeakHashMap<>();
+
+    /** A painted wall map: the block its middle hangs in, counted in the room's own template, where it faces north. */
+    private record WallMap(BlockPos at, String variant) {}
+
+    private static final java.util.Map<String, List<WallMap>> MAPS = java.util.Map.of(
+            "habitat_maps", List.of(new WallMap(new BlockPos(10, 3, 12), "ministry_map_habitats")),
+            "border_maps", List.of(new WallMap(new BlockPos(8, 3, 9), "ministry_map_europe"),
+                    new WallMap(new BlockPos(12, 3, 13), "ministry_map_isles"),
+                    new WallMap(new BlockPos(11, 3, 18), "ministry_map_portkeys")),
+            "portkey_routes", List.of(new WallMap(new BlockPos(7, 3, 18), "ministry_map_portkeys")));
+
     private DepartmentWings() {}
 
     private static Identifier id(String path) {
@@ -60,10 +74,14 @@ public final class DepartmentWings {
         return false;
     }
 
-    static boolean contains(ServerLevel pocket, BlockPos feet) {
+    /** The first layout with these wings. Later ones kept their plan, so worlds saved since then have the same rooms. */
+    public static final int FIRST_WINGS = 3;
+
+    /** Whether somebody stands in a wing of the building as this world has it, which need not be the current layout. */
+    public static boolean contains(ServerLevel pocket, BlockPos feet) {
         int layout = MinistryBuildingData.get(pocket.getServer()).built();
         if (layout == 2) return legacySocket(feet);
-        if (layout != MinistryBuilding.LAYOUT) return false;
+        if (layout < FIRST_WINGS) return false;
         List<BoundingBox> boxes = INSTALLED.computeIfAbsent(pocket, world ->
                 plan(world, world.getSeed()).stream().map(Piece::bounds).toList());
         for (BoundingBox box : boxes) if (box.isInside(feet)) return true;
@@ -194,5 +212,23 @@ public final class DepartmentWings {
     static void install(ServerLevel pocket, List<Piece> plan) {
         for (Piece piece : plan) piece.install(pocket);
         INSTALLED.put(pocket, plan.stream().map(Piece::bounds).toList());
+    }
+
+    /**
+     * Hangs the wall maps. They are entities, so they carry the staff's tag of their layout and leave with it when the
+     * building is drawn anew. Not saved in the templates: a painting there keeps its anchor in template coordinates.
+     */
+    static void hangMaps(ServerLevel pocket, List<Piece> plan, String tag) {
+        var variants = pocket.registryAccess().lookupOrThrow(Registries.PAINTING_VARIANT);
+        for (Piece piece : plan) {
+            for (WallMap map : MAPS.getOrDefault(piece.name(), List.of())) {
+                BlockPos at = StructureTemplate.transform(map.at(), Mirror.NONE, piece.rotation(), BlockPos.ZERO).offset(piece.origin());
+                var variant = variants.getOrThrow(ResourceKey.create(Registries.PAINTING_VARIANT,
+                        Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, map.variant())));
+                Painting painting = new Painting(pocket, at, piece.rotation().rotate(Direction.NORTH), variant);
+                painting.addTag(tag);
+                pocket.addFreshEntity(painting);
+            }
+        }
     }
 }
