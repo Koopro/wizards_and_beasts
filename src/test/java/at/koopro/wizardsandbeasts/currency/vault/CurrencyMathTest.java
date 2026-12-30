@@ -68,11 +68,12 @@ class CurrencyMathTest {
 
     @Test
     void formattingNamesEachCoin() {
-        assertEquals("0K", CurrencyHelper.formatFromKnuts(0));
-        assertEquals("7G", CurrencyHelper.formatFromKnuts(3451));
-        assertEquals("1G 7K", CurrencyHelper.formatFromKnuts(500));
-        assertEquals("1S 1K", CurrencyHelper.formatFromKnuts(30));
-        assertEquals("-2G", CurrencyHelper.formatFromKnuts(-986));
+        assertEquals("0 Knuts", CurrencyHelper.formatFromKnuts(0));
+        assertEquals("7 Galleons", CurrencyHelper.formatFromKnuts(3451));
+        assertEquals("1 Sickle", CurrencyHelper.formatFromKnuts(29));
+        assertEquals("1g 7k", CurrencyHelper.formatFromKnuts(500));
+        assertEquals("1s 1k", CurrencyHelper.formatFromKnuts(30));
+        assertEquals("-2 Galleons", CurrencyHelper.formatFromKnuts(-986));
         assertTrue(CurrencyHelper.formatFromKnuts(Long.MIN_VALUE).startsWith("-"));
     }
 }

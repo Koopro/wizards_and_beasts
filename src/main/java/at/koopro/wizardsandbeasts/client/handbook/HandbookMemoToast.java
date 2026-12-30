@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.client.handbook;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.Toast;
@@ -20,7 +21,10 @@ final class HandbookMemoToast implements Toast {
 
     private static final long DISPLAY_TIME_MS = 5000L;
     private static final long UNFOLD_MS = 450L;
-    private static final int WIDTH = 160;
+    /** The memo is as wide as its line needs, within these. */
+    private static final int MIN_WIDTH = 160;
+    private static final int MAX_WIDTH = 280;
+    private static final int MARGINS = 34;
 
     private static final int PAPER = 0xFFD8CDE6;
     private static final int PAPER_EDGE = 0xFFA898C0;
@@ -28,11 +32,13 @@ final class HandbookMemoToast implements Toast {
     private static final int STAMP = 0xFF6E5A8C;
 
     private final Component line;
+    private final int width;
     private final ItemStack icon;
     private Visibility wanted = Visibility.HIDE;
 
     HandbookMemoToast(Component line, Identifier icon) {
         this.line = line;
+        this.width = Math.clamp(Minecraft.getInstance().font.width(line) + MARGINS, MIN_WIDTH, MAX_WIDTH);
         this.icon = new ItemStack(BuiltInRegistries.ITEM.getValue(icon));
     }
 
@@ -54,7 +60,7 @@ final class HandbookMemoToast implements Toast {
 
     @Override
     public int width() {
-        return WIDTH;
+        return width;
     }
 
     @Override
@@ -67,20 +73,20 @@ final class HandbookMemoToast implements Toast {
         if (visibleForMs < UNFOLD_MS) {
             // still in flight: the folded aeroplane crosses to where the memo will lie
             float t = visibleForMs / (float) UNFOLD_MS;
-            int px = Math.round(WIDTH - 16 - t * (WIDTH - 40));
+            int px = Math.round(width - 16 - t * (width - 40));
             int py = 12 + Math.round((float) Math.sin(t * Math.PI) * -4);
             HandbookArt.plane(g, px, py);
             return;
         }
-        g.fill(0, 0, WIDTH, SLOT_HEIGHT, PAPER_EDGE);
-        g.fill(0, 0, WIDTH - 1, SLOT_HEIGHT - 1, PAPER);
-        g.fill(0, 0, WIDTH - 1, 1, PAPER_LIGHT);
+        g.fill(0, 0, width, SLOT_HEIGHT, PAPER_EDGE);
+        g.fill(0, 0, width - 1, SLOT_HEIGHT - 1, PAPER);
+        g.fill(0, 0, width - 1, 1, PAPER_LIGHT);
         // the corner that stays folded from flight
         for (int i = 0; i < 6; i++) {
-            g.fill(WIDTH - 7 + i, 0, WIDTH - 6 + i, 6 - i, PAPER_EDGE);
+            g.fill(width - 7 + i, 0, width - 6 + i, 6 - i, PAPER_EDGE);
         }
         g.drawString(font, Component.translatable("gui.wizards_and_beasts.handbook.memo.stamp"), 26, 5, STAMP, false);
         g.renderItem(icon, 5, 8);
-        g.drawString(font, font.plainSubstrByWidth(line.getString(), WIDTH - 32), 26, 17, HandbookArt.INK, false);
+        g.drawString(font, font.plainSubstrByWidth(line.getString(), width - MARGINS + 2), 26, 17, HandbookArt.INK, false);
     }
 }

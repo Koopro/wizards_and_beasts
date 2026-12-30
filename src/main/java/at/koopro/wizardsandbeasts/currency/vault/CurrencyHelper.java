@@ -109,20 +109,34 @@ public final class CurrencyHelper {
     }
 
     /**
-     * Format currency as a compact string like "2G 5S 14K".
+     * An amount as people read it: one kind of coin in words ("2 Sickles"), several in short ("2g 5s 14k"). The letters
+     * are small because the game's font draws a capital S like a 5, and two Sickles read as twenty-five.
      */
     public static String formatCurrency(long galleons, long sickles, long knuts) {
-        StringBuilder sb = new StringBuilder();
-        if (galleons > 0) sb.append(String.format("%,dG", galleons));
-        if (sickles > 0) {
-            if (sb.length() > 0) sb.append(" ");
-            sb.append(String.format("%,dS", sickles));
+        if (sickles <= 0 && knuts <= 0 && galleons > 0) {
+            return inWords(galleons, "Galleon");
         }
-        if (knuts > 0 || sb.length() == 0) {
-            if (sb.length() > 0) sb.append(" ");
-            sb.append(String.format("%,dK", knuts));
+        if (galleons <= 0 && knuts <= 0 && sickles > 0) {
+            return inWords(sickles, "Sickle");
+        }
+        if (galleons <= 0 && sickles <= 0) {
+            return inWords(Math.max(0, knuts), "Knut");
+        }
+        StringBuilder sb = new StringBuilder();
+        if (galleons > 0) {
+            sb.append(String.format("%,dg", galleons));
+        }
+        if (sickles > 0) {
+            sb.append(sb.isEmpty() ? "" : " ").append(String.format("%,ds", sickles));
+        }
+        if (knuts > 0) {
+            sb.append(sb.isEmpty() ? "" : " ").append(String.format("%,dk", knuts));
         }
         return sb.toString();
+    }
+
+    private static String inWords(long count, String coin) {
+        return String.format("%,d %s%s", count, coin, count == 1 ? "" : "s");
     }
 
     /**

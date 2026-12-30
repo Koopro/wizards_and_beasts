@@ -33,6 +33,11 @@ public final class PathText {
         };
     }
 
+    /** The key that opens the homework planner, where the path can be read again. */
+    static Component plannerKey() {
+        return key("open_journal");
+    }
+
     /** "Paid: the Ministry Handbook, the bench … in your recipe book." Only the parts actually paid are named. */
     public static Component paid(List<PathReward> parts) {
         MutableComponent list = Component.empty();

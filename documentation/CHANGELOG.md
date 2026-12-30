@@ -6,6 +6,21 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### The first hour without a command (2026-12-30)
+
+- **Changed:** the Wayfarer's Chart to the Leaky Cauldron comes with the heritage ceremony. It used to come when the whole Apprentice's
+  Path was walked, although the path's own books are sold behind that pub.
+- **Changed:** the yard wall opens for a player who carries no wand: Tom taps it when they step into the yard, and again when they knock.
+  From the alley any brick answers a wand. A wand on a wrong brick in the yard is told where to tap and no longer tries to cast.
+- **Changed:** in a new world the Leaky Cauldron stands about 270 to 470 blocks from the spawn, on ground checked to suit it. It was 200
+  to 1400. Worlds made before keep the pub where it is.
+- **Changed:** the path's hints are shorter and name the homework planner's key, and the next step is said again at login.
+- **Added:** "First steps", the Handbook's opening entry.
+- **Changed:** prices read "2 Sickles" and "2g 5s 14k". "2S" looked like 25.
+- **Changed:** the Wandmaker's Bench is made from any planks.
+- **Fixed:** townspeople's names no longer show through walls, only close by and in plain view.
+- **Fixed:** the Ministry's memo toast is as wide as its text, and long toast titles end in dots instead of running off the panel.
+
 ### The Ministry's fountain court and department wings (2026-12-30)
 
 - **Changed:** the Atrium is a new hall after the film of the fifth book: green glazed tiles, glazed office towers with red window

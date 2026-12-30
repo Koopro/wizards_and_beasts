@@ -52,6 +52,9 @@ public final class ApprenticePathTests {
                 "path: choosing a heritage pays the Ministry Handbook and unlocks the bench and handbook "
                         + "recipes; a second look pays nothing more",
                 ApprenticePathTests::arrivalPaysOnce);
+        tests.add("path_chart_comes_with_the_ceremony",
+                "path: the chart to the Leaky Cauldron is handed over once, with the ceremony and not at the path's end",
+                ApprenticePathTests::chartComesWithTheCeremony);
         tests.add("path_wand_pays_the_book_list",
                 "path: a wand that has chosen the player completes the wand step and pays the first-year book money "
                         + "into the vault (or the books, with no shop); the first spell read goes on an empty wheel, "
@@ -120,6 +123,31 @@ public final class ApprenticePathTests {
         } finally {
             retire(helper, player);
         }
+    }
+
+    private static void chartComesWithTheCeremony(GameTestHelper helper) {
+        Runnable release = WizardTestSupport.leaseModule(Module.SETTLEMENTS);
+        ServerPlayer player = guided(helper, "PathChart");
+        try {
+            ApprenticePathService.evaluate(player);
+            check(helper, charts(player) == 0, () -> "a chart before the ceremony");
+            HeritageAPI.commit(player, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
+            ApprenticePathService.evaluate(player);
+            check(helper, ApprenticePathService.current(player) == PathStep.WAND, () -> "the path is not at the wand");
+            check(helper, charts(player) == 1, () -> "charts with the ceremony: " + charts(player));
+            WizardTestSupport.giveBondedWand(player);
+            ApprenticePathService.evaluate(player);
+            ApprenticePathService.login(player, true);
+            check(helper, charts(player) == 1, () -> "charts after the next step and a login: " + charts(player));
+            helper.succeed();
+        } finally {
+            retire(helper, player);
+            release.run();
+        }
+    }
+
+    private static int charts(ServerPlayer player) {
+        return player.getInventory().countItem(net.minecraft.world.item.Items.FILLED_MAP);
     }
 
     private static void wandPaysTheBookList(GameTestHelper helper) {

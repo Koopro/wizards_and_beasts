@@ -138,9 +138,9 @@ public record HeritageSelectC2SPayload(String typeId, String subtypeId, String c
             // which is how the admin routes into the same change ended up each doing a different subset of it.
             HeritageAssignment.select(player, heritage, variant, condition);
 
-            player.displayClientMessage(
-                    Component.literal("\u00A7aYou are now a " + heritage.getDisplayName()
-                            + " (" + variant.getDisplayName() + ")!"), true);
+            // In the chat with the path's first line, which it would lie across on the action bar.
+            player.displayClientMessage(Component.translatable("message.wizards_and_beasts.heritage.registered",
+                    heritage.getDisplayName(), variant.getDisplayName()), false);
         }
     }
 }

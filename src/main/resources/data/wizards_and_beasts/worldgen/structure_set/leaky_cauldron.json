@@ -10,6 +10,10 @@
     "salt": 70312459,
     "target_biomes": "#wizards_and_beasts:has_structure/leaky_cauldron",
     "min_chunk_radius": 32,
-    "max_chunk_radius": 80
+    "max_chunk_radius": 80,
+    "near_spawn": {
+      "min_chunk_radius": 17,
+      "max_chunk_radius": 29
+    }
   }
 }

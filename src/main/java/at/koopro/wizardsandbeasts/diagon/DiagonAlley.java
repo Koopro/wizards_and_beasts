@@ -62,6 +62,8 @@ public final class DiagonAlley {
     /** The yard's door back into the pub, lower half, in template coordinates; it faces into the yard (east). */
     static final BlockPos YARD_DOOR = new BlockPos(0, 7, 17);
     static final Direction YARD_FACING = Direction.EAST;
+    /** The brick of the yard's archway that a wand taps, in template coordinates. */
+    static final BlockPos ARCH_KEY = new BlockPos(11, 9, 17);
 
     private DiagonAlley() {}
 
@@ -203,6 +205,11 @@ public final class DiagonAlley {
         }
         DiagonAlleyData.get(server).rememberPubDoor(pubDoor, pubFacing);
         travel(player, pocket, arrival, YARD_FACING);
+        if (!DiagonArchwayBlock.carriesWand(player)) {
+            // Nobody buys a first wand with a wand: Tom sees them through, and a knock calls him back if it shuts first.
+            DiagonArchwayBlock.openFor(pocket, ORIGIN.offset(ARCH_KEY));
+            player.sendSystemMessage(Component.translatable("diagon.wizards_and_beasts.tom_sees_you_through"));
+        }
     }
 
     /** From the yard, through the door, back to the bar; to the world's spawn if the pub was never walked through. */

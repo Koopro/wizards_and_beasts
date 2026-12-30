@@ -58,7 +58,7 @@ public class WizardNpcRenderer extends LivingEntityRenderer<DuellingWizardEntity
 
     @Override
     protected boolean shouldShowName(DuellingWizardEntity wizard, double distanceSq) {
-        return wizard.hasCustomName() && super.shouldShowName(wizard, distanceSq);
+        return NpcNames.readable(wizard, distanceSq) && super.shouldShowName(wizard, distanceSq);
     }
 
     static Identifier skin(String face) {

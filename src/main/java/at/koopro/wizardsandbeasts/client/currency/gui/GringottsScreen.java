@@ -474,8 +474,7 @@ public class GringottsScreen extends Screen {
             float rateNow = ClientDragotQuoteState.rate();
             long knuts = buying ? DragotRates.knutsToBuyDragots(n, rateNow, fee()) : DragotRates.dragotsToKnuts(n, rateNow, fee());
             Component value = Component.translatable(KEY + (buying ? "dragot.cost" : "dragot.fetch"),
-                    // "12 S", not "12S": next to a figure the font's S reads as a 5.
-                    CurrencyHelper.formatFromKnuts(knuts).replaceAll("([GSK])", " $1"));
+                    CurrencyHelper.formatFromKnuts(knuts));
             g.drawString(font, UiText.fit(font, value.getString(), in.right() - c.valueX()), c.valueX(),
                     c.amount().y() + (c.amount().h() - font.lineHeight) / 2 + 1, INK_2, false);
         }

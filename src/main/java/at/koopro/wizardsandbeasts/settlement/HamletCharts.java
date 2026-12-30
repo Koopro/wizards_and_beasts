@@ -27,8 +27,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The Wayfarer's Chart: a vanilla explorer's map with an X over the nearest hamlet. Handed over once, when the
- * Apprentice's Path is walked, as a lead and not a task; caches hold one too.
+ * The Wayfarer's Chart: a vanilla explorer's map with an X over the Leaky Cauldron, or in a world
+ * without one over the nearest hamlet. Handed over once, with the heritage ceremony, as a lead and not a task; caches hold one too.
  *
  * <p>A site is only known by reading the ground, placing its pieces and asking every other structure nearby, which on a
  * busy machine is tens of seconds for one cell. So the search leaves that to the chunk generators and takes its turn each

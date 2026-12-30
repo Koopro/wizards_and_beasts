@@ -81,7 +81,7 @@ public class SettlementNpcRenderer extends LivingEntityRenderer<SettlementNpcEnt
 
     @Override
     protected boolean shouldShowName(SettlementNpcEntity npc, double distanceSq) {
-        return npc.hasCustomName() && super.shouldShowName(npc, distanceSq);
+        return NpcNames.readable(npc, distanceSq) && super.shouldShowName(npc, distanceSq);
     }
 
     /** The player rig, bareheaded under a hat. */

@@ -14,7 +14,7 @@
   ],
   "key": {
     "S": "minecraft:stick",
-    "P": "minecraft:oak_planks",
+    "P": "#minecraft:planks",
     "C": "minecraft:crafting_table"
   },
   "result": {

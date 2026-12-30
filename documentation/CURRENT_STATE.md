@@ -22,8 +22,8 @@ progress is visible as a level and bar in the Menagerie and character-sheet Beas
 counts below are historical snapshots. The hamlet was intentionally retired in `fe6a45bb`; `HamletCharts` now targets
 the Leaky Cauldron/Diagon Alley when its pub is found, retaining the hamlet search only as a legacy fallback. A
 dev-only natural-find capture in a fresh Creative/Peaceful world (seed `271828182`) found a valid pub start at
-`568, 63, -184` and a public Floo entry at `555, 71, -193`. This did not exercise the normal chart journey in Survival;
-the manual route remains unplayed (see [`DIAGON_ALLEY_PLAYTEST.md`](release/DIAGON_ALLEY_PLAYTEST.md)), and the staged
+`568, 63, -184` and a public Floo entry at `555, 71, -193`. Since 2026-12-30 the chart comes with
+the ceremony and the route was walked in Survival up to the first spell; the two-player route remains unplayed (see [`DIAGON_ALLEY_PLAYTEST.md`](release/DIAGON_ALLEY_PLAYTEST.md)), and the staged
 follow-up stalled during client startup before its capture harness ran.
 
 1. What the mod actually is

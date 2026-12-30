@@ -14,8 +14,8 @@ crashes and broken interactions.
 
 ## The journey
 
-1. **Complete the Apprentice's Path.** Choose a heritage, get a wand, cast and learn a spell, then study a creature.
-   Did the game make the next step clear? Did the Wayfarer's Chart arrive, and was the notification noticeable?
+1. **Choose a heritage.** Did the Wayfarer's Chart arrive with the ceremony, was the notification noticeable, and did the
+   game make the next step clear? The first wand and books are bought in the alley, so go there without a wand.
 2. **Follow the chart to the Leaky Cauldron.** Was the X understandable and the trip reasonable? Could you recognize
    the pub from a distance and find its entrance without hints?
 3. **Approach from more than one direction.** Check the terrain, façade, sign and doorway in daylight and at night.
@@ -49,3 +49,11 @@ Apprentice's Path, deliver/follow a chart, enter the passage or evaluate the Sur
 did not reach its harness before the client stalled during startup. Treat the steps above as unverified until a player
 has completed them. The natural screenshots are poorly framed: the front view faces a dirt slope, the quarter view is
 distant, and the hearth view clips into stone; they do not establish that the pub or its entrance is easy to recognize.
+
+## Played on foot, 2026-12-30
+
+A new Survival world (seed 1010) without one command: ceremony, chart in hand, on foot to the pub (397 blocks, about three minutes), Tom,
+the wall opened by Tom and by a knock, first wand at Ollivanders after about six and a half minutes, both first-year books, Lumos learned
+and cast after about eight. Twelve seeds were compared by command: eleven new worlds put the pub 280 to 466 blocks from the spawn, each
+with a valid structure start; one world from before the change kept its pub at 562. Not played: two players, heritages without a wand,
+and everything after the first spell.

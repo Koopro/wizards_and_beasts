@@ -1,0 +1,16 @@
+{
+  "category": "wizards_and_beasts:registration",
+  "title": "handbook.wizards_and_beasts.first_steps.heading",
+  "icon": "minecraft:filled_map",
+  "sort_index": 0,
+  "map": [
+    0,
+    3
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.first_steps.body"
+    }
+  ]
+}

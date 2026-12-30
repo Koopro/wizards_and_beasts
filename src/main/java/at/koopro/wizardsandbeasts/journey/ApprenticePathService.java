@@ -47,7 +47,8 @@ import java.util.UUID;
  * <p>Each reward hands over the tool for the next step, so the path is a chain rather than a checklist:
  * <ul>
  *   <li>Arrive: the Ministry Handbook, and the recipes a new wizard needs before anyone tells them (the bench a
- *       wandmaker takes up, the wand blank, the handbook, a blank spellbook, the duelling dummy, a cauldron)</li>
+ *       wandmaker takes up, the wand blank, the handbook, a blank spellbook, the duelling dummy, a cauldron),
+ *       with the Wayfarer's Chart to the Leaky Cauldron beside them</li>
  *   <li>Wand: the starter charm put on the spell wheel</li>
  *   <li>First light: two Sickles. Shops draw on the vault, so coin goes over a goblin teller's counter first</li>
  *   <li>A spell of your own: one skill point and a duelling dummy to practise on</li>
@@ -103,7 +104,7 @@ public final class ApprenticePathService {
         player.setData(ModAttachments.APPRENTICE_PATH.get(), next);
         List<PathStep> paid = payOwed(player);
         announce(player, paid, ApprenticePath.current(record(player), facts));
-        offerAdventure(player);
+        offerCharts(player);
         sync(player);
         return paid;
     }
@@ -150,8 +151,10 @@ public final class ApprenticePathService {
         if (record.guided() && !record.owed().isEmpty()) {
             List<PathStep> paid = payOwed(player);
             announce(player, paid, current(player));
+        } else if (hadRecord && current(player) != null) {
+            player.sendSystemMessage(nextLine(current(player)));
         }
-        offerAdventure(player);
+        offerCharts(player);
         sync(player);
     }
 
@@ -174,15 +177,19 @@ public final class ApprenticePathService {
     }
 
     /**
-     * The path is walked: the wider world is next. A Serpent Chart to the nearest uncleared Chamber and a Wayfarer's
-     * Chart to the nearest hamlet are handed over once, as leads and not tasks; each decides whether there is anywhere
-     * to draw it to. No path step asks for either.
+     * The two charts, each handed over once and each deciding for itself whether there is anywhere to draw it to. The
+     * Wayfarer's Chart comes with the ceremony: the first wand and the first books are sold behind the pub it marks, and
+     * nothing else says where that is. The Serpent Chart to the nearest uncleared Chamber waits until the path is
+     * walked: a lead to the wider world, and not a task.
      */
-    private static void offerAdventure(ServerPlayer player) {
+    private static void offerCharts(ServerPlayer player) {
         PathRecord record = record(player);
-        if (record.guided() && record.has(PathStep.ARRIVE) && current(player) == null) {
+        if (!record.guided() || !record.has(PathStep.ARRIVE)) {
+            return;
+        }
+        at.koopro.wizardsandbeasts.settlement.HamletCharts.offer(player);
+        if (current(player) == null) {
             at.koopro.wizardsandbeasts.chamber.ChamberCharts.offer(player);
-            at.koopro.wizardsandbeasts.settlement.HamletCharts.offer(player);
         }
     }
 
@@ -352,7 +359,8 @@ public final class ApprenticePathService {
         if (next == null) {
             return Component.translatable("journey.wizards_and_beasts.walked");
         }
-        return Component.translatable("journey.wizards_and_beasts.next", PathText.title(next), PathText.hint(next));
+        return Component.translatable("journey.wizards_and_beasts.next", PathText.title(next), PathText.hint(next),
+                PathText.plannerKey());
     }
 
     /**

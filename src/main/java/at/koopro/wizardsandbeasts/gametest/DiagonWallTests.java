@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.diagon.DiagonArchwayBlock;
 import at.koopro.wizardsandbeasts.diagon.DiagonArchwayMovingBlock;
+import at.koopro.wizardsandbeasts.azkaban.structure.OnePerWorldPlacement;
 import at.koopro.wizardsandbeasts.item.wand.WandItem;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
@@ -41,6 +42,81 @@ public final class DiagonWallTests {
         tests.addAlone("diagon_wall_open_without_a_start_time_still_closes",
                 "diagon: an arch saved open with no changed_at (placed, or from old data) closes when nobody is in it",
                 DiagonWallTests::openWithoutStartTimeCloses, CLOSED_BY + 100);
+        tests.addAlone("diagon_wall_who_opens_it",
+                "diagon: a knock opens for the wandless only; a wand opens on the key or the brick over it and never casts at the rest",
+                DiagonWallTests::whoOpensTheWall, 100);
+        tests.addAlone("diagon_pub_stands_near_a_new_spawn",
+                "diagon: a new world puts the pub 17 to 29 chunks from its spawn; an older one keeps the place it had",
+                DiagonWallTests::pubNearANewSpawn, 100);
+    }
+
+    /** One arch, set back to rest between tries. */
+    private static void whoOpensTheWall(GameTestHelper helper) {
+        int base = HEIGHT - 40;
+        BlockPos key = new BlockPos(2, base + 2, 2);
+        BlockPos over = key.above();
+        BlockPos corner = new BlockPos(2, base, 0);
+        WizardTestSupport.forceChunks(helper, new BlockPos(0, base, 0), new BlockPos(4, base + 6, 4));
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, "DiagonKnocker", GameType.SURVIVAL);
+        try {
+            WizardTestSupport.parkAtOrigin(helper, player);
+            ItemStack wand = BuiltInRegistries.ITEM.stream().filter(item -> item instanceof WandItem).findFirst()
+                    .map(ItemStack::new).orElse(ItemStack.EMPTY);
+
+            rest(helper, base, key);
+            knock(helper, corner, player);
+            check(helper, isOpen(helper, key) && isOpen(helper, corner), () -> "nobody opened to a wandless knock");
+
+            rest(helper, base, key);
+            player.getInventory().setItem(20, wand.copy());
+            knock(helper, key, player);
+            check(helper, !isOpen(helper, key), () -> "the wall opened to a knock from someone with a wand");
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, wand);
+            check(helper, tap(helper, corner, player).consumesAction(), () -> "a wand on the wrong brick went on to cast");
+            check(helper, !isOpen(helper, key), () -> "the wall opened to the wrong brick");
+            tap(helper, over, player);
+            check(helper, isOpen(helper, key) && isOpen(helper, corner), () -> "the brick over the key did not open it");
+
+            rest(helper, base, key);
+            BlockPos at = helper.absolutePos(corner);
+            helper.getLevel().getBlockState(at).useItemOn(wand, helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(at), Direction.EAST, at, false));
+            check(helper, isOpen(helper, key) && isOpen(helper, corner), () -> "a wand from the alley side did not open it");
+            for (BlockPos brick : arch(base)) {
+                helper.setBlock(brick, net.minecraft.world.level.block.Blocks.AIR);
+            }
+            helper.succeed();
+        } finally {
+            WizardTestSupport.retire(helper, player);
+        }
+    }
+
+    private static void rest(GameTestHelper helper, int base, BlockPos key) {
+        for (BlockPos brick : arch(base)) {
+            helper.setBlock(brick, ModBlocks.DIAGON_ARCHWAY.get().defaultBlockState()
+                    .setValue(DiagonArchwayBlock.KEY, brick.equals(key)));
+        }
+    }
+
+    private static boolean isOpen(GameTestHelper helper, BlockPos brick) {
+        BlockState state = helper.getBlockState(brick);
+        return state.is(ModBlocks.DIAGON_ARCHWAY_MOVING.get()) && state.getValue(DiagonArchwayMovingBlock.OPEN);
+    }
+
+    private static BlockHitResult hit(BlockPos at) {
+        return new BlockHitResult(Vec3.atCenterOf(at), Direction.WEST, at, false);
+    }
+
+    private static void knock(GameTestHelper helper, BlockPos brick, ServerPlayer player) {
+        BlockPos at = helper.absolutePos(brick);
+        helper.getLevel().getBlockState(at).useWithoutItem(helper.getLevel(), player, hit(at));
+    }
+
+    private static net.minecraft.world.InteractionResult tap(GameTestHelper helper, BlockPos brick, ServerPlayer player) {
+        BlockPos at = helper.absolutePos(brick);
+        return helper.getLevel().getBlockState(at).useItemOn(player.getMainHandItem(), helper.getLevel(), player,
+                InteractionHand.MAIN_HAND, hit(at));
     }
 
     /** The arch's bricks, test-relative: the wall runs along z at x 2. */
@@ -59,6 +135,38 @@ public final class DiagonWallTests {
             }
         }
         return bricks;
+    }
+
+    private static void pubNearANewSpawn(GameTestHelper helper) {
+        var level = helper.getLevel().getServer().overworld();
+        var state = level.getChunkSource().getGeneratorState();
+        var set = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET)
+                .getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("wizards_and_beasts", "leaky_cauldron"));
+        check(helper, set != null && set.placement() instanceof OnePerWorldPlacement, () -> "no pub placement: " + set);
+        var near = ((OnePerWorldPlacement) set.placement()).nearSpawn();
+        check(helper, near.isPresent(), () -> "the pub's placement lost its near_spawn band");
+        var ground = net.minecraft.core.HolderSet.direct(level.getNoiseBiome(0, 16, 0));
+        var far = new OnePerWorldPlacement.Band(32, 80);
+        OnePerWorldPlacement asItWas = placement(ground, far, java.util.Optional.empty());
+        OnePerWorldPlacement pub = placement(ground, far, near);
+        check(helper, pub.target(state).equals(asItWas.target(state)), () -> "an older world's pub moved from "
+                + asItWas.target(state) + " to " + pub.target(state));
+        pub.useNearSpawn(true);
+        var centre = new net.minecraft.world.level.ChunkPos(state.randomState().sampler().findSpawnPosition());
+        double chunks = Math.sqrt(centre.distanceSquared(pub.target(state)));
+        check(helper, chunks >= near.get().min() - 1 && chunks <= near.get().max() + 1,
+                () -> "a new world's pub is " + chunks + " chunks from its spawn");
+        pub.useNearSpawn(false);
+        check(helper, pub.target(state).equals(asItWas.target(state)), () -> "the old place was not kept");
+        helper.succeed();
+    }
+
+    private static OnePerWorldPlacement placement(net.minecraft.core.HolderSet<net.minecraft.world.level.biome.Biome> ground,
+                                                  OnePerWorldPlacement.Band band,
+                                                  java.util.Optional<OnePerWorldPlacement.Band> near) {
+        return new OnePerWorldPlacement(net.minecraft.core.Vec3i.ZERO,
+                net.minecraft.world.level.levelgen.structure.placement.StructurePlacement.FrequencyReductionMethod.DEFAULT,
+                1f, 70312459, java.util.Optional.empty(), ground, band, near);
     }
 
     private static void opensAndCloses(GameTestHelper helper) {
