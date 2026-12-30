@@ -17,6 +17,10 @@ public final class ModNetworkPocket {
                 at.koopro.wizardsandbeasts.tent.TentView.TYPE,
                 at.koopro.wizardsandbeasts.tent.TentView.STREAM_CODEC,
                 ClientPayloadHandlers::handleTentView);
+        registrar.playToClient(
+                at.koopro.wizardsandbeasts.tent.TentCompany.TYPE,
+                at.koopro.wizardsandbeasts.tent.TentCompany.STREAM_CODEC,
+                ClientPayloadHandlers::handleTentCompany);
         registrar.playToServer(
                 PocketConfigC2SPayload.TYPE,
                 PocketConfigC2SPayload.STREAM_CODEC,

@@ -14,6 +14,12 @@ import at.koopro.wizardsandbeasts.tent.TentRegistryData;
 import at.koopro.wizardsandbeasts.tent.TentRoom;
 import at.koopro.wizardsandbeasts.tent.TentService;
 import at.koopro.wizardsandbeasts.tent.TentView;
+import at.koopro.wizardsandbeasts.tent.TentCompany;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Items;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.animal.feline.Cat;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -65,6 +71,9 @@ public final class TentTests {
         tests.add("tent_keeps_its_room",
                 "tent: what was changed inside is still there after the tent was packed up and pitched elsewhere, and "
                         + "whoever stayed inside comes out at the new place", leased(TentTests::keepsItsRoom));
+        tests.add("tent_company_is_told",
+                "tent: who stands on the far side reaches a client with place, looks and what they wear, looks only once; "
+                        + "spectators are left out", leased(TentTests::companyIsTold));
         tests.add("tent_not_in_the_realm", "tent: no tent unfolds inside an enchanted space", leased(TentTests::notInTheRealm));
         tests.add("tent_module_off",
                 "tent: with pocket dimensions switched off nobody is carried inside", leased(TentTests::moduleOff));
@@ -151,6 +160,41 @@ public final class TentTests {
             check(helper, TentView.ofRoom(level, tent).lit(), () -> "the lamps in the new room never lit it");
             helper.succeed();
         });
+    }
+
+    private static void companyIsTold(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "TentSeen");
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+        Cat cat = helper.spawnWithNoFreeWill(EntityType.CAT, CENTRE);
+        cat.setCustomName(Component.literal("Tufty"));
+        check(helper, TentCompany.Seen.canShow(player) && TentCompany.Seen.canShow(cat), () -> "left out");
+        List<TentCompany.Seen> seen = List.of(TentCompany.Seen.of(player), TentCompany.Seen.of(cat));
+        check(helper, seen.get(1).looksPrint() == TentCompany.Seen.of(cat).looksPrint(), () -> "unchanged looks count as news");
+        TentCompany first = overTheWire(helper, new TentCompany(helper.getLevel().dimension(), cat.position(), seen));
+        TentCompany.Seen wearer = first.seen().getFirst();
+        check(helper, first.seen().size() == 2 && wearer.id().equals(player.getUUID()) && wearer.at().equals(player.position())
+                && wearer.looks().orElseThrow().gear().getSlots().stream().anyMatch(worn -> worn.getSecond().is(Items.IRON_CHESTPLATE)),
+                () -> "read back as " + wearer);
+        check(helper, first.seen().get(1).type() == EntityType.CAT
+                && !first.seen().get(1).looks().orElseThrow().data().packedItems().isEmpty(), () -> "the cat lost its looks");
+        TentCompany next = overTheWire(helper, new TentCompany(helper.getLevel().dimension(), cat.position(),
+                seen.stream().map(TentCompany.Seen::withoutLooks).toList()));
+        check(helper, next.seen().stream().allMatch(who -> who.looks().isEmpty()), () -> "looks were sent again");
+        cat.setCustomName(null);
+        check(helper, seen.get(1).looksPrint() != TentCompany.Seen.of(cat).looksPrint(), () -> "new looks are not news");
+        ServerPlayer watcher = WizardTestSupport.placeMockPlayer(helper, "TentWatcher", GameType.SPECTATOR);
+        check(helper, !TentCompany.Seen.canShow(watcher), () -> "a spectator is given away");
+        WizardTestSupport.retire(helper, watcher);
+        cat.discard();
+        done(helper, player);
+    }
+
+    private static TentCompany overTheWire(GameTestHelper helper, TentCompany company) {
+        RegistryFriendlyByteBuf wire = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+        TentCompany.STREAM_CODEC.encode(wire, company);
+        TentCompany read = TentCompany.STREAM_CODEC.decode(wire);
+        check(helper, wire.readableBytes() == 0, () -> "bytes left over");
+        return read;
     }
 
     private static void walkInAndOut(GameTestHelper helper) {

@@ -5,6 +5,7 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;
+import at.koopro.wizardsandbeasts.tent.TentCompany;
 import at.koopro.wizardsandbeasts.tent.TentPassage;
 import at.koopro.wizardsandbeasts.tent.TentView;
 import net.minecraft.client.Minecraft;
@@ -12,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -45,6 +47,7 @@ public final class TentViews {
         TentView view;
         @Nullable TentView shown;
         @Nullable TentMesh mesh;
+        List<BlockEntity> fittings = List.of();
         @Nullable CompletableFuture<TentMesh.Draft> work;
 
         Sight(TentView view) {
@@ -63,6 +66,7 @@ public final class TentViews {
                         mesh.close();
                     }
                     mesh = next;
+                    fittings = building == null ? List.of() : TentGhosts.fittings(building);
                 } catch (RuntimeException e) {
                     LOGGER.error("The view through a tent's entrance could not be built", e);
                 }
@@ -88,6 +92,10 @@ public final class TentViews {
 
     private TentViews() {}
 
+    public static void accept(TentCompany company) {
+        TentGhosts.accept(company);
+    }
+
     public static void accept(TentView view) {
         Door door = new Door(view.dimension(), view.passage().here());
         Sight sight = SIGHTS.remove(door);
@@ -102,6 +110,12 @@ public final class TentViews {
             oldest.next().drop();
             oldest.remove();
         }
+    }
+
+    /** What was last shown outside the tent {@code eye} has just come out of. */
+    static @Nullable Sight outside(Vec3 eye) {
+        return SIGHTS.values().stream().filter(s -> s.mesh != null && s.shown != null && s.shown.darken() >= 0
+                && s.shown.passage().there().distanceToSqr(eye) < 9.0).findFirst().orElse(null);
     }
 
     /** The entrances to draw for someone looking from {@code eye}, nearest last. */

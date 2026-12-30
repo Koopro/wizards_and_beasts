@@ -21,7 +21,12 @@
 - **View** (`TentView`, `TentWindow`): the server sends blocks and light of the other side, and only when they changed. The client
   builds a mesh off the main thread, draws it into a picture of its own from the carried eye, and lays that into the entrance. All
   light goes in as block light, because the viewer's light map does not know the other side's sky.
-- **The step itself** (`TentStep`): the last picture before the step stays up until the other side is drawn, at most 1.5 seconds.
+- **Who is over there** (`TentCompany`, `TentGhosts`): every second tick the server tells where up to 24 players, creatures and
+  dropped items stand; what they look like goes only when it is new. The client draws stand-ins that are in no level. A renderer that
+  fails without one is left out from then on and logged. Chests, signs and beds are drawn by their own renderers.
+- **The step itself** (`TentStep`): the last picture before the step stays up until the ground under the player is there. Outside, the
+  view from within is drawn over the real country until that has come up, so the player walks on meanwhile.
+- **Outside stays loaded** (`TentService.keepOutside`): seven by seven chunks around an occupied tent.
 
 ## Traps
 

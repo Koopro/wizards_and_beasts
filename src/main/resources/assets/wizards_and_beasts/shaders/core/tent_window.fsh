@@ -12,6 +12,6 @@ out vec4 fragColor;
 void main() {
     vec4 far = texelFetch(Sampler0, ivec2(gl_FragCoord.xy), 0);
     // Where nothing was drawn there is sky: haze (ModelOffset) at the horizon, sky colour (ColorModulator) above.
-    vec3 sky = mix(ModelOffset, ColorModulator.rgb, smoothstep(0.0, 0.4, normalize(fromEye).y));
+    vec3 sky = mix(ModelOffset, ColorModulator.rgb, clamp(normalize(fromEye).y / 0.75, 0.0, 1.0));
     fragColor = vec4(far.a > 0.3 ? far.rgb : sky, 1.0);
 }

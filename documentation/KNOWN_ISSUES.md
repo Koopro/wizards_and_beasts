@@ -864,8 +864,9 @@ Limitations:
 - **Creature escape is unmodelled.** Beasts inside a pocket do not path out, get released, or react to
   the case being opened; `ExtensionCharmService.releaseToWorld` exists and nothing calls it from AI.
 - Pocket interiors are procedural shells, not authored rooms. `pocket_templates` ships three.
-- **The canvas tent's view shows blocks only.** Players, animals, chests and beds on the other side are not seen through the
-  entrance, and the country outside ends about 28 blocks from the tent. Not tried with Sodium or with shader packs.
+- **The canvas tent's view** shows players, creatures, dropped items and chests on the other side, but no name tags, paintings, boats
+  or particles, no open chest lids, and players in another form (Animagus, werewolf) as themselves. The country outside goes into
+  haze about 28 blocks from the tent, and its sky has no clouds. Not tried with Sodium or with shader packs.
 - The tent is one room with a kitchen corner and bunks. The book's is a three-room flat with a bathroom.
 - The exit hint is a chat line on entry; it is not repeated, so a player who misses it has to find it
   again in this file.

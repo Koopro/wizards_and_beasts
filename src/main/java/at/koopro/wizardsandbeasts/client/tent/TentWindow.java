@@ -6,6 +6,7 @@ import at.koopro.wizardsandbeasts.tent.TentPassage;
 import at.koopro.wizardsandbeasts.tent.TentView;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
@@ -20,6 +21,8 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.fog.FogRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -36,6 +39,7 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.system.MemoryStack;
 
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
@@ -57,6 +61,8 @@ public final class TentWindow {
     /** The box is this much narrower than the entrance, or its sides would flicker against the frame's. */
     private static final float SLACK = 0.02f;
 
+    private static final float NEARER = 0.998f;
+
     private static final Identifier SHADER = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "core/tent_window");
     private static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "pipeline/tent_window"))
@@ -73,7 +79,13 @@ public final class TentWindow {
     private static final int NIGHT_HAZE = 0xFF0B0E18;
     private static final int NO_SKY = 0xFF0A0806;
 
+    /** Blocks over which the country outside goes into the haze. */
+    private static final float FADE = 9.0f;
+
     private static @Nullable RenderTarget picture;
+    private static @Nullable GpuBuffer fog;
+    private static int fogBack;
+    private static int fogHaze;
 
     private TentWindow() {}
 
@@ -93,16 +105,23 @@ public final class TentWindow {
             return;
         }
         Vec3 eye = event.getLevelRenderState().cameraRenderState.pos;
+        TentViews.Sight behind = TentStep.stillShown(mc.level, eye);
+        if (behind != null && behind.mesh != null && behind.shown != null) {
+            // Drawn a hair nearer than the real blocks, along the line of sight, so those come up unseen behind it.
+            blocks(mc, behind.mesh, behind.shown, eye, new Matrix4f(event.getModelViewMatrix()).scale(NEARER),
+                    mc.getMainRenderTarget(), OptionalInt.empty(), OptionalDouble.empty());
+        }
         for (TentViews.Sight sight : TentViews.before(mc.level, eye)) {
             if (sight.mesh != null && sight.shown != null) {
-                paint(mc, sight.mesh, sight.shown, eye, event.getModelViewMatrix());
+                paint(mc, sight, sight.mesh, sight.shown, event);
                 lay(mc, sight.shown, eye, event.getModelViewMatrix());
             }
         }
     }
 
     /** Draws the far side as seen from {@code eye} carried through the entrance. */
-    private static void paint(Minecraft mc, TentMesh mesh, TentView view, Vec3 eye, Matrix4f look) {
+    private static void paint(Minecraft mc, TentViews.Sight sight, TentMesh mesh, TentView view, RenderLevelStageEvent event) {
+        CameraRenderState camera = event.getLevelRenderState().cameraRenderState;
         RenderTarget main = mc.getMainRenderTarget();
         if (picture == null) {
             picture = new TextureTarget("Tent view", main.width, main.height, true);
@@ -110,12 +129,45 @@ public final class TentWindow {
             picture.resize(main.width, main.height);
         }
         TentPassage passage = view.passage();
-        Vec3 far = passage.carry(eye);
+        Vec3 far = passage.carry(camera.pos);
         // Turned back from the far side's directions to the viewer's, then looked at as the viewer looks. The offset goes
         // in separately because the fog is measured from it.
-        Matrix4f turn = new Matrix4f(look).rotateY((float) Math.toRadians(90.0 * passage.quarterTurns()));
-        Vector3f offset = new Vector3f((float) (view.min().getX() - far.x), (float) (view.min().getY() - far.y),
-                (float) (view.min().getZ() - far.z));
+        Matrix4f turn = new Matrix4f(event.getModelViewMatrix()).rotateY((float) Math.toRadians(90.0 * passage.quarterTurns()));
+        GpuBufferSlice before = RenderSystem.getShaderFog();
+        if (view.darken() >= 0) {
+            RenderSystem.setShaderFog(horizon(view, passage.thereInto().getUnitVec3().dot(passage.there().subtract(far))));
+        }
+        blocks(mc, mesh, view, far, turn, picture, OptionalInt.of(ARGB.color(0, haze(view))), OptionalDouble.of(1.0));
+        TentGhosts.draw(mc, sight, view, picture, turn, far, camera, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        RenderSystem.setShaderFog(before);
+    }
+
+    /** Fog that has closed where the view of the country outside ends, measured from an eye so far behind the entrance. */
+    private static GpuBufferSlice horizon(TentView view, double behind) {
+        int back = Math.max(0, (int) Math.ceil(behind));
+        int haze = haze(view);
+        if (fog == null || back != fogBack || haze != fogHaze) {
+            if (fog != null) {
+                fog.close();
+            }
+            fogBack = back;
+            fogHaze = haze;
+            float end = TentView.OUT_DEEP - 1.0f + back;
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                fog = RenderSystem.getDevice().createBuffer(() -> "Tent horizon", GpuBuffer.USAGE_UNIFORM,
+                        Std140Builder.onStack(stack, FogRenderer.FOG_UBO_SIZE).putVec4(ARGB.vector4fFromARGB32(haze))
+                                .putFloat(Float.MAX_VALUE).putFloat(Float.MAX_VALUE).putFloat(end - FADE).putFloat(end)
+                                .putFloat(Float.MAX_VALUE).putFloat(Float.MAX_VALUE).get());
+            }
+        }
+        return fog.slice();
+    }
+
+    /** Draws the blocks as seen from {@code eye}, which is measured on their side. */
+    private static void blocks(Minecraft mc, TentMesh mesh, TentView view, Vec3 eye, Matrix4f turn, RenderTarget onto,
+                               OptionalInt clear, OptionalDouble clearDepth) {
+        Vector3f offset = new Vector3f((float) (view.min().getX() - eye.x), (float) (view.min().getY() - eye.y),
+                (float) (view.min().getZ() - eye.z));
         GpuBufferSlice transform = RenderSystem.getDynamicUniforms()
                 .writeTransform(turn, new Vector4f(1.0f, 1.0f, 1.0f, 1.0f), offset, new Matrix4f());
         int most = mesh.layers.values().stream().mapToInt(TentMesh.Layer::indices).max().orElse(0);
@@ -123,8 +175,7 @@ public final class TentWindow {
         GpuBuffer indices = most == 0 ? null : quads.getBuffer(most);
         // Nothing drawn stays at no opacity, and the entrance fills it with the sky.
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Tent view",
-                picture.getColorTextureView(), OptionalInt.of(ARGB.color(0, haze(view))),
-                picture.getDepthTextureView(), OptionalDouble.of(1.0))) {
+                onto.getColorTextureView(), clear, onto.getDepthTextureView(), clearDepth)) {
             if (indices == null) {
                 return;
             }

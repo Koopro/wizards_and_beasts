@@ -1,11 +1,14 @@
 package at.koopro.wizardsandbeasts.tent;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -18,6 +21,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NullMarked;
@@ -36,11 +40,13 @@ import java.util.List;
  * @param palette   block states, as registry ids; the first is air
  * @param cells     one palette index a block, x fastest, then z, then y
  * @param light     sky light in the high half of each byte, block light in the low half
+ * @param fittings what signs, banners and the like show, by the number of their cell
  * @param darken    how far the sky over there is darkened, 0 at noon to 11 at night; -1 when no sky is to be seen
  */
 @NullMarked
 public record TentView(ResourceKey<Level> dimension, TentPassage passage, BlockPos min, int sizeX, int sizeY, int sizeZ,
-                       int[] palette, byte[] cells, byte[] light, Holder<Biome> biome, int darken)
+                       int[] palette, byte[] cells, byte[] light, Int2ObjectMap<CompoundTag> fittings,
+                       Holder<Biome> biome, int darken)
         implements CustomPacketPayload {
 
     public static final Type<TentView> TYPE = new Type<>(
@@ -49,11 +55,12 @@ public record TentView(ResourceKey<Level> dimension, TentPassage passage, BlockP
     /** About what the lanterns give the middle of the room. */
     private static final byte LAMPLIGHT = 12;
     private static final int MAX_PALETTE = 256;
+    private static final int MAX_FITTINGS = 64;
     private static final StreamCodec<RegistryFriendlyByteBuf, Holder<Biome>> BIOME = ByteBufCodecs.holderRegistry(Registries.BIOME);
 
     /** How far out one sees from inside. */
     private static final int OUT_ASIDE = 15;
-    private static final int OUT_DEEP = 28;
+    public static final int OUT_DEEP = 28;
     private static final int OUT_BELOW = 5;
     private static final int OUT_ABOVE = 12;
 
@@ -88,6 +95,7 @@ public record TentView(ResourceKey<Level> dimension, TentPassage passage, BlockP
         index.defaultReturnValue(-1);
         palette.add(Blocks.AIR.defaultBlockState());
         index.put(palette.getFirst(), 0);
+        Int2ObjectMap<CompoundTag> fittings = new Int2ObjectOpenHashMap<>();
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         int i = 0;
         for (int y = 0; y < sy; y++) {
@@ -103,19 +111,25 @@ public record TentView(ResourceKey<Level> dimension, TentPassage passage, BlockP
                             index.put(state, id);
                         }
                         cells[i] = (byte) Math.max(0, id);
+                        if (state.hasBlockEntity() && fittings.size() < MAX_FITTINGS && level.getBlockEntity(at) instanceof BlockEntity fitting) {
+                            CompoundTag tag = fitting.getUpdateTag(level.registryAccess());
+                            if (!tag.isEmpty()) {
+                                fittings.put(i, tag);
+                            }
+                        }
                     }
                     light[i] = (byte) (level.getBrightness(LightLayer.SKY, at) << 4 | level.getBrightness(LightLayer.BLOCK, at));
                 }
             }
         }
-        return new TentView(viewer, passage, min, sx, sy, sz, palette.stream().mapToInt(Block::getId).toArray(), cells, light,
+        return new TentView(viewer, passage, min, sx, sy, sz, palette.stream().mapToInt(Block::getId).toArray(), cells, light, fittings,
                 level.getBiome(BlockPos.containing(passage.there())), sky ? level.getSkyDarken() : -1);
     }
 
     /** The same country under the sky as it is now. */
     TentView under(int skyDarken) {
         return darken < 0 || darken == skyDarken ? this
-                : new TentView(dimension, passage, min, sizeX, sizeY, sizeZ, palette, cells, light, biome, skyDarken);
+                : new TentView(dimension, passage, min, sizeX, sizeY, sizeZ, palette, cells, light, fittings, biome, skyDarken);
     }
 
     public BlockState stateAt(int x, int y, int z) {
@@ -149,7 +163,7 @@ public record TentView(ResourceKey<Level> dimension, TentPassage passage, BlockP
         }
         byte[] even = new byte[light.length];
         Arrays.fill(even, LAMPLIGHT);
-        return new TentView(dimension, passage, min, sizeX, sizeY, sizeZ, palette, cells, even, biome, darken);
+        return new TentView(dimension, passage, min, sizeX, sizeY, sizeZ, palette, cells, even, fittings, biome, darken);
     }
 
     /** Equal for two pictures that look the same. */
@@ -157,6 +171,7 @@ public record TentView(ResourceKey<Level> dimension, TentPassage passage, BlockP
         int hash = Arrays.hashCode(palette);
         hash = hash * 31 + Arrays.hashCode(cells);
         hash = hash * 31 + Arrays.hashCode(light);
+        hash = hash * 31 + fittings.hashCode();
         return hash * 31 * 31 + darken * 31 + passage.hashCode();
     }
 
@@ -171,6 +186,11 @@ public record TentView(ResourceKey<Level> dimension, TentPassage passage, BlockP
         buf.writeVarIntArray(palette);
         buf.writeByteArray(cells);
         buf.writeByteArray(light);
+        buf.writeVarInt(fittings.size());
+        fittings.int2ObjectEntrySet().forEach(fitting -> {
+            buf.writeVarInt(fitting.getIntKey());
+            buf.writeNbt(fitting.getValue());
+        });
         BIOME.encode(buf, biome);
         buf.writeByte(darken);
     }
@@ -190,7 +210,15 @@ public record TentView(ResourceKey<Level> dimension, TentPassage passage, BlockP
             throw new io.netty.handler.codec.DecoderException("Tent view of " + sx + "x" + sy + "x" + sz + " carries "
                     + cells.length + " blocks and " + light.length + " lights");
         }
-        return new TentView(dimension, passage, min, sx, sy, sz, palette, cells, light, BIOME.decode(buf), buf.readByte());
+        Int2ObjectMap<CompoundTag> fittings = new Int2ObjectOpenHashMap<>();
+        for (int left = Math.min(MAX_FITTINGS, buf.readVarInt()); left > 0; left--) {
+            int cell = buf.readVarInt();
+            CompoundTag tag = buf.readNbt();
+            if (tag != null) {
+                fittings.put(cell, tag);
+            }
+        }
+        return new TentView(dimension, passage, min, sx, sy, sz, palette, cells, light, fittings, BIOME.decode(buf), buf.readByte());
     }
 
     private static void writeEnd(RegistryFriendlyByteBuf buf, Vec3 at, Direction into) {

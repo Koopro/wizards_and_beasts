@@ -9,10 +9,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -23,6 +28,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +50,12 @@ public final class TentService {
     private static final double SIGHT = 32.0;
     /** Ticks between two looks at the other side. */
     private static final int LOOK_TICKS = 10;
+    /** Who is on the other side is told more often, and from less far. */
+    private static final int COMPANY_TICKS = 2;
+    /** Well within the 300 ticks the ticket lasts. */
+    private static final int KEEP_TICKS = 100;
+    private static final int REMIND_TICKS = 100;
+    private static final double COMPANY_SIGHT = 24.0;
     /** How deep past the threshold a player still counts as stepping in: the tent's own depth. */
     private static final double STEP_IN = 2.4;
     /** Depth of the doorway in the room's wall, and a little for a fast player. */
@@ -50,6 +63,9 @@ public final class TentService {
 
     /** What each player was last shown of a tent, so only a change is sent. */
     private static final Map<UUID, Map<UUID, Integer>> SHOWN = new HashMap<>();
+    /** Whom each player was told of behind each tent's entrance, and with which looks. */
+    private static final Map<UUID, Map<UUID, Map<UUID, Integer>>> MET = new HashMap<>();
+    private static final Map<UUID, List<TentCompany.Seen>> INSIDE = new HashMap<>();
     /** The last picture of a place whose chunks are not loaded. */
     private static final Map<UUID, TentView> ROOMS = new HashMap<>();
     private static final Map<UUID, TentView> OUTSIDES = new HashMap<>();
@@ -64,6 +80,7 @@ public final class TentService {
         boolean look = (level.getGameTime() + pos.hashCode()) % LOOK_TICKS == 0;
         TentRecord tent = null;
         TentView room = null;
+        List<TentCompany.Seen> inside = null;
         for (ServerPlayer player : List.copyOf(level.players())) { // whoever steps in leaves the list
             double distance = player.distanceToSqr(Vec3.atBottomCenterOf(pos));
             if (distance > SIGHT * SIGHT) {
@@ -77,11 +94,19 @@ public final class TentService {
             }
             if (mayWalk(player) && tent.inward().hasCrossed(player.position(), STEP_IN)) {
                 enter(player, level, tent);
-            } else if (look) {
+                continue;
+            }
+            if (look) {
                 if (room == null) {
                     room = roomView(level, tent);
                 }
                 show(player, id, room);
+            }
+            if (level.getGameTime() % COMPANY_TICKS == 0 && distance < COMPANY_SIGHT * COMPANY_SIGHT) {
+                if (inside == null) {
+                    inside = companyInside(level, tent);
+                }
+                introduce(player, tent.id(), tent.inward(), inside);
             }
         }
     }
@@ -100,7 +125,15 @@ public final class TentService {
         TentPassage out = tent.inward().back();
         if (mayWalk(player) && out.hasCrossed(player.position(), STEP_OUT)) {
             leave(player, realm, tent);
-        } else if ((realm.getGameTime() + player.getId()) % LOOK_TICKS == 0) {
+            return;
+        }
+        if (realm.getGameTime() % KEEP_TICKS == 0) {
+            keepOutside(realm, tent);
+        }
+        if (realm.getGameTime() % COMPANY_TICKS == 0) {
+            introduce(player, tent.id(), out, companyOutside(realm, tent));
+        }
+        if ((realm.getGameTime() + player.getId()) % LOOK_TICKS == 0) {
             TentView view = outsideView(realm, tent);
             if (view != null) {
                 show(player, tent.id(), view);
@@ -121,7 +154,16 @@ public final class TentService {
         // The other ways out of the realm, the counter-charm and the fall into the void, go by this.
         BlockPos doorstep = tent.pos().relative(tent.facing(), 2);
         TrunkRegistryData.get(level).saveReturnPosition(player.getUUID(), doorstep, level.dimension());
+        keepOutside(realm, tent);
         cross(player, realm, tent.inward());
+    }
+
+    /** While somebody is inside, the country before the tent goes on, and is there at once when they come out. */
+    private static void keepOutside(ServerLevel realm, TentRecord tent) {
+        ServerLevel outside = realm.getServer().getLevel(tent.dimension());
+        if (outside != null) {
+            outside.getChunkSource().addTicketWithRadius(TicketType.PORTAL, new ChunkPos(tent.pos()), 3);
+        }
     }
 
     private static void leave(ServerPlayer player, ServerLevel realm, TentRecord tent) {
@@ -138,13 +180,13 @@ public final class TentService {
         }
         // Built over since the tent was packed up: up to the open sky in front of it.
         BlockPos doorstep = outside.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tent.pos().relative(tent.facing(), 2));
-        SHOWN.remove(player.getUUID());
+        forget(player);
         player.teleport(new TeleportTransition(outside, Vec3.atBottomCenterOf(doorstep), Vec3.ZERO, tent.facing().toYRot(), 0.0f,
                 Set.of(), entity -> {}));
     }
 
     private static void cross(ServerPlayer player, ServerLevel to, TentPassage passage) {
-        SHOWN.remove(player.getUUID());
+        forget(player);
         Vec3 motion = passage.turn(player.getKnownMovement());
         Vec3 at = passage.carry(player.position());
         player.level().playSound(null, player.blockPosition(), SoundEvents.WOOL_STEP, SoundSource.BLOCKS, 0.6f, 0.8f);
@@ -200,6 +242,56 @@ public final class TentService {
         return view;
     }
 
+    /** Whoever is in the room. Animals nobody is with stay where they were last seen, as their chunk stands still. */
+    private static List<TentCompany.Seen> companyInside(ServerLevel level, TentRecord tent) {
+        ServerLevel realm = level.getServer().getLevel(ModDimensions.EXTENSION_REALM);
+        BlockPos corner = TentRoom.corner(tent.slot());
+        if (realm == null || !realm.areEntitiesLoaded(ChunkPos.asLong(corner))) {
+            return INSIDE.getOrDefault(tent.id(), List.of()).stream().filter(seen -> seen.type() != EntityType.PLAYER).toList();
+        }
+        List<TentCompany.Seen> now = company(realm, new AABB(corner).expandTowards(TentRoom.WIDE, TentRoom.HIGH, TentRoom.BACK), tent.inward());
+        INSIDE.put(tent.id(), now);
+        return now;
+    }
+
+    private static List<TentCompany.Seen> companyOutside(ServerLevel realm, TentRecord tent) {
+        ServerLevel outside = realm.getServer().getLevel(tent.dimension());
+        if (outside == null) {
+            return List.of();
+        }
+        // In front of the entrance only: what stands beside or behind the tent cannot be seen from it.
+        Vec3 out = tent.facing().getUnitVec3();
+        AABB front = new AABB(tent.inward().here(), tent.inward().here()).inflate(COMPANY_SIGHT / 2.0, 8.0, COMPANY_SIGHT / 2.0)
+                .move(out.scale(COMPANY_SIGHT / 2.0));
+        return company(outside, front, tent.inward().back());
+    }
+
+    private static List<TentCompany.Seen> company(ServerLevel there, AABB box, TentPassage passage) {
+        return there.getEntities((Entity) null, box, TentCompany.Seen::canShow).stream()
+                .sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(passage.there())))
+                .limit(TentCompany.MOST).map(TentCompany.Seen::of).toList();
+    }
+
+    /** Tells a player who is on the other side; what they look like only when it is news. */
+    private static void introduce(ServerPlayer player, UUID tent, TentPassage passage, List<TentCompany.Seen> company) {
+        Map<UUID, Map<UUID, Integer>> tents = MET.computeIfAbsent(player.getUUID(), k -> new HashMap<>());
+        Map<UUID, Integer> before = tents.getOrDefault(tent, Map.of());
+        if (before.isEmpty() && company.isEmpty()) {
+            return;
+        }
+        // Told again now and then, in case the client has forgotten them.
+        int again = (int) (player.level().getGameTime() / REMIND_TICKS);
+        Map<UUID, Integer> now = new HashMap<>();
+        List<TentCompany.Seen> told = new ArrayList<>();
+        for (TentCompany.Seen seen : company) {
+            int print = seen.looksPrint() * 31 + again;
+            now.put(seen.id(), print);
+            told.add(Integer.valueOf(print).equals(before.get(seen.id())) ? seen.withoutLooks() : seen);
+        }
+        tents.put(tent, now);
+        PacketDistributor.sendToPlayer(player, new TentCompany(player.level().dimension(), passage.here(), told));
+    }
+
     private static boolean loaded(ServerLevel level, BlockPos from, BlockPos to) {
         return level.hasChunksAt(from, to);
     }
@@ -215,6 +307,11 @@ public final class TentService {
         }
     }
 
+    private static void forget(ServerPlayer player) {
+        SHOWN.remove(player.getUUID());
+        MET.remove(player.getUUID());
+    }
+
     private static void forget(ServerPlayer player, UUID tent) {
         Map<UUID, Integer> shown = SHOWN.get(player.getUUID());
         if (shown != null) {
@@ -225,12 +322,15 @@ public final class TentService {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         SHOWN.remove(event.getEntity().getUUID());
+        MET.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         SHOWN.clear();
         ROOMS.clear();
+        MET.clear();
+        INSIDE.clear();
         OUTSIDES.clear();
     }
 }

@@ -12,6 +12,8 @@ All notable changes to this project are documented in this file.
   thirteen by thirteen inside, after Perkins's tent in the fourth book.
 - **Added:** the room is seen through the entrance, and the country outside from within. Walking over the threshold leads straight
   in and out, without a loading screen.
+- **Added:** players, creatures, dropped items, chests and the like on the other side are seen through the entrance, too.
+- **Added:** a Handbook entry, "The Canvas Tent"; the recipe is learned with the first ender chest.
 - **Added:** packed up, the tent keeps its room and everything in it. Whoever is still inside comes out where it stands next, or
   where it last stood. Several players share one room.
 - **Added:** the setting "View into tents". Switched off, the entrance is empty and walking in works the same.

@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -43,11 +44,15 @@ public final class TentStep {
             .build();
     /** How old the kept picture may be to be taken for the last one. */
     private static final long FRESH_MS = 1000L;
-    /** How long to wait for the country outside to be there, at most. */
-    private static final long PATIENCE_MS = 1500L;
+    /** How long the view from inside may stand in for the country outside, at most. */
+    private static final long PATIENCE_MS = 4000L;
+    private static final int[] GLANCES = {-40, 0, 40};
 
     private static @Nullable Kept kept;
     private static long keptAt;
+    /** When the player last came through, and since when all they look at is there. */
+    private static long out;
+    private static long thereSince;
 
     private TentStep() {}
 
@@ -65,6 +70,44 @@ public final class TentStep {
     private static LevelLoadingScreen screen(LevelLoadTracker tracker, LevelLoadingScreen.Reason reason) {
         return Config.showTentInterior && kept != null && Util.getMillis() - keptAt < FRESH_MS
                 ? new Screen(tracker, reason) : new LevelLoadingScreen(tracker, reason);
+    }
+
+    /**
+     * What was seen from inside, while the real country is still coming up. The player can walk in it at once: the ground
+     * they stand on is there before the screen goes.
+     */
+    static TentViews.@Nullable Sight stillShown(Level level, Vec3 eye) {
+        long now = Util.getMillis();
+        if (now - out > PATIENCE_MS || level.dimension().equals(ModDimensions.EXTENSION_REALM)) {
+            return null;
+        }
+        if (thereSince == 0L && aheadIsThere()) {
+            thereSince = now;
+        }
+        // New chunks fade in from the haze.
+        long fade = (long) (Minecraft.getInstance().options.chunkSectionFadeInTime().get() * 1000.0);
+        if (thereSince != 0L && now - thereSince > fade) {
+            out = 0L;
+            return null;
+        }
+        return TentViews.outside(eye);
+    }
+
+    private static boolean aheadIsThere() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) {
+            return true;
+        }
+        for (int glance : GLANCES) {
+            Vec3 ahead = Vec3.directionFromRotation(0.0f, mc.player.getYRot() + glance);
+            for (int step = 0; step <= 24; step += 8) {
+                BlockPos at = BlockPos.containing(mc.player.position().add(ahead.scale(step)));
+                if (!mc.levelRenderer.isSectionCompiledAndVisible(at) || !mc.levelRenderer.isSectionCompiledAndVisible(at.below())) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     @SubscribeEvent
@@ -112,7 +155,6 @@ public final class TentStep {
     }
 
     private static final class Screen extends LevelLoadingScreen {
-        private final long since = Util.getMillis();
         private LevelLoadTracker tracker;
 
         Screen(LevelLoadTracker tracker, Reason reason) {
@@ -128,26 +170,11 @@ public final class TentStep {
 
         @Override
         public void tick() {
-            if (tracker.isLevelReady() && (Util.getMillis() - since > PATIENCE_MS || aheadIsThere())) {
+            if (tracker.isLevelReady()) {
                 onClose();
+                out = Util.getMillis();
+                thereSince = 0L;
             }
-        }
-
-        /** Whether what the player looks at outside is there; the room is a single section and always is. */
-        private boolean aheadIsThere() {
-            if (minecraft.level == null || minecraft.player == null
-                    || minecraft.level.dimension().equals(ModDimensions.EXTENSION_REALM)) {
-                return true;
-            }
-            Vec3 ahead = Vec3.directionFromRotation(0.0f, minecraft.player.getYRot());
-            for (int step = 0; step <= 32; step += 8) {
-                BlockPos at = BlockPos.containing(minecraft.player.position().add(ahead.scale(step)));
-                if (!minecraft.levelRenderer.isSectionCompiledAndVisible(at)
-                        || !minecraft.levelRenderer.isSectionCompiledAndVisible(at.below())) {
-                    return false;
-                }
-            }
-            return true;
         }
 
         @Override
