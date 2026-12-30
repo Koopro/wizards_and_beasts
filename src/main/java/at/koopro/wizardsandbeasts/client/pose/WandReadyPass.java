@@ -56,7 +56,9 @@ public final class WandReadyPass extends ProceduralPosePass {
     private final KindFade<Hold> fade = new KindFade<>(DRAW_TICKS, SHEATHE_TICKS);
 
     /** Last frame's share per entity, read by the wand renderer for its tilt (one frame late, by design). */
-    private static final Map<Integer, Float> SHOWN = new HashMap<>();
+    private static final Map<Integer, Shown> SHOWN = new HashMap<>();
+
+    private record Shown(HumanoidArm arm, float share) {}
 
     public WandReadyPass() {
         super("wand_ready", PRIORITY);
@@ -82,12 +84,12 @@ public final class WandReadyPass extends ProceduralPosePass {
         float swing = state.attackTime > 0f ? Mth.sin(state.attackTime * Mth.PI) : 0f;
         float running = Mth.clamp((state.walkAnimationSpeed - RUN_FROM) / (1f - RUN_FROM), 0f, 1f);
         float share = weight * (1f - swing) * Mth.lerp(running, 1f, RUN_SHARE);
-        SHOWN.put(state.id, share);
+        HumanoidArm arm = wandArm(state);
+        SHOWN.put(state.id, new Shown(arm, share));
         if (share <= 0f) {
             return;
         }
 
-        HumanoidArm arm = state.mainArm;
         float side = arm == HumanoidArm.RIGHT ? 1f : -1f;
         PlayerModelPart part = arm == HumanoidArm.RIGHT ? PlayerModelPart.RIGHT_ARM : PlayerModelPart.LEFT_ARM;
         float breath = Mth.sin(state.ageInTicks * BREATH_RATE) * BREATH_DEG;
@@ -99,9 +101,20 @@ public final class WandReadyPass extends ProceduralPosePass {
                 .setRotDeg(PoseTarget.Z_ROT, 0f);
     }
 
+    /** The arm that carries the wand: the main one, unless only the off hand holds one. */
+    private static HumanoidArm wandArm(AvatarRenderState state) {
+        HumanoidArm off = state.mainArm.getOpposite();
+        return !holdsWand(state, state.mainArm) && holdsWand(state, off) ? off : state.mainArm;
+    }
+
+    private static boolean holdsWand(AvatarRenderState state, HumanoidArm arm) {
+        return (arm == HumanoidArm.RIGHT ? state.rightHandItemStack : state.leftHandItemStack).getItem()
+                instanceof WandItem;
+    }
+
     /** Whether the player is carrying a drawn wand at rest. */
     static boolean ready(AvatarRenderState state) {
-        return state.getMainHandItemStack().getItem() instanceof WandItem
+        return holdsWand(state, wandArm(state))
                 && !state.isUsingItem
                 && !state.isFallFlying
                 && !state.isVisuallySwimming
@@ -110,9 +123,10 @@ public final class WandReadyPass extends ProceduralPosePass {
                 && BroomRiderRenderer.getRide(state) == null;
     }
 
-    /** The ready hold's share for an entity, last frame; zero when it is not carrying a wand at rest. */
-    public static float shown(int entityId) {
-        return SHOWN.getOrDefault(entityId, 0f);
+    /** The ready hold's share for one arm of an entity, last frame; zero when it carries no wand at rest. */
+    public static float shown(int entityId, HumanoidArm arm) {
+        Shown shown = SHOWN.get(entityId);
+        return shown == null || shown.arm() != arm ? 0f : shown.share();
     }
 
     public void sweep(double time) {

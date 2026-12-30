@@ -1,5 +1,8 @@
 package at.koopro.wizardsandbeasts.gametest;
 
+import at.koopro.wizardsandbeasts.ministry.trace.LegalClass;
+import at.koopro.wizardsandbeasts.ministry.trace.SpellLaw;
+import at.koopro.wizardsandbeasts.ministry.trace.CastSurvey;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.map.MapLandmarkTags;
 import at.koopro.wizardsandbeasts.ministry.MinistryRecords;
@@ -257,6 +260,20 @@ public final class MinistryTraceTests {
                     Incident seen = incident(helper, reports.getFirst());
                     check(helper, seen != null && seen.muggleWitnesses() == 1,
                             () -> "the witness was not recorded: " + seen);
+
+                    // A dangerous creature is the wizard's breach when they brought it, and nobody's when it is wild.
+                    net.minecraft.world.entity.Mob beast = (net.minecraft.world.entity.Mob) helper.spawn(
+                            net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(
+                                    net.minecraft.resources.Identifier.parse("wizards_and_beasts:yeti")), new BlockPos(3, MUGGLES_Y, 3));
+                    beast.setNoAi(true);
+                    SpellLaw law = new SpellLaw(LegalClass.UNRESTRICTED, 1, java.util.Optional.empty());
+                    check(helper, CastSurvey.ratingOf(beast) >= CastSurvey.DANGEROUS_RATING, () -> "the fixture is harmless");
+                    check(helper, !CastSurvey.survey(adult, law, 0L).dangerousCreatureSeen(),
+                            () -> "a wild beast was laid at the caster's door");
+                    beast.setLeashedTo(adult, false);
+                    check(helper, CastSurvey.survey(adult, law, 0L).dangerousCreatureSeen(),
+                            () -> "a beast on the caster's own lead was overlooked");
+                    beast.discard();
 
                     process(helper, TraceRules.MUGGLE_REPORT_DELAY_TICKS, adult);
                     check(helper, reportsAbout(helper, adult).isEmpty(),

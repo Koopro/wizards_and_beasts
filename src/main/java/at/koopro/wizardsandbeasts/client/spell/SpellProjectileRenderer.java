@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.client.spell;
 
 import at.koopro.wizardsandbeasts.client.beam.BeamStyle;
+import at.koopro.wizardsandbeasts.client.beam.WandTipTracker;
 import at.koopro.wizardsandbeasts.client.beam.BeamGeometry;
 import at.koopro.wizardsandbeasts.client.beam.BeamRenderTypes;
 import at.koopro.wizardsandbeasts.entity.spell.SpellProjectileEntity;
@@ -13,6 +14,8 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
@@ -35,6 +38,9 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
     record Jet(float widthPx, double length) {}
 
     static final Jet DEFAULT_JET = new Jet(2.0f, 1.6);
+
+    /** Blocks over which a bolt drawn from the wand's point comes onto the line it really flies. */
+    static final double TIP_BLOCKS = 4.0;
 
     /** How far a jet's core is lifted toward white. */
     static final float CORE_WHITE = 0.82f;
@@ -75,24 +81,41 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
         Spell spell = Spells.byId(entity.getSpellId());
         state.spellColor = spell != null ? spell.getColor() : 0xFFFFFFFF;
         state.jet = spell != null ? jetFor(spell.getId()) : DEFAULT_JET;
-        state.flown = entity.tickCount + partialTick;
         Vec3 motion = entity.getDeltaMovement();
         state.dx = (float) motion.x;
         state.dy = (float) motion.y;
         state.dz = (float) motion.z;
+
+        Vec3 at = entity.getPosition(partialTick);
+        SpellProjectileEntity.Launch launch = entity.launch(at);
+        double way = launch.way(at);
+        double length = Math.min(state.jet.length(), Math.max(0.2, way));
+        Vec3 tail = motion.lengthSqr() < 1.0e-6 ? Vec3.ZERO : motion.normalize().scale(-length);
+        if (launch.seen() && way - length < TIP_BLOCKS && entity.getOwner() instanceof LivingEntity caster) {
+            Vec3 toTip = WandTipTracker.resolve(caster, partialTick).subtract(launch.from());
+            state.head = toTip.scale(tipShare(way));
+            state.tail = tail.add(toTip.scale(tipShare(way - length)));
+        } else {
+            state.head = Vec3.ZERO;
+            state.tail = tail;
+        }
+    }
+
+    /**
+     * How much of a point on the jet still hangs at the wand, {@code way} blocks from where the bolt was launched. A bolt
+     * flies from the caster's eyes, so that it hits what they look at; drawn there it came out of their face.
+     */
+    static float tipShare(double way) {
+        float t = Mth.clamp((float) (way / TIP_BLOCKS), 0f, 1f);
+        return (1f - t) * (1f - t);
     }
 
     @Override
     public void submit(ProjectileState state, PoseStack poseStack,
                        SubmitNodeCollector collector, CameraRenderState cameraState) {
-        Vec3 vel = new Vec3(state.dx, state.dy, state.dz);
-        double speed = vel.length();
-        if (speed < 0.001) {
+        if (state.dx * state.dx + state.dy * state.dy + state.dz * state.dz < 1.0e-6f) {
             return;
         }
-        Vec3 dir = vel.normalize();
-        // Never longer than the way it has come, so the tail does not reach back into the caster's hand.
-        double length = Math.min(state.jet.length(), Math.max(0.2, state.flown * speed));
         int rgb = state.spellColor & 0xFFFFFF;
         // Film look (owner, 2026-11-17: "white core for the beams"): a white-hot core, a breath of the spell's colour
         // left in it, and the colour carried by the shells around it. The head carries the jet's full build and the
@@ -102,9 +125,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
         BeamStyle style = new BeamStyle(width, width, core, rgb, 1.0f, 0.85f, 2, 0.0f, false, 0.5f);
         // Drawn as a comet, thick at the head and thinning to the tail (2026-12-16): the same rod as a uniform box read
         // as a lit tube carried through the air.
-        Vec3 tail = dir.scale(-length);
         collector.submitCustomGeometry(poseStack, BeamRenderTypes.forStyle(style), (pose, consumer) ->
-                BeamGeometry.comet(style, tail, Vec3.ZERO, pose.pose(), consumer));
+                BeamGeometry.comet(style, state.tail, state.head, pose.pose(), consumer));
     }
 
     private static int mixRgb(int a, int b, float t) {
@@ -118,6 +140,8 @@ public class SpellProjectileRenderer extends EntityRenderer<SpellProjectileEntit
         public int spellColor = 0xFFFFFFFF;
         public float dx, dy, dz;
         public Jet jet = DEFAULT_JET;
-        public float flown;
+        /** Both ends of the jet, from the entity's position. */
+        public Vec3 head = Vec3.ZERO;
+        public Vec3 tail = Vec3.ZERO;
     }
 }

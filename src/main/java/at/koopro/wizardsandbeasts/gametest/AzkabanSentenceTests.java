@@ -74,6 +74,9 @@ public final class AzkabanSentenceTests {
         tests.addAlone("azkaban_sentence_animal_slips_out",
                 "azkaban: an Animagus gets past the door without an alarm, and death is no way out",
                 AzkabanSentenceTests::anAnimalSlipsOut, 800);
+        tests.addAlone("azkaban_door_warns_before_it_costs",
+                "azkaban: the first scrape near a Dementor only warns, scraping on is heard, and a letter explains the cell",
+                AzkabanSentenceTests::theDoorWarnsFirst);
         tests.addAlone("azkaban_warden_is_no_prey",
                 "azkaban: the warden stands at the desk in the role's clothes, and no Dementor feels them",
                 AzkabanSentenceTests::theWardenIsNoPrey, 100);
@@ -113,8 +116,8 @@ public final class AzkabanSentenceTests {
                     tick(wizard);
                     check(helper, phase(wizard) == PrisonerState.Phase.CELL && inCell(helper, wizard),
                             () -> "not in the cell: " + AzkabanSentences.state(wizard) + " at " + wizard.position());
-                    check(helper, wizard.getInventory().isEmpty() && CuriosEquipment.worn(wizard, "necklace").isEmpty(),
-                            () -> "belongings came into the cell");
+                    check(helper, !wizard.getInventory().hasAnyMatching(stack -> !stack.isEmpty() && !stack.is(Items.WRITTEN_BOOK)) && CuriosEquipment.worn(wizard, "necklace").isEmpty(),
+                            () -> "more than the rules came into the cell");
                     check(helper, ApparitionServerLogic.evaluateStart(wizard) != ApparitionStartResult.STARTED,
                             () -> "a prisoner may Apparate");
                     before[0] = record(wizard).sentenceTicks();
@@ -171,6 +174,49 @@ public final class AzkabanSentenceTests {
                     check(helper, phase(wizard) == PrisonerState.Phase.CELL
                                     && record(wizard).sentenceTicks() == left + SentenceRules.CAUGHT_PENALTY,
                             () -> "dying on the run was a way out: " + AzkabanSentences.state(wizard));
+                    AzkabanSentences.release(wizard, AzkabanSentences.Release.OVERTURNED);
+                    checkBelongings(helper, wizard);
+                })
+                .thenSucceed();
+    }
+
+    private static void theDoorWarnsFirst(GameTestHelper helper) {
+        ServerPlayer wizard = stage(helper, "wandb-azk-scrapes");
+        DementorEntity[] dementor = new DementorEntity[1];
+        int[] left = new int[1];
+        helper.startSequence()
+                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, new BlockPos(0, Y, 0), ARRESTED))
+                .thenExecute(() -> AzkabanSentences.begin(wizard, MagicalOffence.CRUCIO, 10_000))
+                .thenIdle(TRAVEL)
+                .thenExecute(() -> {
+                    tick(wizard);
+                    check(helper, phase(wizard) == PrisonerState.Phase.CELL, () -> "not in the cell");
+                    check(helper, wizard.getInventory().hasAnyMatching(stack -> stack.is(Items.WRITTEN_BOOK)),
+                            () -> "nothing in the cell says how a sentence is served");
+                    wizard.setData(ModAttachments.PRISONER_STATE.get(), AzkabanSentences.state(wizard).withDoorStrokes(40));
+                    dementor[0] = helper.spawn(ModEntities.DEMENTOR.get(), OUTSIDE);
+                    dementor[0].setNoAi(true);
+                    left[0] = record(wizard).sentenceTicks();
+                    AzkabanSentences.use(wizard, helper.absolutePos(DOOR));
+                })
+                .thenIdle(SentenceRules.STROKE_TICKS + 1)
+                .thenExecute(() -> {
+                    AzkabanSentences.use(wizard, helper.absolutePos(DOOR));
+                    check(helper, AzkabanSentences.state(wizard).doorStrokes() == 40 && record(wizard).sentenceTicks() <= left[0],
+                            () -> "the warning already cost something: " + AzkabanSentences.state(wizard));
+                })
+                .thenIdle(SentenceRules.WARNING_GRACE)
+                .thenExecute(() -> {
+                    AzkabanSentences.use(wizard, helper.absolutePos(DOOR));
+                    check(helper, AzkabanSentences.state(wizard).doorStrokes() == 20 && record(wizard).sentenceTicks() > left[0],
+                            () -> "scraping on beside a Dementor went unheard: " + AzkabanSentences.state(wizard));
+                    dementor[0].discard();
+                })
+                .thenIdle(SentenceRules.STROKE_TICKS + 1)
+                .thenExecute(() -> {
+                    AzkabanSentences.use(wizard, helper.absolutePos(DOOR));
+                    check(helper, AzkabanSentences.state(wizard).doorStrokes() == 21,
+                            () -> "with the Dementor gone the work did not go on: " + AzkabanSentences.state(wizard));
                     AzkabanSentences.release(wizard, AzkabanSentences.Release.OVERTURNED);
                     checkBelongings(helper, wizard);
                 })

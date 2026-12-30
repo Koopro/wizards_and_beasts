@@ -137,7 +137,7 @@ public class SettlementPostBlockEntity extends BlockEntity {
         }
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5) <= ARRIVAL_RANGE * ARRIVAL_RANGE) {
-                SettlementDiscovery.arrive(player, ref.site());
+                SettlementDiscovery.arrive(player, ref.site(), pos);
             }
         }
     }

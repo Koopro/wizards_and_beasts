@@ -16,11 +16,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.ArrayList;
@@ -45,6 +47,7 @@ public final class LocationScreen extends Screen {
     private static final int ROW_H = 9;
     private static final int BUTTON_H = 11;
     private static final int BAR_H = 4;
+    private static final int ICON = 16;
     private static final int HEADING_RISE = 4;
 
     private record Button(int x, int y, int w, int h, Action action, String argument) {
@@ -104,7 +107,10 @@ public final class LocationScreen extends Screen {
         int x = x0 + PAD;
         int innerW = w - 2 * PAD;
         // Where nobody rises, as with people in the street, there is no rank to speak of and no board to look at.
-        Component tierOf = view.tierCount() == 1 ? Component.empty() : Component.translatable(KEY + "tier_of", view.tierIndex() + 1, view.tierCount());
+        Component purse = view.purse() < 0 || view.market().isEmpty() && view.services().isEmpty() ? Component.empty()
+                : Component.translatable(KEY + "purse", CurrencyHelper.formatFromKnuts(view.purse()));
+        // What a purchase is paid from is the one number a customer needs; the rank stands named right below.
+        Component tierOf = view.tierCount() == 1 || !purse.getString().isEmpty() ? purse : Component.translatable(KEY + "tier_of", view.tierIndex() + 1, view.tierCount());
         int top = Ui.title(g, font, s, view.name(), x, y0 + PAD, innerW, tierOf);
 
         buttons.clear();
@@ -255,10 +261,21 @@ public final class LocationScreen extends Screen {
             case RESTRICTED -> "✦ ";
             default -> "⚠ ";
         };
+        // Not enough in the vault: the price says so before the till does.
+        boolean dear = !line.buying() && view.purse() >= 0 && line.unitKnuts() > view.purse();
+        int bottom = y;
+        ItemStack icon = line.icon().map(BuiltInRegistries.ITEM::getValue).map(ItemStack::new).orElse(ItemStack.EMPTY);
+        if (!icon.isEmpty()) {
+            g.renderItem(icon, x, y);
+            bottom = y + ICON;
+            x += ICON + 4;
+            w -= ICON + 4;
+        }
         int nameColour = !line.unlocked() ? s.disabled() : line.deal() == DealClass.LEGAL ? s.ink()
                 : line.deal() == DealClass.RESTRICTED ? s.warn() : s.bad();
         draw(g, Component.literal(mark + line.name().getString()), x, y, w - font.width(price) - 6, nameColour);
-        g.drawString(font, price, x + w - font.width(price), y, line.unlocked() ? s.ink() : s.disabled(), false);
+        g.drawString(font, price, x + w - font.width(price), y,
+                !line.unlocked() ? s.disabled() : dear ? s.bad() : s.ink(), false);
         y += ROW_H;
         Component detail;
         if (line.buying()) {
@@ -269,6 +286,9 @@ public final class LocationScreen extends Screen {
             }
         } else {
             detail = line.note();
+            if (dear && line.unlocked()) {
+                detail = Component.translatable(KEY + "too_dear");
+            }
         }
         if (line.saturation() >= 25) {
             detail = Component.literal((detail.getString().isEmpty() ? "" : detail.getString() + " · ")
@@ -290,10 +310,10 @@ public final class LocationScreen extends Screen {
                     line.good() + "|" + MarketTrade.MAX_UNITS, usable && line.count() > 1, mx, my);
         } else {
             bx = button(g, s, bx, y, Component.translatable(KEY + "buy_one"), Action.BUY, line.good() + "|1",
-                    usable, mx, my) + 4;
+                    usable && !dear, mx, my) + 4;
             if (line.count() < 0 && line.bulk()) {
                 bx = button(g, s, bx, y, Component.translatable(KEY + "buy_eight"), Action.BUY, line.good() + "|8",
-                        usable, mx, my) + 4;
+                        usable && !dear && (view.purse() < 0 || 8L * line.unitKnuts() <= view.purse()), mx, my) + 4;
             }
             if (line.dragots() > 0) {
                 // The keeper takes foreign coin: one unit, paid from the pocket. The server re-prices it.
@@ -301,7 +321,7 @@ public final class LocationScreen extends Screen {
                         line.good() + "|1", usable, mx, my);
             }
         }
-        return y + BUTTON_H + 4;
+        return Math.max(y + BUTTON_H, bottom) + 4;
     }
 
     private int contracts(GuiGraphics g, UiSurface s, int x, int y, int w, int mx, int my) {

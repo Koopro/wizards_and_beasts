@@ -500,7 +500,7 @@ public final class MarketTrade {
             out.add(new MarketLine(good.id(), true, goodName(good, player), unit, held, unlocked && held > 0 && unit > 0,
                     unlocked, demand, deal, saturation(pressure, good.depth()),
                     unlocked ? Component.empty() : Component.translatable("location.wizards_and_beasts.tier_required",
-                            LocationText.tier(location, good.minTier())), 0, false));
+                            LocationText.tier(location, good.minTier())), 0, false, good.item()));
         }
         SettlementShops.Shelves shelves = SettlementShops.at(player, location, def);
         for (MarketGood good : market.sells()) {
@@ -530,7 +530,7 @@ public final class MarketTrade {
             out.add(new MarketLine(good.id(), false, goodName(good, player), unit, left, unlocked && left != 0,
                     unlocked, false, deal, saturation(pressure, good.depth()), note, dragots,
                     good.item().map(BuiltInRegistries.ITEM::getValue).map(item -> item.getDefaultMaxStackSize() > 1)
-                            .orElse(false)));
+                            .orElse(false), good.item()));
         }
         return out;
     }

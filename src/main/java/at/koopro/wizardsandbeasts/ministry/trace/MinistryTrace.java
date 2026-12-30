@@ -9,6 +9,7 @@ import at.koopro.wizardsandbeasts.ministry.law.LawReputation;
 import at.koopro.wizardsandbeasts.ministry.law.MinistryFines;
 import at.koopro.wizardsandbeasts.ministry.law.TraceService;
 import at.koopro.wizardsandbeasts.ministry.licence.LicenseType;
+import at.koopro.wizardsandbeasts.ministry.post.MinistryLetter;
 import at.koopro.wizardsandbeasts.ministry.post.MinistryPost;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
@@ -16,6 +17,7 @@ import at.koopro.wizardsandbeasts.network.ministry.MinistryRecordSyncS2CPayload;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.SpellCategory;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
@@ -129,6 +131,11 @@ public final class MinistryTrace {
         boolean darkAct = law.legalClass().leavesResidue();
         if (reports.isEmpty() && !darkAct) {
             return;
+        }
+
+        if (scene.muggleWitnesses() > 0 && exposure != Exposure.NONE) {
+            // The letter comes a day later; that somebody stared is known at once.
+            MinistryPost.notify(caster, Component.translatable(CASE + "muggles_saw"), ChatFormatting.YELLOW);
         }
 
         MinistryCaseData data = MinistryCaseData.get(server);
@@ -471,21 +478,28 @@ public final class MinistryTrace {
         LawReputation.onRuling(wizard, hearing, ruling);
         MinistryCasework.onCaseClosed(server, open, wizard, ruling, now);
 
-        MutableComponent body = Component.translatable(HEARING + "verdict." + ruling.verdict().getSerializedName()
-                + ".body", duration(ruling.confiscationTicks())).copy();
-        for (String reason : ruling.reasons()) {
-            body.append(Component.literal("\n • ")).append(Component.translatable(HEARING + "reason." + reason));
+        List<Component> pages = new ArrayList<>();
+        pages.add(Component.translatable(HEARING + "verdict." + ruling.verdict().getSerializedName()
+                + ".body", duration(ruling.confiscationTicks())));
+        for (int i = 0; i < ruling.reasons().size(); i += REASONS_ON_A_PAGE) {
+            MutableComponent found = Component.translatable(HEARING + "reasons");
+            for (String reason : ruling.reasons().subList(i, Math.min(ruling.reasons().size(), i + REASONS_ON_A_PAGE))) {
+                found.append("\n • ").append(Component.translatable(HEARING + "reason." + reason));
+            }
+            pages.add(found);
         }
         if (!ruling.suspensions().isEmpty()) {
-            body.append(Component.literal("\n")).append(Component.translatable(HEARING + "suspended",
+            pages.add(Component.translatable(HEARING + "suspended",
                     licences(ruling.suspensions()), duration(ruling.suspensionTicks())));
         }
         if (appealBy > 0L) {
-            body.append(Component.literal("\n")).append(Component.translatable(HEARING + "may_appeal",
-                    duration(appealBy - now)));
+            pages.add(Component.translatable(HEARING + "may_appeal", duration(appealBy - now),
+                    at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper.formatFromKnuts(appealFee())).append("\n\n")
+                    .append(MinistryLetter.reply(Component.translatable(HEARING + "appeal.reply"),
+                            "/wandb ministry appeal")));
         }
-        MinistryPost.send(wizard, Component.translatable(HEARING + "verdict."
-                + ruling.verdict().getSerializedName() + ".subject"), body);
+        MinistryLetter.send(wizard, Component.translatable(HEARING + "verdict."
+                + ruling.verdict().getSerializedName() + ".subject"), pages);
         MinistryRecordSyncS2CPayload.syncToPlayer(wizard);
     }
 
@@ -507,6 +521,14 @@ public final class MinistryTrace {
             ruling.filed().ifPresent(offence -> AzkabanSentences.sentence(wizard, offence));
         }
         return filing;
+    }
+
+    /** A page of a letter holds fourteen short lines, and a reason can take five. */
+    private static final int REASONS_ON_A_PAGE = 2;
+
+    /** What lodging an appeal costs now; nothing where there is no bank to pay from. */
+    private static long appealFee() {
+        return ModuleManager.isEnabled(Module.GRINGOTTS) ? Math.max(0, Config.ministryAppealFeeKnuts) : 0L;
     }
 
     /** What lodging an appeal did. */
@@ -555,7 +577,7 @@ public final class MinistryTrace {
             case ALLOWED -> {
             }
         }
-        long fee = ModuleManager.isEnabled(Module.GRINGOTTS) ? Math.max(0, Config.ministryAppealFeeKnuts) : 0L;
+        long fee = appealFee();
         if (fee > 0L && !GringottsBilling.charge(wizard, MoneyFlow.LEGAL_FEE, fee)) {
             return AppealResult.CANNOT_PAY;
         }
@@ -730,11 +752,19 @@ public final class MinistryTrace {
                 next = next.withOpenCase(Optional.of(open.withStage(CaseStage.SUMMONED, open.stageSince(),
                         now + CaseRules.SUMMONS_TICKS, 0L, open.failedToAppear())));
             }
-            MinistryPost.send(wizard,
-                    Component.translatable(CASE + notice.kind() + ".subject"),
-                    Component.translatable(CASE + notice.kind() + ".body", spellName(notice.spellId()),
-                            duration(notice.ticks()), at.koopro.wizardsandbeasts.ministry.building.MinistryBuilding.directions(
-                                    wizard.level().getServer())));
+            Component subject = Component.translatable(CASE + notice.kind() + ".subject");
+            Component directions = at.koopro.wizardsandbeasts.ministry.building.MinistryBuilding.directions(
+                    wizard.level().getServer());
+            Component body = Component.translatable(CASE + notice.kind() + ".body", spellName(notice.spellId()),
+                    duration(notice.ticks()));
+            switch (notice.kind()) {
+                case "summons" -> MinistryLetter.send(wizard, subject, List.of(body,
+                        Component.translatable(CASE + "summons.way", directions)));
+                case "aurors", "failed_to_appear" -> MinistryLetter.send(wizard, subject, List.of(body,
+                        Component.translatable(CASE + "surrender").append("\n\n").append(MinistryLetter.reply(
+                                Component.translatable(CASE + "surrender.reply"), "/wandb ministry surrender"))));
+                default -> MinistryPost.send(wizard, subject, body);
+            }
         }
         data.putDossier(wizard.getUUID(), next);
         MinistryRecordSyncS2CPayload.syncToPlayer(wizard);

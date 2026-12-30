@@ -81,6 +81,33 @@ public class SpellProjectileEntity extends ThrowableProjectile {
         setOwner(shooter);
     }
 
+    /**
+     * Where a client first drew this bolt, for the look of its first blocks only.
+     *
+     * @param seen whether that was the launch itself; a bolt that flies into view has no launch to show
+     */
+    public record Launch(Vec3 from, boolean seen) {
+
+        /** Blocks from the launch to {@code at}; far, for a bolt whose launch was not seen. */
+        public double way(Vec3 at) {
+            return seen ? from.distanceTo(at) : Double.MAX_VALUE;
+        }
+    }
+
+    private @Nullable Launch launch;
+
+    /** Client only. The launch, noted by the first call; a bolt turned round by a shield is not launched again. */
+    public Launch launch(Vec3 drawnAt) {
+        if (launch == null) {
+            Entity shooter = getOwner();
+            launch = new Launch(drawnAt, tickCount <= 2 && shooter != null
+                    && shooter.getEyePosition().distanceToSqr(drawnAt) < 4.0);
+        } else if (launch.seen() && launch.from().distanceToSqr(drawnAt) > 64.0) {
+            launch = new Launch(launch.from(), false);
+        }
+        return launch;
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_SPELL_ID, "");

@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.client.pose;
 import at.koopro.wizardsandbeasts.network.spell.SpellCastAnimationS2CPayload;
 import at.koopro.wizardsandbeasts.pose.PlayerGesture;
 import at.koopro.wizardsandbeasts.spell.core.SpellCategory;
+import net.minecraft.world.entity.HumanoidArm;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -123,5 +124,46 @@ class WandGestureTest {
         assertTrue(ItemUsePosePass.PRIORITY < WandReadyPass.PRIORITY);
         assertTrue(WandReadyPass.PRIORITY < GesturePosePass.PRIORITY);
         assertTrue(GesturePosePass.PRIORITY < CastPosePass.PRIORITY);
+    }
+
+    /** A wand in the off hand: its arm casts, mirrored, and the other one is left alone. */
+    @Test
+    void theArmThatHoldsTheWandCasts() {
+        ClientCastAnimationState.clear();
+        ClientCastAnimationState.handle(new SpellCastAnimationS2CPayload(7, "expelliarmus", 1, 0.35f, 0.6f, 0),
+                100L, 100.0, true);
+        var shown = ClientCastAnimationState.resolve(7, 105L, 105.0);
+        assertNotNull(shown);
+        assertSame(HumanoidArm.LEFT, shown.arm(HumanoidArm.RIGHT));
+        assertSame(HumanoidArm.RIGHT, shown.arm(HumanoidArm.LEFT));
+        // Letting go is the same arm's business.
+        ClientCastAnimationState.handle(new SpellCastAnimationS2CPayload(7, "", 0, 0f, 0f, -1), 106L, 106.0, false);
+        var falling = ClientCastAnimationState.resolve(7, 107L, 107.0);
+        assertNotNull(falling);
+        assertSame(HumanoidArm.LEFT, falling.arm(HumanoidArm.RIGHT));
+        ClientCastAnimationState.clear();
+
+        PoseBuilder left = body(CastGestures.EXPELLIARMUS.windup(), HumanoidArm.LEFT, 0f);
+        assertTrue(left.parts().containsKey(PlayerModelPart.LEFT_ARM));
+        assertEquals(-CastGestures.EXPELLIARMUS.windup().castingArm().yRot(), yaw(left, PlayerModelPart.LEFT_ARM), 1e-3f);
+    }
+
+    /** The body trails the look by up to 50 degrees; a strike goes where the caster looks. */
+    @Test
+    void aStrikeFollowsTheTurnOfTheHead() {
+        CastPoseConstants.CastPose strike = CastGestures.THRUST.release();
+        assertEquals(strike.castingArm().yRot() + 40f * strike.aim(),
+                yaw(body(strike, HumanoidArm.RIGHT, 40f), PlayerModelPart.RIGHT_ARM), 1e-3f);
+    }
+
+    private static PoseBuilder body(CastPoseConstants.CastPose pose, HumanoidArm arm, float lookYaw) {
+        PoseBuilder builder = new PoseBuilder();
+        CastPosePass.body(builder, pose, 1f, 0f, arm, 0f, lookYaw, 0.0);
+        return builder;
+    }
+
+    private static float yaw(PoseBuilder builder, PlayerModelPart part) {
+        return builder.parts().get(part).ops().stream().filter(op -> op.target() == PoseTarget.Y_ROT)
+                .map(op -> (float) Math.toDegrees(op.value())).findFirst().orElseThrow();
     }
 }

@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.client.beam;
 
+import at.koopro.wizardsandbeasts.item.wand.WandItem;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.HumanoidArm;
@@ -66,6 +67,13 @@ public final class WandTipTracker {
     private static final double REACH_MARGIN = 1.5;
 
     private WandTipTracker() {}
+
+    /** The arm whose wand casts: the main one, unless only the off hand holds a wand. Two wands, one tip. */
+    public static HumanoidArm castingArm(LivingEntity caster) {
+        boolean off = !(caster.getMainHandItem().getItem() instanceof WandItem)
+                && caster.getOffhandItem().getItem() instanceof WandItem;
+        return off ? caster.getMainArm().getOpposite() : caster.getMainArm();
+    }
 
     /**
      * Store where a caster's wand tip was drawn on its body this frame. Called from the wand's bone
@@ -164,7 +172,7 @@ public final class WandTipTracker {
         Vec3 aim = caster.getViewVector(partialTick);
         Vec3 right = aim.cross(new Vec3(0, 1, 0));
         right = right.lengthSqr() < 1e-8 ? new Vec3(1, 0, 0) : right.normalize();
-        double side = caster.getMainArm() == HumanoidArm.RIGHT ? 0.32 : -0.32;
+        double side = castingArm(caster) == HumanoidArm.RIGHT ? 0.32 : -0.32;
 
         Vec3 base = caster.getPosition(partialTick);
         Vec3 shoulder = new Vec3(base.x, base.y + caster.getBbHeight() * 0.86, base.z)

@@ -69,6 +69,13 @@ public class WizardsAndBeastsJeiPlugin implements IModPlugin {
                 net.minecraft.network.chat.Component.translatable("jei.wizards_and_beasts.wand_blank"));
     }
 
+    /** A wand trial is a scene, not a workbench: no item list beside it. */
+    @Override
+    public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
+        registration.addGuiScreenHandler(at.koopro.wizardsandbeasts.client.wand.gui.OllivanderTrialScreen.class,
+                screen -> new WholeScreen(screen.getClass(), screen.width, screen.height));
+    }
+
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addCraftingStation(WandmakingCategory.TYPE, WandmakingCategory.benchItem());
@@ -192,5 +199,32 @@ public class WizardsAndBeastsJeiPlugin implements IModPlugin {
         // The connection's registries, not the level's: JEI can start before the client level exists.
         var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
         return connection == null ? List.of() : WandmakingRules.all(connection.registryAccess());
+    }
+
+    /**
+     * Leaves JEI no room beside a screen. Answering {@code null} instead does not hide it: JEI then asks its own
+     * handler for container screens.
+     */
+    private record WholeScreen(Class<? extends net.minecraft.client.gui.screens.Screen> screenClass, int screenWidth,
+                               int screenHeight) implements mezz.jei.api.gui.handlers.IGuiProperties {
+        @Override
+        public int guiLeft() {
+            return 0;
+        }
+
+        @Override
+        public int guiTop() {
+            return 0;
+        }
+
+        @Override
+        public int guiXSize() {
+            return screenWidth;
+        }
+
+        @Override
+        public int guiYSize() {
+            return screenHeight;
+        }
     }
 }

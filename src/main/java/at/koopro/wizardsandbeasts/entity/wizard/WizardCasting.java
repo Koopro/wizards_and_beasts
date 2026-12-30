@@ -6,6 +6,7 @@ import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.network.spell.SpellCueS2CPayload;
 import at.koopro.wizardsandbeasts.registry.ModSounds;
+import at.koopro.wizardsandbeasts.spell.cast.CastAnimationSync;
 import at.koopro.wizardsandbeasts.spell.core.JsonSpell;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.SpellCategory;
@@ -21,7 +22,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -85,7 +85,7 @@ public final class WizardCasting {
     /** The spell leaves the wand. */
     public static void cast(ServerLevel level, DuellingWizardEntity caster, LivingEntity target, Spell spell,
                             float power) {
-        caster.swing(InteractionHand.MAIN_HAND);
+        CastAnimationSync.wizardCasts(caster, spell.getId());
         SoundEvent sound = spell.getProperties() == null ? null : spell.getProperties().getCastSound();
         level.playSound(null, caster.blockPosition(), sound != null ? sound : ModSounds.SPELL_CAST_COMBAT.get(),
                 SoundSource.HOSTILE, 0.8f, 0.95f + level.getRandom().nextFloat() * 0.15f);
@@ -137,7 +137,7 @@ public final class WizardCasting {
                 SHIELD_INTEGRITY, SHIELD_TICKS);
         level.addFreshEntity(shield);
         ProtegoWardManager.register(caster.getUUID(), shield.getId());
-        caster.swing(InteractionHand.MAIN_HAND);
+        CastAnimationSync.wizardCasts(caster, "wizards_and_beasts:protego");
         level.playSound(null, caster.blockPosition(), ModSounds.SPELL_CAST_DEFENSE.get(), SoundSource.HOSTILE, 0.8f, 1.0f);
         return true;
     }

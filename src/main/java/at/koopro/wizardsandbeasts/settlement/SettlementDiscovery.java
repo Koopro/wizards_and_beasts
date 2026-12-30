@@ -18,6 +18,11 @@ public final class SettlementDiscovery {
 
     /** Records the first arrival and says the place's name once. Later visits are silent. */
     public static void arrive(ServerPlayer player, String site) {
+        arrive(player, site, player.blockPosition());
+    }
+
+    /** {@code post} is a spot that belongs to the place: a player is usually still outside its walls on arriving. */
+    public static void arrive(ServerPlayer player, String site, net.minecraft.core.BlockPos post) {
         KnownPlaces known = player.getData(ModAttachments.KNOWN_PLACES.get());
         if (known.has(site)) {
             return;
@@ -30,7 +35,7 @@ public final class SettlementDiscovery {
                     Component.translatable("settlement.wizards_and_beasts.diagon_alley.subtitle"));
             return;
         }
-        if (at.koopro.wizardsandbeasts.diagon.DiagonAlleyEvents.inPub(player.level(), player.blockPosition())) {
+        if (at.koopro.wizardsandbeasts.diagon.DiagonAlleyEvents.inPub(player.level(), post)) {
             PlayerFeedback.toast(player, NoticeKind.DISCOVERY,
                     Component.translatable("settlement.wizards_and_beasts.leaky_cauldron.title"),
                     Component.translatable("settlement.wizards_and_beasts.leaky_cauldron.subtitle"));

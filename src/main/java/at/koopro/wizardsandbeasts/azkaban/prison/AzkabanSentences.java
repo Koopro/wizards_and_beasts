@@ -22,7 +22,9 @@ import at.koopro.wizardsandbeasts.ministry.trace.MinistryTrace;
 import at.koopro.wizardsandbeasts.ministry.trace.OpenCase;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
+import at.koopro.wizardsandbeasts.ministry.post.MinistryLetter;
 import at.koopro.wizardsandbeasts.network.azkaban.AzkabanTrespasserSyncPayload;
+import at.koopro.wizardsandbeasts.util.InventoryHandover;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.util.PlayerScopedState;
 import net.minecraft.core.BlockPos;
@@ -92,6 +94,7 @@ public final class AzkabanSentences {
 
     private static final PlayerScopedState<ServerBossEvent> BARS = PlayerScopedState.create("azkaban-sentence-bar");
     private static final PlayerScopedState<Long> STROKES = PlayerScopedState.create("azkaban-strokes");
+    private static final PlayerScopedState<Long> WARNED = PlayerScopedState.create("azkaban-warned");
     private static final PlayerScopedState<Long> HEARD = PlayerScopedState.create("azkaban-heard");
 
     /** Why a sentence ended. */
@@ -245,6 +248,16 @@ public final class AzkabanSentences {
         moveTo(player, level, Vec3.atBottomCenterOf(cell.feet()), cell.yaw());
         clearTrespass(player);
         play(player, SoundEvents.IRON_DOOR_CLOSE, 1.0f, 0.7f);
+        // The one thing left lying on the bunk: what the days here are made of.
+        InventoryHandover.giveOrDrop(player, rules());
+    }
+
+    private static ItemStack rules() {
+        return MinistryLetter.write(Component.translatable(KEY + "rules.subject"),
+                List.of(Component.translatable(KEY + "rules.work"), Component.translatable(KEY + "rules.door"),
+                        Component.translatable(KEY + "rules.appeal").append("\n\n").append(MinistryLetter.reply(
+                                Component.translatable("ministry.wizards_and_beasts.hearing.appeal.reply"),
+                                "/wandb ministry appeal"))));
     }
 
     /** Everything in the inventory, armour included, leaves with the slot it was in. */
@@ -252,8 +265,14 @@ public final class AzkabanSentences {
         Inventory inventory = player.getInventory();
         List<ItemStackWithSlot> taken = new ArrayList<>();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.removeItemNoUpdate(slot);
-            if (!stack.isEmpty()) {
+            ItemStack stack = inventory.getItem(slot);
+            boolean rules = ItemStack.isSameItemSameComponents(stack, rules());
+            if (MinistryLetter.isLetter(stack) && !rules) {
+                continue; // the ruling stays with whom it is about: it says why they are here, and how to appeal
+            }
+            inventory.removeItemNoUpdate(slot);
+            // The prison's own sheet is no belonging: whoever is brought back finds a fresh one.
+            if (!stack.isEmpty() && !rules) {
                 taken.add(new ItemStackWithSlot(slot, stack));
             }
         }
@@ -371,7 +390,14 @@ public final class AzkabanSentences {
                     : Component.translatable(KEY + "chore." + state.chore().getSerializedName(), state.choreStrokes(),
                             SentenceRules.CHORE_STROKES);
             bar.setColor(BossEvent.BossBarColor.WHITE);
-            bar.setName(Component.translatable(KEY + "bar.cell", SentenceRules.clock(left), chore));
+            AzkabanSite site = AzkabanSite.of(player.level().getServer());
+            boolean near = site != null && !site.cells().isEmpty()
+                    && dementorNear(player.level().getServer().overworld(), site.cell(state.cell()));
+            // While the door is being worked on, how far that has got matters more than the next chore.
+            Component doing = near ? Component.translatable(KEY + "bar.near")
+                    : state.doorStrokes() > 0 && state.choreStrokes() == 0 ? Component.translatable(KEY + "door.progress",
+                            state.doorStrokes() * 100 / SentenceRules.DOOR_STROKES) : chore;
+            bar.setName(Component.translatable(KEY + "bar.cell", SentenceRules.clock(left), doing));
             bar.setProgress(fraction(left, state.term()));
         } else if (now < state.alarmUntil()) {
             int alarm = (int) (state.alarmUntil() - now);
@@ -480,11 +506,11 @@ public final class AzkabanSentences {
         if (state.doorStrokes() >= SentenceRules.DOOR_STROKES || tooSoon(player)) {
             return;
         }
-        if (!player.level().getEntitiesOfClass(DementorEntity.class, new AABB(cell.door())
-                .inflate(SentenceRules.HEARING), dementor -> dementor.isAlive() && !dementor.isDissipating()).isEmpty()) {
+        if (dementorNear(player.level(), cell)) {
             heard(player, state);
             return;
         }
+        WARNED.remove(player);
         int strokes = state.doorStrokes() + 1;
         set(player, state.withDoorStrokes(strokes));
         play(player, SoundEvents.CHAIN_HIT, 0.5f, 0.6f + player.getRandom().nextFloat() * 0.3f);
@@ -499,8 +525,28 @@ public final class AzkabanSentences {
                 Component.translatable(KEY + "door.open.body"));
     }
 
-    /** A Dementor at the door. The work already half undone is not undone again while it stands there. */
+    private static boolean dementorNear(ServerLevel level, AzkabanSite.Cell cell) {
+        return !level.getEntitiesOfClass(DementorEntity.class, new AABB(cell.door()).inflate(SentenceRules.HEARING),
+                dementor -> dementor.isAlive() && !dementor.isDissipating()).isEmpty();
+    }
+
+    /**
+     * A Dementor at the door. The first stroke it could hear only warns: whoever stops there and waits until it has
+     * drifted on loses nothing but time. Whoever scrapes on is heard. The work already half undone is not undone again
+     * while it stands there.
+     */
     private static void heard(ServerPlayer player, PrisonerState state) {
+        long tick = player.level().getGameTime();
+        Long warned = WARNED.get(player);
+        if (warned == null || tick - warned > SentenceRules.WARNING_LASTS) {
+            WARNED.put(player, tick);
+            play(player, SoundEvents.SOUL_ESCAPE.value(), 0.8f, 0.5f);
+            PlayerFeedback.actionBar(player, Component.translatable(KEY + "door.near"));
+            return;
+        }
+        if (tick - warned < SentenceRules.WARNING_GRACE) {
+            return;
+        }
         PlayerFeedback.actionBar(player, Component.translatable(KEY + "door.heard",
                 SentenceRules.clock(SentenceRules.HEARD_PENALTY)));
         if (state.doorStrokes() == 0

@@ -17,6 +17,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import at.koopro.wizardsandbeasts.creature.bond.BondableBeast;
+import net.minecraft.world.entity.Leashable;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -82,7 +85,7 @@ public final class CastSurvey {
             }
         }
 
-        boolean creatureSeen = !muggles.isEmpty() && dangerousCreatureInView(level, box, muggles);
+        boolean creatureSeen = !muggles.isEmpty() && dangerousCreatureInView(caster, level, box, muggles);
         boolean licensed = at.koopro.wizardsandbeasts.ministry.licence.MinistryLicences.has(caster,
                 at.koopro.wizardsandbeasts.ministry.licence.LicenseType.RESTRICTED_MAGIC);
         return new CastScene(underage, ImmediateDanger.test(caster), atHogwarts, muggles.size(), adultsNearby,
@@ -109,9 +112,14 @@ public final class CastSurvey {
                 && witness.hasLineOfSight(subject);
     }
 
-    private static boolean dangerousCreatureInView(ServerLevel level, AABB box, List<LivingEntity> muggles) {
+    /**
+     * Whether a Muggle sees a dangerous creature the caster answers for. A wild one that happens to be about is nobody's
+     * breach of the Statute: a wizard who defends a village from it must not be tried for having brought it.
+     */
+    private static boolean dangerousCreatureInView(ServerPlayer caster, ServerLevel level, AABB box, List<LivingEntity> muggles) {
         for (LivingEntity creature : level.getEntitiesOfClass(LivingEntity.class, box,
-                entity -> entity.isAlive() && !(entity instanceof Player) && ratingOf(entity) >= DANGEROUS_RATING)) {
+                entity -> entity.isAlive() && !(entity instanceof Player) && answersFor(caster, entity)
+                        && ratingOf(entity) >= DANGEROUS_RATING)) {
             for (LivingEntity muggle : muggles) {
                 if (muggle.hasLineOfSight(creature)) {
                     return true;
@@ -119,6 +127,15 @@ public final class CastSurvey {
             }
         }
         return false;
+    }
+
+    /** Whether {@code creature} is there with the wizard: bonded or tamed, ridden, or on their lead. */
+    public static boolean answersFor(ServerPlayer wizard, LivingEntity creature) {
+        return creature instanceof BondableBeast beast && beast.bondState().isOwnedBy(wizard.getUUID())
+                || creature instanceof OwnableEntity owned && owned.getOwnerReference() != null
+                        && owned.getOwnerReference().getUUID().equals(wizard.getUUID())
+                || creature.hasPassenger(wizard)
+                || creature instanceof Leashable leashed && leashed.getLeashHolder() == wizard;
     }
 
     /** The Ministry classification (1–5) of a creature by its bestiary entry, or 0 when it has none. */

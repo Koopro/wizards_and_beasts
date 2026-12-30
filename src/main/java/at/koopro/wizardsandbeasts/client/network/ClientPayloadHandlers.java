@@ -621,6 +621,12 @@ public final class ClientPayloadHandlers {
         ctx.enqueueWork(() -> ClientScreenHooksInvoker.invoke("showCarriedOff", boolean.class, pkt.waking()));
     }
 
+    public static void handleCourtOpen(at.koopro.wizardsandbeasts.network.ministry.CourtOpenS2CPayload pkt,
+                                       IPayloadContext ctx) {
+        ctx.enqueueWork(() -> ClientScreenHooksInvoker.invoke("openCourtScreen",
+                at.koopro.wizardsandbeasts.network.ministry.CourtOpenS2CPayload.class, pkt));
+    }
+
     public static void handleMinistryScreen(at.koopro.wizardsandbeasts.network.ministry.MinistryScreenS2CPayload pkt,
                                             IPayloadContext ctx) {
         ctx.enqueueWork(() -> {

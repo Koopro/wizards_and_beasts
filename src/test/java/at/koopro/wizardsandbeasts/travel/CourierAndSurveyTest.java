@@ -62,6 +62,20 @@ class CourierAndSurveyTest {
     }
 
     @Test
+    void coordinatesOfAnotherWorldAreNoDistance() {
+        Identifier alley = Identifier.parse("wizards_and_beasts:diagon_alley");
+        Identifier overworld = Identifier.parse("minecraft:overworld");
+        CourierParcel plain = parcel(UUID.randomUUID());
+        CourierParcel sent = new CourierParcel(plain.id(), COURIER, plain.origin(), plain.destination(), BlockPos.ZERO, 0L,
+                plain.expressBy(), plain.deadline(), java.util.Optional.of(overworld));
+        assertEquals(CourierService.CROSSING_DISTANCE, CourierService.distance(sent, alley, new BlockPos(5, 0, 5)),
+                "next door by its numbers, a world away in truth");
+        assertEquals(5.0, CourierService.distance(sent, overworld, new BlockPos(5, 0, 0)));
+        assertEquals(5.0, CourierService.distance(plain, alley, new BlockPos(5, 0, 0)), "a parcel from before the update");
+        assertTrue(CourierService.CROSSING_DISTANCE >= CourierService.MIN_DISTANCE);
+    }
+
+    @Test
     void postageGrowsWithDistanceWithinBounds() {
         assertEquals(CourierService.MIN_POSTAGE, CourierService.postage(0, false));
         assertEquals(CourierService.MAX_POSTAGE, CourierService.postage(1_000_000, false));

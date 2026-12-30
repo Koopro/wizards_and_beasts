@@ -8,7 +8,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Broom flight against a real server: where the rider ends up, what flying costs, and what a broom does
@@ -53,6 +57,9 @@ public final class BroomRideTests {
         tests.add("broom_crash_feedback_is_paced",
                 "broom: scraping a wall is told and heard once a second, not on every report",
                 BroomRideTests::crashFeedbackIsPaced);
+        tests.add("broom_rider_aims_past_the_broom",
+                "broom: a rider's crosshair does not rest on their own broom, so a wand can be used from the saddle",
+                BroomRideTests::riderAimsPastTheBroom);
         // Both alone: one stalls the server thread on purpose, the other must not be judged on a server some other
         // batch is slowing down.
         tests.addAlone("broom_speed_guard_spares_an_honest_rider_on_a_lagging_server",
@@ -73,6 +80,30 @@ public final class BroomRideTests {
     }
 
     // -- scenarios ---------------------------------------------------------------------------------
+
+    /** The rider's eyes are inside the ridden broom's box; picked, it took every use key and nobody cast from it. */
+    private static void riderAimsPastTheBroom(GameTestHelper helper) {
+        clearTheSite(helper, 5);
+        BroomEntity broom = helper.spawn(ModEntities.BROOM.get(), BROOM_AT);
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, "BroomCaster");
+        WizardTestSupport.check(helper, broom.isPickable(), () -> "nobody can mount a broom they cannot aim at");
+        player.startRiding(broom);
+        helper.runAfterDelay(2, () -> {
+            try {
+                Vec3 eye = player.getEyePosition();
+                Vec3 reach = player.getViewVector(1.0f).scale(4.0);
+                EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, eye.add(reach),
+                        player.getBoundingBox().expandTowards(reach).inflate(1.0), EntitySelector.CAN_BE_PICKED, 16.0);
+                WizardTestSupport.check(helper, hit == null, () -> "a rider's crosshair is on " + hit.getEntity()
+                        + ": using a wand from the saddle would use that instead");
+                player.stopRiding();
+                WizardTestSupport.check(helper, broom.isPickable(), () -> "the broom stayed out of reach once left");
+            } finally {
+                WizardTestSupport.retire(helper, player);
+            }
+            helper.succeed();
+        });
+    }
 
     private static void riderStandsOnTheBroom(GameTestHelper helper) {
         clearTheSite(helper, 5);
