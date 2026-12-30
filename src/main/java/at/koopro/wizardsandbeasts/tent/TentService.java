@@ -4,13 +4,14 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.registry.ModDimensions;
+import at.koopro.wizardsandbeasts.registry.ModSounds;
 import at.koopro.wizardsandbeasts.trunk.TrunkRegistryData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -55,6 +56,8 @@ public final class TentService {
     /** Well within the 300 ticks the ticket lasts. */
     private static final int KEEP_TICKS = 100;
     private static final int REMIND_TICKS = 100;
+    /** A little less than a take of the rain lasts, so that one runs into the next. */
+    private static final int RAIN_TICKS = 70;
     private static final double COMPANY_SIGHT = 24.0;
     /** How deep past the threshold a player still counts as stepping in: the tent's own depth. */
     private static final double STEP_IN = 2.4;
@@ -130,6 +133,9 @@ public final class TentService {
         if (realm.getGameTime() % KEEP_TICKS == 0) {
             keepOutside(realm, tent);
         }
+        if (realm.getGameTime() % RAIN_TICKS == 0) {
+            rain(player, realm, tent);
+        }
         if (realm.getGameTime() % COMPANY_TICKS == 0) {
             introduce(player, tent.id(), out, companyOutside(realm, tent));
         }
@@ -189,9 +195,19 @@ public final class TentService {
         forget(player);
         Vec3 motion = passage.turn(player.getKnownMovement());
         Vec3 at = passage.carry(player.position());
-        player.level().playSound(null, player.blockPosition(), SoundEvents.WOOL_STEP, SoundSource.BLOCKS, 0.6f, 0.8f);
+        player.level().playSound(player, player.blockPosition(), ModSounds.TENT_STEP_THROUGH.get(), SoundSource.BLOCKS, 0.6f, 1.0f);
         player.teleport(new TeleportTransition(to, at, motion, passage.turnYaw(player.getYRot()), player.getXRot(),
                 Set.of(), entity -> {}));
+        to.playSound(null, BlockPos.containing(at), ModSounds.TENT_STEP_THROUGH.get(), SoundSource.BLOCKS, 0.6f, 1.0f);
+    }
+
+    /** What falls on the tent is heard in it. */
+    private static void rain(ServerPlayer player, ServerLevel realm, TentRecord tent) {
+        ServerLevel outside = realm.getServer().getLevel(tent.dimension());
+        if (outside != null && outside.isRainingAt(tent.pos().above(TentShape.TALL))) {
+            player.connection.send(new ClientboundSoundPacket(ModSounds.TENT_RAIN, SoundSource.WEATHER, player.getX(),
+                    player.getEyeY() + 3.0, player.getZ(), 0.35f, 1.0f, realm.getRandom().nextLong()));
+        }
     }
 
     private static TentRecord furnish(ServerLevel realm, TentRecord tent) {
@@ -215,7 +231,7 @@ public final class TentService {
         // Nobody inside means nothing changes inside, so an unloaded room is not fetched twice. A new one is, until its
         // lanterns have lit it.
         if (known != null && !known.waitsForLight() && known.passage().equals(tent.inward()) && known.dimension().equals(tent.dimension())
-                && !loaded(realm, TentRoom.corner(tent.slot()), TentRoom.corner(tent.slot()))) {
+                && !loaded(realm, TentRoom.corner(tent.slot()).east(TentRoom.WEST), TentRoom.corner(tent.slot()).east(TentRoom.EAST))) {
             return known;
         }
         TentView view = TentView.ofRoom(realm, furnish(realm, tent));
@@ -245,11 +261,13 @@ public final class TentService {
     /** Whoever is in the room. Animals nobody is with stay where they were last seen, as their chunk stands still. */
     private static List<TentCompany.Seen> companyInside(ServerLevel level, TentRecord tent) {
         ServerLevel realm = level.getServer().getLevel(ModDimensions.EXTENSION_REALM);
-        BlockPos corner = TentRoom.corner(tent.slot());
-        if (realm == null || !realm.areEntitiesLoaded(ChunkPos.asLong(corner))) {
+        AABB flat = TentRoom.box(tent.slot());
+        if (realm == null || !realm.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(flat.getMinPosition())))
+                || !realm.areEntitiesLoaded(ChunkPos.asLong(TentRoom.corner(tent.slot())))
+                || !realm.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(flat.getMaxPosition()).west()))) {
             return INSIDE.getOrDefault(tent.id(), List.of()).stream().filter(seen -> seen.type() != EntityType.PLAYER).toList();
         }
-        List<TentCompany.Seen> now = company(realm, new AABB(corner).expandTowards(TentRoom.WIDE, TentRoom.HIGH, TentRoom.BACK), tent.inward());
+        List<TentCompany.Seen> now = company(realm, flat, tent.inward());
         INSIDE.put(tent.id(), now);
         return now;
     }

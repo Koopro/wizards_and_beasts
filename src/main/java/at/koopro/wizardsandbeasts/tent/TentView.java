@@ -70,8 +70,8 @@ public record TentView(ResourceKey<Level> dimension, TentPassage passage, BlockP
     /** The room, as seen from in front of the tent. */
     public static TentView ofRoom(ServerLevel realm, TentRecord tent) {
         BlockPos corner = TentRoom.corner(tent.slot());
-        return take(realm, tent.dimension(), tent.inward(), corner.offset(0, 0, TentRoom.FRONT + 1),
-                TentRoom.WIDE, TentRoom.HIGH, TentRoom.DEEP - 1, false);
+        return take(realm, tent.dimension(), tent.inward(), corner.offset(TentRoom.WEST, 0, TentRoom.FRONT + 1),
+                TentRoom.EAST - TentRoom.WEST + 1, TentRoom.HIGH, TentRoom.DEEP - 1, false);
     }
 
     /** The country in front of the tent, as seen from the room. */
@@ -151,9 +151,14 @@ public record TentView(ResourceKey<Level> dimension, TentPassage passage, BlockP
         return false;
     }
 
-    /** Whether lamps hang in it and none of them shines. */
-    boolean waitsForLight() {
-        return !lit() && Arrays.stream(palette).anyMatch(id -> Block.stateById(id).getLightEmission() > 0);
+    /** Whether a lamp hangs in it that does not shine: each room of a flat has a chunk of its own to be lit in. */
+    public boolean waitsForLight() {
+        for (int i = 0; i < cells.length; i++) {
+            if (cells[i] != 0 && (light[i] & 15) == 0 && Block.stateById(palette[cells[i] & 255]).getLightEmission() > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** With an even lamplight, for the moment after furnishing in which the lanterns hang but do not shine yet. */

@@ -1,0 +1,22 @@
+{
+  "dimension": "wizards_and_beasts:extension_realm",
+  "blocks": [
+    { "tag": "#wizards_and_beasts:atmosphere/tent_canvas", "weight": 1.0 }
+  ],
+  "enter": 0.10,
+  "leave": 0.05,
+  "full": 0.18,
+  "sounds": [
+    {
+      "sound": "wizards_and_beasts:tent.canvas_flap",
+      "at": "anchor",
+      "interval": [8, 24],
+      "volume": 0.30,
+      "pitch": [0.85, 1.1]
+    }
+  ],
+  "bed": {
+    "sound": "wizards_and_beasts:tent.tone",
+    "volume": 0.14
+  }
+}

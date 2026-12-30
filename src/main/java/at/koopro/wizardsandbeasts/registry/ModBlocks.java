@@ -336,15 +336,19 @@ public class ModBlocks {
 
     // Perkins's tent (canvas): pitched from its item, walked into, packed up with its room. The grand tent is still
     // /setblock-only, an exterior without an inside.
+    private static final SoundType PITCHED_CANVAS = new net.neoforged.neoforge.common.util.DeferredSoundType(1.0f, 1.0f,
+            ModSounds.TENT_STRIKE, () -> net.minecraft.sounds.SoundEvents.WOOL_STEP, ModSounds.TENT_PITCH,
+            () -> net.minecraft.sounds.SoundEvents.WOOL_HIT, () -> net.minecraft.sounds.SoundEvents.WOOL_FALL);
+
     public static final DeferredBlock<TentCanvasBlock> TENT_CANVAS =
             BLOCKS.registerBlock("tent_canvas", TentCanvasBlock::new,
-                    () -> BlockBehaviour.Properties.of().strength(1.0f).sound(SoundType.WOOL).noOcclusion()
+                    () -> BlockBehaviour.Properties.of().strength(1.0f).sound(PITCHED_CANVAS).noOcclusion()
                             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
     /** The rest of the space the canvas tent takes up. */
     public static final DeferredBlock<at.koopro.wizardsandbeasts.block.trunk.TentPartBlock> TENT_PART =
             BLOCKS.registerBlock("tent_part", at.koopro.wizardsandbeasts.block.trunk.TentPartBlock::new,
-                    () -> BlockBehaviour.Properties.of().strength(1.0f).sound(SoundType.WOOL).noOcclusion().noLootTable()
+                    () -> BlockBehaviour.Properties.of().strength(1.0f).sound(PITCHED_CANVAS).noOcclusion().noLootTable()
                             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
     public static final DeferredItem<BlockItem> TENT_CANVAS_ITEM =

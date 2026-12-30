@@ -38,7 +38,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
@@ -105,11 +109,14 @@ public final class TentTests {
         UUID id = tent(level, centre).tentId();
         player.gameMode.destroyBlock(centre.offset(-1, 1, 1));
         check(helper, parts(level, centre) == 0 && level.getBlockState(centre).isAir(), () -> "something is left standing");
-        List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(2.5));
-        check(helper, drops.size() == 1 && id.equals(drops.getFirst().getItem().get(ModDataComponents.TENT_ID.get())),
-                () -> "dropped: " + drops.stream().map(ItemEntity::getItem).toList());
-        drops.forEach(ItemEntity::discard);
-        done(helper, player);
+        // In the first tick of a run the ground may not list its entities yet.
+        helper.runAfterDelay(10, () -> {
+            List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(centre).inflate(2.5));
+            check(helper, drops.size() == 1 && id.equals(drops.getFirst().getItem().get(ModDataComponents.TENT_ID.get())),
+                    () -> "dropped: " + drops.stream().map(ItemEntity::getItem).toList());
+            drops.forEach(ItemEntity::discard);
+            done(helper, player);
+        });
     }
 
     private static void needsRoom(GameTestHelper helper) {
@@ -154,12 +161,32 @@ public final class TentTests {
             }
         }
         int hung = lamps;
-        check(helper, hung == 4, () -> "lamps: " + hung);
+        isShutAndConnected(helper, level, in, tent.slot());
+        check(helper, hung == 6, () -> "lamps: " + hung);
         // Nobody goes in, so without a ticket the chunk is put away before its light is worked out.
         helper.runAfterDelay(60, () -> {
-            check(helper, TentView.ofRoom(level, tent).lit(), () -> "the lamps in the new room never lit it");
+            check(helper, !TentView.ofRoom(level, tent).waitsForLight(), () -> "a lamp in the new flat never shone");
             helper.succeed();
         });
+    }
+
+    /** From the threshold one comes to the bunks and the bath, and nowhere out into the void. */
+    private static void isShutAndConnected(GameTestHelper helper, ServerLevel level, BlockPos from, int slot) {
+        AABB flat = TentRoom.box(slot);
+        Set<BlockPos> open = new HashSet<>(Set.of(from));
+        Deque<BlockPos> next = new ArrayDeque<>(open);
+        while (!next.isEmpty()) {
+            BlockPos at = next.pop();
+            check(helper, flat.contains(Vec3.atCenterOf(at)), () -> "the flat is open to the void at " + at);
+            for (Direction way : Direction.values()) {
+                BlockPos to = at.relative(way);
+                if (!level.getBlockState(to).isCollisionShapeFullBlock(level, to) && open.add(to)) {
+                    next.add(to);
+                }
+            }
+        }
+        check(helper, open.contains(from.offset(-12, 0, 6)), () -> "no way to the bunks");
+        check(helper, open.contains(from.offset(10, 0, 7)), () -> "no way to the bath");
     }
 
     private static void companyIsTold(GameTestHelper helper) {

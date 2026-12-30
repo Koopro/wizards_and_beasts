@@ -5,20 +5,25 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
- * The room inside a tent: thirteen blocks square, five high at the walls and eight under the ridge.
+ * The flat inside a tent: a sitting room with a kitchen corner, thirteen blocks square, a room with bunks to the west and
+ * a bathroom to the east.
  *
- * <p>Rooms lie in the extension realm on the negative side of x, where no trunk's pocket ever is. A room with its
- * walls fits into a single chunk section, so whoever steps in needs one section on the screen before the whole room is
- * there.
+ * <p>Flats lie in the extension realm on the negative side of x, where no trunk's pocket ever is. The sitting room with
+ * its walls fits into a single chunk section, so whoever steps in needs one section on the screen before what they look
+ * at is there.
  */
 @NullMarked
 public final class TentRoom {
@@ -37,6 +42,20 @@ public final class TentRoom {
     static final int WALL = 5;
     static final int HIGH = 10;
 
+    /** The whole flat from its westernmost to its easternmost wall; the sitting room starts at 0. */
+    static final int WEST = -10;
+    static final int EAST = 20;
+    private static final int BUNKS_NORTH = 3;
+    private static final int BUNKS_SOUTH = 13;
+    private static final int BUNKS_DOOR = 8;
+    private static final int BATH_NORTH = 6;
+    private static final int BATH_SOUTH = 12;
+    private static final int BATH_DOOR = 9;
+    /** Blocks a flat may take on either side of its sitting room. */
+    private static final int ASIDE = 16;
+
+    private static final BlockState HANGING_LANTERN = Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true);
+
     private TentRoom() {}
 
     static BlockPos corner(int slot) {
@@ -45,8 +64,8 @@ public final class TentRoom {
 
     /** The room {@code pos} belongs to, or -1 when it is in no tent. */
     public static int slotAt(BlockPos pos) {
-        int column = Math.floorDiv(pos.getX(), SPACING);
-        return column < 0 && Math.floorMod(pos.getX(), SPACING) < 16 && pos.getZ() >= 0 && pos.getZ() < 16
+        int column = Math.floorDiv(pos.getX() + ASIDE, SPACING);
+        return column < 0 && Math.floorMod(pos.getX() + ASIDE, SPACING) < 3 * ASIDE && pos.getZ() >= 0 && pos.getZ() < 16
                 ? -column - 1 : -1;
     }
 
@@ -55,7 +74,13 @@ public final class TentRoom {
         return Vec3.atLowerCornerOf(corner(slot)).add(MIDDLE + 0.5, 1, FRONT + 1);
     }
 
-    /** Raises and furnishes the room. */
+    /** All of the flat, walls included. */
+    public static AABB box(int slot) {
+        BlockPos corner = corner(slot);
+        return AABB.encapsulatingFullBlocks(corner.offset(WEST, 0, 0), corner.offset(EAST, HIGH - 1, BACK));
+    }
+
+    /** Raises and furnishes the flat. */
     public static void build(ServerLevel level, int slot) {
         Builder b = new Builder(level, corner(slot));
         BlockState canvas = Blocks.WHITE_WOOL.defaultBlockState();
@@ -77,7 +102,13 @@ public final class TentRoom {
             }
         }
         entrance(b, post);
+        wing(b, WEST, -1, BUNKS_NORTH, BUNKS_SOUTH, 4, planks);
+        doorway(b, 0, BUNKS_DOOR, post);
+        wing(b, WIDE, EAST, BATH_NORTH, BATH_SOUTH, 3, null);
+        doorway(b, WIDE - 1, BATH_DOOR, post);
         furnish(b);
+        bunkRoom(b);
+        bathroom(b);
         light(level, slot);
     }
 
@@ -87,11 +118,51 @@ public final class TentRoom {
      */
     static void light(ServerLevel level, int slot) {
         BlockPos corner = corner(slot);
-        level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, new ChunkPos(corner), 1);
-        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(WIDE - 1, HIGH - 1, BACK))) {
+        level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, new ChunkPos(corner), 2);
+        for (BlockPos pos : BlockPos.betweenClosed(corner.offset(WEST, 0, 0), corner.offset(EAST, HIGH - 1, BACK))) {
             if (level.getBlockState(pos).getLightEmission(level, pos) > 0) {
                 level.getLightEngine().checkBlock(pos.immutable());
             }
+        }
+    }
+
+    /**
+     * A room beside the sitting room, its ridge from east to west and one gable open to the sitting room's wall.
+     *
+     * @param floor what it stands on, or null for tiles
+     */
+    private static void wing(Builder b, int west, int east, int north, int south, int wall, @Nullable BlockState floor) {
+        BlockState canvas = Blocks.WHITE_WOOL.defaultBlockState();
+        BlockState post = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
+        BlockState beam = post.setValue(BlockStateProperties.AXIS, Direction.Axis.X);
+        int gable = west < 0 ? west : east;
+        int middle = (north + south) / 2;
+        for (int z = north; z <= south; z++) {
+            int slope = wall + Math.min(z - north, south - z) / 2;
+            for (int x = west; x <= east; x++) {
+                boolean side = z == north || z == south;
+                boolean corner = side && x == gable;
+                b.set(x, 0, z, floor != null ? floor
+                        : ((x + z & 1) == 0 ? Blocks.SMOOTH_QUARTZ : Blocks.POLISHED_DEEPSLATE).defaultBlockState());
+                for (int y = 1; y <= slope; y++) {
+                    if (side || x == gable) {
+                        b.set(x, y, z, corner ? post : y == 1 ? Blocks.SPRUCE_PLANKS.defaultBlockState() : canvas);
+                    }
+                }
+                b.set(x, slope + 1, z, z == middle ? beam : canvas);
+            }
+        }
+    }
+
+    /** An opening in a side wall of the sitting room, framed like the entrance. */
+    private static void doorway(Builder b, int x, int z, BlockState post) {
+        for (int y = 1; y <= 2; y++) {
+            b.set(x, y, z - 1, post);
+            b.set(x, y, z + 1, post);
+            b.set(x, y, z, Blocks.AIR.defaultBlockState());
+        }
+        for (int k = z - 1; k <= z + 1; k++) {
+            b.set(x, 3, k, post.setValue(BlockStateProperties.AXIS, Direction.Axis.Z));
         }
     }
 
@@ -109,7 +180,7 @@ public final class TentRoom {
         b.set(MIDDLE, 3, FRONT - 1, Blocks.BARRIER.defaultBlockState());
     }
 
-    /** Perkins's tent as the book has it, in blocks: a sitting room, a kitchen and bunks, nothing matching. */
+    /** Perkins's tent as the book has it, in blocks: the sitting room with its kitchen, nothing matching. */
     private static void furnish(Builder b) {
         for (int z = 2; z <= 11; z++) {
             for (int x = MIDDLE - 1; x <= MIDDLE + 1; x++) {
@@ -129,15 +200,19 @@ public final class TentRoom {
         b.set(MIDDLE, 2, 8, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 3)
                 .setValue(BlockStateProperties.LIT, true));
         b.set(MIDDLE + 1, 2, 9, Blocks.FLOWER_POT.defaultBlockState());
-        // two bunks along the west wall, one bed over the other
-        for (int z : new int[]{3, 8}) {
-            for (int y : new int[]{1, 3}) {
-                bed(b, z, y, (y == 1 ? Blocks.RED_CARPET : Blocks.GREEN_CARPET).defaultBlockState());
-            }
-            for (int y = 1; y <= 4; y++) {
-                b.set(1, y, z - 1, Blocks.SPRUCE_FENCE.defaultBlockState());
-                b.set(1, y, z + 3, Blocks.SPRUCE_FENCE.defaultBlockState());
-            }
+        // a settee and a low table where one comes in, nothing of one set
+        chair(b, 1, 3, Blocks.CRIMSON_STAIRS.defaultBlockState(), Direction.WEST);
+        chair(b, 1, 4, Blocks.CRIMSON_STAIRS.defaultBlockState(), Direction.WEST);
+        chair(b, 1, 5, Blocks.CRIMSON_STAIRS.defaultBlockState(), Direction.WEST);
+        chair(b, 3, 2, Blocks.WARPED_STAIRS.defaultBlockState(), Direction.NORTH);
+        b.set(3, 1, 4, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(BlockStateProperties.HALF, Half.TOP));
+        b.set(3, 2, 4, Blocks.POTTED_FERN.defaultBlockState());
+        for (int z = 3; z <= 5; z++) {
+            b.set(2, 1, z, Blocks.YELLOW_CARPET.defaultBlockState());
+        }
+        // the way to the bunks
+        for (int x = 0; x <= 4; x++) {
+            b.set(x, 0, BUNKS_DOOR, Blocks.BROWN_WOOL.defaultBlockState());
         }
         // the kitchen in the south-east corner
         b.set(13, 1, 14, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
@@ -160,11 +235,60 @@ public final class TentRoom {
         }
         b.set(13, 3, 5, Blocks.POTTED_FERN.defaultBlockState());
         chair(b, 11, 5, Blocks.CRIMSON_STAIRS.defaultBlockState(), Direction.WEST);
+        // hangings on the canvas
+        hanging(b, 1, 4, Blocks.YELLOW_WALL_BANNER, Direction.EAST);
+        hanging(b, 1, 12, Blocks.RED_WALL_BANNER, Direction.EAST);
+        hanging(b, 13, 11, Blocks.GREEN_WALL_BANNER, Direction.WEST);
+        hanging(b, 13, 5, Blocks.PURPLE_WALL_BANNER, Direction.WEST);
         // lanterns on chains from the ridge and the slopes
         lantern(b, MIDDLE, 5);
         lantern(b, MIDDLE, 11);
         lantern(b, 3, 7);
         lantern(b, 11, 9);
+    }
+
+    /** Four double bunks round a rug, and somebody's trunk. */
+    private static void bunkRoom(Builder b) {
+        bunk(b, -9, 4, Direction.SOUTH, Blocks.RED_CARPET, Blocks.GREEN_CARPET);
+        bunk(b, -9, 12, Direction.NORTH, Blocks.BLUE_CARPET, Blocks.BROWN_CARPET);
+        bunk(b, -3, 4, Direction.WEST, Blocks.YELLOW_CARPET, Blocks.RED_CARPET);
+        bunk(b, -3, 12, Direction.WEST, Blocks.GREEN_CARPET, Blocks.PURPLE_CARPET);
+        for (int x = -7; x <= -1; x++) {
+            for (int z = BUNKS_DOOR - 1; z <= BUNKS_DOOR + 1; z++) {
+                b.set(x, 0, z, (z == BUNKS_DOOR ? Blocks.BROWN_WOOL : Blocks.GREEN_WOOL).defaultBlockState());
+            }
+        }
+        b.set(-9, 1, BUNKS_DOOR, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+        b.set(-9, 2, BUNKS_DOOR, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, true));
+        for (int y = 5; y <= 6; y++) {
+            b.set(-5, y, BUNKS_DOOR, Blocks.IRON_CHAIN.defaultBlockState());
+        }
+        b.set(-5, 4, BUNKS_DOOR, HANGING_LANTERN);
+    }
+
+    /** Behind a door that shuts: a bath along the wall, a basin with a glass over it, and the other thing. */
+    private static void bathroom(Builder b) {
+        BlockState door = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST);
+        b.set(WIDE - 1, 1, BATH_DOOR, door);
+        b.set(WIDE - 1, 2, BATH_DOOR, door.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+        BlockState rim = Blocks.SMOOTH_QUARTZ_STAIRS.defaultBlockState().setValue(BlockStateProperties.HALF, Half.TOP);
+        int tub = EAST - 1;
+        for (int z = 8; z <= 10; z++) {
+            b.set(tub, 1, z, Blocks.WATER.defaultBlockState());
+            b.set(tub - 1, 1, z, rim.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        }
+        b.set(tub, 1, 7, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        b.set(tub, 1, 11, Blocks.SMOOTH_QUARTZ.defaultBlockState());
+        b.set(tub, 2, 9, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+        b.set(tub, 2, 11, Blocks.WHITE_CARPET.defaultBlockState());
+        b.set(tub, 2, 7, Blocks.POTTED_AZALEA.defaultBlockState());
+        b.set(16, 1, 11, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
+        b.set(16, 2, 11, Blocks.LIGHT_GRAY_STAINED_GLASS_PANE.defaultBlockState().setValue(BlockStateProperties.EAST, true)
+                .setValue(BlockStateProperties.WEST, true));
+        chair(b, 16, 7, Blocks.QUARTZ_STAIRS.defaultBlockState(), Direction.NORTH);
+        b.set(16, 1, 9, Blocks.LIGHT_BLUE_CARPET.defaultBlockState());
+        b.set(17, 1, 9, Blocks.LIGHT_BLUE_CARPET.defaultBlockState());
+        b.set(17, 4, BATH_DOOR, HANGING_LANTERN);
     }
 
     private static BlockState shelf() {
@@ -177,12 +301,23 @@ public final class TentRoom {
         b.set(x, 1, z, stairs.setValue(BlockStateProperties.HORIZONTAL_FACING, back));
     }
 
-    /** Boards three long with a blanket over them and a pillow at the head. */
-    private static void bed(Builder b, int z, int y, BlockState blanket) {
-        for (int k = 0; k < 3; k++) {
-            b.set(1, y, z + k, Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP));
-            b.set(1, y + 1, z + k, k == 0 ? Blocks.WHITE_CARPET.defaultBlockState() : blanket);
+    /** Two beds, one over the other, from the pillow at x, z along {@code foot}. */
+    private static void bunk(Builder b, int x, int z, Direction foot, Block lower, Block upper) {
+        for (int y : new int[]{1, 3}) {
+            for (int k = 0; k < 3; k++) {
+                int bx = x + foot.getStepX() * k;
+                int bz = z + foot.getStepZ() * k;
+                b.set(bx, y, bz, Blocks.OAK_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP));
+                b.set(bx, y + 1, bz, (k == 0 ? Blocks.WHITE_CARPET : y == 1 ? lower : upper).defaultBlockState());
+            }
         }
+        for (int y = 1; y <= 4; y++) {
+            b.set(x + foot.getStepX() * 3, y, z + foot.getStepZ() * 3, Blocks.SPRUCE_FENCE.defaultBlockState());
+        }
+    }
+
+    private static void hanging(Builder b, int x, int z, Block cloth, Direction into) {
+        b.set(x, 5, z, cloth.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, into));
     }
 
     private static void lantern(Builder b, int x, int z) {
@@ -190,7 +325,7 @@ public final class TentRoom {
         for (int y = 5; y <= top; y++) {
             b.set(x, y, z, Blocks.IRON_CHAIN.defaultBlockState());
         }
-        b.set(x, 4, z, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+        b.set(x, 4, z, HANGING_LANTERN);
     }
 
     private record Builder(ServerLevel level, BlockPos corner) {

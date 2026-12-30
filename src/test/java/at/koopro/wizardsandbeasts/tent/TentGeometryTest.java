@@ -69,6 +69,25 @@ class TentGeometryTest {
         }
     }
 
+    @Test
+    void whoeverWalksAtThePostsIsLedToTheMiddle() {
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            TentPassage in = tent(facing).inward();
+            Vec3 into = in.into().getUnitVec3();
+            Vec3 side = in.into().getClockWise().getUnitVec3();
+            for (double off : new double[]{-0.6, 0.4}) {
+                Vec3 feet = in.here().add(into.scale(-0.3)).add(side.scale(off));
+                for (int tick = 0; tick < 8; tick++) {
+                    feet = feet.add(in.lead(feet, into));
+                }
+                assertTrue(Math.abs(in.aside(feet)) <= 0.15, "still at the post, facing " + facing);
+                assertEquals(Vec3.ZERO, in.lead(in.here().add(into.scale(-0.3)).add(side.scale(off)), side), "led without walking in");
+            }
+            assertEquals(Vec3.ZERO, in.lead(in.here().add(into.scale(-0.3)).add(side.scale(1.2)), into), "led from beside the tent");
+            assertEquals(Vec3.ZERO, in.lead(in.here().add(into.scale(-2)).add(side.scale(0.4)), into), "led from afar");
+        }
+    }
+
     private static boolean hits(Direction facing, AABB box) {
         BlockPos centre = tent(facing).pos();
         for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-1, 0, -1), centre.offset(1, 2, 1))) {
@@ -89,13 +108,17 @@ class TentGeometryTest {
             assertTrue(corner.getX() < 0);
             assertEquals(slot, TentRoom.slotAt(corner));
             assertEquals(slot, TentRoom.slotAt(corner.offset(TentRoom.WIDE - 1, 3, TentRoom.BACK)));
+            assertEquals(slot, TentRoom.slotAt(corner.offset(TentRoom.WEST, 1, 8)));
+            assertEquals(slot, TentRoom.slotAt(corner.offset(TentRoom.EAST, 1, 9)));
             assertEquals(-1, TentRoom.slotAt(corner.offset(100, 0, 0)));
-            // one section, so the room is on the screen at once
+            assertEquals(-1, TentRoom.slotAt(corner.offset(-100, 0, 0)));
+            // one section for the sitting room, so it is on the screen at once
             assertEquals(corner.getX() >> 4, corner.getX() + TentRoom.WIDE - 1 >> 4);
             assertEquals(corner.getY() >> 4, corner.getY() + TentRoom.HIGH - 1 >> 4);
             assertEquals(corner.getZ() >> 4, corner.getZ() + TentRoom.BACK >> 4);
         }
         assertEquals(-1, TentRoom.slotAt(new BlockPos(8, 65, 8)));
+        assertEquals(-1, TentRoom.slotAt(new BlockPos(0, 65, 0)));
     }
 
     @Test

@@ -22,6 +22,11 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.phys.Vec2;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -130,6 +135,29 @@ public final class TentViews {
                 .limit(AT_ONCE).toList();
         near.forEach(Sight::refresh);
         return near.stream().filter(s -> s.mesh != null).toList().reversed();
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof LocalPlayer player) || player.isSpectator() || player.isPassenger() || !player.onGround()) {
+            return;
+        }
+        Vec2 keys = player.input.getMoveVector();
+        if (keys.lengthSquared() == 0.0f) {
+            return;
+        }
+        Vec3 wish = new Vec3(keys.x, 0.0, keys.y).yRot(-player.getYRot() * Mth.DEG_TO_RAD);
+        for (Sight sight : SIGHTS.values()) {
+            TentPassage passage = sight.view.passage();
+            if (sight.view.dimension().equals(player.level().dimension()) && passage.here().distanceToSqr(player.position()) < 4.0
+                    && stands(player.level(), sight.view)) {
+                Vec3 step = passage.lead(player.position(), wish);
+                if (step != Vec3.ZERO) {
+                    player.move(MoverType.SELF, step);
+                    return;
+                }
+            }
+        }
     }
 
     /** Whether the tent is still there. A room's own way out always is. */

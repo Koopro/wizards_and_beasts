@@ -7,7 +7,10 @@ import at.koopro.wizardsandbeasts.tent.TentShape;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -27,6 +30,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * Perkins's tent: a plain two-man tent from outside, a furnished room inside. This block is the middle of its floor and
@@ -74,9 +79,30 @@ public final class TentCanvasBlock extends AbstractTentBlock {
                 return false;
             }
         }
-        // The canvas is hollow, so a beast standing there would end up in its walls.
-        return level.getEntitiesOfClass(LivingEntity.class, new AABB(centre).inflate(1, 0, 1).expandTowards(0, 2, 0),
-                beast -> !(beast instanceof Player)).isEmpty();
+        return beastAt(level, centre) == null;
+    }
+
+    /** The canvas is hollow, so a beast standing there would end up in its walls. */
+    private static @Nullable LivingEntity beastAt(Level level, BlockPos centre) {
+        List<LivingEntity> there = level.getEntitiesOfClass(LivingEntity.class, new AABB(centre).inflate(1, 0, 1).expandTowards(0, 2, 0),
+                beast -> !(beast instanceof Player));
+        return there.isEmpty() ? null : there.getFirst();
+    }
+
+    /** Tells whoever could not pitch the tent why, and marks the blocks that stand in its way. */
+    static Component whyNot(ServerLevel level, BlockPos centre, ServerPlayer player) {
+        DustParticleOptions red = new DustParticleOptions(0xD03A2A, 1.4f);
+        boolean blocked = false;
+        for (BlockPos pos : cells(centre)) {
+            if (!level.getBlockState(pos).canBeReplaced()) {
+                blocked = true;
+                // wide enough to come out of the block on every side
+                level.sendParticles(player, red, true, false, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 24, 0.4, 0.4, 0.4, 0.0);
+            }
+        }
+        LivingEntity beast = beastAt(level, centre);
+        return beast != null && !blocked ? Component.translatable("message.wizards_and_beasts.tent.beast", beast.getDisplayName())
+                : Component.translatable("message.wizards_and_beasts.tent.no_room");
     }
 
     @Override
