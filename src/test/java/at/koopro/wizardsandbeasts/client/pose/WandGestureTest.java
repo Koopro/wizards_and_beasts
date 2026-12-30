@@ -14,22 +14,32 @@ import static org.junit.jupiter.api.Assertions.*;
 class WandGestureTest {
 
     @Test
-    void theFourG1OverridesAndProtegoResolveByIdWithOrWithoutNamespace() {
-        assertSame(CastPoseConstants.LEVIOSA, CastPoseConstants.setFor("wizards_and_beasts:wingardium_leviosa"));
-        assertSame(CastPoseConstants.EXPELLIARMUS, CastPoseConstants.setFor("expelliarmus"));
-        assertSame(CastPoseConstants.PATRONUS, CastPoseConstants.setFor("wizards_and_beasts:expecto_patronum"));
-        assertSame(CastPoseConstants.AVADA_KEDAVRA, CastPoseConstants.setFor("avada_kedavra"));
-        assertSame(CastPoseConstants.PROTEGO, CastPoseConstants.setFor("wizards_and_beasts:protego"));
+    void aSpellsOwnGestureResolvesWithOrWithoutNamespace() {
+        assertSame(CastGestures.LEVIOSA, CastGestures.forSpell("wizards_and_beasts:wingardium_leviosa"));
+        assertSame(CastGestures.EXPELLIARMUS, CastGestures.forSpell("expelliarmus"));
+        assertSame(CastGestures.PATRONUS, CastGestures.forSpell("wizards_and_beasts:expecto_patronum"));
+        assertSame(CastGestures.AVADA_KEDAVRA, CastGestures.forSpell("avada_kedavra"));
+        assertSame(CastGestures.PULL, CastGestures.forSpell("wizards_and_beasts:accio"));
+        assertSame(CastGestures.LIFT, CastGestures.forSpell("lumos"));
     }
 
     @Test
-    void everyCategoryHasItsOwnSetAndUnknownFallsBackToCombat() {
-        Set<CastPoseConstants.PoseSet> seen = new HashSet<>();
+    void everyCategoryHasItsOwnGestureAndUnknownFallsBackToTheThrust() {
+        Set<CastGesture> seen = new HashSet<>();
         for (SpellCategory category : SpellCategory.values()) {
-            assertTrue(seen.add(CastPoseConstants.forCategory(category)), category + " shares a set");
+            assertTrue(seen.add(CastGestures.forCategory(category)), category + " shares a gesture");
         }
-        assertSame(CastPoseConstants.DEFAULT, CastPoseConstants.forCategory(null));
-        assertSame(CastPoseConstants.DEFAULT, CastPoseConstants.setFor(""));
+        assertSame(CastGestures.THRUST, CastGestures.forCategory(null));
+        assertSame(CastGestures.THRUST, CastGestures.forSpell(""));
+    }
+
+    /** A typo in the table would silently give a spell its category's movement. */
+    @Test
+    void everyAssignedSpellExists() {
+        for (String path : CastGestures.assigned().keySet()) {
+            boolean json = getClass().getResource("/data/wizards_and_beasts/spells/" + path + ".json") != null;
+            assertTrue(json || Set.of("expecto_patronum", "avada_kedavra", "fiendfyre").contains(path), path);
+        }
     }
 
     @Test
@@ -37,25 +47,25 @@ class WandGestureTest {
         // A one-armed pose blending into a two-armed one: the free arm's angles must already be the target's, so the
         // only thing that grows is its share.
         CastPoseConstants.CastPose blended =
-                CastPoseConstants.NEUTRAL.lerp(CastPoseConstants.PROTEGO.windup(), 0.1f);
-        assertEquals(CastPoseConstants.PROTEGO.windup().offArm(), blended.offArm());
-        assertEquals(0.1f, blended.offShare(), 1e-6f);
+                CastPoseConstants.NEUTRAL.lerp(CastGestures.PARRY.windup(), 0.1f);
+        assertEquals(CastGestures.PARRY.windup().offArm(), blended.offArm());
+        assertEquals(0.1f * CastGestures.PARRY.windup().offShare(), blended.offShare(), 1e-6f);
     }
 
     @Test
     void theGuardRaisesTheFreeHandInwardForARightHandedCaster() {
         // Written as the left arm: inward is positive yRot.
-        assertTrue(CastPoseConstants.PROTEGO.windup().offArm().yRot() > 0f);
-        assertTrue(CastPoseConstants.DEFENSE.windup().offArm().yRot() > 0f);
+        assertTrue(CastGestures.PARRY.windup().offArm().yRot() > 0f);
+        assertTrue(CastGestures.PARRY.release().offArm().yRot() > 0f);
         // The Patronus opens outward: negative zRot on a left arm.
-        assertTrue(CastPoseConstants.PATRONUS.release().offArm().zRot() < 0f);
+        assertTrue(CastGestures.PATRONUS.release().offArm().zRot() < 0f);
     }
 
     @Test
     void mountedCastsKeepTheBroomGripAndTwistLess() {
-        CastPoseConstants.CastPose mounted = CastPoseConstants.PATRONUS.release().mounted(0.35f);
+        CastPoseConstants.CastPose mounted = CastGestures.PATRONUS.release().mounted(0.35f);
         assertEquals(0f, mounted.offShare(), "the free hand let go of the broom");
-        assertEquals(CastPoseConstants.PATRONUS.release().chest().yRot() * 0.35f, mounted.chest().yRot(), 1e-5f);
+        assertEquals(CastGestures.PATRONUS.release().chest().yRot() * 0.35f, mounted.chest().yRot(), 1e-5f);
     }
 
     @Test

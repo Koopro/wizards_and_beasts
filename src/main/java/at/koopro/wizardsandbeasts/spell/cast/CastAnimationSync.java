@@ -37,8 +37,8 @@ public final class CastAnimationSync {
     /** Held phases, as {@link SpellCastAnimationS2CPayload#holdPhase()} numbers them. */
     private static final int HOLD_WINDUP = 0;
     private static final int HOLD_STRIKE = 1;
-    /** Fraction of the strike-and-settle the strike itself takes. */
-    private static final float STRIKE_END = 0.3f;
+    /** Ticks the strike takes to land. The client's release flash waits as long, so it shows at the point, not behind it. */
+    static final int STRIKE_LANDS_TICKS = 2;
 
     /** The hold has begun: gather, or point and channel for a beam. */
     public static void holdStarted(ServerPlayer caster, @Nullable String spellId) {
@@ -54,8 +54,11 @@ public final class CastAnimationSync {
             send(caster, spellId, t.ticks(), t.windupEnd(), t.releaseEnd(), SpellCastAnimationS2CPayload.NO_HOLD);
             return;
         }
-        // The wind-up was the hold, so the timed part starts at the strike.
-        send(caster, spellId, strikeTicks(castType(spellId)), 0f, STRIKE_END, SpellCastAnimationS2CPayload.NO_HOLD);
+        // The wind-up was the hold, so the timed part starts at the strike; a beam has held its strike too, and only settles.
+        CastType type = castType(spellId);
+        int ticks = strikeTicks(type);
+        send(caster, spellId, ticks, 0f, isBeam(type) ? 0f : STRIKE_LANDS_TICKS / (float) ticks,
+                SpellCastAnimationS2CPayload.NO_HOLD);
     }
 
     /** The hold ended without a cast. */
@@ -66,12 +69,12 @@ public final class CastAnimationSync {
     /** Ticks of strike plus settle: a beam lets go quickly, a sweep (cone) lingers. */
     static int strikeTicks(@Nullable CastType type) {
         if (type == null) {
-            return 10;
+            return 12;
         }
         return switch (type) {
             case BEAM_CHANNEL, BEAM_LETHAL -> 8;
-            case CONE -> 12;
-            case PROJECTILE, TARGETED, SELF -> 10;
+            case CONE -> 14;
+            case PROJECTILE, TARGETED, SELF -> 12;
         };
     }
 

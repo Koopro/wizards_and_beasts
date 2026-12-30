@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Wand movements (2026-12-30)
+
+- **Changed:** spells are cast with one of six movements (thrust, slash, pull, parry, wave, lift) instead of one per category. Accio
+  snaps back, Diffindo cuts down across the body, Lumos rises over the brow.
+- **Added:** own movements for Crucio, Sectumsempra, Riddikulus, Alohomora, Fiendfyre and Arresto Momentum; new ones for Wingardium
+  Leviosa, Expelliarmus, Expecto Patronum and Avada Kedavra.
+- **Changed:** the hand turns the wand, so it points at the target when the spell leaves.
+- **Changed:** in first person the wand moves across the view and turns, following the same movement others see.
+- **Fixed:** the flash of a cast showed where the wand had been gathered, not at its point.
+- **Fixed:** letting go of a beam no longer jerks the arm back before it lowers.
+
 ### The first hour without a command (2026-12-30)
 
 - **Changed:** the Wayfarer's Chart to the Leaky Cauldron comes with the heritage ceremony. It used to come when the whole Apprentice's

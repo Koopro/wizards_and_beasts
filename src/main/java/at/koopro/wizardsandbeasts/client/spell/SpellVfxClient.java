@@ -115,9 +115,10 @@ public final class SpellVfxClient {
                 || type == at.koopro.wizardsandbeasts.spell.core.CastType.BEAM_LETHAL) {
             return;
         }
-        // Two ticks on: the strike payload arrives while the arm is still in the wind-up, so a flash now would sit
-        // where the wand was gathered (above the shoulder), not where it points (seen 2026-11-13).
-        CastChargeMotes.flashLater(caster.getId(), spell.getColor(), 2);
+        // The strike payload arrives while the arm is still in the wind-up, so a flash now would sit where the wand was
+        // gathered (above the shoulder), not where it points (seen 2026-11-13).
+        CastChargeMotes.flashLater(caster.getId(), spell.getColor(),
+                at.koopro.wizardsandbeasts.client.vfx.SpellVfxDirector.STRIKE_LANDED);
         at.koopro.wizardsandbeasts.client.vfx.SpellVfxDirector.release(spell.getId(), caster);
     }
 

@@ -95,9 +95,29 @@ public final class CastPosePass extends ProceduralPosePass {
                 .addRotDeg(PoseTarget.Y_ROT, pose.chest().yRot() * side)
                 .addRotDeg(PoseTarget.X_ROT, pose.chest().xRot());
 
+        // The model's arms hang from the root, not from the chest, so a twist would leave them behind and open a gap at
+        // the shoulder. They are carried round with it, as vanilla does for its own swing.
+        double twist = Math.toRadians(pose.chest().yRot() * side);
+        float shoulderIn = (float) (SHOULDER * (1.0 - Math.cos(twist)));
+        float shoulderBack = (float) (SHOULDER * Math.sin(twist));
+        carryShoulder(builder, PlayerModelPart.RIGHT_ARM, shoulderIn, shoulderBack, weight,
+                arm == HumanoidArm.RIGHT ? 0f : pose.offShare());
+        carryShoulder(builder, PlayerModelPart.LEFT_ARM, -shoulderIn, -shoulderBack, weight,
+                arm == HumanoidArm.RIGHT ? pose.offShare() : 0f);
+
         builder.get(PlayerModelPart.HEAD)
                 .multiplier(weight)
                 .addRotDeg(PoseTarget.X_ROT, pose.headPitch());
+    }
+
+    /**
+     * Moves an arm's root by the cast's share. A free arm that joins the gesture already runs at its own, smaller share
+     * ({@code offShare}), so the move is scaled up by what that share takes away.
+     */
+    private static void carryShoulder(PoseBuilder builder, PlayerModelPart part, float x, float z, float weight,
+                                      float offShare) {
+        float own = offShare > 0f ? offShare : 1f;
+        builder.get(part).multiplier(weight * own).add(PoseTarget.X, x / own).add(PoseTarget.Z, z / own);
     }
 
     /**
@@ -135,6 +155,9 @@ public final class CastPosePass extends ProceduralPosePass {
                 .addRotDeg(PoseTarget.Y_ROT, pose.castingArm().yRot() * side)
                 .addRotDeg(PoseTarget.Z_ROT, pose.castingArm().zRot() * side);
     }
+
+    /** Half the shoulder width of the player model, in model units: where the arms hang beside the chest. */
+    private static final float SHOULDER = 5f;
 
     /** How much of the third-person arm rotation a bare first-person arm keeps, so the hand stays on screen. */
     private static final float FIRST_PERSON_SHARE = 0.4f;

@@ -36,6 +36,12 @@ import java.util.Map;
 @NullMarked
 public final class SpellVfxDirector {
 
+    /**
+     * Ticks from the strike payload to an effect at the wand tip: one more than the strike takes to land, because the
+     * tip is the one last drawn and at a low frame rate would still sit where the arm was gathered.
+     */
+    public static final int STRIKE_LANDED = 3;
+
     /** Scorch tint: the grey mark multiplied to a burnt brown-black. */
     static final int SCORCH = 0xFF3A2E26;
     /** Ash-grey smoke off a scorch. */
@@ -505,18 +511,18 @@ public final class SpellVfxDirector {
         switch (id) {
             case "episkey" -> heal(caster, c);
             // Film: the tip flares white and stays lit.
-            case "lumos" -> VfxKit.atTip(cid, 2, (who, tip) -> {
+            case "lumos" -> VfxKit.atTip(cid, STRIKE_LANDED, (who, tip) -> {
                 VfxKit.scatter(tip, SpellFamily.LIGHT, 0xFFFFFCEB, 10, 0.08, 0.0);
                 VfxKit.thinRing(tip, look, 0xFFFFFCEB, 0.1f, 0.9f, 5, 0);
                 VfxKit.tipGlow(cid, 0xFFFFFCEB, 20);
             });
             // The light drawn back into the wand and out.
-            case "nox" -> VfxKit.atTip(cid, 2, (who, tip) -> {
+            case "nox" -> VfxKit.atTip(cid, STRIKE_LANDED, (who, tip) -> {
                 VfxKit.converge(tip, 0xFFFFF4C8, 0.7, 8, 2);
                 VfxKit.mist(tip, MagicColours.DARK_MAGIC, 1, 0.02, 0.0);
             });
             // Film (Half-Blood Prince, the glasses): the pieces fly back together. Motes drawn into a point.
-            case "reparo" -> VfxKit.atTip(cid, 2, (who, tip) -> {
+            case "reparo" -> VfxKit.atTip(cid, STRIKE_LANDED, (who, tip) -> {
                 Vec3 point = tip.add(look.scale(1.4));
                 VfxKit.converge(point, c, 0.8, 12, 2);
                 VfxKit.closing(point, look, c, 1.4f, 0.2f, 10, 2, 4);
@@ -529,7 +535,7 @@ public final class SpellVfxDirector {
                 VfxKit.slowRing(point, VfxKit.UP, c, 1.0f, 20.0f, 24, 6);
             }
             // Film (Prisoner of Azkaban): a crack and the boggart turns ridiculous. A burst of colour from the wand.
-            case "riddikulus" -> VfxKit.atTip(cid, 2, (who, tip) -> {
+            case "riddikulus" -> VfxKit.atTip(cid, STRIKE_LANDED, (who, tip) -> {
                 for (int col : CONFETTI) {
                     VfxKit.gust(tip, look, col, 4, 0.3, 0.12);
                 }
@@ -553,7 +559,7 @@ public final class SpellVfxDirector {
                 VfxKit.sink(feet.add(0, 0.4, 0), c, 1.2, 30);
             }
             // Canon (Deathly Hallows, the beaded bag): space folded in. Violet rings closing into the hand.
-            case "capacious_extremis" -> VfxKit.atTip(cid, 2, (who, tip) -> {
+            case "capacious_extremis" -> VfxKit.atTip(cid, STRIKE_LANDED, (who, tip) -> {
                 VfxKit.closing(tip, look, c, 1.2f, 0.1f, 8, 3, 3);
                 VfxKit.converge(tip, c, 0.6, 10, 2);
             });
@@ -574,16 +580,16 @@ public final class SpellVfxDirector {
                 Vec3 point = ground != null ? ground : caster.position();
                 VfxKit.shockwave(point.add(0, 0.6, 0), VfxKit.UP, SILVER, 1.0f, 12.0f, 16, 2);
                 VfxKit.thinRing(point.add(0, 0.6, 0), VfxKit.UP, SILVER, 0.8f, 9.0f, 14, 5);
-                VfxKit.atTip(cid, 2, (who, tip) -> VfxKit.mist(tip.add(look.scale(0.5)), SILVER, 5, 0.3, 0.01));
+                VfxKit.atTip(cid, STRIKE_LANDED, (who, tip) -> VfxKit.mist(tip.add(look.scale(0.5)), SILVER, 5, 0.3, 0.01));
             }
             // Film: a brighter Lumos thrown ahead, white.
-            case "lumos_maxima" -> VfxKit.atTip(cid, 2, (who, tip) -> {
+            case "lumos_maxima" -> VfxKit.atTip(cid, STRIKE_LANDED, (who, tip) -> {
                 VfxKit.scatter(tip, SpellFamily.LIGHT, c, 16, 0.14, 0.0);
                 VfxKit.thinRing(tip, look, c, 0.2f, 1.6f, 6, 0);
                 VfxKit.gust(tip, look, c, 8, 0.35, 0.05);
             });
             // Interp. (GoF 34, the echoes from the wand): the last spells rise out of the tip as golden wisps.
-            case "prior_incantato" -> VfxKit.atTip(cid, 2, (who, tip) -> {
+            case "prior_incantato" -> VfxKit.atTip(cid, STRIKE_LANDED, (who, tip) -> {
                 VfxKit.rise(tip, ECHO_GOLD, 0.25, 26, 0.04);
                 VfxKit.thinRing(tip, VfxKit.UP, ECHO_GOLD, 0.1f, 0.9f, 8, 0);
             });
@@ -601,7 +607,7 @@ public final class SpellVfxDirector {
                 VfxKit.slowRing(point, VfxKit.UP, c, 1.0f, 16.0f, 20, 0);
             }
             // Film: the Imperius Curse shows almost nothing. A faint pale wisp off the wand, nothing more.
-            case "imperio" -> VfxKit.atTip(cid, 2, (who, tip) -> VfxEmitters.start((level, rnd, age) -> {
+            case "imperio" -> VfxKit.atTip(cid, STRIKE_LANDED, (who, tip) -> VfxEmitters.start((level, rnd, age) -> {
                 Vec3 t = WandTipTracker.resolve(who, 1.0f);
                 VfxKit.moteAt(level, t, look.scale(0.05).add(0, 0.01, 0), 0xFFE6DCF5);
             }, 12, 3));

@@ -1,6 +1,6 @@
 # Wand cast pose schema
 
-> **Status:** Reference · last changed 2026-11-04. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2026-12-30. Describes the system as designed; where it disagrees with the code, the code wins.
 
 Wand-use animation for **Wizards & Beasts**. Extends
 `PLAYER_POSE_LAYER_SCHEMA.md` — that document's architecture, blend model, bands
@@ -166,6 +166,10 @@ takes its category default.
 Riddikulus was considered and cut: PoA ch. 7 confirms a distinct movement exists
 but describes nothing, so it would force an `invented` label for no gameplay
 payoff. Revisable — this is binding JSON, not code.
+
+**G-1, revised 2026-12-30 (Christian).** Every category default is now one of six shared movements, spells may be
+assigned another of the six, and ten spells have their own. The roster with its source labels is in
+`player_animation/PLAYER_ANIMATION.md`; the code is `CastGestures`. Riddikulus is back in, labelled `invented`.
 
 **G-2 — Authoring rig. RESOLVED: agent-authored, with a mandatory parity test.**
 

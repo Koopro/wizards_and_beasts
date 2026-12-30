@@ -23,6 +23,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -72,11 +73,13 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
             DataTicket.create("wand_holder_id", Integer.class);
 
     /**
-     * 0..1: how far a cast turns the wand to lie along its arm (the cast pose's aim share). Vanilla hangs a held item
+     * 0..1: how far a cast turns the wand to lie along its arm (the cast pose's {@code Wrist#along}; past 1 dips the point). Vanilla hangs a held item
      * at a right angle to the arm, so an arm thrown out to point at a target holds its wand straight up; during a
      * strike or a channel the wand is turned onto the arm's line instead. Third-person hands only.
      */
     private static final DataTicket<Float> CAST_TILT = DataTicket.create("wand_cast_tilt", Float.class);
+    /** Degrees a cast swings the point sideways ({@code CastPoseConstants.Wrist#turn}), signed for the holding hand. */
+    private static final DataTicket<Float> CAST_TURN = DataTicket.create("wand_cast_turn", Float.class);
     /** Degrees the wand is turned about its length by an inspect (GesturePosePass.wandRoll). */
     private static final DataTicket<Float> INSPECT_ROLL = DataTicket.create("wand_inspect_roll", Float.class);
 
@@ -156,14 +159,21 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
                 long now = at.koopro.wizardsandbeasts.client.pose.ClientCastAnimationState.clientTick();
                 var cast = at.koopro.wizardsandbeasts.client.pose.ClientCastAnimationState
                         .resolve(holder.getId(), now, now + partialTick);
-                // Scaled by the blend, so the wand's tilt rises and lets go with the arm instead of snapping. At rest the
-                // ready hold asks for a little tilt, so the point lies level instead of jutting at the sky.
-                float castTilt = cast == null ? 0f : cast.pose().aim() * cast.weight();
+                // At rest the ready hold asks for a little tilt, so the point lies level instead of jutting at the sky. A
+                // cast takes the wrist over by its own share, so the wand turns and lets go with the arm.
                 float readyTilt = at.koopro.wizardsandbeasts.client.pose.WandReadyPass.READY_WAND_TILT
                         * at.koopro.wizardsandbeasts.client.pose.WandReadyPass.shown(holder.getId());
                 // A duelling wizard has no cast pose; their arm rises with the stance, and the wand comes onto its line with it.
                 float duelTilt = holder instanceof DuellingWizardEntity wizard ? wizard.armRaise(partialTick) : 0f;
-                float tilt = Math.max(duelTilt, Math.max(castTilt, readyTilt));
+                float tilt = Math.max(duelTilt, readyTilt);
+                if (cast != null) {
+                    var wrist = cast.pose().wrist();
+                    tilt = Mth.lerp(cast.weight(), tilt, wrist.along() / CAST_TILT_DEGREES);
+                    float turn = wrist.turn() * cast.weight();
+                    if (turn != 0f) {
+                        renderState.addGeckolibData(CAST_TURN, holder.getMainArm() == HumanoidArm.RIGHT ? turn : -turn);
+                    }
+                }
                 if (tilt > 0f) {
                     renderState.addGeckolibData(CAST_TILT, tilt);
                 }
@@ -283,13 +293,17 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
         }
         Float tilt = info.getGeckolibData(CAST_TILT);
         Float roll = info.getGeckolibData(INSPECT_ROLL);
-        if ((tilt != null && tilt > 0f) || (roll != null && roll != 0f)) {
+        Float turn = info.getGeckolibData(CAST_TURN);
+        if ((tilt != null && tilt > 0f) || (roll != null && roll != 0f) || turn != null) {
             float z = tilt == null ? 0f : CAST_TILT_DEGREES * tilt * Mth.DEG_TO_RAD;
             float y = roll == null ? 0f : roll * Mth.DEG_TO_RAD;
             bones.ifPresent("wand_root", root -> {
                 root.setRotZ(z);
                 // The inspect turns the wand about its own length; the shaft runs along the bone's Y.
                 root.setRotY(y);
+                if (turn != null) {
+                    root.setRotX(turn * Mth.DEG_TO_RAD);
+                }
             });
         }
     }

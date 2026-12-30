@@ -13,8 +13,7 @@ import net.neoforged.neoforge.client.event.RenderHandEvent;
 import org.jspecify.annotations.NullMarked;
 
 /**
- * The cast in first person: the held wand rises and draws back on the wind-up, thrusts out on the release and
- * settles on recovery, read from the same {@link ClientCastAnimationState} the third-person {@link CastPosePass}
+ * The cast in first person: the held wand follows its spell's {@link CastGesture} across the view, read from the same {@link ClientCastAnimationState} the third-person {@link CastPosePass}
  * reads, so both views play one synced cast.
  *
  * <p>Why the wand and not the arm: holding an item, vanilla draws the item in first person and not the arm, so the
@@ -66,9 +65,12 @@ public final class FirstPersonCast {
         if (resolved != null && resolved.weight() > 0f) {
             // The neutral offset is zero, so scaling by the share is the blend toward the vanilla hold.
             CastPoseConstants.FirstPersonPose fp = CastPoseConstants.FP_NEUTRAL.lerp(resolved.fp(), resolved.weight());
+            t[3] += fp.across() * side;
             t[4] += fp.up();
             t[5] -= fp.forward();
             t[6] += fp.pitch();
+            t[7] += fp.yaw() * side;
+            t[8] += fp.roll() * side;
             any = true;
         }
 

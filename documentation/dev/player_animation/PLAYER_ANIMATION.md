@@ -50,30 +50,42 @@ Every pose eases in and out:
 |---|---|---|
 | Wand in the main hand, not in use | Ready hold: arm lifted, point level, slow breath. Part of the walk swing is kept; mostly given up when running | derived |
 | Wand drawn | Raise that overshoots slightly, then settles (7 t) | derived |
-| Cast held | Build-up for the spell's category; holding longer raises it further and adds a tremble | cast payload |
-| Cast released | Strike, then settle | cast payload |
+| Cast held | The gesture's gather, after its drawn path if it has one; holding longer raises it further and adds a tremble | cast payload |
+| Cast released | Strike, landing on the second tick, then settle | cast payload |
+| Beam channelled | Strike plays once as the channel opens, then its end is held; letting go only settles | cast payload |
 | Cast refused or interrupted | Arm lets go over 4 t | cast payload |
 | Casting from a broom | Free hand stays on the broom handle, less twist | cast payload + ride data |
 | Key `I` (Inspect Wand) | Wand raised before the eyes and turned along its length; free hand steadies the tip | gesture `wand_inspect` |
 
-Category sets (`CastPoseConstants`):
+Shared gestures (`CastGestures`, chosen 2026-12-30: six movements for most spells, ten spells with their own):
 
-| Set | Look | Source label |
-|---|---|---|
-| COMBAT | Over the shoulder, then thrown out | game |
-| UTILITY | Lift, then an open point | invented |
-| DEFENSE | Guard across the face, free hand up | invented |
-| DARK_ARTS | Low draw, then a hunched whip forward | invented |
+| Gesture | Look | Spells | Source label |
+|---|---|---|---|
+| THRUST | Drawn back at the ribs, driven straight out | COMBAT default, Confundo, Reducio | film |
+| SLASH | Over the shoulder, down across the body | Diffindo, Everte Statum, Confringo | film |
+| PULL | Points, then snaps back over the shoulder | Accio, Liberacorpus | invented |
+| PARRY | Wand upright, free hand braced, pushed out | DEFENSE default (Protego), Finite, Colloportus | film, free hand invented |
+| WAVE | Level sweep from the wand side across | UTILITY default, Aguamenti, Incendio, Glacius, healing | game for water, else invented |
+| LIFT | From the hip to over the brow, head following | Lumos, Lumos Maxima, Levicorpus, Rennervate, Engorgio | invented |
+| DARK | Low at the hip, whipped up from below | DARK_ARTS default | invented |
 
-Per-spell overrides (schema G-1):
+Spells with their own gesture:
 
 | Spell | Look | Source label |
 |---|---|---|
-| Wingardium Leviosa | Swish and flick | book |
-| Expelliarmus | Slash | film |
-| Expecto Patronum | Sweep up, free arm opens | film |
+| Wingardium Leviosa | Swish and flick as the channel opens, then held raised | book |
+| Expelliarmus | From across the body, flung out to the wand side | film |
+| Expecto Patronum | Narrowing circles while held, then the arm opens out | invented |
 | Avada Kedavra | Cocked by the head, then a driven jab | film |
-| Protego | Raised guard | invented |
+| Crucio | Drawn at the hip, held out with the wrist turned over | invented |
+| Sectumsempra | Two cuts, down across and back up | film |
+| Riddikulus | One loop while held, then a flick | invented |
+| Fiendfyre | Circle overhead while held, then thrown out | invented |
+| Arresto Momentum | Wand high, pressed slowly down | invented |
+| Alohomora | The point goes in and turns like a key | invented |
+
+The player model has no wrist, so the turn of the hand is applied to the drawn wand: `CastPose.wrist`, read by
+`WandRenderer`. First person plays the same keys (`FirstPersonPose`), sideways path and roll included.
 
 ### Interactions
 

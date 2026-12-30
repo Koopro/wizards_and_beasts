@@ -170,8 +170,9 @@ public final class ClientCastAnimationState {
         }
 
         float progress = cast.progress(nowTick, (float) (time - nowTick));
-        CastPoseConstants.CastPose target = CastPoseConstants.at(cast, progress);
-        CastPoseConstants.FirstPersonPose fpTarget = CastPoseConstants.firstPersonAt(cast, progress);
+        CastGesture.Key key = CastPoseConstants.keyAt(cast, progress, (float) (time - cast.startTick()));
+        CastPoseConstants.CastPose target = key.pose();
+        CastPoseConstants.FirstPersonPose fpTarget = key.first();
         float targetWeight = endFade(cast, progress);
         if (blend == null) {
             return new Resolved(target, fpTarget, targetWeight, cast);

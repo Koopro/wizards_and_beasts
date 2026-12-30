@@ -3,25 +3,60 @@ package at.koopro.wizardsandbeasts.client.pose;
 import at.koopro.wizardsandbeasts.network.spell.SpellCastAnimationS2CPayload;
 import org.junit.jupiter.api.Test;
 
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /** The cast phase blend, the hold semantics, and the clear signal. */
 class CastPoseTest {
 
+    /** Both views end where vanilla holds the wand, or the end of every cast would be a jump. */
     @Test
-    void elementalCastsHaveDistinctStrikesAndSettleBackToNeutral() {
-        var strikes = new java.util.HashSet<CastPoseConstants.FirstPersonPose>();
-        for (String id : java.util.List.of("aguamenti", "glacius", "incendio", "lumos")) {
-            var cast = new ClientCastAnimationState.ActiveCast("wizards_and_beasts:" + id, 20, .35f, .6f, 0,
-                    SpellCastAnimationS2CPayload.NO_HOLD);
-            assertEquals(CastPoseConstants.FP_NEUTRAL, CastPoseConstants.firstPersonAt(cast, 0));
-            assertTrue(strikes.add(CastPoseConstants.firstPersonAt(cast, .6f)), id);
-            var end = CastPoseConstants.firstPersonAt(cast, 1);
-            assertEquals(0, end.pitch(), .0001);
-            assertEquals(0, end.up(), .0001);
-            assertEquals(0, end.forward(), .0001);
+    void everyGestureStartsAndEndsAtRestInBothViews() {
+        for (CastGesture gesture : gestures()) {
+            CastGesture.Key end = gesture.settleAt(1f);
+            assertEquals(CastPoseConstants.NEUTRAL, end.pose());
+            assertEquals(CastPoseConstants.FP_NEUTRAL, end.first());
+            assertEquals(gesture.windup(), gesture.strikeAt(0f).pose(), "the strike must start where the gather waits");
+            assertEquals(gesture.release(), gesture.strikeAt(1f).pose());
+            assertEquals(gesture.release(), gesture.settleAt(0f).pose(), "the settle must start where the strike ended");
         }
-        assertTrue(strikes.contains(CastPoseConstants.FP_RELEASE));
+    }
+
+    /** No key may jump: between two frames of a 60 fps strike the arm turns, it does not teleport. */
+    @Test
+    void noGestureJumpsBetweenItsKeys() {
+        for (CastGesture gesture : gestures()) {
+            CastGesture.Key last = gesture.gatherAt(0f);
+            for (int i = 1; i <= 400; i++) {
+                float held = gesture.holdTicks() * i / 400f;
+                last = assertClose(last, gesture.gatherAt(held));
+            }
+            for (int i = 0; i <= 400; i++) {
+                last = assertClose(last, gesture.strikeAt(i / 400f));
+            }
+            for (int i = 0; i <= 400; i++) {
+                last = assertClose(last, gesture.settleAt(i / 400f));
+            }
+        }
+    }
+
+    private static CastGesture.Key assertClose(CastGesture.Key a, CastGesture.Key b) {
+        assertEquals(a.pose().castingArm().xRot(), b.pose().castingArm().xRot(), 6f);
+        assertEquals(a.pose().castingArm().yRot(), b.pose().castingArm().yRot(), 6f);
+        assertEquals(a.pose().wrist().along(), b.pose().wrist().along(), 6f);
+        assertEquals(a.first().across(), b.first().across(), 0.05f);
+        assertEquals(a.first().roll(), b.first().roll(), 6f);
+        return b;
+    }
+
+    private static Set<CastGesture> gestures() {
+        Set<CastGesture> all = new LinkedHashSet<>(CastGestures.assigned().values());
+        all.addAll(List.of(CastGestures.THRUST, CastGestures.SLASH, CastGestures.PULL, CastGestures.PARRY,
+                CastGestures.WAVE, CastGestures.LIFT, CastGestures.DARK));
+        return all;
     }
 
     private static ClientCastAnimationState.ActiveCast running(int ticks) {
@@ -39,9 +74,9 @@ class CastPoseTest {
 
         assertEquals(CastPoseConstants.NEUTRAL, CastPoseConstants.at(cast, 0f),
                 "a cast starts from neutral");
-        assertEquals(CastPoseConstants.WINDUP, CastPoseConstants.at(cast, 0.35f),
+        assertEquals(CastGestures.THRUST.windup(), CastPoseConstants.at(cast, 0.35f),
                 "the end of wind-up is the wind-up pose");
-        assertEquals(CastPoseConstants.RELEASE, CastPoseConstants.at(cast, 0.6f),
+        assertEquals(CastGestures.THRUST.release(), CastPoseConstants.at(cast, 0.6f),
                 "the end of release is the release pose");
         assertEquals(CastPoseConstants.NEUTRAL, CastPoseConstants.at(cast, 1f),
                 "recovery lands on neutral — the end of a cast is not casting");
@@ -52,48 +87,66 @@ class CastPoseTest {
     void midPhaseIsBetweenItsEndpoints() {
         var cast = running(20);
         float mid = CastPoseConstants.at(cast, 0.175f).castingArm().xRot();
-        float end = CastPoseConstants.WINDUP.castingArm().xRot();
+        float end = CastGestures.THRUST.windup().castingArm().xRot();
         assertTrue(mid < 0f && mid > end,
                 "halfway into wind-up should be between neutral and the wind-up pose, got " + mid);
     }
 
     /**
-     * The performance reads as gather, strike, settle: the wind-up lifts the arm above the strike, the strike points
-     * level along the look, and recovery falls back below it. (The 2026-08 placeholder had the opposite shape, a small
-     * forward swing before a deeper one, and read as a recoil.)
+     * A spell leaves toward the crosshair, so the arm must be level and follow the look, and the wrist must have laid the
+     * wand along the arm. Before the wrist the wand stood up from an arm that pointed at the target.
      */
     @Test
-    void windupGathersAboveALevelStrikeAndRecoveryFallsBelowIt() {
-        float windup = CastPoseConstants.WINDUP.castingArm().xRot();
-        float strike = CastPoseConstants.RELEASE.castingArm().xRot();
-        float recovery = CastPoseConstants.RECOVERY.castingArm().xRot();
-        assertTrue(windup < strike, "the wind-up must raise the arm above the strike");
-        assertTrue(Math.abs(strike + 90f) <= 10f, "the strike must point level, give or take the look");
-        assertTrue(recovery > strike, "recovery must fall back from the strike");
-        assertTrue(CastPoseConstants.RELEASE.aim() == 1f, "the strike must follow the look entirely");
-        assertTrue(CastPoseConstants.WINDUP.aim() == 0f, "the gather must not follow the look");
+    void everyStrikeThatThrowsSomethingPointsTheWandAtTheTarget() {
+        for (CastGesture gesture : List.of(CastGestures.THRUST, CastGestures.SLASH, CastGestures.WAVE, CastGestures.DARK,
+                CastGestures.EXPELLIARMUS, CastGestures.AVADA_KEDAVRA, CastGestures.CRUCIO, CastGestures.SECTUMSEMPRA,
+                CastGestures.RIDDIKULUS, CastGestures.ALOHOMORA, CastGestures.FIENDFYRE)) {
+            var release = gesture.release();
+            // Level arm plus the wrist's turn past the arm's line: zero is a wand pointing straight along the look.
+            float off = release.castingArm().xRot() + release.wrist().along();
+            assertEquals(0f, off, 12f, "the wand points off the look by " + off);
+            assertEquals(1f, release.aim(), 0f, "the strike must follow the look entirely");
+        }
     }
 
-    /** G-1: Wingardium Leviosa alone plays the book's swish and flick; every other spell plays the default. */
+    /** Book: the wand swishes across, then flicks up, and is held raised while the object floats. */
     @Test
     void leviosaSwishesAcrossThenFlicksUp() {
-        assertTrue(CastPoseConstants.setFor("wizards_and_beasts:wingardium_leviosa") == CastPoseConstants.LEVIOSA);
-        assertTrue(CastPoseConstants.setFor("wizards_and_beasts:stupefy") == CastPoseConstants.DEFAULT);
-        var leviosa = CastPoseConstants.LEVIOSA;
-        assertTrue(leviosa.release().castingArm().yRot() - leviosa.windup().castingArm().yRot() >= 45f,
+        CastGesture leviosa = CastGestures.LEVIOSA;
+        var swish = leviosa.strikeAt(0.45f).pose();
+        assertTrue(Math.abs(leviosa.windup().castingArm().yRot() - swish.castingArm().yRot()) >= 45f,
                 "the swish must sweep the arm across");
-        assertTrue(leviosa.recovery().castingArm().xRot() < leviosa.release().castingArm().xRot(),
+        assertTrue(leviosa.release().castingArm().xRot() < swish.castingArm().xRot() - 15f,
                 "the flick must lift the wand above the swish");
     }
 
-    /** D4: the pose layer owns the arm. Legs and the off arm are not this pass's business. */
+    /** The Patronus circles belong to the hold: the strike is two ticks long and could not show them. */
     @Test
-    void theTableOnlyMovesTheArmAndSupportingBody() {
-        for (var pose : new CastPoseConstants.CastPose[]{
-                CastPoseConstants.WINDUP, CastPoseConstants.RELEASE, CastPoseConstants.RECOVERY}) {
-            assertNotEquals(0f, pose.castingArm().xRot(), "every phase must move the casting arm");
-            assertEquals(0f, pose.chest().zRot(), 1e-5f,
-                    "the chest twists in yaw only — a roll here reads as a stagger");
+    void aDrawnGatherPlaysOnceAndRests() {
+        CastGesture patronus = CastGestures.PATRONUS;
+        assertNotEquals(patronus.gatherAt(3f), patronus.gatherAt(9f));
+        assertEquals(patronus.gather(), patronus.gatherAt(patronus.holdTicks()));
+        assertEquals(patronus.gather(), patronus.gatherAt(9999f));
+    }
+
+    /** A beam opens with its strike instead of appearing in it, then holds the end for as long as it runs. */
+    @Test
+    void aHeldBeamPlaysItsStrikeOnceAndHoldsIt() {
+        var beam = held(1);
+        CastGesture gesture = CastGestures.THRUST;
+        assertEquals(gesture.gather().pose(), CastPoseConstants.keyAt(beam, 0.6f, 0f).pose());
+        assertEquals(gesture.release(), CastPoseConstants.keyAt(beam, 0.6f, gesture.holdTicks()).pose());
+        assertEquals(gesture.release(), CastPoseConstants.keyAt(beam, 0.6f, 9999f).pose());
+    }
+
+    /** D4: the pose layer owns the arm. */
+    @Test
+    void everyGestureMovesTheCastingArmAndNeverRollsTheChest() {
+        for (CastGesture gesture : gestures()) {
+            for (var pose : List.of(gesture.windup(), gesture.release())) {
+                assertNotEquals(0f, pose.castingArm().xRot(), "every phase must move the casting arm");
+                assertEquals(0f, pose.chest().zRot(), 1e-5f, "a roll here reads as a stagger");
+            }
         }
     }
 
