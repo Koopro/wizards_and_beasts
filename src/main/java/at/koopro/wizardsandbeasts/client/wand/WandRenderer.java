@@ -156,22 +156,25 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
             }
             if (perspective == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
                     || perspective == ItemDisplayContext.THIRD_PERSON_LEFT_HAND) {
+                HumanoidArm arm = perspective == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
+                        ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
                 long now = at.koopro.wizardsandbeasts.client.pose.ClientCastAnimationState.clientTick();
                 var cast = at.koopro.wizardsandbeasts.client.pose.ClientCastAnimationState
                         .resolve(holder.getId(), now, now + partialTick);
                 // At rest the ready hold asks for a little tilt, so the point lies level instead of jutting at the sky. A
                 // cast takes the wrist over by its own share, so the wand turns and lets go with the arm.
                 float readyTilt = at.koopro.wizardsandbeasts.client.pose.WandReadyPass.READY_WAND_TILT
-                        * at.koopro.wizardsandbeasts.client.pose.WandReadyPass.shown(holder.getId());
+                        * at.koopro.wizardsandbeasts.client.pose.WandReadyPass.shown(holder.getId(), arm);
                 // A duelling wizard has no cast pose; their arm rises with the stance, and the wand comes onto its line with it.
                 float duelTilt = holder instanceof DuellingWizardEntity wizard ? wizard.armRaise(partialTick) : 0f;
                 float tilt = Math.max(duelTilt, readyTilt);
-                if (cast != null) {
+                // Two wands, one spell: only the hand that casts turns its wand.
+                if (cast != null && cast.arm(holder.getMainArm()) == arm) {
                     var wrist = cast.pose().wrist();
                     tilt = Mth.lerp(cast.weight(), tilt, wrist.along() / CAST_TILT_DEGREES);
                     float turn = wrist.turn() * cast.weight();
                     if (turn != 0f) {
-                        renderState.addGeckolibData(CAST_TURN, holder.getMainArm() == HumanoidArm.RIGHT ? turn : -turn);
+                        renderState.addGeckolibData(CAST_TURN, arm == HumanoidArm.RIGHT ? turn : -turn);
                     }
                 }
                 if (tilt > 0f) {
@@ -402,10 +405,12 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
             return;
         }
         boolean firstPerson = perspective.firstPerson();
+        HumanoidArm arm = perspective == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+                || perspective == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
 
         RenderPassInfo.BonePositionListener anchor = (worldPos, modelPos, localPos) -> {
             if (localPos != null) {
-                captureBeamAnchor(holderId, firstPerson, info.getPreRenderMatrixState(), localPos,
+                captureBeamAnchor(holderId, arm, firstPerson, info.getPreRenderMatrixState(), localPos,
                         state.getPartialTick());
             }
         };
@@ -418,10 +423,11 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
      * see {@link WandTipTracker}. A first-person hand is drawn under its own projection, so it takes
      * its own capture path.
      */
-    private static void captureBeamAnchor(int holderId, boolean firstPerson, Matrix4fc preRenderPose,
-                                          Vec3 localPos, float partialTick) {
+    private static void captureBeamAnchor(int holderId, HumanoidArm arm, boolean firstPerson,
+                                          Matrix4fc preRenderPose, Vec3 localPos, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !(mc.level.getEntity(holderId) instanceof LivingEntity holder)) {
+        if (mc.level == null || !(mc.level.getEntity(holderId) instanceof LivingEntity holder)
+                || WandTipTracker.castingArm(holder) != arm) {
             return;
         }
         if (firstPerson) {

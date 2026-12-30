@@ -7,6 +7,7 @@ import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
 import at.koopro.wizardsandbeasts.spell.def.SpellDefinition;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -64,6 +65,28 @@ public final class CastAnimationSync {
     /** The hold ended without a cast. */
     public static void ended(ServerPlayer caster) {
         send(caster, null, 0, 0f, 0f, SpellCastAnimationS2CPayload.NO_HOLD);
+    }
+
+    // ── wizards who are not players ──
+
+    /** A duelling wizard raises the wand for a spell. Always the gather: they send a beam only once it is over. */
+    public static void wizardGathers(LivingEntity wizard, String spellId) {
+        SpellCastAnimationS2CPayload.sendToWatchers(wizard, new SpellCastAnimationS2CPayload(
+                wizard.getId(), spellId, HELD_TICKS, 0.35f, 0.6f, HOLD_WINDUP));
+    }
+
+    /** Their spell leaves the wand: strike and settle, for a beam too, whose strike has not been held. */
+    public static void wizardCasts(LivingEntity wizard, String spellId) {
+        int ticks = strikeTicks(CastType.PROJECTILE);
+        SpellCastAnimationS2CPayload.sendToWatchers(wizard, new SpellCastAnimationS2CPayload(
+                wizard.getId(), spellId, ticks, 0f, STRIKE_LANDS_TICKS / (float) ticks,
+                SpellCastAnimationS2CPayload.NO_HOLD));
+    }
+
+    /** Their spell is lost before it is sent. */
+    public static void wizardStops(LivingEntity wizard) {
+        SpellCastAnimationS2CPayload.sendToWatchers(wizard, new SpellCastAnimationS2CPayload(
+                wizard.getId(), "", 0, 0f, 0f, SpellCastAnimationS2CPayload.NO_HOLD));
     }
 
     /** Ticks of strike plus settle: a beam lets go quickly, a sweep (cone) lingers. */

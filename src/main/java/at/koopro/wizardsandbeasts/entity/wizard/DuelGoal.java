@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.entity.wizard;
 
+import at.koopro.wizardsandbeasts.spell.cast.CastAnimationSync;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
 import net.minecraft.server.level.ServerLevel;
@@ -62,8 +63,7 @@ final class DuelGoal extends Goal {
     @Override
     public void stop() {
         running = false;
-        spellId = null;
-        windup = 0;
+        loseSpell();
         wizard.setStance(DuellingWizardEntity.Stance.IDLE);
         wizard.getNavigation().stop();
         wizard.setXxa(0.0f);
@@ -90,8 +90,7 @@ final class DuelGoal extends Goal {
         }
         if (wizard.silenced()) {
             // The spell is lost with the breath it needed.
-            spellId = null;
-            windup = 0;
+            loseSpell();
             wizard.setStance(DuellingWizardEntity.Stance.IDLE);
             if (wizard.incapacitated()) {
                 wizard.getNavigation().stop();
@@ -103,14 +102,14 @@ final class DuelGoal extends Goal {
         boolean sees = wizard.getSensing().hasLineOfSight(target);
 
         if (!wizard.armed()) {
+            loseSpell();
             wizard.setStance(DuellingWizardEntity.Stance.IDLE);
             retreat(target, distance);
             return;
         }
         if (wizard.holdsClash()) {
             // The wand is busy: no step, no other spell. The breath after it is short.
-            spellId = null;
-            windup = 0;
+            loseSpell();
             cooldown = 20;
             wizard.setStance(DuellingWizardEntity.Stance.CASTING);
             wizard.getNavigation().stop();
@@ -118,8 +117,7 @@ final class DuelGoal extends Goal {
             return;
         }
         if (wizard.closesInOn(target)) {
-            spellId = null;
-            windup = 0;
+            loseSpell();
             wizard.setStance(DuellingWizardEntity.Stance.READY);
             if (distance > 4.0 && blinkCooldown == 0) {
                 blinkCooldown = CLOSE_IN_COOLDOWN;
@@ -139,8 +137,7 @@ final class DuelGoal extends Goal {
             retreat(target, distance);
             if (kind.manner().nerve() != WizardNpcType.Nerve.NEVER || distance < NEAR) {
                 // Too frightened, or too close, to aim.
-                spellId = null;
-                windup = 0;
+                loseSpell();
                 wizard.setStance(DuellingWizardEntity.Stance.IDLE);
                 return;
             }
@@ -152,8 +149,7 @@ final class DuelGoal extends Goal {
         } else if (distance < SWORD_REACH && blinkCooldown == 0 && !wizard.silenced() && wizard.apparates()) {
             blinkCooldown = BLINK_COOLDOWN;
             if (WizardCasting.blink(level, wizard, target.position(), 8.0, 13.0)) {
-                spellId = null;
-                windup = 0;
+                loseSpell();
                 cooldown = Math.max(cooldown, 15);
                 return;
             }
@@ -171,6 +167,8 @@ final class DuelGoal extends Goal {
                 wizard.setStance(DuellingWizardEntity.Stance.READY);
                 if (sees && WizardCasting.castable(spell)) {
                     WizardCasting.cast(level, wizard, target, spell, kind.power());
+                } else {
+                    CastAnimationSync.wizardStops(wizard);
                 }
             }
             return;
@@ -182,9 +180,19 @@ final class DuelGoal extends Goal {
             if (spell != null) {
                 spellId = spell.getId();
                 windup = WINDUP;
+                CastAnimationSync.wizardGathers(wizard, spellId);
                 wizard.setStance(DuellingWizardEntity.Stance.CASTING);
             }
         }
+    }
+
+    /** The spell being raised is not going to be sent. */
+    private void loseSpell() {
+        if (spellId != null) {
+            CastAnimationSync.wizardStops(wizard);
+        }
+        spellId = null;
+        windup = 0;
     }
 
     private void move(LivingEntity target, double distance, boolean sees) {

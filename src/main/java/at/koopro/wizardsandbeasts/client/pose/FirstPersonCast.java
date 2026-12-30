@@ -23,6 +23,7 @@ import org.jspecify.annotations.NullMarked;
  * <p><b>Leak guard.</b> {@link RenderHandEvent} fires before vanilla draws the hand, with no push/pop of its own
  * around it, and the off hand is drawn after the main hand on the same pose stack. So the transform applied to the
  * main hand is undone on the off hand's event. A frame with no off-hand draw has nothing after it to leak into.
+ * A wand held in the off hand moves on that hand's own event.
  */
 @NullMarked
 public final class FirstPersonCast {
@@ -39,12 +40,9 @@ public final class FirstPersonCast {
 
     public static void onRenderHand(RenderHandEvent event) {
         PoseStack pose = event.getPoseStack();
-        if (event.getHand() == InteractionHand.OFF_HAND) {
-            if (applied != null) {
-                undo(pose, applied);
-                applied = null;
-            }
-            return;
+        boolean offHand = event.getHand() == InteractionHand.OFF_HAND;
+        if (offHand && applied != null) {
+            undo(pose, applied);
         }
         applied = null;
         if (!ModuleManager.isEnabled(Module.PLAYER_ANIMATION)) {
@@ -56,13 +54,13 @@ public final class FirstPersonCast {
         }
         long now = ClientCastAnimationState.clientTick();
         double time = now + event.getPartialTick();
-        float side = player.getMainArm() == HumanoidArm.RIGHT ? 1f : -1f;
+        float side = (player.getMainArm() == HumanoidArm.RIGHT) != offHand ? 1f : -1f;
         // {hand x, y, z, shift across, up, back, pitch, yaw, roll}
         float[] t = {side * HAND_X, HAND_Y, HAND_Z, 0f, 0f, 0f, 0f, 0f, 0f};
         boolean any = false;
 
         ClientCastAnimationState.Resolved resolved = ClientCastAnimationState.resolve(player.getId(), now, time);
-        if (resolved != null && resolved.weight() > 0f) {
+        if (resolved != null && resolved.weight() > 0f && resolved.offHand() == offHand) {
             // The neutral offset is zero, so scaling by the share is the blend toward the vanilla hold.
             CastPoseConstants.FirstPersonPose fp = CastPoseConstants.FP_NEUTRAL.lerp(resolved.fp(), resolved.weight());
             t[3] += fp.across() * side;
@@ -77,7 +75,7 @@ public final class FirstPersonCast {
         // The inspect: the wand comes in toward the middle of the view, turns to lie across it, and rolls along its
         // length, on the same synced start the third-person arm and the wand's own turn read.
         ClientGestureState.Active inspect = GesturePosePass.inspecting(player.getId(), now);
-        if (inspect != null && !player.isUsingItem()) {
+        if (!offHand && inspect != null && !player.isUsingItem()) {
             float p = inspect.progress(time);
             float look = GesturePoseConstants.inspectAt(p).headPitch() / 16f;
             t[3] += -0.22f * side * look;
@@ -92,7 +90,8 @@ public final class FirstPersonCast {
             return;
         }
         apply(pose, t);
-        applied = t;
+        // Nothing is drawn on this stack after the off hand, so only the main hand's turn has to be taken back.
+        applied = offHand ? null : t;
     }
 
     /** Offset, then the turn about the hand: T(offset) · T(hand) · Rx · Ry · Rz · T(-hand). */

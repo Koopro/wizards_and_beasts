@@ -87,6 +87,14 @@ Spells with their own gesture:
 The player model has no wrist, so the turn of the hand is applied to the drawn wand: `CastPose.wrist`, read by
 `WandRenderer`. First person plays the same keys (`FirstPersonPose`), sideways path and roll included.
 
+The arm that casts is the one that holds the wand: `ClientCastAnimationState` reads the off hand from the caster's equipment
+(`Resolved.arm`), and `FirstPersonCast`, `WandReadyPass`, `WandRenderer` and `WandTipTracker` ask for the same arm. The arm's yaw
+takes the head's turn by the pose's `aim`, as its pitch takes the look.
+
+Duelling wizards who are not players play the same gestures. `DuelGoal` and `WizardCasting` send the same payload
+(`CastAnimationSync.wizardGathers`, `wizardCasts`, `wizardStops`) and `WizardCastPose` lays it over their stance in
+`WizardNpcRenderer`. A wizard's beam is gathered, not held: it is sent once, at the end of the wind-up.
+
 ### Interactions
 
 | Moment | Gesture | Hook |

@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.client.pose;
 
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -148,7 +149,17 @@ public final class PlayerPoseLayer {
         return stackResults.get(PlayerModelPart.BODY);
     }
 
-    private void applyPart(PlayerModel model, PlayerModelPart part, PartPoseData data) {
+    /**
+     * Applies queued ops to a humanoid that is not a player (a duelling wizard), on whatever its own model has posed.
+     * No passes run and nothing is captured, so {@code RESET} has no meaning here.
+     */
+    void applyTo(HumanoidModel<?> model, PoseBuilder queued) {
+        for (Map.Entry<PlayerModelPart, PartPoseData> entry : queued.parts().entrySet()) {
+            applyPart(model, entry.getKey(), entry.getValue());
+        }
+    }
+
+    private void applyPart(HumanoidModel<?> model, PlayerModelPart part, PartPoseData data) {
         if (data.isEmpty()) {
             return;
         }

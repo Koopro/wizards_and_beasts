@@ -1,7 +1,10 @@
 package at.koopro.wizardsandbeasts.client.pose;
 
+import at.koopro.wizardsandbeasts.client.beam.WandTipTracker;
 import at.koopro.wizardsandbeasts.network.spell.SpellCastAnimationS2CPayload;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -27,9 +30,15 @@ public final class ClientCastAnimationState {
      * One running cast.
      *
      * @param startTick client tick the cast arrived on, used as the playhead origin
+     * @param offHand   the wand is in the off hand, so the other arm casts
      */
     public record ActiveCast(String spellId, int ticks, float windupEnd, float releaseEnd,
-                            long startTick, int holdPhase) {
+                            long startTick, int holdPhase, boolean offHand) {
+
+        /** A cast from the main hand. */
+        public ActiveCast(String spellId, int ticks, float windupEnd, float releaseEnd, long startTick, int holdPhase) {
+            this(spellId, ticks, windupEnd, releaseEnd, startTick, holdPhase, false);
+        }
 
         /**
          * Progress 0..1 across the whole cast, interpolated across the tick boundary.
@@ -92,9 +101,10 @@ public final class ClientCastAnimationState {
      * @param fromWeight the weight it was shown at; zero when the arm was free
      * @param changeTime client tick plus partial tick of the change
      * @param ticks      how long the crossfade runs
+     * @param offHand    the arm that was casting was the off hand's
      */
     record Blend(CastPoseConstants.CastPose from, CastPoseConstants.FirstPersonPose fpFrom, float fromWeight,
-                 double changeTime, int ticks) {
+                 double changeTime, int ticks, boolean offHand) {
 
         float progress(double time) {
             return smoothstep((float) ((time - changeTime) / ticks));
@@ -112,9 +122,16 @@ public final class ClientCastAnimationState {
      * @param fp     first-person wand offset to apply
      * @param weight 0..1 share of the pose over vanilla
      * @param cast   the running cast, or null while an interrupted cast lets go
+     * @param offHand whether the arm on the off-hand side is the one casting
      */
     public record Resolved(CastPoseConstants.CastPose pose, CastPoseConstants.FirstPersonPose fp, float weight,
-                           @Nullable ActiveCast cast) {}
+                           @Nullable ActiveCast cast, boolean offHand) {
+
+        /** The arm that casts, for somebody whose main arm is {@code mainArm}. */
+        public HumanoidArm arm(HumanoidArm mainArm) {
+            return offHand ? mainArm.getOpposite() : mainArm;
+        }
+    }
 
     /** Ticks a held cast takes to rise into its gather, and an interrupted one to let go. */
     public static final int HOLD_BLEND_TICKS = 4;
@@ -123,11 +140,25 @@ public final class ClientCastAnimationState {
     public static final int STRIKE_BLEND_TICKS = 2;
 
     public static void handle(SpellCastAnimationS2CPayload payload, long clientTick) {
-        handle(payload, clientTick, clientTick + partialTick());
+        handle(payload, clientTick, clientTick + partialTick(), wandInOffHand(payload.entityId()));
     }
 
     /** Test seam: the change stamped at an explicit time instead of the live partial tick. */
     static void handle(SpellCastAnimationS2CPayload payload, long clientTick, double time) {
+        handle(payload, clientTick, time, false);
+    }
+
+    /**
+     * Whether an entity's wand is in its off hand. Read here rather than sent: every watcher already holds the
+     * equipment, and a wand in the main hand is always the one used.
+     */
+    private static boolean wandInOffHand(int entityId) {
+        return Minecraft.getInstance().level != null
+                && Minecraft.getInstance().level.getEntity(entityId) instanceof LivingEntity caster
+                && WandTipTracker.castingArm(caster) != caster.getMainArm();
+    }
+
+    static void handle(SpellCastAnimationS2CPayload payload, long clientTick, double time, boolean offHand) {
         int id = payload.entityId();
         Resolved shown = resolve(id, clientTick, time);
         CastPoseConstants.CastPose from = shown == null ? CastPoseConstants.NEUTRAL : shown.pose();
@@ -138,7 +169,7 @@ public final class ClientCastAnimationState {
         if (payload.ticks() <= 0) {
             ACTIVE.remove(id);
             if (fromWeight > 0f) {
-                BLENDS.put(id, new Blend(from, fpFrom, fromWeight, time, OFF_BLEND_TICKS));
+                BLENDS.put(id, new Blend(from, fpFrom, fromWeight, time, OFF_BLEND_TICKS, shown.offHand()));
             } else {
                 BLENDS.remove(id);
             }
@@ -146,10 +177,10 @@ public final class ClientCastAnimationState {
         }
         ActiveCast cast = new ActiveCast(
                 payload.spellId(), payload.ticks(),
-                payload.windupEnd(), payload.releaseEnd(), clientTick, payload.holdPhase());
+                payload.windupEnd(), payload.releaseEnd(), clientTick, payload.holdPhase(), offHand);
         ACTIVE.put(id, cast);
         BLENDS.put(id, new Blend(from, fpFrom, fromWeight, time,
-                cast.held() ? HOLD_BLEND_TICKS : STRIKE_BLEND_TICKS));
+                cast.held() ? HOLD_BLEND_TICKS : STRIKE_BLEND_TICKS, offHand));
     }
 
     /**
@@ -166,7 +197,8 @@ public final class ClientCastAnimationState {
                 return null;
             }
             // Letting go: hold the last pose and let its share fall.
-            return new Resolved(blend.from(), blend.fpFrom(), blend.fromWeight() * (1f - blend.progress(time)), null);
+            return new Resolved(blend.from(), blend.fpFrom(), blend.fromWeight() * (1f - blend.progress(time)), null,
+                    blend.offHand());
         }
 
         float progress = cast.progress(nowTick, (float) (time - nowTick));
@@ -175,16 +207,16 @@ public final class ClientCastAnimationState {
         CastPoseConstants.FirstPersonPose fpTarget = key.first();
         float targetWeight = endFade(cast, progress);
         if (blend == null) {
-            return new Resolved(target, fpTarget, targetWeight, cast);
+            return new Resolved(target, fpTarget, targetWeight, cast, cast.offHand());
         }
         float c = blend.progress(time);
         if (blend.fromWeight() <= 0f) {
             // Rising from a free arm: the pose is the target and only its share grows, so the arm travels from
             // vanilla's hold straight toward the gather instead of detouring through the neutral row.
-            return new Resolved(target, fpTarget, targetWeight * c, cast);
+            return new Resolved(target, fpTarget, targetWeight * c, cast, cast.offHand());
         }
         return new Resolved(blend.from().lerp(target, c), blend.fpFrom().lerp(fpTarget, c),
-                blend.fromWeight() + (targetWeight - blend.fromWeight()) * c, cast);
+                blend.fromWeight() + (targetWeight - blend.fromWeight()) * c, cast, cast.offHand());
     }
 
     /**

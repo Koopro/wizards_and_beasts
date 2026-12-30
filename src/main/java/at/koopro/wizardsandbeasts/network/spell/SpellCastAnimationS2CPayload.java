@@ -8,6 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.NullMarked;
 
@@ -95,5 +96,10 @@ public record SpellCastAnimationS2CPayload(
     public static void send(ServerPlayer caster, SpellCastAnimationS2CPayload payload) {
         PacketDistributor.sendToPlayersTrackingEntity(caster, payload);
         PacketDistributor.sendToPlayer(caster, payload);
+    }
+
+    /** The same for a caster who is not a player: everyone who sees them. */
+    public static void sendToWatchers(Entity caster, SpellCastAnimationS2CPayload payload) {
+        PacketDistributor.sendToPlayersTrackingEntity(caster, payload);
     }
 }

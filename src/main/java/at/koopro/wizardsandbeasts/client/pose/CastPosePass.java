@@ -41,10 +41,12 @@ public final class CastPosePass extends ProceduralPosePass {
         }
         float weight = resolved.weight();
         CastPoseConstants.CastPose pose = resolved.pose();
-        HumanoidArm arm = context.state().mainArm;
+        HumanoidArm arm = resolved.arm(context.state().mainArm);
 
         if (context.firstPerson().firstPerson()) {
-            poseFirstPerson(builder, context, pose, weight);
+            if (!resolved.offHand()) {
+                poseFirstPerson(builder, context, pose, weight);
+            }
             return;
         }
 
@@ -53,14 +55,26 @@ public final class CastPosePass extends ProceduralPosePass {
         if (BroomRiderRenderer.getRide(context.state()) != null) {
             pose = pose.mounted(CastPoseConstants.MOUNTED_CHEST_SHARE);
         }
+        body(builder, pose, weight, charge(resolved.cast(), now + context.partialTicks()), arm,
+                context.state().xRot, context.state().yRot, now + context.partialTicks());
+    }
 
+    /**
+     * Queues a cast on a body. Shared with the duelling wizards, whose renderer is not the player's.
+     *
+     * @param charge    0..1 how long the gather has been held
+     * @param arm       the arm that casts
+     * @param lookPitch degrees the caster looks down
+     * @param lookYaw   degrees the caster's head is turned from their body
+     * @param time      client tick plus partial tick
+     */
+    static void body(PoseBuilder builder, CastPoseConstants.CastPose pose, float weight, float charge,
+                     HumanoidArm arm, float lookPitch, float lookYaw, double time) {
         PlayerModelPart armPart = arm == HumanoidArm.RIGHT
                 ? PlayerModelPart.RIGHT_ARM : PlayerModelPart.LEFT_ARM;
         // The table is written for a right-handed cast; a left-hander mirrors yaw and roll.
         float side = arm == HumanoidArm.RIGHT ? 1f : -1f;
 
-        double time = now + context.partialTicks();
-        float charge = charge(resolved.cast(), time);
         // The charge: a held gather keeps rising a little and starts to tremble, so holding reads as building up.
         float tremor = charge * CastPoseConstants.CHARGE_TREMOR_DEG;
         float raise = charge * CastPoseConstants.CHARGE_RAISE_DEG;
@@ -68,12 +82,13 @@ public final class CastPosePass extends ProceduralPosePass {
         float shakeZ = (float) Math.cos(time * 3.1) * tremor * 0.7f;
 
         // The look pitch rides on the arm by the pose's aim share, so a strike points where the caster looks
-        // (positive pitch looks down, and a larger xRot swings the arm down: the same sign vanilla's bow uses).
+        // (positive pitch looks down, and a larger xRot swings the arm down: the same sign vanilla's bow uses). The turn
+        // of the head does the same sideways: a body stays up to 50 degrees behind the look, the spell does not.
         builder.get(armPart)
                 .multiplier(weight)
                 .setRotDeg(PoseTarget.X_ROT,
-                        pose.castingArm().xRot() + pose.aim() * context.state().xRot - raise + shakeX)
-                .setRotDeg(PoseTarget.Y_ROT, pose.castingArm().yRot() * side)
+                        pose.castingArm().xRot() + pose.aim() * lookPitch - raise + shakeX)
+                .setRotDeg(PoseTarget.Y_ROT, pose.castingArm().yRot() * side + pose.aim() * lookYaw)
                 .setRotDeg(PoseTarget.Z_ROT, (pose.castingArm().zRot() + shakeZ) * side);
 
         // The free arm, for the two-handed sets (guard, Patronus). Its own share, so it can join late and leave

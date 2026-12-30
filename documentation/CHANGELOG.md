@@ -27,6 +27,17 @@ All notable changes to this project are documented in this file.
 - **Added:** a notice when a Muggle has seen a spell; a letter in the cell that says how a sentence is served; the scales on a
   Gringotts counter answer for the goblin behind them.
 
+### Wand movements, seen by others (2026-12-30)
+
+- **Fixed:** spells can be cast from a broom. The rider's crosshair rested on their own broom, so the use key went to it and the wand
+  did nothing.
+- **Fixed:** with the wand in the off hand, that arm casts, in both views. The empty main hand used to go through the movement.
+- **Changed:** Aurors, Dark wizards, Snatchers and the other duelling wizards cast with the same movements as players: the wand goes
+  back for a Stunning Spell, up for a Shield Charm, and Sectumsempra is two cuts. They had one stance for everything.
+- **Changed:** a strike follows the turn of the head, as it already followed its tilt.
+- **Changed:** a bolt is drawn from the wand's point and comes onto its line within four blocks. It came out of the caster's face.
+- **Fixed:** with two wands in hand, light at the wand's point showed at the wrong one.
+
 ### Wand movements (2026-12-30)
 
 - **Changed:** spells are cast with one of six movements (thrust, slash, pull, parry, wave, lift) instead of one per category. Accio
