@@ -4,6 +4,7 @@
   "package": "at.koopro.wizardsandbeasts.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ChunkGeneratorLocateMixin",
     "LivingEntityDimensionsMixin",
     "MonsterRoomFeatureMixin",
     "PlayerMovementLockMixin"

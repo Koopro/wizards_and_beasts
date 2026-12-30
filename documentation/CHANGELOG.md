@@ -20,6 +20,8 @@ All notable changes to this project are documented in this file.
   chair in Courtroom Ten has a model of its own.
 - **Changed:** a world that already has a Ministry keeps it. After a backup, an operator gets the new one with
   `/wandb ministry building rebuild confirm` while nobody is inside. Everything built or stored in the old one is lost.
+- **Changed:** the telephone box works while the Ministry module is off. Laws, cases, fines and the Floo connection still stop with it.
+- **Fixed:** `/locate structure` finds the telephone box and Azkaban however far away they stand, and so do maps that search for them.
 
 ### Wandwood under the axe and the knife (2026-12-26)
 

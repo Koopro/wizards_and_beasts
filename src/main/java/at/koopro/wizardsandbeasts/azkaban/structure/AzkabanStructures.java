@@ -70,7 +70,7 @@ public final class AzkabanStructures {
 
     /**
      * The start of the one Azkaban of this world, found without generating it, or null while the module is off or no
-     * sea suits it. Vanilla's search does not know one-per-world placements.
+     * sea suits it. The shared locate hook supplements vanilla's search for this placement type.
      */
     public static @Nullable StructureStart findStart(ServerLevel level) {
         Holder.Reference<Structure> holder = level.registryAccess()

@@ -36,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * to {@value #ATTEMPTS} candidates are tried, so a world with any ocean at all
  * is effectively guaranteed a hit. A candidate inside the {@code exclusion_zone}
  * is passed over. The result is cached per level seed —
- * {@code /locate structure} resolves instantly after the first query.
+ * {@code /locate structure} checks this cached target through the shared locator hook.
  *
  * <p>Requires the {@code ChunkGeneratorStructureState.biomeSource} access
  * transformer (see {@code META-INF/accesstransformer.cfg}).
@@ -90,8 +90,8 @@ public final class OnePerWorldPlacement extends StructurePlacement {
     }
 
     /**
-     * The one chunk this placement puts its structure in, for this world. Vanilla's locate only walks random-spread
-     * and concentric-ring placements, so a structure placed here is found by asking for this instead.
+     * The one chunk this placement puts its structure in, for this world. Vanilla's placement scan skips this custom
+     * type, so the shared locate hook uses this target to resolve the structure.
      */
     public @NonNull ChunkPos target(@NonNull ChunkGeneratorStructureState state) {
         return targetBySeed.computeIfAbsent(state.getLevelSeed(), seed -> computeTarget(state, seed));

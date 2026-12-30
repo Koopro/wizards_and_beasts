@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.floo.FlooNetworkManager;
 import at.koopro.wizardsandbeasts.location.LocationPresence;
 import at.koopro.wizardsandbeasts.location.LocationProgression;
 import at.koopro.wizardsandbeasts.location.LocationView;
@@ -25,6 +26,7 @@ import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.module.ModuleState;
 import at.koopro.wizardsandbeasts.network.ministry.MinistryScreenS2CPayload;
+import at.koopro.wizardsandbeasts.network.ministry.TelephoneDialC2SPayload;
 import at.koopro.wizardsandbeasts.registry.FurnitureBlocks;
 import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
 import at.koopro.wizardsandbeasts.ministry.building.veil.DeathVeilBlock;
@@ -53,6 +55,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.handling.ServerPayloadContext;
 
 import java.util.List;
 import java.util.Optional;
@@ -85,8 +88,11 @@ public final class MinistryBuildingTests {
                         + "current one and leaves nobody at a post twice",
                 MinistryBuildingTests::redrawnOnWord, 400);
         tests.addAlone("ministry_building_telephone_box",
-                "ministry building: 62442 leads down, a wrong number or a dead line does not, and the box leads back up",
+                "ministry building: 62442 leads down with enforcement off, a wrong number does not, and the box leads back up",
                 MinistryBuildingTests::telephoneBox, 200);
+        tests.addAlone("ministry_building_floo_gate",
+                "ministry building: switching enforcement off still closes the Atrium to Floo arrivals",
+                MinistryBuildingTests::flooGate, 250);
         tests.addAlone("ministry_building_lifts",
                 "ministry building: the lift carries whoever stands in the cage from level eight to level two",
                 MinistryBuildingTests::lifts, 400);
@@ -349,6 +355,27 @@ public final class MinistryBuildingTests {
         });
     }
 
+    private static void flooGate(GameTestHelper helper) {
+        var network = FlooNetworkManager.get(pocket(helper));
+        var entry = network.getEntry(MinistryBuilding.ADDRESS);
+        check(helper, entry != null, () -> "the Atrium has no Floo address");
+        boolean open = entry.isEnabled();
+        var was = ModuleManager.state(Module.MINISTRY);
+        WizardTestSupport.atEnd(helper, () -> {
+            ModuleManager.overrideCached(Module.MINISTRY, was);
+            network.setEnabled(MinistryBuilding.ADDRESS, open);
+        });
+
+        // MinistryBuildingEvents updates the address every 100 server ticks.
+        ModuleManager.overrideCached(Module.MINISTRY, ModuleState.DISABLED);
+        helper.runAfterDelay(101, () -> {
+            check(helper, !network.getEntry(MinistryBuilding.ADDRESS).isEnabled(), () -> "the Floo stayed open");
+            ModuleManager.overrideCached(Module.MINISTRY, ModuleState.ENABLED);
+            helper.succeedWhen(() -> check(helper, network.getEntry(MinistryBuilding.ADDRESS).isEnabled(),
+                    () -> "the Floo did not reopen"));
+        });
+    }
+
     private static void telephoneBox(GameTestHelper helper) {
         ServerLevel pocket = pocket(helper);
         lease(helper);
@@ -372,23 +399,29 @@ public final class MinistryBuildingTests {
         check(helper, WizardTestSupport.drainClientboundPayloads(visitor).stream().anyMatch(sent ->
                 sent instanceof MinistryScreenS2CPayload screen && screen.kind() == MinistryScreenS2CPayload.Kind.TELEPHONE
                         && screen.pos().equals(box)), () -> "lifting the receiver showed no telephone");
-        MinistryBuilding.dial(visitor, box, "12345");
+        var context = new ServerPayloadContext(visitor.connection, TelephoneDialC2SPayload.TYPE.id());
+        TelephoneDialC2SPayload.handleServer(new TelephoneDialC2SPayload(box, "12345"), context);
         check(helper, visitor.level() == street, () -> "a wrong number led to the Ministry");
-        MinistryBuilding.dial(visitor, box.above(4), MinistryBuilding.NUMBER);
+        TelephoneDialC2SPayload.handleServer(new TelephoneDialC2SPayload(box.above(4), "62442"), context);
         check(helper, visitor.level() == street, () -> "dialling in the open air led to the Ministry");
         ModuleState was = ModuleManager.state(Module.MINISTRY);
         ModuleManager.overrideCached(Module.MINISTRY, ModuleState.DISABLED);
         try {
-            MinistryBuilding.dial(visitor, box, MinistryBuilding.NUMBER);
-            check(helper, visitor.level() == street, () -> "a dead line led to the Ministry");
+            WizardTestSupport.drainClientbound(visitor);
+            use(street, box.above(), visitor);
+            check(helper, WizardTestSupport.drainClientboundPayloads(visitor).stream().anyMatch(sent ->
+                    sent instanceof MinistryScreenS2CPayload screen
+                            && screen.kind() == MinistryScreenS2CPayload.Kind.TELEPHONE && screen.pos().equals(box)),
+                    () -> "the disabled enforcement module left the telephone line dead");
+
+            TelephoneDialC2SPayload.handleServer(new TelephoneDialC2SPayload(box, "62442"), context);
+            BlockPos arrival = MinistryBuilding.pos(MinistryBuilding.blueprint().spot("arrival"));
+            check(helper, visitor.level() == pocket && visitor.blockPosition().equals(arrival),
+                    () -> "62442 with enforcement off led to " + visitor.level().dimension().identifier()
+                            + " " + visitor.blockPosition());
         } finally {
             ModuleManager.overrideCached(Module.MINISTRY, was);
         }
-
-        MinistryBuilding.dial(visitor, box, MinistryBuilding.NUMBER);
-        BlockPos arrival = MinistryBuilding.pos(MinistryBuilding.blueprint().spot("arrival"));
-        check(helper, visitor.level() == pocket && visitor.blockPosition().equals(arrival),
-                () -> "62442 led to " + visitor.level().dimension().identifier() + " " + visitor.blockPosition());
 
         float health = visitor.getHealth();
         visitor.hurtServer(pocket, pocket.damageSources().magic(), 2.0f);

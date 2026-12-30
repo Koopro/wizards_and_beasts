@@ -305,7 +305,7 @@ The wall maps are paintings (`ministry_map_*`), hung by `DepartmentWings.hangMap
 
 The way in is `structure_set/telephone_box` (`one_per_world`, 20 to 60 chunks out) or the Floo address "Ministry of Magic". The
 way out is the box in the Atrium, any of its fires, or a fall through a wall, which ends in the Atrium. Nobody but a creative
-player changes a block. With the module off the line is dead and the fire closed; whoever is inside can leave.
+player changes a block. With the module off the telephone still works, the fire is closed; whoever is inside can leave.
 
 **The ride.** `BoxDepartureScreen` closes the door over the world (0.5 s), only then the number goes to the server (or, going up,
 `MinistryDepartures` lets go of the rider); `MinistryDescentScreen` is the ride itself (at least 1.3 s, longer while the level is not

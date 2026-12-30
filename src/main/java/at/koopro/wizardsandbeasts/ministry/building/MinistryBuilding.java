@@ -7,7 +7,6 @@ import at.koopro.wizardsandbeasts.floo.FlooNetworkManager;
 import at.koopro.wizardsandbeasts.ministry.building.blueprint.Board;
 import at.koopro.wizardsandbeasts.ministry.building.blueprint.MinistryBlueprint;
 import at.koopro.wizardsandbeasts.module.Module;
-import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.network.ministry.MinistryScreenS2CPayload;
 import at.koopro.wizardsandbeasts.registry.FurnitureBlocks;
 import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
@@ -47,7 +46,7 @@ import java.util.Set;
  * <p>The pocket ({@code data/wizards_and_beasts/dimension/ministry_of_magic.json}) is a void with no spawns. The building
  * is drawn by {@link MinistryBlueprint} and copied into it once, in a fresh pocket. A saved one stays as it is.
  * Visitors come down in the telephone box or out of the Atrium's first fireplace, and leave the same way.
- * With {@link Module#MINISTRY} off the line is dead and nobody comes by Floo; whoever is inside can still leave.
+ * With {@link Module#MINISTRY} off the telephone still works, but nobody comes by Floo; whoever is inside can still leave.
  */
 @NullMarked
 public final class MinistryBuilding {
@@ -299,10 +298,6 @@ public final class MinistryBuilding {
 
     /** Somebody picked up the telephone in the street. */
     static void liftReceiver(ServerPlayer visitor, BlockPos box) {
-        if (!ModuleManager.isEnabled(Module.MINISTRY)) {
-            visitor.displayClientMessage(Component.translatable("ministry.wizards_and_beasts.box.dead"), true);
-            return;
-        }
         MinistryScreenS2CPayload.open(visitor, MinistryScreenS2CPayload.Kind.TELEPHONE, box);
     }
 
@@ -311,7 +306,7 @@ public final class MinistryBuilding {
         ServerLevel street = visitor.level();
         BlockState state = street.isLoaded(box) ? street.getBlockState(box) : Blocks.AIR.defaultBlockState();
         if (!state.is(FurnitureBlocks.TELEPHONE_BOX.get()) || street.dimension() == LEVEL
-                || !visitor.position().closerThan(Vec3.atCenterOf(box), REACH) || !ModuleManager.isEnabled(Module.MINISTRY)) {
+                || !visitor.position().closerThan(Vec3.atCenterOf(box), REACH)) {
             return;
         }
         if (!NUMBER.equals(digits)) {
