@@ -115,6 +115,8 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
     private int unarmedTicks;
     private ItemStack lostWand = ItemStack.EMPTY;
     private int shieldCooldown;
+    /** Was stunned or petrified a moment ago: the server's AI does not run meanwhile, so coming round is noticed late. */
+    private boolean wasDown;
     /** The last bolt this wizard decided about, so one bolt is one decision. */
     private int answeredBolt = -1;
     /** The spell clash this wizard is locked in, and the tick at which they can hold it no longer. */
@@ -200,6 +202,20 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
             if (to == 0.0f && armRaise < 0.01f) {
                 armRaise = 0.0f;
             }
+        } else if (level() instanceof ServerLevel level && isAlive()) {
+            wasDown |= incapacitated();
+            fetchWand(level);
+        }
+    }
+
+    /** Counts down to the wand's return. Not with the AI, which a Stunner stops: struck twice, they would wait twice. */
+    private void fetchWand(ServerLevel level) {
+        if (unarmedTicks > 0 && --unarmedTicks == 0) {
+            setItemSlot(EquipmentSlot.MAINHAND, lostWand.isEmpty() ? wandOf() : lostWand);
+            lostWand = ItemStack.EMPTY;
+            backOnGuard(level);
+        } else if (unarmedTicks == 0 && !lostWand.isEmpty()) {
+            unarmedTicks = 1; // saved while disarmed
         }
     }
 
@@ -367,14 +383,12 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        if (unarmedTicks > 0 && --unarmedTicks == 0) {
-            setItemSlot(EquipmentSlot.MAINHAND, lostWand.isEmpty() ? wandOf() : lostWand);
-            lostWand = ItemStack.EMPTY;
-        } else if (unarmedTicks == 0 && !lostWand.isEmpty()) {
-            unarmedTicks = 1; // saved while disarmed
-        }
         if (shieldCooldown > 0) {
             shieldCooldown--;
+        }
+        if (wasDown && !incapacitated()) {
+            wasDown = false;
+            backOnGuard(level);
         }
         if (camp != null) {
             mindThePost();
@@ -385,6 +399,18 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
         } else if (target != null && tickCount % 2 == 0 && shieldCooldown == 0 && armed() && !silenced()
                 && !inClash()) {
             watchForBolts(level);
+        }
+    }
+
+    /**
+     * On their feet again, or their wand back in hand: the first thing they do is shield. Without it the next Stunner
+     * was already on its way, and whoever was struck first never cast at all.
+     */
+    private void backOnGuard(ServerLevel level) {
+        WizardNpcType kind = kind();
+        if (kind != null && kind.shield() > 0.0f && armed() && !silenced() && !inClash()
+                && WizardCasting.raiseShield(level, this)) {
+            shieldCooldown = SHIELD_COOLDOWN;
         }
     }
 

@@ -23,6 +23,7 @@ import at.koopro.wizardsandbeasts.ministry.trace.OpenCase;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.ministry.post.MinistryLetter;
+import at.koopro.wizardsandbeasts.network.azkaban.AzkabanCellSyncPayload;
 import at.koopro.wizardsandbeasts.network.azkaban.AzkabanTrespasserSyncPayload;
 import at.koopro.wizardsandbeasts.util.InventoryHandover;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
@@ -141,7 +142,7 @@ public final class AzkabanSentences {
                 ? SentenceRules.feltFrom(isAnimal(player), player.isCrouching()) : Double.MAX_VALUE;
     }
 
-    private static boolean isAnimal(Player player) {
+    static boolean isAnimal(Player player) {
         return FormController.state(player).form().map(id -> {
             FormDefinition form = FormDefinitions.get(id);
             return form != null && form.kind() == FormKind.ANIMAGUS;
@@ -149,7 +150,18 @@ public final class AzkabanSentences {
     }
 
     private static void set(ServerPlayer player, PrisonerState state) {
+        PrisonerState before = state(player);
         player.setData(ModAttachments.PRISONER_STATE.get(), state);
+        if (before.phase() != state.phase() || before.cell() != state.cell()) {
+            AzkabanCellSyncPayload.syncToPlayer(player);
+        }
+    }
+
+    /** The door a prisoner is locked behind, or null for everybody else. */
+    public static @Nullable BlockPos lockedDoor(ServerPlayer player) {
+        PrisonerState state = state(player);
+        AzkabanSite site = state.phase() == PrisonerState.Phase.CELL ? AzkabanSite.of(player.level().getServer()) : null;
+        return site == null || site.cells().isEmpty() ? null : site.cell(state.cell()).door();
     }
 
     private static int left(ServerPlayer player) {
@@ -660,6 +672,24 @@ public final class AzkabanSentences {
 
     /** A Dementor has reached a prisoner on the run. It does not take the soul; it takes them back. */
     public static boolean recapture(ServerPlayer player) {
+        return recapture(player, "caught.body");
+    }
+
+    /** Whether the warden has reason to stop this player: a prisoner out of the cell, or a fugitive who came back. */
+    static boolean wanted(ServerPlayer player) {
+        PrisonerState.Phase phase = state(player).phase();
+        return (phase == PrisonerState.Phase.LOOSE || phase == PrisonerState.Phase.ESCAPED) && player.isAlive()
+                && !player.isSpectator() && active();
+    }
+
+    /** The warden has them: back to the cell, or, for whoever had got off the island, before the court first. */
+    static void wardenTakes(ServerPlayer player) {
+        if (!recapture(player, "caught.warden.body") && isFugitive(player)) {
+            MinistryTrace.caughtOnSight(player);
+        }
+    }
+
+    private static boolean recapture(ServerPlayer player, String how) {
         PrisonerState state = state(player);
         if (state.phase() != PrisonerState.Phase.LOOSE) {
             return false;
@@ -674,7 +704,7 @@ public final class AzkabanSentences {
         lockUp(player, state(player), site);
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0, false, false));
         PlayerFeedback.toast(player, NoticeKind.FAIL, Component.translatable(KEY + "caught.title"),
-                Component.translatable(KEY + "caught.body", SentenceRules.clock(SentenceRules.CAUGHT_PENALTY)));
+                Component.translatable(KEY + how, SentenceRules.clock(SentenceRules.CAUGHT_PENALTY)));
         return true;
     }
 

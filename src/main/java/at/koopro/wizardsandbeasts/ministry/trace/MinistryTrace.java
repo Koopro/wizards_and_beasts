@@ -376,6 +376,17 @@ public final class MinistryTrace {
         data.collectGarbage();
     }
 
+    /** Azkaban's own warden has a fugitive: the same arrest, without anybody having been sent. */
+    public static void caughtOnSight(ServerPlayer wizard) {
+        MinecraftServer server = wizard.level().getServer();
+        MinistryCaseData data = MinistryCaseData.get(server);
+        if (data.dossier(wizard.getUUID()).openCase().isPresent()) {
+            arrest(server, data, wizard, now(server));
+        } else {
+            AzkabanSentences.recommit(wizard, false);
+        }
+    }
+
     // ── the wizard's side ──
 
     /** What answering a summons did. */

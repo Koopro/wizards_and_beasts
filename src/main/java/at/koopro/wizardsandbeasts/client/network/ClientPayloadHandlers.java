@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.client.network;
 import at.koopro.wizardsandbeasts.azkaban.attachment.AzkabanTrespasserData;
 import at.koopro.wizardsandbeasts.client.ability.state.ClientAbilityCache;
 import at.koopro.wizardsandbeasts.client.apparition.state.ClientApparitionWardState;
+import at.koopro.wizardsandbeasts.client.azkaban.ClientCellDoor;
 import at.koopro.wizardsandbeasts.client.bestiary.ClientBestiaryCache;
 import at.koopro.wizardsandbeasts.client.currency.state.ClientVaultDataState;
 import at.koopro.wizardsandbeasts.client.heritage.state.ClientBloodState;
@@ -27,6 +28,7 @@ import at.koopro.wizardsandbeasts.item.bloodpact.BloodPactVialItem;
 import at.koopro.wizardsandbeasts.network.ClientScreenHooksInvoker;
 import at.koopro.wizardsandbeasts.network.ability.AbilityDataSyncPayload;
 import at.koopro.wizardsandbeasts.network.apparition.ApparitionWardsSyncS2CPayload;
+import at.koopro.wizardsandbeasts.network.azkaban.AzkabanCellSyncPayload;
 import at.koopro.wizardsandbeasts.network.azkaban.AzkabanTrespasserSyncPayload;
 import at.koopro.wizardsandbeasts.network.ministry.MinistryRecordSyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.standing.StandingSyncS2CPayload;
@@ -117,6 +119,10 @@ public final class ClientPayloadHandlers {
             player.setData(ModAttachments.AZKABAN_TRESPASSER_TAG.get(),
                     new AzkabanTrespasserData(pkt.tagged()));
         });
+    }
+
+    public static void handleAzkabanCellSync(AzkabanCellSyncPayload pkt, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> ClientCellDoor.lockedBehind(pkt.door().orElse(null)));
     }
 
     // --- ministry ---

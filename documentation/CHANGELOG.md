@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### The warden's eyes, the cell door, duels to the end (2026-12-30)
+
+- **Added:** Azkaban's warden sees a prisoner on the run who is before him in the light of the hall, or hears one who walks close by.
+  He calls once; whoever is still in his sight two seconds later is stunned and goes back to the cell, with three minutes more to serve.
+  A Shield Charm stops the Stunner, and an Animagus is an animal to him. The human warden is this mod's own.
+- **Added:** he goes on rounds between his desk and the gate. While he looks out of the gate, the locker with one's belongings can be
+  reached by creeping.
+- **Fixed:** a locked cell door swung open and shut on the prisoner's own screen at every stroke against its hinge.
+- **Fixed:** in a duel between two wizards the first Stunner often decided everything: the other was stunned again before they could
+  stand. Nobody stuns the stunned now, a wizard who comes round raises a Shield Charm, and a wand lost comes back while its owner lies.
+
 ### Played through as a customer, an accused and a prisoner (2026-12-30)
 
 - **Fixed:** a wild dangerous creature that happened to be in a Muggle's sight turned any spell cast there into the gravest breach of

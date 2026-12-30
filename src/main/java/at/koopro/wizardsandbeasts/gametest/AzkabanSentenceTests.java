@@ -80,6 +80,9 @@ public final class AzkabanSentenceTests {
         tests.addAlone("azkaban_warden_is_no_prey",
                 "azkaban: the warden stands at the desk in the role's clothes, and no Dementor feels them",
                 AzkabanSentenceTests::theWardenIsNoPrey, 100);
+        tests.addAlone("azkaban_warden_stops_a_prisoner_in_his_sight",
+                "azkaban: the warden overlooks who is behind him or creeps far off, calls to whoever he sees, and has them back in the cell",
+                AzkabanSentenceTests::theWardenStopsThem, 800);
     }
 
     private static void theWardenIsNoPrey(GameTestHelper helper) {
@@ -94,6 +97,61 @@ public final class AzkabanSentenceTests {
         check(helper, DementorAura.canFeedOn(warden), () -> "a Dementor feels nobody who keeps a shop");
         warden.discard();
         helper.succeed();
+    }
+
+    private static void theWardenStopsThem(GameTestHelper helper) {
+        ServerPlayer wizard = stage(helper, "wandb-azk-warden");
+        SettlementNpcEntity[] warden = new SettlementNpcEntity[1];
+        int[] left = new int[1];
+        helper.startSequence()
+                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, new BlockPos(0, Y, 0), ARRESTED))
+                .thenExecute(() -> AzkabanSentences.begin(wizard, MagicalOffence.CRUCIO, 10_000))
+                .thenIdle(TRAVEL)
+                .thenExecute(() -> {
+                    tick(wizard);
+                    // Looking west along the row he stands in, away from the prisoner in the east.
+                    warden[0] = SettlementNpcEntity.keeper(helper.getLevel(), "wizards_and_beasts:azkaban_warden",
+                            helper.absolutePos(new BlockPos(1, Y, 12)), AzkabanBlueprint.WARDEN_YAW);
+                    helper.getLevel().addFreshEntityWithPassengers(warden[0]);
+                    WizardTestSupport.atEnd(helper, warden[0]::discard);
+                    stand(helper, wizard, new BlockPos(4, Y, 12));
+                    AzkabanSentences.tick(wizard);
+                    check(helper, phase(wizard) == PrisonerState.Phase.LOOSE, () -> "not on the run");
+                })
+                .thenIdle(60)
+                .thenExecute(() -> {
+                    check(helper, phase(wizard) == PrisonerState.Phase.LOOSE && !wizard.hasEffect(ModEffects.STUPEFY)
+                            && warden[0].getMainHandItem().isEmpty(), () -> "the warden has eyes in his back");
+                    left[0] = record(wizard).sentenceTicks();
+                    warden[0].snapTo(warden[0].getX() + 3.0, warden[0].getY(), warden[0].getZ());
+                    stand(helper, wizard, new BlockPos(1, Y, 12));
+                })
+                .thenWaitUntil(() -> check(helper, !warden[0].getMainHandItem().isEmpty(),
+                        () -> "the warden does not see who stands before him: he is at " + warden[0].position() + " looking "
+                                + warden[0].getYHeadRot() + ", the prisoner at " + wizard.position() + " " + phase(wizard)))
+                .thenIdle(SentenceRules.WARDEN_GRACE / 2)
+                .thenExecute(() -> check(helper, phase(wizard) == PrisonerState.Phase.LOOSE && !wizard.hasEffect(ModEffects.STUPEFY),
+                        () -> "no time to get out of his sight: " + phase(wizard)))
+                .thenWaitUntil(() -> check(helper, phase(wizard) == PrisonerState.Phase.CELL && inCell(helper, wizard),
+                        () -> "the warden let a prisoner go: " + AzkabanSentences.state(wizard)))
+                .thenExecute(() -> {
+                    check(helper, record(wizard).sentenceTicks() > left[0] + SentenceRules.CAUGHT_PENALTY - 100,
+                            () -> "being caught cost nothing");
+                    check(helper, warden[0].getMainHandItem().isEmpty(), () -> "the warden never put his wand away");
+
+                    // Off the island and back again: the warden knows a fugitive too.
+                    stand(helper, wizard, new BlockPos(1, Y, 12));
+                    AzkabanSentences.tick(wizard);
+                    stand(helper, wizard, OUTSIDE.offset(0, 0, 90));
+                    AzkabanSentences.tick(wizard);
+                    check(helper, AzkabanSentences.isFugitive(wizard), () -> "off the island and no fugitive");
+                    stand(helper, wizard, new BlockPos(1, Y, 12));
+                })
+                .thenWaitUntil(() -> check(helper, AzkabanSentences.inCustody(wizard)
+                                && MinistryCaseData.get(helper.getLevel().getServer()).dossier(wizard.getUUID()).openCase().isEmpty(),
+                        () -> "a fugitive stood before the warden: " + AzkabanSentences.state(wizard)))
+                .thenExecute(() -> AzkabanSentences.release(wizard, AzkabanSentences.Release.OVERTURNED))
+                .thenSucceed();
     }
 
     private static void servedAndWorkedOff(GameTestHelper helper) {

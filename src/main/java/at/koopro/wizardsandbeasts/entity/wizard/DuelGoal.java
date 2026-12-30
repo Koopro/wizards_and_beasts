@@ -103,6 +103,8 @@ final class DuelGoal extends Goal {
 
         if (!wizard.armed()) {
             loseSpell();
+            // The next spell is thought of while the hand is empty, or the one who disarmed them casts first again.
+            cooldown = Math.max(0, cooldown - 1);
             wizard.setStance(DuellingWizardEntity.Stance.IDLE);
             retreat(target, distance);
             return;
