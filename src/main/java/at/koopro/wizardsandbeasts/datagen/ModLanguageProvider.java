@@ -992,6 +992,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("item.wizards_and_beasts.spew_badge", "S.P.E.W. Badge");
         add("item.wizards_and_beasts.spew_badge.desc", "The Society for the Promotion of Elfish Welfare, two Sickles to join.");
         add("livery.wizards_and_beasts.badge_spew", "S.P.E.W.");
+        add("livery.wizards_and_beasts.cloak_black", "Black");
         add("livery.wizards_and_beasts.cloak_forest", "Forest");
         add("livery.wizards_and_beasts.cloak_burgundy", "Burgundy");
         add("livery.wizards_and_beasts.cloak_midnight", "Midnight");
@@ -1040,7 +1041,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("item.wizards_and_beasts.school_cape", "School Cape");
         add("item.wizards_and_beasts.school_cape.desc", "A knee-length school cape. Stitched in a house's colours, its crest is worn large on the back.");
         add("item.wizards_and_beasts.travel_cloak", "Travelling Cloak");
-        add("item.wizards_and_beasts.travel_cloak.desc", "A long, heavy cloak for the road, the hood worn down on the back.");
+        add("item.wizards_and_beasts.travel_cloak.desc", "A long, heavy wool cloak, closed at the throat with a silver fastening.");
         add("item.wizards_and_beasts.leather_belt", "Leather Belt");
         add("item.wizards_and_beasts.leather_belt.desc", "A plain leather belt with two pouches at the hips.");
         add("item.wizards_and_beasts.duty_belt", "Auror Duty Belt");

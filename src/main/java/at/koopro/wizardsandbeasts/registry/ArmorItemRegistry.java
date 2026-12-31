@@ -151,7 +151,7 @@ public final class ArmorItemRegistry {
     public static final DeferredItem<CapeItem> SCHOOL_CAPE =
             ModItems.ITEMS.registerItem("school_cape", props -> new CapeItem(props, "school_cape", "school_plain"));
     public static final DeferredItem<CapeItem> TRAVEL_CLOAK =
-            ModItems.ITEMS.registerItem("travel_cloak", props -> new CapeItem(props, "travel_cloak", "umber"));
+            ModItems.ITEMS.registerItem("travel_cloak", props -> new CapeItem(props, "travel_cloak", "cloak_black"));
 
     // --- Accessories (belt, hands, necklace, head slots) ---------------------------------
     // WARDROBE_RENAISSANCE Phase E2: cosmetic, each outside every robe cut's envelope.
