@@ -265,6 +265,9 @@ public final class SettlementTests {
                 "settlement: under a roof a counter of whole blocks is walked round, never over; stairs and open ground "
                         + "are still climbed",
                 SettlementTests::nobodyOnTheCounter);
+        tests.addAlone("settlement_a_keeper_stays_on_the_shop_floor",
+                "settlement: a shopkeeper with seats and a stair in the room strolls about and never ends up on either",
+                SettlementTests::keeperStaysOnTheFloor, 900);
         tests.addAlone("settlement_teller_stays_behind_the_counter",
                 "settlement: a teller a post brought is still at its place behind the counter after four hundred ticks",
                 SettlementTests::tellerStaysAtTheCounter, 500);
@@ -2341,6 +2344,47 @@ public final class SettlementTests {
     }
 
     /** A room five wide, high over the plot, with a row across its middle and a person on the far side of it. */
+    private static void keeperStaysOnTheFloor(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = helper.absolutePos(BlockPos.ZERO).atY(level.getMaxY() - 12);
+        BlockPos far = corner.offset(8, 6, 8);
+        WizardTestSupport.forceChunksAt(level, corner, far);
+        WizardTestSupport.atEnd(helper, () -> BlockPos.betweenClosed(corner, far)
+                .forEach(pos -> level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState())));
+        for (BlockPos pos : BlockPos.betweenClosed(corner, far)) {
+            BlockPos at = pos.subtract(corner);
+            boolean shell = at.getX() % 8 == 0 || at.getZ() % 8 == 0 || at.getY() % 6 == 0;
+            // two rows of seats, each with a counter behind it
+            boolean seat = at.getY() == 1 && (at.getZ() == 2 || at.getZ() == 6) && at.getX() > 1 && at.getX() < 7;
+            boolean counter = at.getY() == 1 && (at.getZ() == 1 || at.getZ() == 7);
+            level.setBlockAndUpdate(pos, shell || counter ? Blocks.STONE.defaultBlockState()
+                    : seat ? Blocks.OAK_STAIRS.defaultBlockState() : Blocks.AIR.defaultBlockState());
+        }
+        SettlementNpcEntity npc = at.koopro.wizardsandbeasts.registry.ModEntities.SETTLEMENT_NPC.get()
+                .create(level, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+        npc.snapTo(corner.getX() + 4.5, corner.getY() + 1, corner.getZ() + 4.5, 0f, 0f);
+        npc.setHomeTo(corner.offset(4, 0, 4), 6);
+        level.addFreshEntity(npc);
+        WizardTestSupport.atEnd(helper, npc::discard);
+        java.util.Set<BlockPos> been = new java.util.HashSet<>();
+        helper.onEachTick(() -> {
+            if (npc.tickCount % 20 == 0) {
+                npc.goalSelector.getAvailableGoals().forEach(goal -> {
+                    if (goal.getGoal() instanceof net.minecraft.world.entity.ai.goal.RandomStrollGoal stroll) {
+                        stroll.trigger();
+                    }
+                });
+            }
+            been.add(npc.blockPosition());
+            check(helper, npc.getY() < corner.getY() + 1.2, () -> "the keeper climbed to " + npc.position().subtract(
+                    net.minecraft.world.phys.Vec3.atLowerCornerOf(corner)));
+        });
+        helper.runAfterDelay(800, () -> {
+            check(helper, npc.isAlive() && been.size() > 4, () -> "the keeper did not walk about: " + been.size());
+            helper.succeed();
+        });
+    }
+
     private static void nobodyOnTheCounter(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         // Under the sky itself: what another scenario left standing higher up would count as a roof.

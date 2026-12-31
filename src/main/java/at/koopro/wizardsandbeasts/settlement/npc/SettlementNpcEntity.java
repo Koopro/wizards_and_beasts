@@ -54,6 +54,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -285,6 +286,14 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
             public boolean canUse() {
                 return !visitor && super.canUse();
             }
+
+            @Override
+            public void start() {
+                super.start();
+                if (leavesTheFloor(getNavigation().getPath())) {
+                    getNavigation().stop();
+                }
+            }
         });
         goalSelector.addGoal(4, new WalkGoal());
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0f));
@@ -296,6 +305,23 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         });
         goalSelector.addGoal(7, new FaceOutGoal());
         goalSelector.addGoal(0, watch); // last, so that whoever it looks at is looked at
+    }
+
+    /**
+     * Whether a stroll would take somebody who keeps a room upstairs, where no customer finds them, or by way of a seat
+     * onto the counter. Out of doors a step up is only a hill.
+     */
+    private boolean leavesTheFloor(@Nullable Path path) {
+        if (path == null || !hasHome() || level().canSeeSky(getHomePosition().above())) {
+            return false;
+        }
+        int floor = Math.max(getHomePosition().getY() + 1, getBlockY());
+        for (int i = 0; i < path.getNodeCount(); i++) {
+            if (path.getNode(i).y > floor) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
