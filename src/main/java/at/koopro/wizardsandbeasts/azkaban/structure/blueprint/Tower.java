@@ -190,8 +190,10 @@ final class Tower {
             }
             canvas.put(6, y + 1, 6, "soul_campfire[lit=true]");
             for (int slot = 0; slot < 2 * SLOTS; slot++) {
-                if ((slot % SLOTS + level) % 2 == 0) {
-                    new Slot(slot, level).put(0, 4, 8, "soul_wall_torch[facing=front]");
+                Slot at = new Slot(slot, level);
+                // An open stairwell has no front wall to carry a torch.
+                if ((slot % SLOTS + level) % 2 == 0 && Canvas.full(at.state(0, 4, 7))) {
+                    at.put(0, 4, 8, "soul_wall_torch[facing=front]");
                 }
             }
         }
@@ -205,13 +207,19 @@ final class Tower {
             }
             int y = FLOOR + level * LEVEL_HEIGHT;
             int c = 17 + random.nextInt(8);
+            boolean holed = false;
             for (int x = 14; x <= c; x++) {
                 int z = c + 14 - x;
+                boolean gap = false;
                 for (int d = 0; d < 3; d++) {
-                    if (random.nextDouble() > 0.1) {
+                    // Only the middle tile falls out, and never in two rows running, so that no tile is left hanging alone.
+                    boolean fallen = random.nextDouble() <= 0.1 && d == 1 && !holed;
+                    gap |= fallen;
+                    if (!fallen) {
                         canvas.put(x + d, y, z, TILES);
                     }
                 }
+                holed = gap;
                 if (x % 3 == 0) {
                     canvas.put(x, y, z, TILES);
                     canvas.put(x + 2, y, z, TILES);

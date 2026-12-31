@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.trunk;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -75,29 +76,28 @@ final class PocketSanctuaryFurnisher {
         }
     }
 
-    static void placeSanctuaryCeilingLights(ServerLevel level, BlockPos center, int radius, int wallTop) {
-        int cx = center.getX();
-        int cz = center.getZ();
+    /** Lamp posts: round the shed, and one or two in the zones that are meant to be lit. */
+    static void placeSanctuaryLamps(ServerLevel level, BlockPos center, int radius) {
         int thirdR = Math.max(4, radius / 3);
         int sideOffset = thirdR + (radius - thirdR) / 2;
 
-        // Dense cluster above shed (5 lanterns)
-        for (int[] off : new int[][]{{0,0},{-1,0},{1,0},{0,-1},{0,1}}) {
-            level.setBlock(new BlockPos(cx + off[0], wallTop, cz + off[1]),
-                    Blocks.LANTERN.defaultBlockState(), 3);
+        for (int[] off : new int[][]{{-5, -4}, {5, -4}, {-5, 4}, {5, 4}}) {
+            lampPost(level, center.offset(off[0], 0, off[1]), Blocks.LANTERN);
         }
-        // Sparse pair above bamboo zone (NE)
-        level.setBlock(new BlockPos(cx + sideOffset,     wallTop, cz - sideOffset),
-                Blocks.LANTERN.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(cx + sideOffset + 2, wallTop, cz - sideOffset),
-                Blocks.LANTERN.defaultBlockState(), 3);
-        // Single Soul Lantern above water zone (W) — cooler tone
-        level.setBlock(new BlockPos(cx - sideOffset, wallTop, cz),
-                Blocks.SOUL_LANTERN.defaultBlockState(), 3);
-        // Single lantern above rainforest zone (E)
-        level.setBlock(new BlockPos(cx + sideOffset, wallTop, cz),
-                Blocks.LANTERN.defaultBlockState(), 3);
-        // NO lanterns above snowy zone (NW) or desert zone (N)
+        // A pair by the bamboo zone (NE), clear of its tree
+        lampPost(level, center.offset(sideOffset - 6, 0, -sideOffset + 6), Blocks.LANTERN);
+        lampPost(level, center.offset(sideOffset + 6, 0, -sideOffset + 6), Blocks.LANTERN);
+        // A cooler light by the water zone (W), and one lantern in the rainforest zone (E)
+        lampPost(level, center.offset(-sideOffset, 0, 0), Blocks.SOUL_LANTERN);
+        lampPost(level, center.offset(sideOffset, 0, 0), Blocks.LANTERN);
+        // None in the snowy zone (NW) or the desert zone (N)
+    }
+
+    private static void lampPost(ServerLevel level, BlockPos foot, Block lantern) {
+        for (int y = 0; y < 4; y++) {
+            level.setBlock(foot.above(y), Blocks.JUNGLE_FENCE.defaultBlockState(), 3);
+        }
+        level.setBlock(foot.above(4), lantern.defaultBlockState(), 3);
     }
 
     static void placeSanctuaryShed(ServerLevel level, BlockPos center) {

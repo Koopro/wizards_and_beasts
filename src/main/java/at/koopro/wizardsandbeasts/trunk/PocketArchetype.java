@@ -87,6 +87,11 @@ public enum PocketArchetype implements StringRepresentable {
         };
     }
 
+    /** Whether the lamps hang from beams across the room; the astronomers' lights are their stars and hang from nothing. */
+    public boolean hasRafters() {
+        return this == FIELD_CAMP || this == SAFEHOUSE;
+    }
+
     public boolean isCircular() {
         return this == FIELD_CAMP || this == ASTRONOMERS_RETREAT;
     }

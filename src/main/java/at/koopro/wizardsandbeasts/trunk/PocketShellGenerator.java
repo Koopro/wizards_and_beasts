@@ -114,10 +114,7 @@ final class PocketShellGenerator {
             }
         }
 
-        // SCAMANDER_SANCTUARY: irregular lantern clusters per habitat zone spec
-        if (archetype == PocketArchetype.SCAMANDER_SANCTUARY) {
-            PocketSanctuaryFurnisher.placeSanctuaryCeilingLights(level, center, radius, wallTop);
-        } else if (archetype == PocketArchetype.MINISTRY_STANDARD) {
+        if (archetype == PocketArchetype.MINISTRY_STANDARD) {
             for (int x = -radius; x <= radius; x++) {
                 for (int z = -radius; z <= radius; z++) {
                     cursor.set(center.getX() + x, wallTop + 1, center.getZ() + z);
@@ -130,6 +127,8 @@ final class PocketShellGenerator {
                     level.setBlock(cursor, Blocks.CANDLE.defaultBlockState(), 3);
                 }
             }
+        } else if (archetype.hasRafters()) {
+            PocketRafters.place(level, center, radius, wallTop, circular, wall, archetype.ceilingBlock());
         } else {
             // Ceiling lights every 4 blocks (shape filter matches floor)
             for (int x = -radius; x <= radius; x += 4) {
@@ -148,6 +147,7 @@ final class PocketShellGenerator {
         if (archetype.hasCentralShed()) {
             PocketSanctuaryFurnisher.placeSanctuaryShed(level, center);
             PocketSanctuaryFurnisher.placeSanctuaryZoneFeatures(level, center, radius, seed, wallTop);
+            PocketSanctuaryFurnisher.placeSanctuaryLamps(level, center, radius);
         }
 
         if (archetype == PocketArchetype.SCAMANDER_SANCTUARY) {
