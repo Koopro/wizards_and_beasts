@@ -24,6 +24,7 @@ import at.koopro.wizardsandbeasts.block.furniture.TallStorageBlock;
 import at.koopro.wizardsandbeasts.block.furniture.TallFurnitureBlock;
 import at.koopro.wizardsandbeasts.block.furniture.GrandfatherClockBlock;
 import at.koopro.wizardsandbeasts.block.furniture.GlowingDecoBlock;
+import at.koopro.wizardsandbeasts.block.furniture.WandRackBlock;
 import net.minecraft.world.item.DyeColor;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -39,6 +40,7 @@ import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -90,6 +92,12 @@ public final class FurnitureBlocks {
                 p -> p.useBlockDescriptionPrefix()));
         NAMES.put(id, "Flying Book");
         return block;
+    }
+
+    private static DeferredBlock<WandRackBlock> wandRack(String boxes, String name) {
+        return block("wand_rack_" + boxes, "Rack of " + name + " Wand Boxes", WandRackBlock::new,
+                () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(2.0f, 3.0f)
+                        .sound(SoundType.WOOD).ignitedByLava());
     }
 
     private static BlockBehaviour.Properties stone(MapColor color) {
@@ -171,6 +179,13 @@ public final class FurnitureBlocks {
     public static final DeferredBlock<ConnectingFurnitureBlock> LIBRARY_BOOKSHELF_SPARSE = block(
             "library_bookshelf_sparse", "Half-Empty Library Bookshelf",
             p -> new ConnectingFurnitureBlock(p, Spec.of("library_bookshelf")), () -> wood(MapColor.COLOR_BROWN));
+    // Ollivanders: racks of wand boxes, each of another age of the shop, and the lamps over them
+    public static final DeferredBlock<WandRackBlock> WAND_RACK_OAK = wandRack("oak", "Oak");
+    public static final DeferredBlock<WandRackBlock> WAND_RACK_OXBLOOD = wandRack("oxblood", "Oxblood");
+    public static final DeferredBlock<WandRackBlock> WAND_RACK_INK = wandRack("ink", "Ink-Blue");
+    public static final DeferredBlock<WandRackBlock> WAND_RACK_LEATHER = wandRack("leather", "Leather");
+    public static final DeferredBlock<LanternBlock> GLOBE_LAMP = block("globe_lamp", "Globe Lamp",
+            LanternBlock::new, () -> metal(15));
     public static final DeferredBlock<LadderBlock> LIBRARY_LADDER = block("library_ladder", "Library Ladder",
             LadderBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LADDER));
     public static final DeferredBlock<FurnitureBlock> READING_ARMCHAIR = block("reading_armchair", "Reading Armchair",

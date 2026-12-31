@@ -1,0 +1,110 @@
+{
+  "variants": {
+    "facing=north": [
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_0",
+        "weight": 4
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_1",
+        "weight": 2
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_2",
+        "weight": 4
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_3",
+        "weight": 2
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_0",
+        "weight": 4,
+        "y": 90
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_1",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_2",
+        "weight": 4,
+        "y": 90
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_3",
+        "weight": 2,
+        "y": 90
+      }
+    ],
+    "facing=south": [
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_0",
+        "weight": 4,
+        "y": 180
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_1",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_2",
+        "weight": 4,
+        "y": 180
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_3",
+        "weight": 2,
+        "y": 180
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_0",
+        "weight": 4,
+        "y": 270
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_1",
+        "weight": 2,
+        "y": 270
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_2",
+        "weight": 4,
+        "y": 270
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_3",
+        "weight": 2,
+        "y": 270
+      }
+    ],
+    "facing=down": [
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_0",
+        "weight": 4,
+        "x": 90
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_1",
+        "weight": 2,
+        "x": 90
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_2",
+        "weight": 4,
+        "x": 90
+      },
+      {
+        "model": "wizards_and_beasts:block/furniture/wand_rack_leather_3",
+        "weight": 2,
+        "x": 90
+      }
+    ]
+  }
+}

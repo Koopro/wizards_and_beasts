@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "wizards_and_beasts:block/furniture/globe_lamp"
+    },
+    "hanging=true": {
+      "model": "wizards_and_beasts:block/furniture/globe_lamp_hanging"
+    }
+  }
+}

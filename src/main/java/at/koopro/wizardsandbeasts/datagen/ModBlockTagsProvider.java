@@ -204,6 +204,10 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 FurnitureBlocks.MAGICAL_WALL_CLOCK.get(),
                 FurnitureBlocks.LIBRARY_BOOKSHELF.get(),
                 FurnitureBlocks.LIBRARY_BOOKSHELF_SPARSE.get(),
+                FurnitureBlocks.WAND_RACK_OAK.get(),
+                FurnitureBlocks.WAND_RACK_OXBLOOD.get(),
+                FurnitureBlocks.WAND_RACK_INK.get(),
+                FurnitureBlocks.WAND_RACK_LEATHER.get(),
                 FurnitureBlocks.LIBRARY_LADDER.get(),
                 FurnitureBlocks.READING_ARMCHAIR.get(),
                 FurnitureBlocks.DESK_GLOBE.get(),
@@ -226,7 +230,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 FurnitureBlocks.APOTHECARY_CABINET.get(), FurnitureBlocks.POTION_RACK.get(), FurnitureBlocks.STORAGE_CRATE.get(),
                 FurnitureBlocks.MINISTRY_LEATHER_CHAIR.get(), FurnitureBlocks.KNOCKTURN_THRONE.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(FurnitureBlocks.MINISTRY_FILING_CABINET.get());
-        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(FurnitureBlocks.WARM_LANTERN.get(), FurnitureBlocks.GREEN_FLAME_LANTERN.get(),
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(FurnitureBlocks.WARM_LANTERN.get(),
+                FurnitureBlocks.GLOBE_LAMP.get(), FurnitureBlocks.GREEN_FLAME_LANTERN.get(),
                 FurnitureBlocks.CANDELABRA.get(), FurnitureBlocks.RUBY_CRYSTAL_CLUSTER.get(),
                 FurnitureBlocks.EMERALD_CRYSTAL_CLUSTER.get(), FurnitureBlocks.SAPPHIRE_CRYSTAL_CLUSTER.get(),
                 FurnitureBlocks.MOONSTONE_CRYSTAL_CLUSTER.get(), FurnitureBlocks.GOLDEN_TROPHY_CUP.get(),
