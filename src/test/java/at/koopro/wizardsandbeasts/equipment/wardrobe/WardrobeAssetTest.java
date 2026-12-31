@@ -91,7 +91,7 @@ class WardrobeAssetTest {
             robe("ministry_robe_chest", "ministry_robe", "ministry_plum"),
             robe("master_mantle_chest", "master_mantle", "master_crimson"),
             robe("school_cape", "school_cape", "school_plain"),
-            robe("travel_cloak", "travel_cloak", "umber"));
+            robe("travel_cloak", "travel_cloak", "cloak_black"));
 
     /** Accessories: neither a skirt nor a cape, so no motion bones to check. */
     private static final java.util.Set<String> ACCESSORIES =
