@@ -168,11 +168,21 @@ final class PocketSanctuaryFurnisher {
                         .setValue(BlockStateProperties.OPEN, false)
                         .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), 3);
 
+        // A tie beam from gable to gable, and a post under it for the ladder to lean on
+        BlockState beam = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
+        for (int dx = -2; dx <= 2; dx++) {
+            level.setBlock(new BlockPos(cx + dx, cy + 4, cz - 1),
+                    beam.setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
+        }
+        for (int y = cy; y <= cy + 3; y++) {
+            level.setBlock(new BlockPos(cx, y, cz - 1), beam, 3);
+        }
+
         // Ladder descending from just below trapdoor down to shed floor
         for (int y = cy; y <= cy + 4; y++) {
             level.setBlock(new BlockPos(cx, y, cz),
                     Blocks.LADDER.defaultBlockState()
-                            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH), 3);
+                            .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), 3);
         }
 
         // Spruce Door on south face — exit trigger (lower at cy, upper at cy+1)
@@ -189,9 +199,8 @@ final class PocketSanctuaryFurnisher {
                         .setValue(BlockStateProperties.DOOR_HINGE, DoorHingeSide.LEFT)
                         .setValue(BlockStateProperties.OPEN, false), 3);
 
-        // Bookshelves × 3 along north interior wall
+        // Bookshelves either side of the post along north interior wall
         level.setBlock(new BlockPos(cx - 1, cy, cz - 1), Blocks.BOOKSHELF.defaultBlockState(), 3);
-        level.setBlock(new BlockPos(cx,     cy, cz - 1), Blocks.BOOKSHELF.defaultBlockState(), 3);
         level.setBlock(new BlockPos(cx + 1, cy, cz - 1), Blocks.BOOKSHELF.defaultBlockState(), 3);
 
         // Crafting Table (NW interior corner)
@@ -212,8 +221,8 @@ final class PocketSanctuaryFurnisher {
         // Flower Pot with Fern (east interior)
         level.setBlock(new BlockPos(cx + 2, cy, cz), Blocks.POTTED_FERN.defaultBlockState(), 3);
 
-        // Hanging Lantern at interior ceiling (cy+3) — warm light
-        level.setBlock(new BlockPos(cx, cy + 3, cz - 1),
+        // Lantern hanging from the tie beam — warm light
+        level.setBlock(new BlockPos(cx + 2, cy + 3, cz - 1),
                 Blocks.LANTERN.defaultBlockState()
                         .setValue(BlockStateProperties.HANGING, true), 3);
     }

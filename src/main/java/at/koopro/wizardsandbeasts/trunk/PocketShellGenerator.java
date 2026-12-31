@@ -129,8 +129,8 @@ final class PocketShellGenerator {
             }
         } else if (archetype.hasRafters()) {
             PocketRafters.place(level, center, radius, wallTop, circular, wall, archetype.ceilingBlock());
-        } else {
-            // Ceiling lights every 4 blocks (shape filter matches floor)
+        } else if (archetype == PocketArchetype.ASTRONOMERS_RETREAT) {
+            // Stars every 4 blocks (shape filter matches floor)
             for (int x = -radius; x <= radius; x += 4) {
                 for (int z = -radius; z <= radius; z += 4) {
                     if (circular && x * x + z * z > radius * radius) continue;
