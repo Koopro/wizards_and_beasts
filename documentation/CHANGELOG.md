@@ -1,6 +1,6 @@
 # Changelog
 
-> **Status:** Live, updated as work lands · last changed 2026-12-30.
+> **Status:** Live, updated as work lands · last changed 2026-12-31.
 
 All notable changes to this project are documented in this file.
 
@@ -24,6 +24,14 @@ All notable changes to this project are documented in this file.
   also appear.
 - **Removed:** powers no source gives: healing by Porlock, Re'em, Sphinx, Qilin and Pukwudgie, spores of the Yeti and Glumbumble, the
   Snallygaster's hexes and fire, the Sea Serpent's strangling, the Hodag's life-draining.
+
+### Nine wandwoods to build with (2026-12-31)
+
+- **Changed:** every wandwood has its own boards, leaves, sapling, door, trapdoor, signs and boats. Elder, willow and yew bark runs up the
+  trunk; it ran around it.
+- **Added:** a shelf and a potted sapling for each of the nine woods.
+- **Fixed:** doors, trapdoors, fences, gates, buttons, pressure plates, signs and boats of wandwood can be crafted. None had a recipe.
+- **Fixed:** wandwood burns, its leaves and saplings go into the composter, and its saplings no longer stand in the way.
 
 ### The warden's eyes, the cell door, duels to the end (2026-12-30)
 

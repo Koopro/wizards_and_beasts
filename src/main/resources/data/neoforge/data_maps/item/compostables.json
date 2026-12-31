@@ -1,0 +1,58 @@
+{
+  "values": {
+    "wizards_and_beasts:ash_leaves": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:ash_sapling": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:blackthorn_leaves": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:blackthorn_sapling": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:elder_leaves": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:elder_sapling": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:hawthorn_leaves": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:hawthorn_sapling": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:holly_leaves": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:holly_sapling": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:rowan_leaves": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:rowan_sapling": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:walnut_leaves": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:walnut_sapling": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:willow_leaves": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:willow_sapling": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:yew_leaves": {
+      "chance": 0.3
+    },
+    "wizards_and_beasts:yew_sapling": {
+      "chance": 0.3
+    }
+  }
+}

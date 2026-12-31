@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_center",
+  "textures": {
+    "all": "wizards_and_beasts:block/holly_shelf",
+    "particle": "wizards_and_beasts:block/stripped_holly_log"
+  }
+}

@@ -660,6 +660,9 @@ public class ModModelProvider extends ModelProvider {
             blockModels.createParticleOnlyBlock(f.wallSign().get(), planks);
             itemModels.generateFlatItem(f.signItem().get(), ModelTemplates.FLAT_ITEM);
             blockModels.createHangingSign(f.wood().strippedLog().get(), f.hangingSign().get(), f.wallHangingSign().get());
+            blockModels.createShelf(f.shelf().get(), f.wood().strippedLog().get());
+            cutout(blockModels).createPlantWithDefaultItem(f.wood().sapling().get(), f.pottedSapling().get(),
+                    BlockModelGenerators.PlantType.NOT_TINTED);
         }
         for (var b : at.koopro.wizardsandbeasts.registry.WoodBoats.ALL) {
             itemModels.generateFlatItem(b.boatItem().get(), ModelTemplates.FLAT_ITEM);
@@ -765,7 +768,6 @@ public class ModModelProvider extends ModelProvider {
         Block slab = woodSet.slab().get();
         Block stairs = woodSet.stairs().get();
         Block leaves = woodSet.leaves().get();
-        Block sapling = woodSet.sapling().get();
 
         blockModels.woodProvider(log).log(log).wood(wood);
         blockModels.woodProvider(strippedLog).log(strippedLog).wood(strippedWood);
@@ -774,7 +776,6 @@ public class ModModelProvider extends ModelProvider {
 
         blockModels.createTrivialBlock(leaves, TexturedModel.LEAVES);
 
-        cutout(blockModels).createCrossBlockWithDefaultItem(sapling, BlockModelGenerators.PlantType.NOT_TINTED);
     }
 
     // --- Prop geometry -------------------------------------------------------------
