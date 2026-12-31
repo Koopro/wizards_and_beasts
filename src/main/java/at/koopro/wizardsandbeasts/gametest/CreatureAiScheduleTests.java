@@ -37,7 +37,7 @@ final class CreatureAiScheduleTests {
                 CreatureAiScheduleTests::flyingChase);
         tests.addAlone("creature_ai_large_flier_still_wanders",
                 "creature AI: a dragon left alone walks or flies somewhere, with no 3D flying path search",
-                CreatureAiScheduleTests::largeFlierWanders, 1300);
+                CreatureAiScheduleTests::largeFlierWanders, WANDER_LIMIT + 100);
         tests.addAlone("creature_ai_camouflage_stays_continuous",
                 "creature AI: a pogrebin is invisible on every tick, though its effect is refreshed only twice a second",
                 CreatureAiScheduleTests::camouflageContinuous);
@@ -165,6 +165,13 @@ final class CreatureAiScheduleTests {
         });
     }
 
+    /**
+     * When a dragon sets off is a roll on every tick, not a schedule: of 300 left alone, half had gone four blocks after
+     * 250 ticks, 99 in 100 after 1031, and the last after 1634 (2026-12-31). A limit of 1200 failed about one run in a
+     * hundred for that alone. A scenario ends as soon as the dragon has gone, so the long limit costs nothing.
+     */
+    private static final int WANDER_LIMIT = 6000;
+
     private static void largeFlierWanders(GameTestHelper helper) {
         CreatureArena arena = CreatureArena.at(helper, Y + 12);
         // Room to stroll: on a strip barely wider than itself a dragon finds nowhere to walk to.
@@ -188,10 +195,12 @@ final class CreatureAiScheduleTests {
                 arena.clear();
                 ground.clear();
                 helper.succeed();
-            } else if (tick[0] > 1200) {
+            } else if (tick[0] > WANDER_LIMIT) {
+                int age = dragon.tickCount;
                 arena.clear();
                 ground.clear();
-                helper.fail("a dragon left alone for a minute never wandered");
+                helper.fail("a dragon left alone for five minutes never wandered (ticked " + age + ", moved "
+                        + dragon.position().subtract(start) + ", on the ground: " + dragon.onGround() + ")");
             }
         });
     }
