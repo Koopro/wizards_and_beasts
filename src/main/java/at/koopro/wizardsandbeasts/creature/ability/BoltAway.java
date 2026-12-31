@@ -14,7 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
@@ -90,7 +90,11 @@ public record BoltAway(double speed, int durationTicks, int cooldownTicks) imple
         @Override
         public void tick() {
             if (mob.getNavigation().isDone()) {
-                Vec3 away = DefaultRandomPos.getPosAway(mob, 14, 6, from);
+                Vec3 away = LandRandomPos.getPosAway(mob, 14, 6, from);
+                if (away == null) {
+                    // In a pen or a room most of the far spots are no ground at all, and it stood still in mid-flight.
+                    away = LandRandomPos.getPosAway(mob, 7, 1, from);
+                }
                 if (away != null) {
                     mob.getNavigation().moveTo(away.x, away.y, away.z, speed);
                 }

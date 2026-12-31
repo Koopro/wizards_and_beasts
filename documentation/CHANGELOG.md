@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Small beasts that keep running (2026-12-31)
+
+- **Fixed:** a struck gnome, imp, Jarvey or Nogtail in a pen or a room could stop in mid-flight and stand there until the fright was
+  over. It now looks for a way out close by when there is none far off.
+
 ### Ten more wand movements (2026-12-31)
 
 - **Added:** Levicorpus and Liberacorpus are jerked up from the wrist, Vulnera Sanentur is traced over the wound, Prior Incantato is laid
