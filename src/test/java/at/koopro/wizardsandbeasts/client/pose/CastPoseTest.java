@@ -100,7 +100,8 @@ class CastPoseTest {
     void everyStrikeThatThrowsSomethingPointsTheWandAtTheTarget() {
         for (CastGesture gesture : List.of(CastGestures.THRUST, CastGestures.SLASH, CastGestures.WAVE, CastGestures.DARK,
                 CastGestures.EXPELLIARMUS, CastGestures.AVADA_KEDAVRA, CastGestures.CRUCIO, CastGestures.SECTUMSEMPRA,
-                CastGestures.RIDDIKULUS, CastGestures.ALOHOMORA, CastGestures.FIENDFYRE)) {
+                CastGestures.RIDDIKULUS, CastGestures.ALOHOMORA, CastGestures.FIENDFYRE, CastGestures.IMPERIO,
+                CastGestures.PETRIFICUS_TOTALUS, CastGestures.TARANTALLEGRA)) {
             var release = gesture.release();
             // Level arm plus the wrist's turn past the arm's line: zero is a wand pointing straight along the look.
             float off = release.castingArm().xRot() + release.wrist().along();
@@ -118,6 +119,25 @@ class CastPoseTest {
                 "the swish must sweep the arm across");
         assertTrue(leviosa.release().castingArm().xRot() < swish.castingArm().xRot() - 15f,
                 "the flick must lift the wand above the swish");
+    }
+
+    /** Book: "an upward flick". The wrist turns further than the arm, or it is the shared lift again. */
+    @Test
+    void levicorpusFlicksUpFromTheWrist() {
+        CastGesture jerk = CastGestures.JERK_UP;
+        assertTrue(jerk.windup().wrist().along() - jerk.release().wrist().along() >= 70f, "the wrist must snap up");
+        assertTrue(jerk.windup().castingArm().xRot() - jerk.release().castingArm().xRot() < 45f, "that is a raised arm");
+    }
+
+    /** Book: Snape traces the wounds. The point must cross them, there and back, while held and after the release. */
+    @Test
+    void vulneraSanenturPassesOverTheWound() {
+        CastGesture trace = CastGestures.VULNERA_SANENTUR;
+        for (float[] sides : new float[][]{{trace.gatherAt(0f).pose().castingArm().yRot(),
+                trace.gatherAt(trace.holdTicks() * 0.35f).pose().castingArm().yRot()},
+                {trace.settleAt(0.6f).pose().castingArm().yRot(), trace.settleAt(0.3f).pose().castingArm().yRot()}}) {
+            assertTrue(sides[0] > 10f && sides[1] < -10f, "the point stayed on one side: " + sides[0] + ", " + sides[1]);
+        }
     }
 
     /** The Patronus circles belong to the hold: the strike is two ticks long and could not show them. */

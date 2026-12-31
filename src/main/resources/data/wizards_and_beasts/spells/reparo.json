@@ -4,6 +4,7 @@
   "category": "utility",
   "cooldownTicks": 80,
   "color": -7798836,
+  "castTiming": { "ticks": 20, "windupEnd": 0.0, "releaseEnd": 0.1 },
   "castType": "self",
   "sound": {
     "id": "wizards_and_beasts:spell_cast_chime",

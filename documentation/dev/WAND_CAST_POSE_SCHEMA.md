@@ -1,6 +1,6 @@
 # Wand cast pose schema
 
-> **Status:** Reference · last changed 2026-12-30. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2026-12-31. Describes the system as designed; where it disagrees with the code, the code wins.
 
 Wand-use animation for **Wizards & Beasts**. Extends
 `PLAYER_POSE_LAYER_SCHEMA.md` — that document's architecture, blend model, bands
@@ -42,13 +42,34 @@ Nothing else.
 **This section is a lore ruling, not a technical one, and it should be read
 before the override roster is chosen.**
 
-The books describe a wand movement exactly once with any specificity: Flitwick's
-**"swish and flick"** for Wingardium Leviosa (*Philosopher's Stone*, ch. 10,
-"Hallowe'en"). *Prisoner of Azkaban* ch. 7 has Lupin drilling the Riddikulus wand
+The books describe one wand movement in detail: Flitwick's **"swish and flick"** for Wingardium Leviosa
+(*Philosopher's Stone*, ch. 10, "Hallowe'en"). *Prisoner of Azkaban* ch. 7 has Lupin drilling the Riddikulus wand
 movement without ever describing what it is.
 
+Corrected 2026-12-31: it is not the only one. The books also say in passing what the wand does for these. Read as quoted or
+cited on the Harry Potter Wiki, not checked against the books themselves:
+
+| Spell | What the wand does | Where | In the mod |
+|---|---|---|---|
+| [Levicorpus](https://harrypotter.fandom.com/wiki/Levicorpus) | "an upward flick" | HBP 12 | gesture |
+| [Liberacorpus](https://harrypotter.fandom.com/wiki/Liberacorpus) | "he jerked his wand upwards" | OotP 28 | gesture |
+| [Vulnera Sanentur](https://harrypotter.fandom.com/wiki/Vulnera_Sanentur) | "traced it over the deep wounds" | HBP 24 | gesture |
+| [Prior Incantato](https://harrypotter.fandom.com/wiki/Prior_Incantato) | point held to the other wand's | GoF 9 | gesture |
+| [Reparo](https://harrypotter.fandom.com/wiki/Mending_Charm) | "one identical sweeping motion" | HBP 4 | gesture |
+| [Imperio](https://harrypotter.fandom.com/wiki/Imperius_Curse) | leads the spider about | GoF 14 | gesture |
+| [Depulso](https://harrypotter.fandom.com/wiki/Banishing_Charm) | "a sweep of his wand" | GoF | shared wave |
+| [Aparecium](https://harrypotter.fandom.com/wiki/Revealing_Charm) | "tapped the diary three times" | CoS | spell not castable yet |
+| [Flagrate](https://harrypotter.fandom.com/wiki/Flagrate) | "drew with her wand in midair", a fiery X | OotP | spell not castable yet |
+| [Point Me](https://harrypotter.fandom.com/wiki/Four-Point_Spell) | wand flat in the hand | GoF 31 | spell not castable yet |
+| [Protective enchantments](https://harrypotter.fandom.com/wiki/Protego_totalum) | wand raised, walking "in a wide circle" | DH | spells not castable yet |
+
+Games draw a figure for most spells, and different games draw different ones for the same spell: Pottermore's for
+[Nox](https://harrypotter.fandom.com/wiki/Nox), [Petrificus Totalus](https://harrypotter.fandom.com/wiki/Petrificus_Totalus)
+and [Tarantallegra](https://harrypotter.fandom.com/wiki/Tarantallegra) are the ones followed here. The film textbook's
+two flicks for Lumos Maxima are described [here](https://harrypotter.fandom.com/wiki/Lumos_Maxima).
+
 Everything else in popular circulation — the Patronus sweep, the Expelliarmus
-slash, the Unforgivables' gestures — is **film choreography or video-game
+slash, most of the Unforgivables' gestures — is **film choreography or video-game
 invention**: tier 4–5 in the project's canon hierarchy, below the books and
 companion texts.
 
@@ -56,7 +77,7 @@ Consequences:
 
 - Per-spell clips would make this project the author of ~30 fan-canon wand
   movements. D1's category-default structure exists specifically to avoid that.
-- Any override clip beyond Wingardium Leviosa is **acknowledged extrapolation**.
+- Any override clip beyond the movements in the table is **acknowledged extrapolation**.
   That is a legitimate choice for a game, but it is a choice, and it is recorded
   here rather than presented as canon.
 - Where a film gesture is adopted, the binding entry names the film as its

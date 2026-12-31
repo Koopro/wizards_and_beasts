@@ -3,6 +3,7 @@
   "category": "utility",
   "cooldownTicks": 200,
   "color": -997296,
+  "castTiming": { "ticks": 18, "windupEnd": 0.0, "releaseEnd": 0.111 },
   "castType": "self",
   "canonTier": "books",
   "relation": "base",

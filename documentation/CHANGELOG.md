@@ -1,10 +1,18 @@
 # Changelog
 
-> **Status:** Live, updated as work lands · last changed 2026-12-30.
+> **Status:** Live, updated as work lands · last changed 2026-12-31.
 
 All notable changes to this project are documented in this file.
 
 ## [Unreleased]
+
+### Ten more wand movements (2026-12-31)
+
+- **Added:** Levicorpus and Liberacorpus are jerked up from the wrist, Vulnera Sanentur is traced over the wound, Prior Incantato is laid
+  against the wand in the free hand, Reparo sweeps across the room and Imperio leads its victim, as the books tell it.
+- **Added:** Lumos Maxima takes two flicks, as in the film. Nox, Petrificus Totalus and Tarantallegra follow the figures the games
+  draw. The revealing charms are this mod's own.
+- **Changed:** Depulso is sent with a sweep of the wand instead of a thrust.
 
 ### The warden's eyes, the cell door, duels to the end (2026-12-30)
 

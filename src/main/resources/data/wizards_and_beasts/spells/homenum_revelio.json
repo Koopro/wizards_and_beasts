@@ -4,6 +4,7 @@
   "category": "utility",
   "cooldownTicks": 200,
   "color": -1512206,
+  "castTiming": { "ticks": 18, "windupEnd": 0.0, "releaseEnd": 0.111 },
   "castType": "self",
   "range": 24.0,
   "sound": {

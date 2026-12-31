@@ -18,10 +18,10 @@ import java.util.Map;
 /**
  * The wand movements, and which spell plays which.
  *
- * <p>Six shared movements carry most spells and ten well-known spells have their own (chosen 2026-12-30). Film duelling
- * works that way: its choreographer drilled a small vocabulary of attacks and blocks, not one move per spell. The books
- * describe one movement, Wingardium Leviosa's swish and flick; every other one here comes from a film or a game or is
- * invented, and says so ({@code WAND_CAST_POSE_SCHEMA} §3).
+ * <p>Six shared movements carry most spells and twenty have their own (chosen 2026-12-30). Film duelling works that way:
+ * its choreographer drilled a small vocabulary of attacks and blocks, not one move per spell. The books describe a
+ * handful, Wingardium Leviosa's swish and flick the best known; the others here come from a film or a game or are
+ * invented, and each says which ({@code WAND_CAST_POSE_SCHEMA} §3).
  *
  * <p>Angles are {@link CastPoseConstants}' convention, written for a right-handed caster.
  */
@@ -242,6 +242,164 @@ public final class CastGestures {
                     fp(-0.18f, 0.02f, 0.22f, 10f, 6f, 10f))),
             5);
 
+    // ── ten more (2026-12-31), each with a source where there is one ──────────
+
+    /**
+     * Levicorpus' "upward flick" (<i>Half-Blood Prince</i> ch. 12) and the wand James jerks upwards to let Snape down
+     * (<i>Order of the Phoenix</i> ch. 28), {@code book}. The arm hardly travels: the wrist does it, where the
+     * {@link #LIFT} raises the whole arm.
+     */
+    public static final CastGesture JERK_UP = new CastGesture(List.of(),
+            key(0f, pose(-58f, 0f, 0f).chest(4f, 4f).head(3f).aim(0.6f).wrist(104f, 0f),
+                    fp(-0.10f, -0.08f, 0.20f, 18f, 5f, 0f)),
+            List.of(key(1f, pose(-96f, -2f, 0f).chest(-3f, -4f).head(-5f).aim(0.5f).wrist(26f, 0f),
+                    fp(-0.14f, 0.26f, 0.14f, -26f, 5f, 0f))),
+            List.of(key(0.2f, pose(-112f, -2f, 0f).chest(-5f, -5f).head(-9f).aim(0.4f).wrist(8f, 0f),
+                            fp(-0.14f, 0.36f, 0.08f, -38f, 5f, 0f)),
+                    key(0.5f, pose(-98f, -2f, 0f).chest(-3f, -4f).head(-6f).aim(0.4f).wrist(28f, 0f),
+                            fp(-0.13f, 0.24f, 0.10f, -22f, 4f, 0f))),
+            5);
+
+    /**
+     * Vulnera Sanentur: Snape "traced it over the deep wounds" (<i>Half-Blood Prince</i> ch. 24), {@code book}. Bent
+     * over the hurt, the point passes slowly from side to side, the free hand held over it.
+     */
+    public static final CastGesture VULNERA_SANENTUR = new CastGesture(
+            List.of(key(0f, pose(-62f, 24f, 0f).chest(8f, 10f).head(8f).aim(0.8f).wrist(98f, 0f).off(-50f, 14f, 0f, 0.6f),
+                            fp(0.16f, 0.02f, 0.16f, 14f, -14f, 0f)),
+                    key(0.35f, pose(-64f, -26f, 0f).chest(10f, -10f).head(9f).aim(0.8f).wrist(98f, 0f).off(-54f, 14f, 0f, 0.8f),
+                            fp(-0.36f, 0.04f, 0.18f, 14f, 16f, 12f)),
+                    key(0.7f, pose(-62f, 18f, 0f).chest(10f, 8f).head(9f).aim(0.8f).wrist(98f, 0f).off(-56f, 14f, 0f, 0.8f),
+                            fp(0.10f, 0.02f, 0.18f, 14f, -10f, 0f))),
+            key(0f, pose(-64f, -4f, 0f).chest(10f, 0f).head(9f).aim(0.8f).wrist(98f, 0f).off(-56f, 14f, 0f, 0.8f),
+                    fp(-0.12f, 0.04f, 0.18f, 14f, 4f, 0f)),
+            List.of(key(1f, pose(-74f, 12f, 0f).chest(8f, 6f).head(8f).aim(0.9f).wrist(96f, 0f).off(-64f, 14f, 0f, 0.9f),
+                    fp(0.04f, 0.10f, 0.26f, 10f, -6f, 0f))),
+            List.of(key(0.3f, pose(-70f, -26f, 0f).chest(9f, -10f).head(9f).aim(0.9f).wrist(98f, 0f).off(-64f, 14f, 0f, 0.9f),
+                            fp(-0.38f, 0.08f, 0.24f, 12f, 16f, 12f)),
+                    key(0.6f, pose(-68f, 18f, 0f).chest(9f, 8f).head(9f).aim(0.9f).wrist(98f, 0f).off(-62f, 14f, 0f, 0.8f),
+                            fp(0.10f, 0.06f, 0.22f, 12f, -10f, 0f))),
+            16);
+
+    /**
+     * Prior Incantato: the point is laid against the other wand's (<i>Goblet of Fire</i> ch. 9), {@code book}. The free
+     * hand stands for whoever holds that wand.
+     */
+    public static final CastGesture PRIOR_INCANTATO = new CastGesture(List.of(),
+            key(0f, pose(-70f, 26f, 0f).chest(3f, 14f).head(6f).aim(0.5f).wrist(92f, 20f).off(-78f, 10f, 0f, 1f),
+                    fp(0.14f, 0.06f, 0.02f, 4f, -10f, 0f)),
+            List.of(key(1f, pose(-78f, -20f, 0f).chest(4f, -4f).head(8f).aim(0.5f).wrist(90f, 30f).off(-80f, 22f, 0f, 1f),
+                    fp(-0.26f, 0.16f, 0.24f, 4f, 24f, 8f))),
+            List.of(key(0.45f, pose(-80f, -20f, 0f).chest(4f, -4f).head(8f).aim(0.5f).wrist(86f, 30f).off(-82f, 22f, 0f, 1f),
+                            fp(-0.26f, 0.17f, 0.24f, 2f, 24f, 8f)),
+                    key(0.75f, pose(-88f, 2f, 0f).chest(1f, 4f).head(2f).aim(0.5f).wrist(56f, 6f).off(-70f, 14f, 0f, 0.7f),
+                            fp(-0.04f, 0.20f, 0.10f, -14f, 6f, 0f))),
+            5);
+
+    /**
+     * Imperio: the wand finds its victim, then leads it, as the false Moody led his spider with the wand
+     * (<i>Goblet of Fire</i> ch. 14). {@code book} for the leading, {@code invented} for its shape.
+     */
+    public static final CastGesture IMPERIO = new CastGesture(List.of(),
+            key(0f, pose(-84f, 20f, 0f).chest(0f, 16f).head(6f).aim(0.8f).wrist(66f, 0f),
+                    fp(0.10f, 0.10f, 0.02f, -12f, -8f, 0f)),
+            List.of(key(1f, pose(-90f, -4f, 0f).chest(2f, -6f).head(6f).aim(1f).wrist(92f, 0f),
+                    fp(-0.14f, 0.22f, 0.30f, 4f, 6f, 10f))),
+            List.of(key(0.3f, pose(-106f, -22f, 0f).chest(1f, -12f).head(4f).aim(1f).wrist(66f, 0f),
+                            fp(-0.34f, 0.32f, 0.22f, -12f, 14f, 10f)),
+                    key(0.6f, pose(-90f, 22f, 0f).chest(2f, 8f).head(5f).aim(1f).wrist(84f, 0f),
+                            fp(0.10f, 0.20f, 0.24f, 2f, -10f, -8f))),
+            5);
+
+    /**
+     * Reparo: two wizards mend a wrecked room with "one identical sweeping motion" (<i>Half-Blood Prince</i> ch. 4),
+     * {@code book}: right across the room, and back to where the pieces meet ({@code invented}).
+     */
+    public static final CastGesture REPARO = new CastGesture(List.of(),
+            key(0f, pose(-66f, 54f, 0f).chest(0f, 28f).head(3f).aim(0.6f).wrist(88f, 0f),
+                    fp(0.12f, 0.08f, 0.10f, 6f, -14f, -14f)),
+            List.of(key(1f, pose(-88f, 16f, 0f).chest(0f, 8f).aim(0.8f).wrist(88f, 0f),
+                    fp(0.04f, 0.16f, 0.24f, 4f, -6f, 0f))),
+            List.of(key(0.28f, pose(-104f, -40f, 0f).chest(-2f, -24f).head(-3f).aim(0.7f).wrist(80f, 0f),
+                            fp(-0.50f, 0.28f, 0.14f, -4f, 26f, 26f)),
+                    key(0.55f, pose(-116f, 0f, 0f).chest(-3f, 0f).head(-4f).aim(0.6f).wrist(62f, 0f),
+                            fp(-0.12f, 0.34f, 0.14f, -16f, 4f, 0f)),
+                    key(0.75f, pose(-80f, 0f, 0f).chest(2f, 0f).head(2f).aim(0.8f).wrist(94f, 0f),
+                            fp(-0.12f, 0.10f, 0.26f, 6f, 5f, 0f))),
+            5);
+
+    /**
+     * Lumos Maxima: flick, draw back, flick again, as the textbook Harry practises from has it (<i>Prisoner of
+     * Azkaban</i>, the film). {@code film}.
+     */
+    public static final CastGesture LUMOS_MAXIMA = new CastGesture(
+            List.of(key(0f, pose(-64f, 6f, 0f).chest(0f, 6f).aim(0.4f).wrist(74f, 0f), fp(0.02f, 0.02f, 0.04f, -4f, 0f, 0f)),
+                    key(0.35f, pose(-92f, -2f, 0f).chest(2f, -6f).aim(0.4f).wrist(98f, 0f),
+                            fp(-0.12f, 0.18f, 0.28f, 10f, 5f, 0f))),
+            key(0f, pose(-142f, 14f, 0f).chest(-5f, 20f).head(-5f).wrist(44f, 0f).off(-40f, -6f, 0f, 0.6f),
+                    fp(0.08f, 0.26f, -0.16f, -30f, -6f, 0f)),
+            List.of(key(1f, pose(-116f, -4f, 0f).chest(-2f, -8f).head(-6f).aim(0.4f).wrist(86f, 0f).off(20f, 0f, -10f, 0.7f),
+                    fp(-0.14f, 0.36f, 0.34f, -4f, 5f, 12f))),
+            List.of(key(0.5f, pose(-122f, -4f, 0f).chest(-3f, -6f).head(-8f).aim(0.4f).wrist(82f, 0f).off(14f, 0f, -8f, 0.6f),
+                    fp(-0.14f, 0.36f, 0.28f, -8f, 5f, 8f))),
+            10);
+
+    /** Nox: the raised point curls over and down, the hook the games draw for it, and the light goes. {@code game}. */
+    public static final CastGesture NOX = new CastGesture(List.of(),
+            key(0f, pose(-100f, 12f, 0f).chest(-1f, 6f).head(-3f).aim(0.3f).wrist(34f, 0f),
+                    fp(0.02f, 0.22f, 0.04f, -18f, -2f, 0f)),
+            List.of(key(1f, pose(-82f, -16f, 0f).chest(2f, -6f).head(3f).aim(0.3f).wrist(100f, 0f),
+                    fp(-0.26f, 0.14f, 0.18f, 14f, 12f, 16f))),
+            List.of(key(0.35f, pose(-46f, -24f, 0f).chest(4f, -8f).head(5f).aim(0.2f).wrist(116f, 0f),
+                    fp(-0.30f, -0.12f, 0.14f, 28f, 12f, 20f))),
+            5);
+
+    /**
+     * Petrificus Totalus: up out of a hook, along a level line and off its end, as the games draw it, {@code game}. The
+     * free arm goes stiff at the side like the victim's, {@code invented}.
+     */
+    public static final CastGesture PETRIFICUS_TOTALUS = new CastGesture(List.of(),
+            key(0f, pose(-52f, -44f, 0f).chest(3f, -22f).head(3f).aim(0.6f).wrist(96f, 0f),
+                    fp(-0.44f, -0.04f, 0.08f, 10f, 20f, 26f)),
+            List.of(key(1f, pose(-90f, -6f, 0f).chest(0f, 0f).aim(1f).wrist(92f, 0f).off(0f, 0f, 0f, 1f),
+                    fp(-0.16f, 0.24f, 0.32f, 4f, 8f, 10f))),
+            List.of(key(0.3f, pose(-90f, 36f, 0f).chest(-2f, 10f).aim(1f).wrist(90f, 0f).off(0f, 0f, 0f, 1f),
+                            fp(0.16f, 0.24f, 0.24f, 4f, -16f, -8f)),
+                    key(0.6f, pose(-50f, 36f, 0f).chest(0f, 8f).aim(0.6f).wrist(92f, 0f).off(0f, 0f, 0f, 1f),
+                            fp(0.16f, -0.06f, 0.18f, 16f, -14f, -8f))),
+            5);
+
+    /** Tarantallegra: the point hops like the legs it is about to set dancing, the figure the games draw. {@code game}. */
+    public static final CastGesture TARANTALLEGRA = new CastGesture(List.of(),
+            key(0f, pose(-62f, 24f, 0f).chest(0f, 16f).head(4f).aim(0.6f).wrist(84f, 0f),
+                    fp(0.14f, -0.04f, 0.04f, 6f, -10f, 0f)),
+            List.of(key(1f, pose(-88f, 10f, 0f).chest(0f, 6f).head(4f).aim(1f).wrist(94f, 0f),
+                    fp(0.00f, 0.22f, 0.30f, 6f, 0f, 0f))),
+            List.of(key(0.18f, pose(-68f, 16f, 0f).chest(2f, 8f).head(5f).aim(1f).wrist(98f, 0f),
+                            fp(0.06f, 0.02f, 0.28f, 12f, -6f, -10f)),
+                    key(0.36f, pose(-100f, 4f, 0f).chest(0f, 0f).head(2f).aim(1f).wrist(84f, 0f),
+                            fp(-0.10f, 0.28f, 0.26f, -4f, 4f, 0f)),
+                    key(0.54f, pose(-100f, -16f, 0f).chest(0f, -6f).head(2f).aim(1f).wrist(84f, 0f),
+                            fp(-0.28f, 0.28f, 0.26f, -4f, 12f, 8f)),
+                    key(0.74f, pose(-66f, -22f, 0f).chest(2f, -8f).head(5f).aim(0.8f).wrist(98f, 0f),
+                            fp(-0.34f, 0.00f, 0.22f, 12f, 14f, 14f))),
+            5);
+
+    /**
+     * The revealing charms: wand before the brow, then drawn aside with both hands, as one opens a curtain, while the
+     * look goes round. {@code invented}; the games draw a different figure for each of them.
+     */
+    public static final CastGesture REVEAL = new CastGesture(List.of(),
+            key(0f, pose(-104f, -38f, 0f).chest(2f, -8f).head(6f).aim(0.4f).wrist(10f, 0f).off(-96f, 34f, 0f, 1f),
+                    fp(-0.36f, 0.16f, -0.02f, -8f, 0f, 14f)),
+            List.of(key(1f, pose(-92f, 2f, 0f).chest(0f, 4f).head(0f).aim(0.6f).wrist(60f, 0f).off(-90f, 0f, 0f, 1f),
+                    fp(-0.10f, 0.22f, 0.20f, -4f, 0f, 0f))),
+            List.of(key(0.3f, pose(-84f, 48f, 0f).chest(-4f, 8f).head(-4f).aim(0.6f).wrist(84f, 0f).off(-82f, -46f, 0f, 1f),
+                            fp(0.24f, 0.18f, 0.16f, 2f, -24f, -10f)),
+                    key(0.6f, pose(-74f, 52f, 0f).chest(-4f, 10f).head(-3f).aim(0.6f).wrist(88f, 0f).off(-72f, -50f, 0f, 0.9f),
+                            fp(0.26f, 0.12f, 0.14f, 4f, -26f, -10f))),
+            5);
+
     // ── which spell plays which ──────────────────────────────────────────────
 
     private static final Map<String, CastGesture> BY_SPELL = Map.ofEntries(
@@ -255,12 +413,24 @@ public final class CastGestures {
             Map.entry("alohomora", ALOHOMORA),
             Map.entry("fiendfyre", FIENDFYRE),
             Map.entry("arresto_momentum", ARRESTO_MOMENTUM),
+            Map.entry("levicorpus", JERK_UP),
+            Map.entry("liberacorpus", JERK_UP),
+            Map.entry("vulnera_sanentur", VULNERA_SANENTUR),
+            Map.entry("prior_incantato", PRIOR_INCANTATO),
+            Map.entry("imperio", IMPERIO),
+            Map.entry("reparo", REPARO),
+            Map.entry("lumos_maxima", LUMOS_MAXIMA),
+            Map.entry("nox", NOX),
+            Map.entry("petrificus_totalus", PETRIFICUS_TOTALUS),
+            Map.entry("tarantallegra", TARANTALLEGRA),
+            Map.entry("revelio", REVEAL),
+            Map.entry("homenum_revelio", REVEAL),
+            Map.entry("appare_vestigium", REVEAL),
             // Everything below shares one of the six, where its category's own is not the fitting one.
             Map.entry("diffindo", SLASH),
             Map.entry("everte_statum", SLASH),
             Map.entry("confringo", SLASH),
             Map.entry("accio", PULL),
-            Map.entry("liberacorpus", PULL),
             Map.entry("finite_incantatem", PARRY),
             Map.entry("colloportus", PARRY),
             Map.entry("incendio", WAVE),
@@ -269,11 +439,10 @@ public final class CastGestures {
             Map.entry("engorgio", LIFT),
             Map.entry("reducio", THRUST),
             Map.entry("lumos", LIFT),
-            Map.entry("lumos_maxima", LIFT),
-            Map.entry("levicorpus", LIFT),
             Map.entry("rennervate", LIFT),
-            Map.entry("episkey", WAVE),
-            Map.entry("vulnera_sanentur", WAVE));
+            // Flitwick banishes a cushion "with a sweep of his wand" (Goblet of Fire).
+            Map.entry("depulso", WAVE),
+            Map.entry("episkey", WAVE));
 
     /**
      * The movement a cast plays: the spell's own entry, else its category's, else the thrust. The category is read from

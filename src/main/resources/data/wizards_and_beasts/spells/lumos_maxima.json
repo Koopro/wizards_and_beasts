@@ -5,6 +5,7 @@
   "cooldownTicks": 300,
   "color": -2344,
   "baseEffectDurationTicks": 200,
+  "castTiming": { "ticks": 16, "windupEnd": 0.0, "releaseEnd": 0.125 },
   "castType": "self",
   "sound": {
     "id": "wizards_and_beasts:spell_cast_lumos",

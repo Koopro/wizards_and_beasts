@@ -1,11 +1,14 @@
 package at.koopro.wizardsandbeasts.client.pose;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import at.koopro.wizardsandbeasts.network.spell.SpellCastAnimationS2CPayload;
 import at.koopro.wizardsandbeasts.pose.PlayerGesture;
 import at.koopro.wizardsandbeasts.spell.core.SpellCategory;
 import net.minecraft.world.entity.HumanoidArm;
 import org.junit.jupiter.api.Test;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -39,8 +42,33 @@ class WandGestureTest {
     void everyAssignedSpellExists() {
         for (String path : CastGestures.assigned().keySet()) {
             boolean json = getClass().getResource("/data/wizards_and_beasts/spells/" + path + ".json") != null;
-            assertTrue(json || Set.of("expecto_patronum", "avada_kedavra", "fiendfyre").contains(path), path);
+            assertTrue(json || Set.of("expecto_patronum", "avada_kedavra", "fiendfyre", "imperio").contains(path), path);
         }
+    }
+
+    /**
+     * A spell's own timing may only stretch what follows the strike: the hold was the wind-up, and the spell leaves two
+     * ticks in, whatever its JSON says.
+     */
+    @Test
+    void aSpellsOwnTimingStillStrikesWhenTheSpellLeaves() throws Exception {
+        int timed = 0;
+        for (String path : CastGestures.assigned().keySet()) {
+            var resource = getClass().getResource("/data/wizards_and_beasts/spells/" + path + ".json");
+            if (resource == null) {
+                continue;
+            }
+            JsonObject json = JsonParser.parseString(
+                    new String(resource.openStream().readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!json.has("castTiming")) {
+                continue;
+            }
+            JsonObject timing = json.getAsJsonObject("castTiming");
+            assertEquals(0f, timing.get("windupEnd").getAsFloat(), path);
+            assertEquals(2f, timing.get("releaseEnd").getAsFloat() * timing.get("ticks").getAsInt(), 0.05f, path);
+            timed++;
+        }
+        assertTrue(timed > 0, "no timed spell was found, so nothing was checked");
     }
 
     @Test

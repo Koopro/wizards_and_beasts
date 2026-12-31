@@ -12,6 +12,7 @@
   },
   "projectileSpeed": 1.8,
   "projectileSpread": 0.04,
+  "castTiming": { "ticks": 16, "windupEnd": 0.0, "releaseEnd": 0.125 },
   "castType": "projectile",
   "requirement": {
     "type": "none"

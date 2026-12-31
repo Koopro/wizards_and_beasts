@@ -57,16 +57,16 @@ Every pose eases in and out:
 | Casting from a broom | Free hand stays on the broom handle, less twist | cast payload + ride data |
 | Key `I` (Inspect Wand) | Wand raised before the eyes and turned along its length; free hand steadies the tip | gesture `wand_inspect` |
 
-Shared gestures (`CastGestures`, chosen 2026-12-30: six movements for most spells, ten spells with their own):
+Shared gestures (`CastGestures`, chosen 2026-12-30: six movements for most spells, twenty gestures of single spells):
 
 | Gesture | Look | Spells | Source label |
 |---|---|---|---|
 | THRUST | Drawn back at the ribs, driven straight out | COMBAT default, Confundo, Reducio | film |
 | SLASH | Over the shoulder, down across the body | Diffindo, Everte Statum, Confringo | film |
-| PULL | Points, then snaps back over the shoulder | Accio, Liberacorpus | invented |
+| PULL | Points, then snaps back over the shoulder | Accio | invented |
 | PARRY | Wand upright, free hand braced, pushed out | DEFENSE default (Protego), Finite, Colloportus | film, free hand invented |
-| WAVE | Level sweep from the wand side across | UTILITY default, Aguamenti, Incendio, Glacius, healing | game for water, else invented |
-| LIFT | From the hip to over the brow, head following | Lumos, Lumos Maxima, Levicorpus, Rennervate, Engorgio | invented |
+| WAVE | Level sweep from the wand side across | UTILITY default, Aguamenti, Incendio, Glacius, Depulso, Episkey | game for water, else invented |
+| LIFT | From the hip to over the brow, head following | Lumos, Rennervate, Engorgio | invented |
 | DARK | Low at the hip, whipped up from below | DARK_ARTS default | invented |
 
 Spells with their own gesture:
@@ -83,6 +83,19 @@ Spells with their own gesture:
 | Fiendfyre | Circle overhead while held, then thrown out | invented |
 | Arresto Momentum | Wand high, pressed slowly down | invented |
 | Alohomora | The point goes in and turns like a key | invented |
+| Levicorpus, Liberacorpus | The point low, then jerked up from the wrist | book (HBP 12, OotP 28) |
+| Vulnera Sanentur | Bent over the wound, the point passing slowly across it, there and back | book (HBP 24) |
+| Prior Incantato | Free hand holds the other wand out, the point is laid against it | book (GoF 9) |
+| Imperio | Finds the victim, then leads it up and across | book for the leading (GoF 14), shape invented |
+| Reparo | One sweep across the room, and back to the middle | book for the sweep (HBP 4), the way back invented |
+| Lumos Maxima | Flick, draw back, flick again | film (Prisoner of Azkaban) |
+| Nox | The raised point curls over and down | game |
+| Petrificus Totalus | Up out of a hook, along a level line, off its end; free arm stiff | game, free arm invented |
+| Tarantallegra | The point hops like dancing legs | game |
+| Revelio, Homenum Revelio, Appare Vestigium | Wand before the brow, then drawn aside with both hands | invented |
+
+A gesture whose follow-through is longer than half a second needs `castTiming` in the spell's JSON. Keep `windupEnd` at 0
+and `releaseEnd` at two ticks' share, or the strike no longer lands with the spell.
 
 The player model has no wrist, so the turn of the hand is applied to the drawn wand: `CastPose.wrist`, read by
 `WandRenderer`. First person plays the same keys (`FirstPersonPose`), sideways path and roll included.

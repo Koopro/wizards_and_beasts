@@ -3,6 +3,7 @@
   "category": "utility",
   "cooldownTicks": 100,
   "color": -86,
+  "castTiming": { "ticks": 18, "windupEnd": 0.0, "releaseEnd": 0.111 },
   "castType": "self",
   "range": 14.0,
   "baseEffectDurationTicks": 140,
