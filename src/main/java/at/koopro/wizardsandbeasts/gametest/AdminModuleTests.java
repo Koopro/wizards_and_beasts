@@ -63,6 +63,34 @@ public final class AdminModuleTests {
         tests.add("admin_module_flags_and_gates",
                 "admin modules: every module has a switch with the right apply mode; the gates the dependency graph cites behave as it says",
                 AdminModuleTests::flagsAndGates);
+        tests.addAlone("module_switches_go_back_to_the_stored_state",
+                "a module a scenario leased or switched goes back to what the world has stored, PREVIEW included",
+                AdminModuleTests::switchesGoBack);
+    }
+
+    /** Both modules are only put into the cache; the store is what they have to come back to. */
+    private static void switchesGoBack(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        Map<Module, ModuleState> saved = saved(server);
+        try {
+            set(server, Module.AZKABAN, ModuleState.PREVIEW);
+            Runnable azkaban = WizardTestSupport.leaseModule(Module.AZKABAN);
+            ModuleManager.overrideCached(Module.AZKABAN, ModuleState.DISABLED);
+            azkaban.run();
+            check(helper, ModuleManager.state(Module.AZKABAN) == ModuleState.PREVIEW,
+                    () -> "switched off under a lease, Azkaban came back as " + ModuleManager.state(Module.AZKABAN));
+
+            set(server, Module.KNIGHT_BUS, ModuleState.DISABLED);
+            Runnable bus = WizardTestSupport.leaseModule(Module.KNIGHT_BUS);
+            WizardTestSupport.restoreModule(Module.KNIGHT_BUS);
+            check(helper, ModuleManager.isEnabled(Module.KNIGHT_BUS), () -> "a restore took the module from a lease");
+            bus.run();
+            check(helper, ModuleManager.state(Module.KNIGHT_BUS) == ModuleState.DISABLED,
+                    () -> "after its lease the Knight Bus is " + ModuleManager.state(Module.KNIGHT_BUS));
+            helper.succeed();
+        } finally {
+            restore(server, saved);
+        }
     }
 
     private static <T> T quietly(Supplier<T> body) {

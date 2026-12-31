@@ -8,6 +8,7 @@ import at.koopro.wizardsandbeasts.ministry.MinistryRecords;
 import at.koopro.wizardsandbeasts.ministry.law.MagicalOffence;
 import at.koopro.wizardsandbeasts.ministry.law.Poaching;
 import at.koopro.wizardsandbeasts.module.Module;
+import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -48,6 +49,9 @@ public final class PoachingTests {
 
     private static void filedWhenSeen(GameTestHelper helper) {
         Runnable ministry = WizardTestSupport.leaseModule(Module.MINISTRY);
+        // Nothing may stand between the official and the hunter: an earlier scenario's room left here hid the killing.
+        WizardTestSupport.forceChunks(helper, new BlockPos(0, 0, 0), new BlockPos(4, 2, 4));
+        WizardTestSupport.openTheSky(helper, new BlockPos(0, 1, 0), new BlockPos(4, 1, 4));
         ServerPlayer hunter = player(helper, "UnicornHunter");
         // Batches reuse coordinates, and a failed scenario elsewhere can leave an official behind, saved with its chunk
         // (two goblin tellers of age 0 watched this one, full suite 2026-12-09). This scenario runs alone: any official
@@ -83,7 +87,10 @@ public final class PoachingTests {
                     helper.absolutePos(new BlockPos(2, 1, 2)), EntitySpawnReason.COMMAND);
             check(helper, official != null, () -> "setup: no official to watch");
             official.setNoAi(true);
-            check(helper, Poaching.check(hunter, unicorn), () -> "an official watched a unicorn killed and saw nothing");
+            Mob watcher = official;
+            check(helper, Poaching.check(hunter, unicorn), () -> "an official watched a unicorn killed and saw nothing"
+                    + " (found: " + !helper.getLevel().getEntitiesOfClass(Mob.class, watcher.getBoundingBox(), e -> e == watcher).isEmpty()
+                    + ", clear sight: " + watcher.hasLineOfSight(hunter) + ", Ministry on: " + ModuleManager.isEnabled(Module.MINISTRY) + ")");
             check(helper, MinistryRecords.get(hunter).offenceCount(MagicalOffence.POACHING) == 1,
                     () -> "the poaching was not filed");
             unicorn.discard();

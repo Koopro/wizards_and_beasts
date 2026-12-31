@@ -86,7 +86,7 @@ public final class CanonRulingTests {
 
     private static void unforgivableNeedsAPerson(GameTestHelper helper) {
         ServerPlayer caster = player(helper, "CursingWizard", GameType.SURVIVAL);
-        boolean wasOn = ModuleManager.isEnabled(Module.MINISTRY);
+        ModuleState was = ModuleManager.state(Module.MINISTRY);
         ModuleManager.overrideCached(Module.MINISTRY, ModuleState.ENABLED);
         try {
             var cow = helper.spawn(EntityType.COW, new BlockPos(2, 1, 0));
@@ -108,9 +108,7 @@ public final class CanonRulingTests {
             data.forgetDarkActs(caster.getUUID());
             helper.succeed();
         } finally {
-            if (!wasOn) {
-                ModuleManager.overrideCached(Module.MINISTRY, ModuleState.DISABLED);
-            }
+            ModuleManager.overrideCached(Module.MINISTRY, was);
             WizardTestSupport.retire(helper, caster);
         }
     }
