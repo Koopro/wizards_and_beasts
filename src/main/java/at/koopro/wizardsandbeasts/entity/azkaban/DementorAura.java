@@ -1,6 +1,11 @@
 package at.koopro.wizardsandbeasts.entity.azkaban;
 
+import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.entity.spell.PatronusEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.npc.Npc;
@@ -26,6 +31,13 @@ import net.minecraft.world.entity.raid.Raider;
  * effect lasts {@link #CHILL_TICKS} and is refreshed while one stays near, so walking away ends it within seconds.
  */
 public final class DementorAura {
+
+    /**
+     * Not undead to the game, but with nothing left to take either. A ghost that had strayed into a cell drew every
+     * Dementor of the prison to one wall, and kept them there, because nothing kills it.
+     */
+    private static final TagKey<EntityType<?>> FEEL_NOTHING = TagKey.create(Registries.ENTITY_TYPE,
+            Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "dementors_feel_nothing"));
 
     public static final double SENSE_RADIUS = 24.0;
     public static final double COLD_RADIUS = 16.0;
@@ -63,12 +75,12 @@ public final class DementorAura {
 
     /**
      * Whether a Dementor can feed on this creature at all: anything alive that feels — players (not creative or
-     * spectating), people, animals. Not another Dementor, not a Patronus, not the undead (nothing left to take), not an
+     * spectating), people, animals. Not another Dementor, not a Patronus, not the undead or a ghost (nothing left to take), not an
      * armour stand. Whether a Patronus wards it is a separate question ({@code PatronusDetection}).
      */
     public static boolean canFeedOn(LivingEntity entity) {
         if (!entity.isAlive() || entity instanceof DementorEntity || entity instanceof PatronusEntity
-                || entity instanceof ArmorStand || entity.isInvertedHealAndHarm()) {
+                || entity instanceof ArmorStand || entity.isInvertedHealAndHarm() || entity.getType().is(FEEL_NOTHING)) {
             return false;
         }
         if (entity instanceof Player player) {

@@ -64,9 +64,9 @@ public final class SentenceRules {
     public static final int WARDEN_GRACE = 40;
     /** What his Stunner takes out of a Shield Charm. */
     static final float WARDEN_STUNNER = 6.0f;
-    /** His watch at the desk, and how long he is gone to the gate, in ticks. */
+    /** His watch at the desk, and how long he looks out of the gate, in ticks; the way between is not counted. */
     static final int WARDEN_AT_DESK = 25 * 20;
-    static final int WARDEN_AT_GATE = 40 * 20;
+    static final int WARDEN_AT_GATE = 60 * 20;
 
     private SentenceRules() {}
 

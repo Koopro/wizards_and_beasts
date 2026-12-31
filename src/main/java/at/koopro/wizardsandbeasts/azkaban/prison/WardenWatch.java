@@ -203,7 +203,11 @@ public final class WardenWatch extends Goal {
     /** A watch at the desk, a look out of the gate, and back. */
     private final class Rounds extends Goal {
 
+        /** Ticks after which he takes a post he cannot get to as reached, so that a blocked way does not end his rounds. */
+        private static final int LONGEST_WAY = 20 * 20;
+
         private boolean atGate;
+        private int underway;
         private int left = SentenceRules.WARDEN_AT_DESK;
 
         private Rounds() {
@@ -230,13 +234,9 @@ public final class WardenWatch extends Goal {
             if (seen != null || unable()) {
                 return;
             }
-            if (--left <= 0) {
-                atGate = !atGate;
-                left = atGate ? SentenceRules.WARDEN_AT_GATE : SentenceRules.WARDEN_AT_DESK;
-            }
             Vec3 post = Vec3.atBottomCenterOf(post(warden.getHomePosition(), atGate));
             double away = warden.position().distanceToSqr(post);
-            if (away > 0.1) {
+            if (away > 0.1 && ++underway < LONGEST_WAY) {
                 if (away < 4.0) {
                     // A path counts as walked a block short of its end: the last step is taken without one.
                     warden.getNavigation().stop();
@@ -247,6 +247,15 @@ public final class WardenWatch extends Goal {
                 return;
             }
             warden.getNavigation().stop();
+            // Only the time at a post counts, not the way there.
+            if (--left <= 0) {
+                atGate = !atGate;
+                underway = 0;
+                left = atGate ? SentenceRules.WARDEN_AT_GATE : SentenceRules.WARDEN_AT_DESK;
+                // His keys: whoever creeps about behind him hears that he is on his way.
+                warden.level().playSound(null, warden.blockPosition(), SoundEvents.CHAIN_STEP, SoundSource.NEUTRAL, 1.0f, 1.3f);
+                return;
+            }
             Vec3 out = Vec3.directionFromRotation(0.0f, atGate ? AzkabanBlueprint.GATE_YAW : AzkabanBlueprint.WARDEN_YAW)
                     .scale(4.0).add(warden.getEyePosition());
             warden.getLookControl().setLookAt(out.x, out.y, out.z);

@@ -29,12 +29,16 @@ import at.koopro.wizardsandbeasts.registry.ModEntities;
 import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -78,7 +82,7 @@ public final class AzkabanSentenceTests {
                 "azkaban: the first scrape near a Dementor only warns, scraping on is heard, and a letter explains the cell",
                 AzkabanSentenceTests::theDoorWarnsFirst);
         tests.addAlone("azkaban_warden_is_no_prey",
-                "azkaban: the warden stands at the desk in the role's clothes, and no Dementor feels them",
+                "azkaban: the warden stands at the desk in the role's clothes, and no Dementor feels them, nor a ghost",
                 AzkabanSentenceTests::theWardenIsNoPrey, 100);
         tests.addAlone("azkaban_warden_stops_a_prisoner_in_his_sight",
                 "azkaban: the warden overlooks who is behind him or creeps far off, calls to whoever he sees, and has them back in the cell",
@@ -96,6 +100,10 @@ public final class AzkabanSentenceTests {
         warden.setInvulnerable(false);
         check(helper, DementorAura.canFeedOn(warden), () -> "a Dementor feels nobody who keeps a shop");
         warden.discard();
+        // One of these in a cell used to hold every Dementor of the prison at its wall.
+        Entity ghost = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "ghost"))
+                .create(helper.getLevel(), EntitySpawnReason.EVENT);
+        check(helper, ghost instanceof LivingEntity spirit && !DementorAura.canFeedOn(spirit), () -> "a Dementor feels a ghost: " + ghost);
         helper.succeed();
     }
 

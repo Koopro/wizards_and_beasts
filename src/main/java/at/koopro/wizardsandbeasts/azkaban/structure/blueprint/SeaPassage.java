@@ -70,8 +70,10 @@ final class SeaPassage {
                 clear(along, BED + 1, SEA + 2, ACROSS + d);
                 put(along, BED, ACROSS + d, random.nextInt(4) == 0 ? "gravel" : Island.rock(random));
             }
-            if ((along - WALL) % 13 == 0 && Canvas.full(state(along, SEA + 3, ACROSS))) {
-                put(along, SEA + 2, ACROSS, "soul_lantern[hanging=true]");
+            // In a niche beside the water: over it, it hung where a swimmer's head is.
+            if ((along - WALL) % 13 == 0 && Canvas.full(state(along, SEA + 3, ACROSS - 1))
+                    && Canvas.full(state(along, SEA + 2, ACROSS - 1))) {
+                put(along, SEA + 2, ACROSS - 1, "soul_lantern[hanging=true]");
             }
             along++;
         }

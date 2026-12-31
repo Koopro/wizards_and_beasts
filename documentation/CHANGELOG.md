@@ -12,7 +12,11 @@ All notable changes to this project are documented in this file.
   He calls once; whoever is still in his sight two seconds later is stunned and goes back to the cell, with three minutes more to serve.
   A Shield Charm stops the Stunner, and an Animagus is an animal to him. The human warden is this mod's own.
 - **Added:** he goes on rounds between his desk and the gate. While he looks out of the gate, the locker with one's belongings can be
-  reached by creeping.
+  reached by creeping. His keys are heard when he sets off.
+- **Fixed:** holding the key until the cell door gave way went on to open the letter in the hand.
+- **Fixed:** a ghost that strayed into Azkaban drew every Dementor to one wall and kept them there, before whatever cell that was.
+  Dementors feel nothing of a ghost now, as of the undead.
+- **Fixed:** a lantern in the sea cave hung where a swimmer's head is. It stands in the wall now (new Azkabans only).
 - **Fixed:** a locked cell door swung open and shut on the prisoner's own screen at every stroke against its hinge.
 - **Fixed:** in a duel between two wizards the first Stunner often decided everything: the other was stunned again before they could
   stand. Nobody stuns the stunned now, a wizard who comes round raises a Shield Charm, and a wand lost comes back while its owner lies.
