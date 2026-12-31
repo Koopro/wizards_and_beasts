@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
@@ -182,6 +183,11 @@ public final class EcologyTests {
         CreatureArena arena = CreatureArena.at(helper, Y);
         ServerPlayer naturalist = WizardTestSupport.placeMockPlayer(helper, "Naturalist", GameType.SURVIVAL);
         try {
+            // Seeing needs a free line, and alone scenarios run on ground nobody clears of blocks: right after a
+            // settlement was built here (2026-12-31) the note was missing: most likely a house stood in between.
+            WizardTestSupport.forceChunks(helper, new BlockPos(19, Y, -14), new BlockPos(21, Y, 2));
+            BlockPos.betweenClosed(new BlockPos(19, Y, -14), new BlockPos(21, Y + 3, 2))
+                    .forEach(pos -> helper.setBlock(pos, Blocks.AIR));
             arena.creature("unicorn", 1, 1);
             arena.creature("unicorn", 2, 1);
             PathfinderMob stray = arena.creature("unicorn", 20, 1);
