@@ -31,6 +31,19 @@ class BrewNeedsTest {
     }
 
     @Test
+    void aRecipeNamesTheToolsStillMissing() {
+        List<BrewStep> steps = List.of(BrewStep.add("a:bark", PrepForm.CHOPPED, 1), BrewStep.add("a:fang", PrepForm.CRUSHED, 1),
+                BrewStep.stir(StirDirection.CLOCKWISE, 2));
+        String ns = "wizards_and_beasts:";
+        assertEquals(List.of(ns + "potion_knife", ns + "mortar_and_pestle", ns + "ladle"),
+                BrewNeeds.tools(steps, carrying(Map.of())).stream().map(BrewNeeds.Need::item).toList());
+        assertEquals(List.of(ns + "silver_dagger", ns + "ladle"),
+                BrewNeeds.tools(steps, carrying(Map.of("a:bark|chopped", 1, ns + "silver_dagger|raw", 1))).stream()
+                        .map(BrewNeeds.Need::item).toList(), "chopped bark in hand asks for no knife");
+        assertEquals(List.of(), BrewNeeds.tools(List.of(BrewStep.add("a:nettle", PrepForm.RAW, 1)), carrying(Map.of())));
+    }
+
+    @Test
     void rawStockIsNotTickedTwice() {
         List<BrewNeeds.Need> needs = List.of(new BrewNeeds.Need("a:bark", PrepForm.CHOPPED, 1),
                 new BrewNeeds.Need("a:bark", PrepForm.RAW, 1));

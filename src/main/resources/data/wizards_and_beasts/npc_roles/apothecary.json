@@ -67,6 +67,58 @@
     "stock": 12,
     "restock_days": 3,
     "goods": {
+      "ginger_root": {
+        "carry": 1.0,
+        "stock": 12
+      },
+      "dried_nettles": {
+        "carry": 1.0,
+        "stock": 12
+      },
+      "snake_fang": {
+        "carry": 1.0,
+        "stock": 12
+      },
+      "horned_slug": {
+        "carry": 1.0,
+        "stock": 12
+      },
+      "porcupine_quill": {
+        "carry": 1.0,
+        "stock": 12
+      },
+      "wiggentree_bark": {
+        "carry": 1.0,
+        "stock": 12
+      },
+      "horklump_juice": {
+        "carry": 1.0,
+        "stock": 12
+      },
+      "flobberworm_mucus": {
+        "carry": 1.0,
+        "stock": 12
+      },
+      "potion_knife": {
+        "carry": 1.0,
+        "stock": 12
+      },
+      "mortar_and_pestle": {
+        "carry": 1.0,
+        "stock": 12
+      },
+      "potion_burner": {
+        "carry": 1.0,
+        "stock": 12
+      },
+      "crystal_phial": {
+        "carry": 1.0,
+        "stock": 24
+      },
+      "ladle": {
+        "carry": 1.0,
+        "stock": 12
+      },
       "dittany": {
         "carry": 1.0,
         "stock": 24

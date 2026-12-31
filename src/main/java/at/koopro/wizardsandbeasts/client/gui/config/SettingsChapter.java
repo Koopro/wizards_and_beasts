@@ -120,6 +120,7 @@ enum SettingsChapter {
             new Entry("vampireBloodDrainedImmunityTicks", Unit.TICKS),
             new Entry("vampireBloodRushTicks", Unit.TICKS)),
     LOOKS(new Entry("showSpellHudOverlay", Unit.NONE),
+            new Entry("showTentInterior", Unit.NONE),
             new Entry("showSpellPowerInTooltip", Unit.NONE),
             new Entry("reduceScreenEffects", Unit.NONE),
             new Entry("vfxQuality", Unit.NONE),

@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.market;
 
 import at.koopro.wizardsandbeasts.Config;
+import at.koopro.wizardsandbeasts.brew.page.BrewWants;
 import at.koopro.wizardsandbeasts.currency.billing.GringottsBilling;
 import at.koopro.wizardsandbeasts.currency.billing.MoneyFlow;
 import at.koopro.wizardsandbeasts.currency.dragot.DragotAcceptance;
@@ -40,7 +41,9 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Every deal across a trader's counter, done on the server and nowhere else.
@@ -503,7 +506,13 @@ public final class MarketTrade {
                             LocationText.tier(location, good.minTier())), 0, false, good.item()));
         }
         SettlementShops.Shelves shelves = SettlementShops.at(player, location, def);
-        for (MarketGood good : market.sells()) {
+        Map<Identifier, Component> wanted = BrewWants.of(player);
+        List<MarketGood> sells = new ArrayList<>(market.sells());
+        // What a potion the customer knows asks for stands at the front of the shelf, and what they may
+        // not buy yet at the back; otherwise the shop's own order holds.
+        sells.sort(Comparator.<MarketGood>comparingInt(good -> good.item().filter(wanted::containsKey).isPresent() ? 0
+                : good.minTier().isEmpty() || tier >= def.standing().rankIndex(good.minTier()) ? 1 : 2));
+        for (MarketGood good : sells) {
             if (!LocationPresence.has(player, def, good.desks()) || shelves != null && !shelves.carries(good.id())) {
                 continue; // this hamlet's shop does not stock it; another might
             }
@@ -524,6 +533,11 @@ public final class MarketTrade {
                     : onShelf > 0 ? Component.translatable("market.wizards_and_beasts.on_shelf", onShelf)
                     : left >= 0 ? Component.translatable("market.wizards_and_beasts.weekly_left", left, good.weeklyLimit())
                     : Component.empty();
+            Component brew = good.item().map(wanted::get).orElse(null);
+            if (brew != null && unlocked) {
+                note = note.getString().isEmpty() ? Component.translatable("market.wizards_and_beasts.for_brew", brew)
+                        : Component.translatable("market.wizards_and_beasts.and_for_brew", note, brew);
+            }
             DealClass deal = MarketGoods.classifySold(good);
             int dragots = policy == DragotAcceptance.REFUSED ? 0
                     : DragotRates.dragotsToPay(policy.adjust(unit), Config.dragotGalleonRate);

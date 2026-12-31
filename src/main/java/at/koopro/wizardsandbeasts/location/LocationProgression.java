@@ -142,6 +142,7 @@ public final class LocationProgression {
             return true;
         }
         LocationPresence.admit(player, host);
+        at.koopro.wizardsandbeasts.travel.courier.CourierService.meet(player, location);
         sync(player, location, true);
         return true;
     }

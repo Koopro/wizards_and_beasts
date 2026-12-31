@@ -10,6 +10,7 @@ import at.koopro.wizardsandbeasts.spell.effect.SpellEffectComponent;
 import at.koopro.wizardsandbeasts.spell.effect.SpellEffectEntry;
 import at.koopro.wizardsandbeasts.spell.effect.SpellEffectRunner;
 import at.koopro.wizardsandbeasts.heritage.data.PlayerHeritageData;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import org.jspecify.annotations.Nullable;
@@ -133,26 +134,61 @@ public final class SpellLearningService {
         // down again has not studied anything and must not be charged for it.
         DarkStudy.stainForLearning(player, spell);
         awardFirstLessons(player);
-        putOnEmptyWheel(data, spell);
+        putInFreeSlot(data, spell);
         SpellDataSyncS2CPayload.syncToPlayer(player);
         PlayerStatsSyncPayload.syncToPlayer(player); // KNOWLEDGE derives from spells learned
         return LearnResult.success(spell.getDisplayName());
     }
 
     /**
-     * A first spell goes straight on the wheel: when no slot holds a spell yet, {@code spell} takes the first slot
-     * and is selected, so a new student's next step is one release of the use key. Was the path's "Lumos on your
-     * wheel" reward while Lumos was a starter charm. A wheel with anything on it is left alone.
+     * A new spell goes into the first free slot of the spell diamond, so it can be cast without a menu. The first
+     * one is selected too: a new student's next step is one release of the use key. Later ones never change what is
+     * selected, and a full diamond is left as its owner set it.
      */
-    static void putOnEmptyWheel(PlayerSpellData data, Spell spell) {
+    public static void putInFreeSlot(PlayerSpellData data, Spell spell) {
+        boolean first = true;
+        int free = -1;
         for (int slot = 0; slot < PlayerSpellData.LOADOUT_SIZE; slot++) {
-            if (data.getLoadoutSpell(slot) != null) {
+            String held = data.getLoadoutSpell(slot);
+            if (spell.getId().equals(held)) {
                 return;
             }
+            if (held != null) {
+                first = false;
+            } else if (free < 0) {
+                free = slot;
+            }
         }
-        data.setLoadoutSpell(0, spell.getId());
-        data.setActiveSlot(0);
+        if (free < 0) {
+            return;
+        }
+        data.setLoadoutSpell(free, spell.getId());
+        if (first) {
+            data.setActiveSlot(free);
+        }
     }
+
+    /**
+     * What to do with a spell just learned: cast it, press its slot's key first, or make room for it when the
+     * diamond is full.
+     */
+    public static Component whereToFind(PlayerSpellData data, String spellId) {
+        for (int slot = 0; slot < PlayerSpellData.LOADOUT_SIZE; slot++) {
+            if (spellId.equals(data.getLoadoutSpell(slot))) {
+                return slot == data.getActiveSlot()
+                        ? Component.translatable("spell.wizards_and_beasts.learning.learned.detail")
+                        : Component.translatable("spell.wizards_and_beasts.learning.learned.slot",
+                                Component.keybind(SLOT_KEYS.get(slot)));
+            }
+        }
+        return Component.translatable("spell.wizards_and_beasts.learning.learned.full",
+                Component.keybind("key.wizards_and_beasts.spell_menu"));
+    }
+
+    /** The key of each diamond slot, in slot order: up, right, down, left. */
+    private static final List<String> SLOT_KEYS = List.of("key.wizards_and_beasts.spell_up",
+            "key.wizards_and_beasts.spell_right", "key.wizards_and_beasts.spell_down",
+            "key.wizards_and_beasts.spell_left");
 
     /** "First Lessons": a spell read out of a book. Declared {@code minecraft:impossible}, awarded here only. */
     private static void awardFirstLessons(ServerPlayer player) {

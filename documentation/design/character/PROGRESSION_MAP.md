@@ -1,6 +1,6 @@
 # Progression Map
 
-> **Status:** Reference · last changed 2026-11-01. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2026-12-30. Describes the system as designed; where it disagrees with the code, the code wins.
 
 The whole player progression loop as it exists on `dev` (2026-09-28): what each stage gives, what earns it, what the
 player is told, and where the loop was broken. The last sections record what this pass fixed and what needs a design
@@ -361,3 +361,24 @@ PATH WALKED ─▶ Serpent Chart ─▶ CHAMBER: seal (Revelio/Alohomora or the 
 - The sword is never paid by a milestone, only by the basilisk's death.
 - The Sorting Hat recalls a lost sword only to a slayer.
 - Design and audit: `CHAMBER_OF_SECRETS.md`.
+
+## Update 2026-12-30 — the path after the first spells
+
+**The gap.** After the second spell the path asked for fifty working casts, two days of work at the daily practice cap. Money, potions
+and brooms, which a player reaches for next, were not on it, and nothing named the Brewing Log.
+
+```
+… A SPELL OF YOUR OWN ─▶ FIRST WAGES ─▶ FIRST BREW ─▶ FIRST FLIGHT ─▶ FIELD STUDY ─▶ PRACTICE
+                         cauldron +     Cleansweep    broom polish    5 Sickles      1 Galleon
+                         3 phials +     Seven recipe
+                         burner, tools
+```
+
+- **Facts.** First wages: a contract finished at any counter, a parcel delivered, or anything sold to a shop. First brew: the batch
+  count of the recipe book. First flight: in the air on a broom.
+- **Who walks them.** First wages need Gringotts switched on, first flight needs broom flight and a wand hand, first brew a wand hand.
+- **Lore.** CANON: the first-year list asks for a pewter cauldron, standard size 2, and crystal phials (PS ch. 5,
+  [Pewter Cauldron](https://harrypotter.fandom.com/wiki/Pewter_Cauldron)), and the cure for boils is the first potion Snape sets
+  (PS ch. 8, [Cure for Boils](https://harrypotter.fandom.com/wiki/Cure_for_Boils)). CONTRADICTION kept on purpose: first-years may not
+  bring their own broom to Hogwarts (PS ch. 5). The path is not set at school, so it lets a new wizard fly at once. ORIGINAL DESIGN:
+  earning the cauldron by a first wage, and the order of the steps.

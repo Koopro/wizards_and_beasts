@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.market;
 
 import at.koopro.wizardsandbeasts.location.LocationDefinition;
+import at.koopro.wizardsandbeasts.location.LocationView;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.career.track.CareerTrack;
 import at.koopro.wizardsandbeasts.career.track.ContractDefinition;
@@ -126,6 +127,45 @@ class MarketDataTest {
                 }
             }
         });
+    }
+
+    @Test
+    void everyBoardFitsOnePacket() {
+        markets().forEach((id, market) -> {
+            int lines = market.buys().size() + market.sells().size();
+            assertTrue(lines <= LocationView.MAX_LINES, id + " lists " + lines + " goods and the board shows "
+                    + LocationView.MAX_LINES);
+        });
+    }
+
+    /** The potions everyone knows from the start can be made from the shop that says so, and sold back to it. */
+    @Test
+    void theApothecaryKeepsTheFirstYearPotions() throws IOException {
+        MarketDefinition market = markets().get("apothecary");
+        Set<String> sold = new HashSet<>();
+        market.sells().forEach(good -> good.item().ifPresent(item -> sold.add(item.toString())));
+        Set<String> wanted = new HashSet<>();
+        market.buys().forEach(good -> good.brew().ifPresent(wanted::add));
+        Map<String, String> goodOf = new HashMap<>();
+        market.sells().forEach(good -> good.item().ifPresent(item -> goodOf.putIfAbsent(item.toString(), good.id())));
+        JsonObject shelves = read(DATA.resolve("npc_roles/apothecary.json")).getAsJsonObject("shop").getAsJsonObject("goods");
+        Set<String> needed = new HashSet<>(Set.of("potion_knife", "crystal_phial"));
+        for (JsonElement recipe : read(DATA.resolve("brew_recipe_sources/basic.json")).getAsJsonArray("recipes")) {
+            String path = Identifier.parse(recipe.getAsString()).getPath();
+            assertTrue(wanted.contains(recipe.getAsString()), "the apothecary does not buy " + path);
+            for (JsonElement step : read(DATA.resolve("brew_procedures/" + path + ".json")).getAsJsonArray("steps")) {
+                JsonElement add = step.getAsJsonObject().get("add");
+                assertTrue(add == null || !add.getAsString().startsWith(NS) || sold.contains(add.getAsString()),
+                        path + " needs " + add + ", which the apothecary does not sell");
+                if (add != null && add.getAsString().startsWith(NS)) {
+                    needed.add(goodOf.get(add.getAsString()));
+                }
+            }
+        }
+        for (String good : needed) {
+            assertTrue(shelves.has(good) && shelves.getAsJsonObject(good).get("carry").getAsFloat() == 1.0f,
+                    "a site's apothecary may never stock " + good);
+        }
     }
 
     @Test

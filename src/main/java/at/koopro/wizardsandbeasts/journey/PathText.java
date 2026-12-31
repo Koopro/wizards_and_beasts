@@ -26,6 +26,7 @@ public final class PathText {
         return switch (step) {
             case FIRST_LIGHT -> Component.translatable(step.hintKey(), key("spell_wheel"),
                     Component.keybind("key.use"));
+            case FIRST_BREW -> Component.translatable(step.hintKey(), key("open_brewing_log"));
             case PRACTICE -> Component.translatable(step.hintKey(), Proficiency.PROFICIENT.getCastsRequired(),
                     SpellPractice.DAILY_PRACTICE);
             case FIELD_STUDY -> Component.translatable(step.hintKey(), key("character_sheet"));

@@ -380,6 +380,20 @@ public class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GHOST_HURT =
             register("entity.ghost.hurt");
 
+    // The walk-in tent, self-made.
+    public static final DeferredHolder<SoundEvent, SoundEvent> TENT_PITCH =
+            register("tent.pitch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TENT_STRIKE =
+            register("tent.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TENT_STEP_THROUGH =
+            register("tent.step_through");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TENT_CANVAS_FLAP =
+            register("tent.canvas_flap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TENT_RAIN =
+            register("tent.rain_on_canvas");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TENT_TONE =
+            register("tent.tone");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String path) {
         return SOUND_EVENTS.register(path, () ->
                 SoundEvent.createVariableRangeEvent(

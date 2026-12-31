@@ -20,10 +20,16 @@ public enum PathStep {
     FIRST_LIGHT(Needs.WAND_HAND),
     /** A spell beyond the starter charms, which every gameplay route now teaches through a trace. */
     OWN_SPELL(Needs.WAND_HAND),
-    /** Any spell practised to Proficient. */
-    PRACTICE(Needs.WAND_HAND),
+    /** Money earned: a contract finished, a parcel carried or goods sold over a counter. */
+    FIRST_WAGE(Needs.ECONOMY),
+    /** Any batch of a potion brought off. */
+    FIRST_BREW(Needs.WAND_HAND),
+    /** A broom flown. */
+    FIRST_FLIGHT(Needs.BROOMS),
     /** Any creature's journal page at OBSERVED or better. */
-    FIELD_STUDY(Needs.BESTIARY);
+    FIELD_STUDY(Needs.BESTIARY),
+    /** Any spell practised to Proficient. Last, because the daily practice makes it a matter of days. */
+    PRACTICE(Needs.WAND_HAND);
 
     /** What a player or server needs before the step applies at all. */
     public enum Needs {
@@ -31,7 +37,11 @@ public enum PathStep {
         /** A heritage that holds a wand and casts, with wands and spells switched on. */
         WAND_HAND,
         /** The bestiary switched on. */
-        BESTIARY
+        BESTIARY,
+        /** Gringotts switched on, so work is paid and shops trade. */
+        ECONOMY,
+        /** A wand hand, and broom flight switched on. */
+        BROOMS
     }
 
     private static final String KEY = "journey.wizards_and_beasts.step.";

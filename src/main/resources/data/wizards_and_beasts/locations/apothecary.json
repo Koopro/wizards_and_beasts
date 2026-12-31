@@ -307,6 +307,20 @@
         "depth": 12
       },
       {
+        "id": "cure_for_boils",
+        "item": "wizards_and_beasts:brew",
+        "brew": "wizards_and_beasts:cure_for_boils",
+        "price_knuts": 29,
+        "depth": 12
+      },
+      {
+        "id": "burn_healing_paste",
+        "item": "wizards_and_beasts:brew",
+        "brew": "wizards_and_beasts:burn_healing_paste",
+        "price_knuts": 36,
+        "depth": 12
+      },
+      {
         "id": "skele_gro",
         "item": "wizards_and_beasts:brew",
         "brew": "wizards_and_beasts:skele_gro",

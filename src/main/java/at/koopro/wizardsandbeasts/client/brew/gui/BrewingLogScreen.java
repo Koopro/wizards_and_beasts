@@ -149,13 +149,14 @@ public final class BrewingLogScreen extends Screen {
         Component name = brew == null ? Component.literal(line.recipe()) : Component.translatable(brew.displayName());
         int colour = brew == null ? WizardsPalette.PAGE_INK_3 : 0xFF000000 | brew.color();
         List<BrewStep> steps = recipe == null ? List.of() : recipe.steps();
-        List<BrewNeeds.Need> needs = BrewNeeds.of(steps);
+        List<BrewNeeds.Need> needs = new ArrayList<>(BrewNeeds.of(steps));
         if (!showKnown) {
             List<String> books = KnownRecipesView.taughtIn(line.recipe());
             Component where = books.isEmpty() ? Component.translatable(KEY + "in_lesson")
                     : Component.translatable(KEY + "in_book", bookName(books.getFirst()));
             return new Entry(line, name, colour, steps, needs, List.of(), null, where, false);
         }
+        needs.addAll(BrewNeeds.tools(steps, this::carried));
         List<Boolean> met = BrewNeeds.met(needs, this::carried);
         int missing = (int) met.stream().filter(m -> !m).count();
         Component unschooled = KnownRecipesView.unschooled(line.recipe());

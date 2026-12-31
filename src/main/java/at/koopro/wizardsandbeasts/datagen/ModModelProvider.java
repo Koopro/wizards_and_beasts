@@ -619,6 +619,8 @@ public class ModModelProvider extends ModelProvider {
         // drawn — they exist so the blocks have a blockstate at all (no "Missing model for variant" spam)
         // and so break/step particles pick up the tent texture.
         blockModels.createTrivialBlock(ModBlocks.TENT_CANVAS.get(), TexturedModel.LEAVES);
+        blockModels.createNonTemplateModelBlock(ModBlocks.TENT_PART.get(), ModBlocks.TENT_CANVAS.get());
+        itemModels.declareCustomModelItem(ModBlocks.TENT_CANVAS_ITEM.get());
         blockModels.createTrivialBlock(ModBlocks.TENT_GRAND.get(), TexturedModel.LEAVES);
 
         blockModels.createTrivialBlock(ModBlocks.WANDMAKERS_BENCH.get(), TexturedModel.LEAVES);

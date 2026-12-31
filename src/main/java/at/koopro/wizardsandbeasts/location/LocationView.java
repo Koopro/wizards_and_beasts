@@ -10,9 +10,11 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NullMarked;
+import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.mojang.logging.LogUtils;
 
 /**
  * Everything a location's board shows, decided on the server ({@link LocationProgression#view}). Like the Career
@@ -138,8 +140,13 @@ public record LocationView(Identifier id, Component name, String skin, boolean p
         }
     };
 
-    /** Lists are bounded: a malformed packet cannot make the client allocate without limit. */
-    private static final int MAX_LINES = 64;
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    /**
+     * Lists are bounded: a malformed packet cannot make the client allocate without limit. Well above the longest
+     * board that ships (the apothecary trades in a hundred goods), because a line past the bound is not shown at all.
+     */
+    public static final int MAX_LINES = 256;
 
     private static <T> List<T> list(ByteBuf buf, StreamCodec<ByteBuf, T> codec) {
         int size = ByteBufCodecs.VAR_INT.decode(buf);
@@ -155,6 +162,9 @@ public record LocationView(Identifier id, Component name, String skin, boolean p
 
     private static <T> void writeList(ByteBuf buf, List<T> items, StreamCodec<ByteBuf, T> codec) {
         int size = Math.min(items.size(), MAX_LINES);
+        if (size < items.size()) {
+            LOGGER.warn("A location board has {} lines and only the first {} are shown", items.size(), size);
+        }
         ByteBufCodecs.VAR_INT.encode(buf, size);
         for (int i = 0; i < size; i++) {
             codec.encode(buf, items.get(i));

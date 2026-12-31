@@ -25,6 +25,13 @@ public enum PathReward {
     SKILL_POINT,
     DUELLING_DUMMY,
     GALLEON,
+    /** The cauldron and phials of the first-year list (PS ch.5: "1 cauldron (pewter, standard size 2)", "1 set glass or crystal phials"). */
+    CAULDRON_AND_PHIALS,
+    /** The potion burner and the brewer's tools in the recipe book: a campfire is too low for a first-year potion. */
+    BREWING_RECIPES,
+    /** The Cleansweep Seven in the recipe book. */
+    BROOM_RECIPE,
+    BROOM_POLISH,
     FIVE_SICKLES;
 
     /**
@@ -59,6 +66,12 @@ public enum PathReward {
                 }
                 out.add(DUELLING_DUMMY);
             }
+            case FIRST_WAGE -> {
+                out.add(CAULDRON_AND_PHIALS);
+                out.add(BREWING_RECIPES);
+            }
+            case FIRST_BREW -> out.add(BROOM_RECIPE);
+            case FIRST_FLIGHT -> out.add(BROOM_POLISH);
             case PRACTICE -> out.add(GALLEON);
             case FIELD_STUDY -> out.add(FIVE_SICKLES);
         }

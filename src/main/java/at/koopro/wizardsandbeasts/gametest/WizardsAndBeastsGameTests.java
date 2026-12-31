@@ -94,6 +94,7 @@ public final class WizardsAndBeastsGameTests {
         SystemInteractionTests.contribute(registrar);
         ArtefactTests.contribute(registrar);
         CabinetTests.contribute(registrar);
+        TentTests.contribute(registrar);
         ErisedTests.contribute(registrar);
         GryffindorTests.contribute(registrar);
         WandmakingTests.contribute(registrar);

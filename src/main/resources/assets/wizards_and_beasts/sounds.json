@@ -2611,5 +2611,106 @@
         "volume": 0.8
       }
     ]
+  },
+  "tent.pitch": {
+    "subtitle": "subtitles.wizards_and_beasts.tent.pitch",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:tent/pitch_1",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:tent/pitch_2",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:tent/pitch_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "tent.strike": {
+    "subtitle": "subtitles.wizards_and_beasts.tent.strike",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:tent/strike_1",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:tent/strike_2",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:tent/strike_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "tent.step_through": {
+    "subtitle": "subtitles.wizards_and_beasts.tent.step_through",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:tent/step_through_1",
+        "volume": 0.8
+      },
+      {
+        "name": "wizards_and_beasts:tent/step_through_2",
+        "volume": 0.8
+      },
+      {
+        "name": "wizards_and_beasts:tent/step_through_3",
+        "volume": 0.8
+      }
+    ]
+  },
+  "tent.canvas_flap": {
+    "subtitle": "subtitles.wizards_and_beasts.tent.canvas_flap",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:tent/canvas_flap_1",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:tent/canvas_flap_2",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:tent/canvas_flap_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "tent.rain_on_canvas": {
+    "subtitle": "subtitles.wizards_and_beasts.tent.rain_on_canvas",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:tent/rain_on_canvas_1",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:tent/rain_on_canvas_2",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:tent/rain_on_canvas_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "tent.tone": {
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:tent/tone_1",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:tent/tone_2",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:tent/tone_3",
+        "volume": 1.0
+      }
+    ]
   }
 }

@@ -249,6 +249,8 @@ final class HouseElfTests {
     }
 
     private static void wandCode(GameTestHelper helper) {
+        // The official stands two blocks off, which can be the next chunk, and there it is not found until that one is loaded.
+        WizardTestSupport.forceChunks(helper, BlockPos.ZERO, new BlockPos(2, 1, 2));
         Runnable ministry = WizardTestSupport.leaseModule(Module.MINISTRY);
         ServerPlayer goblin = player(helper, "Griphook", Heritage.GOBLIN, HeritageVariant.GOBLIN_COMMON);
         ServerPlayer wizard = wizard(helper, "Ollivander");

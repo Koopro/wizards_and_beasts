@@ -21,6 +21,46 @@ All notable changes to this project are documented in this file.
 - **Fixed:** in a duel between two wizards the first Stunner often decided everything: the other was stunned again before they could
   stand. Nobody stuns the stunned now, a wizard who comes round raises a Shield Charm, and a wand lost comes back while its owner lies.
 
+### Played on after the first spell (2026-12-30)
+
+- **Fixed:** walking into Florean Fortescue's cost a Galleon, again every minute, because its marble floor was taken for the Ministry.
+  Diagon Alley never asks for Ministry papers now.
+- **Fixed:** a shop's board ended after 64 lines. At the apothecary a third of the shelf, the tools among it, could not be seen or bought.
+- **Fixed:** an apothecary could be without an ingredient of a first-year potion for good. Those, and the tools for them, are always kept.
+- **Changed:** a shop shows first what it buys of the things you carry, then what the potions you know ask for, each with the potion's
+  name; what your standing does not allow yet stands last.
+- **Changed:** a newly learned spell takes the next free place on the spell diamond, and the notice names its key. Only the first did.
+- **Changed:** a textbook's chapter says what the spell does, a book let go too soon says it wants to be held, and the tracing
+  instruction fits its line.
+- **Changed:** the Apprentice's Path goes on after the first spells with first wages, a first brew and a first flight, each paying for
+  the next. The fifty casts of Practice come last. The Ministry Handbook's first steps say the same.
+- **Changed:** courier parcels go only to keepers you have met, and there are errands within Diagon Alley from 40 blocks. They pay by
+  the block, without the express bonus.
+- **Changed:** the Brewing Log counts the ladle, knife and mortar among what is missing.
+- **Changed:** the apothecary buys Cure for Boils and Burn-Healing Paste; a potion burner is made of any planks.
+- **Fixed:** lessons the vault cannot pay for are not offered; Mandrake Seeds have their name; the light of Lumos no longer hangs in
+  front of your eyes while the wand is put away.
+
+### A tent to walk into (2026-12-30)
+
+- **Added:** the tent's four bunks are eight beds to sleep in. They go by the night outside, count together with the players there, and
+  are a respawn point.
+- **Added:** the canvas tent can be made, carried and pitched. It takes three blocks each way outside and holds a furnished flat
+  inside, after Perkins's tent in the fourth book: a sitting room with a kitchen, a room with four double bunks and a bathroom.
+- **Added:** the room is seen through the entrance, and the country outside from within. Walking over the threshold leads straight
+  in and out, without a loading screen.
+- **Added:** players, creatures, dropped items, chests and the like on the other side are seen through the entrance, too.
+- **Added:** a Handbook entry, "The Canvas Tent"; the recipe is learned with the first ender chest.
+- **Added:** packed up, the tent keeps its room and everything in it. Whoever is still inside comes out where it stands next, or
+  where it last stood. Several players share one room.
+- **Added:** the tent's own sounds: unfolding, folding up, stepping through, the canvas in the wind, and rain on it when it rains
+  outside.
+- **Added:** a player who walks at the doorposts is led into the entrance. When a tent cannot be pitched, red dust marks the blocks in
+  its way, and a creature standing there is named.
+- **Added:** the setting "View into tents". Switched off, the entrance is empty and walking in works the same.
+- **Changed:** the canvas tent has a new, larger model with an entrance a player fits through. A tent placed by command before this
+  update becomes walkable by itself where there is room for it.
+
 ### Played through as a customer, an accused and a prisoner (2026-12-30)
 
 - **Fixed:** a wild dangerous creature that happened to be in a Muggle's sight turned any spell cast there into the gravest breach of

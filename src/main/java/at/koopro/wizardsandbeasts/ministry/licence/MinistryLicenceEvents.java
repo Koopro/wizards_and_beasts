@@ -1,17 +1,22 @@
 package at.koopro.wizardsandbeasts.ministry.licence;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.diagon.DiagonAlley;
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.ministry.building.MinistryBuilding;
 import at.koopro.wizardsandbeasts.ministry.law.MagicalOffence;
 import at.koopro.wizardsandbeasts.ministry.law.TraceService;
 import at.koopro.wizardsandbeasts.util.PlayerScopedState;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -48,6 +53,17 @@ public final class MinistryLicenceEvents {
 
     private MinistryLicenceEvents() {}
 
+    /**
+     * Whether somebody at {@code pos} stands on Ministry premises that ask for papers. Diagon Alley never does: it is
+     * a public street, and the shops there are floored with the same marble the premises are told by.
+     */
+    public static boolean onPremises(ResourceKey<Level> dimension, LevelReader level, BlockPos pos) {
+        if (dimension == MinistryBuilding.LEVEL) {
+            return MinistryBuilding.staffOnly(pos);
+        }
+        return dimension != DiagonAlley.LEVEL && MinistryArea.isInside(level, pos);
+    }
+
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !TraceService.isActive()) {
@@ -57,9 +73,7 @@ public final class MinistryLicenceEvents {
             return;
         }
 
-        boolean inside = player.level().dimension() == MinistryBuilding.LEVEL
-                ? MinistryBuilding.staffOnly(player.blockPosition())
-                : MinistryArea.isInside(player.level(), player.blockPosition());
+        boolean inside = onPremises(player.level().dimension(), player.level(), player.blockPosition());
         boolean wasInside = Boolean.TRUE.equals(WAS_INSIDE.get(player));
         WAS_INSIDE.put(player, inside);
 

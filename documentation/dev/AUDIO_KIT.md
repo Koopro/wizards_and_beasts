@@ -113,3 +113,8 @@ in `vfx.impactSound`; `SpellVoiceDataTest` checks every id against this file and
 Java spells moved off vanilla in the same pass: Avada Kedavra and Imperio cast with `spell_cast_dark`, Protego with
 `spell_cast_defense`, Fiendfyre with `spell_cast_blast` (its loosing uses `spell_impact_blast`). Still vanilla: the
 Obscurus pair and the Fiendfyre roar and burn loop.
+
+## Tent (2026-12-30)
+
+Six events, `tent.pitch`, `tent.strike`, `tent.step_through`, `tent.canvas_flap`, `tent.rain_on_canvas` (4 s, sent every 3.5 s) and
+`tent.tone` (12 s, seamless), three takes each. Same rules: 48 kHz mono, synthesised, nothing sampled.

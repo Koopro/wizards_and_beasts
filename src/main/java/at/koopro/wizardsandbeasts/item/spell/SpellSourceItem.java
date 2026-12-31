@@ -103,6 +103,16 @@ public class SpellSourceItem extends Item {
         return READ_TICKS;
     }
 
+    /** Let go before the page was read: a click opens nothing, so say what does. */
+    @Override
+    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+        if (entity instanceof Player player && timeLeft > 0) {
+            refuse(player, level, Component.translatable("item.wizards_and_beasts.spell_source.hold",
+                    Component.keybind("key.use")));
+        }
+        return super.releaseUsing(stack, level, entity, timeLeft);
+    }
+
     /** {@link ItemUseAnimation#NONE}: holding a book open is {@code ItemUsePosePass}'s job, not one of vanilla's five. */
     @Override
     public ItemUseAnimation getUseAnimation(ItemStack stack) {

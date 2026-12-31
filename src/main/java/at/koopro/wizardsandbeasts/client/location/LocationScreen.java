@@ -27,6 +27,7 @@ import org.jspecify.annotations.NullMarked;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * One screen for every location's board: standing and what the next tier asks, the services sold there, the
@@ -233,14 +234,16 @@ public final class LocationScreen extends Screen {
         if (view.illicit()) {
             y = paragraph(g, x, y, w, Component.translatable(KEY + "illicit"), s.bad()) + 4;
         }
-        y = marketSide(g, s, x, y, w, false, "sells", mx, my);
-        return marketSide(g, s, x, y, w, true, "buys", mx, my);
+        // What the customer carries and the shop wants stands first: a full shelf is a long way to scroll past.
+        y = marketSide(g, s, x, y, w, line -> line.buying() && line.count() > 0, "buys_carried", mx, my);
+        y = marketSide(g, s, x, y, w, line -> !line.buying(), "sells", mx, my);
+        return marketSide(g, s, x, y, w, line -> line.buying() && line.count() == 0, "buys", mx, my);
     }
 
-    private int marketSide(GuiGraphics g, UiSurface s, int x, int y, int w, boolean buying, String title, int mx, int my) {
+    private int marketSide(GuiGraphics g, UiSurface s, int x, int y, int w, Predicate<MarketLine> shown, String title, int mx, int my) {
         boolean header = false;
         for (MarketLine line : view.market()) {
-            if (line.buying() != buying) {
+            if (!shown.test(line)) {
                 continue;
             }
             if (!header) {

@@ -27,7 +27,7 @@ class ApprenticePathTest {
 
     /** A fresh wizard: wand hand, bestiary on, through the ceremony, nothing else. */
     private static ApprenticePath.Facts arrived() {
-        return new ApprenticePath.Facts(true, true, true, false, false, false, false, false);
+        return new ApprenticePath.Facts(true, true, true, false, false, false, false, false, ApprenticePath.Trades.NONE_YET);
     }
 
     @Test
@@ -37,27 +37,48 @@ class ApprenticePathTest {
 
     @Test
     void aWandlessHeritageSkipsTheWandSteps() {
-        var facts = new ApprenticePath.Facts(false, true, true, false, false, false, false, false);
-        assertEquals(List.of(PathStep.ARRIVE, PathStep.FIELD_STUDY), ApprenticePath.applicable(facts));
+        var facts = new ApprenticePath.Facts(false, true, true, false, false, false, false, false, ApprenticePath.Trades.NONE_YET);
+        assertEquals(List.of(PathStep.ARRIVE, PathStep.FIRST_WAGE, PathStep.FIELD_STUDY), ApprenticePath.applicable(facts));
+    }
+
+    @Test
+    void switchedOffTradesDropTheirSteps() {
+        var off = new ApprenticePath.Facts(true, true, true, false, false, false, false, false,
+                new ApprenticePath.Trades(false, false, false, false, false));
+        var steps = ApprenticePath.applicable(off);
+        assertFalse(steps.contains(PathStep.FIRST_WAGE) || steps.contains(PathStep.FIRST_FLIGHT));
+        assertTrue(steps.contains(PathStep.FIRST_BREW));
+    }
+
+    @Test
+    void workAPotionAndABroomFollowTheFirstSpells() {
+        var facts = new ApprenticePath.Facts(true, true, true, true, true, true, false, false,
+                new ApprenticePath.Trades(true, true, true, true, false));
+        PathRecord record = PathRecord.EMPTY;
+        for (PathStep step : ApprenticePath.newlyMet(record, facts)) {
+            record = record.with(step);
+        }
+        assertTrue(record.has(PathStep.FIRST_WAGE) && record.has(PathStep.FIRST_BREW));
+        assertSame(PathStep.FIRST_FLIGHT, ApprenticePath.current(record, facts));
     }
 
     @Test
     void theBestiarySwitchedOffDropsFieldStudy() {
-        var facts = new ApprenticePath.Facts(true, false, true, false, false, false, false, false);
+        var facts = new ApprenticePath.Facts(true, false, true, false, false, false, false, false, ApprenticePath.Trades.NONE_YET);
         assertFalse(ApprenticePath.applicable(facts).contains(PathStep.FIELD_STUDY));
     }
 
     @Test
     void nothingIsPaidBeforeTheCeremony() {
         // Somehow already holding a wand and having watched a creature: still nothing before a heritage is chosen.
-        var facts = new ApprenticePath.Facts(true, true, false, true, false, false, false, true);
+        var facts = new ApprenticePath.Facts(true, true, false, true, false, false, false, true, ApprenticePath.Trades.NONE_YET);
         assertTrue(ApprenticePath.newlyMet(PathRecord.EMPTY, facts).isEmpty());
     }
 
     @Test
     void stepsMayBeMetOutOfOrderAndCurrentIsTheFirstUnfinished() {
         // Watched a bowtruckle before owning a wand.
-        var facts = new ApprenticePath.Facts(true, true, true, false, false, false, false, true);
+        var facts = new ApprenticePath.Facts(true, true, true, false, false, false, false, true, ApprenticePath.Trades.NONE_YET);
         List<PathStep> fresh = ApprenticePath.newlyMet(PathRecord.EMPTY, facts);
         assertEquals(List.of(PathStep.ARRIVE, PathStep.FIELD_STUDY), fresh);
 
@@ -67,7 +88,7 @@ class ApprenticePathTest {
 
     @Test
     void aDoneStepIsNeverNewAgain() {
-        var facts = new ApprenticePath.Facts(true, true, true, true, true, false, false, false);
+        var facts = new ApprenticePath.Facts(true, true, true, true, true, false, false, false, ApprenticePath.Trades.NONE_YET);
         PathRecord record = PathRecord.EMPTY;
         for (PathStep step : ApprenticePath.newlyMet(record, facts)) {
             record = record.with(step);
@@ -87,8 +108,8 @@ class ApprenticePathTest {
 
     @Test
     void thePathIsWalkedWhenEveryApplicableStepIsDone() {
-        var wandless = new ApprenticePath.Facts(false, true, true, false, false, false, false, true);
-        PathRecord record = PathRecord.EMPTY.with(PathStep.ARRIVE).with(PathStep.FIELD_STUDY);
+        var wandless = new ApprenticePath.Facts(false, true, true, false, false, false, false, true, ApprenticePath.Trades.NONE_YET);
+        PathRecord record = PathRecord.EMPTY.with(PathStep.ARRIVE).with(PathStep.FIRST_WAGE).with(PathStep.FIELD_STUDY);
         assertTrue(ApprenticePath.walked(record, wandless));
         assertNull(ApprenticePath.current(record, wandless));
         assertFalse(ApprenticePath.walked(record, arrived()), "a wand hand still has the wand steps ahead");
@@ -131,7 +152,7 @@ class ApprenticePathTest {
         PathRecord reconciled = PathRecord.EMPTY.with(PathStep.ARRIVE).with(PathStep.WAND);
         assertTrue(reconciled.owed().isEmpty());
         assertTrue(ApprenticePath.newlyMet(reconciled,
-                new ApprenticePath.Facts(true, true, true, true, false, false, false, false)).isEmpty());
+                new ApprenticePath.Facts(true, true, true, true, false, false, false, false, ApprenticePath.Trades.NONE_YET)).isEmpty());
     }
 
     @Test

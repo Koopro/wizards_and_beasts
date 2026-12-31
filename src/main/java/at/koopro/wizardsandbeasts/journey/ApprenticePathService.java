@@ -3,18 +3,24 @@ package at.koopro.wizardsandbeasts.journey;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.bestiary.BestiaryDataHelper;
 import at.koopro.wizardsandbeasts.bestiary.DiscoveryTier;
+import at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge;
+import at.koopro.wizardsandbeasts.entity.broom.BroomEntity;
 import at.koopro.wizardsandbeasts.feedback.NoticeKind;
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.heritage.data.PlayerHeritageData;
 import at.koopro.wizardsandbeasts.item.wand.WandItem;
+import at.koopro.wizardsandbeasts.market.MarketBook;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.network.journey.ApprenticePathS2CPayload;
 import at.koopro.wizardsandbeasts.network.skill.SkillDataSyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.spell.SpellDataSyncS2CPayload;
+import at.koopro.wizardsandbeasts.registry.BrewIngredientRegistry;
+import at.koopro.wizardsandbeasts.registry.BroomItemRegistry;
 import at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry;
 import at.koopro.wizardsandbeasts.registry.MiscItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
+import at.koopro.wizardsandbeasts.registry.ModBlocks;
 import at.koopro.wizardsandbeasts.skill.SkillSystemAPI;
 import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
@@ -52,8 +58,12 @@ import java.util.UUID;
  *   <li>Wand: the starter charm put on the spell wheel</li>
  *   <li>First light: two Sickles. Shops draw on the vault, so coin goes over a goblin teller's counter first</li>
  *   <li>A spell of your own: one skill point and a duelling dummy to practise on</li>
- *   <li>Practice: a Galleon</li>
+ *   <li>First wages: the pewter cauldron and phials of the first-year list, and the recipes for a
+ *       burner and tools, for the next step</li>
+ *   <li>First brew: the Cleansweep Seven in the recipe book, for the next step</li>
+ *   <li>First flight: a tin of broom polish</li>
  *   <li>Field study: five Sickles</li>
+ *   <li>Practice: a Galleon</li>
  * </ul>
  * No coin buys a spell, and the one skill point is paid once per player, like every milestone point. A part whose
  * system is switched off is not paid ({@link PathReward#of}).
@@ -71,6 +81,9 @@ public final class ApprenticePathService {
     static final List<String> ARRIVAL_RECIPES = List.of("wandmakers_bench", "ministry_handbook",
             "blank_book_of_spells", "duelling_dummy", "pewter_cauldron",
             "carving_knife", "lathe_chisel", "boring_brace", "core_tongs", "varnish_pot");
+
+    /** Recipes for the first brew: something to heat the cauldron with, and the tools a first-year potion asks for. */
+    static final List<String> BREWING_RECIPES = List.of("potion_burner", "mortar_and_pestle", "potion_knife", "ladle");
 
     /** More steps than this met at once (an old save, a long absence) get one toast, not a stack of them. */
     private static final int SEPARATE_TOASTS = 2;
@@ -167,7 +180,7 @@ public final class ApprenticePathService {
         }
         player.setData(ModAttachments.APPRENTICE_PATH.get(), record);
         if (record.has(PathStep.ARRIVE)) {
-            unlockRecipes(player);
+            unlockRecipes(player, ARRIVAL_RECIPES);
         }
         if (!met.isEmpty()) {
             player.sendSystemMessage(Component.translatable("journey.wizards_and_beasts.reconciled", met.size()));
@@ -217,7 +230,34 @@ public final class ApprenticePathService {
                 !record.has(PathStep.FIRST_LIGHT) && hasCast(spells),
                 !record.has(PathStep.OWN_SPELL) && knowsBeyondStarter(spells),
                 !record.has(PathStep.PRACTICE) && proficient(spells),
-                !record.has(PathStep.FIELD_STUDY) && studied(player));
+                !record.has(PathStep.FIELD_STUDY) && studied(player),
+                new ApprenticePath.Trades(
+                        ModuleManager.isEnabled(Module.GRINGOTTS),
+                        ModuleManager.isEnabled(Module.BROOM_FLIGHT),
+                        !record.has(PathStep.FIRST_WAGE) && hasEarned(player),
+                        !record.has(PathStep.FIRST_BREW) && BrewKnowledge.book(player).brewed() > 0,
+                        !record.has(PathStep.FIRST_FLIGHT) && flying(player)));
+    }
+
+    /** A contract finished at any counter, a parcel delivered, or anything sold to a shop. */
+    static boolean hasEarned(ServerPlayer player) {
+        if (player.getData(ModAttachments.TRAVEL_RECORD.get()).parcelsDelivered() > 0
+                || player.getData(ModAttachments.LOCATION_STANDING.get()).places().values().stream()
+                        .anyMatch(place -> place.contractsCompleted() > 0)) {
+            return true;
+        }
+        for (var line : player.getData(ModAttachments.MARKET_RECORD.get()).lines().entrySet()) {
+            if (line.getValue().units() > 0 && MarketBook.isSale(line.getKey())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** In the air on a broom: sitting on one that rests on the ground is not flying it. */
+    private static boolean flying(ServerPlayer player) {
+        return player.getVehicle() instanceof BroomEntity broom && !broom.onGround()
+                && player.level().noCollision(broom, broom.getBoundingBox().move(0.0, -1.0, 0.0));
     }
 
     /** A wand that has chosen this player, anywhere in their inventory (hands and armour slots included). */
@@ -292,7 +332,7 @@ public final class ApprenticePathService {
     private static void pay(ServerPlayer player, PathReward part) {
         switch (part) {
             case HANDBOOK -> give(player, new ItemStack(MiscItemRegistry.MINISTRY_HANDBOOK.get()));
-            case RECIPES -> unlockRecipes(player);
+            case RECIPES -> unlockRecipes(player, ARRIVAL_RECIPES);
             case FIRST_YEAR_FUNDS -> at.koopro.wizardsandbeasts.currency.billing.GringottsBilling.credit(player,
                     at.koopro.wizardsandbeasts.currency.billing.MoneyFlow.SCHOOL_FUND, PathReward.FIRST_YEAR_FUNDS_KNUTS);
             case FIRST_YEAR_BOOKS -> {
@@ -306,6 +346,13 @@ public final class ApprenticePathService {
                 SkillDataSyncS2CPayload.syncToPlayer(player);
             }
             case DUELLING_DUMMY -> give(player, new ItemStack(MiscItemRegistry.DUELLING_DUMMY.get()));
+            case CAULDRON_AND_PHIALS -> {
+                give(player, new ItemStack(ModBlocks.PEWTER_CAULDRON.get()));
+                give(player, new ItemStack(BrewIngredientRegistry.CRYSTAL_PHIAL.get(), 3));
+            }
+            case BREWING_RECIPES -> unlockRecipes(player, BREWING_RECIPES);
+            case BROOM_RECIPE -> unlockRecipes(player, List.of("cleansweep_seven"));
+            case BROOM_POLISH -> give(player, new ItemStack(BroomItemRegistry.BROOM_POLISH.get()));
             case GALLEON -> give(player, new ItemStack(CurrencyItemRegistry.GALLEON.get()));
             case FIVE_SICKLES -> give(player, new ItemStack(CurrencyItemRegistry.SICKLE.get(), 5));
         }
@@ -318,10 +365,10 @@ public final class ApprenticePathService {
         }
     }
 
-    private static void unlockRecipes(ServerPlayer player) {
+    private static void unlockRecipes(ServerPlayer player, List<String> paths) {
         var recipes = player.level().getServer().getRecipeManager();
         List<ResourceKey<Recipe<?>>> keys = new ArrayList<>();
-        for (String path : ARRIVAL_RECIPES) {
+        for (String path : paths) {
             ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE,
                     Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, path));
             if (recipes.byKey(key).isPresent()) {

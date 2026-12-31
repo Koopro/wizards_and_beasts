@@ -73,6 +73,10 @@ public final class LessonServices {
             if (why != null) {
                 return Quote.no(Component.translatable(KEY + why, name));
             }
+            if (Use.billed() && player.getData(ModAttachments.VAULT_DATA.get()).getTotalInKnuts() < use.fee()) {
+                return Quote.no(Component.translatable("location.wizards_and_beasts.cannot_afford_price",
+                        CurrencyHelper.formatFromKnuts(use.fee())));
+            }
             return Quote.yes(Component.translatable(KEY + "quote", name,
                     CurrencyHelper.formatFromKnuts(Use.billed() ? use.fee() : 0),
                     data.lessonsIn(subject), OWLGradeRules.LESSONS_TO_A));

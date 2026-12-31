@@ -45,9 +45,41 @@ public final class DiagonWallTests {
         tests.addAlone("diagon_wall_who_opens_it",
                 "diagon: a knock opens for the wandless only; a wand opens on the key or the brick over it and never casts at the rest",
                 DiagonWallTests::whoOpensTheWall, 100);
+        tests.addAlone("diagon_marble_is_no_ministry",
+                "diagon: marble underfoot asks for Ministry papers in the open world, never in the Alley",
+                DiagonWallTests::marbleIsNoMinistry, 100);
         tests.addAlone("diagon_pub_stands_near_a_new_spawn",
                 "diagon: a new world puts the pub 17 to 29 chunks from its spawn; an older one keeps the place it had",
                 DiagonWallTests::pubNearANewSpawn, 100);
+    }
+
+    /** Fortescue's floor is Ministry marble: the same slab laid in both worlds is premises in only one. */
+    private static void marbleIsNoMinistry(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel here = helper.getLevel();
+        WizardTestSupport.forceChunks(helper, new BlockPos(0, HEIGHT, 0), new BlockPos(12, HEIGHT, 12));
+        BlockPos floor = helper.absolutePos(new BlockPos(6, HEIGHT, 6));
+        try {
+            slab(here, floor, marble());
+            check(helper, at.koopro.wizardsandbeasts.ministry.licence.MinistryLicenceEvents.onPremises(
+                    here.dimension(), here, floor), () -> "a Ministry built in the open world no longer asks for papers");
+            check(helper, !at.koopro.wizardsandbeasts.ministry.licence.MinistryLicenceEvents.onPremises(
+                            at.koopro.wizardsandbeasts.diagon.DiagonAlley.LEVEL, here, floor),
+                    () -> "a shop floor in Diagon Alley was taken for the Ministry");
+            helper.succeed();
+        } finally {
+            slab(here, floor, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        }
+    }
+
+    private static BlockState marble() {
+        return BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                "wizards_and_beasts", "ministry_checkered_marble")).defaultBlockState();
+    }
+
+    private static void slab(net.minecraft.server.level.ServerLevel level, BlockPos centre, BlockState state) {
+        for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-5, -1, -5), centre.offset(5, -1, 5))) {
+            level.setBlock(pos, state, 2);
+        }
     }
 
     /** One arch, set back to rest between tries. */

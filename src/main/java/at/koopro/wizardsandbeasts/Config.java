@@ -201,6 +201,10 @@ public class Config {
     private static final ModConfigSpec.BooleanValue SHOW_SPELL_HUD_OVERLAY = BUILDER
             .comment("If true, the spell diamond HUD overlay is drawn.")
             .define("showSpellHudOverlay", true);
+    private static final ModConfigSpec.BooleanValue SHOW_TENT_INTERIOR = BUILDER
+            .comment("If true, a pitched tent's room is seen through its entrance, and the country outside from within.",
+                    "If false the entrance is dark; walking in and out works the same.")
+            .define("showTentInterior", true);
     private static final ModConfigSpec.BooleanValue REDUCE_SCREEN_EFFECTS = BUILDER
             .comment("If true, fullscreen effect overlays (mob-effect vignettes, Crucio, form transition,",
                     "Floo transit spin) are suppressed. Accessibility option; gameplay is unaffected.")
@@ -581,6 +585,7 @@ public class Config {
     public static double dragotGalleonRate = 0.8;
     public static boolean butterbeerGulpNausea = false;
     public static boolean showSpellHudOverlay;
+    public static boolean showTentInterior;
     public static boolean reduceScreenEffects;
     /** Seeded with the shipped default so a spawn check before config load still answers sanely. */
     public static CreatureSpawns creatureNaturalSpawns = CreatureSpawns.ALPHA_ONLY;
@@ -747,6 +752,7 @@ public class Config {
         dragotGalleonRate = DRAGOT_GALLEON_RATE.get();
         butterbeerGulpNausea = BUTTERBEER_GULP_NAUSEA.get();
         showSpellHudOverlay = SHOW_SPELL_HUD_OVERLAY.get();
+        showTentInterior = SHOW_TENT_INTERIOR.get();
         reduceScreenEffects = REDUCE_SCREEN_EFFECTS.get();
         creatureNaturalSpawns = CREATURE_NATURAL_SPAWNS.get();
         companionProtection = COMPANION_PROTECTION.get();
