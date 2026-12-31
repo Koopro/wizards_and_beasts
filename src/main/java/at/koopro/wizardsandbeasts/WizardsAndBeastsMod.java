@@ -83,7 +83,7 @@ public class WizardsAndBeastsMod {
         at.koopro.wizardsandbeasts.registry.ArchitectureBlocks.init();
         at.koopro.wizardsandbeasts.registry.WoodFittings.init();
         at.koopro.wizardsandbeasts.registry.WoodBoats.init();
-        modEventBus.addListener(at.koopro.wizardsandbeasts.registry.WoodFittings::addToSignTypes);
+        modEventBus.addListener(at.koopro.wizardsandbeasts.registry.WoodFittings::addToBlockEntityTypes);
         WandItemRegistry.init();
         BroomItemRegistry.init();
         at.koopro.wizardsandbeasts.travel.TravelItems.init();
@@ -138,6 +138,10 @@ public class WizardsAndBeastsMod {
         modEventBus.addListener(at.koopro.wizardsandbeasts.equipment.WearableDefinitions::register);
         modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(
                 at.koopro.wizardsandbeasts.equipment.curios.CuriosEquipment::registerValidator));
+        modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(
+                at.koopro.wizardsandbeasts.registry.WoodFittings::makeFlammable));
+        modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(
+                at.koopro.wizardsandbeasts.registry.WoodFittings::addToFlowerPot));
 
         // Defer Spells.init() until FMLCommonSetupEvent so addon mods get a
         // chance to register Java spells via RegisterSpellsEvent before the
