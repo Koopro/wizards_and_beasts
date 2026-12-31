@@ -117,6 +117,8 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
             dropOther(f.wallSign().get(), f.signItem().get());
             dropSelf(f.hangingSign().get());
             dropOther(f.wallHangingSign().get(), f.hangingSignItem().get());
+            dropSelf(f.shelf().get());
+            dropPottedContents(f.pottedSapling().get());
         }
         for (var d : at.koopro.wizardsandbeasts.registry.WoodFittings.DOORS) {
             add(d.door().get(), createDoorTable(d.door().get()));

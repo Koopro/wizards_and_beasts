@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "WANDWOOD"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "chest_boat",
+  "ingredients": [
+    "minecraft:chest",
+    "wizards_and_beasts:holly_boat"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:holly_chest_boat"
+  }
+}

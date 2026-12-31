@@ -24,13 +24,6 @@
       "speed_amplifier": 1,
       "strength_amplifier": 2,
       "duration_ticks": 300
-    },
-    {
-      "type": "heal_aura",
-      "heal_per_second": 1.0,
-      "radius": 4.0,
-      "heal_allies": false,
-      "cleanse_self": false
     }
   ],
   "clips": [

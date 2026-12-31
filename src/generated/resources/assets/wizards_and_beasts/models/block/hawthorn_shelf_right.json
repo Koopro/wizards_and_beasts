@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_right",
+  "textures": {
+    "all": "wizards_and_beasts:block/hawthorn_shelf",
+    "particle": "wizards_and_beasts:block/stripped_hawthorn_log"
+  }
+}

@@ -37,7 +37,8 @@ public sealed interface CreatureAbility permits
         Shed, Wary, WatchedInvisibility, Foresight, Groomable, MoonBound, LycanthropicBite, SlayerCurse,
         BlastPropulsion, Infighting, HoardGuard, StarReading, ForestKeeper, MerfolkSong, RangedShot, HeldItem,
         KappaBow, LuredByItem, GnomeToss, BowsToThePure,
-        LulledByMusic, LakeKeeper, HouseholdService, PoltergeistMischief {
+        LulledByMusic, LakeKeeper, HouseholdService, PoltergeistMischief,
+        BoltAway, ShrinkAway, RepelledBy, LuringCackle {
 
     /** Dispatch codec keyed by the variant's {@link Type}, mirroring {@code SkillNodeEffect.CODEC}. */
     Codec<CreatureAbility> CODEC = Type.CODEC.dispatch(CreatureAbility::type, Type::codec);
@@ -86,6 +87,10 @@ public sealed interface CreatureAbility permits
         ENRAGE("enrage", Enrage.CODEC),
         THORNS("thorns", Thorns.CODEC),
         BLINK_AWAY("blink_away", BlinkAway.CODEC),
+        BOLT_AWAY("bolt_away", BoltAway.CODEC),
+        SHRINK_AWAY("shrink_away", ShrinkAway.CODEC),
+        REPELLED_BY("repelled_by", RepelledBy.CODEC),
+        LURING_CACKLE("luring_cackle", LuringCackle.CODEC),
         HEAL_AURA("heal_aura", HealAura.CODEC),
         DREAD_AURA("dread_aura", DreadAura.CODEC),
         BIOLUMINESCENCE("bioluminescence", Bioluminescence.CODEC),

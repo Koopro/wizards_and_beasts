@@ -2,7 +2,8 @@
   "capabilities": [
     "predator",
     "territorial",
-    "solitary"
+    "solitary",
+    "diurnal"
   ],
   "hunt_style": "stalk",
   "territory_radius": 12,

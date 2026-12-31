@@ -2,13 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "S S",
+    "SNS",
     "RRR",
     "RRR"
   ],
   "key": {
     "S": "minecraft:string",
-    "R": "minecraft:brown_wool"
+    "N": "minecraft:iron_nugget",
+    "R": "minecraft:black_wool"
   },
   "result": {
     "id": "wizards_and_beasts:travel_cloak",

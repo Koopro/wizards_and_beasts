@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.entity.beast;
 
+import at.koopro.wizardsandbeasts.util.AnimHelper;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.creature.bond.BondState;
 import at.koopro.wizardsandbeasts.creature.bond.BondableBeast;
@@ -684,7 +685,8 @@ public class PhoenixEntity extends GeoEntityBase implements BondableBeast {
             return test.setAndContinue(FLY);   // carrying someone down
         }
         if (onGround()) {
-            return test.setAndContinue(horizontal > 1.0e-4 ? WALK : IDLE);
+            RawAnimation life = AnimHelper.dailyLife(this, horizontal > 1.0e-4, "phoenix", ACTION_CONTROLLER);
+            return test.setAndContinue(life != null ? life : horizontal > 1.0e-4 ? WALK : IDLE);
         }
         return test.setAndContinue(dy < -0.04 && horizontal > 0.0064 ? GLIDE : FLY);
     }

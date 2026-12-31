@@ -18,16 +18,13 @@
   ],
   "abilities": [
     {
-      "type": "blink_away",
-      "trigger_health_fraction": 1.0,
-      "range": 8.0,
-      "cooldown_ticks": 80
-    },
-    {
       "type": "jarvey_jinx",
       "radius": 8.0,
       "cooldown_ticks": 160,
       "duration_ticks": 200
+    },
+    {
+      "type": "bolt_away"
     }
   ],
   "clips": [

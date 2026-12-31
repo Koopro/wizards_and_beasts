@@ -9,17 +9,21 @@ import net.neoforged.neoforge.entity.PartEntity;
  * One of the Runespoor's three heads — a pure hit-detection hitbox, not independently rendered
  * (GeckoLib multi-part entities are drawn once, through the parent's own model with three head bones;
  * confirmed no per-part renderer dispatch exists in this render pipeline). Forwards all damage to the
- * parent, which routes it by <em>which</em> head was hit (plan/judge/critic) and owns the real health pool.
+ * parent, which routes it by <em>which</em> head was hit ({@link RunespoorHead}) and owns the real health pool.
  */
 public class RunespoorHeadPart extends PartEntity<RunespoorEntity> {
 
-    private final String partId;
+    private final RunespoorHead head;
     private final EntityDimensions partDimensions;
 
-    public RunespoorHeadPart(RunespoorEntity parent, String partId, float width, float height) {
+    public RunespoorHeadPart(RunespoorEntity parent, RunespoorHead head, float width, float height) {
         super(parent);
-        this.partId = partId;
+        this.head = head;
         this.partDimensions = EntityDimensions.scalable(width, height);
+    }
+
+    public RunespoorHead head() {
+        return head;
     }
 
     @Override

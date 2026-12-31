@@ -2,7 +2,8 @@
   "extends": "solitary_predator",
   "capabilities": [
     "flying",
-    "nocturnal"
+    "diurnal",
+    "curious"
   ],
   "hunt_style": "chase"
 }

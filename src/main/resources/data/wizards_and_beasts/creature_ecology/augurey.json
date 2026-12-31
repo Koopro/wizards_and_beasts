@@ -1,9 +1,13 @@
 {
   "capabilities": [
     "flying",
-    "weather-shy",
+    "diurnal",
+    "insectivore",
     "grooming",
     "human-avoidant"
   ],
-  "sense_radius": 14
+  "sense_radius": 14,
+  "needs": {
+    "hunger": 24000
+  }
 }

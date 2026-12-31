@@ -4,6 +4,7 @@ import at.koopro.wizardsandbeasts.creature.profile.CombatProfile;
 import at.koopro.wizardsandbeasts.entity.creature.GenericBeastEntity;
 import at.koopro.wizardsandbeasts.entity.creature.ai.CombatRhythm;
 import at.koopro.wizardsandbeasts.creature.bond.BondableBeast;
+import at.koopro.wizardsandbeasts.entity.GeoEntityBase;
 import at.koopro.wizardsandbeasts.creature.profile.CreatureActivity;
 import at.koopro.wizardsandbeasts.creature.profile.HasActivity;
 import at.koopro.wizardsandbeasts.creature.schedule.AiBackoff;
@@ -150,15 +151,20 @@ public final class EcologyGoal extends Goal {
      * its daily life when the fight is over. A hunt is not affected: prey is not a target, the ecology bites it.
      */
     private boolean yieldsToItsFight(EcologyIntent intent) {
-        if (intent.band() == EcologyIntent.Band.EMERGENCY || !(mob instanceof GenericBeastEntity) || !canBite()) {
+        if (intent.band() == EcologyIntent.Band.EMERGENCY || !fightsForItself() || !canBite()) {
             return false;
         }
         LivingEntity target = mob.getTarget();
         return target != null && target.isAlive();
     }
 
+    private boolean fightsForItself() {
+        return mob instanceof GeoEntityBase beast && beast.fightsForItself();
+    }
+
+    /** Fights with a goal of its own that knows how: by its combat profile, or, for a bespoke creature, by hand. */
     private boolean fightsByProfile() {
-        return mob instanceof GenericBeastEntity beast && !beast.combatProfile().isDefault();
+        return mob instanceof GenericBeastEntity beast ? !beast.combatProfile().isDefault() : fightsForItself();
     }
 
     private EcologyState state() {

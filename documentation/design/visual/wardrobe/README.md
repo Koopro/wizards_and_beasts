@@ -468,7 +468,7 @@ the opening and below the hem, by design.
 ## Phase E1 — Capes and cloaks (2026-11-04)
 
 Items `school_cape` (liveries `school_plain` + the four houses; the crest at 8x9 with the beast on the
-back) and `travel_cloak` (`umber`, `slate`; hood worn down). One `CapeItem` class and one `CapeRenderer`
+back) and `travel_cloak` (black by default, dyed variants; since 2026-12-31 it hangs over the arms and closes at the throat). One `CapeItem` class and one `CapeRenderer`
 for every cape cut; back slot (`equipment_type: cloak`, no stats, no charges).
 
 Motion (`ClothMotion`): `capeRoot` takes vanilla's own cape angle, `6 + capeLean/2 + capeFlap`

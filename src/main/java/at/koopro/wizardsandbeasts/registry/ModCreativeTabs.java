@@ -407,6 +407,7 @@ public class ModCreativeTabs {
                         output.accept(outfit(ArmorItemRegistry.BOBBLE_HAT.get(), "house_badger", 0));
                         output.accept(outfit(ArmorItemRegistry.BOBBLE_HAT.get(), "knit_moss", 0));
                         output.accept(outfit(ArmorItemRegistry.BOBBLE_HAT.get(), "knit_festive", 0));
+                        output.accept(outfit(ArmorItemRegistry.TRAVEL_CLOAK.get(), "umber", 0));
                         output.accept(outfit(ArmorItemRegistry.TRAVEL_CLOAK.get(), "cloak_forest", 0));
                         output.accept(outfit(ArmorItemRegistry.TRAVEL_CLOAK.get(), "cloak_burgundy", 0));
                         output.accept(outfit(ArmorItemRegistry.TRAVEL_CLOAK.get(), "cloak_midnight", 0));

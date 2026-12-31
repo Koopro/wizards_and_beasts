@@ -14,20 +14,16 @@
   "animation": "wizards_and_beasts:geckolib/animations/entity/snallygaster.animation.json",
   "attackDamage": 9.0,
   "traits": [
-    "FIRE_ATTACK",
     "CHARGE"
   ],
   "abilities": [
     {
-      "type": "ranged_hex",
-      "range": 12.0,
-      "damage": 4.0,
-      "cooldown_ticks": 60,
-      "particle": "smoke"
-    },
-    {
       "type": "leap",
       "leap_velocity": 0.3
+    },
+    {
+      "type": "damage_reduction",
+      "amplifier": 0
     }
   ],
   "clips": [

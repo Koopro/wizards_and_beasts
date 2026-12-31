@@ -40,7 +40,7 @@ public class HidebehindStalkGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        List<Player> nearby = AbilitySupport.nearbyPlayers(mob, RANGE);
+        List<Player> nearby = AbilitySupport.nearbyPlayers(mob, Math.min(RANGE, mob.huntingRange()));
         if (nearby.isEmpty()) {
             return false;
         }
@@ -71,7 +71,13 @@ public class HidebehindStalkGoal extends Goal {
     }
 
     @Override
+    public void start() {
+        mob.setActivity(at.koopro.wizardsandbeasts.creature.profile.CreatureActivity.SNEAK);
+    }
+
+    @Override
     public void stop() {
+        mob.setActivity(at.koopro.wizardsandbeasts.creature.profile.CreatureActivity.IDLE);
         target = null;
     }
 

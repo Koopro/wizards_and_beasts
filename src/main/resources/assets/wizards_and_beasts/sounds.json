@@ -706,6 +706,17 @@
       }
     ]
   },
+  "entity.runespoor.hiss": {
+    "subtitle": "subtitles.wizards_and_beasts.entity.runespoor.hiss",
+    "sounds": [
+      {
+        "name": "minecraft:entity.cat.hiss",
+        "volume": 0.7,
+        "pitch": 0.6,
+        "type": "event"
+      }
+    ]
+  },
   "entity.niffler.dig": {
     "subtitle": "subtitles.wizards_and_beasts.entity.niffler.dig",
     "sounds": [

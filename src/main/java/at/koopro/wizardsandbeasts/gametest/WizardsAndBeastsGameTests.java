@@ -90,6 +90,7 @@ public final class WizardsAndBeastsGameTests {
         AuditRegressionTests.contribute(registrar);
         EcologyTests.contribute(registrar);
         CreatureLifeTests.contribute(registrar);
+        CreatureLoreTests.contribute(registrar);
         JournalTests.contribute(registrar);
         SystemInteractionTests.contribute(registrar);
         ArtefactTests.contribute(registrar);

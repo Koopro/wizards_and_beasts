@@ -42,13 +42,6 @@
       ]
     },
     {
-      "type": "heal_aura",
-      "heal_per_second": 1.0,
-      "radius": 5.0,
-      "heal_allies": false,
-      "cleanse_self": false
-    },
-    {
       "type": "sphinx_riddle",
       "radius": 8.0,
       "cooldown_ticks": 200,

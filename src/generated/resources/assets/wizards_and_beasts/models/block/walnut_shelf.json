@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_body",
+  "textures": {
+    "all": "wizards_and_beasts:block/walnut_shelf",
+    "particle": "wizards_and_beasts:block/stripped_walnut_log"
+  }
+}

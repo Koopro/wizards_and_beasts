@@ -29,7 +29,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.NonNull;
 import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.animation.object.PlayState;
 
 /**
@@ -48,8 +47,6 @@ import software.bernie.geckolib.animation.object.PlayState;
  */
 public class AugureyEntity extends GeoEntityBase {
 
-    private static final RawAnimation IDLE_ANIM = AnimHelper.loop("augurey", "idle");
-    private static final RawAnimation FLY_ANIM = AnimHelper.loop("augurey", "fly");
     /** One-shots (hit, death), registered after movement so they override the loop. */
     private static final String ACTION = "augurey_action";
 
@@ -143,7 +140,7 @@ public class AugureyEntity extends GeoEntityBase {
         });
         goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 7.0f));
         goalSelector.addGoal(5, new RandomLookAroundGoal(this));
-        // Ecology (creature_ecology/augurey.json): weather, grooming, keeping from people. Below its own avoidance.
+        // Ecology (creature_ecology/augurey.json): sleep, insects, grooming, keeping from people. Below its own avoidance.
         goalSelector.addGoal(2, new at.koopro.wizardsandbeasts.creature.ecology.EcologyGoal(this, java.util.Set.of()));
     }
 
@@ -179,6 +176,7 @@ public class AugureyEntity extends GeoEntityBase {
         if (!rainComing || !(level() instanceof ServerLevel level)) {
             return false;
         }
+        triggerAnim(ACTION, "call");
         level.playSound(null, getX(), getY(), getZ(), ModSounds.AUGUREY_CRY.get(), SoundSource.NEUTRAL, 1.6f, 1.0f);
         BestiaryDiscoveryHandler.signatureSeenByNearby(this, CRY_WITNESS_RANGE);
         return true;
@@ -213,8 +211,10 @@ public class AugureyEntity extends GeoEntityBase {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(AnimHelper.movementController("augurey", 5, IDLE_ANIM, FLY_ANIM));
+        controllers.add(AnimHelper.<AugureyEntity>activityController("augurey", 5, "walk", ACTION,
+                bird -> bird.onGround() || bird.isInWater() ? null : "fly"));
         controllers.add(new AnimationController<AugureyEntity>(ACTION, 0, test -> PlayState.STOP)
+                .triggerableAnim("call", AnimHelper.playOnce("augurey", "call"))
                 .triggerableAnim("hit", AnimHelper.playOnce("augurey", "hit"))
                 .triggerableAnim("death", AnimHelper.playOnce("augurey", "death")));
     }

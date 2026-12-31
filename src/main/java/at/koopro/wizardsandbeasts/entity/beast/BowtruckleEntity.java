@@ -568,6 +568,8 @@ public class BowtruckleEntity extends GeoEntityBase implements BondableBeast {
                 return test.setAndContinue(dx * dx + dz * dz > RUN_SPEED_SQR ? RUN_ANIM : WALK_ANIM);
             }
             if (flag(FLAG_DEFENDING)) return test.setAndContinue(DEFEND_ANIM);
+            RawAnimation life = AnimHelper.dailyLife(this, false, "bowtruckle", ACTION);
+            if (life != null) return test.setAndContinue(life);
             if (flag(FLAG_CAMOUFLAGED)) return test.setAndContinue(HIDE_ANIM);
             return test.setAndContinue(IDLE_ANIM);
         }));

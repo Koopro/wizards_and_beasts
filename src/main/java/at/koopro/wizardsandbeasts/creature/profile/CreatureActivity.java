@@ -58,6 +58,11 @@ public enum CreatureActivity {
         this.inPlace = inPlace;
     }
 
+    /** Shown standing still: resting, eating, warning. */
+    public boolean inPlace() {
+        return inPlace;
+    }
+
     public byte id() {
         return (byte) ordinal();
     }

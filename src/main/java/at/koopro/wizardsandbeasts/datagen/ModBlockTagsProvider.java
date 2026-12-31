@@ -113,7 +113,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         for (var f : at.koopro.wizardsandbeasts.registry.WoodFittings.WOODS) {
             tag(ModuleTags.blocks(Module.WANDWOOD)).add(f.door().get(), f.trapdoor().get(), f.fence().get(),
                     f.gate().get(), f.button().get(), f.plate().get(), f.sign().get(), f.wallSign().get(),
-                    f.hangingSign().get(), f.wallHangingSign().get());
+                    f.hangingSign().get(), f.wallHangingSign().get(),
+                    f.shelf().get(), f.pottedSapling().get());
         }
         for (var d : at.koopro.wizardsandbeasts.registry.WoodFittings.DOORS) {
             tag(ModuleTags.blocks(Module.STRUCTURES)).add(d.door().get(), d.trapdoor().get());
@@ -256,6 +257,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
             tag(BlockTags.WALL_SIGNS).add(f.wallSign().get());
             tag(BlockTags.CEILING_HANGING_SIGNS).add(f.hangingSign().get());
             tag(BlockTags.WALL_HANGING_SIGNS).add(f.wallHangingSign().get());
+            tag(BlockTags.WOODEN_SHELVES).add(f.shelf().get());
+            tag(BlockTags.MINEABLE_WITH_AXE).add(f.shelf().get());
+            tag(BlockTags.FLOWER_POTS).add(f.pottedSapling().get());
         }
         for (var d : at.koopro.wizardsandbeasts.registry.WoodFittings.DOORS) {
             tag(d.metal() ? BlockTags.MINEABLE_WITH_PICKAXE : BlockTags.MINEABLE_WITH_AXE)

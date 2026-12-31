@@ -60,7 +60,7 @@ import java.util.function.Consumer;
  * {@code WornGeoCurioRenderer}) so the pictures show what a player would see.
  *
  * <p>Development only, inert unless asked for: set {@code WB_EQUIPMENT_SHOWCASE=1}.
- * {@code WB_EQUIPMENT_SHOWCASE_WORLD} names a disposable save that must already exist (default
+ * {@code WB_EQUIPMENT_SHOWCASE_WORLD} names a disposable save, made flat if it does not exist (default
  * {@code wb_equipment_capture}); {@code WB_EQUIPMENT_SHOWCASE_OUT} the folder under
  * {@code screenshots/} (default {@code equipment_showcase}). Shots are {@code <outfit>__<view>.png};
  * the client quits after the last one and logs which player model (slim/classic) it drew.
@@ -236,6 +236,31 @@ public final class EquipmentShowcaseCapture {
     }
 
     private static final List<Outfit> WARDROBE_OUTFITS = List.of(
+            // The film school robe and the travelling cloak (2026-12-31).
+            new Outfit("film_lion", p -> {
+                school(p, "house_lion", 0);
+            }),
+            new Outfit("film_serpent", p -> {
+                school(p, "house_serpent", 0);
+            }),
+            new Outfit("film_eagle_r3", p -> {
+                school(p, "house_eagle", 3);
+            }),
+            new Outfit("film_badger_r2", p -> {
+                school(p, "house_badger", 2);
+            }),
+            new Outfit("film_plain", p -> {
+                school(p, "school_plain", 0);
+            }),
+            new Outfit("film_cloak_lion", p -> {
+                school(p, "house_lion", 0);
+                wear(p, new ItemStack(ArmorItemRegistry.TRAVEL_CLOAK.get()));
+            }),
+            new Outfit("film_cloak_only", p -> wear(p, new ItemStack(ArmorItemRegistry.TRAVEL_CLOAK.get()))),
+            new Outfit("film_cloak_auror", p -> {
+                wear(p, stitched(p, ArmorItemRegistry.AUROR_ROBE_CHEST.get(), "auror_office", 0));
+                wear(p, new ItemStack(ArmorItemRegistry.TRAVEL_CLOAK.get()));
+            }),
             new Outfit("school_lion_graduate", p -> {
                 p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ArmorItemRegistry.STUDENT_ROBE_LEGS.get()));
                 p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ArmorItemRegistry.STUDENT_ROBE_BOOTS.get()));
@@ -521,6 +546,12 @@ public final class EquipmentShowcaseCapture {
         p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ArmorItemRegistry.STUDENT_ROBE_BOOTS.get()));
         wear(p, new ItemStack(ArmorItemRegistry.STUDENT_ROBE_CHEST.get()));
         wear(p, new ItemStack(ArmorItemRegistry.SCARF.get()));
+    }
+
+    private static void school(ServerPlayer p, String house, int rank) {
+        p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ArmorItemRegistry.STUDENT_ROBE_LEGS.get()));
+        p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ArmorItemRegistry.STUDENT_ROBE_BOOTS.get()));
+        wear(p, stitched(p, ArmorItemRegistry.STUDENT_ROBE_CHEST.get(), house, rank));
     }
 
     private static void winter(ServerPlayer p, String house, int rank) {
@@ -1062,7 +1093,20 @@ public final class EquipmentShowcaseCapture {
         stage = Stage.OPENING;
         String world = System.getenv().getOrDefault("WB_EQUIPMENT_SHOWCASE_WORLD", "wb_equipment_capture");
         LOGGER.info("Equipment showcase: {} outfits into {}", outfits().size(), out());
-        mc.createWorldOpenFlows().openWorld(world, () -> stage = Stage.DONE);
+        if (mc.getLevelSource().levelExists(world)) {
+            mc.createWorldOpenFlows().openWorld(world, () -> stage = Stage.DONE);
+            return;
+        }
+        var rules = new net.minecraft.world.level.gamerules.GameRules(
+                net.minecraft.world.level.WorldDataConfiguration.DEFAULT.enabledFeatures());
+        mc.createWorldOpenFlows().createFreshLevel(world, new net.minecraft.world.level.LevelSettings(world,
+                        GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules,
+                        net.minecraft.world.level.WorldDataConfiguration.DEFAULT),
+                new net.minecraft.world.level.levelgen.WorldOptions(1L, false, false),
+                registries -> registries.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
+                        .getOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.FLAT).value()
+                        .createWorldDimensions(),
+                new net.minecraft.client.gui.screens.TitleScreen());
     }
 
     @SubscribeEvent
@@ -1071,7 +1115,9 @@ public final class EquipmentShowcaseCapture {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof PauseScreen) {
+        // A character made in a fresh world meets the heritage choice, which would cover every picture.
+        if (mc.screen instanceof PauseScreen
+                || mc.screen instanceof at.koopro.wizardsandbeasts.client.heritage.gui.HeritageSelectionScreen) {
             mc.setScreen(null);
         }
         MinecraftServer server = mc.getSingleplayerServer();
