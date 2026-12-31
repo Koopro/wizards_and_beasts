@@ -112,7 +112,7 @@ public final class AzkabanSentenceTests {
         SettlementNpcEntity[] warden = new SettlementNpcEntity[1];
         int[] left = new int[1];
         helper.startSequence()
-                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, new BlockPos(0, Y, 0), ARRESTED))
+                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, new BlockPos(0, Y, 0), new BlockPos(4, Y, 14)))
                 .thenExecute(() -> AzkabanSentences.begin(wizard, MagicalOffence.CRUCIO, 10_000))
                 .thenIdle(TRAVEL)
                 .thenExecute(() -> {
@@ -166,7 +166,7 @@ public final class AzkabanSentenceTests {
         ServerPlayer wizard = stage(helper, "wandb-azk-serves");
         int[] before = {0};
         GameTestSequence run = helper.startSequence()
-                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, new BlockPos(0, Y, 0), ARRESTED))
+                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, new BlockPos(0, Y, 0), new BlockPos(4, Y, 14)))
                 .thenExecute(() -> {
                     MinistryRecords.mutate(wizard, record -> record.withOffence(MagicalOffence.CRUCIO, 10.0f));
                     AzkabanSentences.sentence(wizard, MagicalOffence.CRUCIO);
@@ -215,7 +215,7 @@ public final class AzkabanSentenceTests {
     private static void anAnimalSlipsOut(GameTestHelper helper) {
         ServerPlayer wizard = stage(helper, "wandb-azk-animal");
         helper.startSequence()
-                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, new BlockPos(0, Y, 0), ARRESTED))
+                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, new BlockPos(0, Y, 0), new BlockPos(4, Y, 14)))
                 .thenExecute(() -> AzkabanSentences.begin(wizard, MagicalOffence.CRUCIO, 10_000))
                 .thenIdle(TRAVEL)
                 .thenExecute(() -> {
@@ -251,7 +251,7 @@ public final class AzkabanSentenceTests {
         DementorEntity[] dementor = new DementorEntity[1];
         int[] left = new int[1];
         helper.startSequence()
-                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, new BlockPos(0, Y, 0), ARRESTED))
+                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, new BlockPos(0, Y, 0), new BlockPos(4, Y, 14)))
                 .thenExecute(() -> AzkabanSentences.begin(wizard, MagicalOffence.CRUCIO, 10_000))
                 .thenIdle(TRAVEL)
                 .thenExecute(() -> {
@@ -293,7 +293,7 @@ public final class AzkabanSentenceTests {
         ServerPlayer wizard = stage(helper, "wandb-azk-escapes");
         MinecraftServer server = helper.getLevel().getServer();
         helper.startSequence()
-                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, new BlockPos(0, Y, 0), ARRESTED))
+                .thenWaitUntil(() -> WizardTestSupport.checkChunksTick(helper, new BlockPos(0, Y, 0), new BlockPos(4, Y, 14)))
                 .thenExecute(() -> check(helper, AzkabanSentences.begin(wizard, MagicalOffence.CRUCIO, 10_000),
                         () -> "the sentence did not begin"))
                 .thenIdle(TRAVEL)
@@ -365,7 +365,8 @@ public final class AzkabanSentenceTests {
 
     private static ServerPlayer stage(GameTestHelper helper, String name) {
         MinecraftServer server = helper.getLevel().getServer();
-        WizardTestSupport.forceChunks(helper, new BlockPos(0, Y - 1, 0), ARRESTED.above(3));
+        // All of the stage: a chunk's border can run through it, and whoever stood beyond did not tick.
+        WizardTestSupport.forceChunks(helper, new BlockPos(0, Y - 1, 0), new BlockPos(4, Y + 3, 14));
         for (int x = 0; x <= 4; x++) {
             for (int z = 0; z <= 14; z++) {
                 helper.setBlock(new BlockPos(x, Y - 1, z), Blocks.STONE);
