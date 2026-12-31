@@ -38,6 +38,8 @@ public class ModLanguageProvider extends LanguageProvider {
             add(f.wallSign().get(), w + " Wall Sign");
             add(f.hangingSign().get(), w + " Hanging Sign");
             add(f.wallHangingSign().get(), w + " Wall Hanging Sign");
+            add(f.shelf().get(), w + " Shelf");
+            add(f.pottedSapling().get(), "Potted " + w + " Sapling");
         }
         for (var b : at.koopro.wizardsandbeasts.registry.WoodBoats.ALL) {
             add(b.boatItem().get(), b.displayName() + " Boat");

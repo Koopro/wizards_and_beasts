@@ -5,10 +5,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SignItem;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
@@ -17,7 +20,9 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.FireBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.PressurePlateBlock;
+import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -37,8 +42,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
  * What the wand woods were missing as building wood, and the doors of the location families (World Decoration
  * Renaissance, W2b). Each wand wood gets its own {@link WoodType} and {@link BlockSetType}, so its signs carry its
  * own board texture and its doors their own sounds, and the full set vanilla woods have: door, trapdoor, fence,
- * fence gate, button, pressure plate, sign and hanging sign. Signs are vanilla's blocks (editable text, the sign
- * block entities, which {@link #addToSignTypes} extends to them).
+ * fence gate, button, pressure plate, sign, hanging sign, shelf and a potted sapling. Signs and shelves are vanilla's
+ * blocks (editable text, three open slots, the vanilla block entities, which {@link #addToBlockEntityTypes} extends to them).
  *
  * <p>Textures are written by {@code tools/wood_fittings_textures.py}; models, loot, tags and names are datagen's.
  */
@@ -54,6 +59,7 @@ public final class WoodFittings {
                            DeferredBlock<CeilingHangingSignBlock> hangingSign,
                            DeferredBlock<WallHangingSignBlock> wallHangingSign,
                            DeferredItem<SignItem> signItem, DeferredItem<HangingSignItem> hangingSignItem,
+                           DeferredBlock<ShelfBlock> shelf, DeferredBlock<FlowerPotBlock> pottedSapling,
                            String displayName) {}
 
     /** A door with its trapdoor, for a location family. */
@@ -110,8 +116,15 @@ public final class WoodFittings {
                 p -> new HangingSignItem(hanging.get(), wallHanging.get(), p), p -> p.stacksTo(16).useBlockDescriptionPrefix());
         TAB.add(signItem);
         TAB.add(hangingItem);
+        DeferredBlock<ShelfBlock> shelf = ModBlocks.BLOCKS.registerBlock(name + "_shelf", ShelfBlock::new,
+                () -> wood(color).sound(SoundType.SHELF));
+        TAB.add(ModItems.ITEMS.registerItem(name + "_shelf", p -> new BlockItem(shelf.get(), p),
+                p -> p.useBlockDescriptionPrefix().component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)));
+        DeferredBlock<FlowerPotBlock> potted = ModBlocks.BLOCKS.registerBlock("potted_" + name + "_sapling",
+                p -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, wood.sapling(), p),
+                () -> BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY));
         return new Fittings(wood, type, door, trapdoor, fence, gate, button, plate, sign, wallSign, hanging, wallHanging,
-                signItem, hangingItem, display);
+                signItem, hangingItem, shelf, potted, display);
     }
 
     private static void doors(String id, String name, BlockSetType set, MapColor color, boolean metal) {
@@ -140,7 +153,7 @@ public final class WoodFittings {
 
     /**
      * Fire spreads through the wand woods as it does through vanilla's (common setup). Values are vanilla's: logs 5/5,
-     * planks and what is cut from them 5/20, leaves 30/60; doors, trapdoors, buttons, plates and signs do not burn.
+     * planks and what is cut from them 5/20, leaves 30/60, shelves 30/20; doors, trapdoors, buttons, plates and signs do not burn.
      */
     public static void makeFlammable() {
         FireBlock fire = (FireBlock) Blocks.FIRE;
@@ -153,14 +166,24 @@ public final class WoodFittings {
                 fire.setFlammable(cut, 5, 20);
             }
             fire.setFlammable(w.leaves().get(), 30, 60);
+            fire.setFlammable(f.shelf().get(), 30, 20);
         }
     }
 
-    /** Vanilla's sign block entities accept only vanilla's sign blocks; ours are added (mod bus). */
-    public static void addToSignTypes(BlockEntityTypeAddBlocksEvent event) {
+    /** Vanilla's flower pot takes the wand saplings (common setup; the pot's plant map is not thread-safe). */
+    public static void addToFlowerPot() {
+        FlowerPotBlock pot = (FlowerPotBlock) Blocks.FLOWER_POT;
+        for (Fittings f : WOODS) {
+            pot.addPlant(f.wood().sapling().getId(), f.pottedSapling());
+        }
+    }
+
+    /** Vanilla's sign and shelf block entities accept only vanilla's blocks; ours are added (mod bus). */
+    public static void addToBlockEntityTypes(BlockEntityTypeAddBlocksEvent event) {
         for (Fittings f : WOODS) {
             event.modify(BlockEntityType.SIGN, f.sign().get(), f.wallSign().get());
             event.modify(BlockEntityType.HANGING_SIGN, f.hangingSign().get(), f.wallHangingSign().get());
+            event.modify(BlockEntityType.SHELF, f.shelf().get());
         }
     }
 

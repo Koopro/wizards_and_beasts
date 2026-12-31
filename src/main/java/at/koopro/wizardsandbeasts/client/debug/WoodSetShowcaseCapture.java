@@ -258,7 +258,7 @@ public final class WoodSetShowcaseCapture {
             set(level, x0 + x, 2, 3, Blocks.GLASS.defaultBlockState());
             set(level, x0 + x, 1, 2, facing(part("%s_trapdoor", WOOD), Direction.NORTH)
                     .setValue(BlockStateProperties.HALF, Half.TOP));
-            set(level, x0 + x, 2, 2, Blocks.POTTED_FERN.defaultBlockState());
+            set(level, x0 + x, 2, 2, part("potted_%s_sapling", WOOD));
         }
         set(level, x0 + 2, 3, 2, facing(Blocks.WALL_TORCH.defaultBlockState(), Direction.NORTH));
         set(level, x0 + 4, 3, 2, facing(Blocks.WALL_TORCH.defaultBlockState(), Direction.NORTH));

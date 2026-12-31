@@ -21,7 +21,7 @@ class WoodSetDataTest {
     private static final List<String> WOODS = List.of("ash", "blackthorn", "elder", "hawthorn", "holly", "rowan",
             "walnut", "willow", "yew");
     private static final List<String> CRAFTED = List.of("wood", "slab", "stairs", "door", "trapdoor", "fence",
-            "fence_gate", "button", "pressure_plate", "sign", "hanging_sign", "boat", "chest_boat");
+            "fence_gate", "button", "pressure_plate", "sign", "hanging_sign", "boat", "chest_boat", "shelf");
     /** Item tag to the piece it must hold. */
     private static final List<String[]> TAGS = List.of(
             new String[]{"wooden_doors", "door"}, new String[]{"wooden_trapdoors", "trapdoor"},
@@ -29,6 +29,7 @@ class WoodSetDataTest {
             new String[]{"wooden_buttons", "button"}, new String[]{"wooden_pressure_plates", "pressure_plate"},
             new String[]{"signs", "sign"}, new String[]{"hanging_signs", "hanging_sign"},
             new String[]{"boats", "boat"}, new String[]{"chest_boats", "chest_boat"},
+            new String[]{"wooden_shelves", "shelf"},
             new String[]{"planks", "planks"}, new String[]{"saplings", "sapling"}, new String[]{"leaves", "leaves"});
 
     @Test

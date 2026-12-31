@@ -28,6 +28,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.FireBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.entity.ShelfBlockEntity;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -85,8 +87,20 @@ public final class WandwoodWorkTests {
                     () -> set.name() + " leaves do not rot");
             check(helper, set.sapling().get().defaultBlockState().getCollisionShape(level, pos).isEmpty(),
                     () -> set.name() + " sapling stands in the way");
+            crafts(helper, level, f.shelf().get().asItem(), 3, 3, shelfGrid(new ItemStack(set.strippedLog().get())));
+            helper.setBlock(LOG, f.shelf().get());
+            check(helper, level.getBlockEntity(pos) instanceof ShelfBlockEntity, () -> set.name() + " shelf holds nothing");
+            helper.setBlock(LOG, Blocks.AIR);
+            check(helper, ((FlowerPotBlock) Blocks.FLOWER_POT).getFullPotsView()
+                            .containsKey(BuiltInRegistries.BLOCK.getKey(set.sapling().get())),
+                    () -> set.name() + " sapling does not go into a flower pot");
         }
         helper.succeed();
+    }
+
+    private static List<ItemStack> shelfGrid(ItemStack log) {
+        ItemStack none = ItemStack.EMPTY;
+        return List.of(log, log, log, none, none, none, log, log, log);
     }
 
     private static void crafts(GameTestHelper helper, ServerLevel level, Item expected, int width, int height,

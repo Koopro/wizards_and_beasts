@@ -70,6 +70,7 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         copy(BlockTags.WOODEN_PRESSURE_PLATES, ItemTags.WOODEN_PRESSURE_PLATES);
         copy(BlockTags.STANDING_SIGNS, ItemTags.SIGNS);
         copy(BlockTags.CEILING_HANGING_SIGNS, ItemTags.HANGING_SIGNS);
+        copy(BlockTags.WOODEN_SHELVES, ItemTags.WOODEN_SHELVES);
         for (var boats : at.koopro.wizardsandbeasts.registry.WoodBoats.ALL) {
             tag(ItemTags.BOATS).add(boats.boatItem().get());
             tag(ItemTags.CHEST_BOATS).add(boats.chestBoatItem().get());
@@ -104,7 +105,7 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         for (var f : at.koopro.wizardsandbeasts.registry.WoodFittings.WOODS) {
             add(Module.WANDWOOD, f.door().get().asItem(), f.trapdoor().get().asItem(), f.fence().get().asItem(),
                     f.gate().get().asItem(), f.button().get().asItem(), f.plate().get().asItem(),
-                    f.signItem().get(), f.hangingSignItem().get());
+                    f.signItem().get(), f.hangingSignItem().get(), f.shelf().get().asItem());
         }
         for (var d : at.koopro.wizardsandbeasts.registry.WoodFittings.DOORS) {
             add(Module.STRUCTURES, d.door().get().asItem(), d.trapdoor().get().asItem());

@@ -136,6 +136,14 @@ public class ModRecipeProvider extends RecipeProvider {
                 .pattern("###")
                 .unlockedBy("has_stripped_logs", has(strippedLog))
                 .save(sink(Module.WANDWOOD));
+        shaped(RecipeCategory.DECORATIONS, f.shelf().get(), 6)
+                .group("shelf")
+                .define('#', strippedLog)
+                .pattern("###")
+                .pattern("   ")
+                .pattern("###")
+                .unlockedBy("has_stripped_logs", has(strippedLog))
+                .save(sink(Module.WANDWOOD));
     }
 
     private void saveWooden(RecipeBuilder recipe, Block planks) {
