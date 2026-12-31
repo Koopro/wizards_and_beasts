@@ -87,7 +87,8 @@ public final class LandscapeFunctions {
         @Override
         public double apply(FunctionContext context, double value) {
             CliffColumn column = resolved().column(context.blockX(), context.blockZ());
-            return column == CliffColumn.NONE ? value : column.shape(context.blockY(), value);
+            double shaped = column == CliffColumn.NONE ? value : column.shape(context.blockY(), value);
+            return resolved().isle(context.blockX(), context.blockZ()).shape(context.blockY(), shaped);
         }
 
         @Override

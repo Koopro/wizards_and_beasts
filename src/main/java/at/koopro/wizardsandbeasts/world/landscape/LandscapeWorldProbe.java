@@ -34,6 +34,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -169,14 +170,23 @@ public final class LandscapeWorldProbe {
         Landscape landscape = Landscape.of(level.getChunkSource().randomState().router().finalDensity());
         List<int[]> sites = new ArrayList<>();
         String at = System.getenv("WB_LANDSCAPE_AT");
-        if (at != null && !at.isEmpty()) {
+        if (at != null && !at.isEmpty() && !at.equals("isles")) {
             for (String place : at.split(";")) {
                 String[] xz = place.split(",");
                 sites.add(new int[]{Integer.parseInt(xz[0]), Integer.parseInt(xz[1])});
             }
-        } else if (landscape != null) {
+        } else if (landscape != null && at == null) {
             sites.addAll(findCoasts(landscape));
             seams(landscape);
+        }
+        if (landscape != null) {
+            List<BlockPos> isles = landscape.islesNear(0, 0, SCAN);
+            isles.sort(Comparator.comparingDouble(pos -> pos.distSqr(BlockPos.ZERO)));
+            LOGGER.info("Landscape probe: {} groups of islands within {} blocks: {}", isles.size(), SCAN,
+                    isles.stream().limit(12).map(pos -> pos.getX() + "," + pos.getZ()).toList());
+            if ("isles".equals(at)) {
+                isles.forEach(pos -> sites.add(new int[]{pos.getX(), pos.getZ()}));
+            }
         }
         long total = 0;
         int chunks = 0;
@@ -302,7 +312,7 @@ public final class LandscapeWorldProbe {
         }
         while (!queue.isEmpty()) {
             int[] at = queue.poll();
-            if (landscape.column(at[0], at[1]).inland() < -25) {
+            if (landscape.column(at[0], at[1]).inland() < -25 || at[2] > 20 && isolated(landscape, at[0], at[1])) {
                 return at[2] + " blocks";
             }
             for (int[] step : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
@@ -314,6 +324,10 @@ public final class LandscapeWorldProbe {
             }
         }
         return "cut off";
+    }
+
+    private static boolean isolated(Landscape landscape, int x, int z) {
+        return landscape.islesAt(x, z).column(x, z, x, z) == IsleColumn.NONE && landscape.column(x, z) == CliffColumn.NONE;
     }
 
     /** Water with room for a boat and the player in it. */
@@ -352,6 +366,13 @@ public final class LandscapeWorldProbe {
             }
         }
         LOGGER.info("Landscape probe: biomes {}", biomes);
+        if (landscape != null && !landscape.islesAt(x, z).isEmpty()) {
+            for (double[] way : landscape.islesAt(x, z).ways()) {
+                BlockPos middle = BlockPos.containing(way[0], 65, way[1]);
+                LOGGER.info("Landscape probe: way {} heading {}: {} from the open sea by boat, {} on foot", middle.toShortString(),
+                        String.format(Locale.ROOT, "%.0f", Math.toDegrees(Math.atan2(-way[2], way[3]))), reach(cut, landscape, middle), dry(cut, middle));
+            }
+        }
         if (landscape != null) {
             for (BlockPos cave : landscape.cavesNear(x, z, 140)) {
                 LOGGER.info("Landscape probe: cave at {}: {} from the open sea by boat, {} on foot inside", cave.toShortString(),

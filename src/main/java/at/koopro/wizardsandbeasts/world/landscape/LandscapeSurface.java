@@ -23,6 +23,8 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
     private static final BlockState GRASS = Blocks.GRASS_BLOCK.defaultBlockState();
     private static final BlockState COARSE_DIRT = Blocks.COARSE_DIRT.defaultBlockState();
     private static final BlockState[] BEDS = {STONE, STONE, TUFF, ANDESITE, STONE, TUFF, STONE, ANDESITE};
+    private static final BlockState CALCITE = Blocks.CALCITE.defaultBlockState();
+    private static final BlockState[] LIMESTONE = {STONE, CALCITE, ANDESITE, CALCITE, STONE, ANDESITE, CALCITE, STONE};
     private static final double BED = 3.2;
 
     @Override
@@ -45,6 +47,10 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
                     if (rock != null) {
                         return rock;
                     }
+                }
+                IsleColumn isle = landscape.isle(x, z);
+                if (isle != IsleColumn.NONE && y > CliffColumn.SEA - 24 && isle.bare(y)) {
+                    return limestone(isle, y, context.stoneDepthAbove);
                 }
             }
             return vanilla.tryApply(x, y, z);
@@ -78,6 +84,23 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
         double kind = LandNoise.random(Math.floorDiv(bed, 1 + (LandNoise.hash(bed >> 2, 3, 0) & 1)), 5, 0)
                 + 0.45 * LandNoise.at(x / 34, bed * 0.7, z / 34);
         return BEDS[(int) LandNoise.clamp(kind * BEDS.length, 0, BEDS.length - 1)];
+    }
+
+    /** The islands: pale beds between grey ones, dark and overgrown where the sea wets them. */
+    private static BlockState limestone(IsleColumn isle, int y, int depth) {
+        double x = isle.noiseX();
+        double z = isle.noiseZ();
+        double speck = LandNoise.at(x / 3.1, y / 3.1, z / 3.1);
+        if (y <= CliffColumn.SEA + 2 + speck) {
+            return speck > 0.2 ? MOSSY : speck > -0.25 ? TUFF : STONE;
+        }
+        if (depth <= 1 && LandNoise.at(x / 13, y / 9.0, z / 13) + 0.4 * speck > 0.1) {
+            return GRASS;
+        }
+        double tilt = x * 0.07 - z * 0.04 + 3 * LandNoise.at(x / 45, z / 45);
+        int bed = (int) Math.floor((y + tilt + 0.7 * speck) / 4.2);
+        double kind = LandNoise.random(bed, 9, 0) + 0.1 * LandNoise.at(x / 40, bed * 0.7, z / 40);
+        return LIMESTONE[(int) LandNoise.clamp(kind * LIMESTONE.length, 0, LIMESTONE.length - 1)];
     }
 
     /** Whether the heath falls away so sharply that soil would not hold, as on the flanks of a river's glen. */

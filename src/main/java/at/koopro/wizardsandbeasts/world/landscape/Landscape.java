@@ -9,6 +9,7 @@ import net.minecraft.world.level.levelgen.DensityFunctions;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -38,8 +39,14 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
     /** A gentler slope than this counts as this one, or the distance to the shore would leap on level ground. */
     private static final double FLATTEST = 0.0014;
     private static final int CACHE = 4096;
+    /** Side of the square of columns remembered at a time; several chunks are made at once. */
+    private static final int WINDOW = 128;
     private static final int STACK_CELL = 58;
     private static final int CAVE_CELL = 130;
+    private static final int ISLES_CELL = 640;
+    /** Around a group the sea counts as shallow, so nothing that wants the deep is built into it. */
+    private static final int ISLES_SHOAL = 330;
+    private static final double ISLES_CHANCE = 0.9;
     private static final double[] NO_STACK = {-1, 0};
     private static final double[] NO_CAVE = {1, 0};
 
@@ -51,8 +58,13 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
     private final double offsetX;
     private final double offsetZ;
     private final Node[] nodes = new Node[CACHE];
-    private final CliffColumn[] columns = new CliffColumn[CACHE];
+    private final CliffColumn[] columns = new CliffColumn[WINDOW * WINDOW];
     private final Cave[] caves = new Cave[64];
+    private final Isles[] isles = new Isles[64];
+    private final IsleColumn[] isleColumns = new IsleColumn[WINDOW * WINDOW];
+    /** Columns known to hold no cliff and no island. The rock is asked for block by block, so finding out again is dear. */
+    private final long[] noCliff = unknown();
+    private final long[] noIsle = unknown();
 
     public Landscape(DensityFunction continents, DensityFunction ridges, DensityFunction depth,
                      DensityFunction temperature, DensityFunction.NoiseHolder region) {
@@ -80,10 +92,14 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
     }
 
     public CliffColumn column(int x, int z) {
-        int slot = (x & 63) | (z & 63) << 6;
+        int slot = slot(x, z);
         CliffColumn cached = columns[slot];
         if (cached != null && cached != CliffColumn.NONE && cached.x() == x && cached.z() == z) {
             return cached;
+        }
+        long key = key(x, z);
+        if (noCliff[slot] == key) {
+            return CliffColumn.NONE;
         }
         int left = x & ~3;
         int back = z & ~3;
@@ -94,6 +110,7 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
         Node c = node(left, back + 4);
         Node d = node(left + 4, back + 4);
         if (a.share + b.share + c.share + d.share <= 0) {
+            noCliff[slot] = key;
             return CliffColumn.NONE;
         }
         a = whole(a);
@@ -104,8 +121,123 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
                 mix(tx, tz, a.share, b.share, c.share, d.share),
                 mix(tx, tz, a.coast, b.coast, c.coast, d.coast),
                 mix(tx, tz, a.vanilla, b.vanilla, c.vanilla, d.vanilla), this);
-        columns[slot] = column;
+        if (column == CliffColumn.NONE) {
+            noCliff[slot] = key;
+        } else {
+            columns[slot] = column;
+        }
         return column;
+    }
+
+    private static int slot(int x, int z) {
+        return (x & WINDOW - 1) + (z & WINDOW - 1) * WINDOW;
+    }
+
+    private static long key(int x, int z) {
+        return (long) x << 32 | z & 0xffffffffL;
+    }
+
+    private static long[] unknown() {
+        long[] keys = new long[WINDOW * WINDOW];
+        Arrays.fill(keys, Long.MIN_VALUE);
+        return keys;
+    }
+
+    /** The rock islands in this column. They lie out at sea, where no cliff reaches. */
+    public IsleColumn isle(int x, int z) {
+        Isles group = isles(Math.floorDiv(x, ISLES_CELL), Math.floorDiv(z, ISLES_CELL));
+        if (group.isEmpty() || Math.abs(x - group.x) > Isles.REACH || Math.abs(z - group.z) > Isles.REACH) {
+            return IsleColumn.NONE;
+        }
+        int slot = slot(x, z);
+        if (noIsle[slot] == key(x, z)) {
+            return IsleColumn.NONE;
+        }
+        IsleColumn cached = isleColumns[slot];
+        if (cached == null || cached.x() != x || cached.z() != z) {
+            cached = group.column(x, z, x + offsetX, z + offsetZ);
+            if (cached == IsleColumn.NONE) {
+                noIsle[slot] = key(x, z);
+            } else {
+                isleColumns[slot] = cached;
+            }
+        }
+        return cached;
+    }
+
+    /** Whether a group of islands is near enough that the sea counts as shallow. */
+    boolean shoal(int x, int z) {
+        for (int i = Math.floorDiv(x - ISLES_SHOAL, ISLES_CELL); i <= Math.floorDiv(x + ISLES_SHOAL, ISLES_CELL); i++) {
+            for (int j = Math.floorDiv(z - ISLES_SHOAL, ISLES_CELL); j <= Math.floorDiv(z + ISLES_SHOAL, ISLES_CELL); j++) {
+                Isles group = isles(i, j);
+                if (!group.isEmpty() && Math.hypot(x - group.x, z - group.z) < ISLES_SHOAL) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Middle of the island groups around a place, for tests and tools. */
+    public List<BlockPos> islesNear(int x, int z, int range) {
+        List<BlockPos> found = new ArrayList<>();
+        for (int i = Math.floorDiv(x - range, ISLES_CELL); i <= Math.floorDiv(x + range, ISLES_CELL); i++) {
+            for (int j = Math.floorDiv(z - range, ISLES_CELL); j <= Math.floorDiv(z + range, ISLES_CELL); j++) {
+                Isles group = isles(i, j);
+                if (!group.isEmpty()) {
+                    found.add(BlockPos.containing(group.x, CliffColumn.SEA, group.z));
+                }
+            }
+        }
+        return found;
+    }
+
+    /** The group whose cell this place lies in, for the tools. */
+    Isles islesAt(int x, int z) {
+        return isles(Math.floorDiv(x, ISLES_CELL), Math.floorDiv(z, ISLES_CELL));
+    }
+
+    private Isles isles(int i, int j) {
+        int slot = (i & 7) | (j & 7) << 3;
+        Isles cached = isles[slot];
+        if (cached == null || cached.cellX != i || cached.cellZ != j) {
+            cached = findIsles(i, j);
+            isles[slot] = cached;
+        }
+        return cached;
+    }
+
+    /** A cell holds a group if one of a few places in its middle has open, temperate sea all around. */
+    private Isles findIsles(int i, int j) {
+        int seed = LandNoise.hash(i + (int) offsetX, 21, j + (int) offsetZ);
+        if (LandNoise.random(seed, 0, 21) < ISLES_CHANCE) {
+            for (int attempt = 1; attempt < 12; attempt++) {
+                double x = Math.floor((i + 0.35 + 0.3 * LandNoise.random(seed, attempt, 22)) * ISLES_CELL);
+                double z = Math.floor((j + 0.35 + 0.3 * LandNoise.random(seed, attempt, 23)) * ISLES_CELL);
+                if (openSea((int) x, (int) z)) {
+                    return Isles.draw(i, j, x, z, seed);
+                }
+            }
+        }
+        return Isles.empty(i, j);
+    }
+
+    private boolean openSea(int x, int z) {
+        double warmth = temperature.compute(new SinglePointContext(x, 0, z));
+        if (warmth < -0.4 || warmth > 0.45) {
+            return false;
+        }
+        for (int ring = 0; ring <= Isles.REACH; ring += 43) {
+            for (int side = 0; side < (ring == 0 ? 1 : 12); side++) {
+                SinglePointContext at = new SinglePointContext((int) (x + ring * Math.cos(side * Math.PI / 6)), 0,
+                        (int) (z + ring * Math.sin(side * Math.PI / 6)));
+                // Further out a rock may well stand before a shore, as long as it is no cliff.
+                if (128 * depth.compute(at) > CliffColumn.SEA + (ring < 150 ? -10 : 6) || column(at.blockX(), at.blockZ()) != CliffColumn.NONE) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static double mix(double tx, double tz, double a, double b, double c, double d) {
@@ -326,8 +458,11 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
 
     @Override
     public DensityFunction mapAll(Visitor visitor) {
-        return visitor.apply(new Landscape(continents.mapAll(visitor), ridges.mapAll(visitor), depth.mapAll(visitor),
-                temperature.mapAll(visitor), visitor.visitNoise(region)));
+        DensityFunction.NoiseHolder seeded = visitor.visitNoise(region);
+        // Every chunk maps the router once more to hang its own caches in. They are no use here, and a fresh copy would
+        // start with nothing worked out, so only a new seed makes a new landscape.
+        return seeded == region ? this : visitor.apply(new Landscape(continents.mapAll(visitor), ridges.mapAll(visitor),
+                depth.mapAll(visitor), temperature.mapAll(visitor), seeded));
     }
 
     @Override

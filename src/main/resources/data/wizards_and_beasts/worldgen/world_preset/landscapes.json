@@ -10,7 +10,8 @@
             "type": "minecraft:multi_noise",
             "preset": "minecraft:overworld"
           },
-          "sea_cliffs": "wizards_and_beasts:sea_cliffs"
+          "sea_cliffs": "wizards_and_beasts:sea_cliffs",
+          "rocky_isles": "wizards_and_beasts:rocky_isles"
         },
         "settings": "wizards_and_beasts:landscapes"
       }

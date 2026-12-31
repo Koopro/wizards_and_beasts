@@ -92,6 +92,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("itemGroup." + WizardsAndBeastsMod.MODID + ".main", "Wizards & Beasts");
         add("generator.wizards_and_beasts.landscapes", "Wizarding Landscapes");
         add("biome.wizards_and_beasts.sea_cliffs", "Sea Cliffs");
+        add("biome.wizards_and_beasts.rocky_isles", "Rocky Isles");
         add("itemGroup." + WizardsAndBeastsMod.MODID + ".decorative_blocks", "Wizards & Beasts: Decorative Blocks");
 
     }

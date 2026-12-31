@@ -2,15 +2,19 @@ package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.world.landscape.CliffColumn;
+import at.koopro.wizardsandbeasts.world.landscape.IsleColumn;
 import at.koopro.wizardsandbeasts.world.landscape.Landscape;
 import at.koopro.wizardsandbeasts.world.landscape.LandscapeBiomeSource;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
@@ -34,6 +38,12 @@ public final class LandscapeTests {
                 "landscape: the world type loads with its own noise settings and biome source, and vanilla's overworld, "
                         + "which every older world names, knows no landscape",
                 LandscapeTests::leavesVanillaAlone);
+        tests.add("landscape_isles_stand_and_let_boats_through",
+                "landscape: in three seeds there are rock islands, their rock hangs over nothing but their own arches and passages",
+                LandscapeTests::islesStand);
+        tests.add("landscape_world_from_before_the_isles_opens",
+                "landscape: a saved world of this type that knows only the sea cliffs still loads",
+                LandscapeTests::olderWorldOpens);
         tests.add("landscape_settings_follow_vanilla",
                 "landscape: the noise settings are vanilla's overworld with three functions wrapped and nothing else changed",
                 LandscapeTests::followsVanilla);
@@ -41,6 +51,51 @@ public final class LandscapeTests {
                 "landscape: in three seeds there are cliffs, none of their rock hangs over a gap, and the raised land "
                         + "comes down to vanilla's without a step",
                 LandscapeTests::cliffsStand);
+    }
+
+    private static void islesStand(GameTestHelper helper) {
+        for (long seed : SEEDS) {
+            Landscape landscape = landscape(helper, SETTINGS, seed);
+            var groups = landscape.islesNear(0, 0, 4000);
+            check(helper, groups.size() > 2, () -> "seed " + seed + ": only " + groups.size() + " groups of islands within 4000 blocks");
+            for (BlockPos middle : groups.subList(0, 3)) {
+                int open = 0;
+                for (int x = middle.getX() - 210; x <= middle.getX() + 210; x += 3) {
+                    for (int z = middle.getZ() - 210; z <= middle.getZ() + 210; z += 3) {
+                        IsleColumn column = landscape.isle(x, z);
+                        boolean way = column.shape(CliffColumn.SEA + 2, 0.3) < 0;
+                        open += way && column.top() > CliffColumn.SEA + 8 ? 1 : 0;
+                        if (!column.hollow()) {
+                            stacked(helper, column);
+                        }
+                    }
+                }
+                int ways = open;
+                check(helper, ways > 40, () -> "seed " + seed + ": no way under the rock at " + middle.toShortString());
+            }
+        }
+        helper.succeed();
+    }
+
+    /** From the top down rock stays rock, a passage or an arch aside. */
+    private static void stacked(GameTestHelper helper, IsleColumn column) {
+        boolean rock = false;
+        for (int y = 200; y > CliffColumn.SEA; y--) {
+            boolean solid = column.shape(y, -0.1) > 0;
+            boolean held = solid || !rock;
+            check(helper, held, () -> "rock hangs over a gap at " + column.x() + " " + column.z());
+            rock |= solid;
+        }
+    }
+
+    /** A world made before the islands came names only the cliffs' biome, and has to open all the same. */
+    private static void olderWorldOpens(GameTestHelper helper) {
+        var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        JsonObject saved = JsonParser.parseString("{\"type\":\"wizards_and_beasts:landscape\",\"base\":{\"type\":\"minecraft:multi_noise\","
+                + "\"preset\":\"minecraft:overworld\"},\"sea_cliffs\":\"wizards_and_beasts:sea_cliffs\"}").getAsJsonObject();
+        var read = BiomeSource.CODEC.parse(ops, saved);
+        check(helper, read.isSuccess(), () -> "the older biome source does not load: " + read.error());
+        helper.succeed();
     }
 
     private static void leavesVanillaAlone(GameTestHelper helper) {
