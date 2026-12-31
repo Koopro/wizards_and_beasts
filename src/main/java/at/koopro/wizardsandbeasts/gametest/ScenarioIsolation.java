@@ -1,9 +1,13 @@
 package at.koopro.wizardsandbeasts.gametest;
 
 import com.mojang.logging.LogUtils;
+import at.koopro.wizardsandbeasts.module.ModuleManager;
+import at.koopro.wizardsandbeasts.module.ModuleState;
+import at.koopro.wizardsandbeasts.module.data.ModuleStateData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -40,6 +44,8 @@ import java.util.stream.StreamSupport;
  *   <li>an entity read back from disk that this scenario never spawned (a leftover saved with a chunk an earlier batch
  *       stopped forcing) is refused, and {@link WizardTestSupport#forceChunksAt} removes leftovers in chunks it brings up
  *       that were loaded but not yet accessible;</li>
+ *   <li>the module cache is what the world has stored, as on a running server; a module an earlier scenario left
+ *       switched is named in a WARN;</li>
  *   <li>it starts in the morning, whatever time the ones before it left;</li>
  *   <li>when it ends, pass or fail, whatever it spawned and left alive is removed, again with a WARN naming it.</li>
  * </ul>
@@ -91,12 +97,32 @@ public final class ScenarioIsolation {
             level.getServer().getPlayerList().remove(player);
         }
         remove(foreign(level, StreamSupport.stream(level.getAllEntities().spliterator(), false).toList(), null), before);
+        modulesAsStored(level.getServer(), before);
         running = now;
         WizardTestSupport.atEnd(helper, () -> {
             if (running == now) {
                 end(now);
             }
         });
+    }
+
+    /**
+     * {@link ModuleManager#overrideCached} writes the cache alone, so one a scenario did not take back lasts until the
+     * next real module change replaces the whole cache. A profile planned before that change and applied across it
+     * then changed fewer values than it had announced (2026-12-31).
+     */
+    private static void modulesAsStored(MinecraftServer server, String where) {
+        List<String> left = new ArrayList<>();
+        ModuleStateData.get(server.overworld()).allStates().forEach((module, stored) -> {
+            ModuleState cached = ModuleManager.state(module);
+            if (cached != stored) {
+                left.add(module + " " + cached + " instead of " + stored);
+                ModuleManager.overrideCached(module, stored);
+            }
+        });
+        if (!left.isEmpty()) {
+            LOGGER.warn("GameTest leftover {}: modules {}", where, left);
+        }
     }
 
     /**

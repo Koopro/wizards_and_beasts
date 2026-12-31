@@ -361,12 +361,13 @@ final class EducationTests {
                     () -> "a N.E.W.T. Herbology O did not open the Healer's capstone gate");
 
             player.setData(ModAttachments.OWL_DATA.get(), PlayerOWLData.DEFAULT);
+            ModuleState was = ModuleManager.state(Module.OWLS);
             ModuleManager.overrideCached(Module.OWLS, ModuleState.DISABLED);
             try {
                 check(helper, QualificationGates.firstUnmet(player, QualificationGates.Kind.BREW, felix) == null,
                         () -> "with O.W.L.s off a brew still asked for one");
             } finally {
-                ModuleManager.overrideCached(Module.OWLS, ModuleState.ENABLED);
+                ModuleManager.overrideCached(Module.OWLS, was);
             }
             helper.succeed();
         } finally {

@@ -474,9 +474,8 @@ final class KnightBusTests {
 
     private static void free(GameTestHelper helper) {
         scene(helper, Module.SETTLEMENTS, Module.KNIGHT_BUS, Module.WANDS_AND_SPELLS);
-        ModuleState bank = ModuleManager.state(Module.GRINGOTTS);
         ModuleManager.overrideCached(Module.GRINGOTTS, ModuleState.DISABLED);
-        WizardTestSupport.atEnd(helper, () -> ModuleManager.overrideCached(Module.GRINGOTTS, bank));
+        WizardTestSupport.atEnd(helper, () -> WizardTestSupport.restoreModule(Module.GRINGOTTS));
         BlockPos here = meadow(helper, 0);
         BlockPos there = meadow(helper, ROAD);
         ServerPlayer player = witch(helper, here, "Penniless");
@@ -514,7 +513,7 @@ final class KnightBusTests {
     private static void switchedOff(GameTestHelper helper) {
         // Not leased: a lease would put the module back on at once.
         scene(helper, Module.SETTLEMENTS, Module.GRINGOTTS, Module.WANDS_AND_SPELLS);
-        WizardTestSupport.atEnd(helper, () -> ModuleManager.overrideCached(Module.KNIGHT_BUS, ModuleState.DISABLED));
+        WizardTestSupport.atEnd(helper, () -> WizardTestSupport.restoreModule(Module.KNIGHT_BUS));
         ModuleManager.overrideCached(Module.KNIGHT_BUS, ModuleState.ENABLED);
         BlockPos here = meadow(helper, 0);
         BlockPos there = meadow(helper, ROAD);

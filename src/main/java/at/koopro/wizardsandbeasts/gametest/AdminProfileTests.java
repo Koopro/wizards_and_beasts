@@ -115,7 +115,7 @@ public final class AdminProfileTests {
             double damageBefore = Config.spellDamageMultiplier;
 
             ProfileService.Result applied = quietly(() -> ProfileService.apply(server, CONSOLE, "hardcore"));
-            check(helper, applied.ok() && applied.changed() == plan.changes().size(), () -> "apply: " + applied);
+            check(helper, applied.ok() && applied.changed() == plan.changes().size(), () -> "apply: " + applied + ", planned " + plan.changes());
             check(helper, Config.spellDamageMultiplier == 1.5 && ModuleManager.isEnabled(Module.MINISTRY)
                     && Config.ministryFineScalePercent == 200, () -> "the preset's values did not land");
 

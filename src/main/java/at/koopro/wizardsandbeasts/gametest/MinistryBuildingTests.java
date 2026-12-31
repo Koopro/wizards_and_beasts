@@ -360,9 +360,8 @@ public final class MinistryBuildingTests {
         var entry = network.getEntry(MinistryBuilding.ADDRESS);
         check(helper, entry != null, () -> "the Atrium has no Floo address");
         boolean open = entry.isEnabled();
-        var was = ModuleManager.state(Module.MINISTRY);
         WizardTestSupport.atEnd(helper, () -> {
-            ModuleManager.overrideCached(Module.MINISTRY, was);
+            WizardTestSupport.restoreModule(Module.MINISTRY);
             network.setEnabled(MinistryBuilding.ADDRESS, open);
         });
 

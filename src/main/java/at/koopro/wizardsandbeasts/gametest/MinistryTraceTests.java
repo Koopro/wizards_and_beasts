@@ -556,14 +556,12 @@ public final class MinistryTraceTests {
     }
 
     private static <T> T withMinistry(Supplier<T> action) {
-        boolean wasOn = ModuleManager.isEnabled(Module.MINISTRY);
+        ModuleState was = ModuleManager.state(Module.MINISTRY);
         ModuleManager.overrideCached(Module.MINISTRY, ModuleState.ENABLED);
         try {
             return action.get();
         } finally {
-            if (!wasOn) {
-                ModuleManager.overrideCached(Module.MINISTRY, ModuleState.DISABLED);
-            }
+            ModuleManager.overrideCached(Module.MINISTRY, was);
         }
     }
 

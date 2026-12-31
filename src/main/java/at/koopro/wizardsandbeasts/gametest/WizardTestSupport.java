@@ -588,8 +588,8 @@ public final class WizardTestSupport {
      *
      * <p>Counted, because scenarios run side by side on one server. Two scenarios that each did "note whether it was
      * on, turn it on, turn it back off when done" raced: both noted it off, and whichever finished first turned it off
-     * under the other, which then failed on a refused cast one run in a few. A module a lease turned on is turned back
-     * off only when the last lease on it is released. Releasing twice is harmless.
+     * under the other, which then failed on a refused cast one run in a few. A module goes back to
+     * its stored state only when the last lease on it is released. Releasing twice is harmless.
      */
     public static Runnable leaseModule(at.koopro.wizardsandbeasts.module.Module module) {
         int holders = MODULE_LEASES.getOrDefault(module, 0);
@@ -607,11 +607,29 @@ public final class WizardTestSupport {
             released[0] = true;
             int remaining = MODULE_LEASES.getOrDefault(module, 1) - 1;
             MODULE_LEASES.put(module, Math.max(0, remaining));
-            if (remaining <= 0 && ENABLED_BY_LEASE.remove(module)) {
-                at.koopro.wizardsandbeasts.module.ModuleManager.overrideCached(module,
-                        at.koopro.wizardsandbeasts.module.ModuleState.DISABLED);
+            if (remaining <= 0) {
+                ENABLED_BY_LEASE.remove(module);
+                restoreModule(module);
             }
         };
+    }
+
+    /**
+     * Puts a module back to what the world has stored for it, or keeps it on while a lease that turned it on is held.
+     *
+     * <p>For a scenario that switched a module over several ticks. Writing a fixed state back instead is how the cache
+     * drifted from the store: most modules ship {@code PREVIEW}, which counts as on, so "it was on, leave it" left it
+     * {@code ENABLED} and "turn it off again" left it {@code DISABLED}. {@code admin_profile_apply_preset_and_revert_group}
+     * then planned changes against the cache which the first real module change undid (2026-12-31).
+     */
+    public static void restoreModule(at.koopro.wizardsandbeasts.module.Module module) {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            return;
+        }
+        at.koopro.wizardsandbeasts.module.ModuleManager.overrideCached(module, ENABLED_BY_LEASE.contains(module)
+                ? at.koopro.wizardsandbeasts.module.ModuleState.ENABLED
+                : at.koopro.wizardsandbeasts.module.data.ModuleStateData.get(server.overworld()).state(module));
     }
 
     /**
