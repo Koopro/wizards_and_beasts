@@ -14,6 +14,7 @@ import at.koopro.wizardsandbeasts.network.ministry.MinistryRecordSyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.standing.StandingSyncS2CPayload;
 import at.koopro.wizardsandbeasts.network.ability.AbilityDataSyncPayload;
 import at.koopro.wizardsandbeasts.network.apparition.ApparitionWardsSyncS2CPayload;
+import at.koopro.wizardsandbeasts.network.azkaban.AzkabanCellSyncPayload;
 import at.koopro.wizardsandbeasts.network.azkaban.AzkabanTrespasserSyncPayload;
 import at.koopro.wizardsandbeasts.network.bestiary.niffler.NifflerCarrySyncS2CPayload;
 import at.koopro.wizardsandbeasts.skill.SkillAttributeApplicator;
@@ -65,6 +66,7 @@ public final class PlayerStateSyncService {
         // state synced above, and sending standing first would put a correct number next to a stale one.
         StandingSyncS2CPayload.syncToPlayer(player);
         AzkabanTrespasserSyncPayload.syncToPlayer(player);
+        AzkabanCellSyncPayload.syncToPlayer(player);
         NifflerCarrySyncS2CPayload.sendToPlayer(player);
         if (HeritageAPI.hasHeritageSelected(player)) {
             HeritageAPI.applyStats(player);

@@ -239,8 +239,9 @@ Rooms rolled: cells, a broken-open cell, guardroom, interrogation, high security
 It stands in deep ocean that is not frozen (`tags/worldgen/biome/azkaban_site`): icebergs buried the pier in a test world.
 It keeps ten chunks from any ocean monument (`exclusion_zone`), because one flooded it in another.
 The warden (`azkaban_warden`) stands behind the gate desk, placed by `AzkabanPiece` without a post and therefore unhurtable;
-Dementors feel nobody who cannot be harmed (`DementorAura.canFeedOn`).
-No monsters spawn inside its box; its guards are the Dementors alone. `WB_AZKABAN_WALK=walk|reload|off` photographs it.
+Dementors feel nobody who cannot be harmed (`DementorAura.canFeedOn`);
+he watches for prisoners on the run and walks between desk and gate (`WardenWatch`, original design).
+No monsters spawn inside its box; its guards are the Dementors and that one warden. `WB_AZKABAN_WALK=walk|reload|off` photographs it.
 
 Lore: the three-cornered tower is the fifth film's (OFFICIAL SUPPLEMENTARY). Ekrizdis, his sailors and the Dementors found
 in his fortress are Pottermore's; the graveyard outside the wall is Goblet of Fire's; the wand desk and the portcullises

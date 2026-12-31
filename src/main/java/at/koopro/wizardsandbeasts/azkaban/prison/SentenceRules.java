@@ -55,7 +55,29 @@ public final class SentenceRules {
     static final double FELT_CREEPING = 5.0;
     static final double FELT_ANIMAL = 3.0;
 
+    /** How far the warden sees somebody walking, and somebody creeping, in the light of the hall. */
+    static final double WARDEN_SEES_WALKING = 14.0;
+    static final double WARDEN_SEES_CREEPING = 7.0;
+    /** Steps this near he hears without looking. */
+    static final double WARDEN_HEARS = 4.0;
+    /** Ticks from his call to his Stunner: the time to get out of sight. */
+    public static final int WARDEN_GRACE = 40;
+    /** What his Stunner takes out of a Shield Charm. */
+    static final float WARDEN_STUNNER = 6.0f;
+    /** His watch at the desk, and how long he looks out of the gate, in ticks; the way between is not counted. */
+    static final int WARDEN_AT_DESK = 25 * 20;
+    static final int WARDEN_AT_GATE = 60 * 20;
+
     private SentenceRules() {}
+
+    /**
+     * Whether the warden sees a prisoner with nothing between them.
+     *
+     * @param ahead cosine of the angle between where he looks and where they are
+     */
+    static boolean wardenSees(double distance, boolean creeping, boolean invisible, double ahead) {
+        return !invisible && ahead >= 0.25 && distance <= (creeping ? WARDEN_SEES_CREEPING : WARDEN_SEES_WALKING);
+    }
 
     /**
      * The term for an offence in ticks of time played, or 0 when the server has switched sentences off.

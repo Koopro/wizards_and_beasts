@@ -35,6 +35,9 @@ public record AzkabanBlueprint(Canvas canvas, List<List<String>> levels, List<St
     /** Where the warden stands: behind the gate desk, looking west at whoever comes in. */
     public static final int[] WARDEN = {32, Canvas.FLOOR + 1, 19};
     public static final float WARDEN_YAW = 90.0f;
+    /** Where the warden stops on his rounds, a few steps inside the gate, and the way he looks there: out. */
+    public static final int[] GATE_POST = {27, Canvas.FLOOR + 1, 27};
+    public static final float GATE_YAW = -45.0f;
 
     /** The long wall runs along x + z = this; more is outside. */
     public static final int LONG_WALL = Tower.LEG;

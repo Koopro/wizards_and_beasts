@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.entity.wizard;
 
+import at.koopro.wizardsandbeasts.effect.ModEffects;
 import at.koopro.wizardsandbeasts.entity.spell.ProtegoShieldEntity;
 import at.koopro.wizardsandbeasts.entity.spell.SpellProjectileEntity;
 import at.koopro.wizardsandbeasts.module.Module;
@@ -12,12 +13,15 @@ import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.SpellCategory;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
 import at.koopro.wizardsandbeasts.spell.core.CastType;
+import at.koopro.wizardsandbeasts.spell.effect.SpellEffectComponent;
 import at.koopro.wizardsandbeasts.spell.effect.SpellEffectContext;
+import at.koopro.wizardsandbeasts.spell.effect.SpellEffectEntry;
 import at.koopro.wizardsandbeasts.spell.effect.SpellEffectRunner;
 import at.koopro.wizardsandbeasts.spell.protego.ProtegoTier;
 import at.koopro.wizardsandbeasts.spell.protego.ProtegoWardManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -77,9 +81,36 @@ public final class WizardCasting {
         if (!castable(spell)) {
             return 0;
         }
+        if (wasted(spell, target)) {
+            return 0;
+        }
         // Nobody disarms an empty hand.
         return spell.getProperties() != null && spell.getProperties().disarms() && target.getMainHandItem().isEmpty()
                 ? 0 : choice.weight();
+    }
+
+    /**
+     * Whether the target already shows what the spell would do to them. Nobody stuns the stunned: renewed before it wore
+     * off, one Stunner decided the whole duel.
+     */
+    private static boolean wasted(@Nullable Spell spell, LivingEntity target) {
+        if (!(spell instanceof JsonSpell json)) {
+            return false;
+        }
+        boolean down = target.hasEffect(ModEffects.STUPEFY) || target.hasEffect(ModEffects.PETRIFICUS_TOTALUS);
+        for (SpellEffectEntry part : json.definition().effectComponents()) {
+            if (part.component() instanceof SpellEffectComponent.ApplyEffect effect && effect.target()) {
+                boolean fells = ModEffects.STUPEFY.getId().equals(effect.effect())
+                        || ModEffects.PETRIFICUS_TOTALUS.getId().equals(effect.effect());
+                if (fells) {
+                    return down;
+                }
+                if (spell.getBaseDamage() <= 0.0f && BuiltInRegistries.MOB_EFFECT.get(effect.effect()).filter(target::hasEffect).isPresent()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** The spell leaves the wand. */

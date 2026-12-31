@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.azkaban.prison;
 
+import at.koopro.wizardsandbeasts.azkaban.structure.blueprint.AzkabanBlueprint;
 import at.koopro.wizardsandbeasts.ministry.law.MagicalOffence;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.GlobalPos;
@@ -54,6 +55,24 @@ class SentenceRulesTest {
     void dementorsFeelAnAnimalLeast() {
         assertTrue(SentenceRules.feltFrom(true, false) < SentenceRules.feltFrom(false, true));
         assertTrue(SentenceRules.feltFrom(false, true) < SentenceRules.feltFrom(false, false));
+    }
+
+    @Test
+    void theWardenSeesWhatIsBeforeHim() {
+        assertTrue(SentenceRules.wardenSees(13.0, false, false, 1.0));
+        assertFalse(SentenceRules.wardenSees(13.0, true, false, 1.0), "creeping is no use against him");
+        assertTrue(SentenceRules.wardenSees(6.0, true, false, 1.0));
+        assertFalse(SentenceRules.wardenSees(6.0, false, false, -0.2), "he sees behind him");
+        assertFalse(SentenceRules.wardenSees(6.0, false, true, 1.0), "he sees through a cloak");
+    }
+
+    /** From his desk he must not see somebody creeping down into the old fortress: that is the one way out. */
+    @Test
+    void theWayBelowCanBeCreptPastTheDesk() {
+        int[] desk = AzkabanBlueprint.WARDEN;
+        double toTheStair = Math.hypot(desk[0] - 21.5, desk[2] - 20.5);
+        assertFalse(SentenceRules.wardenSees(toTheStair, true, false, 1.0));
+        assertTrue(SentenceRules.wardenSees(toTheStair, false, false, 1.0));
     }
 
     @Test

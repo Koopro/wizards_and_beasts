@@ -8,6 +8,7 @@ import at.koopro.wizardsandbeasts.entity.spell.SpellProjectileEntity;
 import at.koopro.wizardsandbeasts.entity.wizard.AurorEntity;
 import at.koopro.wizardsandbeasts.entity.wizard.DarkWizardEntity;
 import at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity;
+import at.koopro.wizardsandbeasts.entity.wizard.WizardCasting;
 import at.koopro.wizardsandbeasts.ministry.trace.AurorSquads;
 import at.koopro.wizardsandbeasts.ministry.trace.CaseStage;
 import at.koopro.wizardsandbeasts.ministry.trace.Exposure;
@@ -18,7 +19,9 @@ import at.koopro.wizardsandbeasts.ministry.trace.MinistryTrace;
 import at.koopro.wizardsandbeasts.ministry.trace.OpenCase;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
+import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.expelliarmus.ExpelliarmusDisarmHandler;
+import at.koopro.wizardsandbeasts.spell.protego.ProtegoWardManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -56,6 +59,9 @@ public final class WizardDuelTests {
         tests.addAlone("wizard_duel_auror_and_dark_wizard_trade_spells",
                 "duelling wizards: an Auror and a Dark wizard find each other and both cast",
                 WizardDuelTests::theyDuel, LONG);
+        tests.addAlone("wizard_duel_the_first_stunner_decides_nothing",
+                "duelling wizards: nobody stuns the stunned, and whoever comes round raises a shield first",
+                WizardDuelTests::comesRound, LONG);
         tests.addAlone("wizard_duel_disarmed_npc_gets_the_wand_back",
                 "duelling wizards: Expelliarmus takes the wand, nobody can pick it up, and it comes back",
                 WizardDuelTests::disarmed, LONG);
@@ -98,6 +104,23 @@ public final class WizardDuelTests {
         });
         helper.succeedWhen(() -> check(helper, cast[0] && cast[1],
                 () -> "cast so far: Auror " + cast[0] + ", Dark wizard " + cast[1]));
+    }
+
+    private static void comesRound(GameTestHelper helper) {
+        stage(helper);
+        lease(helper, Module.WANDS_AND_SPELLS, Module.DARK_ARTS);
+        DarkWizardEntity dark = dark(helper, "death_eater_masked", 16, 12);
+        dark.addEffect(new MobEffectInstance(ModEffects.STUPEFY, 40));
+        AurorEntity auror = auror(helper, "auror", 6, 12);
+        for (int i = 0; i < 200; i++) {
+            Spell spell = WizardCasting.choose(helper.getLevel().getRandom(), auror.kind(), dark);
+            check(helper, spell == null || !spell.getId().endsWith("stupefy") && !spell.getId().endsWith("petrificus_totalus"),
+                    () -> "stunned again before they came round: " + spell.getId());
+        }
+        auror.discard();
+        check(helper, ProtegoWardManager.shieldOf(dark) == null, () -> "a shield while stunned");
+        helper.succeedWhen(() -> check(helper, !dark.incapacitated() && ProtegoWardManager.shieldOf(dark) != null,
+                () -> "came round without a shield"));
     }
 
     private static void disarmed(GameTestHelper helper) {

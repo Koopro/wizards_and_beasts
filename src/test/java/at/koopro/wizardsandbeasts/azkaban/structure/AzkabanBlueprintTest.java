@@ -39,6 +39,19 @@ class AzkabanBlueprintTest {
         Bootstrap.bootStrap();
     }
 
+    /** The warden walks from his chair to the gate: both must be floor with air above, and nothing in between at the gate. */
+    @ParameterizedTest
+    @ValueSource(longs = {0, 1, 2, 3, 1007})
+    void theWardenHasRoomForHisRounds(long seed) {
+        Canvas canvas = AzkabanBlueprint.draw(seed).canvas();
+        int[][] way = {AzkabanBlueprint.WARDEN, {32, AzkabanBlueprint.WARDEN[1], 21}, {28, AzkabanBlueprint.WARDEN[1], 24},
+                AzkabanBlueprint.GATE_POST};
+        for (int[] at : way) {
+            assertTrue(canvas.state(at[0], at[1], at[2]).endsWith("air") && canvas.state(at[0], at[1] + 1, at[2]).endsWith("air")
+                    && !canvas.state(at[0], at[1] - 1, at[2]).endsWith("air"), "no footing at " + java.util.Arrays.toString(at));
+        }
+    }
+
     @Test
     void sameSeedDrawsTheSamePrison() {
         AzkabanBlueprint one = AzkabanBlueprint.draw(42L);

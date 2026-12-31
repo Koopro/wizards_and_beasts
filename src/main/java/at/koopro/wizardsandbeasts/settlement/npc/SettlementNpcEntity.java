@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.settlement.npc;
 
+import at.koopro.wizardsandbeasts.azkaban.prison.WardenWatch;
 import at.koopro.wizardsandbeasts.artefact.erised.ErisedService;
 import at.koopro.wizardsandbeasts.azkaban.inmate.InmatePeople;
 import at.koopro.wizardsandbeasts.entity.wizard.WizardCasting;
@@ -276,6 +277,8 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new ListenGoal());
         goalSelector.addGoal(2, new OpenDoorGoal(this, true));
+        WardenWatch watch = new WardenWatch(this);
+        goalSelector.addGoal(2, watch.rounds());
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 0.6));
         goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.5) {
             @Override
@@ -292,6 +295,7 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
             }
         });
         goalSelector.addGoal(7, new FaceOutGoal());
+        goalSelector.addGoal(0, watch); // last, so that whoever it looks at is looked at
     }
 
     @Override
