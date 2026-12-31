@@ -1171,6 +1171,9 @@ public final class SettlementTests {
             HeritageAPI.commit(goblin, Heritage.GOBLIN, HeritageVariant.HALF_BLOOD);
             check(helper, LocationProgression.openAtHost(goblin, wandmaker), () -> "a goblin was shown no shop at all");
             check(helper, !(goblin.containerMenu instanceof OllivanderTrialMenu), () -> "a forbidden trial opened");
+            check(helper, LocationProgression.view(goblin, OLLIVANDERS).services().stream().noneMatch(s -> s.available()),
+                    () -> "a lesson was offered to an empty vault");
+            vault(goblin).depositGalleons(10);
             LocationView view = LocationProgression.view(goblin, OLLIVANDERS);
             check(helper, view.services().stream().anyMatch(s -> s.id().equals(id("wand_trial")) && !s.available()),
                     () -> "the board offered a goblin the trial");
