@@ -19,13 +19,6 @@
   ],
   "abilities": [
     {
-      "type": "heal_aura",
-      "heal_per_second": 2.0,
-      "radius": 8.0,
-      "heal_allies": true,
-      "cleanse_self": true
-    },
-    {
       "type": "blink_away",
       "trigger_health_fraction": 1.0,
       "range": 8.0,

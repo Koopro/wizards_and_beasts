@@ -28,10 +28,7 @@
       ]
     },
     {
-      "type": "blink_away",
-      "trigger_health_fraction": 1.0,
-      "range": 6.0,
-      "cooldown_ticks": 80
+      "type": "bolt_away"
     }
   ],
   "clips": [

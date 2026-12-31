@@ -18,16 +18,13 @@
   ],
   "abilities": [
     {
-      "type": "blink_away",
-      "trigger_health_fraction": 1.0,
-      "range": 8.0,
-      "cooldown_ticks": 80
-    },
-    {
       "type": "bioluminescence",
       "particle": "light",
       "interval": 20,
       "glow_self": true
+    },
+    {
+      "type": "bolt_away"
     }
   ],
   "clips": [

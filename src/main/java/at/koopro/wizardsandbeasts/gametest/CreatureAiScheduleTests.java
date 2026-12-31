@@ -39,7 +39,7 @@ final class CreatureAiScheduleTests {
                 "creature AI: a dragon left alone walks or flies somewhere, with no 3D flying path search",
                 CreatureAiScheduleTests::largeFlierWanders, 1300);
         tests.addAlone("creature_ai_camouflage_stays_continuous",
-                "creature AI: a moke is invisible on every tick, though its effect is refreshed only twice a second",
+                "creature AI: a pogrebin is invisible on every tick, though its effect is refreshed only twice a second",
                 CreatureAiScheduleTests::camouflageContinuous);
         tests.addAlone("creature_ai_irrelevant_death_costs_no_query",
                 "creature AI: a zombie's death raises no stimulus query; a unicorn's does",
@@ -198,25 +198,25 @@ final class CreatureAiScheduleTests {
 
     private static void camouflageContinuous(GameTestHelper helper) {
         CreatureArena arena = CreatureArena.at(helper, Y);
-        PathfinderMob moke = arena.creature("moke", 1, 1);
+        PathfinderMob hidden = arena.creature("pogrebin", 1, 1);
         // The claim is continuity once camouflaged, so the watch starts at the first invisible tick. It used to start at
-        // tick 3, and the arena's forced chunk does not always tick entities that soon: the moke had simply not ticked
+        // tick 3, and the arena's forced chunk does not always tick entities that soon: the pogrebin had simply not ticked
         // yet, and the test failed now and then for a reason that was not the camouflage's.
         int[] tick = {0};
         int[] since = {-1};
         helper.onEachTick(() -> {
             tick[0]++;
             if (since[0] < 0) {
-                if (moke.hasEffect(MobEffects.INVISIBILITY)) {
+                if (hidden.hasEffect(MobEffects.INVISIBILITY)) {
                     since[0] = tick[0];
                 } else if (tick[0] > 100) {
                     arena.clear();
-                    helper.fail("the moke never camouflaged in five seconds");
+                    helper.fail("the pogrebin never camouflaged in five seconds");
                 }
                 return;
             }
-            check(helper, moke.hasEffect(MobEffects.INVISIBILITY),
-                    () -> "the moke was visible on tick " + tick[0] + ", " + (tick[0] - since[0]) + " ticks after it hid");
+            check(helper, hidden.hasEffect(MobEffects.INVISIBILITY),
+                    () -> "the pogrebin was visible on tick " + tick[0] + ", " + (tick[0] - since[0]) + " ticks after it hid");
             if (tick[0] - since[0] >= 120) {
                 arena.clear();
                 helper.succeed();

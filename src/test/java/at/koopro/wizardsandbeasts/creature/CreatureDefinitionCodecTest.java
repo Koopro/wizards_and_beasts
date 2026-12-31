@@ -160,7 +160,16 @@ class CreatureDefinitionCodecTest {
         assertAbilityType("demiguise.json", CreatureAbility.Type.EVASION);
         assertAbilityType("quintaped.json", CreatureAbility.Type.PACK_TACTICS);
         assertAbilityType("graphorn.json", CreatureAbility.Type.DAMAGE_REDUCTION);
-        assertAbilityType("glumbumble.json", CreatureAbility.Type.SPORE_CLOUD);
+        // No shipped creature carries spore_cloud any more (2026-12-31: a Glumbumble's melancholy comes from its
+        // treacle and its dread_aura, a Yeti has no cloud at all); it stays available to datapacks.
+        assertEquals(CreatureAbility.Type.SPORE_CLOUD, CreatureAbility.CODEC.parse(JsonOps.INSTANCE, GSON.fromJson(
+                "{\"type\":\"spore_cloud\",\"effects\":[{\"effect\":\"minecraft:slowness\",\"amplifier\":0,"
+                        + "\"duration_ticks\":40}]}", JsonElement.class)).getOrThrow().type());
+        assertAbilityType("glumbumble.json", CreatureAbility.Type.DREAD_AURA);
+        assertAbilityType("gnome.json", CreatureAbility.Type.BOLT_AWAY);
+        assertAbilityType("moke.json", CreatureAbility.Type.SHRINK_AWAY);
+        assertAbilityType("yeti.json", CreatureAbility.Type.REPELLED_BY);
+        assertAbilityType("erkling.json", CreatureAbility.Type.LURING_CACKLE);
         assertAbilityType("werewolf.json", CreatureAbility.Type.FRENZY);
         assertAbilityType("griffin.json", CreatureAbility.Type.DIVE_BOMB);
         assertAbilityType("jarvey.json", CreatureAbility.Type.JARVEY_JINX);

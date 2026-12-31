@@ -22,13 +22,6 @@
       "cooldown_ticks": 80
     },
     {
-      "type": "heal_aura",
-      "heal_per_second": 1.0,
-      "radius": 5.0,
-      "heal_allies": true,
-      "cleanse_self": false
-    },
-    {
       "type": "ranged_shot",
       "kind": "arrow",
       "range": 12.0,

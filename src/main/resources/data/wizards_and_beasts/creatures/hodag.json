@@ -25,10 +25,6 @@
       "speed_amplifier": 1,
       "strength_amplifier": 1,
       "duration_ticks": 200
-    },
-    {
-      "type": "life_leech",
-      "heal_on_hit": 2.0
     }
   ],
   "clips": [

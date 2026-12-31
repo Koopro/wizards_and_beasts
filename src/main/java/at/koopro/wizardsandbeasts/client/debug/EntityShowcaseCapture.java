@@ -281,7 +281,8 @@ public final class EntityShowcaseCapture {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof PauseScreen) {
+        // The pause menu, and the heritage choice a world without a wizard opens with: nothing may cover the stage.
+        if (mc.screen instanceof PauseScreen || mc.screen != null && stage == Stage.RUNNING) {
             mc.setScreen(null);
         }
         MinecraftServer server = mc.getSingleplayerServer();
@@ -473,7 +474,9 @@ public final class EntityShowcaseCapture {
                 boolean shown = view == View.FRONT || view == View.FAR;
                 villager.snapTo(-(size * 0.5 + 1.0), shown ? STAGE_Y : STAGE_Y - 40, 0.5, 0.0F, 0.0F);
             }
-            if (action != null && current.frame() == 0 && subject instanceof GenericBeastEntity beast) {
+            if (action != null && current.frame() == 0 && subject instanceof Mob beast
+                    && beast instanceof at.koopro.wizardsandbeasts.creature.profile.HasActivity
+                    && !(action.startsWith("@") && action.contains("/")) && !(subject instanceof DuellingWizardEntity)) {
                 act(beast, action.endsWith("+") ? action.substring(0, action.length() - 1) : action);
             } else if (current.frame() == 0 && "fight".equals(action) && subject instanceof DuellingWizardEntity wizard) {
                 duel(wizard, foe(level));
@@ -537,12 +540,14 @@ public final class EntityShowcaseCapture {
     }
 
     /** Puts the subject into one action: an activity, a one-shot, the walk cycle or a turned head. */
-    private static void act(GenericBeastEntity beast, String action) {
-        beast.setActivity(CreatureActivity.IDLE);
+    private static void act(Mob beast, String action) {
+        ((at.koopro.wizardsandbeasts.creature.profile.HasActivity) beast).setActivity(CreatureActivity.IDLE);
         beast.setYHeadRot(beast.getYRot());
         beast.setXRot(0.0F);
         if (action.startsWith("@")) {
-            beast.triggerDeclared(action.substring(1));
+            if (beast instanceof GenericBeastEntity generic) {
+                generic.triggerDeclared(action.substring(1));
+            }
         } else if (action.equals("vanish")) {
             beast.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 400, 0, false, false, false));
         } else if (action.equals("appear")) {
@@ -564,7 +569,7 @@ public final class EntityShowcaseCapture {
             beast.setXRot(-15.0F);
         } else if (!action.equals("walk") && !action.equals("idle")) {
             try {
-                beast.setActivity(CreatureActivity.valueOf(action.toUpperCase(Locale.ROOT)));
+                ((at.koopro.wizardsandbeasts.creature.profile.HasActivity) beast).setActivity(CreatureActivity.valueOf(action.toUpperCase(Locale.ROOT)));
             } catch (IllegalArgumentException e) {
                 LOGGER.warn("Entity showcase: no activity {}", action);
             }

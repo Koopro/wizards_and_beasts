@@ -16,12 +16,6 @@
   "traits": [],
   "abilities": [
     {
-      "type": "blink_away",
-      "trigger_health_fraction": 1.0,
-      "range": 7.0,
-      "cooldown_ticks": 80
-    },
-    {
       "type": "status_on_hit",
       "effects": [
         {
@@ -30,6 +24,16 @@
           "duration_ticks": 60
         }
       ]
+    },
+    {
+      "type": "bolt_away",
+      "speed": 2.3,
+      "duration_ticks": 70
+    },
+    {
+      "type": "repelled_by",
+      "white_dog": true,
+      "radius": 10.0
     }
   ],
   "clips": [

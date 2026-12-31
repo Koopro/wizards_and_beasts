@@ -685,7 +685,7 @@ Canon is what those sources state. Everything else in the "Mod deviation" column
 | aethonan | XX–XXXX | FB | chestnut winged horse, Britain/Ireland | shares one rig with abraxan/granian; `enrage` design | ~ |
 | antipodean_opaleye | XXXXX | FB | pearly iridescent scales, multicoloured pupil-less eyes, scarlet flame; eats sheep, rarely kills people | NEUTRAL ✓, scarlet ✓ | ✓ |
 | ashwinder | XXX | FB | grey serpent born from untended magical fire; red eggs that ignite; used in Love Potion | eggs missing (item exists in plan) | ✓ |
-| augurey | XX | FB | Irish phoenix, green-black; cry foretells rain (not death); feathers repel ink; thorny nests | rain cry ✓; nest and feathers missing | ~ |
+| augurey | XX | FB | Irish phoenix, green-black; cry foretells rain (not death); feathers repel ink; thorny nests | rain cry ✓ and hunts in the rain ✓; nest and feathers missing | ✓ |
 | basilisk | XXXXX | FB, HP2 | serpent king; direct gaze kills, indirect petrifies; flees rooster crow; spiders flee it | gaze ignores mobs; `constrict` ✗ design; spider fear missing | ~ |
 | billywig | XXX | FB | sapphire Australian insect; sting gives giddiness and levitation | sting ✓; glow design | ✓ |
 | blast_ended_skrewt | — | HP4 | Hagrid's illegal hybrid; blasting rear, sting, suckers; they kill each other | infighting ✓, blast ✓ | ✓ |
@@ -695,14 +695,14 @@ Canon is what those sources state. Everything else in the "Mod deviation" column
 | centaur | XXXX | FB, HP1/5 | Beings who chose Beast status; star-reading, forest dwellers; bow and arrow | hexes ✗ (should be arrows); grazing ✗ | ✗ |
 | chimaera | XXXXX | FB | lion head, goat body, dragon tail; savage | ✓ | ✓ |
 | chizpurfle | XX | FB | crab-like parasite drawn to magic; devours wands and potions | `life_leech` design; magic-eating missing | ~ |
-| clabbert | XX | FB | tree-dwelling frog-monkey; forehead pustule flashes scarlet at danger | glow and danger ✓; `blink_away` ✗ | ✗ |
+| clabbert | XX | FB | tree-dwelling frog-monkey; forehead pustule flashes scarlet at danger | glow and danger ✓; bolts away on foot, no teleport ✓ | ✓ |
 | common_welsh_green | XXXXX | FB, HP4 | green; melodious roar; prefers sheep; avoids people | ✓ (roar missing) | ✓ |
 | crup | XXX | FB | Jack-Russell-like with forked tail; loyal to wizards | `leap` design | ~ |
 | demiguise | XXXX | FB, F1 | Far-East ape, long silky silver hair, large black eyes; invisible, precognitive; hair woven into cloaks | ✓ abilities; look ✗ (see visual); habitat design | ✓ |
 | diricawl | XX | FB | the dodo; vanishes and reappears elsewhere | blink ✓ | ✓ |
-| doxy | XXX | FB, HP5 | "biting fairy"; black hair, four limbs plus arms, beetle wings; **venomous bite**; Doxycide | venom ✗ missing; blink and evasion design | ✗ |
+| doxy | XXX | FB, HP5 | "biting fairy"; black hair, four limbs plus arms, beetle wings; **venomous bite**; Doxycide | venomous bite ✓ (`POISON_ATTACK`); bolts away on the wing, no teleport; evasion design | ~ |
 | dugbog | XXX | FB | marsh creature like dead wood; bites ankles; loves Mandrake | camouflage ✓; Mandrake raiding missing | ~ |
-| erkling | XXXX | FB | elfish, Black Forest; high cackle lures children, whom it eats | `dread_aura` ✗ (should be a lure) | ✗ |
+| erkling | XXXX | FB | elfish, Black Forest; high cackle lures children, whom it eats | cackle draws village children to it ✓ (`luring_cackle`); that players only hear it is design | ✓ |
 | erumpent | XXXX | FB, F1 | grey African rhino-like; exploding horn; hide repels charms; mating-season charge | ✓ | ✓ |
 | fairy | XX | FB | small, vain, ornamental; glows; eggs under leaves | ✓ | ✓ |
 | fire_crab | XXX | FB | Fijian tortoise-like with jewelled shell; flames from rear | flame ✓; shell drop missing | ✓ |
@@ -710,41 +710,41 @@ Canon is what those sources state. Everything else in the "Mod deviation" column
 | fwooper | XXX | FB | brightly plumed African bird; song drives listeners mad; sold with a Silencing Charm | song ✓; glow ✗ | ✗ |
 | ghoul | XX | FB, HP2 | slimy attic-dweller; moans, bangs pipes; harmless | forest spawn design; attic habitat missing | ✓ |
 | giant | — | HP4/5 | about 20 ft; clans; spell-resistant hide; throw boulders | hexes ✗; size ✗ (about 2.5× villager) | ✗ |
-| glumbumble | XXX | FB | grey furry flying insect; melancholy treacle; infests hives | `spore_cloud` ✗; glow ✗ | ✗ |
-| gnome | XX | FB, HP2 | garden pest, potato-headed; bites; thrown over hedges | `blink_away` ✗; de-gnoming missing | ✗ |
+| glumbumble | XXX | FB | grey furry flying insect; melancholy treacle; infests hives | about by day ✓, spore cloud gone; glow ✗ | ~ |
+| gnome | XX | FB, HP2 | garden pest, potato-headed; bites; thrown over hedges | bolts on foot ✓; de-gnoming missing | ~ |
 | golden_snidget | XXXX | FB, QTA | tiny golden bird, fast and evasive; protected | ✓ | ✓ |
 | granian | XX–XXXX | FB | grey, fast winged horse | `enrage` design | ~ |
 | graphorn | XXXX | FB | humped grey-purple beast, two long horns, hide tougher than a dragon's; ridden by mountain trolls | ✓ (C-12 resist) | ✓ |
 | griffin | XXXX | FB | eagle front, lion hind; eats raw meat; guards treasure | hoard ✓ | ✓ |
 | grindylow | XX | FB, HP3 | horned green water demon; long fingers, strong but brittle grip | ✓ | ✓ |
 | hebridean_black | XXXXX | FB | **black**, purple eyes, ridge; territorial | purple-pink skin ✗ | ✗ |
-| hidebehind | XXXX | FB17 | nocturnal, silvery, hides behind anything; preys on humans | hiding missing; never attacks (bug) | ~ |
+| hidebehind | XXXX | FB17 | nocturnal, silvery, hides behind anything; preys on humans | hides behind trunks, never seen when looked at, hunts by night ✓; the 2.5 s it shows after a blow is design | ✓ |
 | hippocampus | XXX | FB | horse front, fish tail; lays eggs | ✓ (visual D) | ✓ |
 | hippogriff | XXX | FB, HP3 | eagle front, horse rear; bow first; eats insects, birds, small mammals | bow ✓; grazing ✗ | ~ |
-| hodag | XXX | FB17 | horned North-American beast drawn to mooncalves | `life_leech` design; mooncalf hunting missing | ✗ |
+| hodag | XXX | FB17 | horned North-American beast drawn to mooncalves | hunts mooncalves ✓, `life_leech` gone | ✓ |
 | horklump | X | FB | pink fleshy mushroom with bristles; gnome food | ✓ | ✓ |
 | horned_serpent | XXXX | FB17, WW | great serpent with a forehead jewel; Ilvermorny; horn a wand core | glow design; placement bug | ~ |
 | hungarian_horntail | XXXXX | FB, HP4 | spiked tail as weapon; most dangerous | tail weapon missing; look per owner sheet | ~ |
-| imp | XX | FB | small riverbank prankster, cannot fly | `blink_away` ✗ | ✗ |
-| jarvey | XXX | FB | ferret that shouts short rude phrases; hunts gnomes | insults ✓ (C-11); gnome hunting missing | ✓ |
+| imp | XX | FB | small riverbank prankster, cannot fly | bolts on foot ✓ | ✓ |
+| jarvey | XXX | FB | ferret that shouts short rude phrases; hunts gnomes | insults ✓ (C-11); hunts gnomes ✓ | ✓ |
 | jobberknoll | XX | FB | silent blue bird; at death screams every sound it heard, backwards | death cry ✓; glow ✗ | ✗ |
 | kappa | XXXX | FB | Japanese river demon; water-filled head; bow and it spills its strength | bow weakness missing | ~ |
 | kelpie | XXXX | FB | shape-shifting water horse with a bulrush mane; Placement Charm + bridle | saddle instead of charm (design, documented) | ~ |
 | knarl | XXX | FB | hedgehog that treats food as a trap and wrecks the garden | thorns design; garden-wrecking missing | ~ |
 | kneazle | XXX | FB | cat-like; senses untrustworthy people; guides owners home | ✓ | ✓ |
-| leprechaun | XXX | FB | Irish, green; leprechaun gold that vanishes | glow ✗, blink ✗; vanishing gold missing | ✗ |
+| leprechaun | XXX | FB | Irish, green; leprechaun gold that vanishes | glow ✗; vanishing gold missing; bolts on foot ✓ | ~ |
 | lethifold | XXXXX | FB | living shroud, smothers sleepers at night; only a Patronus repels it | smother ✓; Patronus-only check missing | ✓ |
-| lobalug | XXX | FB | North Sea floor; squirts venom from a bladder; merfolk weapon | thorns ✗ (should be a spit) | ✗ |
+| lobalug | XXX | FB | North Sea floor; squirts venom from a bladder; merfolk weapon | spits its venom ✓ (`ranged_shot`); `thorns` design | ~ |
 | mackled_malaclaw | XXX | FB | lobster-like; bite brings a week of bad luck | luck effect partial | ~ |
 | maledictus | — | F2 | a woman under a blood curse who becomes a beast (Nagini) | not an animal; design question | ~ |
 | manticore | XXXXX | FB | human head, lion body, scorpion tail; croons while eating; sting kills | ✓ (resist ✓) | ✓ |
 | matagot | — | F2 | French spirit-cats; attacking one multiplies them | duplication ✓ | ✓ |
 | merperson | XXXX | FB, HP4 | Beings; grey skin, green hair (Hogwarts); spears; song only sounds right underwater | hexes ✗; leaves water ✗; song unused | ✗ |
-| moke | XXX | FB | silver-green lizard that **shrinks** at will; skin for moneybags | camouflage ✗ | ✗ |
-| mooncalf | XX | FB | shy; emerges only at full moon; dances on hind legs, leaving crop patterns; silvery dung | ✓; crop patterns missing | ~ |
+| moke | XXX | FB | silver-green lizard that **shrinks** at will; skin for moneybags | shrinks at will ✓ (`shrink_away`); skin for moneybags missing | ~ |
+| mooncalf | XX | FB | shy; emerges only at full moon; dances on hind legs, leaving crop patterns; silvery dung | digs itself in and out in plain view ✓; crop patterns missing | ~ |
 | murtlap | XXX | FB | rat with an anemone growth; pickled growth resists curses | heal aura design | ~ |
 | niffler | XXX | FB, F1 | burrower drawn to glitter; deep lairs; litters of 6–8; pouch (F1) | ✓ core; litters and burrows design | ~ |
-| nogtail | XXX | FB | piglet-demon that blights farms; only a white dog drives it off | `blink_away` design; white-dog remedy missing | ~ |
+| nogtail | XXX | FB | piglet-demon that blights farms; only a white dog drives it off | white dog drives it off ✓ (`repelled_by`; the snowy wolf stands for the white dog, design) | ✓ |
 | norwegian_ridgeback | XXXXX | FB, HP1 | **black**, jet ridges, venomous fangs | tan ✗ | ✗ |
 | nundu | XXXXX | FB | giant East African leopard; disease breath; needs a hundred wizards | grazing ✗ (clip) | ~ |
 | obscurus | — | F1 | parasitic force of a suppressed Obscurial | free-roaming mob design | ~ |
@@ -753,23 +753,23 @@ Canon is what those sources state. Everything else in the "Mod deviation" column
 | phoenix | XXXX | FB, HP2 | rebirth (old age); healing tears; courage song; carries heavy loads; non-violent | lethal-only rebirth design | ~ |
 | plimpy | XXX | FB | spherical lake fish on legs; eats snails | glow ✗ | ✗ |
 | pogrebin | XXX | FB | Russian demon that shadows people, brings despair, then attacks | ✓ | ✓ |
-| porlock | XX | FB | small horse-guardian, shy of people | heal aura ✗, blink ✗ | ✗ |
+| porlock | XX | FB | small horse-guardian, shy of people | heal aura and blink gone ✓ | ✓ |
 | puffskein | XX | FB | custard-coloured, hums; long tongue | glow ✗ | ✗ |
-| pukwudgie | — | WW | Ilvermorny; poisoned arrows; contemptuous of people | heal aura ✗; hex instead of arrows | ✗ |
+| pukwudgie | — | WW | Ilvermorny; poisoned arrows; contemptuous of people | appears and disappears ✓ canon, heal aura gone; hex instead of arrows ✗ | ~ |
 | pygmy_puff | — | HP6 | WWW miniature puffskein, pink or purple | glow ✗ | ✗ |
-| qilin | — | F3 | sees into the soul; bows to the worthy leader | heal and blink ✗; bow missing | ✗ |
+| qilin | — | F3 | sees into the soul; bows to the worthy leader | heal gone; blink ✗; bow missing | ✗ |
 | quintaped | XXXXX | FB | five-legged human-eater of Drear | ✓ | ✓ |
 | ramora | XX | FB | silver fish that anchors ships | ✓ | ✓ |
 | red_cap | XXX | FB | dwarf-like, haunts battlefields; repelled by charms | charm weakness missing | ~ |
-| reem | XXXX | FB | golden ox; blood gives immense strength | heal aura ✗; blood missing | ✗ |
+| reem | XXXX | FB | golden ox; blood gives immense strength | heal aura gone; blood missing | ~ |
 | romanian_longhorn | XXXXX | FB | dark green, glittering golden horns; horn powder potion ingredient | horn missing | ~ |
 | rougarou | — | WW | dog-headed swamp monster; hair a wand core | camouflage design | ✗ (design dominates thin canon) |
-| runespoor | XXXX | FB | three heads: left planner, middle dreamer, right critic (venomous) | roles ✗ | ✗ |
+| runespoor | XXXX | FB | three heads: left planner, middle dreamer, right critic (venomous) | three heads with their roles ✓: the planner leads, the dreamer stalls it, only the critic is venomous; the warning before it bites is design; eggs and the bitten-off critic missing | ~ |
 | salamander | XXX | FB | lives as long as its fire burns; blood restorative | ✓ | ✓ |
-| sea_serpent | XXX | FB | up to 100 ft; no recorded attack on a person | constrict ✗ | ✗ |
+| sea_serpent | XXX | FB | up to 100 ft; no recorded attack on a person | constrict gone ✓ | ✓ |
 | shrake | XXX | FB | spiny Atlantic fish | ✓ | ✓ |
-| snallygaster | XXXX | FB17 | Maryland bird-dragon; bulletproof; serrated steel teeth | hex ✗ | ✗ |
-| sphinx | XXXX | FB | human head, lion body; riddles; guards | riddles ✓ (C-11); heal and dread ✗ | ✗ |
+| snallygaster | XXXX | FB17 | Maryland bird-dragon; bulletproof; serrated steel teeth | hex and fire gone, bulletproof hide ✓, about by day | ✓ |
+| sphinx | XXXX | FB | human head, lion body; riddles; guards | riddles ✓ (C-11); heal gone; dread ✗ | ~ |
 | streeler | XXX | FB | giant African snail; colour shifts hourly; venomous trail | ✓; swamp habitat design | ~ |
 | swedish_short_snout | XXXXX | FB | silvery-blue; blue flame ashes timber and bone | ✓ | ✓ |
 | swooping_evil | — | F1 | butterfly-like; venom erases memories | `life_leech` design | ~ |
@@ -782,7 +782,7 @@ Canon is what those sources state. Everything else in the "Mod deviation" column
 | unicorn | XXXX | FB, HP1 | foals gold → silver → white; blood curses the drinker; prefers witches; swift | blink design; foals missing | ~ |
 | wampus_cat | — | WW | Appalachian cat; hair a wand core | ✓ (thin canon) | ~ |
 | werewolf | XXXXX | FB, HP3 | transforms at full moon; hunts humans almost exclusively | pack tactics design | ~ |
-| yeti | XXXX | FB | Tibetan, 15 ft, white; fears fire | `spore_cloud` ✗; fire fear missing | ✗ |
+| yeti | XXXX | FB | Tibetan, 15 ft, white; fears fire | fears fire ✓ (`repelled_by`), spore cloud and camouflage gone | ✓ |
 | zouwu | — | F2 | huge Chinese cat; travels vast distances; tamed by a toy | blink ✓ (design for distance); toy missing | ~ |
 | dementor | — | HP3 | blind; feeds on happiness; Patronus; chocolate | feeds on animals ✗ | ✗ |
 | chinese_fireball | XXXXX | FB | scarlet, golden spike fringe; mushroom-shaped flame; tolerates its own kind | BURST ✓; orange skin, spikes, rivalry missing | ✓ |

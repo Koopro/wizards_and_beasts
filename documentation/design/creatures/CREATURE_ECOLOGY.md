@@ -224,7 +224,7 @@ aggressive creature defending, or gives a species a behaviour it does not have.
 
 ## 11. Showing it: activity
 
-`CreatureActivity` is one synced byte on `GenericBeastEntity` (`HasActivity` for bespoke classes). The goal writes it
+`CreatureActivity` is one synced byte on `GeoEntityBase` (`HasActivity`), so the bespoke creatures show it too. The goal writes it
 from the intent: FLEE, RUN, SNEAK, THREATEN, REST, SLEEP, EAT and DRINK (once there), GROOM, ALERT. The movement
 controller reads it (`AnimHelper.activityController`). Each activity names its best clips and a stand-in: with no
 `sleep` clip the rig plays idle at a third of the speed, with no `run` the walk half again as fast, and eating loops
@@ -239,6 +239,7 @@ an unknown clip. So every existing rig shows the difference today, and a new cli
 - Saved: home, needs, fed-until. Not saved: the decision and cooldowns (it looks again within a second of loading).
 - Water is found near the surface only (rows from 3 above to 4 below the creature); food blocks are vanilla tags or a
   profile's `forage_blocks`; a meal changes the world only for short grass and ferns, and only where mobs may grief.
-- Activity clips: none are authored yet; every activity runs on its stand-in until BR-5 adds `sleep`, `run`, `eat`.
+- Activity clips exist for the bespoke creatures with none before (Runespoor, Hidebehind, Augurey, Streeler and others);
+  every other rig runs on its stand-in.
 - Not seen in a client yet: the activity loops (sleeping idle, grazing loop) on a dedicated server.
 - No in-client pass of the field-note page lines.

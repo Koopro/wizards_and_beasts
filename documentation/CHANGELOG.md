@@ -6,6 +6,25 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Creatures that live as the books have them (2026-12-31)
+
+- **Added:** the Runespoor's three heads each have a part: the left one (for someone facing it) plans and leads the snake, the middle
+  one dreams and can leave it lying still, the right one hisses at the others and alone is venomous. It warns before it bites. The
+  warning is this mod's own.
+- **Added:** the Hidebehind keeps trees between itself and whoever looks, hunts by night, and shows itself for a moment after a blow.
+- **Added:** the ten creatures with classes of their own (Niffler, Bowtruckle, Phoenix, Thestral, Mooncalf, Augurey, Cornish Pixie,
+  Streeler, Runespoor, Hidebehind) now show when they sleep, rest, eat, drink, warn or flee. The ecology had them do it unseen.
+- **Added:** new movements for the Runespoor, Hidebehind, Augurey, Streeler, Mooncalf, Cornish Pixie, Phoenix and Bowtruckle. A
+  Mooncalf digs itself out of the ground and back in before one's eyes; a Streeler draws into its shell. A Phoenix sleeps by
+  night with its head under its wing.
+- **Added:** a Moke shrinks when someone comes near. A Yeti keeps away from fire, a Nogtail from a white dog (a snowy wolf). An
+  Erkling's cackle draws village children to it. Hodags hunt Mooncalves.
+- **Changed:** Gnome, Imp, Clabbert, Doxy, Jarvey, Leprechaun, Porlock and Nogtail run or fly away. They no longer teleport.
+- **Changed:** Augureys come out in the rain. Augurey, Streeler, Runespoor, Snallygaster and Glumbumble are awake by day, when they
+  also appear.
+- **Removed:** powers no source gives: healing by Porlock, Re'em, Sphinx, Qilin and Pukwudgie, spores of the Yeti and Glumbumble, the
+  Snallygaster's hexes and fire, the Sea Serpent's strangling, the Hodag's life-draining.
+
 ### The warden's eyes, the cell door, duels to the end (2026-12-30)
 
 - **Added:** Azkaban's warden sees a prisoner on the run who is before him in the light of the hall, or hears one who walks close by.

@@ -41,19 +41,6 @@
       "particle": "spore",
       "interval": 20,
       "glow_self": false
-    },
-    {
-      "type": "spore_cloud",
-      "interval": 70,
-      "radius": 4.0,
-      "effects": [
-        {
-          "effect": "minecraft:nausea",
-          "amplifier": 0,
-          "duration_ticks": 100
-        }
-      ],
-      "particle": "smoke"
     }
   ],
   "clips": [

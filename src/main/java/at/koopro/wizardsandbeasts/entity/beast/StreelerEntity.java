@@ -27,7 +27,6 @@ import net.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.NonNull;
 import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.animation.object.PlayState;
 
 /**
@@ -48,8 +47,6 @@ import software.bernie.geckolib.animation.object.PlayState;
  */
 public class StreelerEntity extends GeoEntityBase {
 
-    private static final RawAnimation IDLE_ANIM = AnimHelper.loop("streeler", "idle");
-    private static final RawAnimation WALK_ANIM = AnimHelper.loop("streeler", "walk");
     /** One-shots (hit, death), registered after movement so they override the loop. */
     private static final String ACTION = "streeler_action";
 
@@ -164,7 +161,7 @@ public class StreelerEntity extends GeoEntityBase {
         goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal(this, 0.6));
         goalSelector.addGoal(2, new LookAtPlayerGoal(this, Player.class, 5.0f));
         goalSelector.addGoal(3, new RandomLookAroundGoal(this));
-        // Ecology: keeps apart from other streelers, flees fire.
+        // Ecology: draws into its shell at night, keeps apart from other streelers, flees fire.
         goalSelector.addGoal(1, new at.koopro.wizardsandbeasts.creature.ecology.EcologyGoal(this, java.util.Set.of()));
     }
 
@@ -185,8 +182,9 @@ public class StreelerEntity extends GeoEntityBase {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(AnimHelper.movementController("streeler", 8, IDLE_ANIM, WALK_ANIM));
-        controllers.add(new AnimationController<StreelerEntity>(ACTION, 0, test -> PlayState.STOP)
+        controllers.add(AnimHelper.<StreelerEntity>activityController("streeler", 8, "walk", ACTION, snail -> null));
+        controllers.add(AnimHelper.withSleepBridges(
+                new AnimationController<StreelerEntity>(ACTION, 0, test -> PlayState.STOP), "streeler")
                 .triggerableAnim("hit", AnimHelper.playOnce("streeler", "hit"))
                 .triggerableAnim("death", AnimHelper.playOnce("streeler", "death")));
     }

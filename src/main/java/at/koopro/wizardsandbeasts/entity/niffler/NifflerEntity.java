@@ -745,7 +745,10 @@ public class NifflerEntity extends GeoEntityBase implements BondableBeast,
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<NifflerEntity>("niffler_movement", 4, test -> {
             if (isHoarding()) return test.setAndContinue(HOARD_ANIM);
-            if (!test.isMoving()) return test.setAndContinue(IDLE_ANIM);
+            if (!test.isMoving()) {
+                RawAnimation life = AnimHelper.dailyLife(this, false, "niffler", ACTION_CONTROLLER);
+                return test.setAndContinue(life != null ? life : IDLE_ANIM);
+            }
             double dx = getX() - xo;
             double dz = getZ() - zo;
             return test.setAndContinue(dx * dx + dz * dz > RUN_SPEED_SQR ? RUN_ANIM : WALK_ANIM);

@@ -22,14 +22,11 @@
       "glow_self": true
     },
     {
-      "type": "blink_away",
-      "trigger_health_fraction": 1.0,
-      "range": 8.0,
-      "cooldown_ticks": 80
-    },
-    {
       "type": "danger_sense",
       "radius": 14.0
+    },
+    {
+      "type": "bolt_away"
     }
   ],
   "clips": [

@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.entity.beast;
 
+import at.koopro.wizardsandbeasts.util.AnimHelper;
 import at.koopro.wizardsandbeasts.creature.bond.BondState;
 import at.koopro.wizardsandbeasts.creature.bond.BondableBeast;
 import at.koopro.wizardsandbeasts.creature.bond.FollowBondedOwnerGoal;
@@ -355,7 +356,7 @@ public class ThestralEntity extends GeoEntityBase implements WingedWalker, Bonda
             action.triggerableAnim(clip, RawAnimation.begin().thenPlay("animation.thestral." + clip));
         }
         action.triggerableAnim("death", RawAnimation.begin().thenPlayAndHold("animation.thestral.death"));
-        controllers.add(action);
+        controllers.add(AnimHelper.withSleepBridges(action, "thestral"));
     }
 
     private PlayState movement(AnimationTest<ThestralEntity> test) {
@@ -366,6 +367,10 @@ public class ThestralEntity extends GeoEntityBase implements WingedWalker, Bonda
         if (onGround() || isInWater()) {
             if (isGrazing()) {
                 return test.setAndContinue(GRAZE);
+            }
+            RawAnimation life = AnimHelper.dailyLife(this, horizontal >= 1.0e-4, "thestral", ACTION_CONTROLLER);
+            if (life != null) {
+                return test.setAndContinue(life);
             }
             if (horizontal < 1.0e-4) {
                 return test.setAndContinue(IDLE);

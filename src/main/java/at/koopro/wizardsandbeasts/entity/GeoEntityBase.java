@@ -1,6 +1,11 @@
 package at.koopro.wizardsandbeasts.entity;
 
 import at.koopro.wizardsandbeasts.creature.bond.BondableBeast;
+import at.koopro.wizardsandbeasts.creature.profile.CreatureActivity;
+import at.koopro.wizardsandbeasts.creature.profile.HasActivity;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnPlacementTypes;
@@ -13,17 +18,46 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * Base class for GeckoLib-animated PathfinderMob entities.
- * Handles the AnimatableInstanceCache boilerplate, and how long a wild beast stays.
+ * Handles the AnimatableInstanceCache boilerplate, how long a wild beast stays, and what it is visibly doing
+ * ({@link CreatureActivity}): written by the ecology goal on the server, read by the movement controller on the client.
  */
-public abstract class GeoEntityBase extends PathfinderMob implements GeoEntity {
+public abstract class GeoEntityBase extends PathfinderMob implements GeoEntity, HasActivity {
 
     /** How long a wild beast stays about once nobody is near it, in ticks: five minutes. */
     private static final int LINGER_TICKS = 6000;
+
+    /** What it is visibly doing. One synced byte, sent only when it changes; not saved. */
+    private static final EntityDataAccessor<Byte> DATA_ACTIVITY =
+            SynchedEntityData.defineId(GeoEntityBase.class, EntityDataSerializers.BYTE);
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     protected GeoEntityBase(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_ACTIVITY, CreatureActivity.IDLE.id());
+    }
+
+    @Override
+    public CreatureActivity activity() {
+        return CreatureActivity.byId(entityData.get(DATA_ACTIVITY));
+    }
+
+    @Override
+    public void setActivity(CreatureActivity activity) {
+        entityData.set(DATA_ACTIVITY, activity.id());
+    }
+
+    /**
+     * Whether it has a fighting goal of its own below its ecology. If so the ecology hands a fight over (it names the
+     * target and stands aside) instead of biting for it.
+     */
+    public boolean fightsForItself() {
+        return false;
     }
 
     @Override

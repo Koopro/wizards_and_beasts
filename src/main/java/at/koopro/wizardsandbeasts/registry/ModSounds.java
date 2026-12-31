@@ -139,6 +139,8 @@ public class ModSounds {
             register("entity.niffler.happy");
     public static final DeferredHolder<SoundEvent, SoundEvent> NIFFLER_HISS =
             register("entity.niffler.hiss");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RUNESPOOR_HISS =
+            register("entity.runespoor.hiss");
 
     // Kelpie: an ordinary horse's call for the lure, something wrong underneath it once revealed, and the water.
     public static final DeferredHolder<SoundEvent, SoundEvent> KELPIE_WHINNY = register("entity.kelpie.whinny");

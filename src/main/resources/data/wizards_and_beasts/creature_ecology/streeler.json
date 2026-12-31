@@ -1,6 +1,7 @@
 {
   "capabilities": [
-    "solitary"
+    "solitary",
+    "diurnal"
   ],
   "personal_space": 6,
   "sense_radius": 8

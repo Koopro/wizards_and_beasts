@@ -18,8 +18,10 @@
   ],
   "abilities": [
     {
-      "type": "camouflage",
-      "reveal_ticks": 60
+      "type": "shrink_away",
+      "min_scale": 0.2,
+      "radius": 5.0,
+      "calm_ticks": 160
     }
   ],
   "clips": [

@@ -76,8 +76,7 @@ import java.util.Set;
  * subclass exists — only the four locomotion subclasses, which supply movement goals + animation.
  */
 public abstract class GenericBeastEntity extends GeoEntityBase implements BondableBeast,
-        at.koopro.wizardsandbeasts.creature.variant.VariantHolder,
-        at.koopro.wizardsandbeasts.creature.profile.HasActivity {
+        at.koopro.wizardsandbeasts.creature.variant.VariantHolder {
 
     /**
      * Controller for one-shot reaction clips. Named distinctly from {@code dragon_action},
@@ -193,18 +192,12 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
     private static final EntityDataAccessor<String> DATA_GUISE =
             SynchedEntityData.defineId(GenericBeastEntity.class, EntityDataSerializers.STRING);
 
-    /**
-     * What it is visibly doing ({@link at.koopro.wizardsandbeasts.creature.profile.CreatureActivity}), written by the
-     * ecology goal on the server and read by the movement controller on the client. Not saved.
-     */
     /** Client only: ticks since the last footfall (CreatureFx). */
     private int fxStrideClock;
 
     /** Which of its definition's coats (Coats) this creature wears; 0 = the base coat. Rolled once, at spawn. */
     private static final EntityDataAccessor<Integer> DATA_COAT =
             SynchedEntityData.defineId(GenericBeastEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Byte> DATA_ACTIVITY =
-            SynchedEntityData.defineId(GenericBeastEntity.class, EntityDataSerializers.BYTE);
 
     private final BondState bond = new BondState();
 
@@ -222,7 +215,6 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
         builder.define(DATA_DISGUISED, false);
         builder.define(DATA_BOND_LEVEL, 0);
         builder.define(DATA_GUISE, "");
-        builder.define(DATA_ACTIVITY, at.koopro.wizardsandbeasts.creature.profile.CreatureActivity.IDLE.id());
         builder.define(DATA_COAT, 0);
     }
 
@@ -281,13 +273,8 @@ public abstract class GenericBeastEntity extends GeoEntityBase implements Bondab
     }
 
     @Override
-    public at.koopro.wizardsandbeasts.creature.profile.CreatureActivity activity() {
-        return at.koopro.wizardsandbeasts.creature.profile.CreatureActivity.byId(entityData.get(DATA_ACTIVITY));
-    }
-
-    @Override
-    public void setActivity(at.koopro.wizardsandbeasts.creature.profile.CreatureActivity activity) {
-        entityData.set(DATA_ACTIVITY, activity.id());
+    public boolean fightsForItself() {
+        return true;
     }
 
     // ── bond layer ────────────────────────────────────────────────────────────

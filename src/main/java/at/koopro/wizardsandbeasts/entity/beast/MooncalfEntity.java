@@ -13,6 +13,9 @@ import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.util.AnimHelper;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -73,6 +76,7 @@ public class MooncalfEntity extends GeoEntityBase implements BondableBeast {
 
     private static final RawAnimation IDLE_ANIM = AnimHelper.loop("mooncalf", "idle");
     private static final RawAnimation WALK_ANIM = AnimHelper.loop("mooncalf", "walk");
+    private static final RawAnimation RUN_ANIM = AnimHelper.loop("mooncalf", "run");
     private static final RawAnimation DANCE_ANIM = AnimHelper.loop("mooncalf", "dance");
     /** One-shots (hit, death), registered after movement so they override the loop. */
     private static final String ACTION = "mooncalf_action";
@@ -102,6 +106,16 @@ public class MooncalfEntity extends GeoEntityBase implements BondableBeast {
     private final BondState bond = new BondState();
     private @Nullable BlockPos burrow;
     private boolean dancedTonight;
+    /** Faster than this, in blocks per tick squared, it runs. */
+    private static final double RUN_SPEED_SQR = 0.12 * 0.12;
+    /** Ticks it takes to dig itself in, and to come out and look round; the clips' lengths. */
+    static final int DIG_IN_TICKS = 32;
+    static final int COME_OUT_TICKS = 48;
+    /** Counts down while it digs in: it can still be seen, although nothing can reach it any more. */
+    private int diggingIn;
+    private int comingOut;
+    /** Whether it was underground a tick ago; {@code null} until its first tick, so a loaded one does not dig again. */
+    private @Nullable Boolean wasBurrowed;
     private boolean burrowSettled;
     /** {@link #herdCentre()}, kept for {@link #HERD_CENTRE_TICKS}: the goals ask for it every evaluation. */
     private @Nullable Vec3 cachedHerdCentre;
@@ -234,7 +248,40 @@ public class MooncalfEntity extends GeoEntityBase implements BondableBeast {
         if (tickCount % MOON_CHECK_INTERVAL == 0) {
             refreshMoon(serverLevel, WerewolfMoonHandler.moonIsUp(serverLevel));
         }
-        setInvisible(isBurrowed());
+        digInOrComeOut(serverLevel);
+    }
+
+    /** The way into the ground and out of it takes a moment, throws up earth, and can be watched. */
+    private void digInOrComeOut(ServerLevel level) {
+        boolean burrowed = isBurrowed();
+        if (wasBurrowed != null && wasBurrowed != burrowed) {
+            diggingIn = burrowed ? DIG_IN_TICKS : 0;
+            comingOut = burrowed ? 0 : COME_OUT_TICKS;
+            triggerAnim(ACTION, burrowed ? "burrow" : "emerge");
+        }
+        wasBurrowed = burrowed;
+        if (diggingIn > 0) {
+            diggingIn--;
+        }
+        if (comingOut > 0) {
+            comingOut--;
+        }
+        if ((diggingIn > 0 || comingOut > COME_OUT_TICKS / 4) && tickCount % 3 == 0) {
+            BlockState ground = getBlockStateOn();
+            if (!ground.isAir()) {
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground),
+                        getX(), getY() + 0.1, getZ(), 6, 0.3, 0.05, 0.3, 0.05);
+                if (tickCount % 6 == 0) {
+                    playSound(ground.getSoundType().getHitSound(), 0.5f, 0.8f);
+                }
+            }
+        }
+        setInvisible(burrowed && diggingIn == 0);
+    }
+
+    /** On its way out of the ground: it does not walk off before its feet are up. */
+    boolean comingOut() {
+        return comingOut > 0;
     }
 
     /**
@@ -333,7 +380,7 @@ public class MooncalfEntity extends GeoEntityBase implements BondableBeast {
 
         @Override
         public boolean canUse() {
-            return ModuleManager.isEnabled(Module.CREATURES) && mooncalf.isBurrowed();
+            return ModuleManager.isEnabled(Module.CREATURES) && (mooncalf.isBurrowed() || mooncalf.comingOut());
         }
 
         @Override
@@ -343,6 +390,9 @@ public class MooncalfEntity extends GeoEntityBase implements BondableBeast {
 
         @Override
         public void tick() {
+            if (mooncalf.comingOut()) {
+                return;
+            }
             BlockPos home = mooncalf.burrow();
             // Back to the burrow when it has strayed, with a path asked for only when the last one is done.
             if (home != null && mooncalf.blockPosition().distSqr(home) > 4 && mooncalf.getNavigation().isDone()) {
@@ -407,11 +457,19 @@ public class MooncalfEntity extends GeoEntityBase implements BondableBeast {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>("mooncalf_movement", 5, state -> {
             if (state.isMoving()) {
-                return state.setAndContinue(WALK_ANIM);
+                double dx = getX() - xo;
+                double dz = getZ() - zo;
+                return state.setAndContinue(dx * dx + dz * dz > RUN_SPEED_SQR ? RUN_ANIM : WALK_ANIM);
+            }
+            RawAnimation life = AnimHelper.dailyLife(this, false, "mooncalf", ACTION);
+            if (life != null) {
+                return state.setAndContinue(life);
             }
             return state.setAndContinue(isMoonUp() ? DANCE_ANIM : IDLE_ANIM);
         }));
         controllers.add(new AnimationController<MooncalfEntity>(ACTION, 0, state -> PlayState.STOP)
+                .triggerableAnim("emerge", AnimHelper.playOnce("mooncalf", "emerge"))
+                .triggerableAnim("burrow", AnimHelper.playOnce("mooncalf", "burrow"))
                 .triggerableAnim("hit", AnimHelper.playOnce("mooncalf", "hit"))
                 .triggerableAnim("death", AnimHelper.playOnce("mooncalf", "death")));
     }

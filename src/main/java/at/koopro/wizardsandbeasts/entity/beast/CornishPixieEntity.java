@@ -40,7 +40,6 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.animation.object.PlayState;
 
 import java.util.EnumSet;
@@ -64,8 +63,6 @@ import java.util.List;
  */
 public class CornishPixieEntity extends GeoEntityBase {
 
-    private static final RawAnimation IDLE_ANIM = AnimHelper.loop("cornish_pixie", "idle");
-    private static final RawAnimation FLY_ANIM = AnimHelper.loop("cornish_pixie", "fly");
     /** One-shots (hit, death), registered after movement so they override the loop. */
     private static final String ACTION = "cornish_pixie_action";
 
@@ -133,13 +130,21 @@ public class CornishPixieEntity extends GeoEntityBase {
         }
         if (snatchCooldown > 0) snatchCooldown--;
         if (hoistCooldown > 0) hoistCooldown--;
-        if (!carried.isEmpty() && --carryLeft <= 0) {
-            letGo();
+        if (!carried.isEmpty()) {
+            if (--carryLeft <= 0) {
+                letGo();
+            } else if (carryLeft % LAUGH_INTERVAL == 0) {
+                triggerAnim(ACTION, "laugh");   // shrill with delight at what it has got
+                playSound(ModSounds.CORNISH_PIXIE_JABBER.get(), 0.8f, 1.35f);
+            }
         }
         if (hoistCooldown == 0 && tickCount % 20 == 0 && ModuleManager.isEnabled(Module.CREATURES)) {
             tryHoist(level);
         }
     }
+
+    /** Ticks between bouts of laughing while it has somebody's things. */
+    private static final int LAUGH_INTERVAL = 50;
 
     /** Whether this person can lose what they hold to a pixie. */
     static boolean canLoseItems(Player player) {
@@ -176,6 +181,7 @@ public class CornishPixieEntity extends GeoEntityBase {
         player.setItemInHand(hand, ItemStack.EMPTY);
         carryLeft = CARRY_TICKS;
         snatchCooldown = SNATCH_COOLDOWN;
+        triggerAnim(ACTION, "snatch");
         playSound(ModSounds.CORNISH_PIXIE_JABBER.get(), 1.0f, 1.0f);
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.displayClientMessage(Component.translatable(
@@ -249,6 +255,7 @@ public class CornishPixieEntity extends GeoEntityBase {
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0));
             for (CornishPixieEntity pixie : swarm) {
                 pixie.hoistCooldown = HOIST_COOLDOWN;
+                pixie.triggerAnim(ACTION, "laugh");
             }
             playSound(ModSounds.CORNISH_PIXIE_JABBER.get(), 1.2f, 1.3f);
             BestiaryDiscoveryHandler.signatureSeenByNearby(this, 16.0);
@@ -385,8 +392,10 @@ public class CornishPixieEntity extends GeoEntityBase {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(AnimHelper.movementController("cornish_pixie", 4, IDLE_ANIM, FLY_ANIM));
+        controllers.add(AnimHelper.<CornishPixieEntity>activityController("cornish_pixie", 4, "fly", ACTION, pixie -> null));
         controllers.add(new AnimationController<CornishPixieEntity>(ACTION, 0, test -> PlayState.STOP)
+                .triggerableAnim("snatch", AnimHelper.playOnce("cornish_pixie", "snatch"))
+                .triggerableAnim("laugh", AnimHelper.playOnce("cornish_pixie", "laugh"))
                 .triggerableAnim("hit", AnimHelper.playOnce("cornish_pixie", "hit"))
                 .triggerableAnim("death", AnimHelper.playOnce("cornish_pixie", "death")));
     }

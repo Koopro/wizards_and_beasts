@@ -193,6 +193,10 @@ The runtime attribute/size values live in `data/wizards_and_beasts/creatures/<id
 | `enrage` | onHurt + tick | healthFraction, speedAmplifier, strengthAmplifier, durationTicks |
 | `thorns` | onHurt | reflectFraction, attackerEffect? |
 | `blink_away` | onHurt | triggerHealthFraction, range, cooldownTicks |
+| `bolt_away` | onHurt | speed, duration_ticks, cooldown_ticks (flees on its own feet or wings, no teleport) |
+| `shrink_away` | onHurt + tick | min_scale, radius, calm_ticks (shrinks when someone is near and grows back) |
+| `repelled_by` | tick | fire (carried or burning, tag `carried_fire`), white_dog, radius |
+| `luring_cackle` | tick | radius, interval_ticks (its cackle draws village children) |
 | `heal_aura` | tick | healPerSecond, radius, healAllies, cleanseSelf |
 | `dread_aura` | tick | radius, effects[] |
 | `bioluminescence` | tick | particle, interval, glowSelf |
@@ -216,24 +220,24 @@ The runtime attribute/size values live in `data/wizards_and_beasts/creatures/<id
 abraxan: enrage · acromantula: web_snare, leap · aethonan: enrage · basilisk: constrict (DEATH_GAZE trait kept) ·
 billywig: status_on_hit(levitation+nausea), bioluminescence · blast_ended_skrewt: ranged_hex(fire), thorns ·
 boggart: boggart_dread · centaur: ranged_hex(arrow) · chimaera: enrage, status_on_hit(wither) ·
-chizpurfle: life_leech, status_on_hit(weakness) · clabbert: bioluminescence(glow), blink_away · crup: leap ·
-demiguise: camouflage, blink_away · diricawl: blink_away · doxy: blink_away · dugbog: water_affinity, leap, status_on_hit ·
-erkling: dread_aura, status_on_hit(nausea) · erumpent: enrage · fairy: bioluminescence(glow) · flobberworm: thorns(slow) ·
+chizpurfle: life_leech, status_on_hit(weakness) · clabbert: bioluminescence(glow), bolt_away · crup: leap ·
+demiguise: camouflage, blink_away · diricawl: blink_away · doxy: bolt_away · dugbog: water_affinity, leap, status_on_hit ·
+erkling: luring_cackle, status_on_hit(nausea) · erumpent: enrage · fairy: bioluminescence(glow) · flobberworm: thorns(slow) ·
 fwooper: fwooper_song, bioluminescence · giant: enrage, ranged_hex(rock) · glumbumble: dread_aura, bioluminescence ·
-gnome: blink_away · graphorn: enrage, thorns · griffin: enrage · grindylow: water_affinity, constrict ·
+gnome: bolt_away · graphorn: enrage, thorns · griffin: enrage · grindylow: water_affinity, constrict ·
 hippocampus: water_affinity · hippogriff: enrage · hodag: leap, enrage · horklump: thorns ·
-imp: status_on_hit(slow), blink_away · jarvey: blink_away (THIEF trait kept) · jobberknoll: bioluminescence ·
+imp: status_on_hit(slow), bolt_away · jarvey: bolt_away (THIEF trait kept) · jobberknoll: bioluminescence ·
 kappa: water_affinity, life_leech, status_on_hit(weakness) · kelpie: water_affinity, constrict, status_on_hit ·
-knarl: thorns · kneazle: leap, status_on_hit(weakness) · leprechaun: blink_away, bioluminescence (THIEF trait) ·
+knarl: thorns · kneazle: leap, status_on_hit(weakness) · leprechaun: bolt_away, bioluminescence (THIEF trait) ·
 lethifold: lethifold_smother · mackled_malaclaw: status_on_hit(unluck+weakness) · maledictus: constrict, enrage ·
-manticore: status_on_hit(wither), leap, enrage · merperson: water_affinity, ranged_hex(spear) · moke: camouflage, blink_away ·
-murtlap: heal_aura(self), thorns · nogtail: blink_away, status_on_hit · nundu: nundu_pestilence, enrage, dread_aura ·
+manticore: status_on_hit(wither), leap, enrage · merperson: water_affinity, ranged_hex(spear) · moke: shrink_away ·
+murtlap: heal_aura(self), thorns · nogtail: bolt_away, repelled_by(white dog), status_on_hit · nundu: nundu_pestilence, enrage, dread_aura ·
 obscurus: dread_aura, ranged_hex(dark), enrage · occamy: constrict, enrage · plimpy: water_affinity, bioluminescence ·
-pogrebin: dread_aura, camouflage · porlock: blink_away, heal_aura(allies) · puffskein: heal_aura(self), bioluminescence ·
-pygmy_puff: bioluminescence · qilin: heal_aura(allies+cleanse), blink_away · quintaped: leap, enrage ·
-ramora: water_affinity · red_cap: status_on_hit(wither), enrage · reem: enrage, heal_aura(self) ·
-runespoor: constrict, ranged_hex(venom) · sea_serpent: water_affinity, constrict, enrage · shrake: water_affinity, thorns ·
-snallygaster: ranged_hex(spit), leap · sphinx: status_on_hit(blindness), dread_aura, heal_aura(self) ·
+pogrebin: dread_aura, camouflage · porlock: bolt_away · puffskein: heal_aura(self), bioluminescence ·
+pygmy_puff: bioluminescence · qilin: blink_away · quintaped: leap, enrage ·
+ramora: water_affinity · red_cap: status_on_hit(wither), enrage · reem: enrage ·
+runespoor: constrict, ranged_hex(venom) · sea_serpent: water_affinity · shrake: water_affinity, thorns ·
+snallygaster: leap, damage_reduction · sphinx: status_on_hit(blindness), dread_aura ·
 swooping_evil: leap, life_leech, status_on_hit(weakness+nausea) · tebo: camouflage, enrage · thunderbird: thunderbird_storm, enrage ·
 troll: heal_aura(self), enray · unicorn: heal_aura(allies+cleanse), blink_away, thorns(bad-omen attacker) ·
 wampus_cat: leap, status_on_hit(weakness), enrage · werewolf: leap, status_on_hit(hunger), enrage ·

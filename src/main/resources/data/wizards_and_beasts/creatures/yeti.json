@@ -18,21 +18,9 @@
   ],
   "abilities": [
     {
-      "type": "spore_cloud",
-      "interval": 80,
-      "radius": 5.0,
-      "effects": [
-        {
-          "effect": "minecraft:slowness",
-          "amplifier": 2,
-          "duration_ticks": 100
-        }
-      ],
-      "particle": "smoke"
-    },
-    {
-      "type": "camouflage",
-      "reveal_ticks": 80
+      "type": "repelled_by",
+      "fire": true,
+      "radius": 8.0
     }
   ],
   "clips": [
