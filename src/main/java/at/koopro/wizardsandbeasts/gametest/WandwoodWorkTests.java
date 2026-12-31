@@ -2,7 +2,9 @@ package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.registry.ModBlocks;
 import at.koopro.wizardsandbeasts.registry.WandItemRegistry;
+import at.koopro.wizardsandbeasts.registry.WoodFittings;
 import at.koopro.wizardsandbeasts.registry.WoodSet;
+import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.wand.WandComponents;
 import at.koopro.wizardsandbeasts.wand.bench.BenchMaking;
 import at.koopro.wizardsandbeasts.wand.bench.WandmakersBenchBlockEntity;
@@ -11,14 +13,21 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ComposterBlock;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -26,6 +35,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
+
+import java.util.List;
 
 /**
  * Wandwood under a tool, as a player works it: an axe strips it, and a blank held to it takes its wood. Both go
@@ -48,6 +59,42 @@ public final class WandwoodWorkTests {
                 "wandwood: the bench refuses a log in its bark, carves every stripped one into a blank of its wood, and is "
                         + "then ready to turn it",
                 WandwoodWorkTests::carvedAtTheBench);
+        tests.add("wandwood_is_a_building_wood",
+                "wandwood: planks of every species make its door, boat and sign, its blocks burn like vanilla's, its leaves "
+                        + "rot in a composter and its sapling can be walked through",
+                WandwoodWorkTests::buildsAndBurns);
+    }
+
+    private static void buildsAndBurns(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FireBlock fire = (FireBlock) Blocks.FIRE;
+        BlockPos pos = helper.absolutePos(LOG);
+        for (WoodFittings.Fittings f : WoodFittings.WOODS) {
+            WoodSet set = f.wood();
+            ItemStack p = new ItemStack(set.planks().get());
+            ItemStack none = ItemStack.EMPTY;
+            crafts(helper, level, f.door().get().asItem(), 2, 3, List.of(p, p, p, p, p, p));
+            crafts(helper, level, BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(
+                    WizardsAndBeastsMod.MODID, set.name() + "_boat")), 3, 2, List.of(p, none, p, p, p, p));
+            crafts(helper, level, f.signItem().get(), 3, 3,
+                    List.of(p, p, p, p, p, p, none, new ItemStack(Items.STICK), none));
+            for (Block block : List.of(set.log().get(), set.planks().get(), set.leaves().get(), f.fence().get())) {
+                check(helper, fire.getBurnOdds(block.defaultBlockState()) > 0, () -> block + " does not burn");
+            }
+            check(helper, ComposterBlock.getValue(new ItemStack(set.leaves().get())) > 0f,
+                    () -> set.name() + " leaves do not rot");
+            check(helper, set.sapling().get().defaultBlockState().getCollisionShape(level, pos).isEmpty(),
+                    () -> set.name() + " sapling stands in the way");
+        }
+        helper.succeed();
+    }
+
+    private static void crafts(GameTestHelper helper, ServerLevel level, Item expected, int width, int height,
+                               List<ItemStack> grid) {
+        CraftingInput input = CraftingInput.of(width, height, grid);
+        ItemStack made = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level)
+                .map(recipe -> recipe.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
+        check(helper, made.is(expected), () -> "expected " + expected + " from the grid, got " + made);
     }
 
     private static void strips(GameTestHelper helper) {

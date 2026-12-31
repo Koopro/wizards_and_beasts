@@ -5,6 +5,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
@@ -12,6 +13,9 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.recipes.SingleItemRecipeBuilder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -30,6 +34,8 @@ import at.koopro.wizardsandbeasts.block.location.MinistryBlocks;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.condition.ModuleEnabledCondition;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;
+import at.koopro.wizardsandbeasts.registry.WoodBoats;
+import at.koopro.wizardsandbeasts.registry.WoodFittings;
 import at.koopro.wizardsandbeasts.registry.WoodSet;
 import at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper;
 
@@ -70,6 +76,10 @@ public class ModRecipeProvider extends RecipeProvider {
         for (WoodSet woodSet : ModBlocks.ALL_WOOD_SETS) {
             generateWoodRecipes(woodSet);
         }
+        WoodFittings.WOODS.forEach(this::generateFittingRecipes);
+        for (WoodBoats.Boats boats : WoodBoats.ALL) {
+            generateBoatRecipes(boats);
+        }
         generateConsumableRecipes();
         structureSink = output.withConditions(new ModuleEnabledCondition(Module.STRUCTURES));
         generateLocationBlockRecipes();
@@ -102,6 +112,52 @@ public class ModRecipeProvider extends RecipeProvider {
         stairBuilder(stairs, Ingredient.of(planks))
                 .unlockedBy("has_planks", has(planks))
                 .save(sink);
+    }
+
+    /** The shaped pieces of a wood, with vanilla's patterns, counts and recipe-book groups. */
+    private void generateFittingRecipes(WoodFittings.Fittings f) {
+        Block planks = f.wood().planks().get();
+        Ingredient wood = Ingredient.of(planks);
+        saveWooden(doorBuilder(f.door().get(), wood).group("wooden_door"), planks);
+        saveWooden(trapdoorBuilder(f.trapdoor().get(), wood).group("wooden_trapdoor"), planks);
+        saveWooden(fenceBuilder(f.fence().get(), wood).group("wooden_fence"), planks);
+        saveWooden(fenceGateBuilder(f.gate().get(), wood).group("wooden_fence_gate"), planks);
+        saveWooden(buttonBuilder(f.button().get(), wood).group("wooden_button"), planks);
+        saveWooden(pressurePlateBuilder(RecipeCategory.REDSTONE, f.plate().get(), wood).group("wooden_pressure_plate"),
+                planks);
+        saveWooden(signBuilder(f.signItem().get(), wood).group("wooden_sign"), planks);
+        Block strippedLog = f.wood().strippedLog().get();
+        shaped(RecipeCategory.DECORATIONS, f.hangingSignItem().get(), 6)
+                .group("hanging_sign")
+                .define('#', strippedLog)
+                .define('X', Items.IRON_CHAIN)
+                .pattern("X X")
+                .pattern("###")
+                .pattern("###")
+                .unlockedBy("has_stripped_logs", has(strippedLog))
+                .save(sink(Module.WANDWOOD));
+    }
+
+    private void saveWooden(RecipeBuilder recipe, Block planks) {
+        recipe.unlockedBy("has_planks", has(planks)).save(sink(Module.WANDWOOD));
+    }
+
+    private void generateBoatRecipes(WoodBoats.Boats boats) {
+        Item boat = boats.boatItem().get();
+        shaped(RecipeCategory.TRANSPORTATION, boat)
+                .define('#', BuiltInRegistries.ITEM.getValue(
+                        Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, boats.wood() + "_planks")))
+                .pattern("# #")
+                .pattern("###")
+                .group("boat")
+                .unlockedBy("in_water", insideOf(Blocks.WATER))
+                .save(sink(Module.WANDWOOD));
+        shapeless(RecipeCategory.TRANSPORTATION, boats.chestBoatItem().get())
+                .requires(Blocks.CHEST)
+                .requires(boat)
+                .group("chest_boat")
+                .unlockedBy("has_boat", has(ItemTags.BOATS))
+                .save(sink(Module.WANDWOOD));
     }
 
     private void woodFromLogs(Block result, Block log, RecipeOutput sink) {

@@ -85,9 +85,11 @@ public class ModBlocks {
 
     private static BlockBehaviour.Properties saplingProps() {
         return BlockBehaviour.Properties.of()
+                .noCollision()
                 .randomTicks()
                 .instabreak()
-                .sound(SoundType.GRASS);
+                .sound(SoundType.GRASS)
+                .pushReaction(PushReaction.DESTROY);
     }
 
     /**

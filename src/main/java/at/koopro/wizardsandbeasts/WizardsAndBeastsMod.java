@@ -138,6 +138,8 @@ public class WizardsAndBeastsMod {
         modEventBus.addListener(at.koopro.wizardsandbeasts.equipment.WearableDefinitions::register);
         modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(
                 at.koopro.wizardsandbeasts.equipment.curios.CuriosEquipment::registerValidator));
+        modEventBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(
+                at.koopro.wizardsandbeasts.registry.WoodFittings::makeFlammable));
 
         // Defer Spells.init() until FMLCommonSetupEvent so addon mods get a
         // chance to register Java spells via RegisterSpellsEvent before the

@@ -10,11 +10,13 @@ import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SignItem;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.PressurePlateBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StandingSignBlock;
@@ -134,6 +136,24 @@ public final class WoodFittings {
         doors("diagon_green", "Diagon Green Shop", BlockSetType.JUNGLE, MapColor.COLOR_GREEN, false);
         doors("diagon_purple", "Diagon Purple Shop", BlockSetType.JUNGLE, MapColor.COLOR_PURPLE, false);
         doors("knockturn_iron", "Knockturn Iron", BlockSetType.COPPER, MapColor.COLOR_BLACK, true);
+    }
+
+    /**
+     * Fire spreads through the wand woods as it does through vanilla's (common setup). Values are vanilla's: logs 5/5,
+     * planks and what is cut from them 5/20, leaves 30/60; doors, trapdoors, buttons, plates and signs do not burn.
+     */
+    public static void makeFlammable() {
+        FireBlock fire = (FireBlock) Blocks.FIRE;
+        for (Fittings f : WOODS) {
+            WoodSet w = f.wood();
+            for (Block log : List.of(w.log().get(), w.strippedLog().get(), w.wood().get(), w.strippedWood().get())) {
+                fire.setFlammable(log, 5, 5);
+            }
+            for (Block cut : List.of(w.planks().get(), w.slab().get(), w.stairs().get(), f.fence().get(), f.gate().get())) {
+                fire.setFlammable(cut, 5, 20);
+            }
+            fire.setFlammable(w.leaves().get(), 30, 60);
+        }
     }
 
     /** Vanilla's sign block entities accept only vanilla's sign blocks; ours are added (mod bus). */
