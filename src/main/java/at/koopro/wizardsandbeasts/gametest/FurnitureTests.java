@@ -3,26 +3,35 @@ package at.koopro.wizardsandbeasts.gametest;
 import at.koopro.wizardsandbeasts.block.furniture.ArchBlock;
 import at.koopro.wizardsandbeasts.block.furniture.ColumnBlock;
 import at.koopro.wizardsandbeasts.block.furniture.ConnectingFurnitureBlock;
+import at.koopro.wizardsandbeasts.block.furniture.FlyingBookEntity;
+import at.koopro.wizardsandbeasts.block.furniture.FlyingBookItem;
 import at.koopro.wizardsandbeasts.block.furniture.FurnitureBlock;
 import at.koopro.wizardsandbeasts.block.furniture.SeatEntity;
 import at.koopro.wizardsandbeasts.registry.FurnitureBlocks;
+import at.koopro.wizardsandbeasts.registry.ModEntities;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -66,6 +75,15 @@ public final class FurnitureTests {
         tests.add("furniture_chair_seats_a_player_and_lets_go",
                 "furniture: using a chair seats the player; breaking it stands them up and the seat goes",
                 FurnitureTests::chairSeats);
+        tests.add("furniture_flying_book_takes_off_and_is_caught",
+                "furniture: the flying book's item lets an entity go and places no block; a blow drops the item, once",
+                FurnitureTests::flyingBookReleasedAndCaught);
+        tests.add("furniture_flying_book_block_turns_into_one_book",
+                "furniture: a flying book's block, from a structure or an old world, becomes one entity, also when placed again",
+                FurnitureTests::flyingBookBlockConverts);
+        tests.add("furniture_flying_book_flies_about_its_home",
+                "furniture: a flying book moves about, never strays from its home, and keeps that home when saved",
+                FurnitureTests::flyingBookStaysNearHome, 700);
     }
 
     /** Blocks a scene set, put back to air on the way out. */
@@ -124,6 +142,9 @@ public final class FurnitureTests {
             BlockPos wall = scene.at(1, 1, 1);
             for (var item : FurnitureBlocks.ITEMS) {
                 BlockItem blockItem = (BlockItem) item.get();
+                if (blockItem instanceof FlyingBookItem) {
+                    continue;                   // takes off instead of placing: furniture_flying_book_* cover it
+                }
                 Block block = blockItem.getBlock();
                 for (Direction look : CARDINALS) {
                     scene.set(floor, Blocks.STONE);
@@ -459,6 +480,91 @@ public final class FurnitureTests {
         BlockState state = helper.getBlockState(pos);
         WizardTestSupport.check(helper, state.hasProperty(ColumnBlock.PART) && state.getValue(ColumnBlock.PART) == part,
                 () -> pos + " is " + state + ", expected " + part);
+    }
+
+    private static List<FlyingBookEntity> books(GameTestHelper helper, BlockPos home) {
+        BlockPos abs = helper.absolutePos(home);
+        return helper.getLevel().getEntitiesOfClass(FlyingBookEntity.class, new AABB(abs).inflate(4),
+                book -> abs.equals(book.home()));
+    }
+
+    private static void flyingBookReleasedAndCaught(GameTestHelper helper) {
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, "Librarian");
+        player.setGameMode(GameType.SURVIVAL);          // in creative the item stays and nothing drops
+        try (Scene scene = new Scene(helper)) {
+            BlockPos floor = scene.at(1, 0, 1), home = floor.above();
+            WizardTestSupport.forceChunks(helper, floor, floor);
+            scene.set(floor, Blocks.STONE);
+            BlockState left = scene.place(player, (BlockItem) FurnitureBlocks.FLOATING_BOOK.asItem(), floor, Direction.UP,
+                    Direction.SOUTH);
+            WizardTestSupport.check(helper, left.isAir(), () -> "the book's item placed " + left);
+            WizardTestSupport.check(helper, player.getMainHandItem().isEmpty(), () -> "the book let go stayed in the hand");
+            List<FlyingBookEntity> books = books(helper, home);
+            WizardTestSupport.check(helper, books.size() == 1, () -> "the item let " + books.size() + " books go");
+            FlyingBookEntity book = books.getFirst();
+            book.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1f);
+            book.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1f);
+            List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                    new AABB(helper.absolutePos(home)).inflate(2));
+            int dropped = drops.stream().mapToInt(drop -> drop.getItem().is(FurnitureBlocks.FLOATING_BOOK.asItem())
+                    ? drop.getItem().getCount() : 0).sum();
+            drops.forEach(ItemEntity::discard);
+            WizardTestSupport.check(helper, book.isRemoved() && dropped == 1,
+                    () -> "a caught book is removed: " + book.isRemoved() + ", and dropped " + dropped);
+            helper.succeed();
+        } finally {
+            WizardTestSupport.retire(helper, player);
+        }
+    }
+
+    private static void flyingBookBlockConverts(GameTestHelper helper) {
+        Scene scene = new Scene(helper);
+        BlockPos home = scene.at(1, 1, 1);
+        WizardTestSupport.forceChunks(helper, home, home);
+        scene.set(home, FurnitureBlocks.FLOATING_BOOK.get());
+        int[] stage = {0};
+        helper.onEachTick(() -> {
+            if (stage[0] > 1 || !helper.getBlockState(home).isAir()) {
+                return;
+            }
+            List<FlyingBookEntity> books = books(helper, home);
+            WizardTestSupport.check(helper, books.size() == 1, () -> "the block became " + books.size() + " books");
+            if (++stage[0] == 1) {
+                scene.set(home, FurnitureBlocks.FLOATING_BOOK.get());
+                return;
+            }
+            books.forEach(FlyingBookEntity::discard);
+            scene.close();
+            helper.succeed();
+        });
+    }
+
+    private static void flyingBookStaysNearHome(GameTestHelper helper) {
+        BlockPos home = helper.absolutePos(new BlockPos(1, HEIGHT + 4, 1));
+        WizardTestSupport.forceChunks(helper, new BlockPos(1, HEIGHT, 1), new BlockPos(1, HEIGHT, 1));
+        FlyingBookEntity book = FlyingBookEntity.release(helper.getLevel(), home, 0f);
+        Vec3 middle = Vec3.atCenterOf(home);
+        double[] flown = {0, 0};
+        helper.onEachTick(() -> {
+            if (book.isRemoved()) {
+                return;
+            }
+            Vec3 off = book.position().subtract(middle);
+            flown[0] += book.position().distanceTo(new Vec3(book.xo, book.yo, book.zo));
+            flown[1]++;
+            WizardTestSupport.check(helper, off.horizontalDistance() < 3.2 && Math.abs(off.y) < 1.5,
+                    () -> "the book strayed " + off + " from its home");
+            if (flown[0] < 4) {
+                return;
+            }
+            var saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+            book.saveWithoutId(saved);
+            FlyingBookEntity again = new FlyingBookEntity(ModEntities.FLYING_BOOK.get(), helper.getLevel());
+            again.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult()));
+            WizardTestSupport.check(helper, home.equals(again.home()), () -> "a loaded book calls " + again.home() + " home");
+            book.discard();
+            helper.succeed();
+        });
     }
 
     private static void chairSeats(GameTestHelper helper) {

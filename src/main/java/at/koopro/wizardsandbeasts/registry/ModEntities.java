@@ -149,6 +149,11 @@ public class ModEntities {
                     ChocolateFrogEntity::new, 0.3f, 0.3f);
 
 
+    /** An enchanted book that flits about the spot it was let go at. */
+    public static final DeferredHolder<EntityType<?>, EntityType<at.koopro.wizardsandbeasts.block.furniture.FlyingBookEntity>> FLYING_BOOK =
+            EntityHelper.register(ENTITY_TYPES, "flying_book", at.koopro.wizardsandbeasts.block.furniture.FlyingBookEntity::new,
+                    MobCategory.MISC, 0.6f, 0.35f, 4, 3);
+
     /** What a player rides while sitting on a chair, bench or armchair (furniture). Invisible, never saved. */
     public static final DeferredHolder<EntityType<?>, EntityType<at.koopro.wizardsandbeasts.block.furniture.SeatEntity>> SEAT =
             EntityHelper.register(ENTITY_TYPES, "seat", at.koopro.wizardsandbeasts.block.furniture.SeatEntity::new,

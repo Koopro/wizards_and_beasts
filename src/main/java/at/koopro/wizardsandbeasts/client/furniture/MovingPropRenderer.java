@@ -22,7 +22,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Draws the moving part of a clock, a globe or a floating book; the still part is the block's own baked model.
+ * Draws the moving part of a clock or a globe; the still part is the block's own baked model.
  *
  * <p>Every part is a {@link PropPartBlock} state, a plain JSON block model, so this is a few pose-stack turns and a
  * {@code submitBlock}: no model loading, no per-frame geometry. Nothing ticks; the time comes from the level. Parts
@@ -37,12 +37,10 @@ public final class MovingPropRenderer implements BlockEntityRenderer<MovingPropB
     private static final float CLOCK_X = 8f, CLOCK_Y = 8f;
     /** Centre of the globe's sphere above its stand, and its tilt. */
     private static final float GLOBE_X = 8f, GLOBE_Y = 9.5f, GLOBE_Z = 8f, GLOBE_TILT = 23.5f;
-    /** Seconds per turn of the globe; seconds between two page turns of a floating book. */
-    private static final float GLOBE_TURN = 24f, PAGE_EVERY = 5f, PAGE_TURN = 1.4f;
+    /** Seconds per turn of the globe. */
+    private static final float GLOBE_TURN = 24f;
     /** The longcase clock's dial is this much nearer the front than the wall clock's; its pendulum's pivot and swing. */
     private static final float GRANDFATHER_DIAL_FORWARD = 11f, PENDULUM_PIVOT_Y = 15f, PENDULUM_SWING = 9f;
-    /** Height of the book's spine hinge (block units): a turning page swings about the line x = 8 at this height. */
-    private static final float PAGE_HINGE_Y = 9f;
 
     public static final class State extends BlockEntityRenderState {
         MovingPropBlock.@Nullable Kind kind;
@@ -86,7 +84,6 @@ public final class MovingPropRenderer implements BlockEntityRenderer<MovingPropB
         switch (state.kind) {
             case CLOCK -> clock(state, pose, collector);
             case GLOBE -> globe(state, pose, collector);
-            case BOOK -> book(state, pose, collector);
             case GRANDFATHER -> grandfather(state, pose, collector);
         }
         pose.popPose();
@@ -135,25 +132,6 @@ public final class MovingPropRenderer implements BlockEntityRenderer<MovingPropB
         pose.mulPose(Axis.YP.rotationDegrees((state.seconds / GLOBE_TURN + state.phase) * 360f));
         pose.translate(-0.5f, -0.5f, -0.5f);
         part(state, pose, collector, PropPartBlock.Part.GLOBE);
-    }
-
-    /** Hovers and turns slowly; every few seconds a page lifts off the right-hand stack and settles on the left. */
-    private static void book(State state, PoseStack pose, SubmitNodeCollector collector) {
-        float t = state.seconds + state.phase * 10f;
-        pose.translate(0.5f, 0.5f + Mth.sin(t * 1.3f) * 0.05f, 0.5f);
-        pose.mulPose(Axis.YP.rotationDegrees(t * 12f));
-        pose.mulPose(Axis.XP.rotationDegrees(-18f + Mth.sin(t * 0.9f) * 4f));
-        pose.translate(-0.5f, -0.5f, -0.5f);
-        part(state, pose, collector, PropPartBlock.Part.BOOK);
-        float cycle = t % PAGE_EVERY;
-        if (cycle < PAGE_TURN) {
-            float f = cycle / PAGE_TURN;
-            float eased = f * f * (3f - 2f * f);
-            pose.translate(0.5f, PAGE_HINGE_Y / 16f, 0f);
-            pose.mulPose(Axis.ZP.rotationDegrees(eased * 172f));
-            pose.translate(-0.5f, -PAGE_HINGE_Y / 16f, 0f);
-            part(state, pose, collector, PropPartBlock.Part.BOOK_PAGE);
-        }
     }
 
     private static void part(State state, PoseStack pose, SubmitNodeCollector collector, PropPartBlock.Part part) {

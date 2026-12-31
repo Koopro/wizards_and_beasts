@@ -4,6 +4,9 @@ import at.koopro.wizardsandbeasts.block.furniture.ArchBlock;
 import at.koopro.wizardsandbeasts.block.furniture.ColumnBlock;
 import at.koopro.wizardsandbeasts.block.furniture.ConnectingFurnitureBlock;
 import at.koopro.wizardsandbeasts.block.furniture.FloatingCandlesBlock;
+import at.koopro.wizardsandbeasts.block.furniture.FlyingBookEntity;
+import at.koopro.wizardsandbeasts.block.furniture.FlyingBookItem;
+import at.koopro.wizardsandbeasts.block.furniture.FlyingBookMarkBlock;
 import at.koopro.wizardsandbeasts.block.furniture.FurnitureBlock;
 import at.koopro.wizardsandbeasts.block.furniture.MinistryFixtureBlock;
 import at.koopro.wizardsandbeasts.block.furniture.FurnitureBlock.Spec;
@@ -73,6 +76,19 @@ public final class FurnitureBlocks {
         DROPS_SELF.add(block);
         ITEMS.add(ModItems.ITEMS.registerSimpleBlockItem(id, block));
         NAMES.put(id, name);
+        return block;
+    }
+
+    private static DeferredBlock<FlyingBookMarkBlock> flyingBook() {
+        String id = "floating_book";
+        DeferredBlock<FlyingBookMarkBlock> block = ModBlocks.BLOCKS.registerBlock(id,
+                p -> new FlyingBookMarkBlock(p, Spec.of(id)), () -> wood(MapColor.COLOR_RED).strength(0.5f)
+                        .sound(SoundType.WOOL).noCollision().pushReaction(PushReaction.DESTROY));
+        ALL.add(block);
+        DROPS_SELF.add(block);
+        ITEMS.add(ModItems.ITEMS.registerItem(id, p -> new FlyingBookItem(block.get(), p),
+                p -> p.useBlockDescriptionPrefix()));
+        NAMES.put(id, "Flying Book");
         return block;
     }
 
@@ -167,10 +183,8 @@ public final class FurnitureBlocks {
     public static final DeferredBlock<MovingPropBlock> DESK_GLOBE = block("desk_globe", "Desk Globe",
             p -> new MovingPropBlock(p, Spec.of("desk_globe"), MovingPropBlock.Kind.GLOBE),
             () -> wood(MapColor.COLOR_BROWN).strength(1.0f).pushReaction(PushReaction.DESTROY));
-    public static final DeferredBlock<MovingPropBlock> FLOATING_BOOK = block("floating_book", "Floating Book",
-            p -> new MovingPropBlock(p, Spec.of("floating_book"), MovingPropBlock.Kind.BOOK),
-            () -> wood(MapColor.COLOR_RED).strength(0.5f).sound(SoundType.WOOL).noCollision().lightLevel(state -> 6)
-                    .pushReaction(PushReaction.DESTROY));
+    /** The item lets a {@link FlyingBookEntity} go; the block is only the mark a structure or an old world holds for one. */
+    public static final DeferredBlock<FlyingBookMarkBlock> FLOATING_BOOK = flyingBook();
 
     // -- W3: furniture for every collection --------------------------------------------------------------------------
 

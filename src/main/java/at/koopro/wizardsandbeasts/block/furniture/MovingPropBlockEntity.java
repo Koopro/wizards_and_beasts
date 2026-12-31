@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.NullMarked;
 
 /**
- * Marks a furniture piece with a part that moves (clock hands, a turning globe, a floating book). It holds no data
+ * Marks a furniture piece with a part that moves (clock hands, a turning globe). It holds no data
  * and never ticks: the renderer reads the time from the level. One type serves every such piece.
  */
 @NullMarked

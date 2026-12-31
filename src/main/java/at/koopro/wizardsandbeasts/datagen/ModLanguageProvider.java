@@ -19,6 +19,7 @@ public class ModLanguageProvider extends LanguageProvider {
         at.koopro.wizardsandbeasts.registry.FurnitureBlocks.NAMES.forEach((id, name) ->
                 add("block." + WizardsAndBeastsMod.MODID + "." + id, name));
         add("entity." + WizardsAndBeastsMod.MODID + ".seat", "Seat");
+        add("entity." + WizardsAndBeastsMod.MODID + ".flying_book", "Flying Book");
         for (int i = 0; i < at.koopro.wizardsandbeasts.registry.FurnitureBlocks.PORTRAITS.size(); i++) {
             String id = at.koopro.wizardsandbeasts.registry.FurnitureBlocks.PORTRAITS.get(i);
             add("painting." + WizardsAndBeastsMod.MODID + "." + id + ".title",

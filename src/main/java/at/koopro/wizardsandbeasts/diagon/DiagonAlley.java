@@ -56,7 +56,7 @@ public final class DiagonAlley {
     /** How far the backdrop's corner stands out from the alley's, on both horizontal axes. */
     static final int BACKDROP_MARGIN = 14;
     /** Bumped whenever the templates change, so a saved world rebuilds its pocket. */
-    public static final int LAYOUT = 13;
+    public static final int LAYOUT = 14;
     /** Where the template's corner stands: its street level (layer 6) lands at y 64. */
     public static final BlockPos ORIGIN = new BlockPos(0, 58, 0);
     /** The yard's door back into the pub, lower half, in template coordinates; it faces into the yard (east). */
@@ -166,7 +166,8 @@ public final class DiagonAlley {
         // Collected first: a discarded entity leaves the map that getAllEntities walks.
         java.util.List<net.minecraft.world.entity.Entity> staff = new java.util.ArrayList<>();
         for (net.minecraft.world.entity.Entity entity : pocket.getAllEntities()) {
-            if (entity.hasData(at.koopro.wizardsandbeasts.registry.ModAttachments.SETTLEMENT_POST.get())) {
+            if (entity.hasData(at.koopro.wizardsandbeasts.registry.ModAttachments.SETTLEMENT_POST.get())
+                    || entity instanceof at.koopro.wizardsandbeasts.block.furniture.FlyingBookEntity) {
                 staff.add(entity);
             }
         }

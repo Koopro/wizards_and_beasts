@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "m0": "wizards_and_beasts:block/furniture/crimson_leather",
+    "m1": "wizards_and_beasts:block/furniture/parchment",
+    "particle": "wizards_and_beasts:block/furniture/crimson_leather"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        7,
+        4
+      ],
+      "to": [
+        8.5,
+        7.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#m0"
+        },
+        "south": {
+          "texture": "#m0"
+        },
+        "east": {
+          "texture": "#m0"
+        },
+        "west": {
+          "texture": "#m0"
+        },
+        "up": {
+          "texture": "#m0"
+        },
+        "down": {
+          "texture": "#m0"
+        }
+      }
+    }
+  ]
+}
