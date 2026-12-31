@@ -11,6 +11,7 @@ import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 
+import at.koopro.wizardsandbeasts.world.landscape.ModLandscapes;
 import at.koopro.wizardsandbeasts.azkaban.structure.AzkabanStructures;
 import at.koopro.wizardsandbeasts.chamber.structure.ChamberOfSecretsStructures;
 import at.koopro.wizardsandbeasts.settlement.structure.SettlementStructures;
@@ -102,6 +103,7 @@ public class WizardsAndBeastsMod {
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
         ModFeatures.FEATURES.register(modEventBus);
+        ModLandscapes.register(modEventBus);
         ModTreeParts.TRUNK_PLACERS.register(modEventBus);
         ModTreeParts.TREE_DECORATORS.register(modEventBus);
         ModSounds.SOUND_EVENTS.register(modEventBus);

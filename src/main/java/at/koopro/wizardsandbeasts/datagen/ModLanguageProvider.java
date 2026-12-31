@@ -90,6 +90,8 @@ public class ModLanguageProvider extends LanguageProvider {
     private void creativeTabs() {
         // Creative tab
         add("itemGroup." + WizardsAndBeastsMod.MODID + ".main", "Wizards & Beasts");
+        add("generator.wizards_and_beasts.landscapes", "Wizarding Landscapes");
+        add("biome.wizards_and_beasts.sea_cliffs", "Sea Cliffs");
         add("itemGroup." + WizardsAndBeastsMod.MODID + ".decorative_blocks", "Wizards & Beasts: Decorative Blocks");
 
     }

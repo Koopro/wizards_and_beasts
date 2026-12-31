@@ -3,7 +3,8 @@
   "biomes": [
     "minecraft:plains",
     "minecraft:meadow",
-    "minecraft:windswept_hills"
+    "minecraft:windswept_hills",
+    "wizards_and_beasts:sea_cliffs"
   ],
   "spawners": {
     "type": "wizards_and_beasts:aethonan",

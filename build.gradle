@@ -53,7 +53,8 @@ base {
 def developmentFiles = [
         '**/client/debug/*Capture.java', '**/client/debug/*Playtest.java',
         '**/client/debug/*Script.java', '**/client/debug/*Probe.java',
-        '**/settlement/*Probe.java', '**/creature/spawn/*Probe.java', '**/chamber/ChamberWorldProbe.java', '**/spell/debug/DuelStage.java'
+        '**/settlement/*Probe.java', '**/creature/spawn/*Probe.java', '**/chamber/ChamberWorldProbe.java', '**/spell/debug/DuelStage.java',
+        '**/world/landscape/*Probe.java'
 ]
 sourceSets {
     main.java.exclude developmentFiles
@@ -119,6 +120,14 @@ neoForge {
         settlementProbe {
             server()
             gameDirectory = project.file('build/settlement-probe')
+            programArgument '--nogui'
+        }
+
+        // Generates and draws the mod's own landscapes, in its own directory. Driven by WB_LANDSCAPE_PROBE
+        // (world/landscape/LandscapeWorldProbe); inert without it.
+        landscapeProbe {
+            server()
+            gameDirectory = project.file(System.getenv('WB_LANDSCAPE_DIR') ?: 'build/landscape-probe')
             programArgument '--nogui'
         }
 

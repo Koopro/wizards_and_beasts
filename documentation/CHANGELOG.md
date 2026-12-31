@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Sea cliffs in a world type of their own (2026-12-31, prototype)
+
+- **Added:** the world type Wizarding Landscapes. Temperate coasts can rise into cliffs with ledges, stacks and sea caves. Existing
+  worlds and all other world types generate as before.
+
 ### Small beasts that keep running (2026-12-31)
 
 - **Fixed:** a struck gnome, imp, Jarvey or Nogtail in a pen or a room could stop in mid-flight and stand there until the fright was

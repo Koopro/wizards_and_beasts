@@ -1,0 +1,130 @@
+package at.koopro.wizardsandbeasts.gametest;
+
+import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.world.landscape.CliffColumn;
+import at.koopro.wizardsandbeasts.world.landscape.Landscape;
+import at.koopro.wizardsandbeasts.world.landscape.LandscapeBiomeSource;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
+
+import java.util.Set;
+
+import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
+
+/** The mod's own world type: that it loads, that vanilla's stays clear of it, and that its cliffs are sound. */
+public final class LandscapeTests {
+
+    private static final ResourceKey<NoiseGeneratorSettings> SETTINGS =
+            ResourceKey.create(Registries.NOISE_SETTINGS, id("landscapes"));
+    private static final long[] SEEDS = {1001, 77, 4242};
+    private static final Set<String> WRAPPED = Set.of("final_density", "preliminary_surface_level", "continents");
+
+    private LandscapeTests() {}
+
+    static void contribute(WizardTestSupport.Registrar tests) {
+        tests.add("landscape_world_type_leaves_vanilla_alone",
+                "landscape: the world type loads with its own noise settings and biome source, and vanilla's overworld, "
+                        + "which every older world names, knows no landscape",
+                LandscapeTests::leavesVanillaAlone);
+        tests.add("landscape_settings_follow_vanilla",
+                "landscape: the noise settings are vanilla's overworld with three functions wrapped and nothing else changed",
+                LandscapeTests::followsVanilla);
+        tests.add("landscape_cliffs_stand_and_meet_the_land",
+                "landscape: in three seeds there are cliffs, none of their rock hangs over a gap, and the raised land "
+                        + "comes down to vanilla's without a step",
+                LandscapeTests::cliffsStand);
+    }
+
+    private static void leavesVanillaAlone(GameTestHelper helper) {
+        check(helper, landscape(helper, NoiseGeneratorSettings.OVERWORLD, 1) == null, () -> "vanilla's overworld carries a landscape");
+        check(helper, landscape(helper, SETTINGS, 1) != null, () -> "the landscape noise settings carry no landscape");
+        WorldPreset preset = helper.getLevel().registryAccess().lookupOrThrow(Registries.WORLD_PRESET)
+                .getValueOrThrow(ResourceKey.create(Registries.WORLD_PRESET, id("landscapes")));
+        var source = preset.overworld().orElseThrow().generator().getBiomeSource();
+        check(helper, source instanceof LandscapeBiomeSource, () -> "the world type uses " + source.getClass().getSimpleName());
+        check(helper, source.possibleBiomes().stream().anyMatch(biome -> biome.is(id("sea_cliffs"))), () -> "the sea cliffs are no biome of it");
+        helper.succeed();
+    }
+
+    /** The settings are vanilla's with three functions wrapped. A Minecraft update that changes vanilla's shows up here. */
+    private static void followsVanilla(GameTestHelper helper) {
+        JsonObject vanilla = encoded(helper, NoiseGeneratorSettings.OVERWORLD);
+        JsonObject ours = encoded(helper, SETTINGS);
+        for (String key : vanilla.keySet()) {
+            if (!key.equals("noise_router") && !key.equals("surface_rule")) {
+                check(helper, vanilla.get(key).equals(ours.get(key)), () -> key + " is not vanilla's");
+            }
+        }
+        JsonObject router = ours.getAsJsonObject("noise_router");
+        vanilla.getAsJsonObject("noise_router").entrySet().forEach(entry -> {
+            JsonElement value = router.get(entry.getKey());
+            JsonElement plain = WRAPPED.contains(entry.getKey()) ? value.getAsJsonObject().get("input") : value;
+            check(helper, entry.getValue().equals(plain), () -> entry.getKey() + " is not vanilla's");
+        });
+        helper.succeed();
+    }
+
+    private static JsonObject encoded(GameTestHelper helper, ResourceKey<NoiseGeneratorSettings> key) {
+        var registries = helper.getLevel().registryAccess();
+        return NoiseGeneratorSettings.DIRECT_CODEC.encodeStart(registries.createSerializationContext(JsonOps.INSTANCE),
+                registries.lookupOrThrow(Registries.NOISE_SETTINGS).getValueOrThrow(key)).getOrThrow().getAsJsonObject();
+    }
+
+    private static void cliffsStand(GameTestHelper helper) {
+        for (long seed : SEEDS) {
+            Landscape landscape = landscape(helper, SETTINGS, seed);
+            int cliffs = 0;
+            for (int x = -3000; x < 3000; x += 23) {
+                for (int z = -3000; z < 3000; z += 23) {
+                    CliffColumn here = landscape.column(x, z);
+                    if (here.share() > 0.9 && Math.abs(here.inland()) < 12) {
+                        cliffs++;
+                        hangsOnNothing(helper, here);
+                    }
+                    CliffColumn beside = landscape.column(x + 1, z);
+                    if (here.inland() > 60 && beside.inland() > 60) {
+                        check(helper, Math.abs(here.top() - beside.top()) < 14,
+                                () -> "seed " + seed + ": a step from " + here.top() + " to " + beside.top() + " at " + here.x() + " " + here.z());
+                    }
+                }
+            }
+            int count = cliffs;
+            check(helper, count > 8, () -> "seed " + seed + ": only " + count + " cliff columns within 3000 blocks");
+        }
+        helper.succeed();
+    }
+
+    /** Going down from the top, rock must not give way to open air again before the sea, caves aside. */
+    private static void hangsOnNothing(GameTestHelper helper, CliffColumn column) {
+        if (column.caveRoof() > column.caveFloor()) {
+            return;
+        }
+        boolean rock = false;
+        for (int y = 200; y > CliffColumn.SEA; y--) {
+            boolean solid = column.shape(y, y > column.vanilla() ? -0.1 : 0.1) > 0;
+            int at = y;
+            boolean held = solid || !rock;
+            check(helper, held, () -> "rock hangs over a gap at " + column.x() + " " + at + " " + column.z());
+            rock |= solid;
+        }
+    }
+
+    private static Landscape landscape(GameTestHelper helper, ResourceKey<NoiseGeneratorSettings> settings, long seed) {
+        var registries = helper.getLevel().registryAccess();
+        RandomState random = RandomState.create(registries.lookupOrThrow(Registries.NOISE_SETTINGS).getValueOrThrow(settings),
+                registries.lookupOrThrow(Registries.NOISE), seed);
+        return Landscape.of(random.router().finalDensity());
+    }
+
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, path);
+    }
+}
