@@ -12,6 +12,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -44,6 +47,7 @@ import java.util.stream.StreamSupport;
  *   <li>an entity read back from disk that this scenario never spawned (a leftover saved with a chunk an earlier batch
  *       stopped forcing) is refused, and {@link WizardTestSupport#forceChunksAt} removes leftovers in chunks it brings up
  *       that were loaded but not yet accessible;</li>
+ *   <li>blocks earlier scenarios left standing around its cell are taken away, named in a WARN;</li>
  *   <li>the module cache is what the world has stored, as on a running server; a module an earlier scenario left
  *       switched is named in a WARN;</li>
  *   <li>it starts in the morning, whatever time the ones before it left;</li>
@@ -62,6 +66,10 @@ public final class ScenarioIsolation {
     private static final long MORNING = 1_000L;
     /** From here to the evening the creatures of dusk and dawn sleep; at night those of the day do. */
     private static final long LATE_MORNING = 3_000L;
+
+    /** How far around the cell, and how far up, the ground is cleared: a chunk each way. */
+    private static final int GROUND_REACH = 16;
+    private static final int GROUND_HEIGHT = 24;
 
     /** The alone scenario running now, if any. Server thread only. */
     private static @Nullable Running running;
@@ -96,6 +104,7 @@ public final class ScenarioIsolation {
                     before, player.getGameProfile().name(), player.blockPosition().toShortString());
             level.getServer().getPlayerList().remove(player);
         }
+        clearGround(helper, before);
         remove(foreign(level, StreamSupport.stream(level.getAllEntities().spliterator(), false).toList(), null), before);
         modulesAsStored(level.getServer(), before);
         running = now;
@@ -104,6 +113,32 @@ public final class ScenarioIsolation {
                 end(now);
             }
         });
+    }
+
+    /**
+     * Takes away every block above the ground around the scenario's cell, its own barrier casing aside. Cells are about
+     * six blocks apart and never cleared, stages and houses are far larger, and the order is another one every run: a
+     * wall somebody left hid a poacher, and an unlicensed Apparition, from the official two blocks off (2026-12-31).
+     * The chunks two around a ticking one are loaded, so this reaches as far as it says. What stands higher up is
+     * {@link WizardTestSupport#openTheSky}'s.
+     */
+    private static void clearGround(GameTestHelper helper, String where) {
+        ServerLevel level = helper.getLevel();
+        AABB casing = helper.getBounds().inflate(1.5);
+        java.util.Map<String, Integer> found = new java.util.TreeMap<>();
+        for (BlockPos pos : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(-GROUND_REACH, 1, -GROUND_REACH)),
+                helper.absolutePos(new BlockPos(GROUND_REACH, GROUND_HEIGHT, GROUND_REACH)))) {
+            BlockState state = level.getBlockState(pos);
+            if (state.isAir() || state.is(Blocks.BARRIER) && casing.contains(pos.getCenter())) {
+                continue;
+            }
+            found.merge(state.getBlock().getDescriptionId(), 1, Integer::sum);
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE
+                    | Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS);
+        }
+        if (!found.isEmpty()) {
+            LOGGER.warn("GameTest leftover {}: removed blocks {}", where, found);
+        }
     }
 
     /**
