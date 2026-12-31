@@ -83,7 +83,7 @@ Spells with their own gesture:
 | Fiendfyre | Circle overhead while held, then thrown out | invented |
 | Arresto Momentum | Wand high, pressed slowly down | invented |
 | Alohomora | The point goes in and turns like a key | invented |
-| Levicorpus, Liberacorpus | The point low, then jerked up from the wrist | book (HBP 12, OotP 28) |
+| Levicorpus, Liberacorpus | Points at the victim, then the wand is jerked upright from the wrist | book (HBP 12, OotP 28) |
 | Vulnera Sanentur | Bent over the wound, the point passing slowly across it, there and back | book (HBP 24) |
 | Prior Incantato | Free hand holds the other wand out, the point is laid against it | book (GoF 9) |
 | Imperio | Finds the victim, then leads it up and across | book for the leading (GoF 14), shape invented |

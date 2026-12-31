@@ -250,14 +250,14 @@ public final class CastGestures {
      * {@link #LIFT} raises the whole arm.
      */
     public static final CastGesture JERK_UP = new CastGesture(List.of(),
-            key(0f, pose(-58f, 0f, 0f).chest(4f, 4f).head(3f).aim(0.6f).wrist(104f, 0f),
-                    fp(-0.10f, -0.08f, 0.20f, 18f, 5f, 0f)),
-            List.of(key(1f, pose(-96f, -2f, 0f).chest(-3f, -4f).head(-5f).aim(0.5f).wrist(26f, 0f),
-                    fp(-0.14f, 0.26f, 0.14f, -26f, 5f, 0f))),
-            List.of(key(0.2f, pose(-112f, -2f, 0f).chest(-5f, -5f).head(-9f).aim(0.4f).wrist(8f, 0f),
-                            fp(-0.14f, 0.36f, 0.08f, -38f, 5f, 0f)),
-                    key(0.5f, pose(-98f, -2f, 0f).chest(-3f, -4f).head(-6f).aim(0.4f).wrist(28f, 0f),
-                            fp(-0.13f, 0.24f, 0.10f, -22f, 4f, 0f))),
+            key(0f, pose(-78f, -4f, 0f).chest(3f, -8f).head(3f).aim(0.8f).wrist(94f, 0f),
+                    fp(-0.12f, 0.12f, 0.30f, 12f, 6f, 10f)),
+            List.of(key(1f, pose(-90f, -2f, 0f).chest(-4f, 4f).head(-5f).aim(0.6f).wrist(12f, 0f),
+                    fp(-0.14f, 0.26f, 0.12f, -30f, 5f, 0f))),
+            List.of(key(0.2f, pose(-98f, 0f, 0f).chest(-6f, 6f).head(-10f).aim(0.5f).wrist(0f, 0f),
+                            fp(-0.14f, 0.34f, 0.06f, -42f, 5f, 0f)),
+                    key(0.55f, pose(-92f, 0f, 0f).chest(-5f, 5f).head(-8f).aim(0.5f).wrist(6f, 0f),
+                            fp(-0.13f, 0.28f, 0.08f, -32f, 4f, 0f))),
             5);
 
     /**
