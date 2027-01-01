@@ -121,6 +121,7 @@ How the code is built: architecture, schemas, pipelines and contracts between sy
 | [`dev/MIGRATION_DELTAS.md`](dev/MIGRATION_DELTAS.md) | Spell Migration Deltas (Step 4 — the 15 non-beam fully-data spells) |
 | [`dev/MOB_EFFECT_ICONS.md`](dev/MOB_EFFECT_ICONS.md) | Mob effect icons |
 | [`dev/PLAYER_POSE_LAYER_SCHEMA.md`](dev/PLAYER_POSE_LAYER_SCHEMA.md) | Player pose layer schema |
+| [`dev/MOD_COMPATIBILITY.md`](dev/MOD_COMPATIBILITY.md) | Other mods: what was tested, what the mod does to get along, what does not work |
 | [`dev/PROJECT_MAP.md`](dev/PROJECT_MAP.md) | Whole-project folder and architecture map |
 | [`dev/RENDERING_ARCHITECTURE.md`](dev/RENDERING_ARCHITECTURE.md) | Rendering architecture |
 | [`dev/SPELL_EFFECT_COMPONENTS.md`](dev/SPELL_EFFECT_COMPONENTS.md) | Spell Effect Components (Step 2 — vocabulary) |
