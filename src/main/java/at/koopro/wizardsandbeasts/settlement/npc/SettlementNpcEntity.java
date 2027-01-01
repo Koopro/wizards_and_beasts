@@ -88,6 +88,8 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
     public static final int COUNTER_RADIUS = 2;
     /** How long they stand and listen after being spoken to. */
     private static final int LISTEN_TICKS = 200;
+    /** How often somebody under a roof thinks again before a stroll that would lead off the floor. */
+    private static final int STROLL_TRIES = 6;
     /** The same for somebody who was only passing. */
     private static final int BYSTANDER_TICKS = 60;
 
@@ -431,6 +433,15 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
             }
 
             @Override
+            protected @Nullable Vec3 getPosition() {
+                Vec3 to = super.getPosition();
+                for (int i = 1; i < STROLL_TRIES && to != null && leavesTheFloor(to); i++) {
+                    to = super.getPosition();
+                }
+                return to;
+            }
+
+            @Override
             public void start() {
                 super.start();
                 if (leavesTheFloor(getNavigation().getPath())) {
@@ -455,16 +466,31 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
      * onto the counter. Out of doors a step up is only a hill.
      */
     private boolean leavesTheFloor(@Nullable Path path) {
-        if (path == null || !hasHome() || level().canSeeSky(getHomePosition().above())) {
+        if (path == null || !hasHome() || !homeIsRoofed()) {
             return false;
         }
-        int floor = Math.max(getHomePosition().getY() + 1, getBlockY());
+        int floor = floor();
         for (int i = 0; i < path.getNodeCount(); i++) {
             if (path.getNode(i).y > floor) {
                 return true;
             }
         }
         return false;
+    }
+
+    private boolean leavesTheFloor(Vec3 to) {
+        return hasHome() && homeIsRoofed()
+                && (to.y >= floor() + 1 || leavesTheFloor(getNavigation().createPath(to.x, to.y, to.z, 1)));
+    }
+
+    private int floor() {
+        return Math.max(getHomePosition().getY() + 1, getBlockY());
+    }
+
+    /** Goes by the blocks, not by the light: a room that has only just loaded or been built is still lit like the open. */
+    private boolean homeIsRoofed() {
+        BlockPos home = getHomePosition();
+        return level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, home.getX(), home.getZ()) > home.getY() + 1;
     }
 
     @Override
