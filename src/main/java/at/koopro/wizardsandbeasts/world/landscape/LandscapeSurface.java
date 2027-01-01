@@ -30,6 +30,8 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
     private static final BlockState MOSS = Blocks.MOSS_BLOCK.defaultBlockState();
     private static final BlockState[] GORGE = {STONE, TUFF, STONE, ANDESITE, STONE, Blocks.DEEPSLATE.defaultBlockState()};
     private static final BlockState[] MOUNTAIN = {STONE, ANDESITE, STONE, Blocks.DEEPSLATE.defaultBlockState(), ANDESITE, TUFF};
+    private static final BlockState DRIPSTONE = Blocks.DRIPSTONE_BLOCK.defaultBlockState();
+    private static final BlockState[] CAVERN = {STONE, TUFF, Blocks.DEEPSLATE.defaultBlockState(), STONE};
     private static final BlockState CALCITE = Blocks.CALCITE.defaultBlockState();
     private static final BlockState[] LIMESTONE = {STONE, CALCITE, ANDESITE, CALCITE, STONE, ANDESITE, CALCITE, STONE};
     private static final double BED = 3.2;
@@ -48,6 +50,13 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
         }
         return (x, y, z) -> {
             if (y > 0) {
+                CavernColumn cavern = landscape.cavern(x, z);
+                if (cavern != CavernColumn.NONE && y > CliffColumn.SEA - 30) {
+                    BlockState stone = cavern(landscape, cavern, y, context.stoneDepthAbove);
+                    if (stone != null) {
+                        return stone;
+                    }
+                }
                 CauldronColumn cauldron = landscape.cauldron(x, z);
                 if (cauldron.share() > 0.3 && y > cauldron.top() - 14) {
                     BlockState ground = mountain(landscape, cauldron, y, context.stoneDepthAbove);
@@ -195,6 +204,47 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
             return speck > -0.1 ? GRAVEL : STONE;
         }
         return blocks && depth <= 1 && speck > 0.1 ? MOSS : null;
+    }
+
+    /** Whether the hill falls away too fast here for turf to hold, in patches. */
+    private static boolean steep(Landscape landscape, CavernColumn column) {
+        double along = landscape.cavern(column.x() + 1, column.z()).top() - landscape.cavern(column.x() - 1, column.z()).top();
+        double across = landscape.cavern(column.x(), column.z() + 1).top() - landscape.cavern(column.x(), column.z() - 1).top();
+        return Math.hypot(along, across) > 2.6 + 1.6 * LandNoise.at(column.noiseX() / 8, column.top() / 6, column.noiseZ() / 8);
+    }
+
+    /** The hall of an underground lake: beds of stone, tuff and deepslate, dripstone, moss where light falls in. */
+    private static @Nullable BlockState cavern(Landscape landscape, CavernColumn column, int y, int depth) {
+        boolean hall = column.ring() < 1.2 && y < Math.min(Math.max(column.ceiling() + 9, 76), column.top() - 5);
+        boolean arm = y > column.armLow() - 5 && y < Math.min(column.armHigh(), CliffColumn.SEA + 12) + 5 && column.armHigh() < 400;
+        boolean passage = y > column.passageLow() - 4 && y < column.passageHigh() + 4 && column.passageHigh() < 400;
+        boolean bed = column.armHigh() >= 400 && y < CliffColumn.SEA + 2;
+        boolean shaft = column.light(y) < 16 && y > CliffColumn.SEA && y < column.top() - 4 && column.ring() < 1.6;
+        if (!hall && !arm && !passage && !bed && !shaft) {
+            if (column.share() > 0.05 && depth <= 5 && y > column.top() - 20
+                    && (column.crag() > 0.03 && column.crag() < 0.97 || steep(landscape, column))) {
+                double rock = LandNoise.at(column.noiseX() / 4, y / 3.0, column.noiseZ() / 4);
+                return rock > 0.25 ? MOSSY : rock < -0.25 ? ANDESITE : STONE;
+            }
+            return null;
+        }
+        double x = column.noiseX();
+        double z = column.noiseZ();
+        double speck = LandNoise.at(x / 3.1, y / 3.1, z / 3.1);
+        if (column.hall(y)) {
+            return DRIPSTONE;
+        }
+        if (shaft && (depth <= 1 || speck > 0.3) && LandNoise.at(x / 6, y / 5.0, z / 6) > -0.25) {
+            return MOSS;
+        }
+        if (depth <= 2 && y < CliffColumn.SEA + 1) {
+            return speck > 0.2 ? TUFF : GRAVEL;
+        }
+        if (column.island() < 26 && y > CliffColumn.SEA - 10 && y < CliffColumn.SEA + 14) {
+            return LandNoise.at(x / 5, y / 3.0, z / 5) > 0.1 ? TUFF : Blocks.DEEPSLATE.defaultBlockState();
+        }
+        double tilt = x * 0.05 + z * 0.03 + 2 * LandNoise.at(x / 40, z / 40);
+        return CAVERN[Math.floorMod((int) Math.floor((y + tilt + speck) / 6), CAVERN.length)];
     }
 
     /** The walls of a gorge: thick dark and grey beds, green with moss low down and wherever a ledge catches the wet. */

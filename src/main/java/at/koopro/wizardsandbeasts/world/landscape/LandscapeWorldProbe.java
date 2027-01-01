@@ -42,6 +42,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.IntStream;
 
 /**
  * Looks at landscapes the real world generator made, on a headless dedicated server, without the wait for a client.
@@ -171,7 +172,7 @@ public final class LandscapeWorldProbe {
         Landscape landscape = Landscape.of(level.getChunkSource().randomState().router().finalDensity());
         List<int[]> sites = new ArrayList<>();
         String at = System.getenv("WB_LANDSCAPE_AT");
-        if (at != null && !at.isEmpty() && !at.equals("isles") && !at.equals("glens") && !at.equals("gorges") && !at.equals("glades") && !at.equals("cauldrons")) {
+        if (at != null && !at.isEmpty() && !at.equals("isles") && !at.equals("glens") && !at.equals("gorges") && !at.equals("glades") && !at.equals("cauldrons") && !at.equals("caverns")) {
             for (String place : at.split(";")) {
                 String[] xz = place.split(",");
                 sites.add(new int[]{Integer.parseInt(xz[0]), Integer.parseInt(xz[1])});
@@ -189,7 +190,7 @@ public final class LandscapeWorldProbe {
                 isles.forEach(pos -> sites.add(new int[]{pos.getX(), pos.getZ()}));
             }
         }
-        if (landscape != null) {
+        if (landscape != null && !"caverns".equals(at)) {
             List<int[]> glens = findGlens(landscape);
             LOGGER.info("Landscape probe: {} stretches of highland loch within {} blocks: {}", glens.size(), SCAN,
                     glens.stream().map(p -> p[0] + "," + p[1]).toList());
@@ -216,6 +217,15 @@ public final class LandscapeWorldProbe {
             }
             if ("glens".equals(at)) {
                 sites.addAll(glens);
+            }
+        }
+        if (landscape != null) {
+            List<BlockPos> caverns = landscape.cavernsNear(0, 0, SCAN);
+            caverns.sort(Comparator.comparingDouble(pos -> pos.distSqr(BlockPos.ZERO)));
+            LOGGER.info("Landscape probe: {} underground lakes within {} blocks: {}", caverns.size(), SCAN,
+                    caverns.stream().map(pos -> pos.getX() + "," + pos.getZ() + " water " + landscape.openWater(pos).toShortString()).toList());
+            if ("caverns".equals(at)) {
+                caverns.forEach(pos -> sites.add(new int[]{pos.getX(), pos.getZ()}));
             }
         }
         long total = 0;
@@ -488,6 +498,11 @@ public final class LandscapeWorldProbe {
                 + cam(x + seaX * 55 + px * 130, 165, z + seaZ * 55 + pz * 130, x, 100, z)
                 + cam(x + seaX * 170, 100, z + seaZ * 170, x, 95, z);
         Files.writeString(OUT.resolve(name + "_cams.txt"), cams);
+        BlockPos lake = landscape == null ? null : landscape.cavernsNear(x, z, 10).stream().filter(pos -> pos.getX() == x && pos.getZ() == z).findFirst().orElse(null);
+        if (lake != null) {
+            cavern(cut, landscape, lake, name);
+            return;
+        }
         double[] river = landscape == null ? new double[0] : landscape.riverLine((int) x, (int) z);
         if (river.length > 14) {
             LOGGER.info("Landscape probe: river from the bridge on {}", Arrays.stream(river).mapToInt(d -> (int) d).boxed().toList());
@@ -497,6 +512,92 @@ public final class LandscapeWorldProbe {
         }
         view(cut, x + seaX * 105 - seaZ * 70, 84, z + seaZ * 105 + seaX * 70, x, 92, z, name + "_sea.png");
         view(cut, x + seaX * 60 + seaZ * 120, 175, z + seaZ * 60 - seaX * 120, x - seaX * 20, 95, z - seaZ * 20, name + "_air.png");
+    }
+
+    /** An underground lake: cuts along and across, a view inside, one from above, and whether its three ways in are open. */
+    private static void cavern(Cut cut, Landscape landscape, BlockPos lake, String name) throws IOException {
+        int size = cut.size;
+        BufferedImage section = new BufferedImage(size, 200, BufferedImage.TYPE_INT_RGB);
+        BufferedImage across = new BufferedImage(size, 200, BufferedImage.TYPE_INT_RGB);
+        for (int s = 0; s < size; s++) {
+            BlockPos along = landscape.inCavern(lake, s - size / 2, 0, -14);
+            BlockPos aside = landscape.inCavern(lake, (int) Math.round(Caverns.passage(s - size / 2.0)), 0, s - size / 2);
+            for (int y = 0; y < 200; y++) {
+                int first = cut.at(along.getX(), y, along.getZ());
+                int second = cut.at(aside.getX(), y, aside.getZ());
+                section.setRGB(s, 199 - y, first == 0 ? 0xbcd4ee : first);
+                across.setRGB(s, 199 - y, second == 0 ? 0xbcd4ee : second);
+            }
+        }
+        ImageIO.write(section, "png", OUT.resolve(name + "_section.png").toFile());
+        ImageIO.write(across, "png", OUT.resolve(name + "_across.png").toFile());
+        BlockPos eye = landscape.inCavern(lake, 84, 74, 22);
+        BlockPos to = landscape.inCavern(lake, -40, 74, -14);
+        view(cut, eye.getX(), 74, eye.getZ(), to.getX(), 74, to.getZ(), name + "_sea.png");
+        BlockPos high = landscape.inCavern(lake, 150, 200, 190);
+        view(cut, high.getX(), 200, high.getZ(), lake.getX(), 85, lake.getZ(), name + "_air.png");
+        Files.writeString(OUT.resolve(name + "_cams.txt"), cam(eye.getX(), 74, eye.getZ(), to.getX(), 74, to.getZ())
+                + cam(high.getX(), 200, high.getZ(), lake.getX(), 85, lake.getZ()));
+        BlockPos landing = landscape.landing(lake);
+        LOGGER.info("Landscape probe: lake at {}, open water {}, landing {}, shaft {}: by boat {}, on foot {}, by broom {}", lake.toShortString(),
+                landscape.openWater(lake).toShortString(), landing.toShortString(), landscape.shaft(lake).toShortString(),
+                way(cut, landscape, landscape.inCavern(lake, 40, 62, 0), 0), way(cut, landscape, landing, 1), way(cut, landscape, landscape.inCavern(lake, -70, 80, -25), 2));
+    }
+
+    /** Steps from the hall into the open: by boat (0) to the open water, on foot (1) under the sky, by broom (2) up the shaft. */
+    private static String way(Cut cut, Landscape landscape, BlockPos from, int how) {
+        ArrayDeque<int[]> queue = new ArrayDeque<>();
+        Set<Long> seen = new HashSet<>();
+        BlockPos water = landscape.openWater(from);
+        int reach = how == 0 ? 2 : 10;
+        for (BlockPos pos : BlockPos.betweenClosed(from.offset(-reach, how == 0 ? 0 : -6, -reach), from.offset(reach, how == 0 ? 0 : 6, reach))) {
+            if (free(cut, pos.getX(), pos.getY(), pos.getZ(), how)) {
+                queue.add(new int[]{pos.getX(), pos.getY(), pos.getZ(), 0});
+                seen.add(pos.asLong());
+            }
+        }
+        int high = 0;
+        while (!queue.isEmpty()) {
+            int[] at = queue.poll();
+            high = Math.max(high, at[1]);
+            CavernColumn column = landscape.cavern(at[0], at[2]);
+            if (how == 0 && Math.hypot(at[0] - from.getX(), at[2] - from.getZ()) > Math.hypot(water.getX() - from.getX(), water.getZ() - from.getZ()) + 30 && IntStream.range(63, 249).noneMatch(y -> solid(cut.at(at[0], y, at[2]))) || how == 2 && at[1] > column.top() + 4
+                    || how == 1 && column.ring() > 1.05 && IntStream.range(at[1], 249).noneMatch(y -> solid(cut.at(at[0], y, at[2])))) {
+                return at[3] + " blocks to " + at[0] + " " + at[1] + " " + at[2];
+            }
+            for (int[] step : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}}) {
+                if (how < 2 && step[1] != 0) {
+                    continue;
+                }
+                for (int lift = how == 1 ? 1 : 0; lift >= (how == 1 ? -3 : 0); lift--) {
+                    int bx = at[0] + step[0];
+                    int by = at[1] + step[1] + lift;
+                    int bz = at[2] + step[2];
+                    if (free(cut, bx, by, bz, how) && (how != 2 || by > 70 && landscape.cavern(bx, bz).ring() < 1.6)) {
+                        if (seen.add(BlockPos.asLong(bx, by, bz))) {
+                            queue.add(new int[]{bx, by, bz, at[3] + 1});
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        return "CUT OFF after " + seen.size() + " up to y " + high;
+    }
+
+    private static boolean free(Cut cut, int x, int y, int z, int how) {
+        if (how == 0) {
+            return boat(cut, x, z);
+        }
+        if (how == 1) {
+            return solid(cut.at(x, y - 1, z)) && !solid(cut.at(x, y, z)) && !solid(cut.at(x, y + 1, z)) && cut.at(x, y + 1, z) == 0;
+        }
+        for (BlockPos pos : BlockPos.betweenClosed(x - 1, y, z - 1, x + 1, y + 1, z + 1)) {
+            if (solid(cut.at(pos.getX(), pos.getY(), pos.getZ()))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Ground above the sea that hangs on nothing: everything a flood fill from below does not reach. */

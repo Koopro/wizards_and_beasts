@@ -33,7 +33,8 @@ public final class LandscapeBiomeSource extends BiomeSource {
             Biome.CODEC.optionalFieldOf("ancient_forest").forGetter(source -> source.ancientForest),
             Biome.CODEC.optionalFieldOf("forest_glade").forGetter(source -> source.glade),
             Biome.CODEC.optionalFieldOf("cauldron_mountain").forGetter(source -> source.mountain),
-            Biome.CODEC.optionalFieldOf("hidden_valley").forGetter(source -> source.valley)
+            Biome.CODEC.optionalFieldOf("hidden_valley").forGetter(source -> source.valley),
+            Biome.CODEC.optionalFieldOf("underground_lake").forGetter(source -> source.lake)
     ).apply(instance, LandscapeBiomeSource::new));
 
     /** Height under which the ground around the islands counts as theirs. */
@@ -50,6 +51,7 @@ public final class LandscapeBiomeSource extends BiomeSource {
     private final Optional<Holder<Biome>> glade;
     private final Optional<Holder<Biome>> mountain;
     private final Optional<Holder<Biome>> valley;
+    private final Optional<Holder<Biome>> lake;
     /** Looked up on first use, once the tags are there. */
     private volatile @Nullable Map<ResourceKey<Biome>, Holder<Biome>> shallows;
 
@@ -57,7 +59,8 @@ public final class LandscapeBiomeSource extends BiomeSource {
                                 Optional<Holder<Biome>> heath, Optional<Holder<Biome>> pinewood,
                                 Optional<Holder<Biome>> gorge, Optional<Holder<Biome>> gorgeWoods,
                                 Optional<Holder<Biome>> ancientForest, Optional<Holder<Biome>> glade,
-                                Optional<Holder<Biome>> mountain, Optional<Holder<Biome>> valley) {
+                                Optional<Holder<Biome>> mountain, Optional<Holder<Biome>> valley,
+                                Optional<Holder<Biome>> lake) {
         this.base = base;
         this.seaCliffs = seaCliffs;
         this.rockyIsles = rockyIsles;
@@ -69,6 +72,7 @@ public final class LandscapeBiomeSource extends BiomeSource {
         this.glade = glade;
         this.mountain = mountain;
         this.valley = valley;
+        this.lake = lake;
     }
 
     @Override
@@ -80,7 +84,7 @@ public final class LandscapeBiomeSource extends BiomeSource {
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
         return Stream.of(base.possibleBiomes().stream(), Stream.of(seaCliffs), rockyIsles.stream(), heath.stream(), pinewood.stream(),
                         gorge.stream(), gorgeWoods.stream(), ancientForest.stream(), glade.stream(),
-                mountain.stream(), valley.stream())
+                mountain.stream(), valley.stream(), lake.stream())
                 .flatMap(Function.identity());
     }
 
@@ -102,6 +106,13 @@ public final class LandscapeBiomeSource extends BiomeSource {
                 return rockyIsles.orElse(seaCliffs);
             }
             return biome.is(BiomeTags.IS_DEEP_OCEAN) && landscape.shoal(x, z) ? shallow(biome) : biome;
+        }
+        CavernColumn cavern = landscape.cavern(x, z);
+        if (cavern.inside(QuartPos.toBlock(quartY))) {
+            return lake.orElse(biome);
+        }
+        if (cavern.share() > 0.3 + 0.08 * LandNoise.at(cavern.noiseX() / 35, cavern.noiseZ() / 35) && !deep(biome)) {
+            return (LandNoise.at(cavern.noiseX() / 55, cavern.noiseZ() / 55) > 0.12 ? heath : gorgeWoods).orElse(seaCliffs);
         }
         CauldronColumn cauldron = landscape.cauldron(x, z);
         if (cauldron.share() > 0.3 + 0.08 * LandNoise.at(cauldron.noiseX() / 35, cauldron.noiseZ() / 35) && !deep(biome)) {

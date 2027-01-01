@@ -101,6 +101,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("biome.wizards_and_beasts.forest_glade", "Forest Glade");
         add("biome.wizards_and_beasts.cauldron_mountain", "Cauldron Mountain");
         add("biome.wizards_and_beasts.hidden_valley", "Hidden Valley");
+        add("biome.wizards_and_beasts.underground_lake", "Underground Lake");
         add("itemGroup." + WizardsAndBeastsMod.MODID + ".decorative_blocks", "Wizards & Beasts: Decorative Blocks");
 
     }

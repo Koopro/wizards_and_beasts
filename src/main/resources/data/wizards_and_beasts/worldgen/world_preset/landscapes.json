@@ -19,7 +19,8 @@
           "ancient_forest": "wizards_and_beasts:ancient_forest",
           "forest_glade": "wizards_and_beasts:forest_glade",
           "cauldron_mountain": "wizards_and_beasts:cauldron_mountain",
-          "hidden_valley": "wizards_and_beasts:hidden_valley"
+          "hidden_valley": "wizards_and_beasts:hidden_valley",
+          "underground_lake": "wizards_and_beasts:underground_lake"
         },
         "settings": "wizards_and_beasts:landscapes"
       }

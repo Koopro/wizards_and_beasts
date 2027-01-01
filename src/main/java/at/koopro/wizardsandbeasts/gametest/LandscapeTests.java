@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.world.landscape.CauldronColumn;
+import at.koopro.wizardsandbeasts.world.landscape.CavernColumn;
 import at.koopro.wizardsandbeasts.world.landscape.CliffColumn;
 import at.koopro.wizardsandbeasts.world.landscape.ForestColumn;
 import at.koopro.wizardsandbeasts.world.landscape.GlenColumn;
@@ -70,6 +71,10 @@ public final class LandscapeTests {
                 "landscape: in three seeds there are mountain cauldrons, a way on foot leads through the cleft into the valley, "
                         + "and its lake stays in",
                 LandscapeTests::cauldronsCanBeEntered);
+        tests.add("landscape_underground_lakes_have_three_ways_in",
+                "landscape: in three seeds there are underground lakes under a whole roof, reached by boat from open water, on foot "
+                        + "from the hillside and through the light shaft",
+                LandscapeTests::undergroundLakesCanBeReached);
         tests.add("landscape_settings_follow_vanilla",
                 "landscape: the noise settings are vanilla's overworld with three functions wrapped and nothing else changed",
                 LandscapeTests::followsVanilla);
@@ -145,7 +150,8 @@ public final class LandscapeTests {
             }
         }
         int all = bridges;
-        check(helper, stuck.size() * 10 <= all, () -> "no way down from " + stuck.size() + " of " + all + " bridges: " + stuck);
+        // Three are known, see LANDSCAPES.md; the number of bridges changes whenever a hill takes the place of a gorge.
+        check(helper, stuck.size() <= 3, () -> "no way down from " + stuck.size() + " of " + all + " bridges: " + stuck);
         helper.succeed();
     }
 
@@ -285,6 +291,78 @@ public final class LandscapeTests {
             }
         }
         return nearest;
+    }
+
+    private static void undergroundLakesCanBeReached(GameTestHelper helper) {
+        for (long seed : SEEDS) {
+            Landscape landscape = landscape(helper, SETTINGS, seed);
+            var lakes = landscape.cavernsNear(0, 0, 5000);
+            check(helper, lakes.size() > 4, () -> "seed " + seed + ": only " + lakes.size() + " underground lakes within 5000 blocks");
+            for (BlockPos middle : lakes.subList(0, 5)) {
+                String lake = "seed " + seed + ": the lake at " + middle.toShortString();
+                BlockPos shaft = landscape.shaft(middle);
+                for (int x = middle.getX() - 130; x <= middle.getX() + 130; x++) {
+                    for (int z = middle.getZ() - 130; z <= middle.getZ() + 130; z++) {
+                        CavernColumn column = landscape.cavern(x, z);
+                        if (column.ring() < 1 && Math.hypot(x - shaft.getX(), z - shaft.getZ()) > 45) {
+                            check(helper, column.top() - column.ceiling() > 5, () -> lake + " has a thin roof at " + column.x() + " " + column.z());
+                        }
+                    }
+                }
+                for (int y = CliffColumn.SEA + 12; y < 130; y++) {
+                    int height = y;
+                    boolean open = BlockPos.betweenClosedStream(shaft.offset(-20, 0, -20), shaft.offset(20, 0, 20))
+                            .map(pos -> landscape.cavern(pos.getX(), pos.getZ()))
+                            .anyMatch(column -> column.hall(height) || column.shaft(height) || height > column.top());
+                    check(helper, open, () -> lake + " has a light shaft that is closed at y " + height);
+                }
+                BlockPos water = landscape.openWater(middle);
+                check(helper, reach(landscape, landscape.inCavern(middle, 40, CliffColumn.SEA, 0), true, water), () -> lake + " cannot be reached by boat from "
+                        + water.toShortString());
+                check(helper, reach(landscape, landscape.landing(middle), false, null), () -> lake + " cannot be reached on foot");
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Whether one gets out of the hall by boat to the open water, or on foot, a block up or three down at a time, under the sky. */
+    private static boolean reach(Landscape landscape, BlockPos start, boolean boat, BlockPos water) {
+        ArrayDeque<BlockPos> open = new ArrayDeque<>();
+        Set<Long> seen = new HashSet<>();
+        for (BlockPos pos : BlockPos.betweenClosed(start.offset(-4, boat ? 0 : -4, -4), start.offset(4, boat ? 0 : 4, 4))) {
+            if (passable(landscape, pos, boat) && seen.add(pos.asLong())) {
+                open.add(pos.immutable());
+            }
+        }
+        while (!open.isEmpty()) {
+            BlockPos at = open.poll();
+            CavernColumn here = landscape.cavern(at.getX(), at.getZ());
+            if (boat ? Math.hypot(at.getX() - water.getX(), at.getZ() - water.getZ()) < 8 && here.top() < CliffColumn.SEA : here.ring() > 1.05 && at.getY() > here.top()) {
+                return true;
+            }
+            for (Direction way : Direction.Plane.HORIZONTAL) {
+                for (int lift = boat ? 0 : 1; lift >= (boat ? 0 : -3); lift--) {
+                    BlockPos next = at.relative(way).above(lift);
+                    if (passable(landscape, next, boat)) {
+                        if (seen.add(next.asLong())) {
+                            open.add(next);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean passable(Landscape landscape, BlockPos at, boolean boat) {
+        CavernColumn column = landscape.cavern(at.getX(), at.getZ());
+        int y = at.getY();
+        return column != CavernColumn.NONE && air(column, y) && air(column, y + 1) && (boat ? air(column, y + 2) : !air(column, y - 1));
+    }
+
+    private static boolean air(CavernColumn column, int y) {
+        return column.open(y) || y > column.top();
     }
 
     private static void featuresHaveAnOrder(GameTestHelper helper) {

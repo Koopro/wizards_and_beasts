@@ -81,6 +81,9 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
     private final AncientForest.Glade[] glades = new AncientForest.Glade[64];
     private final long[] vanillaAt = unknown();
     private final double[] vanillaNodes = new double[CACHE];
+    private final CavernColumn[] cavernColumns = new CavernColumn[WINDOW * WINDOW];
+    private final long[] noCavern = unknown();
+    private final Caverns.Cavern[] caverns = new Caverns.Cavern[64];
     private final CauldronColumn[] cauldronColumns = new CauldronColumn[WINDOW * WINDOW];
     private final Cauldrons.Cauldron[] cauldrons = new Cauldrons.Cauldron[16];
     private final Highlands.Corrie[] corries = new Highlands.Corrie[64];
@@ -314,8 +317,8 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
         if (share <= 0) {
             return 0;
         }
-        // A cauldron stands alone.
-        share *= 1 - LandNoise.smooth(0, 0.4, cauldronShare(x, z));
+        // A cauldron stands alone, and so does the hill over an underground lake.
+        share *= (1 - LandNoise.smooth(0, 0.4, cauldronShare(x, z))) * (1 - LandNoise.smooth(0, 0.4, cavernShare(x, z)));
         if (share <= 0) {
             return 0;
         }
@@ -500,6 +503,184 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
     public BlockPos wayIn(BlockPos middle) {
         Cauldrons.Cauldron cauldron = cauldronIn(Math.floorDiv(middle.getX(), Cauldrons.CELL), Math.floorDiv(middle.getZ(), Cauldrons.CELL));
         return new BlockPos(cauldron.startX(), (int) Math.floor(vanilla(cauldron.startX(), cauldron.startZ())), cauldron.startZ());
+    }
+
+    /** The underground lake in this column, with its hill and its ways in. */
+    public CavernColumn cavern(int x, int z) {
+        int slot = slot(x, z);
+        CavernColumn cached = cavernColumns[slot];
+        if (cached != null && cached.x() == x && cached.z() == z) {
+            return cached;
+        }
+        Caverns.Cavern cavern = noCavern[slot] == key(x, z) ? null : cavernNear(x, z);
+        if (cavern == null) {
+            return CavernColumn.NONE;
+        }
+        double noiseX = x + offsetX;
+        double noiseZ = z + offsetZ;
+        double along = cavern.along(x, z);
+        double across = cavern.across(x, z);
+        double ring = cavern.ring(along, across, noiseX, noiseZ);
+        double share = cavern.share(ring, along, across, noiseX, noiseZ, vanilla(x, z));
+        if (share <= 0 && !(along > 0 && along < cavern.water() + 20 && Math.abs(across) < 40)) {
+            noCavern[slot] = key(x, z);
+            return CavernColumn.NONE;
+        }
+        CliffColumn cliff = column(x, z);
+        // Where cliffs already stand higher than the hill, the lake lies under them.
+        double ground = cliff == CliffColumn.NONE || cliff.inland() <= 0 ? vanilla(x, z) : LandNoise.lerp(cliff.share(), cliff.vanilla(), cliff.top());
+        CavernColumn column = Caverns.column(cavern, x, z, noiseX, noiseZ, ring, share, ground);
+        cavernColumns[slot] = column;
+        return column;
+    }
+
+    private Caverns.@Nullable Cavern cavernNear(int x, int z) {
+        Caverns.Cavern cavern = cavernIn(Math.floorDiv(x, Caverns.CELL), Math.floorDiv(z, Caverns.CELL));
+        return cavern.exists() && Math.hypot(x - cavern.x(), z - cavern.z()) < Caverns.FARTHEST_WATER + 30 ? cavern : null;
+    }
+
+    private double cavernShare(int x, int z) {
+        Caverns.Cavern cavern = cavernNear(x, z);
+        if (cavern == null) {
+            return 0;
+        }
+        double along = cavern.along(x, z);
+        double across = cavern.across(x, z);
+        double ring = cavern.ring(along, across, x + offsetX, z + offsetZ);
+        return cavern.share(ring, along, across, x + offsetX, z + offsetZ, vanilla(x, z));
+    }
+
+    /** The lake of a cell, if one of some places in its middle is dry land with open water in reach. */
+    private Caverns.Cavern cavernIn(int i, int j) {
+        int slot = (i & 7) | (j & 7) << 3;
+        Caverns.Cavern cached = caverns[slot];
+        if (cached != null && cached.cellX() == i && cached.cellZ() == j) {
+            return cached;
+        }
+        Caverns.Cavern found = Caverns.Cavern.none(i, j);
+        int seed = seedOf(i, j);
+        for (int attempt = 0; attempt < 24 && !found.exists(); attempt++) {
+            int x = (int) ((i + 0.22 + 0.56 * LandNoise.random(seed, attempt, 91)) * Caverns.CELL);
+            int z = (int) ((j + 0.22 + 0.56 * LandNoise.random(seed, attempt, 92)) * Caverns.CELL);
+            if (LandNoise.random(seed, 0, 93) < 0.7) {
+                found = cavernAt(i, j, x, z, seed | 1);
+            }
+        }
+        caverns[slot] = found;
+        return found;
+    }
+
+    /** A lake at this place, turned to the nearest open water that suits. */
+    private Caverns.Cavern cavernAt(int i, int j, int x, int z, int seed) {
+        Caverns.Cavern none = Caverns.Cavern.none(i, j);
+        if (!dry(x, z) || besideCauldron(x, z)) {
+            return none;
+        }
+        // Wide water first, a river will do.
+        for (int wide = 60; wide >= 12; wide -= 48) {
+            for (int away = 190; away < Caverns.FARTHEST_WATER - 20; away += 15) {
+                for (int turn = 0; turn < 24; turn++) {
+                    double outX = Math.cos(turn * Math.PI / 12);
+                    double outZ = Math.sin(turn * Math.PI / 12);
+                    if (vanilla((int) (x + outX * away), (int) (z + outZ * away)) < 55
+                            && vanilla((int) (x + outX * (away + 12)), (int) (z + outZ * (away + 12))) < 56
+                            && vanilla((int) (x + outX * (away + wide)), (int) (z + outZ * (away + wide))) < 56 && dryAround(x, z, outX, outZ)) {
+                        return new Caverns.Cavern(i, j, x, z, outX, outZ, away, seed);
+                    }
+                }
+            }
+        }
+        return none;
+    }
+
+    private boolean dryAround(int x, int z, double outX, double outZ) {
+        for (int k = 0; k < 12; k++) {
+            double along = Math.cos(k * Math.PI / 6) * Caverns.LONG;
+            double across = Math.sin(k * Math.PI / 6) * Caverns.WIDE;
+            double near = vanilla((int) (x + 1.25 * (along * outX - across * outZ)), (int) (z + 1.25 * (along * outZ + across * outX)));
+            double far = vanilla((int) (x + 2.2 * (along * outX - across * outZ)), (int) (z + 2.2 * (along * outZ + across * outX)));
+            if (near < 58 || near > 110 || far > 122) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean besideCauldron(int x, int z) {
+        for (int k = 0; k < 9; k++) {
+            int besideX = x + (k % 3 - 1) * 900;
+            int besideZ = z + (k / 3 - 1) * 900;
+            Cauldrons.Cauldron cauldron = cauldronIn(Math.floorDiv(besideX, Cauldrons.CELL), Math.floorDiv(besideZ, Cauldrons.CELL));
+            if (cauldron.exists() && Math.hypot(cauldron.x() - x, cauldron.z() - z) < 900) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean dry(int x, int z) {
+        double warmth = temperature.compute(new SinglePointContext(x, 0, z));
+        double height = vanilla(x, z);
+        return warmth > -0.5 && warmth < 0.4 && height > 64 && height < 108;
+    }
+
+    /** Middle of the underground lakes around a place, for tests and tools. */
+    public List<BlockPos> cavernsNear(int x, int z, int range) {
+        List<BlockPos> found = new ArrayList<>();
+        for (int i = Math.floorDiv(x - range, Caverns.CELL); i <= Math.floorDiv(x + range, Caverns.CELL); i++) {
+            for (int j = Math.floorDiv(z - range, Caverns.CELL); j <= Math.floorDiv(z + range, Caverns.CELL); j++) {
+                Caverns.Cavern cavern = cavernIn(i, j);
+                if (cavern.exists()) {
+                    found.add(BlockPos.containing(cavern.x(), CliffColumn.SEA, cavern.z()));
+                }
+            }
+        }
+        return found;
+    }
+
+    /** Where water springs from the wall of the light shaft: three blocks side by side, in two lakes of three. */
+    List<BlockPos> shaftSprings(int x, int z) {
+        Caverns.Cavern cavern = cavernNear(x, z);
+        if (cavern == null || LandNoise.random(cavern.seed(), 0, 94) > 0.67
+                || Math.abs(cavern.along(x, z) - Caverns.SHAFT_ALONG) > 40 || Math.abs(cavern.across(x, z) - Caverns.SHAFT_ACROSS) > 40) {
+            return List.of();
+        }
+        BlockPos middle = BlockPos.containing(cavern.x(), CliffColumn.SEA, cavern.z());
+        int y = CavernColumn.SHAFT_LEVEL + 6;
+        List<BlockPos> springs = new ArrayList<>();
+        for (int side = -1; side <= 1; side++) {
+            for (int out = 0; out < 18; out++) {
+                BlockPos pos = inCavern(middle, (int) Caverns.SHAFT_ALONG + out, y, (int) Caverns.SHAFT_ACROSS + side);
+                if (!cavern(pos.getX(), pos.getZ()).open(y)) {
+                    springs.add(pos);
+                    break;
+                }
+            }
+        }
+        return springs;
+    }
+
+    /** The open water the lake around a place is joined to. */
+    public BlockPos openWater(BlockPos middle) {
+        Caverns.Cavern cavern = cavernIn(Math.floorDiv(middle.getX(), Caverns.CELL), Math.floorDiv(middle.getZ(), Caverns.CELL));
+        return BlockPos.containing(cavern.x() + cavern.outX() * cavern.water(), CliffColumn.SEA, cavern.z() + cavern.outZ() * cavern.water());
+    }
+
+    /** Dry ground in the hall, where the passage from the hillside comes in. */
+    public BlockPos landing(BlockPos middle) {
+        return inCavern(middle, (int) Caverns.passage(Caverns.LANDING), CliffColumn.SEA + 2, (int) Caverns.LANDING);
+    }
+
+    /** The middle of the light shaft. */
+    public BlockPos shaft(BlockPos middle) {
+        return inCavern(middle, (int) Caverns.SHAFT_ALONG, CavernColumn.SHAFT_LEVEL, (int) Caverns.SHAFT_ACROSS);
+    }
+
+    /** A block of the hall given along and across it, for tests and tools. */
+    public BlockPos inCavern(BlockPos middle, int along, int y, int across) {
+        Caverns.Cavern cavern = cavernIn(Math.floorDiv(middle.getX(), Caverns.CELL), Math.floorDiv(middle.getZ(), Caverns.CELL));
+        return BlockPos.containing(cavern.x() + along * cavern.outX() - across * cavern.outZ(), y,
+                cavern.z() + along * cavern.outZ() + across * cavern.outX());
     }
 
     /** The ancient forest in this column. It keeps to where neither highlands nor gorges lie, and off vanilla's rivers. */

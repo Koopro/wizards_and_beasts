@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Underground lakes (2027-01-01, prototype)
+
+- **Added:** in the world type Wizarding Landscapes, great dark halls with a lake and an island under wooded hills, entered by boat
+  from a cove, on foot through a passage or by broom through a light shaft, and the biome Underground Lake. Inferi appear there.
+
 ### Living portraits and moving staircases (2027-01-01, prototype)
 
 - **Added:** the eight wizarding portraits are alive. They watch who goes by, sleep at night, call on each other, pass on whom they saw,
