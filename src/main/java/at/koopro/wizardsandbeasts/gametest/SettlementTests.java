@@ -2374,10 +2374,7 @@ public final class SettlementTests {
         WizardTestSupport.atEnd(helper, npc::discard);
         java.util.Set<BlockPos> been = new java.util.HashSet<>();
         helper.onEachTick(() -> {
-            // On a busy server the light lags behind the walls just built, and a keeper who still sees the sky is out of doors.
-            if (level.canSeeSky(npc.getHomePosition().above())) {
-                npc.getNavigation().stop();
-            } else if (npc.tickCount % 20 == 0) {
+            if (npc.tickCount % 20 == 0) {
                 npc.goalSelector.getAvailableGoals().forEach(goal -> {
                     if (goal.getGoal() instanceof net.minecraft.world.entity.ai.goal.RandomStrollGoal stroll) {
                         stroll.trigger();
