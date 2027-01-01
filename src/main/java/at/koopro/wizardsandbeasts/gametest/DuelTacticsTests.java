@@ -51,7 +51,8 @@ public final class DuelTacticsTests {
                 DuelTacticsTests::finiteOnOneself, 100);
         tests.addAlone("duel_tactics_friends_wake_each_other",
                 "duels: a Dark wizard wakes a stunned friend with Rennervate",
-                DuelTacticsTests::friendsWake, 900);
+                // The leader thinks of it six times in ten and only every ten seconds, so this leaves room for many tries.
+                DuelTacticsTests::friendsWake, 3600);
         tests.addAlone("duel_tactics_aurors_take_in_the_beaten",
                 "duels: an Auror leads away an outlaw who went down twice, not one who went down once",
                 DuelTacticsTests::takenIn, 300);
