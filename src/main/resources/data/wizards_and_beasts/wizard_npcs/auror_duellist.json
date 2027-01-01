@@ -20,5 +20,6 @@
   "cast_interval": 28,
   "shield": 0.6,
   "weight": 5,
-  "min_wanted": 2
+  "min_wanted": 2,
+  "manner": { "style": "duellist", "wits": 0.7 }
 }

@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.spell.core;
 
+import at.koopro.wizardsandbeasts.spell.control.ControlFatigue;
 import at.koopro.wizardsandbeasts.spell.data.PlayerSpellData;
 import at.koopro.wizardsandbeasts.spell.cast.CastContext;
 import at.koopro.wizardsandbeasts.spell.cast.SpellExecutor;
@@ -308,7 +309,7 @@ public abstract class Spell {
                         : Math.max(1, Math.round(rawDuration * durationMult));
                 target.addEffect(new MobEffectInstance(
                         effect.getEffect(),
-                        scaledDuration,
+                        ControlFatigue.lay(target, effect.getEffect(), scaledDuration),
                         effect.getAmplifier(),
                         effect.isAmbient(),
                         effect.isVisible(),

@@ -13,5 +13,6 @@
   ],
   "faces": ["dark_twin"],
   "cast_interval": 38,
-  "weight": 5
+  "weight": 5,
+  "manner": { "style": "pressing", "wits": 0.4 }
 }

@@ -18,6 +18,8 @@
   "shield": 0.1,
   "weight": 6,
   "manner": {
+    "style": "duellist",
+    "wits": 0.1,
     "nerve": "in_company"
   }
 }

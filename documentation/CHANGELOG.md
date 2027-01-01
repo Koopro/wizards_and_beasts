@@ -39,6 +39,16 @@ All notable changes to this project are documented in this file.
 - **Changed:** innkeepers pull a door that was left open shut after dark, so that nothing walks in on sleeping guests.
 - **Fixed:** long titles of notices wrap instead of being cut off.
 
+### Duels worth fighting (2027-01-01)
+
+- **Added:** a Shield Charm raised at the last moment sends the spell back to whoever cast it.
+- **Added:** duelling wizards read the duel. They break shields with force, strike at a raised wand, step aside, lift hexes, wake a
+  stunned friend and take turns. Kinds fight in four styles, and the colour at the wand's tip shows what is coming.
+- **Added:** a formal duel is offered and accepted with a bow: wand in hand, face to face, sneak for a moment.
+- **Changed:** stunned again right away, a wizard is up in half the time, then in a quarter. Three Snatchers no longer keep you down.
+- **Changed:** Aurors lead away outlaws they have put down twice, and hold their own against equals.
+- **Changed:** Finite Incantatem works on yourself while sneaking, with somebody in front of the wand.
+
 ### Work has a place (2027-01-01)
 
 - **Added:** every career belongs to a shop or a Ministry desk. Contracts are taken and handed in there, and its people buy a tenth cheaper.

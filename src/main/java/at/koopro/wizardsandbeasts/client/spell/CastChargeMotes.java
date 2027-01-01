@@ -8,12 +8,17 @@ import at.koopro.wizardsandbeasts.spell.core.Spell;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.player.Player;
+import at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * While a wizard holds a cast in its wind-up, the spell gathers at the wand tip: a mote of the spell's own trail
@@ -63,7 +68,15 @@ public final class CastChargeMotes {
                 }
             }
         }
-        for (Player player : mc.level.players()) {
+        // Duellists who are not players show it as well: the colour at the tip is the warning of what is coming.
+        List<LivingEntity> casters = new ArrayList<>(mc.level.players());
+        for (Entity entity : mc.level.entitiesForRendering()) {
+            if (entity instanceof DuellingWizardEntity wizard
+                    && wizard.stance() == DuellingWizardEntity.Stance.CASTING) {
+                casters.add(wizard);
+            }
+        }
+        for (LivingEntity player : casters) {
             ClientCastAnimationState.ActiveCast cast = ClientCastAnimationState.get(player.getId(), now);
             if (cast == null || cast.holdPhase() != 0 || cast.spellId().isEmpty()) {
                 continue;

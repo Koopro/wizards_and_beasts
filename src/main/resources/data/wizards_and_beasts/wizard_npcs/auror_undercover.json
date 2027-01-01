@@ -13,5 +13,6 @@
   ],
   "faces": ["auror_undercover"],
   "cast_interval": 38,
-  "weight": 6
+  "weight": 6,
+  "manner": { "style": "lurking", "wits": 0.5 }
 }

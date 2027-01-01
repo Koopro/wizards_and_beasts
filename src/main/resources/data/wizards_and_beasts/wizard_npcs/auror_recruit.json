@@ -13,5 +13,6 @@
   "power": 0.6,
   "cast_interval": 60,
   "shield": 0.15,
-  "weight": 12
+  "weight": 12,
+  "manner": { "style": "duellist", "wits": 0.1 }
 }

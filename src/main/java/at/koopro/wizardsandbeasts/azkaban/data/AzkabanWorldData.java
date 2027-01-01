@@ -95,6 +95,12 @@ public final class AzkabanWorldData extends SavedData {
         }
     }
 
+    /** Takes every pardon back, for scenarios that must leave the prison as they found it. */
+    public void forgetPardons() {
+        pardons.clear();
+        setDirty();
+    }
+
     public boolean pardoned(int cell, long shift) {
         Long from = pardons.get(cell);
         return from != null && shift >= from && Inmates.week(shift) == Inmates.week(from);

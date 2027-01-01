@@ -303,6 +303,18 @@ public final class ProtegoRules {
         return t >= 0.0 && t <= 1.0 ? t : -1.0;
     }
 
+    // ── sent back ───────────────────────────────────────────────────────────────────────────────
+
+    /** A spell that meets a shield this soon after it was raised goes back to its caster: 0.4 s. */
+    public static final int TURN_BACK_TICKS = 8;
+    /** What such a spell costs the shield, as a share of what blocking it would. */
+    public static final float TURNED_BACK_COST = 0.4f;
+
+    /** Whether a shield raised {@code ticksAlive} ticks ago still sends a spell back. */
+    public static boolean turnsBack(int ticksAlive) {
+        return ticksAlive <= TURN_BACK_TICKS;
+    }
+
     // ── small helpers ───────────────────────────────────────────────────────────────────────────
 
     private static float clamp01(float value) {

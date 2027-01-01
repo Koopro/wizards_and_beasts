@@ -301,6 +301,8 @@ final class InmateTests {
         ServerPlayer player = visitor(helper, "wandb-azk-courier", new BlockPos(2, Y, 12));
         MinecraftServer server = helper.getLevel().getServer();
         long seed = server.overworld().getSeed() ^ site.origin().asLong();
+        // A pardon outlives the scenario: whichever inmate scenario came next found one of the three cells empty.
+        WizardTestSupport.atEnd(helper, () -> AzkabanWorldData.get(server.overworld()).forgetPardons());
         helper.startSequence()
                 .thenWaitUntil(() -> ready(helper))
                 .thenExecute(() -> {

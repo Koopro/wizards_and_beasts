@@ -7,6 +7,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -14,17 +16,26 @@ import org.jspecify.annotations.Nullable;
 import java.util.EnumSet;
 
 /**
- * A wizard's duel: keep casting distance, never stand still, raise the wand before each spell so it can be seen
- * coming, stand and hold while two wands are locked, Apparate away from somebody with a sword, and back off while the wand is out of hand.
+ * A wizard's duel: keep the distance their style asks for, never stand still, raise the wand before each spell so it
+ * can be seen coming (the heavier the spell, the longer), take turns with friends, lift a hex or wake a friend, stand
+ * and hold while two wands are locked, Apparate away from somebody with a sword, and back off while the wand is out of
+ * hand.
  */
 @NullMarked
 final class DuelGoal extends Goal {
 
-    private static final double NEAR = 6.0;
-    private static final double FAR = 15.0;
+    /** Somebody with a blow rather than a spell closes in from here. */
+    private static final double BRAWL_FROM = 15.0;
     private static final double SWORD_REACH = 3.2;
-    /** The wand goes up this long before the spell leaves it: the opponent's time to shield or step aside. */
-    private static final int WINDUP = 12;
+    /** The breath after a spell was struck out of the hand. */
+    private static final int FLINCH = 15;
+    /** Two friends do not raise their wands against the same one within this long. */
+    private static final int IN_TURN = 16;
+    /** One counter-spell, for oneself or a friend, every this many ticks. */
+    private static final int HELP_COOLDOWN = 200;
+    /** How far somebody looks for something to step behind, and how long before the next spell they come out again. */
+    private static final double COVER = 6.0;
+    private static final int OUT_OF_COVER = 14;
     private static final int BLINK_COOLDOWN = 160;
     private static final int CLOSE_IN_COOLDOWN = 40;
     /** Arm's length, and the ticks between two blows. */
@@ -35,6 +46,10 @@ final class DuelGoal extends Goal {
 
     private final DuellingWizardEntity wizard;
     private @Nullable String spellId;
+    /** Whom the spell being raised is meant to help; null for a spell at the opponent. */
+    private @Nullable DuellingWizardEntity patient;
+    private int helpCooldown;
+    private @Nullable Vec3 cover;
     private int windup;
     private int cooldown;
     private int blinkCooldown;
@@ -88,6 +103,16 @@ final class DuelGoal extends Goal {
         if (blowCooldown > 0) {
             blowCooldown--;
         }
+        if (helpCooldown > 0) {
+            helpCooldown--;
+        }
+        if (wizard.flinched() && spellId != null) {
+            // Whoever is quicker than the other's wind-up takes the spell from them.
+            loseSpell();
+            cooldown = Math.max(cooldown, FLINCH);
+            wizard.setStance(DuellingWizardEntity.Stance.READY);
+        }
+        WizardNpcType.Style style = kind.manner().style();
         if (wizard.silenced()) {
             // The spell is lost with the breath it needed.
             loseSpell();
@@ -137,13 +162,13 @@ final class DuelGoal extends Goal {
         boolean brawls = kind.manner().melee() > 0.0f;
         if (running) {
             retreat(target, distance);
-            if (kind.manner().nerve() != WizardNpcType.Nerve.NEVER || distance < NEAR) {
+            if (kind.manner().nerve() != WizardNpcType.Nerve.NEVER || distance < style.near()) {
                 // Too frightened, or too close, to aim.
                 loseSpell();
                 wizard.setStance(DuellingWizardEntity.Stance.IDLE);
                 return;
             }
-        } else if (brawls && distance < FAR) {
+        } else if (brawls && distance < BRAWL_FROM) {
             closeToBlows(level, target, distance, kind.manner().melee());
             if (distance < BLOW_REACH + 1.0) {
                 return;
@@ -156,36 +181,95 @@ final class DuelGoal extends Goal {
                 return;
             }
         }
-        if (!running && !(brawls && distance < FAR)) {
-            move(target, distance, sees);
+        if (!running && !(brawls && distance < BRAWL_FROM)) {
+            move(target, distance, sees, style);
         }
         if (wizard.silenced()) {
             return;
         }
         if (spellId != null) {
             if (--windup <= 0) {
-                Spell spell = Spells.byId(spellId);
-                spellId = null;
-                wizard.setStance(DuellingWizardEntity.Stance.READY);
-                if (sees && WizardCasting.castable(spell)) {
-                    WizardCasting.cast(level, wizard, target, spell, kind.power());
-                } else {
-                    CastAnimationSync.wizardStops(wizard);
-                }
+                send(level, target, kind, sees, style);
             }
             return;
         }
-        if (--cooldown <= 0 && sees && distance <= WizardCasting.RANGE) {
-            Spell spell = WizardCasting.choose(wizard.getRandom(), kind, target);
-            // Jittered, so a squad does not fire in volleys.
-            cooldown = kind.castInterval() + wizard.getRandom().nextInt(Math.max(1, kind.castInterval() / 2));
-            if (spell != null) {
-                spellId = spell.getId();
-                windup = WINDUP;
-                CastAnimationSync.wizardGathers(wizard, spellId);
-                wizard.setStance(DuellingWizardEntity.Stance.CASTING);
+        if (--cooldown <= 0) {
+            think(target, kind, sees && distance <= WizardCasting.RANGE);
+        }
+    }
+
+    /** Decides on the next spell and raises the wand for it. */
+    private void think(LivingEntity target, WizardNpcType kind, boolean inReach) {
+        if (helpCooldown == 0) {
+            DuellingWizardEntity friend = WizardCasting.hexed(wizard) ? wizard : wizard.friendInNeed();
+            if (friend != null) {
+                helpCooldown = HELP_COOLDOWN;
+                if (wizard.getRandom().nextFloat() < kind.manner().wits()) {
+                    patient = friend;
+                    raise(WizardCasting.remedy(friend), DuelTactics.LIGHT_WINDUP);
+                    return;
+                }
             }
         }
+        if (!inReach) {
+            return;
+        }
+        if (wizard.friendIsCasting(target, IN_TURN)) {
+            cooldown = 4 + wizard.getRandom().nextInt(8);
+            return;
+        }
+        Spell spell = WizardCasting.choose(wizard.getRandom(), kind, target, wizard);
+        if (spell == null) {
+            cooldown = 10; // nothing to send at a shield: look again when it may have fallen
+            return;
+        }
+        raise(spell.getId(), DuelTactics.windup(WizardCasting.traits(spell)));
+        // Jittered, so a squad does not fire in volleys.
+        cooldown = kind.castInterval() + wizard.getRandom().nextInt(Math.max(1, kind.castInterval() / 2));
+    }
+
+    private void raise(String id, int ticks) {
+        spellId = id;
+        windup = ticks;
+        cover = null;
+        wizard.raisedWand();
+        CastAnimationSync.wizardGathers(wizard, id);
+        wizard.setStance(DuellingWizardEntity.Stance.CASTING);
+    }
+
+    private void send(ServerLevel level, LivingEntity target, WizardNpcType kind, boolean sees, WizardNpcType.Style style) {
+        Spell spell = Spells.byId(spellId);
+        DuellingWizardEntity friend = patient;
+        spellId = null;
+        patient = null;
+        wizard.setStance(DuellingWizardEntity.Stance.READY);
+        if (friend != null) {
+            if (friend.isAlive() && (friend == wizard || wizard.hasLineOfSight(friend))) {
+                WizardCasting.help(level, wizard, friend);
+            } else {
+                CastAnimationSync.wizardStops(wizard);
+            }
+            cooldown = 15;
+        } else if (sees && WizardCasting.castable(spell)) {
+            WizardCasting.cast(level, wizard, target, spell, kind.power());
+            if (style == WizardNpcType.Style.LURKING) {
+                cover = findCover(level, target);
+            }
+        } else {
+            CastAnimationSync.wizardStops(wizard);
+        }
+    }
+
+    /** Somewhere near to stand where {@code target} does not see them; null when a few tries find none. */
+    private @Nullable Vec3 findCover(ServerLevel level, LivingEntity target) {
+        for (int i = 0; i < 6; i++) {
+            Vec3 spot = WizardCasting.standingSpot(level, wizard.position(), 1.5, COVER, wizard);
+            if (spot != null && level.clip(new ClipContext(target.getEyePosition(), spot.add(0.0, 1.2, 0.0),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target)).getType() == HitResult.Type.BLOCK) {
+                return spot;
+            }
+        }
+        return null;
     }
 
     /** The spell being raised is not going to be sent. */
@@ -194,11 +278,21 @@ final class DuelGoal extends Goal {
             CastAnimationSync.wizardStops(wizard);
         }
         spellId = null;
+        patient = null;
         windup = 0;
     }
 
-    private void move(LivingEntity target, double distance, boolean sees) {
-        if (!sees || distance > FAR) {
+    private void move(LivingEntity target, double distance, boolean sees, WizardNpcType.Style style) {
+        if (cover != null) {
+            if (cooldown > OUT_OF_COVER && distance > style.near() / 2.0) {
+                if (wizard.getNavigation().isDone() && wizard.position().distanceToSqr(cover) > 1.0) {
+                    wizard.getNavigation().moveTo(cover.x, cover.y, cover.z, 1.3);
+                }
+                return;
+            }
+            cover = null;
+        }
+        if (!sees || distance > style.far()) {
             if (wizard.tickCount % 10 == 0 || wizard.getNavigation().isDone()) {
                 wizard.getNavigation().moveTo(target, 1.15);
             }
@@ -212,7 +306,8 @@ final class DuelGoal extends Goal {
         if (wizard.horizontalCollision) {
             side = -side;
         }
-        wizard.getMoveControl().strafe(distance < NEAR ? -0.6f : distance > FAR - 3.0 ? 0.35f : 0.0f, side * 0.45f);
+        wizard.getMoveControl().strafe(distance < style.near() ? -0.6f : distance > style.far() - 3.0 ? 0.35f : 0.0f,
+                side * style.stride());
         wizard.setYRot(wizard.getYHeadRot());
     }
 
@@ -232,7 +327,7 @@ final class DuelGoal extends Goal {
     }
 
     private void retreat(LivingEntity target, double distance) {
-        if (distance < FAR + 4.0 && (wizard.getNavigation().isDone() || wizard.tickCount % 30 == 0)) {
+        if (distance < BRAWL_FROM + 4.0 && (wizard.getNavigation().isDone() || wizard.tickCount % 30 == 0)) {
             Vec3 away = DefaultRandomPos.getPosAway(wizard, 12, 5, target.position());
             if (away != null) {
                 wizard.getNavigation().moveTo(away.x, away.y, away.z, 1.35);

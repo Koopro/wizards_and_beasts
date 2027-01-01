@@ -18,5 +18,6 @@
   "power": 0.9,
   "cast_interval": 36,
   "shield": 0.65,
-  "weight": 0
+  "weight": 0,
+  "manner": { "style": "warding", "wits": 0.6 }
 }

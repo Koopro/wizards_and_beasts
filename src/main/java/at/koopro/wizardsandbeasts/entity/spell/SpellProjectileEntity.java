@@ -66,6 +66,8 @@ public class SpellProjectileEntity extends ThrowableProjectile {
     private long movedAtGameTime = Long.MIN_VALUE;
     /** A winner's spell leaving a won clash. It has fought already, so it locks with nothing. Never saved. */
     private boolean fromClash;
+    /** Sent back by a shield: whoever's shield it was has not practised this spell. Never saved. */
+    private boolean turnedBack;
 
     public SpellProjectileEntity(EntityType<? extends ThrowableProjectile> type, Level level) {
         super(type, level);
@@ -244,7 +246,7 @@ public class SpellProjectileEntity extends ThrowableProjectile {
             at.koopro.wizardsandbeasts.spell.lib.SpellHitAudio.confirm(owner, hit);
         }
 
-        if (owner instanceof ServerPlayer player) {
+        if (owner instanceof ServerPlayer player && !turnedBack) {
             SpellProficiencyTracker.recordSuccessfulHit(player, cachedSpell.getId());
         }
 
@@ -330,7 +332,7 @@ public class SpellProjectileEntity extends ThrowableProjectile {
                         at.koopro.wizardsandbeasts.spell.lib.SpellHitAudio.BLOCK_VOLUME);
             }
             Entity owner = getOwner();
-            if (successfulHit && cachedSpell != null && owner instanceof ServerPlayer player) {
+            if (successfulHit && !turnedBack && cachedSpell != null && owner instanceof ServerPlayer player) {
                 SpellProficiencyTracker.recordSuccessfulHit(player, cachedSpell.getId());
             }
             discard();
@@ -499,6 +501,14 @@ public class SpellProjectileEntity extends ThrowableProjectile {
 
     public SpellScalingProfile getScalingProfile() {
         return scalingProfile;
+    }
+
+    /** A Shield Charm sent this back: it is {@code by}'s now, may strike its first caster, and locks with nothing. */
+    public void turnedBackBy(LivingEntity by) {
+        this.casterUuid = by.getUUID();
+        setOwner(by);
+        this.turnedBack = true;
+        this.fromClash = true;
     }
 
     /** See {@link #fromClash}. */

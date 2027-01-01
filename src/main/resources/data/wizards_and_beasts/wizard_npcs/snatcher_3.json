@@ -10,5 +10,6 @@
     { "spell": "wizards_and_beasts:stupefy", "weight": 9 },
     { "spell": "wizards_and_beasts:langlock", "weight": 6 },
     { "spell": "wizards_and_beasts:expelliarmus", "weight": 6 }
-  ]
+  ],
+  "manner": { "style": "lurking", "wits": 0.25 }
 }

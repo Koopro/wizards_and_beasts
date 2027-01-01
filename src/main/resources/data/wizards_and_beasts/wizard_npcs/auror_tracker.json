@@ -13,5 +13,6 @@
     { "spell": "wizards_and_beasts:petrificus_totalus", "weight": 6 }
   ],
   "faces": ["auror_tracker"],
-  "weight": 8
+  "weight": 8,
+  "manner": { "style": "lurking", "wits": 0.4 }
 }

@@ -12,5 +12,6 @@
     { "spell": "wizards_and_beasts:impedimenta", "weight": 6 },
     { "spell": "wizards_and_beasts:expelliarmus", "weight": 5 }
   ],
-  "weight": 4
+  "weight": 4,
+  "manner": { "style": "warding", "wits": 0.4 }
 }

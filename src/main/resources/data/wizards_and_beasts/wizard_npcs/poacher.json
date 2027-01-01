@@ -13,5 +13,6 @@
     { "spell": "wizards_and_beasts:flipendo", "weight": 7 },
     { "spell": "wizards_and_beasts:diffindo", "weight": 4 }
   ],
-  "faces": ["poacher"]
+  "faces": ["poacher"],
+  "manner": { "style": "lurking", "wits": 0.2 }
 }

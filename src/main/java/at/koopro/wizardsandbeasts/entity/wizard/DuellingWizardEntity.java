@@ -117,6 +117,17 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
     private int shieldCooldown;
     /** Was stunned or petrified a moment ago: the server's AI does not run meanwhile, so coming round is noticed late. */
     private boolean wasDown;
+    /** From {@link WizardNpcType#shield} of this much on, some of their shields are timed to send the spell back. */
+    private static final float MASTERLY = 0.5f;
+    private static final int SIDESTEP_COOLDOWN = 40;
+    private static final double HELP_RADIUS = 10.0;
+    private int sidestepCooldown;
+    /** When they last raised the wand for a spell, in game time: friends do not all cast at once. */
+    private long raisedWandAt = Long.MIN_VALUE / 2;
+    /** Struck while the wand was up: the spell is lost. */
+    private boolean flinched;
+    /** The opponent's wand was up when last looked at, so one raised wand is one decision. */
+    private boolean sawWandUp;
     /** The last bolt this wizard decided about, so one bolt is one decision. */
     private int answeredBolt = -1;
     /** The spell clash this wizard is locked in, and the tick at which they can hold it no longer. */
@@ -386,6 +397,9 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
         if (shieldCooldown > 0) {
             shieldCooldown--;
         }
+        if (sidestepCooldown > 0) {
+            sidestepCooldown--;
+        }
         if (wasDown && !incapacitated()) {
             wasDown = false;
             backOnGuard(level);
@@ -396,8 +410,8 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
         LivingEntity target = getTarget();
         if (target != null && isAlliedTo(target)) {
             setTarget(null);
-        } else if (target != null && tickCount % 2 == 0 && shieldCooldown == 0 && armed() && !silenced()
-                && !inClash()) {
+        } else if (target != null && tickCount % 2 == 0 && !incapacitated() && !inClash()) {
+            watchTheWand(level, target);
             watchForBolts(level);
         }
     }
@@ -409,8 +423,30 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
     private void backOnGuard(ServerLevel level) {
         WizardNpcType kind = kind();
         if (kind != null && kind.shield() > 0.0f && armed() && !silenced() && !inClash()
-                && WizardCasting.raiseShield(level, this)) {
+                && WizardCasting.raiseShield(level, this, false, false)) {
             shieldCooldown = SHIELD_COOLDOWN;
+        }
+    }
+
+    private boolean canShield() {
+        return shieldCooldown == 0 && armed() && !silenced();
+    }
+
+    /** A warding kind does not wait for the spell: the shield goes up with the other's wand, wide enough for a friend. */
+    private void watchTheWand(ServerLevel level, LivingEntity target) {
+        WizardNpcType kind = kind();
+        if (kind == null || kind.manner().style() != WizardNpcType.Style.WARDING) {
+            return;
+        }
+        boolean up = WizardCasting.draws(target);
+        boolean justUp = up && !sawWandUp;
+        sawWandUp = up;
+        if (justUp && canShield() && stance() != Stance.CASTING && getRandom().nextFloat() < kind.shield()) {
+            boolean wide = !level.getEntitiesOfClass(DuellingWizardEntity.class, getBoundingBox().inflate(2.5),
+                    friend -> friend != this && friend.isAlive() && isAlliedTo(friend)).isEmpty();
+            if (WizardCasting.raiseShield(level, this, wide, false)) {
+                shieldCooldown = SHIELD_COOLDOWN;
+            }
         }
     }
 
@@ -470,10 +506,13 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
                 && !SnatcherCaptives.spares(this, target) && super.canAttack(target);
     }
 
-    /** Answers a bolt flying at them, once per bolt, by the odds their kind has. Only runs while they duel. */
+    /**
+     * Answers a bolt flying at them, once per bolt: with a Shield Charm by the odds their kind has, or else, as Sirius
+     * ducked Bellatrix's (<i>Order of the Phoenix</i> ch. 35), with a step to the side. Only runs while they duel.
+     */
     private void watchForBolts(ServerLevel level) {
         WizardNpcType kind = kind();
-        if (kind == null || kind.shield() <= 0.0f) {
+        if (kind == null || !canShield() && sidestepCooldown > 0) {
             return;
         }
         for (SpellProjectileEntity bolt : level.getEntitiesOfClass(SpellProjectileEntity.class,
@@ -485,8 +524,15 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
                 continue;
             }
             answeredBolt = bolt.getId();
-            if (getRandom().nextFloat() < kind.shield() && WizardCasting.raiseShield(level, this)) {
+            float shield = kind.shield();
+            if (canShield() && getRandom().nextFloat() < shield && WizardCasting.raiseShield(level, this, false,
+                    shield >= MASTERLY && getRandom().nextFloat() < shield - MASTERLY + 0.1f)) {
                 shieldCooldown = SHIELD_COOLDOWN;
+            } else if (sidestepCooldown == 0 && onGround() && getRandom().nextFloat() < kind.manner().wits()) {
+                sidestepCooldown = SIDESTEP_COOLDOWN;
+                double side = getRandom().nextBoolean() ? 0.55 : -0.55;
+                Vec3 across = new Vec3(-flight.z, 0.0, flight.x).normalize().scale(side);
+                setDeltaMovement(getDeltaMovement().add(across.x, 0.12, across.z));
             }
             return;
         }
@@ -516,9 +562,41 @@ public abstract class DuellingWizardEntity extends PathfinderMob implements Npc 
         if (camp != null) {
             SnatcherCaptives.provoked(this, attacker);
         }
+        flinched = true;
         if (attacker != this && !isAlliedTo(attacker) && canAttack(attacker)) {
             setLastHurtByMob(attacker);
         }
+    }
+
+    /** Whether a spell has struck them since this was last asked. */
+    boolean flinched() {
+        boolean was = flinched;
+        flinched = false;
+        return was;
+    }
+
+    /** Raised the wand for a spell just now. */
+    void raisedWand() {
+        raisedWandAt = level().getGameTime();
+    }
+
+    /** Whether a friend raised the wand against {@code target} within the last {@code ticks}. */
+    boolean friendIsCasting(LivingEntity target, int ticks) {
+        long now = level().getGameTime();
+        return !level().getEntitiesOfClass(DuellingWizardEntity.class, getBoundingBox().inflate(24.0),
+                friend -> friend != this && friend.getTarget() == target && now - friend.raisedWandAt < ticks).isEmpty();
+    }
+
+    /** A stunned friend near enough to wake, and in sight. */
+    @Nullable DuellingWizardEntity friendInNeed() {
+        for (DuellingWizardEntity friend : level().getEntitiesOfClass(DuellingWizardEntity.class,
+                getBoundingBox().inflate(HELP_RADIUS), friend -> friend != this && friend.isAlive()
+                        && friend.incapacitated() && friend.side() == side())) {
+            if (hasLineOfSight(friend)) {
+                return friend;
+            }
+        }
+        return null;
     }
 
     /** Whether they walk up to {@code target} instead of duelling them. */

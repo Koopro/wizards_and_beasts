@@ -666,6 +666,11 @@ public final class MinistryCasework {
         return entity;
     }
 
+    /** Whether this is the culprit of a posted case. */
+    public static boolean isCulprit(UUID entity) {
+        return CULPRITS.contains(entity);
+    }
+
     /**
      * A culprit took damage. From the Auror holding the case, a blow that would bring them down instead brings them
      * in: they are taken alive.

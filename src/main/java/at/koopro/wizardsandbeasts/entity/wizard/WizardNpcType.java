@@ -97,6 +97,52 @@ public record WizardNpcType(Side side, List<Piece> outfit, List<String> faces, O
         }
     }
 
+    /** How a wizard carries a duel. */
+    public enum Style implements StringRepresentable {
+        /** Keeps casting distance and circles. */
+        DUELLIST("duellist", 6.0, 15.0, 0.45f),
+        /** Comes on, and gives no room. */
+        PRESSING("pressing", 3.5, 9.0, 0.5f),
+        /** Shields before the spell comes, and covers whoever stands beside them. */
+        WARDING("warding", 7.0, 14.0, 0.35f),
+        /** Casts from as far as they can, and steps behind something until the next spell is ready. */
+        LURKING("lurking", 9.0, 18.0, 0.45f);
+
+        public static final Codec<Style> CODEC = StringRepresentable.fromEnum(Style::values);
+
+        private final String name;
+        private final double near;
+        private final double far;
+        private final float stride;
+
+        Style(String name, double near, double far, float stride) {
+            this.name = name;
+            this.near = near;
+            this.far = far;
+            this.stride = stride;
+        }
+
+        /** Nearer than this they give ground. */
+        public double near() {
+            return near;
+        }
+
+        /** Farther than this they follow. */
+        public double far() {
+            return far;
+        }
+
+        /** How briskly they circle. */
+        public float stride() {
+            return stride;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+    }
+
     /**
      * How a kind moves and fights besides casting.
      *
@@ -104,17 +150,22 @@ public record WizardNpcType(Side side, List<Piece> outfit, List<String> faces, O
      * @param followRange how far they notice somebody and keep after them
      * @param melee       damage of a blow at arm's length; above 0 they walk up to whoever they fight
      * @param nerve       when they run
+     * @param style       how they carry a duel
+     * @param wits        chance (0..1) to answer a hex with its counter-spell, to wake a stunned friend, or to step
+     *                    out of a bolt's way
      */
-    public record Manner(float speed, float followRange, float melee, Nerve nerve) {
+    public record Manner(float speed, float followRange, float melee, Nerve nerve, Style style, float wits) {
 
-        public static final Manner USUAL = new Manner(0.3f, 28.0f, 0.0f, Nerve.STEADY);
+        public static final Manner USUAL = new Manner(0.3f, 28.0f, 0.0f, Nerve.STEADY, Style.DUELLIST, 0.3f);
 
         public static final Codec<Manner> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.floatRange(0.1f, 1.0f).optionalFieldOf("speed", USUAL.speed).forGetter(Manner::speed),
                 Codec.floatRange(4.0f, 64.0f).optionalFieldOf("follow_range", USUAL.followRange)
                         .forGetter(Manner::followRange),
                 Codec.floatRange(0.0f, 40.0f).optionalFieldOf("melee", USUAL.melee).forGetter(Manner::melee),
-                Nerve.CODEC.optionalFieldOf("nerve", USUAL.nerve).forGetter(Manner::nerve)
+                Nerve.CODEC.optionalFieldOf("nerve", USUAL.nerve).forGetter(Manner::nerve),
+                Style.CODEC.optionalFieldOf("style", USUAL.style).forGetter(Manner::style),
+                Codec.floatRange(0.0f, 1.0f).optionalFieldOf("wits", USUAL.wits).forGetter(Manner::wits)
         ).apply(i, Manner::new));
     }
 

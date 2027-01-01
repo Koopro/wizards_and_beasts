@@ -14,5 +14,6 @@
   "faces": ["dark_spy"],
   "cast_interval": 42,
   "shield": 0.45,
-  "weight": 5
+  "weight": 5,
+  "manner": { "style": "lurking", "wits": 0.6 }
 }

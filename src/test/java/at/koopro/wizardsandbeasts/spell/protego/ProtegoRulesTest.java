@@ -341,4 +341,12 @@ class ProtegoRulesTest {
         assertSame(ProtegoTier.PROTEGO, ProtegoTier.byIndex(-3));
         assertSame(ProtegoTier.HORRIBILIS, ProtegoTier.byIndex(99));
     }
+
+    /** Only the first moment of a shield sends a spell back: shorter than an ordinary wind-up, so it has to be timed. */
+    @Test
+    void onlyAFreshShieldTurnsASpellBack() {
+        assertTrue(ProtegoRules.turnsBack(0));
+        assertTrue(ProtegoRules.turnsBack(ProtegoRules.TURN_BACK_TICKS));
+        assertFalse(ProtegoRules.turnsBack(ProtegoRules.TURN_BACK_TICKS + 1));
+    }
 }
