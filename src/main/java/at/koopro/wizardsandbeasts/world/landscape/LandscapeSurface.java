@@ -26,8 +26,10 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
     private static final BlockState WATER = Blocks.WATER.defaultBlockState();
     private static final BlockState[] CRAGS = {STONE, ANDESITE, STONE, TUFF, STONE, ANDESITE};
     private static final BlockState PODZOL = Blocks.PODZOL.defaultBlockState();
+    private static final BlockState SNOW = Blocks.SNOW_BLOCK.defaultBlockState();
     private static final BlockState MOSS = Blocks.MOSS_BLOCK.defaultBlockState();
     private static final BlockState[] GORGE = {STONE, TUFF, STONE, ANDESITE, STONE, Blocks.DEEPSLATE.defaultBlockState()};
+    private static final BlockState[] MOUNTAIN = {STONE, ANDESITE, STONE, Blocks.DEEPSLATE.defaultBlockState(), ANDESITE, TUFF};
     private static final BlockState CALCITE = Blocks.CALCITE.defaultBlockState();
     private static final BlockState[] LIMESTONE = {STONE, CALCITE, ANDESITE, CALCITE, STONE, ANDESITE, CALCITE, STONE};
     private static final double BED = 3.2;
@@ -46,6 +48,16 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
         }
         return (x, y, z) -> {
             if (y > 0) {
+                CauldronColumn cauldron = landscape.cauldron(x, z);
+                if (cauldron.share() > 0.3 && y > cauldron.top() - 14) {
+                    BlockState ground = mountain(landscape, cauldron, y, context.stoneDepthAbove);
+                    if (ground != null) {
+                        return ground;
+                    }
+                }
+                if (cauldron.share() >= 1) {
+                    return vanilla.tryApply(x, y, z);
+                }
                 CliffColumn column = landscape.column(x, z);
                 if (column != CliffColumn.NONE) {
                     BlockState rock = rock(landscape, column, y, context.stoneDepthAbove);
@@ -146,6 +158,43 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
             return speck > 0 ? GRAVEL : STONE;
         }
         return depth <= 1 && LandNoise.at(x / 21 + 5, z / 21) + 0.3 * speck > 0.38 ? COARSE_DIRT : null;
+    }
+
+    /** A cauldron: thick beds of rock where it is steep, scree and snow up high, moss on the fallen blocks, meadow below. */
+    private static @Nullable BlockState mountain(Landscape landscape, CauldronColumn column, int y, int depth) {
+        if (column.water() > 0) {
+            return depth <= column.water() ? WATER : depth <= column.water() + 2 ? GRAVEL : null;
+        }
+        double x = column.noiseX();
+        double z = column.noiseZ();
+        double speck = LandNoise.at(x / 3.1, y / 3.1, z / 3.1);
+        double fall = 0;
+        for (int i = 0; i < 4; i++) {
+            CauldronColumn beside = landscape.cauldron(column.x() + (i == 0 ? 2 : i == 1 ? -2 : 0), column.z() + (i == 2 ? 2 : i == 3 ? -2 : 0));
+            if (beside != CauldronColumn.NONE) {
+                fall = Math.max(fall, Math.abs(beside.top() - column.top()) / 2);
+            }
+        }
+        double high = y + 14 * LandNoise.at(x / 25, z / 25);
+        boolean blocks = column.cleft() < 16 && column.ring() < 110 && column.top() < Cauldrons.LEVEL + 30 && !column.valley();
+        if (high > 184 && depth <= 3 && fall + 0.4 * speck < 2.1) {
+            return SNOW;
+        }
+        if (fall + 0.5 * speck > (blocks ? 1.05 : 1.45)) {
+            if (blocks && depth <= 2 && speck > 0) {
+                return MOSSY;
+            }
+            double tilt = x * 0.05 + z * 0.03 + 2 * LandNoise.at(x / 40, z / 40);
+            int bed = (int) Math.floor((y + tilt + speck) / 8);
+            return MOUNTAIN[Math.floorMod(bed, MOUNTAIN.length)];
+        }
+        if (depth > 2) {
+            return null;
+        }
+        if (high > 158) {
+            return speck > -0.1 ? GRAVEL : STONE;
+        }
+        return blocks && depth <= 1 && speck > 0.1 ? MOSS : null;
     }
 
     /** The walls of a gorge: thick dark and grey beds, green with moss low down and wherever a ledge catches the wet. */

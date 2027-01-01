@@ -86,10 +86,15 @@ public final class LandscapeFunctions {
 
         @Override
         public double apply(FunctionContext context, double value) {
+            CauldronColumn cauldron = resolved().cauldron(context.blockX(), context.blockZ());
+            if (cauldron.share() >= 1) {
+                return cauldron.shape(context.blockY(), value);
+            }
             CliffColumn column = resolved().column(context.blockX(), context.blockZ());
             double shaped = column == CliffColumn.NONE ? value : column.shape(context.blockY(), value);
             shaped = resolved().glen(context.blockX(), context.blockZ()).shape(context.blockY(), shaped);
             shaped = resolved().forest(context.blockX(), context.blockZ()).shape(context.blockY(), shaped);
+            shaped = cauldron.shape(context.blockY(), shaped);
             shaped = resolved().gorge(context.blockX(), context.blockZ()).shape(context.blockY(), shaped);
             return resolved().isle(context.blockX(), context.blockZ()).shape(context.blockY(), shaped);
         }
@@ -157,6 +162,10 @@ public final class LandscapeFunctions {
             CliffColumn column = resolved().column(context.blockX(), context.blockZ());
             if (column != CliffColumn.NONE) {
                 return column.inland() > 0 ? value : Math.min(value, column.floor());
+            }
+            CauldronColumn cauldron = resolved().cauldron(context.blockX(), context.blockZ());
+            if (cauldron != CauldronColumn.NONE) {
+                return Math.min(value, cauldron.top());
             }
             GlenColumn glen = resolved().glen(context.blockX(), context.blockZ());
             if (glen != GlenColumn.NONE) {

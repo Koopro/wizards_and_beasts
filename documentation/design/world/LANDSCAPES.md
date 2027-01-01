@@ -1,6 +1,6 @@
 # Landscapes: the mod's own terrain
 
-> **Status:** Prototype 2027-01-01 (`world/landscape/`): sea cliffs, rock islands, highlands, gorges and the ancient forest, in a world type of their own. Two more landscapes are drawn, not built.
+> **Status:** Prototype 2027-01-01 (`world/landscape/`): sea cliffs, rock islands, highlands, gorges, the ancient forest and mountain cauldrons, in a world type of their own. One more landscape is drawn, not built.
 
 ## What a player gets
 
@@ -29,6 +29,13 @@ walk under. Young spruces, oaks and ferns fill the ground between. A narrow broo
 glades, 80 to 100 of them within 5,000 blocks, each with a fallen trunk. Centaurs, unicorns, thestrals, acromantulas and the
 other creatures of vanilla's dark forest live here too.
 
+Rarely, two to five times within 5,000 blocks in the test seeds, a ring of snowy peaks some 400 to 700 blocks across closes around a
+green valley at height 113: a mountain cauldron. In the valley lie a lake, a brook, a flowering meadow and birches, oaks and
+pines. From outside one sees only the mountain. On foot the way in is a narrow winding cleft that climbs from the lowest side and is
+half blocked by a mossy rock fall, which a path crosses a block at a time; by broom one comes over the crest. The valley is home
+to gentle creatures (mooncalf, unicorn, winged horses, hippogriff, porlock, puffskein, snidget), the crags to graphorns, griffins,
+trolls and two dragons.
+
 Any other world type, and every world made before, generates exactly as it did: those worlds name `minecraft:overworld`,
 which this mod does not touch. A world cannot be switched over later.
 
@@ -56,6 +63,8 @@ The gorge follows that real one; no book or film scene is meant by it. The bridg
 The forest takes the thick trunks and the dark from there. It is an old forest like that one, not that one, and its brook and
 glades are this mod's own arrangement.
 
+The mountain cauldron is this mod's own idea; no place in a book or film is meant by it.
+
 The highland shape (glen, loch, corrie, scree, heath) is this mod's own reading of Scotland, not a map of a filming place.
 
 A boat does reach the caves here. That is a choice for play, against the book's one cave; none of these caves is that one.
@@ -70,10 +79,11 @@ A boat does reach the caves here. That is a choice for play, against the book's 
 | `Highlands`, `GlenColumn` | The highlands: how far a column lies from vanilla's river decides its height, from loch bed over valley floor to ridge. One corrie with a tarn at most in a cell of 340 blocks, where its banks have room. |
 | `Gorges`, `GorgeColumn` | The gorges, in regions the highlands never touch. The walls are a width per height instead of a height per column, so they may overhang. `Gorges.Crossing` is a bridge with the river's line from it on, which the ledge follows. |
 | `AncientForest`, `ForestColumn` | The forest floor, its glades (one at most in a cell of 150 blocks) and its brook, which lies at the same height everywhere so that it never has to fall. |
+| `Cauldrons`, `CauldronColumn` | The mountains. One at most in a cell of 2,600 blocks, where a place without river, coast or high vanilla mountain is found, turned so that the way in starts on the lowest land around. The other landscapes give way to it. |
 | `GiantTreeFeature` | The old trees and the fallen trunks. Runs once a chunk over a grid of 22 blocks, draws a tree in full before it sets a block, and drops leaves that would wither. |
 | `LandscapeFunctions` | Wrappers around three functions of vanilla's noise router: `final_density` (the rock, per block), `preliminary_surface_level` (so the sea wins over underground water), `continents` (unchanged; the biome source finds the landscape through it). |
 | `LandscapeSurface` | Tilted beds, ledges with turf, rubble; vanilla's rules everywhere else. |
-| `LandscapeBiomeSource` | Lays `sea_cliffs` over the vanilla biomes wherever the land is raised, and `rocky_isles` over the islands and the ground under them. `highland_heath` and, near the water, `highland_pinewood` cover the highlands. `gorge` (no trees: rim, bridges, walls) and `gorge_woods` lie along the gorges, `ancient_forest` and `forest_glade` in the forest. The deep sea around a group counts as shallow, which keeps Azkaban and ocean monuments out of it. |
+| `LandscapeBiomeSource` | Lays `sea_cliffs` over the vanilla biomes wherever the land is raised, and `rocky_isles` over the islands and the ground under them. `highland_heath` and, near the water, `highland_pinewood` cover the highlands. `gorge` (no trees: rim, bridges, walls) and `gorge_woods` lie along the gorges, `ancient_forest` and `forest_glade` in the forest, `cauldron_mountain` and `hidden_valley` at the cauldrons, with the highlands' pinewood at their foot. The deep sea around a group counts as shallow, which keeps Azkaban and ocean monuments out of it. |
 
 `noise_settings/landscapes.json` is vanilla's `overworld` with those three functions wrapped. `LandscapeTests` compares the two,
 so a Minecraft update that changes vanilla's file fails there.
@@ -94,12 +104,13 @@ Rules that came out of the test worlds:
   banks must lie wholly in the highlands and clear of the loch, or it runs out on all sides; `LandscapeTests` walks around each one.
 - **A path needs an even line.** The nearest point on the river leaps on the inside of a bend, and the path with it; weighing all
   points near by does not. `LandscapeTests` walks up from the water at each bridge. Where a gorge is too short for a path there is no bridge.
+- **No springs on walls over a narrow cleft.** One spring covered the whole way in with water.
 - **Features must keep vanilla's order.** A berry patch before the mushrooms is a cycle with the old pine taiga, and no chunk loads. `LandscapeTests` asks vanilla's sorter.
 - **Water in the brook needs its neighbours' consent.** Each water block checks that the ground beside it is raised, or the brook ran out
   where the forest ends.
 
 The world type is a prototype and changes with every landscape added. A world of this type explored before the islands, the
-highlands, the gorges or the forest came still opens, but gets them only in chunks not yet made, so they can be cut off at the old edge.
+highlands, the gorges, the forest or the cauldrons came still opens, but gets them only in chunks not yet made, so they can be cut off at the old edge.
 
 ## Measured (cloud machine, seed 1001 unless named)
 
@@ -110,9 +121,11 @@ highlands, the gorges or the forest came still opens, but gets them only in chun
 | Generation, highlands, seed 4242, ms a chunk (2 runs each, in turn) | 47.6 | 50.5 |
 | Generation, gorges, seed 77, ms a chunk (2 runs each, in turn) | 49.0 | 56.3 |
 | Generation, ancient forest, ms a chunk (2 runs each, in turn) | 35.0 | 41.9 |
+| Generation, mountain cauldron, seed 77, ms a chunk (4 runs each, in turn) | 37.4 | 49.3 |
 | Server tick with 338 chunks held, ms | 2.86 | 2.83 |
 | The same in the highlands, seed 4242, one run each | 3.35 | 2.27 |
 | The same in the gorges, seed 77, one run each | 4.25 | 3.48 |
+| The same at a cauldron, seed 77, 169 chunks, one run each | 1.92 | 1.83 |
 | The same in the ancient forest with 169 chunks, one run each | 1.65 | 2.05 |
 
 Most of the first version's extra cost came from working everything out anew for each chunk: `Landscape.mapAll` now hands every
@@ -128,6 +141,8 @@ in the order chunks happen to be ready.
 - The heather is allium; the game has none and the mod has no block for it yet.
 - At up to one bridge in ten the ledge breaks off before the water.
 - A snatcher camp may stand in the ancient forest, but none was met in the test worlds.
+- Nothing is built in a hidden valley yet; it has room for one special place.
+- A cauldron takes about a third longer to generate than vanilla's land there, which is far lower. They are rare.
 - Some sea caves have no way in by boat.
 - Frame rate not measured on real hardware. Not played with two players.
 - Other mods that add biomes to the overworld through their own biome source are not seen by this world type.

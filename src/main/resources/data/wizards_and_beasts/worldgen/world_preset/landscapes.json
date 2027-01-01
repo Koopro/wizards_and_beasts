@@ -17,7 +17,9 @@
           "gorge": "wizards_and_beasts:gorge",
           "gorge_woods": "wizards_and_beasts:gorge_woods",
           "ancient_forest": "wizards_and_beasts:ancient_forest",
-          "forest_glade": "wizards_and_beasts:forest_glade"
+          "forest_glade": "wizards_and_beasts:forest_glade",
+          "cauldron_mountain": "wizards_and_beasts:cauldron_mountain",
+          "hidden_valley": "wizards_and_beasts:hidden_valley"
         },
         "settings": "wizards_and_beasts:landscapes"
       }

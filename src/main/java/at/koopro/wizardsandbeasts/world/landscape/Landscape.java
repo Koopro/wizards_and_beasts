@@ -79,6 +79,10 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
     private final GlenNode[] forestNodes = new GlenNode[CACHE];
     private final ForestColumn[] forestColumns = new ForestColumn[WINDOW * WINDOW];
     private final AncientForest.Glade[] glades = new AncientForest.Glade[64];
+    private final long[] vanillaAt = unknown();
+    private final double[] vanillaNodes = new double[CACHE];
+    private final CauldronColumn[] cauldronColumns = new CauldronColumn[WINDOW * WINDOW];
+    private final Cauldrons.Cauldron[] cauldrons = new Cauldrons.Cauldron[16];
     private final Highlands.Corrie[] corries = new Highlands.Corrie[64];
 
     public Landscape(DensityFunction continents, DensityFunction ridges, DensityFunction depth,
@@ -310,6 +314,11 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
         if (share <= 0) {
             return 0;
         }
+        // A cauldron stands alone.
+        share *= 1 - LandNoise.smooth(0, 0.4, cauldronShare(x, z));
+        if (share <= 0) {
+            return 0;
+        }
         SinglePointContext here = new SinglePointContext(x, 0, z);
         double warmth = temperature.compute(here);
         return share * LandNoise.smooth(from, to, continents.compute(here) - SHORE)
@@ -364,6 +373,133 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
             gorgeNodes[slot] = cached;
         }
         return cached;
+    }
+
+    /** The mountain cauldron in this column. */
+    public CauldronColumn cauldron(int x, int z) {
+        int slot = slot(x, z);
+        CauldronColumn cached = cauldronColumns[slot];
+        if (cached != null && cached.x() == x && cached.z() == z) {
+            return cached;
+        }
+        Cauldrons.Cauldron cauldron = cauldronIn(Math.floorDiv(x, Cauldrons.CELL), Math.floorDiv(z, Cauldrons.CELL));
+        if (!cauldron.exists() || Math.hypot(x - cauldron.x(), z - cauldron.z()) > Cauldrons.foot() + 50) {
+            return CauldronColumn.NONE;
+        }
+        double noiseX = x + offsetX;
+        double noiseZ = z + offsetZ;
+        double ring = cauldron.ring(cauldron.along(x, z), cauldron.across(x, z), noiseX, noiseZ);
+        double share = cauldron.share(ring, noiseX, noiseZ);
+        if (share <= 0) {
+            return CauldronColumn.NONE;
+        }
+        CauldronColumn column = Cauldrons.column(cauldron, x, z, noiseX, noiseZ, ring, share, vanilla(x, z));
+        cauldronColumns[slot] = column;
+        return column;
+    }
+
+    private double vanilla(int x, int z) {
+        int left = x & ~3;
+        int back = z & ~3;
+        return mix((x - left) / 4.0, (z - back) / 4.0, vanillaNode(left, back), vanillaNode(left + 4, back),
+                vanillaNode(left, back + 4), vanillaNode(left + 4, back + 4));
+    }
+
+    private double vanillaNode(int x, int z) {
+        int slot = (x >> 2 & 63) | (z >> 2 & 63) << 6;
+        long key = key(x, z);
+        if (vanillaAt[slot] != key) {
+            vanillaNodes[slot] = 128 * depth.compute(new SinglePointContext(x, 0, z));
+            vanillaAt[slot] = key;
+        }
+        return vanillaNodes[slot];
+    }
+
+    private double cauldronShare(int x, int z) {
+        Cauldrons.Cauldron cauldron = cauldronIn(Math.floorDiv(x, Cauldrons.CELL), Math.floorDiv(z, Cauldrons.CELL));
+        if (!cauldron.exists() || Math.hypot(x - cauldron.x(), z - cauldron.z()) > Cauldrons.foot() + 50) {
+            return 0;
+        }
+        return cauldron.share(cauldron.ring(cauldron.along(x, z), cauldron.across(x, z), x + offsetX, z + offsetZ), x + offsetX, z + offsetZ);
+    }
+
+    /** The cauldron of a cell, if one of some places in its middle is broad, dry land without a river. */
+    private Cauldrons.Cauldron cauldronIn(int i, int j) {
+        int slot = (i & 3) | (j & 3) << 2;
+        Cauldrons.Cauldron cached = cauldrons[slot];
+        if (cached != null && cached.cellX() == i && cached.cellZ() == j) {
+            return cached;
+        }
+        Cauldrons.Cauldron found = Cauldrons.Cauldron.none(i, j);
+        int seed = seedOf(i, j);
+        for (int attempt = 0; attempt < 24 && !found.exists(); attempt++) {
+            int x = (int) ((i + 0.2 + 0.6 * LandNoise.random(seed, attempt, 81)) * Cauldrons.CELL);
+            int z = (int) ((j + 0.2 + 0.6 * LandNoise.random(seed, attempt, 82)) * Cauldrons.CELL);
+            found = cauldronAt(i, j, x, z, seed | 1);
+        }
+        cauldrons[slot] = found;
+        return found;
+    }
+
+    /** A mountain at this place, turned so that its way in starts on the lowest land around; none if no turn suits. */
+    private Cauldrons.Cauldron cauldronAt(int i, int j, int x, int z, int seed) {
+        Cauldrons.Cauldron best = Cauldrons.Cauldron.none(i, j);
+        if (!firm(x, z)) {
+            return best;
+        }
+        double lowest = 100;
+        for (int turn = 0; turn < 12; turn++) {
+            double outX = Math.cos(turn * Math.PI / 6);
+            double outZ = Math.sin(turn * Math.PI / 6);
+            Cauldrons.Cauldron turned = new Cauldrons.Cauldron(i, j, x, z, outX, outZ, seed);
+            double start = vanilla(turned.startX(), turned.startZ());
+            if (start < lowest && start > CliffColumn.SEA + 3 && firm(x, z, outX, outZ)) {
+                lowest = start;
+                best = turned;
+            }
+        }
+        return best;
+    }
+
+    private boolean firm(int x, int z, double outX, double outZ) {
+        for (int ring = 90; ring <= 180; ring += 90) {
+            for (int k = 0; k < 12; k++) {
+                double along = Math.cos(k * Math.PI / 6) * ring * 1.55;
+                double across = Math.sin(k * Math.PI / 6) * ring * 0.92;
+                if (!firm((int) (x + along * outX - across * outZ), (int) (z + along * outZ + across * outX))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Temperate land well away from the coast, from a river and from vanilla's own high mountains. */
+    private boolean firm(int x, int z) {
+        SinglePointContext here = new SinglePointContext(x, 0, z);
+        double warmth = temperature.compute(here);
+        return continents.compute(here) - SHORE > 0.24 && warmth > -0.6 && warmth < 0.35 && Math.abs(ridge(x, z)) > 0.05
+                && 128 * depth.compute(here) < 150;
+    }
+
+    /** Middle of the cauldrons around a place, for tests and tools. */
+    public List<BlockPos> cauldronsNear(int x, int z, int range) {
+        List<BlockPos> found = new ArrayList<>();
+        for (int i = Math.floorDiv(x - range, Cauldrons.CELL); i <= Math.floorDiv(x + range, Cauldrons.CELL); i++) {
+            for (int j = Math.floorDiv(z - range, Cauldrons.CELL); j <= Math.floorDiv(z + range, Cauldrons.CELL); j++) {
+                Cauldrons.Cauldron cauldron = cauldronIn(i, j);
+                if (cauldron.exists()) {
+                    found.add(BlockPos.containing(cauldron.x(), Cauldrons.LEVEL + 1, cauldron.z()));
+                }
+            }
+        }
+        return found;
+    }
+
+    /** Where the way into the cauldron around a place starts, outside at the foot of the mountain. */
+    public BlockPos wayIn(BlockPos middle) {
+        Cauldrons.Cauldron cauldron = cauldronIn(Math.floorDiv(middle.getX(), Cauldrons.CELL), Math.floorDiv(middle.getZ(), Cauldrons.CELL));
+        return new BlockPos(cauldron.startX(), (int) Math.floor(vanilla(cauldron.startX(), cauldron.startZ())), cauldron.startZ());
     }
 
     /** The ancient forest in this column. It keeps to where neither highlands nor gorges lie, and off vanilla's rivers. */

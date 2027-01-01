@@ -4,7 +4,8 @@
     "minecraft:plains",
     "minecraft:forest",
     "minecraft:birch_forest",
-    "minecraft:meadow"
+    "minecraft:meadow",
+    "wizards_and_beasts:hidden_valley"
   ],
   "spawners": {
     "type": "wizards_and_beasts:puffskein",

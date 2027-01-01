@@ -14,6 +14,11 @@ All notable changes to this project are documented in this file.
 - **Changed:** the portraits are redrawn. One that is knocked down drops as itself, not as a blank painting.
 - **Fixed:** walls of the Hogwarts, Hogsmeade, Diagon, Gringotts and Ministry stones join each other.
 
+### Mountain cauldrons (2027-01-01, prototype)
+
+- **Added:** in the world type Wizarding Landscapes, rare rings of snowy peaks around a hidden valley with a lake, entered on foot
+  through a cleft and over a rock fall, and the biomes Cauldron Mountain and Hidden Valley.
+
 ### Ancient forest (2027-01-01, prototype)
 
 - **Added:** in the world type Wizarding Landscapes, an ancient forest with trees up to 41 blocks high, roots to walk under, a brook

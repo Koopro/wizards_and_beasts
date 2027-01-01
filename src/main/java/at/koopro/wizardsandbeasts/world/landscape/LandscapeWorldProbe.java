@@ -171,7 +171,7 @@ public final class LandscapeWorldProbe {
         Landscape landscape = Landscape.of(level.getChunkSource().randomState().router().finalDensity());
         List<int[]> sites = new ArrayList<>();
         String at = System.getenv("WB_LANDSCAPE_AT");
-        if (at != null && !at.isEmpty() && !at.equals("isles") && !at.equals("glens") && !at.equals("gorges") && !at.equals("glades")) {
+        if (at != null && !at.isEmpty() && !at.equals("isles") && !at.equals("glens") && !at.equals("gorges") && !at.equals("glades") && !at.equals("cauldrons")) {
             for (String place : at.split(";")) {
                 String[] xz = place.split(",");
                 sites.add(new int[]{Integer.parseInt(xz[0]), Integer.parseInt(xz[1])});
@@ -201,6 +201,13 @@ public final class LandscapeWorldProbe {
             glades.sort(Comparator.comparingDouble(pos -> pos.distSqr(BlockPos.ZERO)));
             LOGGER.info("Landscape probe: {} glades of the ancient forest within {} blocks: {}", glades.size(), SCAN,
                     glades.stream().limit(12).map(pos -> pos.getX() + "," + pos.getY() + "," + pos.getZ()).toList());
+            List<BlockPos> cauldrons = landscape.cauldronsNear(0, 0, SCAN);
+            cauldrons.sort(Comparator.comparingDouble(pos -> pos.distSqr(BlockPos.ZERO)));
+            LOGGER.info("Landscape probe: {} cauldrons within {} blocks: {}", cauldrons.size(), SCAN,
+                    cauldrons.stream().map(pos -> pos.getX() + "," + pos.getZ() + " way in " + landscape.wayIn(pos).toShortString()).toList());
+            if ("cauldrons".equals(at)) {
+                cauldrons.forEach(pos -> sites.add(new int[]{pos.getX(), pos.getZ()}));
+            }
             if ("glades".equals(at)) {
                 glades.forEach(pos -> sites.add(new int[]{pos.getX(), pos.getZ()}));
             }

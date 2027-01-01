@@ -32,7 +32,8 @@ class WorldLorePlacementTest {
                 Set.of("minecraft:forest", "minecraft:dark_forest", "minecraft:flower_forest",
                         "wizards_and_beasts:ancient_forest"));
         assertBiomeSet("neoforge/biome_modifier/mallowsweet_patch.json",
-                Set.of("minecraft:meadow", "minecraft:plains", "minecraft:flower_forest"));
+                Set.of("minecraft:meadow", "minecraft:plains", "minecraft:flower_forest",
+                        "wizards_and_beasts:hidden_valley"));
         assertBiomeSet("neoforge/biome_modifier/devils_snare_patch.json",
                 Set.of("minecraft:dark_forest", "minecraft:swamp", "minecraft:mangrove_swamp",
                         "wizards_and_beasts:ancient_forest"));

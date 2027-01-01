@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.world.landscape.CauldronColumn;
 import at.koopro.wizardsandbeasts.world.landscape.CliffColumn;
 import at.koopro.wizardsandbeasts.world.landscape.ForestColumn;
 import at.koopro.wizardsandbeasts.world.landscape.GlenColumn;
@@ -65,6 +66,10 @@ public final class LandscapeTests {
         tests.add("landscape_biomes_agree_on_the_order_of_features",
                 "landscape: the biomes of the world type name their features in one common order, or no chunk would ever finish",
                 LandscapeTests::featuresHaveAnOrder);
+        tests.add("landscape_cauldrons_can_be_entered",
+                "landscape: in three seeds there are mountain cauldrons, a way on foot leads through the cleft into the valley, "
+                        + "and its lake stays in",
+                LandscapeTests::cauldronsCanBeEntered);
         tests.add("landscape_settings_follow_vanilla",
                 "landscape: the noise settings are vanilla's overworld with three functions wrapped and nothing else changed",
                 LandscapeTests::followsVanilla);
@@ -217,6 +222,69 @@ public final class LandscapeTests {
             check(helper, blocks > 500, () -> "seed " + seed + ": only " + blocks + " blocks of brook");
         }
         helper.succeed();
+    }
+
+    private static void cauldronsCanBeEntered(GameTestHelper helper) {
+        for (long seed : SEEDS) {
+            Landscape landscape = landscape(helper, SETTINGS, seed);
+            var cauldrons = landscape.cauldronsNear(0, 0, 5000);
+            check(helper, !cauldrons.isEmpty(), () -> "seed " + seed + ": no mountain cauldron within 5000 blocks");
+            for (BlockPos middle : cauldrons) {
+                int water = 0;
+                for (int x = middle.getX() - 130; x <= middle.getX() + 130; x++) {
+                    for (int z = middle.getZ() - 130; z <= middle.getZ() + 130; z++) {
+                        CauldronColumn column = landscape.cauldron(x, z);
+                        if (column.water() == 0) {
+                            continue;
+                        }
+                        water++;
+                        for (Direction way : Direction.Plane.HORIZONTAL) {
+                            CauldronColumn beside = landscape.cauldron(x + way.getStepX(), z + way.getStepZ());
+                            check(helper, beside.top() >= column.top(), () -> "seed " + seed + ": the valley's water runs out at "
+                                    + column.x() + " " + column.z() + ", beside it the ground is at " + beside.top());
+                        }
+                    }
+                }
+                int blocks = water;
+                check(helper, blocks > 700, () -> "seed " + seed + ": only " + blocks + " blocks of water at " + middle.toShortString());
+                BlockPos start = landscape.wayIn(middle);
+                int nearest = walk(landscape, start, middle);
+                check(helper, nearest < 20, () -> "seed " + seed + ": on foot from " + start.toShortString() + " one comes no nearer than "
+                        + nearest + " blocks to the valley at " + middle.toShortString());
+            }
+        }
+        helper.succeed();
+    }
+
+    /** How near one comes to a place on foot over the cauldron's ground, a block up or three down at a time. */
+    private static int walk(Landscape landscape, BlockPos start, BlockPos goal) {
+        ArrayDeque<BlockPos> open = new ArrayDeque<>();
+        Set<Long> seen = new HashSet<>();
+        // The foot runs out somewhere near the start, where the mountain owns the ground only in part.
+        for (int x = -40; x <= 40; x++) {
+            for (int z = -40; z <= 40; z++) {
+                CauldronColumn column = landscape.cauldron(start.getX() + x, start.getZ() + z);
+                if (column != CauldronColumn.NONE && column.share() < 0.25) {
+                    BlockPos at = new BlockPos(column.x(), (int) Math.floor(column.top()), column.z());
+                    open.add(at);
+                    seen.add(at.atY(0).asLong());
+                }
+            }
+        }
+        int nearest = Integer.MAX_VALUE;
+        while (!open.isEmpty()) {
+            BlockPos at = open.poll();
+            nearest = Math.min(nearest, (int) Math.hypot(at.getX() - goal.getX(), at.getZ() - goal.getZ()));
+            for (Direction way : Direction.Plane.HORIZONTAL) {
+                CauldronColumn next = landscape.cauldron(at.getX() + way.getStepX(), at.getZ() + way.getStepZ());
+                int top = (int) Math.floor(next.top());
+                if (next != CauldronColumn.NONE && top <= at.getY() + 1 && top >= at.getY() - 3
+                        && seen.add(new BlockPos(next.x(), 0, next.z()).asLong())) {
+                    open.add(new BlockPos(next.x(), top, next.z()));
+                }
+            }
+        }
+        return nearest;
     }
 
     private static void featuresHaveAnOrder(GameTestHelper helper) {

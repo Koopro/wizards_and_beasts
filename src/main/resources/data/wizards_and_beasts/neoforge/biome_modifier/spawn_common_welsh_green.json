@@ -4,6 +4,6 @@
     "wizards_and_beasts:highland_heath",
     "wizards_and_beasts:highland_pinewood",
     "wizards_and_beasts:gorge",
-    "wizards_and_beasts:gorge_woods", "minecraft:windswept_gravelly_hills", "minecraft:windswept_forest", "minecraft:jagged_peaks", "minecraft:stony_peaks" ],
+    "wizards_and_beasts:gorge_woods", "minecraft:windswept_gravelly_hills", "minecraft:windswept_forest", "minecraft:jagged_peaks", "minecraft:stony_peaks", "wizards_and_beasts:cauldron_mountain" ],
   "spawners": { "type": "wizards_and_beasts:common_welsh_green", "weight": 1, "minCount": 1, "maxCount": 1 }
 }
