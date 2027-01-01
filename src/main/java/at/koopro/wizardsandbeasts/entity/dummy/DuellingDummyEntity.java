@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
+import at.koopro.wizardsandbeasts.util.WandHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionHand;
@@ -493,7 +494,9 @@ public class DuellingDummyEntity extends Mob {
     @Override
     public InteractionResult interactAt(Player player, Vec3 hitVector, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
-        if (held.is(Items.NAME_TAG)) {
+        // A wand pointed at the dummy casts at it. It is only handed over crouching: at arm's length the first spell
+        // of a practice went into the dummy's hand, wand and all.
+        if (held.is(Items.NAME_TAG) || WandHelper.isWand(held) && !player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
         if (player.isSpectator()) {

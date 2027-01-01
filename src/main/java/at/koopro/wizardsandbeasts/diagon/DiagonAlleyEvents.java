@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -119,6 +120,7 @@ public final class DiagonAlleyEvents {
     static void onBreak(BlockEvent.BreakEvent event) {
         if (inPocket(event.getLevel()) && !event.getPlayer().isCreative()) {
             event.setCanceled(true);
+            refuse(event.getPlayer());
         }
     }
 
@@ -126,7 +128,15 @@ public final class DiagonAlleyEvents {
     static void onPlace(BlockEvent.EntityPlaceEvent event) {
         if (inPocket(event.getLevel()) && !(event.getEntity() instanceof Player player && player.isCreative())) {
             event.setCanceled(true);
+            if (event.getEntity() instanceof Player player) {
+                refuse(player);
+            }
         }
+    }
+
+    /** Somebody who sets down a crafting table and sees it vanish again is told why. */
+    private static void refuse(Player player) {
+        player.displayClientMessage(Component.translatable("diagon.wizards_and_beasts.not_yours_to_build"), true);
     }
 
     private static boolean inPocket(net.minecraft.world.level.LevelAccessor level) {

@@ -20,7 +20,9 @@ import at.koopro.wizardsandbeasts.spell.core.Proficiency;
 import at.koopro.wizardsandbeasts.spell.proficiency.SpellPractice;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -28,6 +30,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * What the Homework Planner lists, built from state the server already syncs: the next step of the Apprentice's Path
@@ -248,9 +251,18 @@ public final class QuestJournal {
         }
         view.goals().forEach(goal -> bars.add(new Bar(goal.text(), goal.progress(), goal.target())));
         long met = bars.stream().filter(b -> b.progress() >= b.target()).count();
+        MutableComponent body = Component.translatable(KEY + "goal.body", view.nextRank(), view.profession());
+        view.goals().stream().filter(goal -> !goal.met()).map(QuestJournal::where).flatMap(Optional::stream)
+                .forEach(where -> body.append("\n").append(where));
         return new Entry("rank", "galleon", view.nextRank(), Component.translatable(KEY + "status.met", met, bars.size()),
-                Tone.PLAIN, Component.translatable(KEY + "goal.body", view.nextRank(), view.profession()),
+                Tone.PLAIN, body,
                 List.copyOf(bars), null, PlannerOrder.NO_DATE,
                 PlannerOrder.key(PlannerOrder.Rank.HELD, false, PlannerOrder.NO_DATE));
+    }
+
+    /** Where a demand is met, for work whose name does not say: the words sit beside the name's own, as {@code .where}. */
+    private static Optional<Component> where(CareerView.GoalLine goal) {
+        return goal.text().getContents() instanceof TranslatableContents name && I18n.exists(name.getKey() + ".where")
+                ? Optional.of(Component.translatable(name.getKey() + ".where")) : Optional.empty();
     }
 }

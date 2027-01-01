@@ -3,6 +3,8 @@ package at.koopro.wizardsandbeasts.gametest;
 import at.koopro.wizardsandbeasts.bestiary.BestiaryDataHelper;
 import at.koopro.wizardsandbeasts.bestiary.DiscoveryTier;
 import at.koopro.wizardsandbeasts.entity.creature.GenericBeastEntity;
+import at.koopro.wizardsandbeasts.entity.dummy.DuellingDummyEntity;
+import at.koopro.wizardsandbeasts.util.WandHelper;
 import at.koopro.wizardsandbeasts.event.bestiary.BestiaryDiscoveryHandler;
 import at.koopro.wizardsandbeasts.currency.vault.PlayerVaultData;
 import at.koopro.wizardsandbeasts.heritage.data.PlayerProfessionData;
@@ -17,8 +19,10 @@ import at.koopro.wizardsandbeasts.heritage.Heritage;
 import at.koopro.wizardsandbeasts.heritage.HeritageAPI;
 import at.koopro.wizardsandbeasts.heritage.HeritageVariant;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
+import at.koopro.wizardsandbeasts.registry.WandItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModCreatures;
 import at.koopro.wizardsandbeasts.skill.SkillSystemAPI;
+import at.koopro.wizardsandbeasts.spell.cast.SpellExecutor;
 import at.koopro.wizardsandbeasts.spell.core.Proficiency;
 import at.koopro.wizardsandbeasts.spell.core.Spells;
 import at.koopro.wizardsandbeasts.spell.data.PlayerSpellData;
@@ -29,7 +33,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * The progression loop's rules in a live server (documentation/design/character/PROGRESSION_MAP.md): practice is spread over days, the
@@ -44,6 +53,12 @@ public final class ProgressionTests {
         tests.add("progression_practice_is_spread_over_days",
                 "progression: one spell takes a limited amount of practice a day; past it the cast teaches nothing",
                 ProgressionTests::practiceIsSpread);
+        tests.add("progression_a_beginner_practises_alohomora_on_wood",
+                "progression: a beginner opens a wooden trapdoor with Alohomora and it counts as practice; iron stays shut",
+                ProgressionTests::alohomoraOpensWoodForABeginner);
+        tests.add("progression_the_dummy_leaves_the_wand_in_the_hand",
+                "progression: a wand used on a duelling dummy at arm's length casts; crouching hands the wand over",
+                ProgressionTests::dummyLeavesTheWand);
         tests.add("progression_mastered_casts_at_full_strength",
                 "progression: a mastered spell casts at the ceiling and a proficient one at least at baseline, "
                         + "even from a save written before the curves agreed",
@@ -192,6 +207,55 @@ public final class ProgressionTests {
                     () -> "the spell grew past what a day's practice is worth: " + data.getSpellProficiency(spell));
             helper.succeed();
         } finally {
+            WizardTestSupport.retire(helper, wizard);
+        }
+    }
+
+    /** Every spell a beginner can learn must have something a beginner can practise it on. */
+    private static void alohomoraOpensWoodForABeginner(GameTestHelper helper) {
+        ServerPlayer wizard = player(helper, "DoorWizard");
+        BlockPos door = wizard.blockPosition().above(4);
+        var level = helper.getLevel();
+        try {
+            HeritageAPI.commit(wizard, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
+            var alohomora = Spells.byId("alohomora");
+            PlayerSpellData data = wizard.getData(ModAttachments.SPELL_DATA.get());
+            wizard.setXRot(-90.0f);
+            level.setBlockAndUpdate(door, Blocks.OAK_TRAPDOOR.defaultBlockState());
+            SpellExecutor.executeGeneric(alohomora, level, wizard, ItemStack.EMPTY);
+            WizardTestSupport.check(helper, level.getBlockState(door).getValue(BlockStateProperties.OPEN),
+                    () -> "a beginner's Alohomora left a wooden trapdoor shut");
+            WizardTestSupport.check(helper, data.getSuccessfulHits(alohomora.getId()) == 1,
+                    () -> "the opened door did not count as practice");
+
+            level.setBlockAndUpdate(door, Blocks.IRON_TRAPDOOR.defaultBlockState());
+            SpellExecutor.executeGeneric(alohomora, level, wizard, ItemStack.EMPTY);
+            WizardTestSupport.check(helper, !level.getBlockState(door).getValue(BlockStateProperties.OPEN),
+                    () -> "a beginner opened an iron lock");
+            helper.succeed();
+        } finally {
+            level.removeBlock(door, false);
+            WizardTestSupport.retire(helper, wizard);
+        }
+    }
+
+    private static void dummyLeavesTheWand(GameTestHelper helper) {
+        ServerPlayer wizard = player(helper, "DummyWizard");
+        var dummy = new DuellingDummyEntity(helper.getLevel(), wizard.getX() + 2, wizard.getY(), wizard.getZ());
+        try {
+            helper.getLevel().addFreshEntity(dummy);
+            Vec3 chest = new Vec3(0, 1.0, 0);
+            wizard.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(WandItemRegistry.WAND.get()));
+            WizardTestSupport.check(helper, !dummy.interactAt(wizard, chest, InteractionHand.MAIN_HAND).consumesAction()
+                            && WandHelper.isWand(wizard.getMainHandItem()),
+                    () -> "the dummy took the wand that was pointed at it");
+            wizard.setShiftKeyDown(true);
+            WizardTestSupport.check(helper, dummy.interactAt(wizard, chest, InteractionHand.MAIN_HAND).consumesAction()
+                            && WandHelper.isWand(dummy.getMainHandItem()),
+                    () -> "a crouching player could not hand the dummy a wand");
+            helper.succeed();
+        } finally {
+            dummy.discard();
             WizardTestSupport.retire(helper, wizard);
         }
     }

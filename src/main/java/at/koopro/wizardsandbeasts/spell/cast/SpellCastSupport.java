@@ -25,10 +25,13 @@ public final class SpellCastSupport {
         return 0;
     }
 
+    /**
+     * Wood gives way to a beginner: it is a first-year's charm, and the only thing it can be practised on. Asking for
+     * Proficient here asked for fifty opened doors before the first door would open.
+     */
     static boolean canUnlockTier(Proficiency proficiency, int tier) {
         return switch (tier) {
-            case 0 -> true;
-            case 1 -> proficiency == Proficiency.PROFICIENT || proficiency == Proficiency.MASTERED;
+            case 0, 1 -> true;
             default -> proficiency == Proficiency.MASTERED;
         };
     }

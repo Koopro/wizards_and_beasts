@@ -67,6 +67,9 @@ final class EducationTests {
         tests.add("education_newt_seat_and_elite_career",
                 "education: a N.E.W.T. needs an O.W.L. E, and an Auror needs N.E.W.T.s on top of O.W.L.s",
                 EducationTests::newtGatesEliteCareer);
+        tests.add("education_a_written_section_without_questions_says_why",
+                "education: a candidate who read and charted nothing is told why the paper has no questions",
+                EducationTests::unsetSectionsSayWhy);
         tests.add("education_gates_brews_and_capstones",
                 "education: Felix Felicis and a capstone wait for the N.E.W.T.; with O.W.L.s off nothing is gated",
                 EducationTests::gates);
@@ -294,6 +297,28 @@ final class EducationTests {
             check(helper, record(player).grades().get(OWLSubject.CHARMS) == OWLGrade.O,
                     () -> "the resit lost the Charms O: " + record(player).grades().get(OWLSubject.CHARMS));
             check(helper, record(player).sittings() == 2, () -> "sittings " + record(player).sittings());
+            helper.succeed();
+        } finally {
+            retire(helper, player);
+        }
+    }
+
+    private static void unsetSectionsSayWhy(GameTestHelper helper) {
+        requireOwls(helper);
+        ServerPlayer player = candidate(helper, "UnreadCandidate");
+        try {
+            desk(helper);
+            check(helper, ExamSittings.begin(player, Qualification.OWL, true) == null, () -> "the O.W.L. did not open");
+            EducationView.SittingView sheet = EducationService.view(player).sitting();
+            check(helper, sheet != null && sheet.questions().isEmpty(), () -> "questions were set on nothing read");
+            for (EducationView.PaperLine line : sheet.papers()) {
+                if (line.written()) {
+                    String expected = line.subject() == OWLSubject.ASTRONOMY
+                            ? "education.practical.uncharted" : "education.practical.unread";
+                    check(helper, line.practical().equals(expected),
+                            () -> line.subject() + " asks the candidate to " + line.practical());
+                }
+            }
             helper.succeed();
         } finally {
             retire(helper, player);

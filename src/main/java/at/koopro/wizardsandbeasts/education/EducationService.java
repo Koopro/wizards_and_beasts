@@ -111,8 +111,11 @@ public final class EducationService {
         List<EducationView.PaperLine> papers = new ArrayList<>();
         for (OWLSubject subject : sitting.papers()) {
             boolean written = ExamRules.practical(subject) == ExamRules.Practical.WRITTEN;
-            boolean done = written ? sitting.answered() : sitting.practicals().contains(subject);
-            papers.add(new EducationView.PaperLine(subject, ExamRules.practical(subject).translationKey(), written, done));
+            boolean unset = written && sitting.questions().stream().noneMatch(q -> q.subject() == subject);
+            boolean done = written ? sitting.answered() && !unset : sitting.practicals().contains(subject);
+            String task = !unset ? ExamRules.practical(subject).translationKey()
+                    : subject == OWLSubject.ASTRONOMY ? "education.practical.uncharted" : "education.practical.unread";
+            papers.add(new EducationView.PaperLine(subject, task, written, done));
         }
         List<EducationView.QuestionLine> questions = sitting.questions().stream()
                 .map(q -> new EducationView.QuestionLine(q.subject(),
