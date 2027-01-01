@@ -249,6 +249,7 @@ Wizarding World research with sources, and where the mod departs from it.
 | [`lore/LORE_RESEARCH.md`](lore/LORE_RESEARCH.md) | Lore research |
 | [`lore/LORE_VISUAL_REFERENCE.md`](lore/LORE_VISUAL_REFERENCE.md) | Lore visual reference |
 | [`lore/SPELL_CANON_AUDIT.md`](lore/SPELL_CANON_AUDIT.md) | Spell canon audit — Phase 0, read-only |
+| [`lore/STORYTELLING_PLACES.md`](lore/STORYTELLING_PLACES.md) | Storytelling places — what is canon, how they work, sources |
 
 ### Audits — [`audits/`](audits)
 
