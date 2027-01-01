@@ -602,6 +602,10 @@ public final class ClientPayloadHandlers {
                         at.koopro.wizardsandbeasts.network.trinket.PensieveOpenS2CPayload.class, pkt));
     }
 
+    public static void handleOldTrace(at.koopro.wizardsandbeasts.network.story.OldTraceS2CPayload pkt, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> at.koopro.wizardsandbeasts.client.story.OldTraceVfx.play(pkt));
+    }
+
     public static void handleErisedVision(at.koopro.wizardsandbeasts.artefact.erised.ErisedVisionS2CPayload pkt,
                                           IPayloadContext ctx) {
         // Reflection invoker, like the Pensieve: keeps the client-only ErisedScreen out of this common class.

@@ -236,6 +236,11 @@ public class ModBlocks {
             BLOCKS.registerBlock("portrait_hole", at.koopro.wizardsandbeasts.artefact.portrait.PortraitHoleBlock::new,
                     () -> BlockBehaviour.Properties.of().strength(-1.0f, 3600000.0f).noLootTable().noOcclusion()
                             .noCollision().forceSolidOn().pushReaction(PushReaction.BLOCK));
+    /** Hidden ink, old traces and the like at places with a past. No item: only templates place it. */
+    public static final DeferredBlock<at.koopro.wizardsandbeasts.world.story.StoryMarkBlock> STORY_MARK =
+            BLOCKS.registerBlock("story_mark", at.koopro.wizardsandbeasts.world.story.StoryMarkBlock::new,
+                    () -> BlockBehaviour.Properties.of().strength(-1.0f, 3600000.0f).noLootTable().noOcclusion()
+                            .noCollision().pushReaction(PushReaction.BLOCK));
     /** The stone a moving staircase turns about, in the middle of a landing. */
     public static final DeferredBlock<at.koopro.wizardsandbeasts.artefact.staircase.StaircasePivotBlock> STAIRCASE_PIVOT =
             BLOCKS.registerBlock("staircase_pivot", at.koopro.wizardsandbeasts.artefact.staircase.StaircasePivotBlock::new,

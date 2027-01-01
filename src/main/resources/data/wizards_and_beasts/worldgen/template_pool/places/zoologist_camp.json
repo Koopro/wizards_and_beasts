@@ -1,0 +1,16 @@
+{
+  "name": "wizards_and_beasts:places/zoologist_camp",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "wizards_and_beasts:cellar_pool_element",
+        "location": "wizards_and_beasts:places/zoologist_camp/a",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "ground": 3
+      }
+    }
+  ]
+}

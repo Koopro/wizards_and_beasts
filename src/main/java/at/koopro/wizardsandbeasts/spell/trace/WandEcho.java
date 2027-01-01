@@ -35,7 +35,8 @@ import java.util.List;
  *       and the Dark Mark).</li>
  *   <li><b>Appare Vestigium</b> ({@link #appareVestigium}) shows gold traces where magic the Ministry heard
  *       of was done nearby in the last few days (<i>The Crimes of Grindelwald</i>, Newt in Paris); for an
- *       Auror on a case it also files the scene, as Revelio does.</li>
+ *       Auror on a case it also files the scene, as Revelio does. At a place with a past it shows that past
+ *       ({@link at.koopro.wizardsandbeasts.world.story.StoryMarks#showTraces}).</li>
  * </ul>
  */
 @NullMarked
@@ -121,6 +122,7 @@ public final class WandEcho {
 
     public static boolean appareVestigium(ServerLevel level, ServerPlayer caster, Spell spell) {
         int filed = MinistryCasework.examine(caster);
+        boolean old = at.koopro.wizardsandbeasts.world.story.StoryMarks.showTraces(level, caster);
         MinistryCaseData data = MinistryCaseData.get(level.getServer());
         long now = MinistryTrace.now(level.getServer());
         List<Incident> traces = data.incidentsNear(level.dimension().identifier(), caster.blockPosition(),
@@ -129,6 +131,10 @@ public final class WandEcho {
             Vec3 p = incident.pos().getCenter();
             level.sendParticles(at.koopro.wizardsandbeasts.particle.MagicMotes.gold(), p.x, p.y + 0.5, p.z,
                     40, 0.3, 0.9, 0.3, 0.005);
+        }
+        if (traces.isEmpty() && old) {
+            PlayerFeedback.actionBar(caster, Component.translatable("spell.wizards_and_beasts.appare_vestigium.old"));
+            return true;
         }
         if (traces.isEmpty()) {
             PlayerFeedback.actionBar(caster, Component.translatable("spell.wizards_and_beasts.appare_vestigium.nothing"));

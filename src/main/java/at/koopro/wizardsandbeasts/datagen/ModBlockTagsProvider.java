@@ -144,7 +144,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.SILVER_CAULDRON.get(), ModBlocks.GOLD_CAULDRON.get(), ModBlocks.IMPORTED_CAULDRON.get(),
                 ModBlocks.SELF_STIRRING_CAULDRON.get(), ModBlocks.COLLAPSIBLE_CAULDRON.get(),
                 ModBlocks.POTION_BURNER.get(), ModBlocks.SPELL_TEACHER.get(), ModBlocks.STAIRCASE_PIVOT.get(),
-                ModBlocks.PORTRAIT_HOLE.get());
+                ModBlocks.PORTRAIT_HOLE.get(), ModBlocks.STORY_MARK.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.STAIRCASE_PIVOT.get());
 
         tag(ModuleTags.blocks(Module.FLOO_NETWORK)).add(

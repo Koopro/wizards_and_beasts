@@ -1,0 +1,16 @@
+{
+  "name": "wizards_and_beasts:places/full_moon_cottage",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "wizards_and_beasts:cellar_pool_element",
+        "location": "wizards_and_beasts:places/full_moon_cottage/a",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "ground": 6
+      }
+    }
+  ]
+}

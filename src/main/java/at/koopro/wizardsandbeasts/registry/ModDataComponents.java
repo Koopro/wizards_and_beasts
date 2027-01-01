@@ -45,6 +45,15 @@ public class ModDataComponents {
                             .networkSynchronized(at.koopro.wizardsandbeasts.treasure.TreasureArtefact.STREAM_CODEC)
                             .build());
 
+    /** Pages of a written book in invisible ink, until Aparecium brings them out (world/story/). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.List<net.minecraft.network.chat.Component>>> HIDDEN_INK =
+            DATA_COMPONENTS.register("hidden_ink", () ->
+                    DataComponentType.<java.util.List<net.minecraft.network.chat.Component>>builder()
+                            .persistent(net.minecraft.network.chat.ComponentSerialization.CODEC.listOf(1, 16))
+                            .networkSynchronized(net.minecraft.network.chat.ComponentSerialization.STREAM_CODEC
+                                    .apply(net.minecraft.network.codec.ByteBufCodecs.list(16)))
+                            .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<WandWood>> WAND_WOOD =
             DATA_COMPONENTS.register("wand_wood_legacy", () ->
                     DataComponentType.<WandWood>builder()

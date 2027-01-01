@@ -1,0 +1,32 @@
+{
+  "_comment": "Houses and camps somebody left behind (documentation/lore/STORYTELLING_PLACES.md). One set for all four, so that two near each other are rarely the same story.",
+  "structures": [
+    {
+      "structure": "wizards_and_beasts:full_moon_cottage",
+      "weight": 6
+    },
+    {
+      "structure": "wizards_and_beasts:shut_up_house",
+      "weight": 5
+    },
+    {
+      "structure": "wizards_and_beasts:hidden_room_farm",
+      "weight": 5
+    },
+    {
+      "structure": "wizards_and_beasts:zoologist_camp",
+      "weight": 4
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 195506174,
+    "spacing": 36,
+    "separation": 14,
+    "spread_type": "linear",
+    "exclusion_zone": {
+      "other_set": "wizards_and_beasts:hogsmeade",
+      "chunk_count": 10
+    }
+  }
+}

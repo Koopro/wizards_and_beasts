@@ -8,6 +8,7 @@ import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.registry.ModCreatures;
 import at.koopro.wizardsandbeasts.spell.proficiency.SpellProficiencyTracker;
 import at.koopro.wizardsandbeasts.util.PlayerScopedState;
+import at.koopro.wizardsandbeasts.world.story.StoryMarks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -65,8 +66,19 @@ public final class BoggartHaunts {
         // A sneaking click places what is held; it does not open anything.
         boolean opens = !player.isSecondaryUseActive() || event.getItemStack().isEmpty();
         if (!opens || !player.gameMode().isSurvival() || level.getDifficulty() == Difficulty.PEACEFUL
-                || !ModuleManager.isEnabled(Module.CREATURES)
-                || !level.getBlockState(event.getPos()).is(HAUNTS) || !suits(level, event.getPos())
+                || !ModuleManager.isEnabled(Module.CREATURES)) {
+            return;
+        }
+        // One that was always here (an abandoned house, world.story) comes out whatever the day, and only once.
+        if (StoryMarks.boggartKept(level, event.getPos())) {
+            if (comeOut(player, level, event.getPos(), event.getFace() == null ? Direction.UP : event.getFace()) != null) {
+                StoryMarks.boggartLeft(level, event.getPos());
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
+            }
+            return;
+        }
+        if (!level.getBlockState(event.getPos()).is(HAUNTS) || !suits(level, event.getPos())
                 || !SignatureRules.boggartHides(level.getSeed(), event.getPos().asLong(), SpellProficiencyTracker.today(player))) {
             return;
         }
@@ -95,6 +107,10 @@ public final class BoggartHaunts {
         if (last != null && last == today) {
             return null;
         }
+        return comeOut(player, level, pos, face);
+    }
+
+    private static @Nullable GenericBeastEntity comeOut(ServerPlayer player, ServerLevel level, BlockPos pos, Direction face) {
         var type = ModCreatures.ENTITIES.get("boggart");
         GenericBeastEntity boggart = type == null ? null : type.get().create(level, EntitySpawnReason.TRIGGERED);
         if (boggart == null) {
@@ -109,7 +125,7 @@ public final class BoggartHaunts {
             if (!level.addFreshEntity(boggart)) {
                 return null;
             }
-            LAST_FOUND.put(player, today);
+            LAST_FOUND.put(player, SpellProficiencyTracker.today(player));
             level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1.0f, 0.6f);
             PlayerFeedback.actionBar(player, Component.translatable("creature.wizards_and_beasts.boggart.from_chest"));
             return boggart;
