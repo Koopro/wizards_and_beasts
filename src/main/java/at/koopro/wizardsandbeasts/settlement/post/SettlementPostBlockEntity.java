@@ -25,6 +25,7 @@ import at.koopro.wizardsandbeasts.settlement.SettlementDiscovery;
 import at.koopro.wizardsandbeasts.settlement.npc.NpcRole;
 import at.koopro.wizardsandbeasts.settlement.npc.NpcRoles;
 import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
+import at.koopro.wizardsandbeasts.diagon.PassageDoorBlock;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -35,9 +36,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -46,6 +50,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -67,6 +72,10 @@ public class SettlementPostBlockEntity extends BlockEntity {
     private static final TagKey<Structure> SETTLEMENTS = TagKey.create(Registries.STRUCTURE,
             Identifier.fromNamespaceAndPath(at.koopro.wizardsandbeasts.WizardsAndBeastsMod.MODID, "settlement"));
     private static final int LOOK_TICKS = 20;
+    /** Nobody has a door shut on them from this near. */
+    private static final double IN_THE_DOOR = 1.0;
+    /** From this near a player may be on the way in: they open a door from a few steps off. */
+    private static final double AT_THE_DOOR = 4.0;
     /** How close a player must be to see someone jump home, or to have reached the place. */
     private static final double WATCH_RANGE = 32.0;
     private static final double ARRIVAL_RANGE = 16.0;
@@ -90,6 +99,8 @@ public class SettlementPostBlockEntity extends BlockEntity {
     private static final int LOCK_TICKS = 30;
 
     private ShopRoom room = ShopRoom.NONE;
+    /** The doors of a house without hours, looked up once a night; null by day. */
+    private @Nullable List<BlockPos> nightDoors;
     /** Whether the shop floor was last seen open; null before the first look. */
     private @Nullable Boolean shown;
     private boolean staffed;
@@ -268,6 +279,9 @@ public class SettlementPostBlockEntity extends BlockEntity {
             arrivals(level, ref, pos);
             return;
         }
+        if (definition.hours().isEmpty()) {
+            shutForTheNight(level, pos, person);
+        }
         switch (PostRules.decide(post.status(), person != null, distance, watched, looks,
                 post.due(level.getGameTime(), level.getDayTime()))) {
             case SPAWN -> spawn(level, pos, ref, post, definition, pos.above());
@@ -275,6 +289,31 @@ public class SettlementPostBlockEntity extends BlockEntity {
             case NOTHING -> { }
         }
         arrivals(level, ref, pos);
+    }
+
+    /**
+     * A house that never closes, like the inn, still keeps the night out: a door left standing open is pulled to once
+     * nobody is in it or about to come through. It is not locked. Whoever sleeps upstairs would otherwise wake to what walked in.
+     */
+    private void shutForTheNight(ServerLevel level, BlockPos pos, @Nullable Entity person) {
+        if (!level.isDarkOutside()) {
+            nightDoors = null;
+            return;
+        }
+        if (person == null) {
+            return;
+        }
+        if (nightDoors == null) {
+            nightDoors = ShopRoom.read(level, pos).doors();
+        }
+        for (BlockPos at : nightDoors) {
+            BlockState state = level.getBlockState(at);
+            if (state.getBlock() instanceof DoorBlock door && !(door instanceof PassageDoorBlock) && state.getValue(DoorBlock.OPEN)
+                    && level.getEntitiesOfClass(LivingEntity.class, new AABB(at).inflate(IN_THE_DOOR)).isEmpty()
+                    && level.getEntitiesOfClass(Player.class, new AABB(at).inflate(AT_THE_DOOR), EntitySelector.NO_SPECTATORS).isEmpty()) {
+                door.setOpen(person, level, state, at, false);
+            }
+        }
     }
 
     private static void arrivals(ServerLevel level, PostRef ref, BlockPos pos) {

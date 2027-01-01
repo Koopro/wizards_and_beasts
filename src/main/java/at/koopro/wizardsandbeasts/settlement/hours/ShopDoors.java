@@ -96,9 +96,15 @@ public final class ShopDoors {
         }
     }
 
+    /**
+     * The shut panel stands at the street's edge of the door's block, so someone pressed against it from within is a
+     * little past the middle of the block, and someone in the street is past the edge. This lies between the two.
+     */
+    private static final double PANEL = 0.4;
+
     /** Whether {@code player} stands on the street's side of the door. */
     private static boolean outside(Player player, BlockPos door, BlockState state) {
         Direction out = state.getValue(DoorBlock.FACING).getOpposite();
-        return (player.getX() - door.getX() - 0.5) * out.getStepX() + (player.getZ() - door.getZ() - 0.5) * out.getStepZ() > 0.0;
+        return (player.getX() - door.getX() - 0.5) * out.getStepX() + (player.getZ() - door.getZ() - 0.5) * out.getStepZ() > PANEL;
     }
 }

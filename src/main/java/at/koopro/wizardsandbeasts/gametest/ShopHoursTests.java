@@ -13,6 +13,7 @@ import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
 import at.koopro.wizardsandbeasts.settlement.post.SettlementPostBlockEntity;
 import at.koopro.wizardsandbeasts.settlement.street.StreetPeople;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -69,10 +70,18 @@ final class ShopHoursTests {
         tests.addAlone("shop_hours_a_street_changes_through_its_shops",
                 "shop hours: with a player watching, somebody whose day is over goes home by way of a shop and another comes out of one",
                 ShopHoursTests::changeOfPeople, LONG * 2);
+        tests.addAlone("shop_hours_the_inn_shuts_its_door_at_night",
+                "shop hours: the inn never closes, but a door left open is pulled to after dark, and stays open by day",
+                ShopHoursTests::nightAtTheInn, LONG);
     }
 
     /** A street's template in the sky, its people unmade and its clock put back when the scenario ends. */
     private static Map<BlockPos, SettlementPostBlockEntity> street(GameTestHelper helper, String name) {
+        return street(helper, name, true);
+    }
+
+    /** @param kept whether the posts that keep hours are wanted, or those that never close */
+    private static Map<BlockPos, SettlementPostBlockEntity> street(GameTestHelper helper, String name, boolean kept) {
         WizardDuelTests.lease(helper, Module.SETTLEMENTS);
         ServerLevel level = helper.getLevel();
         long day = level.getDayTime();
@@ -94,7 +103,7 @@ final class ShopHoursTests {
         setClock(level, NOON);
         template.placeInWorld(level, origin, origin, settings, level.getRandom(), 2);
         BlockPos.betweenClosedStream(box).forEach(pos -> {
-            if (level.getBlockEntity(pos) instanceof SettlementPostBlockEntity post && hours(post) != null) {
+            if (level.getBlockEntity(pos) instanceof SettlementPostBlockEntity post && kept == (hours(post) != null)) {
                 SettlementData.get(level).forget(SettlementData.siteKey(level, new ChunkPos(pos)));
                 posts.put(pos.immutable(), post);
             }
@@ -123,6 +132,51 @@ final class ShopHoursTests {
             check(helper, wrong.isEmpty(), () -> String.join("; ", wrong));
             helper.succeed();
         });
+    }
+
+    private static void nightAtTheInn(GameTestHelper helper) {
+        Map<BlockPos, SettlementPostBlockEntity> posts = street(helper, "diagon_alley/leaky_cauldron/a", false);
+        ServerLevel level = helper.getLevel();
+        check(helper, !posts.isEmpty(), () -> "nobody keeps the inn");
+        List<BlockPos> doors = new ArrayList<>();
+        ServerPlayer guest = WizardTestSupport.placeMockPlayer(helper, "late_guest");
+        helper.runAfterDelay(5, () -> {
+            posts.forEach((pos, post) -> {
+                post.lookLoaded(level, pos);
+                for (BlockPos door : ShopRoom.read(level, pos).doors()) {
+                    if (level.getBlockState(door).is(Blocks.DARK_OAK_DOOR) && !doors.contains(door)) {
+                        doors.add(door);
+                    }
+                }
+            });
+            check(helper, !doors.isEmpty(), () -> "the inn has no front door");
+            doors.forEach(door -> open(level, door));
+            posts.forEach((pos, post) -> post.lookLoaded(level, pos));
+            check(helper, doors.stream().allMatch(door -> isOpen(level, door)), () -> "a door was shut by day");
+            // at the door before dark: the post looks by itself once a second
+            BlockPos front = doors.getFirst();
+            guest.teleportTo(front.getX() + 0.5, front.getY(), front.getZ() + 3.5);
+            setClock(level, NIGHT);
+        });
+        helper.runAfterDelay(20, () -> {
+            BlockPos front = doors.getFirst();
+            posts.forEach((pos, post) -> post.lookLoaded(level, pos));
+            check(helper, isOpen(level, front), () -> "the door was shut in the face of a guest three steps away");
+            guest.teleportTo(front.getX() + 0.5, front.getY() + 40.0, front.getZ() + 0.5);
+            posts.forEach((pos, post) -> post.lookLoaded(level, pos));
+            check(helper, doors.stream().noneMatch(door -> isOpen(level, door)), () -> "a door stands open at night");
+            check(helper, posts.values().stream().noneMatch(SettlementPostBlockEntity::shut), () -> "the inn is locked");
+            helper.succeed();
+        });
+    }
+
+    private static void open(ServerLevel level, BlockPos door) {
+        BlockState state = level.getBlockState(door);
+        ((DoorBlock) state.getBlock()).setOpen(null, level, state, door, true);
+    }
+
+    private static boolean isOpen(ServerLevel level, BlockPos door) {
+        return level.getBlockState(door).getValue(DoorBlock.OPEN);
     }
 
     private static List<String> faults(ServerLevel level, SettlementPostBlockEntity post) {
@@ -197,6 +251,15 @@ final class ShopHoursTests {
                 .thenExecute(() -> {
                     check(helper, lit(level, shop) == 0, () -> lit(level, shop) + " lamps still burn in the shut shop");
                     check(helper, !level.getBlockState(door[0]).getValue(DoorBlock.OPEN), () -> "the door was left open");
+                    // Someone still inside walks up against the shut door, which puts them just past the middle of its block.
+                    Vec3 street = player.position();
+                    Direction out = level.getBlockState(door[0]).getValue(DoorBlock.FACING).getOpposite();
+                    Vec3 within = Vec3.atBottomCenterOf(door[0]).relative(out, 0.0125);
+                    player.teleportTo(within.x, within.y, within.z);
+                    use(player, level, door[0]);
+                    check(helper, level.getBlockState(door[0]).getValue(DoorBlock.OPEN), () -> "a customer is locked in the shut shop");
+                    use(player, level, door[0]);
+                    player.teleportTo(street.x, street.y, street.z);
                     use(player, level, door[0]);
                     check(helper, !level.getBlockState(door[0]).getValue(DoorBlock.OPEN), () -> "a locked door opened to the first knock");
                     use(player, level, door[0]);

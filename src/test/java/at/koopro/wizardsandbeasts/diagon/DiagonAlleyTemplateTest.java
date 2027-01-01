@@ -173,20 +173,8 @@ class DiagonAlleyTemplateTest {
     /** Tom stands behind his bar: a counter in front of him, no gap to stroll out by, and room to stand. */
     @Test
     void theLandlordStandsBehindHisBar() throws IOException {
-        CompoundTag root = NbtIo.readCompressed(DATA.resolve("structure/diagon_alley/leaky_cauldron/a.nbt"), NbtAccounter.unlimitedHeap());
-        ListTag palette = root.getListOrEmpty("palette");
-        Map<Cell, String> pub = new HashMap<>();
-        Cell post = null;
-        for (Tag tag : root.getListOrEmpty("blocks")) {
-            CompoundTag block = (CompoundTag) tag;
-            List<Integer> pos = block.getListOrEmpty("pos").stream().map(t -> t.asInt().orElseThrow()).toList();
-            Cell cell = new Cell(pos.get(0), pos.get(1), pos.get(2));
-            String name = palette.getCompoundOrEmpty(block.getIntOr("state", -1)).getStringOr("Name", "");
-            pub.put(cell, name);
-            if (name.endsWith("settlement_post")) {
-                post = cell;
-            }
-        }
+        Map<Cell, String> pub = pub();
+        Cell post = pub.keySet().stream().filter(cell -> pub.get(cell).endsWith("settlement_post")).findFirst().orElse(null);
         assertTrue(post != null, "the pub has no landlord");
         Set<Cell> behind = new HashSet<>(Set.of(post.plus(0, 1, 0)));
         Deque<Cell> queue = new ArrayDeque<>(behind);
@@ -202,5 +190,52 @@ class DiagonAlleyTemplateTest {
         }
         assertTrue(behind.size() >= 4, "no room behind the bar: " + behind);
         assertTrue(pub.get(post.plus(1, 1, 0)).endsWith("_planks"), "no counter in front of the landlord");
+    }
+
+    /** A guest gets from the street door to the beds upstairs on foot: no chair to climb over, no table in the way. */
+    @Test
+    void aGuestCanWalkUpToTheBeds() throws IOException {
+        Map<Cell, String> pub = pub();
+        Cell door = pub.keySet().stream().filter(cell -> cell.y() == 1 && cell.z() > 8 && pub.get(cell).endsWith("dark_oak_door"))
+                .findFirst().orElseThrow();
+        Set<Cell> seen = new HashSet<>(Set.of(door));
+        Deque<Cell> queue = new ArrayDeque<>(seen);
+        while (!queue.isEmpty()) {
+            Cell at = queue.poll();
+            for (int[] step : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                for (int dy = -1; dy <= 1; dy++) {
+                    Cell to = at.plus(step[0], dy, step[1]);
+                    String floor = pub.getOrDefault(to.plus(0, -1, 0), "minecraft:air");
+                    boolean holds = floor.endsWith("_planks") || floor.endsWith("_log") || floor.endsWith("_stairs");
+                    // one block up is a step only by a stair
+                    boolean climbs = dy < 1 || floor.endsWith("_stairs");
+                    if (holds && climbs && passes(pub, to) && passes(pub, to.plus(0, 1, 0)) && seen.add(to)) {
+                        queue.add(to);
+                    }
+                }
+            }
+        }
+        List<Cell> beds = pub.keySet().stream().filter(cell -> cell.y() == 5 && pub.get(cell).endsWith("_bed")).toList();
+        assertTrue(!beds.isEmpty(), "no bed on the gallery");
+        assertTrue(beds.stream().anyMatch(bed -> seen.contains(bed.plus(1, 0, 0)) || seen.contains(bed.plus(0, 0, 1))),
+                "nobody can walk to the beds on the gallery");
+    }
+
+    private static boolean passes(Map<Cell, String> pub, Cell cell) {
+        String name = pub.getOrDefault(cell, "minecraft:air");
+        return name.equals("minecraft:air") || name.endsWith("_door") || name.endsWith("hanging_roots") || name.endsWith(":ladder");
+    }
+
+    private static Map<Cell, String> pub() throws IOException {
+        CompoundTag root = NbtIo.readCompressed(DATA.resolve("structure/diagon_alley/leaky_cauldron/a.nbt"), NbtAccounter.unlimitedHeap());
+        ListTag palette = root.getListOrEmpty("palette");
+        Map<Cell, String> pub = new HashMap<>();
+        for (Tag tag : root.getListOrEmpty("blocks")) {
+            CompoundTag block = (CompoundTag) tag;
+            List<Integer> pos = block.getListOrEmpty("pos").stream().map(t -> t.asInt().orElseThrow()).toList();
+            pub.put(new Cell(pos.get(0), pos.get(1), pos.get(2)),
+                    palette.getCompoundOrEmpty(block.getIntOr("state", -1)).getStringOr("Name", ""));
+        }
+        return pub;
     }
 }
