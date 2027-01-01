@@ -80,10 +80,11 @@ public final class FlooHearths {
     public static @Nullable BlockPos arrivalSpot(ServerLevel level, BlockPos gratePos) {
         level.getChunk(gratePos);
         FlooGrateBlockEntity grate = grate(level, gratePos);
-        if (grate == null || !grate.formed()) {
+        // Looked at now: a hearth nobody has been near since it was generated has not checked its own build yet.
+        if (grate == null || !grate.recheck(level, level.getBlockState(gratePos))) {
             return null;
         }
-        BlockPos spot = gratePos.relative(grate.getBlockState().getValue(FlooGrateBlock.FACING));
+        BlockPos spot = gratePos.relative(level.getBlockState(gratePos).getValue(FlooGrateBlock.FACING));
         if (spot.getY() < level.getMinY() || spot.getY() + 1 > level.getMaxY()) {
             return null;
         }

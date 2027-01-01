@@ -90,21 +90,26 @@ public final class DiagonAlleyEvents {
     }
 
     public static void syncHearth(ServerLevel level, BlockPos hearth) {
+        syncHearth(level, hearth, ADDRESS);
+    }
+
+    /** Keeps a hearth the world itself built on the network under {@code address}, a landmark nobody owns. */
+    public static void syncHearth(ServerLevel level, BlockPos hearth, String address) {
         FlooNetworkManager network = FlooNetworkManager.get(level);
         var dimension = level.dimension().identifier();
         var entry = network.findByPos(dimension, hearth);
         if (entry == null) {
-            var result = network.register(ADDRESS, dimension, hearth, true, Optional.empty());
+            var result = network.register(address, dimension, hearth, true, Optional.empty());
             if (result != FlooNetworkManager.RegisterResult.REGISTERED) {
-                LOGGER.warn("Diagon Alley: could not register hearth at {} ({})", hearth, result);
+                LOGGER.warn("Could not register the hearth of {} at {} ({})", address, hearth, result);
             }
             entry = network.findByPos(dimension, hearth);
         }
         // A conflicting address belongs to a different position. Never mirror that address here.
         if (level.getBlockEntity(hearth) instanceof at.koopro.wizardsandbeasts.block.floo.FlooGrateBlockEntity grate) {
-            String address = entry == null ? "" : entry.networkAddress();
+            String known = entry == null ? "" : entry.networkAddress();
             boolean enabled = entry != null && entry.isEnabled();
-            if (!address.equals(grate.getNetworkAddress())) grate.setNetworkAddress(address);
+            if (!known.equals(grate.getNetworkAddress())) grate.setNetworkAddress(known);
             if (grate.isEnabled() != enabled) grate.setEnabled(enabled);
             if (grate.isRegistered() != (entry != null)) grate.setRegistered(entry != null);
         }

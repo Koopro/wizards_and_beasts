@@ -18,6 +18,10 @@ All notable changes to this project are documented in this file.
 - **Fixed:** a cauldron that waits for another heat says which, and a burner turned up all the way says how to turn it down.
 - **Fixed:** the stairs to the beds in the Leaky Cauldron had a chair in front of them and no top step, and an armchair closed the gallery; in new pubs the way is free.
 - **Changed:** the field study step says how long, from how near and where to look for a first creature.
+- **Added:** the Three Broomsticks is on the Floo Network. Once somebody has come near the village, "Hogsmeade" is listed at every connected fire. Its hearth is wide enough to step into, in existing villages too, unless a player has built there.
+- **Fixed:** the hearth of a Leaky Cauldron that was generated turned was no finished hearth, so the Floo did not work there. Existing pubs mend themselves.
+- **Fixed:** the green fire no longer turns ordinary, and burns you, while you stand in it choosing an address.
+- **Fixed:** the Floo window no longer starts afresh every three seconds while you stand in the fire; it kept losing what you had typed or chosen.
 - **Fixed:** shopkeepers no longer climb onto their counter and stick there when they open in the morning; Mr Borgin, whose counter has no gap, Apparates behind it.
 - **Fixed:** sneak sinks a broom, as the handbook says, and sets you down near the ground. It used to throw you off at any height.
 - **Fixed:** a beginner's Alohomora opens wooden doors, gates and trapdoors, so the spell can be practised at all. Iron still asks for mastery.

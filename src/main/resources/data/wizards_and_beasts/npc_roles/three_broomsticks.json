@@ -13,6 +13,11 @@
   ],
   "topics": [
     {
+      "id": "fire",
+      "label": "npc.wizards_and_beasts.three_broomsticks.topic.fire",
+      "reply": "npc.wizards_and_beasts.three_broomsticks.reply.fire"
+    },
+    {
       "id": "butterbeer",
       "label": "npc.wizards_and_beasts.three_broomsticks.topic.butterbeer",
       "reply": "npc.wizards_and_beasts.three_broomsticks.reply.butterbeer"

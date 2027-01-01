@@ -23,6 +23,7 @@ import at.koopro.wizardsandbeasts.registry.ModBlockEntities;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
 import at.koopro.wizardsandbeasts.settlement.PostRef;
 import at.koopro.wizardsandbeasts.settlement.SettlementData;
+import at.koopro.wizardsandbeasts.settlement.VillageHearth;
 import at.koopro.wizardsandbeasts.settlement.SettlementDiscovery;
 import at.koopro.wizardsandbeasts.settlement.npc.NpcRole;
 import at.koopro.wizardsandbeasts.settlement.npc.NpcRoles;
@@ -107,6 +108,8 @@ public class SettlementPostBlockEntity extends BlockEntity {
     private ShopRoom room = ShopRoom.NONE;
     /** The doors of a house without hours, looked up once a night; null by day. */
     private @Nullable List<BlockPos> nightDoors;
+    /** Whether the inn's hearth has been seen to since this was loaded. */
+    private boolean hearthSeen;
     /** Whether the shop floor was last seen open; null before the first look. */
     private @Nullable Boolean shown;
     private boolean staffed;
@@ -254,6 +257,9 @@ public class SettlementPostBlockEntity extends BlockEntity {
             // What is not loaded cannot be judged. Starts the count again: lost means lost in plain view.
             looks = 0;
             return;
+        }
+        if (!hearthSeen && role.equals(VillageHearth.LANDLADY)) {
+            hearthSeen = VillageHearth.look(level, pos);
         }
         lookLoaded(level, pos);
     }

@@ -113,6 +113,17 @@ public class FlooGrateBlock extends BaseEntityBlock {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
+    /** Turns with the building it is generated in. */
+    @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
@@ -150,9 +161,12 @@ public class FlooGrateBlock extends BaseEntityBlock {
 
     // ── the ritual at the grate (P3) ───────────────────────────────────────
 
-    /** How long before the same player is offered the destination list again. */
-    private static final int REOFFER_COOLDOWN_TICKS = 60;
-    private static final PlayerScopedState<Long> LAST_OFFER = PlayerScopedState.create("floo_grate_offer");
+    /** How long somebody who has just arrived is not offered the destination list. */
+    private static final int ARRIVAL_QUIET_TICKS = 60;
+    /** How long a player must have been out of the fire for the list to open again when they step in. */
+    private static final int STEPPED_OUT_TICKS = 20;
+    /** The game time until which a player is not offered the list; standing in the fire keeps pushing it on. */
+    private static final PlayerScopedState<Long> QUIET_UNTIL = PlayerScopedState.create("floo_grate_offer");
     /** A douse is armed by the first crouch-click and done by a second within five seconds. */
     private static final int DOUSE_CONFIRM_TICKS = 100;
     private static final PlayerScopedState<Long> DOUSE_ARMED = PlayerScopedState.create("floo_douse_confirm");
@@ -412,7 +426,6 @@ public class FlooGrateBlock extends BaseEntityBlock {
                     true, false, false));
             if (entity instanceof ServerPlayer player && offerDue(player, level.getGameTime())
                     && level.getBlockEntity(pos) instanceof FlooGrateBlockEntity grate && grate.formed()) {
-                LAST_OFFER.put(player.getUUID(), level.getGameTime());
                 if (!grate.isRegistered()) {
                     say(player, "floo.wizards_and_beasts.fail.unregistered");
                 } else if (!grate.isEnabled()) {
@@ -427,14 +440,19 @@ public class FlooGrateBlock extends BaseEntityBlock {
         }
     }
 
+    /**
+     * Whether this player has just stepped into the fire. The list opens once each time: sent again while they stand
+     * there, it would replace the open window and throw away the address they are typing.
+     */
     private static boolean offerDue(ServerPlayer player, long now) {
-        Long last = LAST_OFFER.get(player.getUUID());
-        return last == null || now - last >= REOFFER_COOLDOWN_TICKS;
+        Long until = QUIET_UNTIL.get(player.getUUID());
+        QUIET_UNTIL.put(player.getUUID(), Math.max(until == null ? 0L : until, now + STEPPED_OUT_TICKS));
+        return until == null || now >= until;
     }
 
     /** Called on arrival, so the list does not reopen in the face of somebody who has just come out of this fire. */
     public static void suppressOfferFor(UUID playerId, long now) {
-        LAST_OFFER.put(playerId, now);
+        QUIET_UNTIL.put(playerId, now + ARRIVAL_QUIET_TICKS);
     }
 
     /** The grate gone (mined, blown up, pushed): its address goes with it and nobody leaves from it. */

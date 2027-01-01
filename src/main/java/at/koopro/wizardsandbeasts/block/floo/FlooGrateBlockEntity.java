@@ -38,6 +38,8 @@ public class FlooGrateBlockEntity extends BlockEntity {
     public static final int DEFAULT_OPENING = 3;
     /** How long a thrown pinch keeps the fire green if nobody steps in: thirty seconds. */
     public static final int PINCH_TICKS = 600;
+    /** How soon a fire that waited for somebody goes out after they have stepped back. */
+    private static final int HOLD_TICKS = 20;
     /** How long a hearth flares green when somebody arrives out of it: four seconds. */
     public static final int ARRIVAL_FLARE_TICKS = 80;
 
@@ -83,6 +85,10 @@ public class FlooGrateBlockEntity extends BlockEntity {
             return;
         }
         if (state.getValue(FlooGrateBlock.FIRE) == HearthFire.FLOO && grate.greenTicks > 0 && --grate.greenTicks == 0) {
+            if (grate.holdsSomebody(server)) {
+                grate.greenTicks = HOLD_TICKS;
+                return;
+            }
             grate.fallBack(server);
             return;
         }
@@ -91,9 +97,21 @@ public class FlooGrateBlockEntity extends BlockEntity {
         }
     }
 
+    /**
+     * Whether a player stands in the opening. The pinch then lasts: whoever still reads the list of addresses used to
+     * burn behind it once the fire turned ordinary again, and could die of it.
+     */
+    private boolean holdsSomebody(ServerLevel level) {
+        return formed() && registered && enabled && level.players().stream().anyMatch(player -> player.isAlive()
+                && !player.isSpectator() && at.koopro.wizardsandbeasts.floo.FlooHearths.inOpening(this, player.position()));
+    }
+
     /** Checks the build now; returns whether it is a finished hearth. */
     public boolean recheck(ServerLevel level, BlockState state) {
         Optional<HearthPatterns.Match> match = HearthPatterns.match(level, worldPosition, state.getValue(FlooGrateBlock.FACING));
+        if (match.isEmpty() && registered && turnToTheRoom(level, state)) {
+            return recheck(level, level.getBlockState(worldPosition));
+        }
         Identifier now = match.map(HearthPatterns.Match::style).orElse(null);
         int width = match.map(m -> m.pattern().openingWidth()).orElse(DEFAULT_OPENING);
         int height = match.map(m -> m.pattern().openingHeight()).orElse(DEFAULT_OPENING);
@@ -108,6 +126,19 @@ public class FlooGrateBlockEntity extends BlockEntity {
             fallBack(level);
         }
         return now != null;
+    }
+
+    /**
+     * A grate did not turn with its building before 2027-01, so a Leaky Cauldron generated at an angle has a registered
+     * hearth whose grate faces a wall. Where the hearth is finished for another side, the grate is turned to it.
+     */
+    private boolean turnToTheRoom(ServerLevel level, BlockState state) {
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            if (side != state.getValue(FlooGrateBlock.FACING) && HearthPatterns.match(level, worldPosition, side).isPresent()) {
+                return level.setBlock(worldPosition, state.setValue(FlooGrateBlock.FACING, side), 3);
+            }
+        }
+        return false;
     }
 
     public String getNetworkAddress() {
