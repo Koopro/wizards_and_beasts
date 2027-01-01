@@ -145,6 +145,7 @@ Why the game works the way it does. [`DESIGN_DECISIONS.md`](design/DESIGN_DECISI
 | [`design/magic/SPELLS.md`](design/magic/SPELLS.md) | Spells |
 | [`design/magic/SPELL_CORPUS_ROSTER.md`](design/magic/SPELL_CORPUS_ROSTER.md) | Spell Corpus Roster — Full Canon Registration |
 | [`design/magic/SPELL_TRACING_DESIGN.md`](design/magic/SPELL_TRACING_DESIGN.md) | Spell tracing — design |
+| [`design/magic/DUELLING.md`](design/magic/DUELLING.md) | Duels: shields, stuns, how duelling wizards decide, sources and measurements |
 | [`design/magic/WAND_MODEL.md`](design/magic/WAND_MODEL.md) | The modular wand |
 
 ### Design — character and progression — [`design/character/`](design/character)

@@ -6,6 +6,7 @@ import at.koopro.wizardsandbeasts.ministry.law.TraceService;
 import at.koopro.wizardsandbeasts.ministry.trace.MinistryCasework;
 import at.koopro.wizardsandbeasts.ministry.trace.MinistryTrace;
 import at.koopro.wizardsandbeasts.ministry.trace.Plea;
+import at.koopro.wizardsandbeasts.spell.control.ControlFatigue;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,6 +43,16 @@ public class AurorEntity extends DuellingWizardEntity {
     /** One charge of assaulting an Auror covers a whole squad for this long. */
     private static final int ASSAULT_TICKS = 1200;
 
+    /**
+     * How near a stunned outlaw they must stand, and for how long, to take them in. One lucky Stunner is not an arrest:
+     * the outlaw gets up from the first, and only who goes down again soon after is led away.
+     */
+    private static final double TAKE_REACH = 3.0;
+    private static final int TAKE_TICKS = 20;
+    private static final int TAKE_FALLS = 2;
+    private static final double OTHERS_RADIUS = 16.0;
+
+    private int taking;
     private @Nullable UUID quarry;
     private long assaultFiledUntil;
 
@@ -88,7 +99,35 @@ public class AurorEntity extends DuellingWizardEntity {
     /** Goes in for the arrest once the quarry is down. */
     @Override
     public boolean closesInOn(LivingEntity target) {
-        return target.getUUID().equals(quarry) && MinistryCasework.downed(target);
+        return target.getUUID().equals(quarry) && MinistryCasework.downed(target) || takesIn(target);
+    }
+
+    /**
+     * Whether a stunned outlaw is theirs to take. Somebody a player holds a case against is left to that player, and
+     * nobody is led off while another of their side still stands there with a wand.
+     */
+    private boolean takesIn(LivingEntity target) {
+        return target instanceof DuellingWizardEntity outlaw && outlaw.incapacitated() && outlaw.side() != side()
+                && !MinistryCasework.isCulprit(outlaw.getUUID())
+                && level().getEntitiesOfClass(DuellingWizardEntity.class, outlaw.getBoundingBox().inflate(OTHERS_RADIUS),
+                        other -> other != outlaw && other.isAlive() && other.side().atPeaceWith(outlaw.side())
+                                && !other.incapacitated()).isEmpty();
+    }
+
+    /** Beside a stunned outlaw long enough, the arrest is made: they are gone with a crack, and alive. */
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        LivingEntity target = getTarget();
+        if (incapacitated() || target == null || distanceToSqr(target) > TAKE_REACH * TAKE_REACH || !takesIn(target)
+                || ControlFatigue.recentFalls(target) < TAKE_FALLS) {
+            taking = 0;
+        } else if (++taking >= TAKE_TICKS) {
+            taking = 0;
+            WizardCasting.crack(level, target.position());
+            target.discard();
+            setTarget(null);
+        }
     }
 
     /** With an empty hand, the wizard they came for may give themselves up. */

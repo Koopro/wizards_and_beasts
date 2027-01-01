@@ -246,7 +246,10 @@ final class SpellCastTargetedHandler {
             return true;
         }
 
-        LivingEntity lookedAt = SpellTargetHelper.findTargetedEntity(level, caster, effectiveRange);
+        // Crouching means oneself. In a duel the opponent is always in front of the wand, and taking off one's own
+        // jinx meant turning one's back on them.
+        LivingEntity lookedAt = caster.isShiftKeyDown() ? null
+                : SpellTargetHelper.findTargetedEntity(level, caster, effectiveRange);
         if (lookedAt != null) {
             interruptCasting(lookedAt);
             // The cast is seen reaching the one it lifts (the director's Finite look rides this line); it sent

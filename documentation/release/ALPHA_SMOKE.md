@@ -491,7 +491,7 @@ Survival world, two players for steps 4, 11 and 13. Work through it in order: th
    the cooldown is refused (parrot hurt / cat hiss).
 10. **Brooms.** Mount a school broom and a Firebolt. Mount, wind at low and high speed, boost, a light crash into a
     wall and a hard one, dismount, polish: every one is now the mod's own sound. Do the gusts blend or stutter?
-11. **Formal duel.** `/wandb magic duel challenge <player>`, they `accept`. Bow, the 3-2-1, then duel; `yield`
+11. **Formal duel.** `/wandb magic duel challenge <player>`, they `accept`; or face each other, wands in hand, and sneak for a moment in turn. Bow, the 3-2-1, then duel; `yield`
     ends it with no incident filed.
 12. **Wand tooltip.** Hover a cracked or corrupted wand: a Stability row shows. Cast with it: it hits as weakly as
     the tooltip says.

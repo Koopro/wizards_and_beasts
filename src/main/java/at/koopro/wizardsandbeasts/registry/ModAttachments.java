@@ -120,6 +120,12 @@ public class ModAttachments {
                     .builder(() -> at.koopro.wizardsandbeasts.spell.resistance.MagicResistanceRules.Strain.NONE)
                     .build());
 
+    /** Stuns and hexes that held a wizard lately, see {@code ControlFatigue}. Neither saved nor kept on death. */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.spell.control.ControlFatigueRules.Fatigue>>
+            CONTROL_FATIGUE = ATTACHMENTS.register("control_fatigue", () -> AttachmentType
+                    .builder(() -> at.koopro.wizardsandbeasts.spell.control.ControlFatigueRules.Fatigue.NONE)
+                    .build());
+
     /**
      * Where a Time-Turner remembers its wearer standing — see {@code TimeTurnerRules}. Not serialized and not
      * {@code copyOnDeath}: it may only reach back through hours it has actually spent with this wearer.

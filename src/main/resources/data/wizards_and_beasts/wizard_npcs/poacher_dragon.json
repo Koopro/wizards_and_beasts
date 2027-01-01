@@ -16,5 +16,6 @@
   "health": 34.0,
   "power": 0.95,
   "cast_interval": 50,
-  "weight": 5
+  "weight": 5,
+  "manner": { "style": "warding", "wits": 0.25 }
 }

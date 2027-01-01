@@ -6,6 +6,16 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Duels worth fighting (2027-01-01)
+
+- **Added:** a Shield Charm raised at the last moment sends the spell back to whoever cast it.
+- **Added:** duelling wizards read the duel. They break shields with force, strike at a raised wand, step aside, lift hexes, wake a
+  stunned friend and take turns. Kinds fight in four styles, and the colour at the wand's tip shows what is coming.
+- **Added:** a formal duel is offered and accepted with a bow: wand in hand, face to face, sneak for a moment.
+- **Changed:** stunned again right away, a wizard is up in half the time, then in a quarter. Three Snatchers no longer keep you down.
+- **Changed:** Aurors lead away outlaws they have put down twice, and hold their own against equals.
+- **Changed:** Finite Incantatem works on yourself while sneaking, with somebody in front of the wand.
+
 ### Places that tell a story (2027-01-01)
 
 - **Added:** the Potters' cottage in Godric's Hollow, once per world, and four places somebody left behind: a werewolf's cottage, a

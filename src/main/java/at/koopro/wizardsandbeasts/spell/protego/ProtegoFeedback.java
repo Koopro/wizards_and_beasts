@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Everything the Shield Charm says out loud: particles, sounds and the action-bar line.
@@ -208,6 +209,22 @@ public final class ProtegoFeedback {
         ripple(level, shield, at);
         level.playSound(null, BlockPos.containing(at), ModSounds.PROTEGO_BLOCK.get(), SoundSource.PLAYERS,
                 0.8f, blockPitch(shield));
+    }
+
+    /** A spell goes back the way it came: a clear high ring over the block, a burst, and a word for whoever timed it. */
+    public static void turnedBack(ServerLevel level, ProtegoShieldEntity shield, Vec3 at, @Nullable ServerPlayer caster) {
+        level.sendParticles(tint(shield.tier()), at.x, at.y, at.z, scaled(30), 0.25, 0.25, 0.25, 0.08);
+        ripple(level, shield, at);
+        Vec3 normal = at.subtract(shield.centre());
+        if (normal.lengthSqr() > 1.0e-6) {
+            SpellVfxShapeS2CPayload.ring(level, tint(shield.tier()), at, normal.normalize(), 1.1, 24, 0f);
+        }
+        level.playSound(null, BlockPos.containing(at), ModSounds.PROTEGO_BLOCK.get(), SoundSource.PLAYERS, 1.0f, 1.55f);
+        level.playSound(null, BlockPos.containing(at), ModSounds.PROTEGO_RAISE.get(), SoundSource.PLAYERS, 0.6f, 1.6f);
+        if (caster != null) {
+            announce(caster, Component.translatable("spell.wizards_and_beasts.protego.turned_back")
+                    .withStyle(ChatFormatting.AQUA));
+        }
     }
 
     /**

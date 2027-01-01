@@ -21,6 +21,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -40,6 +41,10 @@ public final class FormalDuelTests {
                 "duel: a duelist challenges, the count holds blows back, a blow never kills, legal casts are no "
                         + "incident, and the fallen duellist's wand is contested",
                 FormalDuelTests::formalDuel);
+        tests.addAlone("duel_formal_bow_and_bow_back",
+                "duel: a duelist bows to a wizard who looks back and that is a challenge; bowing back takes it; turned "
+                        + "away, a bow is nothing",
+                FormalDuelTests::bowAndBowBack, 200);
     }
 
     private static void formalDuel(GameTestHelper helper) {
@@ -106,5 +111,41 @@ public final class FormalDuelTests {
                 WizardTestSupport.retire(helper, rival);
             }
         }
+    }
+
+    private static void bowAndBowBack(GameTestHelper helper) {
+        WizardDuelTests.stage(helper);
+        ServerPlayer duelist = WizardDuelTests.player(helper, "DuelBowing", 8, 12, GameType.SURVIVAL);
+        ServerPlayer rival = WizardDuelTests.player(helper, "DuelBowBack", 12, 12, GameType.SURVIVAL);
+        WizardTestSupport.atEnd(helper, () -> FormalDuels.yieldDuel(rival));
+        duelist.setData(ModAttachments.OWL_DATA.get(), new PlayerOWLData(
+                Map.of(OWLSubject.DEFENCE_AGAINST_DARK_ARTS, OWLGrade.E), true, 1, 0L));
+        check(helper, VocationManager.commit(duelist, Identifier.fromNamespaceAndPath("wizards_and_beasts",
+                "duelist")) == VocationManager.CommitResult.OK, () -> "setup: could not commit to Duelling");
+        for (ServerPlayer player : List.of(duelist, rival)) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, WizardTestSupport.giveBondedWand(player));
+        }
+        helper.onEachTick(() -> {
+            long tick = helper.getTick();
+            // Turned away first, then eye to eye; each bows once more in turn.
+            face(duelist, tick < 30 ? 90.0f : -90.0f);
+            face(rival, 90.0f);
+            duelist.setShiftKeyDown(tick < 25 || tick >= 35 && tick < 60);
+            rival.setShiftKeyDown(tick < 25 || tick >= 70);
+            duelist.doTick();
+            rival.doTick();
+            check(helper, tick >= 70 || !FormalDuels.inDuel(rival), () -> "a duel nobody took on began on tick " + tick);
+        });
+        helper.runAfterDelay(32, () -> check(helper, !FormalDuels.accept(rival), () -> "a bow to nobody was a challenge"));
+        helper.runAfterDelay(100, () -> {
+            check(helper, FormalDuels.opponent(rival).equals(Optional.of(duelist.getUUID())),
+                    () -> "bowing back did not begin the duel; crouching: " + rival.isCrouching());
+            helper.succeed();
+        });
+    }
+
+    private static void face(ServerPlayer player, float yaw) {
+        player.snapTo(player.getX(), player.getY(), player.getZ(), yaw, 0.0f);
+        player.setYHeadRot(yaw);
     }
 }

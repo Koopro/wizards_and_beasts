@@ -17,6 +17,8 @@
   "scale": 1.08,
   "weight": 3,
   "manner": {
+    "style": "pressing",
+    "wits": 0.1,
     "melee": 5.0,
     "speed": 0.33
   }

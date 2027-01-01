@@ -139,6 +139,12 @@ public final class FormalDuels {
         return true;
     }
 
+    /** Whether {@code challenger} has a challenge standing against {@code target}. */
+    static boolean challengedBy(ServerPlayer target, ServerPlayer challenger) {
+        Challenge challenge = CHALLENGES.get(target.getUUID());
+        return challenge != null && challenge.challenger().equals(challenger.getUUID());
+    }
+
     /** Declines the standing challenge; false when there was none. */
     public static boolean decline(ServerPlayer target) {
         Challenge challenge = CHALLENGES.remove(target.getUUID());

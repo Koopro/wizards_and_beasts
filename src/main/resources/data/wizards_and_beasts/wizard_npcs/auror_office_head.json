@@ -20,5 +20,6 @@
   "cast_interval": 34,
   "shield": 0.6,
   "weight": 3,
-  "min_wanted": 4
+  "min_wanted": 4,
+  "manner": { "style": "warding", "wits": 0.8 }
 }

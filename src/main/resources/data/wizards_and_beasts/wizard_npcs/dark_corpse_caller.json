@@ -15,5 +15,6 @@
   "cast_interval": 48,
   "shield": 0.25,
   "weight": 4,
-  "calls_inferi": true
+  "calls_inferi": true,
+  "manner": { "style": "lurking", "wits": 0.3 }
 }

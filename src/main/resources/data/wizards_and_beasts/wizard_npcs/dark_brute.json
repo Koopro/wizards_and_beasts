@@ -15,5 +15,6 @@
   "cast_interval": 60,
   "shield": 0.1,
   "scale": 1.08,
-  "weight": 7
+  "weight": 7,
+  "manner": { "style": "pressing", "wits": 0.1 }
 }

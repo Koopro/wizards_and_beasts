@@ -125,6 +125,8 @@ public class ProtegoShieldEntity extends Entity implements GeoEntity {
     private int collapseTicks;
     private int maxLifetime = 80;
     private boolean warnedLowIntegrity;
+    /** Timed by a wizard who is not a player, whose every shield comes at the last moment: see {@link #turnsBack()}. */
+    private boolean timed;
     /**
      * Projectiles this shield has already answered. Without it a deflected bolt still inside the
      * sphere gets turned again next tick, and a ward could eat its whole pool ping-ponging one spell.
@@ -157,6 +159,18 @@ public class ProtegoShieldEntity extends Entity implements GeoEntity {
             shield.followCaster(caster);
         }
         return shield;
+    }
+
+    public void setTurnsBack(boolean timed) {
+        this.timed = timed;
+    }
+
+    /**
+     * Whether a spell that meets this shield now goes back to whoever sent it. A player's does for the first moment
+     * after it was raised; for the others it is drawn when they raise it.
+     */
+    private boolean turnsBack() {
+        return findCaster() instanceof Player ? ProtegoRules.turnsBack(ticksAlive) : timed;
     }
 
     @Override
@@ -400,6 +414,13 @@ public class ProtegoShieldEntity extends Entity implements GeoEntity {
         float cost = ProtegoRules.spellImpactCost(tier, spell.getBaseDamage() * bolt.getDamageMultiplier(), dark);
 
         ServerPlayer caster = getServerCaster(level);
+        if (canDeflect && turnsBack() && sendBack(bolt, impact)) {
+            ProtegoFeedback.turnedBack(level, this, impact, caster);
+            ProtegoAnimationS2CPayload.sendToTracking(this, "deflect");
+            trainCasterReflexes(caster);
+            spendIntegrity(level, cost * ProtegoRules.TURNED_BACK_COST, impact);
+            return true;
+        }
         if (swallow || !canDeflect) {
             bolt.discard();
         } else {
@@ -415,6 +436,29 @@ public class ProtegoShieldEntity extends Entity implements GeoEntity {
         // quietly punish the tier that swallows.
         trainCasterReflexes(caster);
         spendIntegrity(level, cost, impact);
+        return true;
+    }
+
+    /**
+     * Sends the spell back to its caster: Harry's own Stunner came back at him from Bellatrix's shield (<i>Order of the
+     * Phoenix</i> ch. 36), and Harry's threw
+     * Snape off balance and against a desk (<i>Half-Blood Prince</i> ch. 9). When exactly it does so is ORIGINAL DESIGN.
+     *
+     * @return false when there is nobody to send it to
+     */
+    private boolean sendBack(SpellProjectileEntity bolt, Vec3 impact) {
+        LivingEntity caster = findCaster();
+        if (caster == null || !(bolt.getOwner() instanceof LivingEntity sender) || sender == caster || !sender.isAlive()
+                || sender.level() != level()) {
+            return false;
+        }
+        Vec3 way = sender.getBoundingBox().getCenter().subtract(impact);
+        if (way.lengthSqr() < 1.0e-4) {
+            return false;
+        }
+        bolt.setPos(impact);
+        bolt.setDeltaMovement(way.normalize().scale(Math.max(1.0, bolt.getDeltaMovement().length())));
+        bolt.turnedBackBy(caster);
         return true;
     }
 

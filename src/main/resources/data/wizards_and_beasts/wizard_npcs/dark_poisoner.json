@@ -13,5 +13,6 @@
   "faces": ["dark_poisoner"],
   "cast_interval": 44,
   "shield": 0.4,
-  "weight": 5
+  "weight": 5,
+  "manner": { "style": "lurking", "wits": 0.5 }
 }

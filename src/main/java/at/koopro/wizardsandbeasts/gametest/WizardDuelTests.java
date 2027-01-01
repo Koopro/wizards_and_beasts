@@ -113,7 +113,7 @@ public final class WizardDuelTests {
         dark.addEffect(new MobEffectInstance(ModEffects.STUPEFY, 40));
         AurorEntity auror = auror(helper, "auror", 6, 12);
         for (int i = 0; i < 200; i++) {
-            Spell spell = WizardCasting.choose(helper.getLevel().getRandom(), auror.kind(), dark);
+            Spell spell = WizardCasting.choose(helper.getLevel().getRandom(), auror.kind(), dark, auror);
             check(helper, spell == null || !spell.getId().endsWith("stupefy") && !spell.getId().endsWith("petrificus_totalus"),
                     () -> "stunned again before they came round: " + spell.getId());
         }

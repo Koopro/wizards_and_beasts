@@ -17,5 +17,6 @@
   "health": 26.0,
   "cast_interval": 38,
   "shield": 0.45,
-  "weight": 0
+  "weight": 0,
+  "manner": { "style": "pressing", "wits": 0.5 }
 }
