@@ -67,6 +67,7 @@ public final class CareerTab extends ScrollingTab {
         if (view.state() == CareerView.FLAT_CAREER) {
             return UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, Component.translatable(KEY + "flat"), x, y, w, 4);
         }
+        y = workplace(g, font, x, y, w, view);
         y = nextRank(g, font, x, y, w, view) + 5;
         y = inHand(g, font, x, y, w, view, mouseX, mouseY) + 5;
         return offers(g, font, x, y, w, view, mouseX, mouseY);
@@ -86,6 +87,19 @@ public final class CareerTab extends ScrollingTab {
         UiText.drawFit(g, font, S, view.profession(), left, y + 5, right - left - font.width(rank) - 6, S.heading());
         UiText.drawFit(g, font, S, view.rank(), left, y + 16, right - left - font.width(wage) - 6, S.ink());
         return y + CARD_H;
+    }
+
+    /** Where the work is taken and handed in, and the way there. */
+    private static int workplace(GuiGraphics g, Font font, int x, int y, int w, CareerView view) {
+        if (view.workplace().getString().isEmpty()) {
+            return y;
+        }
+        y = SheetDraw.head(g, font, x, y, w, Component.translatable(KEY + "workplace"));
+        y = UiText.drawWrapped(g, font, S, UiText.Role.BODY, view.workplace(), x, y, w, 2);
+        if (!view.way().getString().isEmpty()) {
+            y = UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, view.way(), x, y, w, 3);
+        }
+        return y + 5;
     }
 
     // ── the next rank ─────────────────────────────────────────────────────
@@ -157,7 +171,7 @@ public final class CareerTab extends ScrollingTab {
         y += 6;
         int left = button(g, font, x + w, y, Component.translatable(KEY + "abandon"),
                 CareerActionC2SPayload.Action.ABANDON, line.id(), mouseX, mouseY);
-        if (line.ready()) {
+        if (line.ready() && view.atWork()) {
             left = button(g, font, left - 4, y, Component.translatable(KEY + "turn_in"),
                     CareerActionC2SPayload.Action.TURN_IN, line.id(), mouseX, mouseY);
         }
@@ -174,17 +188,20 @@ public final class CareerTab extends ScrollingTab {
             return UiText.drawWrapped(g, font, S, UiText.Role.CAPTION, Component.translatable(KEY + "none_offered"), x, y, w, 2);
         }
         boolean room = view.active().size() < view.maxActive();
+        boolean takes = room && view.atWork();
         for (CareerView.ContractLine line : view.offers()) {
             if (hovered(x, y, w, SheetDraw.BUTTON_H, mouseX, mouseY)) {
                 List<Component> more = more(line, view);
                 if (!room) {
                     more.add(Component.translatable(KEY + "hands_full"));
+                } else if (!view.atWork()) {
+                    more.add(Component.translatable(KEY + "at_work", view.workplace()));
                 }
                 tooltip(more);
             }
-            // With both hands full there is nothing to press; the card says why.
+            // With both hands full, or away from work, there is nothing to press; the card says why.
             int left = x + w;
-            if (room) {
+            if (takes) {
                 left = button(g, font, x + w, y, Component.translatable(KEY + "accept"),
                         CareerActionC2SPayload.Action.ACCEPT, line.id(), mouseX, mouseY) - 5;
             }

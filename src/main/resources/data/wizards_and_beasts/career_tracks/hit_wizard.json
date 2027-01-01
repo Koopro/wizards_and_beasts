@@ -1,6 +1,16 @@
 {
   "_comment": "Hit Wizard career track. The Magical Law Enforcement Squad and its Hit Wizards are CANON (OotP ch. 22, GoF ch. 27); the ranks are ours. Spells that stop a wizard without killing are the work; curses broken on a raid count too. The daily wage is CareerWork DUELLING (CareerProfile).",
   "max_active": 2,
+  "workplaces": [
+    {
+      "location": "wizards_and_beasts:ministry",
+      "desks": [
+        "wizards_and_beasts:ministry_law_head",
+        "wizards_and_beasts:ministry_hit_wizard",
+        "wizards_and_beasts:ministry_auror_captain"
+      ]
+    }
+  ],
   "board_size": 3,
   "xp_rules": [
     {

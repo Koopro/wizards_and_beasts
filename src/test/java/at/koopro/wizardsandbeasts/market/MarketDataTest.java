@@ -233,8 +233,28 @@ class MarketDataTest {
             if (contract.objective() instanceof ContractDefinition.Delivery delivery) {
                 Long ask = cheapestAsk.get(delivery.item().toString());
                 if (ask != null) {
-                    assertTrue(contract.reward().knuts() < ask * delivery.count(), contract.id() + " pays "
+                    // At the least anyone is asked: a colleague, or a customer in favour.
+                    assertTrue(contract.reward().knuts() < ask * delivery.count() * MarketPricing.LEAST_ASKED, contract.id() + " pays "
                             + contract.reward().knuts() + " for goods that cost " + ask * delivery.count());
+                }
+            }
+        }
+    }
+
+    @Test
+    void everyCareerIsWorkedFromARealPlace() {
+        for (CareerTrack track : CAREERS) {
+            String career = track.ranks().getLast().id();
+            assertTrue(!track.workplaces().isEmpty(), career + " has no workplace");
+            for (at.koopro.wizardsandbeasts.career.track.Workplace place : track.workplaces()) {
+                LocationDefinition def = LOCATIONS.get(place.location().getPath());
+                assertTrue(def != null, career + " works at no known place: " + place.location());
+                assertTrue(def.risk().isEmpty(), career + " works outside the law");
+                assertTrue(lang.contains("career.wizards_and_beasts.workplace.way." + place.location().toString().replace(':', '.')),
+                        "no way told to " + place.location());
+                for (String desk : place.desks()) {
+                    assertTrue(def.presence().admits(desk), place.location() + " has no desk " + desk);
+                    assertTrue(lang.contains("npc." + desk.replace(':', '.') + ".name.0"), "no name for " + desk);
                 }
             }
         }
@@ -305,5 +325,26 @@ class MarketDataTest {
             }
         }
         assertTrue(offered, "no location offers wand commissions");
+    }
+
+    /**
+     * Running plain goods (sugar, string, iron) round every lawful counter must not pay more than about what a
+     * beginner in a trade earns, or a career is the worse job. Every such order, retaken the day it returns.
+     */
+    @Test
+    void plainErrandsDoNotOutpayACareer() {
+        double perDay = 0;
+        for (Map.Entry<String, LocationDefinition> entry : LOCATIONS.entrySet()) {
+            if (entry.getValue().risk().isPresent() || entry.getKey().equals("gringotts")) {
+                continue;
+            }
+            for (var contract : entry.getValue().standing().contracts()) {
+                if (contract.objective() instanceof at.koopro.wizardsandbeasts.career.track.ContractDefinition.Delivery d
+                        && d.item().getNamespace().equals("minecraft")) {
+                    perDay += contract.reward().knuts() / (double) Math.max(1, contract.cooldownDays());
+                }
+            }
+        }
+        assertTrue(perDay <= 1200, "plain errands pay " + perDay + " Knuts a day");
     }
 }

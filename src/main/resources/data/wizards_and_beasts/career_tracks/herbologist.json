@@ -1,6 +1,11 @@
 {
   "_comment": "Herbologist career track. Herbology and its greenhouses are CANON; the ranks are ours. Ripe crops brought in are the work, magical plants are what the ranks ask for. The daily wage is CareerWork HARVEST (CareerProfile).",
   "max_active": 2,
+  "workplaces": [
+    {
+      "location": "wizards_and_beasts:apothecary"
+    }
+  ],
   "board_size": 3,
   "xp_rules": [
     {
@@ -212,7 +217,7 @@
         "count": 4
       },
       "reward": {
-        "knuts": 160,
+        "knuts": 145,
         "xp": 55
       }
     },

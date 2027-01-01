@@ -1,6 +1,11 @@
 {
   "_comment": "Wandmaker career track. ORIGINAL DESIGN: canon names no ranks for the trade; these are the ranks of any craft. Making a wand counts most, mending and restyling less. The daily wage is CareerWork WANDCRAFT (CareerProfile).",
   "max_active": 2,
+  "workplaces": [
+    {
+      "location": "wizards_and_beasts:ollivanders"
+    }
+  ],
   "board_size": 3,
   "xp_rules": [
     {

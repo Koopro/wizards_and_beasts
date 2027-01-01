@@ -337,7 +337,7 @@ public final class LocationProgression {
                             LocationText.tier(location, offer.minTier())));
             return Result.TIER_TOO_LOW;
         }
-        boolean done = service.perform(player, new LocationService.Use(location, def, offer, tiersAbove));
+        boolean done = service.perform(player, LocationService.Use.of(player, location, def, offer, tiersAbove));
         sync(player, location, false);
         return done ? Result.DONE : Result.REFUSED;
     }
@@ -440,7 +440,7 @@ public final class LocationProgression {
                                 LocationText.tier(location, offer.minTier())), false, false));
                 continue;
             }
-            LocationService.Quote quote = service.quote(player, new LocationService.Use(location, def, offer, above));
+            LocationService.Quote quote = service.quote(player, LocationService.Use.of(player, location, def, offer, above));
             services.add(new LocationView.ServiceLine(offer.service(), LocationText.service(offer.service()),
                     quote.detail(), true, quote.available()));
         }
@@ -468,7 +468,8 @@ public final class LocationProgression {
                 at.koopro.wizardsandbeasts.market.MarketTrade.lines(player, location, def), def.risk().isPresent(),
                 at.koopro.wizardsandbeasts.module.ModuleManager.isEnabled(at.koopro.wizardsandbeasts.module.Module.GRINGOTTS)
                         ? player.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.VAULT_DATA.get()).getTotalInKnuts() : -1L,
-                at.koopro.wizardsandbeasts.settlement.npc.NpcTalk.section(player, location, def));
+                at.koopro.wizardsandbeasts.settlement.npc.NpcTalk.section(player, location, def),
+                CareerProgression.post(player, location));
     }
 
     private static int progressOf(ServerPlayer player, ContractDefinition contract, ActiveContract held) {

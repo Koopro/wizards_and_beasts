@@ -123,6 +123,8 @@ public final class CareerProgression {
         at.koopro.wizardsandbeasts.location.LocationProgression.record(player, done);
         // And the wizard's house, within its daily cap.
         at.koopro.wizardsandbeasts.house.HousePointRules.forWork(player, done.type());
+        at.koopro.wizardsandbeasts.career.CareerWork.record(player,
+                at.koopro.wizardsandbeasts.career.CareerWork.forActivity(done.type()));
         Holding holding = holding(player);
         if (holding == null) {
             return;
@@ -149,7 +151,27 @@ public final class CareerProgression {
 
     // -- contracts -------------------------------------------------------------------------------------
 
-    public enum Result { DONE, NO_TRACK, NOT_OFFERED, BOARD_FULL, NOT_HELD, NOT_DELIVERY, NOT_ENOUGH }
+    public enum Result { DONE, NO_TRACK, NOT_OFFERED, BOARD_FULL, NOT_HELD, NOT_DELIVERY, NOT_ENOUGH, VAULT_FULL, NOT_AT_WORK }
+
+    /** {@link #accept} as a player asks for it: at the desk the career is worked from. */
+    public static Result acceptAtWork(ServerPlayer player, String contractId) {
+        return awayFromWork(player) ? Result.NOT_AT_WORK : accept(player, contractId);
+    }
+
+    /** {@link #turnIn} as a player asks for it: at the desk the career is worked from. */
+    public static Result turnInAtWork(ServerPlayer player, String contractId) {
+        return awayFromWork(player) ? Result.NOT_AT_WORK : turnIn(player, contractId);
+    }
+
+    private static boolean awayFromWork(ServerPlayer player) {
+        if (Workplaces.mayDeal(player)) {
+            return false;
+        }
+        PlayerFeedback.actionBar(player, Component.translatable("career.wizards_and_beasts.workplace.away",
+                Workplaces.name(player)).withStyle(ChatFormatting.RED));
+        sync(player);
+        return true;
+    }
 
     public static Result accept(ServerPlayer player, String contractId) {
         Holding holding = holding(player);
@@ -228,6 +250,13 @@ public final class CareerProgression {
             PlayerFeedback.actionBar(player, Component.translatable("career.wizards_and_beasts.contract.missing",
                     delivery.count(), item.getName()));
             return Result.NOT_ENOUGH;
+        }
+        // The reward must be payable before the goods are taken: a refused credit must not leave the goods gone.
+        if (def.reward().knuts() > 0 && ModuleManager.isEnabled(Module.GRINGOTTS)
+                && !player.getData(ModAttachments.VAULT_DATA.get()).canCredit(def.reward().knuts())) {
+            PlayerFeedback.actionBar(player, Component.translatable("gringotts.wizards_and_beasts.reject.full")
+                    .withStyle(ChatFormatting.RED));
+            return Result.VAULT_FULL;
         }
         take(player, item, delivery.count());
         List<ActiveContract> active = new ArrayList<>(record.active());
@@ -370,6 +399,11 @@ public final class CareerProgression {
         Holding holding = holding(player);
         if (holding != null) {
             save(player, holding, promote(player, holding, recordOf(player, holding)));
+            if (!Workplaces.open(player).isEmpty()) {
+                PlayerFeedback.toast(player, NoticeKind.UNLOCK,
+                        Component.translatable("career.wizards_and_beasts.workplace.title"),
+                        Component.translatable("career.wizards_and_beasts.workplace.report", Workplaces.name(player)));
+            }
         }
         sync(player);
     }
@@ -394,7 +428,8 @@ public final class CareerProgression {
         Component name = Component.translatable(profession.translationKey());
         if (holding == null) {
             return new CareerView(CareerView.FLAT_CAREER, name, Component.empty(), Component.empty(), 0, -1, 0, 0,
-                    baseWage, ModuleManager.isEnabled(Module.GRINGOTTS), 0, List.of(), List.of(), List.of());
+                    baseWage, ModuleManager.isEnabled(Module.GRINGOTTS), 0, List.of(), List.of(), List.of(),
+                    Component.empty(), Component.empty(), true);
         }
         long day = today(player);
         TrackRecord record = recordOf(player, holding);
@@ -428,7 +463,26 @@ public final class CareerProgression {
         return new CareerView(CareerView.TRACK, name, CareerText.rank(holding.key(), rank.id()),
                 next == null ? Component.empty() : CareerText.rank(holding.key(), next.id()),
                 record.xp(), next == null ? -1 : next.xp(), rankIndex, track.ranks().size(), wage,
-                ModuleManager.isEnabled(Module.GRINGOTTS), track.maxActive(), goals, active, offers);
+                ModuleManager.isEnabled(Module.GRINGOTTS), track.maxActive(), goals, active, offers,
+                Workplaces.name(player), Workplaces.way(player), Workplaces.mayDeal(player));
+    }
+
+    /** The career's part of a place's board: its contracts where it is worked from, nothing anywhere else. */
+    public static at.koopro.wizardsandbeasts.location.LocationView.Post post(ServerPlayer player, Identifier location) {
+        Workplace place = Workplaces.at(player, location);
+        if (place == null) {
+            return at.koopro.wizardsandbeasts.location.LocationView.Post.NONE;
+        }
+        CareerView view = view(player);
+        Component title = Component.translatable("career.wizards_and_beasts.workplace.post", view.profession(), view.rank());
+        if (!Workplaces.atDesk(player, place)
+                && at.koopro.wizardsandbeasts.location.Locations.open(location) instanceof at.koopro.wizardsandbeasts.location.LocationDefinition def
+                && at.koopro.wizardsandbeasts.location.LocationPresence.isAt(player, def)) {
+            return new at.koopro.wizardsandbeasts.location.LocationView.Post(title, Workplaces.desk(place), 0,
+                    List.of(), List.of());
+        }
+        return new at.koopro.wizardsandbeasts.location.LocationView.Post(title, Component.empty(), view.maxActive(),
+                view.active(), view.offers());
     }
 
     private static int progressOf(ServerPlayer player, ContractDefinition def, ActiveContract held) {

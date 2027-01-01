@@ -53,7 +53,7 @@
         "id": "hay",
         "min_rank": "stranger",
         "duration_days": 4,
-        "cooldown_days": 2,
+        "cooldown_days": 4,
         "weight": 10,
         "objective": {
           "type": "delivery",

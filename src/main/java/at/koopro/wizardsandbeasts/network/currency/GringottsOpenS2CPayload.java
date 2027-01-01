@@ -35,6 +35,7 @@ public record GringottsOpenS2CPayload(long knuts, long sickles, long galleons) i
     }
 
     public static void sendToPlayer(ServerPlayer player) {
+        BankStatementS2CPayload.sendToPlayer(player);
         PlayerVaultData vault = player.getData(ModAttachments.VAULT_DATA.get());
         PacketDistributor.sendToPlayer(player,
                 new GringottsOpenS2CPayload(vault.getKnuts(), vault.getSickles(), vault.getGalleons()));

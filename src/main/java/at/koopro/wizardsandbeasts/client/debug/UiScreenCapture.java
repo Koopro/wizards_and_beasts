@@ -266,6 +266,9 @@ public final class UiScreenCapture {
                 Step.server("niffler_pouch", UiScreenCapture::openNifflerPouch),
                 Step.client("gringotts", () -> open(new at.koopro.wizardsandbeasts.client.currency.gui.GringottsScreen())),
                 Step.server("gringotts_filled", UiScreenCapture::openGringottsFilled),
+                Step.server("gringotts_statement_data", UiScreenCapture::bookStatement),
+                Step.client("gringotts_statement", () -> open(new at.koopro.wizardsandbeasts.client.currency.gui.BankStatementScreen(
+                        new at.koopro.wizardsandbeasts.client.currency.gui.GringottsScreen()))),
                 Step.client("floo_network", () -> open(new at.koopro.wizardsandbeasts.client.floo.gui.FlooNetworkScreen(
                         // One row per shelf: public landmarks, the player's own hearth, a friend's private one they
                         // have visited, and a sealed public one.
@@ -754,6 +757,18 @@ public final class UiScreenCapture {
      * two in the purse, opened through the server's own sync (which also sends the Dragot quote when the
      * market is on). The capture world is a disposable copy.
      */
+    /** A few days of an ordinary life, so the statement has lines to show. */
+    private static void bookStatement(ServerPlayer player) {
+        var in = at.koopro.wizardsandbeasts.currency.billing.MoneyFlow.class;
+        for (String flow : List.of("SCHOOL_FUND", "COURIER_PAY", "CAREER_WAGE", "CAREER_CONTRACT", "MARKET_SALE", "EXPLORATION_FEE")) {
+            at.koopro.wizardsandbeasts.currency.billing.GringottsBilling.credit(player, Enum.valueOf(in, flow), 40L + 37L * flow.length());
+        }
+        for (String flow : List.of("MARKET_PURCHASE", "WAND_CARE", "LOCATION_SERVICE", "CERTIFICATION")) {
+            at.koopro.wizardsandbeasts.currency.billing.GringottsBilling.charge(player, Enum.valueOf(in, flow), 30L + 29L * flow.length());
+        }
+        at.koopro.wizardsandbeasts.network.currency.GringottsOpenS2CPayload.sendToPlayer(player);
+    }
+
     private static void openGringottsFilled(ServerPlayer player) {
         var inv = player.getInventory();
         inv.add(new net.minecraft.world.item.ItemStack(at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry.GALLEON.get(), 23));

@@ -1,6 +1,14 @@
 {
   "_comment": "Unspeakable career track. The Department of Mysteries is CANON (GoF ch. 7, OotP ch. 34-35); its people may not say what they do, so ranks and briefs are ours and say little. Breadth is what counts: many different charms, curses, creatures and old sites. The daily wage is CareerWork CHARMWORK (CareerProfile).",
   "max_active": 2,
+  "workplaces": [
+    {
+      "location": "wizards_and_beasts:ministry",
+      "desks": [
+        "wizards_and_beasts:ministry_unspeakable"
+      ]
+    }
+  ],
   "board_size": 3,
   "xp_rules": [
     {

@@ -56,7 +56,7 @@
       { "id": "dragon_heartstring", "item": "wizards_and_beasts:dragon_heartstring", "price_knuts": 174, "depth": 4 },
       { "id": "acromantula_venom", "item": "wizards_and_beasts:acromantula_venom", "price_knuts": 261, "depth": 4 },
       { "id": "basilisk_fang", "item": "wizards_and_beasts:basilisk_fang", "price_knuts": 986, "depth": 2, "min_tier": "known_face" },
-      { "id": "hand_of_glory", "item": "wizards_and_beasts:hand_of_glory", "price_knuts": 696, "depth": 2, "min_tier": "trusted_contact" },
+      { "id": "hand_of_glory", "item": "wizards_and_beasts:hand_of_glory", "price_knuts": 232, "depth": 2, "min_tier": "trusted_contact" },
       { "id": "blood_pact_vial", "item": "wizards_and_beasts:blood_pact_vial", "price_knuts": 348, "depth": 2, "min_tier": "inner_circle" }
     ],
     "sells": [

@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.career;
 
+import at.koopro.wizardsandbeasts.career.track.ActivityType;
 import at.koopro.wizardsandbeasts.currency.billing.GringottsBilling;
 import at.koopro.wizardsandbeasts.currency.billing.MoneyFlow;
 import at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper;
@@ -49,7 +50,7 @@ public final class CareerWork {
         TEACHING,
         /** Time in the air on a broom. */
         FLYING,
-        /** A parcel sent by owl post. */
+        /** A reporter's legwork: a letter by owl, a parcel carried, new country or a ruin seen from the air. */
         CORRESPONDENCE
     }
 
@@ -62,6 +63,17 @@ public final class CareerWork {
         if (category == SpellCategory.UTILITY) return Kind.CHARMWORK;
         if (category == SpellCategory.COMBAT || category == SpellCategory.DEFENSE) return Kind.DUELLING;
         return null;
+    }
+
+    /**
+     * The work an activity of the shared stream counts as, where no hook of its own records it. Owl post needs a
+     * second player, so a Journalist alone in a world had no way to earn a wage.
+     */
+    public static @Nullable Kind forActivity(ActivityType type) {
+        return switch (type) {
+            case COURIER_DELIVERED, AERIAL_SURVEY, TREASURE_SIGHTED -> Kind.CORRESPONDENCE;
+            default -> null;
+        };
     }
 
     /** Whether this work, done today, earns a wage for this career. Pure. */

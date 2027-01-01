@@ -52,7 +52,7 @@
         "id": "candles",
         "min_rank": "visitor",
         "duration_days": 4,
-        "cooldown_days": 2,
+        "cooldown_days": 4,
         "weight": 10,
         "objective": {
           "type": "delivery",
@@ -68,7 +68,7 @@
         "id": "bread",
         "min_rank": "visitor",
         "duration_days": 4,
-        "cooldown_days": 2,
+        "cooldown_days": 4,
         "weight": 10,
         "objective": {
           "type": "delivery",

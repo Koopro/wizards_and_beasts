@@ -1,6 +1,11 @@
 {
   "_comment": "Healer career track. Trainee Healer and Healer-in-Charge are CANON (OotP ch. 22, the Dai Llewellyn Ward's notice); the ranks between are ours. Healing draughts and healing spells are the work. The daily wage is CareerWork BREWING (CareerProfile).",
   "max_active": 2,
+  "workplaces": [
+    {
+      "location": "wizards_and_beasts:apothecary"
+    }
+  ],
   "board_size": 3,
   "xp_rules": [
     {
@@ -304,7 +309,7 @@
         "count": 2
       },
       "reward": {
-        "knuts": 319,
+        "knuts": 290,
         "xp": 70
       }
     },

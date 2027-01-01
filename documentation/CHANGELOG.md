@@ -16,6 +16,18 @@ All notable changes to this project are documented in this file.
 - **Changed:** Aurors lead away outlaws they have put down twice, and hold their own against equals.
 - **Changed:** Finite Incantatem works on yourself while sneaking, with somebody in front of the wand.
 
+### Work has a place (2027-01-01)
+
+- **Added:** every career belongs to a shop or a Ministry desk. Contracts are taken and handed in there, and its people buy a tenth cheaper.
+  The Profession page and the planner show the way and the opening hours. What is counted by itself still pays at once.
+- **Added:** a Statement of Account at Gringotts, with the last payments in and out.
+- **Changed:** a courier's postage falls after the fourth parcel of a day, and plain delivery orders come back after four days.
+- **Changed:** nine more potions can be sold, and a Journalist earns a wage without a second player.
+- **Fixed:** a full vault no longer swallows the goods of a career contract.
+- **Fixed:** four delivery orders could be filled at a profit straight from a shop, and a Hand of Glory made from bones brought riches.
+- **Fixed:** a button at the edge of a shop's board did nothing when half of it was scrolled away.
+- **Fixed:** an Unspeakable was fined for going to work behind the black door.
+
 ### Getting along with other mods (2027-01-01)
 
 - **Added:** biomes of other mods, such as Terralith's, get the creatures, trees, plants and buildings of the vanilla biome they are most

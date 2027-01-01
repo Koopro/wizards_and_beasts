@@ -93,8 +93,8 @@ public final class QuestJournal {
             out.add(exam);
         }
         CareerView career = ClientCareerState.get();
-        career.active().forEach(line -> out.add(contract(line, false)));
-        career.offers().forEach(line -> out.add(contract(line, true)));
+        career.active().forEach(line -> out.add(contract(line, false, career)));
+        career.offers().forEach(line -> out.add(contract(line, true, career)));
         if (career.state() == CareerView.TRACK && (career.nextXp() > 0 || !career.goals().isEmpty())) {
             out.add(rank(career));
         }
@@ -192,7 +192,7 @@ public final class QuestJournal {
                 PlannerOrder.key(PlannerOrder.Rank.HELD, false, days));
     }
 
-    private static Entry contract(CareerView.ContractLine line, boolean offer) {
+    private static Entry contract(CareerView.ContractLine line, boolean offer, CareerView career) {
         int days = offer || line.daysLeft() < 0 ? PlannerOrder.NO_DATE : Math.max(0, line.daysLeft() - 1);
         Component status;
         Tone tone = Tone.PLAIN;
@@ -210,6 +210,12 @@ public final class QuestJournal {
             status = Component.translatable(KEY + "status.days_left", line.daysLeft());
         }
         Component body = Component.empty().append(line.brief()).append("\n").append(line.objective());
+        // What is counted pays by itself; only taking work and handing goods in needs the walk.
+        if (!career.atWork() && (offer || line.delivery())) {
+            body = Component.empty().append(body).append("\n").append(Component.translatable(
+                    KEY + (offer ? "contract.take_at" : "contract.hand_in_at"), career.workplace()))
+                    .append("\n").append(career.way());
+        }
         List<Bar> bars = offer || line.target() <= 0 ? List.of()
                 : List.of(new Bar(Component.translatable(KEY + "progress"), line.progress(), line.target()));
         Component reward = Component.translatable(KEY + "reward",
