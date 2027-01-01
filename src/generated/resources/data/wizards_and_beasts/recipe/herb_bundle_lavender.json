@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "wizards_and_beasts:lavender",
+    "R": "minecraft:string"
+  },
+  "pattern": [
+    "R",
+    "H",
+    "H"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:herb_bundle_lavender"
+  }
+}

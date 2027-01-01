@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "minecraft:leather",
+    "P": "wizards_and_beasts:walnut_planks",
+    "T": "minecraft:stick"
+  },
+  "pattern": [
+    "L  ",
+    "PLP",
+    "T T"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:ministry_leather_chair"
+  }
+}

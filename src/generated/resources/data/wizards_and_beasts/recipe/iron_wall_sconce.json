@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:candle",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "C",
+    "I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:iron_wall_sconce"
+  }
+}

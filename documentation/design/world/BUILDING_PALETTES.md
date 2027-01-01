@@ -50,10 +50,14 @@ These were read as search results, not page by page.
 Every block of every architecture family has a recipe, gated by the `STRUCTURES` module. `BuildingBlockRecipeTest` checks
 this, and that no two crafting recipes take the same inputs. That check found two old clashes, both fixed: Hogwarts
 flagstone is now four stone slabs for two blocks, and the Sneakoscope takes a gold nugget on top so that it differs from the
-Remembrall.
+Remembrall. Two more took a grid that vanilla already uses (the Ministry wall panel: deepslate bricks; the Three Broomsticks
+planks: a crafting table) and are now eight around one. The test does not read vanilla's recipes; that was checked by script.
+
+Furniture and table-top clutter are listed in `FurnitureRecipes`, mostly walnut with one telling ingredient. Coins, trophies,
+Ministry property, caged animals, wand boxes, magic mirrors and Knockturn goods have no recipe on purpose; the same class
+names them, and the test fails for any piece that is in neither list.
 
 ## Known gaps
 
-- Most furniture still has no recipe.
 - There are no shutters, and the shopfront comes in one colour.
 - The windows are panes, so they sit in the middle of the wall and cannot be opened.

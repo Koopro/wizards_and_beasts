@@ -307,7 +307,7 @@ public class ModRecipeProvider extends RecipeProvider {
         craftStairSet(MinistryBlocks.MINISTRY_DARK_TILE);
         alt2x2(MinistryBlocks.MINISTRY_FLOOR_TILE.base().get(), 4, Items.QUARTZ_BLOCK, Items.DIORITE);
         craftSlabSet(MinistryBlocks.MINISTRY_FLOOR_TILE);
-        boxFrom(MinistryBlocks.MINISTRY_WALL_PANEL.block().get(), Items.POLISHED_DEEPSLATE);
+        tinted(MinistryBlocks.MINISTRY_WALL_PANEL.block().get(), 8, Items.GOLD_NUGGET, Items.POLISHED_DEEPSLATE);
 
         // ── Hogwarts Castle ──
         tinted(HogwartsBlocks.HOGWARTS_STONE.base().get(), 8, Items.COBBLESTONE, Items.STONE);
@@ -367,7 +367,7 @@ public class ModRecipeProvider extends RecipeProvider {
         craftVariants(HogsmeadeBlocks.HOGSMEADE_WORN_STONE);
         combine(HogsmeadeBlocks.THREE_BROOMSTICKS_TIMBER.base().get(), 1, Items.DARK_OAK_LOG, Items.IRON_NUGGET);
         craftStairSet(HogsmeadeBlocks.THREE_BROOMSTICKS_TIMBER);
-        boxFrom(HogsmeadeBlocks.THREE_BROOMSTICKS_PLANKS.base().get(), Items.DARK_OAK_PLANKS);
+        tinted(HogsmeadeBlocks.THREE_BROOMSTICKS_PLANKS.base().get(), 8, Items.CHARCOAL, Items.DARK_OAK_PLANKS);
         craftStairSet(HogsmeadeBlocks.THREE_BROOMSTICKS_PLANKS);
         tinted(HogsmeadeBlocks.HONEYDUKES_PASTEL_PINK.base().get(), 8, Items.PINK_DYE, Items.QUARTZ_BLOCK);
         craftStairSet(HogsmeadeBlocks.HONEYDUKES_PASTEL_PINK);
@@ -444,6 +444,7 @@ public class ModRecipeProvider extends RecipeProvider {
         tinted(arch("ministry_rainy_window"), 8, Items.PRISMARINE_SHARD, Items.GLASS);
 
         generateBuildingPaletteRecipes();
+        generateFurnitureRecipes();
 
         for (ArchitectureBlocks.Piece piece : ArchitectureBlocks.PIECES) {
             shapeFromBase(piece);
@@ -495,6 +496,28 @@ public class ModRecipeProvider extends RecipeProvider {
         windowFrom("sash_window", Items.BIRCH_PLANKS);
         windowFrom("green_shop_window", arch("green_shopfront_panel"));
         corbelFrom("green_shopfront_corbel", arch("green_shopfront_panel"));
+    }
+
+    private void generateFurnitureRecipes() {
+        for (FurnitureRecipes.Shaped recipe : FurnitureRecipes.ALL) {
+            ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(items(), RecipeCategory.DECORATIONS,
+                    item("wb:" + recipe.id()), recipe.count());
+            recipe.rows().forEach(builder::pattern);
+            for (String key : recipe.keys()) {
+                Item ingredient = item(key.substring(2));
+                builder.define(key.charAt(0), ingredient).unlockedBy("has_" + path(ingredient), has(ingredient));
+            }
+            builder.save(structureSink);
+        }
+    }
+
+    /** An item by id, {@code wb:} for ours; a misspelt id stops datagen. */
+    private static Item item(String id) {
+        Identifier key = id.startsWith("wb:")
+                ? Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, id.substring(3))
+                : Identifier.withDefaultNamespace(id);
+        return BuiltInRegistries.ITEM.getOptional(key)
+                .orElseThrow(() -> new IllegalArgumentException("No item " + key));
     }
 
     /** Six framed panes: four of the frame's material beside two glass. */

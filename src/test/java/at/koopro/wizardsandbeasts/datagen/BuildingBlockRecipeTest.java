@@ -70,6 +70,31 @@ class BuildingBlockRecipeTest {
         assertEquals(List.of(), missing);
     }
 
+    /** A new piece either gets a recipe or is named, with its reason, among those that have none. */
+    @Test
+    void everyPieceOfFurnitureIsMadeOrDeliberatelyNot() throws IOException {
+        Path blockLoot = GENERATED.resolve(Path.of("data", "wizards_and_beasts", "loot_table", "blocks"));
+        List<String> made = recipes().values().stream().map(BuildingBlockRecipeTest::result).toList();
+        List<String> wrong = new ArrayList<>();
+        int pieces = 0;
+        for (String registry : List.of("FurnitureBlocks.java", "DecoBlocks.java")) {
+            Matcher m = Pattern.compile("= (\\w+)\\(\\s*\"([a-z_]+)\"").matcher(
+                    Files.readString(REGISTRY.resolveSibling(registry)));
+            while (m.find()) {
+                String id = m.group(1).equals("wandRack") ? "wand_rack_" + m.group(2) : m.group(2);
+                if (!Files.exists(blockLoot.resolve(id + ".json"))) {
+                    continue;   // a part of a model, not a block
+                }
+                pieces++;
+                if (made.contains("wizards_and_beasts:" + id) == FurnitureRecipes.NOT_CRAFTED.contains(id)) {
+                    wrong.add(id);
+                }
+            }
+        }
+        assertTrue(pieces > 110, "the registry pattern stopped matching: " + pieces);
+        assertEquals(List.of(), wrong);
+    }
+
     @Test
     void noTwoCraftingRecipesTakeTheSameInputs() throws IOException {
         Map<String, String> seen = new TreeMap<>();

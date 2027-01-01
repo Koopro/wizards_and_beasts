@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "wizards_and_beasts:walnut_planks",
+    "T": "minecraft:stick",
+    "W": "minecraft:red_wool"
+  },
+  "pattern": [
+    "P  ",
+    "PWP",
+    "T T"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:academy_chair"
+  }
+}

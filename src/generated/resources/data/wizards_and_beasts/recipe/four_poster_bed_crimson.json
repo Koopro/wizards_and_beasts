@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:red_bed",
+    "P": "wizards_and_beasts:walnut_planks",
+    "W": "minecraft:red_wool"
+  },
+  "pattern": [
+    "PWP",
+    "PBP",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:four_poster_bed_crimson"
+  }
+}
