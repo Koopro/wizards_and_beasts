@@ -82,6 +82,9 @@ public final class EcologySensing {
     /** Looks taken since start, for the performance guard test and the debug panel. */
     private static final java.util.concurrent.atomic.AtomicLong LOOKS = new java.util.concurrent.atomic.AtomicLong();
 
+    /** How many ticks ahead a weather-shy creature knows of rain: about half an hour of its day. */
+    private static final int RAIN_SMELT = 500;
+
     public static long looksTaken() {
         return LOOKS.get();
     }
@@ -255,7 +258,8 @@ public final class EcologySensing {
                 remembered(here, state.waterAt, state.waterUntil, now),
                 remembered(here, state.forageAt, state.forageUntil, now),
                 remembered(here, state.carrionAt, state.carrionUntil, now),
-                nearestKin);
+                nearestKin, WildlifeWorld.rainWithin(level, RAIN_SMELT) && biome.hasPrecipitation(),
+                DailyRound.ground(mob, level, state, now));
     }
 
     private static Perception.Sighting remembered(Vec3 here, @Nullable Vec3 at, long until, long now) {

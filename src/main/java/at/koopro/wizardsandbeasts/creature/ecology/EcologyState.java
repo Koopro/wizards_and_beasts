@@ -65,6 +65,13 @@ public final class EcologyState implements EcologyCommitment.Cooldowns {
     /** The last remains it went over, so it does not go back to the same ones. */
     @Nullable Vec3 carrionEaten;
 
+    /** Where its daily round has it, and the part of the round that is for; not saved, {@link DailyRound} says it again. */
+    @Nullable Vec3 ground;
+    long groundPart = Long.MIN_VALUE;
+    long groundAskAt;
+    /** The next stretch of the way there. */
+    @Nullable Vec3 leg;
+
     public EcologyIntent intent() {
         return decision.intent();
     }
@@ -83,6 +90,11 @@ public final class EcologyState implements EcologyCommitment.Cooldowns {
 
     public @Nullable Vec3 home() {
         return home;
+    }
+
+    /** The ground its day has it on, for one that ranges; null while it has none. */
+    public @Nullable Vec3 ground() {
+        return ground;
     }
 
     public EcologyNeeds needs() {

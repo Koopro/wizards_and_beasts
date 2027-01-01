@@ -93,43 +93,54 @@ public record Perception(boolean night, boolean exposed, float health, boolean b
      * @param forage      a block it can eat it knows of: where to stand
      * @param carrion     where something died lately, for a scavenger
      * @param nearestKin  the nearest of its own kind
+     * @param rainSoon    the sky is still dry, and rain is moments away
+     * @param ground      where its daily round has it now ({@link DailyRound}), for a creature that ranges
      */
     public record Surroundings(boolean raining, boolean thundering, boolean skyAbove, float temperature, int dayTime,
-                               boolean hazard, Sighting water, Sighting forage, Sighting carrion, Sighting nearestKin) {
+                               boolean hazard, Sighting water, Sighting forage, Sighting carrion, Sighting nearestKin,
+                               boolean rainSoon, Sighting ground) {
         /** A mild, dry morning in a temperate place with nothing known: the baseline tests modify. */
         public static final Surroundings NONE = new Surroundings(false, false, false, 0.8f, 1000, false,
-                Sighting.NONE, Sighting.NONE, Sighting.NONE, Sighting.NONE);
+                Sighting.NONE, Sighting.NONE, Sighting.NONE, Sighting.NONE, false, Sighting.NONE);
 
         public Surroundings withWeather(boolean rain, boolean thunder, boolean sky) {
-            return new Surroundings(rain, thunder, sky, temperature, dayTime, hazard, water, forage, carrion, nearestKin);
+            return new Surroundings(rain, thunder, sky, temperature, dayTime, hazard, water, forage, carrion, nearestKin, rainSoon, ground);
         }
 
         public Surroundings withTemperature(float value) {
-            return new Surroundings(raining, thundering, skyAbove, value, dayTime, hazard, water, forage, carrion, nearestKin);
+            return new Surroundings(raining, thundering, skyAbove, value, dayTime, hazard, water, forage, carrion, nearestKin, rainSoon, ground);
         }
 
         public Surroundings withDayTime(int value) {
-            return new Surroundings(raining, thundering, skyAbove, temperature, value, hazard, water, forage, carrion, nearestKin);
+            return new Surroundings(raining, thundering, skyAbove, temperature, value, hazard, water, forage, carrion, nearestKin, rainSoon, ground);
         }
 
         public Surroundings withHazard(boolean value) {
-            return new Surroundings(raining, thundering, skyAbove, temperature, dayTime, value, water, forage, carrion, nearestKin);
+            return new Surroundings(raining, thundering, skyAbove, temperature, dayTime, value, water, forage, carrion, nearestKin, rainSoon, ground);
         }
 
         public Surroundings withWater(Sighting value) {
-            return new Surroundings(raining, thundering, skyAbove, temperature, dayTime, hazard, value, forage, carrion, nearestKin);
+            return new Surroundings(raining, thundering, skyAbove, temperature, dayTime, hazard, value, forage, carrion, nearestKin, rainSoon, ground);
         }
 
         public Surroundings withForage(Sighting value) {
-            return new Surroundings(raining, thundering, skyAbove, temperature, dayTime, hazard, water, value, carrion, nearestKin);
+            return new Surroundings(raining, thundering, skyAbove, temperature, dayTime, hazard, water, value, carrion, nearestKin, rainSoon, ground);
         }
 
         public Surroundings withCarrion(Sighting value) {
-            return new Surroundings(raining, thundering, skyAbove, temperature, dayTime, hazard, water, forage, value, nearestKin);
+            return new Surroundings(raining, thundering, skyAbove, temperature, dayTime, hazard, water, forage, value, nearestKin, rainSoon, ground);
+        }
+
+        public Surroundings withRainSoon(boolean value) {
+            return new Surroundings(raining, thundering, skyAbove, temperature, dayTime, hazard, water, forage, carrion, nearestKin, value, ground);
+        }
+
+        public Surroundings withGround(Sighting value) {
+            return new Surroundings(raining, thundering, skyAbove, temperature, dayTime, hazard, water, forage, carrion, nearestKin, rainSoon, value);
         }
 
         public Surroundings withNearestKin(Sighting value) {
-            return new Surroundings(raining, thundering, skyAbove, temperature, dayTime, hazard, water, forage, carrion, value);
+            return new Surroundings(raining, thundering, skyAbove, temperature, dayTime, hazard, water, forage, carrion, value, rainSoon, ground);
         }
     }
 

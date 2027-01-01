@@ -82,7 +82,9 @@ public enum EcologyCapability implements StringRepresentable {
     /** Made for heat: seeks cover in a cold place. */
     WARMTH_LOVING(Kind.DRIVEN),
     /** Spends calm, sated moments grooming itself. */
-    GROOMING(Kind.DRIVEN);
+    GROOMING(Kind.DRIVEN),
+    /** Moves from ground to ground through the day, and on to new ones every other day ({@link DailyRound}). */
+    RANGING(Kind.DRIVEN);
 
     /** How a capability reaches play. */
     public enum Kind {

@@ -8338,6 +8338,7 @@
   "bestiary.wizards_and_beasts.ecology.cold_adapted": "Made for the cold: seeks shade on a hot day.",
   "bestiary.wizards_and_beasts.ecology.warmth_loving": "Made for heat: seeks shelter from cold and rain.",
   "bestiary.wizards_and_beasts.ecology.grooming": "Grooms itself when it is calm and fed.",
+  "bestiary.wizards_and_beasts.ecology.ranging": "Moves from meadow to meadow through the day, and on to new ones every other day.",
   "bestiary.wizards_and_beasts.ecology.noted": "Field note — %s: %s",
   "bestiary.wizards_and_beasts.field.field_note": "Seen: %s",
   "bestiary.wizards_and_beasts.journal.section.classification": "Ministry classification",

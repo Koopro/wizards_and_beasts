@@ -88,6 +88,8 @@ final class EcologyScenario {
     EcologyScenario seesCarrion(double distance) { perception = perception.withSurroundings(world().withCarrion(at(distance))); return this; }
     EcologyScenario nearestKinAt(double distance) { perception = perception.withSurroundings(world().withNearestKin(at(distance))); return this; }
     EcologyScenario raining() { perception = perception.withSurroundings(world().withWeather(true, false, world().skyAbove())); return this; }
+    EcologyScenario rainSoon() { perception = perception.withSurroundings(world().withRainSoon(true)); return this; }
+    EcologyScenario groundAt(double distance) { perception = perception.withSurroundings(world().withGround(at(distance))); return this; }
     EcologyScenario thundering() { perception = perception.withSurroundings(world().withWeather(true, true, world().skyAbove())); return this; }
     EcologyScenario underCover() { perception = perception.withExposed(false).withSurroundings(world().withWeather(world().raining(), world().thundering(), false)); return this; }
     EcologyScenario temperature(float value) { perception = perception.withSurroundings(world().withTemperature(value)); return this; }

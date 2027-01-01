@@ -5,7 +5,8 @@
     "flying",
     "social",
     "diurnal",
-    "grooming"
+    "grooming",
+    "ranging"
   ],
   "herd_radius": 16,
   "sense_radius": 20,

@@ -3,7 +3,8 @@
     "herd",
     "scavenger",
     "flying",
-    "illusion-aware"
+    "illusion-aware",
+    "ranging"
   ],
   "herd_radius": 16,
   "sense_radius": 24

@@ -83,10 +83,15 @@ public final class WildlifeWorld {
      * clock. The Augurey cries on it and a Centaur reads it in the sky.
      */
     public static boolean rainComing(ServerLevel level) {
+        return rainWithin(level, SignatureRules.AUGUREY_FORECAST_TICKS);
+    }
+
+    /** The same for whoever knows of it only {@code ticks} ahead. */
+    public static boolean rainWithin(ServerLevel level, int ticks) {
         if (!(level.getLevelData() instanceof ServerLevelData data)) {
             return false;
         }
         boolean cycles = level.canHaveWeather() && level.getGameRules().get(GameRules.ADVANCE_WEATHER);
-        return SignatureRules.rainComing(cycles, level.isRaining(), data.getClearWeatherTime(), data.getRainTime());
+        return SignatureRules.rainWithin(ticks, cycles, level.isRaining(), data.getClearWeatherTime(), data.getRainTime());
     }
 }
