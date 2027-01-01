@@ -14,19 +14,39 @@ import at.koopro.wizardsandbeasts.settlement.post.SettlementPostBlockEntity;
 import at.koopro.wizardsandbeasts.settlement.street.StreetPeople;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.pathfinder.Path;
@@ -64,6 +84,12 @@ final class ShopHoursTests {
         tests.addAlone("shop_hours_a_day_at_honeydukes",
                 "shop hours: at closing time the keeper leaves by the door, the lamps go out, a knock fetches them, morning brings them",
                 ShopHoursTests::aDay, LONG);
+        tests.addAlone("shop_hours_every_keeper_walks_to_their_place",
+                "shop hours: from the street door every keeper in Hogsmeade walks to where they stand, and not onto the counter",
+                ShopHoursTests::inByTheDoor, LONG);
+        tests.addAlone("shop_hours_every_alley_keeper_walks_to_their_place",
+                "shop hours: in Diagon Alley too, where Mr Borgin has to Apparate behind a counter without a gap",
+                ShopHoursTests::behindEveryCounter, LONG);
         tests.addAlone("shop_hours_people_go_in_and_come_out",
                 "shop hours: somebody strolling goes into an open shop, looks at the wares and comes out again",
                 ShopHoursTests::customers, LONG * 2);
@@ -73,6 +99,12 @@ final class ShopHoursTests {
         tests.addAlone("shop_hours_the_inn_shuts_its_door_at_night",
                 "shop hours: the inn never closes, but a door left open is pulled to after dark, and stays open by day",
                 ShopHoursTests::nightAtTheInn, LONG);
+        tests.addAlone("shop_hours_the_innkeeper_suffers_no_monsters",
+                "shop hours: a monster under the inn's roof is vanished; one in the street or with a name is not",
+                ShopHoursTests::monstersAtTheInn, LONG);
+        tests.addAlone("settlement_blasts_spare_the_inn",
+                "settlements: no monster spawns in a spared place, a creeper's blast leaves its walls standing, and a player's does not",
+                ShopHoursTests::blasts, LONG);
     }
 
     /** A street's template in the sky, its people unmade and its clock put back when the scenario ends. */
@@ -168,6 +200,80 @@ final class ShopHoursTests {
             check(helper, posts.values().stream().noneMatch(SettlementPostBlockEntity::shut), () -> "the inn is locked");
             helper.succeed();
         });
+    }
+
+    private static void monstersAtTheInn(GameTestHelper helper) {
+        Map<BlockPos, SettlementPostBlockEntity> posts = street(helper, "diagon_alley/leaky_cauldron/a", false);
+        ServerLevel level = helper.getLevel();
+        helper.runAfterDelay(5, () -> {
+            posts.forEach((pos, post) -> post.lookLoaded(level, pos));
+            BlockPos pos = posts.keySet().iterator().next();
+            BlockPos front = ShopRoom.read(level, pos).front();
+            check(helper, front != null, () -> "the inn has no front door");
+            BlockState door = level.getBlockState(front);
+            Zombie inside = monster(level, ShopRoom.inside(front, door));
+            Zombie named = monster(level, ShopRoom.inside(front, door));
+            named.setCustomName(Component.literal("Ghoul in the attic"));
+            Zombie outside = monster(level, ShopRoom.outside(front, door).relative(door.getValue(DoorBlock.FACING).getOpposite()));
+            posts.forEach((at, post) -> post.lookLoaded(level, at));
+            check(helper, inside.isRemoved(), () -> "the innkeeper let a monster stay");
+            check(helper, !named.isRemoved(), () -> "somebody's own monster was vanished");
+            check(helper, !outside.isRemoved(), () -> "a monster in the street was vanished");
+            helper.succeed();
+        });
+    }
+
+    private static Zombie monster(ServerLevel level, BlockPos at) {
+        Zombie zombie = new Zombie(level);
+        zombie.setNoAi(true);
+        zombie.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0f, 0.0f);
+        level.addFreshEntity(zombie);
+        return zombie;
+    }
+
+    /** One wall, half of it inside a place the tag spares. */
+    private static void blasts(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // the whole wall in one chunk, or the references would have to be in two
+        BlockPos middle = new ChunkPos(helper.absolutePos(new BlockPos(8, 0, 8)))
+                .getMiddleBlockPosition(helper.absolutePos(new BlockPos(0, WizardDuelTests.Y, 0)).getY());
+        ChunkAccess chunk = level.getChunk(middle);
+        Structure inn = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(
+                ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "leaky_cauldron"))).value();
+        BoundingBox wall = BoundingBox.fromCorners(middle.offset(-2, 0, 2), middle.offset(2, 1, 2));
+        BoundingBox spared = BoundingBox.fromCorners(middle.offset(-2, 0, 2), middle.offset(0, 1, 2));
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, "blaster");
+        WizardTestSupport.atEnd(helper, () -> {
+            chunk.setAllStarts(Map.of());
+            chunk.setAllReferences(Map.of());
+            BlockPos.betweenClosedStream(wall).forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16));
+        });
+        StructurePiece piece = new StructurePiece(StructurePieceType.JIGSAW, 0, spared) {
+            @Override
+            protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {}
+
+            @Override
+            public void postProcess(WorldGenLevel world, StructureManager structures, ChunkGenerator generator, RandomSource random,
+                                    BoundingBox box, ChunkPos at, BlockPos pivot) {}
+        };
+        chunk.setStartForStructure(inn, new StructureStart(inn, chunk.getPos(), 0, new PiecesContainer(List.of(piece))));
+        chunk.addReferenceForStructure(inn, chunk.getPos().toLong());
+        BlockPos.betweenClosedStream(wall).forEach(pos -> level.setBlock(pos, Blocks.GLASS.defaultBlockState(), 2));
+
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        check(helper, generator.getMobsAt(level.getBiome(middle), level.structureManager(), MobCategory.MONSTER, middle.offset(-1, 1, 2)).isEmpty(),
+                () -> "monsters spawn under the inn's roof");
+
+        Creeper creeper = new Creeper(EntityType.CREEPER, level);
+        creeper.snapTo(middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5, 0.0f, 0.0f);
+        level.explode(creeper, creeper.getX(), creeper.getY() + 0.5, creeper.getZ(), 3.0f, Level.ExplosionInteraction.MOB);
+        check(helper, BlockPos.betweenClosedStream(spared).allMatch(pos -> level.getBlockState(pos).is(Blocks.GLASS)),
+                () -> "a creeper broke the wall of the inn");
+        check(helper, level.getBlockState(middle.offset(1, 0, 2)).isAir(), () -> "the blast broke nothing at all");
+
+        level.explode(player, creeper.getX(), creeper.getY() + 0.5, creeper.getZ(), 3.0f, Level.ExplosionInteraction.TNT);
+        check(helper, level.getBlockState(middle.offset(0, 0, 2)).isAir(), () -> "a player's blast spared the inn");
+        helper.succeed();
     }
 
     private static void open(ServerLevel level, BlockPos door) {
@@ -280,6 +386,61 @@ final class ShopHoursTests {
                         && shop.person().distanceToSqr(Vec3.atBottomCenterOf(shop.getBlockPos().above())) < 12.0, "not back at the counter, but at "
                         + (shop.person() == null ? null : shop.person().position().subtract(Vec3.atBottomCenterOf(shop.getBlockPos().above())))))
                 .thenExecute(() -> check(helper, lit(level, shop) > 0, () -> "the lamps were not lit again"))
+                .thenSucceed();
+    }
+
+    private static void inByTheDoor(GameTestHelper helper) {
+        Map<BlockPos, SettlementPostBlockEntity> posts = street(helper, "hogsmeade/high_street/a");
+        ServerLevel level = helper.getLevel();
+        List<String> wrong = new ArrayList<>();
+        int[] walking = {0, 0};
+        helper.runAfterDelay(5, () -> posts.forEach((pos, post) -> post.lookLoaded(level, pos)));
+        helper.startSequence()
+                .thenExecuteAfter(60, () -> posts.forEach((pos, post) -> {
+                    BlockPos front = post.room().front();
+                    if (!(post.person() instanceof SettlementNpcEntity keeper) || front == null || !(level.getBlockState(front).getBlock() instanceof DoorBlock)) {
+                        return;
+                    }
+                    BlockPos in = ShopRoom.inside(front, level.getBlockState(front));
+                    keeper.snapTo(in.getX() + 0.5, in.getY(), in.getZ() + 0.5);
+                    walking[0]++;
+                    keeper.follow(List.of(pos.above()), 0.55, there -> {
+                        walking[1]++;
+                        if (!there) {
+                            wrong.add(post.role() + " stuck at " + keeper.position().subtract(Vec3.atBottomCenterOf(pos.above())));
+                        }
+                    });
+                }))
+                .thenWaitUntil(() -> helper.assertTrue(walking[1] >= walking[0], walking[1] + " of " + walking[0] + " have arrived"))
+                .thenExecute(() -> {
+                    check(helper, walking[0] >= 4, () -> "only " + walking[0] + " keepers walked");
+                    check(helper, wrong.isEmpty(), () -> String.join("; ", wrong));
+                })
+                .thenSucceed();
+    }
+
+    private static void behindEveryCounter(GameTestHelper helper) {
+        Map<BlockPos, SettlementPostBlockEntity> posts = street(helper, "diagon_alley/alley/a");
+        ServerLevel level = helper.getLevel();
+        Map<BlockPos, SettlementNpcEntity> walking = new HashMap<>();
+        helper.runAfterDelay(5, () -> posts.forEach((pos, post) -> post.lookLoaded(level, pos)));
+        helper.startSequence()
+                .thenExecuteAfter(60, () -> posts.forEach((pos, post) -> {
+                    BlockPos front = post.room().front();
+                    if (post.person() instanceof SettlementNpcEntity keeper && front != null
+                            && level.getBlockState(front).getBlock() instanceof DoorBlock) {
+                        BlockPos in = ShopRoom.inside(front, level.getBlockState(front));
+                        keeper.snapTo(in.getX() + 0.5, in.getY(), in.getZ() + 0.5);
+                        walking.put(pos, keeper);
+                        SettlementPostBlockEntity.toTheirPlace(level, pos, keeper, List.of(pos.above()));
+                    }
+                }))
+                .thenExecute(() -> check(helper, walking.size() >= 10, () -> "only " + walking.size() + " keepers walked"))
+                .thenWaitUntil(() -> {
+                    walking.entrySet().removeIf(entry -> entry.getValue().position().closerThan(
+                            Vec3.atBottomCenterOf(entry.getKey().above()), 0.9));
+                    helper.assertTrue(walking.isEmpty(), walking.size() + " keepers never got behind their counter");
+                })
                 .thenSucceed();
     }
 

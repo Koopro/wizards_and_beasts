@@ -6,6 +6,9 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Node;
@@ -37,7 +40,22 @@ final class ShopkeeperNavigation extends GroundPathNavigation {
         protected @Nullable Node findAcceptedNode(int x, int y, int z, int jump, double floor, Direction direction,
                                                   PathType from) {
             Node node = super.findAcceptedNode(x, y, z, jump, floor, direction, from);
-            return node != null && node.y > y && isFurniture(node) ? null : node;
+            return node != null && (node.y > y && isFurniture(node) || holdsSomething(node)) ? null : node;
+        }
+
+        /**
+         * Scales, a cake or a row of bottles fill only part of their block, which a path takes for free ground. From a
+         * step beside the counter the way then led along its top, and the shopkeeper stuck fast against the scales. Flaps are left to the
+         * path, which knows a panel that stands open from a way that is barred.
+         */
+        private boolean holdsSomething(Node node) {
+            BlockPos feet = node.asBlockPos();
+            BlockState here = this.currentContext.getBlockState(feet);
+            if (here.isAir() || here.getBlock() instanceof DoorBlock || here.getBlock() instanceof FenceGateBlock || here.getBlock() instanceof TrapDoorBlock
+                    || here.is(BlockTags.STAIRS) || here.is(BlockTags.SLABS)) {
+                return false;
+            }
+            return here.getCollisionShape(this.mob.level(), feet).max(Direction.Axis.Y) > this.mob.maxUpStep();
         }
 
         private boolean isFurniture(Node node) {

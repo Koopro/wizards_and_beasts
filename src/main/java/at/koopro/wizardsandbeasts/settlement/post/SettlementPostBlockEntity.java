@@ -14,6 +14,8 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.HolderLookup;
 import java.util.List;
+import java.util.Set;
+import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
@@ -28,6 +30,7 @@ import at.koopro.wizardsandbeasts.settlement.npc.SettlementNpcEntity;
 import at.koopro.wizardsandbeasts.diagon.PassageDoorBlock;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -41,6 +44,8 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -76,6 +81,7 @@ public class SettlementPostBlockEntity extends BlockEntity {
     private static final double IN_THE_DOOR = 1.0;
     /** From this near a player may be on the way in: they open a door from a few steps off. */
     private static final double AT_THE_DOOR = 4.0;
+    private static final Identifier INNKEEPER = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "keeper");
     /** How close a player must be to see someone jump home, or to have reached the place. */
     private static final double WATCH_RANGE = 32.0;
     private static final double ARRIVAL_RANGE = 16.0;
@@ -281,6 +287,9 @@ public class SettlementPostBlockEntity extends BlockEntity {
         }
         if (definition.hours().isEmpty()) {
             shutForTheNight(level, pos, person);
+            if (person != null && role.equals(INNKEEPER.toString())) {
+                clearTheHouse(level, pos);
+            }
         }
         switch (PostRules.decide(post.status(), person != null, distance, watched, looks,
                 post.due(level.getGameTime(), level.getDayTime()))) {
@@ -316,6 +325,27 @@ public class SettlementPostBlockEntity extends BlockEntity {
         }
     }
 
+    /**
+     * An innkeeper does not suffer monsters under their roof, whatever let them in: they are vanished where they stand.
+     * Guests sleep upstairs and wake there with empty hands. Nothing drops, so there is nothing to farm, and a monster
+     * somebody keeps or has named is left alone.
+     */
+    private static void clearTheHouse(ServerLevel level, BlockPos pos) {
+        List<Mob> monsters = level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(ShopRoom.REACH), mob -> mob instanceof Enemy
+                && mob.getType().getCategory() == MobCategory.MONSTER && !mob.isPersistenceRequired() && !mob.hasCustomName());
+        if (monsters.isEmpty()) {
+            return;
+        }
+        Set<BlockPos> house = ShopRoom.cells(level, pos);
+        for (Mob monster : monsters) {
+            if (house.contains(monster.blockPosition()) || house.contains(monster.blockPosition().above())) { // on a stair
+                level.playSound(null, monster.blockPosition(), SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.NEUTRAL, 0.8f, 1.2f);
+                level.sendParticles(ParticleTypes.POOF, monster.getX(), monster.getY() + 1.0, monster.getZ(), 16, 0.3, 0.5, 0.3, 0.02);
+                monster.discard();
+            }
+        }
+    }
+
     private static void arrivals(ServerLevel level, PostRef ref, BlockPos pos) {
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5) <= ARRIVAL_RANGE * ARRIVAL_RANGE) {
@@ -346,7 +376,7 @@ public class SettlementPostBlockEntity extends BlockEntity {
                 leaving = false; // called back from the door
                 locking = 0;
                 if (person instanceof SettlementNpcEntity npc) {
-                    npc.follow(List.of(pos.above()), PACE, there -> { });
+                    toTheirPlace(level, pos, npc, List.of(pos.above()));
                 }
             }
             if (person != null) {
@@ -420,11 +450,22 @@ public class SettlementPostBlockEntity extends BlockEntity {
                     npc.say(player, Component.translatable("npc.wizards_and_beasts.shop.night."
                             + level.getRandom().nextInt(NIGHT_LINES)));
                 }
-                npc.follow(List.of(pos.above()), PACE, back -> { });
+                toTheirPlace(level, pos, npc, List.of(pos.above()));
             });
         } else if (!feet.equals(pos.above())) {
-            npc.follow(List.of(in, pos.above()), PACE, there -> { });
+            toTheirPlace(level, pos, npc, List.of(in, pos.above()));
         }
+    }
+
+    /** Walks there, and Apparates the rest where the way is barred: Mr Borgin's counter runs from wall to wall. */
+    public static void toTheirPlace(ServerLevel level, BlockPos pos, SettlementNpcEntity npc, List<BlockPos> way) {
+        npc.follow(way, PACE, there -> {
+            if (!there && npc.isAlive()) {
+                WizardCasting.crack(level, npc.position());
+                npc.snapTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
+                WizardCasting.crack(level, npc.position());
+            }
+        });
     }
 
     /** The ways somebody fetched out of bed has of saying so. */

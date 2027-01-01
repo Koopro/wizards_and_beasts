@@ -22,6 +22,7 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The room a post's person keeps, read from the world: its doors, its lamps and the places a customer can stand at. The
@@ -54,32 +55,8 @@ public record ShopRoom(@Nullable BlockPos front, List<BlockPos> doors, List<Bloc
     /** Reads the room round {@code post}, the block under its person's feet. */
     public static ShopRoom read(ServerLevel level, BlockPos post) {
         BlockPos start = post.above();
-        Map<BlockPos, Integer> steps = new HashMap<>();
-        Deque<BlockPos> queue = new ArrayDeque<>();
         List<BlockPos> doors = new ArrayList<>();
-        steps.put(start, 0);
-        queue.add(start);
-        while (!queue.isEmpty() && steps.size() < MOST_CELLS) {
-            BlockPos at = queue.poll();
-            BlockState state = level.getBlockState(at);
-            if (state.getBlock() instanceof DoorBlock) {
-                if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {
-                    doors.add(at);
-                }
-                continue;
-            }
-            int step = steps.get(at);
-            if (step == REACH) {
-                continue;
-            }
-            for (Direction direction : Direction.values()) {
-                BlockPos next = at.relative(direction);
-                if (!steps.containsKey(next) && level.isLoaded(next) && passes(level, next)) {
-                    steps.put(next, step + 1);
-                    queue.add(next);
-                }
-            }
-        }
+        Map<BlockPos, Integer> steps = walk(level, start, doors);
         // The counter stands away from the street: of two doors, the nearer one is the back door.
         BlockPos front = doors.isEmpty() ? null : doors.getLast();
         int storey = Math.max(front == null ? start.getY() : front.getY(), start.getY()) + STOREY;
@@ -103,6 +80,41 @@ public record ShopRoom(@Nullable BlockPos front, List<BlockPos> doors, List<Bloc
         }
         spots.sort(java.util.Comparator.comparing(Spot::feet));
         return new ShopRoom(front, List.copyOf(doors), lamps.stream().distinct().toList(), List.copyOf(spots));
+    }
+
+    /** Every cell the person keeps, on all floors {@link #REACH} steps get to. */
+    public static Set<BlockPos> cells(ServerLevel level, BlockPos post) {
+        return walk(level, post.above(), new ArrayList<>()).keySet();
+    }
+
+    /** The open space from {@code start} on, with the steps to each cell; the doors it ends at go to {@code doors}. */
+    private static Map<BlockPos, Integer> walk(ServerLevel level, BlockPos start, List<BlockPos> doors) {
+        Map<BlockPos, Integer> steps = new HashMap<>();
+        Deque<BlockPos> queue = new ArrayDeque<>();
+        steps.put(start, 0);
+        queue.add(start);
+        while (!queue.isEmpty() && steps.size() < MOST_CELLS) {
+            BlockPos at = queue.poll();
+            BlockState state = level.getBlockState(at);
+            if (state.getBlock() instanceof DoorBlock) {
+                if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {
+                    doors.add(at);
+                }
+                continue;
+            }
+            int step = steps.get(at);
+            if (step == REACH) {
+                continue;
+            }
+            for (Direction direction : Direction.values()) {
+                BlockPos next = at.relative(direction);
+                if (!steps.containsKey(next) && level.isLoaded(next) && passes(level, next)) {
+                    steps.put(next, step + 1);
+                    queue.add(next);
+                }
+            }
+        }
+        return steps;
     }
 
     /** How far {@code at} lies behind the door, on the shop's side of it. */

@@ -2,11 +2,14 @@ package at.koopro.wizardsandbeasts.settlement;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.journey.PathRecord;
+import at.koopro.wizardsandbeasts.ministry.trace.MinistryCasework;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.treasure.SiteSearch;
 import at.koopro.wizardsandbeasts.treasure.TreasureCharts;
 import at.koopro.wizardsandbeasts.util.InventoryHandover;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -14,6 +17,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -24,6 +29,7 @@ import org.jspecify.annotations.NullMarked;
 
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -60,7 +66,7 @@ public final class VillageCharts {
         if (record(player).heard().contains(GIVEN) || SEARCHES.containsKey(player.getUUID())) {
             return;
         }
-        BlockPos from = player.level() == level ? player.blockPosition() : BlockPos.ZERO;
+        BlockPos from = start(player, level);
         SiteSearch.Walk walk = TreasureCharts.walk(level, VILLAGES, from, SEARCH_RINGS);
         if (walk != null) {
             SEARCHES.put(player.getUUID(), walk);
@@ -91,9 +97,26 @@ public final class VillageCharts {
     /** Hands over the chart to {@code target}. Open for the game tests. */
     public static void give(ServerPlayer player, BlockPos target) {
         player.setData(ModAttachments.APPRENTICE_PATH.get(), record(player).noting(GIVEN));
-        InventoryHandover.giveOrDrop(player, TreasureCharts.draw(player.level().getServer().overworld(), target,
-                Component.translatable("item.wizards_and_beasts.village_chart")));
-        player.sendSystemMessage(Component.translatable("settlement.wizards_and_beasts.village_chart.given"));
+        ServerLevel overworld = player.level().getServer().overworld();
+        ItemStack chart = TreasureCharts.draw(overworld, target,
+                Component.translatable("item.wizards_and_beasts.village_chart"));
+        Component way = way(start(player, overworld), target);
+        chart.set(DataComponents.LORE, new ItemLore(List.of(
+                way.copy().withStyle(style -> style.withColor(ChatFormatting.GRAY).withItalic(false)))));
+        InventoryHandover.giveOrDrop(player, chart);
+        player.sendSystemMessage(Component.translatable("settlement.wizards_and_beasts.village_chart.given", way));
+    }
+
+    /** Where the way is measured from: the alley behind the inn is no place on the map. */
+    private static BlockPos start(ServerPlayer player, ServerLevel overworld) {
+        return player.level() == overworld ? player.blockPosition() : BlockPos.ZERO;
+    }
+
+    /** How far it is and which way, to the hundred blocks: the chart itself shows only the last stretch. */
+    private static Component way(BlockPos from, BlockPos to) {
+        double distance = Math.hypot(to.getX() - from.getX(), to.getZ() - from.getZ());
+        return Component.translatable("settlement.wizards_and_beasts.village_chart.way",
+                Math.max(1, Math.round(distance / 100.0)) * 100, MinistryCasework.bearing(from, to));
     }
 
     private static PathRecord record(ServerPlayer player) {

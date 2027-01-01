@@ -3,7 +3,12 @@
   "biomes": "#wizards_and_beasts:has_structure/leaky_cauldron",
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",
-  "spawn_overrides": {},
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": []
+    }
+  },
   "start_pool": "wizards_and_beasts:diagon_alley/leaky_cauldron",
   "size": 1,
   "start_height": {

@@ -5,25 +5,49 @@ import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModSounds;
 import at.koopro.wizardsandbeasts.settlement.post.PostRules;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
 import org.jspecify.annotations.NullMarked;
 
 /**
- * The two things only an entity can report to its post. Works on the attachment, so anyone keeping a post is covered,
+ * The two things only an entity can report to its post, and what spares the places themselves. Works on the attachment, so anyone keeping a post is covered,
  * the goblin teller as much as the shared NPC.
  */
 @NullMarked
 @EventBusSubscriber(modid = WizardsAndBeastsMod.MODID)
 public final class SettlementEvents {
 
+    /** Places that are there once, or very far apart, and that nobody rebuilds. */
+    public static final TagKey<Structure> SPARED_BY_BLASTS = TagKey.create(Registries.STRUCTURE,
+            Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "spared_by_blasts"));
+
     private SettlementEvents() {}
+
+    /**
+     * A creeper that follows somebody home does not open the inn to the night: what no player set off leaves the walls
+     * of these places standing. It hurts as ever, and a player's own blast breaks what it always broke.
+     */
+    @SubscribeEvent
+    public static void onBlast(ExplosionEvent.Detonate event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || event.getExplosion().getIndirectSourceEntity() instanceof Player) {
+            return;
+        }
+        StructureManager structures = level.structureManager();
+        event.getAffectedBlocks().removeIf(pos -> structures.getStructureWithPieceAt(pos, SPARED_BY_BLASTS).isValid());
+    }
 
     /**
      * A blow that would kill someone keeping a post: they Apparate away instead. Cancelling the death means no drops
