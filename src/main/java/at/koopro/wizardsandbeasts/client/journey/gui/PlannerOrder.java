@@ -19,6 +19,8 @@ public final class PlannerOrder {
         PATH,
         /** Something taken on, with or without a date. */
         HELD,
+        /** Something a keeper said would be worth doing; nobody waits for it. */
+        LEAD,
         /** Offered, not taken up. */
         OFFER
     }

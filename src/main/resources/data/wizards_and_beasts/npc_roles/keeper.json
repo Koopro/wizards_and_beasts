@@ -38,6 +38,11 @@
       "reply": "npc.wizards_and_beasts.keeper.reply.work"
     },
     {
+      "id": "advice",
+      "label": "npc.wizards_and_beasts.keeper.topic.advice",
+      "reply": "npc.wizards_and_beasts.keeper.reply.advice"
+    },
+    {
       "id": "spire",
       "label": "npc.wizards_and_beasts.keeper.topic.spire",
       "reply": "npc.wizards_and_beasts.keeper.reply.spire"

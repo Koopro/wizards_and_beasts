@@ -18,6 +18,11 @@
    "reply": "npc.wizards_and_beasts.bookseller.reply.first_year"
   },
   {
+   "id": "next_spell",
+   "label": "npc.wizards_and_beasts.bookseller.topic.next_spell",
+   "reply": "npc.wizards_and_beasts.bookseller.reply.next_spell"
+  },
+  {
    "id": "restricted",
    "label": "npc.wizards_and_beasts.bookseller.topic.restricted",
    "reply": "npc.wizards_and_beasts.bookseller.reply.restricted"

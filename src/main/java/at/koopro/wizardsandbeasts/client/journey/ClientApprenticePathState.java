@@ -20,6 +20,7 @@ public final class ClientApprenticePathState {
 
     private static List<Line> lines = List.of();
     private static Set<ChamberStage> chamber = Set.of();
+    private static List<ApprenticePathS2CPayload.LeadLine> leads = List.of();
 
     private ClientApprenticePathState() {}
 
@@ -42,6 +43,12 @@ public final class ClientApprenticePathState {
             }
         }
         chamber = stages;
+        leads = payload.leads();
+    }
+
+    /** What people have told this player and is still of use. */
+    public static List<ApprenticePathS2CPayload.LeadLine> leads() {
+        return leads;
     }
 
     /** True once every step of a path that is on is done. */
@@ -72,5 +79,6 @@ public final class ClientApprenticePathState {
     public static void clear() {
         lines = List.of();
         chamber = Set.of();
+        leads = List.of();
     }
 }

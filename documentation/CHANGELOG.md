@@ -6,6 +6,22 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Somebody to ask (2027-01-01, on a test branch)
+
+- **Added:** ask the innkeeper where to go next. Each answer is a thing that is open to you now, and the homework planner keeps it until
+  it is of no more use. The bookseller names the next spell within your reach and the book it is in.
+- **Added:** who is sent to Hogsmeade gets a chart to it, once.
+- **Fixed:** the examination desk's recipe was never unlocked and nothing said that you have to make the desk yourself.
+- **Fixed:** standing close to a shop's locked door from within, you could not open it.
+- **Fixed:** Diagon Alley, the Leaky Cauldron and Hogsmeade are called by their own names, not by a made-up village name.
+- **Fixed:** the Brewing Log, an empty cauldron and the planner say that a brew starts with a bucket of water.
+- **Fixed:** a cauldron that waits for another heat says which, and a burner turned up all the way says how to turn it down.
+- **Fixed:** the stairs to the beds in the Leaky Cauldron had a chair in front of them and no top step, and an armchair closed the gallery; in new pubs the way is free.
+- **Changed:** the field study step says how long, from how near and where to look for a first creature.
+- **Fixed:** the mortar, the knife and the dagger name what they prepared; they said "Crushed Air".
+- **Changed:** innkeepers pull a door that was left open shut after dark, so that nothing walks in on sleeping guests.
+- **Fixed:** long titles of notices wrap instead of being cut off.
+
 ### Living portraits and moving staircases (2027-01-01, prototype)
 
 - **Added:** the eight wizarding portraits are alive. They watch who goes by, sleep at night, call on each other, pass on whom they saw,

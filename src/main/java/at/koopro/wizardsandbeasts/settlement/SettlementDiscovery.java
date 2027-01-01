@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.settlement;
 import at.koopro.wizardsandbeasts.feedback.NoticeKind;
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
+import at.koopro.wizardsandbeasts.settlement.street.Streets;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.NullMarked;
@@ -25,20 +26,25 @@ public final class SettlementDiscovery {
     public static void arrive(ServerPlayer player, String site, net.minecraft.core.BlockPos post) {
         KnownPlaces known = player.getData(ModAttachments.KNOWN_PLACES.get());
         if (known.has(site)) {
+            // A save from before the village had its own name knows its shops and not the village.
+            if (!known.has(SettlementNames.HOGSMEADE) && Streets.inVillage(player.level(), post)) {
+                player.setData(ModAttachments.KNOWN_PLACES.get(), known.with(SettlementNames.HOGSMEADE));
+            }
             return;
         }
         player.setData(ModAttachments.KNOWN_PLACES.get(), known.with(site));
-        // Diagon Alley and the Leaky Cauldron have names of their own; anything else is a hamlet with a rolled one.
-        if (player.level().dimension() == at.koopro.wizardsandbeasts.diagon.DiagonAlley.LEVEL) {
-            PlayerFeedback.toast(player, NoticeKind.DISCOVERY,
-                    Component.translatable("settlement.wizards_and_beasts.diagon_alley.title"),
-                    Component.translatable("settlement.wizards_and_beasts.diagon_alley.subtitle"));
-            return;
+        String landmark = SettlementNames.landmark(player.level(), post);
+        if (SettlementNames.HOGSMEADE.equals(landmark)) {
+            // Every shop there keeps its own post; the village is arrived at once.
+            if (known.has(landmark)) {
+                return;
+            }
+            player.setData(ModAttachments.KNOWN_PLACES.get(), known.with(site).with(landmark));
         }
-        if (at.koopro.wizardsandbeasts.diagon.DiagonAlleyEvents.inPub(player.level(), post)) {
+        if (landmark != null) {
             PlayerFeedback.toast(player, NoticeKind.DISCOVERY,
-                    Component.translatable("settlement.wizards_and_beasts.leaky_cauldron.title"),
-                    Component.translatable("settlement.wizards_and_beasts.leaky_cauldron.subtitle"));
+                    Component.translatable("settlement.wizards_and_beasts." + landmark + ".title"),
+                    Component.translatable("settlement.wizards_and_beasts." + landmark + ".subtitle"));
             return;
         }
         SettlementData.Site data = SettlementData.get(player.level()).site(site);

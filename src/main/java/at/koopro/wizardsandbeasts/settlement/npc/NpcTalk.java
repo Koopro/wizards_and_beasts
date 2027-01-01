@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.settlement.npc;
 import at.koopro.wizardsandbeasts.artefact.erised.ErisedService;
 import at.koopro.wizardsandbeasts.artefact.erised.Gazer;
 import at.koopro.wizardsandbeasts.azkaban.inmate.InmateTalk;
+import at.koopro.wizardsandbeasts.journey.Leads;
 import at.koopro.wizardsandbeasts.location.LocationDefinition;
 import at.koopro.wizardsandbeasts.location.LocationPresence;
 import at.koopro.wizardsandbeasts.location.LocationProgression;
@@ -34,7 +35,7 @@ import java.util.Random;
 public final class NpcTalk {
 
     /** The most topics shown at once, so the board stays a shop with a person in it. */
-    public static final int MAX_TOPICS = 5;
+    public static final int MAX_TOPICS = 6;
 
     /** The topic last asked, as {@code location|topic}: the reply stays on the board until the player moves on. */
     private static final PlayerScopedState<String> ASKED = PlayerScopedState.create("settlement_topic");
@@ -63,6 +64,11 @@ public final class NpcTalk {
         return role.topics().stream().filter(topic -> topic.openTo(listener)).limit(MAX_TOPICS).toList();
     }
 
+    /** As {@link #topics}, without asking for a lead from someone who has none to give this player. */
+    private static List<NpcRole.Topic> asking(ServerPlayer player, NpcRole role, Gazer listener) {
+        return topics(role, listener).stream().filter(topic -> Leads.worthAsking(player, topic.id())).toList();
+    }
+
     /** The talk section of a board, or {@link LocationView.Talk#NONE} when the host is not one of the people. */
     public static LocationView.Talk section(ServerPlayer player, Identifier location, LocationDefinition def) {
         Entity host = LocationPresence.host(player, def);
@@ -76,16 +82,17 @@ public final class NpcTalk {
         NpcRole.Line greeting = greet(role, listener, seed);
         Component news = Travellers.is(npc) ? TravellerTalk.news(npc, seed) : StreetTalk.news(npc, player, seed);
         List<LocationView.TopicLine> lines = new ArrayList<>();
-        for (NpcRole.Topic topic : topics(role, listener)) {
+        for (NpcRole.Topic topic : asking(player, role, listener)) {
             lines.add(new LocationView.TopicLine(topic.id(), Component.translatable(topic.label())));
         }
         Component reply = Component.empty();
         String asked = ASKED.get(player.getUUID());
         if (asked != null) {
-            for (NpcRole.Topic topic : topics(role, listener)) {
+            for (NpcRole.Topic topic : asking(player, role, listener)) {
                 if (asked.equals(location + "|" + topic.id())) {
                     Component answer = TravellerTalk.answer(npc, player, topic.id());
                     answer = answer != null ? answer : InmateTalk.answer(npc, topic.id());
+                    answer = answer != null ? answer : Leads.answer(player, topic.id());
                     reply = answer != null ? answer : Component.translatable(topic.reply(), site);
                 }
             }
@@ -106,10 +113,11 @@ public final class NpcTalk {
         }
         ASKED.remove(player.getUUID());
         if (LocationPresence.host(player, def) instanceof SettlementNpcEntity npc && npc.role() != null) {
-            for (NpcRole.Topic topic : topics(npc.role(), ErisedService.gazer(player))) {
+            for (NpcRole.Topic topic : asking(player, npc.role(), ErisedService.gazer(player))) {
                 if (topic.id().equals(topicId)) {
                     ASKED.put(player.getUUID(), location + "|" + topicId);
                     InmateTalk.asked(npc, player, topicId);
+                    Leads.asked(player, topicId);
                 }
             }
         }

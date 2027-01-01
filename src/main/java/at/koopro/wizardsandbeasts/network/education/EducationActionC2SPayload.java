@@ -85,7 +85,11 @@ public record EducationActionC2SPayload(Action action, List<Integer> answers) im
             }
             LAST_ACTION.put(player, now);
             switch (payload.action()) {
-                case VIEW -> EducationService.sync(player);
+                case VIEW -> {
+                    EducationService.sync(player);
+                    // The planner and the sheet ask when they open: the leads heard may be of no more use by now.
+                    at.koopro.wizardsandbeasts.journey.ApprenticePathService.sync(player);
+                }
                 case BEGIN_OWL -> begin(player, Qualification.OWL);
                 case BEGIN_NEWT -> begin(player, Qualification.NEWT);
                 case ANSWER -> ExamSittings.answer(player, payload.answers());

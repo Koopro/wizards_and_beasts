@@ -117,7 +117,8 @@ class ApprenticePathTest {
 
     @Test
     void theRecordRoundTripsAndKeepsStepsThisBuildDoesNotKnow() {
-        PathRecord record = new PathRecord(Set.of("arrive", "wand", "from_a_newer_build"), Set.of("wand"), false);
+        PathRecord record = new PathRecord(Set.of("arrive", "wand", "from_a_newer_build"), Set.of("wand"), false,
+                Set.of("village", "from_a_newer_build"));
         JsonElement json = PathRecord.CODEC.encodeStart(JsonOps.INSTANCE, record).getOrThrow();
         PathRecord back = PathRecord.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
         assertEquals(record, back);

@@ -85,6 +85,9 @@ public final class ApprenticePathService {
     /** Recipes for the first brew: something to heat the cauldron with, and the tools a first-year potion asks for. */
     static final List<String> BREWING_RECIPES = List.of("potion_burner", "mortar_and_pestle", "potion_knife", "ladle");
 
+    /** The desk the O.W.L.s are sat at. No shop or street has one, so a candidate makes their own. */
+    static final List<String> EXAM_RECIPES = List.of("examination_desk");
+
     /** More steps than this met at once (an old save, a long absence) get one toast, not a stack of them. */
     private static final int SEPARATE_TOASTS = 2;
 
@@ -118,6 +121,7 @@ public final class ApprenticePathService {
         List<PathStep> paid = payOwed(player);
         announce(player, paid, ApprenticePath.current(record(player), facts));
         offerCharts(player);
+        offerDesk(player);
         sync(player);
         return paid;
     }
@@ -168,6 +172,7 @@ public final class ApprenticePathService {
             player.sendSystemMessage(nextLine(current(player)));
         }
         offerCharts(player);
+        offerDesk(player);
         sync(player);
     }
 
@@ -204,6 +209,25 @@ public final class ApprenticePathService {
         if (current(player) == null) {
             at.koopro.wizardsandbeasts.chamber.ChamberCharts.offer(player);
         }
+    }
+
+    /**
+     * The examination desk in the recipe book, from the second spell on (or the end of the path, for a heritage
+     * without a wand): by then there is coursework to be marked. It is also given at login, so a player who was past
+     * this before gets it too. With examinations switched off there is no such recipe, and nothing happens.
+     */
+    private static void offerDesk(ServerPlayer player) {
+        PathRecord record = record(player);
+        if (record.has(PathStep.ARRIVE) && (record.has(PathStep.OWN_SPELL) || current(player) == null)) {
+            unlockRecipes(player, EXAM_RECIPES);
+        }
+    }
+
+    /** Whether the first steps are behind this player: a spell of their own, or the whole path without a wand. */
+    static boolean begun(ServerPlayer player) {
+        PathRecord record = record(player);
+        return record.guided() && record.has(PathStep.ARRIVE)
+                && (record.has(PathStep.OWN_SPELL) || current(player) == null);
     }
 
     private static PathReward.Systems systems() {
@@ -434,7 +458,8 @@ public final class ApprenticePathService {
                 chamber.addAll(at.koopro.wizardsandbeasts.chamber.ChamberQuestService.quest(player).reached());
             }
         }
-        ApprenticePathS2CPayload.send(player, new ApprenticePathS2CPayload(steps, List.copyOf(record.done()), chamber));
+        ApprenticePathS2CPayload.send(player, new ApprenticePathS2CPayload(steps, List.copyOf(record.done()), chamber,
+                record.guided() ? Leads.kept(player) : List.of()));
     }
 
     /** Switches the path on or off for this player and tells their client. Done steps are kept either way. */

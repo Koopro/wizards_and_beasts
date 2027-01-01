@@ -1,6 +1,6 @@
 # Progression Map
 
-> **Status:** Reference · last changed 2026-12-30. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2027-01-01. Describes the system as designed; where it disagrees with the code, the code wins.
 
 The whole player progression loop as it exists on `dev` (2026-09-28): what each stage gives, what earns it, what the
 player is told, and where the loop was broken. The last sections record what this pass fixed and what needs a design
@@ -382,3 +382,30 @@ and brooms, which a player reaches for next, were not on it, and nothing named t
   (PS ch. 8, [Cure for Boils](https://harrypotter.fandom.com/wiki/Cure_for_Boils)). CONTRADICTION kept on purpose: first-years may not
   bring their own broom to Hogwarts (PS ch. 5). The path is not set at school, so it lets a new wizard fly at once. ORIGINAL DESIGN:
   earning the cauldron by a first wage, and the order of the steps.
+
+## Update 2027-01-01 — leads (on a test branch)
+
+**The gap.** Played in survival without commands, the path's steps hold together, but beside and after them nothing said what is open:
+which spell is next and in which book, that the examination desk has to be made, that Hogsmeade exists.
+
+**The fix.** People give leads, the homework planner keeps them. Nothing is a quest: no reward, no order, no deadline.
+
+- `journey/Lead` is pure: which leads are open follows from facts other systems own. `journey/Leads` joins it to people and planner.
+- The innkeeper (`advice`) tells every open lead, an unheard one first. The bookseller (`next_spell`) tells only the next spell.
+- `PathRecord.heard` stores what was told. It is optional in the codec, so older saves load with nothing heard.
+- A lead leaves the planner by itself once its fact is met. The spell lead moves on to the next spell.
+- Being told about Hogsmeade hands over one chart. The search for the village is spread over ticks (`settlement/VillageCharts`).
+- **Lore.** CANON: Professor McGonagall talks Harry's career over with Harry and names the O.W.L.s it takes (OotP ch. 29,
+  [HP Lexicon](https://www.hp-lexicon.org/source/the-harry-potter-novels/op/op29/)). ORIGINAL DESIGN: the innkeeper and the bookseller
+  as advisers, the planner keeping what they say, and the chart to Hogsmeade.
+- **Tests.** Unit: `LeadTest`, `ApprenticePathTest`. Game: `path_advice_is_kept_while_it_is_of_use`,
+  `path_own_spell_opens_the_examination_desk`.
+
+**Dead ends found by playing, and removed.** The first brew never said that the pot needs a bucket of water. A pot waiting for
+another heat did not say which. The field study did not say how long, from how near or where. Monsters walked into the inn by a door
+left open and met the player at the respawn bed, so innkeepers now shut it after dark. The way to the inn's beds was blocked by
+furniture (`DiagonAlleyTemplateTest.aGuestCanWalkUpToTheBeds`); inns that already stand keep their old furniture.
+
+**Still open.** The path was walked to its end in five in-game days. The examination, a career, Hogsmeade and the Chamber were not
+played in this pass. A creature that is already inside the inn is not driven out. The practice step asks for 50 casts of one spell
+with at most 40 counted a day, which by itself is repetition; whether to loosen it is a balance decision.

@@ -9,11 +9,13 @@ import at.koopro.wizardsandbeasts.client.journey.ClientApprenticePathState;
 import at.koopro.wizardsandbeasts.client.spell.state.ClientSpellDataState;
 import at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper;
 import at.koopro.wizardsandbeasts.education.EducationView;
+import at.koopro.wizardsandbeasts.journey.Lead;
 import at.koopro.wizardsandbeasts.journey.PathReward;
 import at.koopro.wizardsandbeasts.journey.PathStep;
 import at.koopro.wizardsandbeasts.journey.PathText;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleManager;
+import at.koopro.wizardsandbeasts.network.journey.ApprenticePathS2CPayload;
 import at.koopro.wizardsandbeasts.spell.core.Proficiency;
 import at.koopro.wizardsandbeasts.spell.proficiency.SpellPractice;
 import net.minecraft.client.Minecraft;
@@ -98,6 +100,13 @@ public final class QuestJournal {
         if (career.state() == CareerView.TRACK && (career.nextXp() > 0 || !career.goals().isEmpty())) {
             out.add(rank(career));
         }
+        for (ApprenticePathS2CPayload.LeadLine line : ClientApprenticePathState.leads()) {
+            Lead lead = Lead.byId(line.id());
+            // The exam week's own line says more than the advice to sit it.
+            if (lead != null && (lead != Lead.EXAMS || exam == null)) {
+                out.add(lead(lead, line.body()));
+            }
+        }
         out.sort(Comparator.comparingLong(Entry::key));
         return List.copyOf(out);
     }
@@ -139,6 +148,18 @@ public final class QuestJournal {
         return new Entry("path:" + step.id(), icon(step), PathText.title(step), status, Tone.PLAIN, PathText.hint(step),
                 List.copyOf(bars), pays(step), PlannerOrder.NO_DATE,
                 PlannerOrder.key(PlannerOrder.Rank.PATH, false, PlannerOrder.NO_DATE));
+    }
+
+    private static Entry lead(Lead lead, Component body) {
+        String icon = switch (lead) {
+            case EXAMS -> "examination_desk";
+            case CAREER -> "galleon";
+            case SPELL -> "standard_book_of_spells";
+            case VILLAGE -> "butterbeer";
+        };
+        return new Entry("lead:" + lead.id(), icon, Component.translatable("journey.wizards_and_beasts.lead." + lead.id()),
+                Component.translatable(KEY + "status.heard"), Tone.PLAIN, body, List.of(), null, PlannerOrder.NO_DATE,
+                PlannerOrder.key(PlannerOrder.Rank.LEAD, false, PlannerOrder.NO_DATE));
     }
 
     /** What the step pays with the systems this server has on, as the toast will name it. */

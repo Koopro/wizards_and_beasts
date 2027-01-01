@@ -83,6 +83,12 @@ public final class Streets {
         }
     }
 
+    /** Whether {@code pos} is in a Hogsmeade. */
+    public static boolean inVillage(ServerLevel level, BlockPos pos) {
+        Structure village = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOptional(HOGSMEADE).orElse(null);
+        return village != null && level.structureManager().getStructureAt(pos, village).isValid();
+    }
+
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();

@@ -8,7 +8,10 @@ import at.koopro.wizardsandbeasts.heritage.HeritageAPI;
 import at.koopro.wizardsandbeasts.heritage.HeritageVariant;
 import at.koopro.wizardsandbeasts.journey.ApprenticePath;
 import at.koopro.wizardsandbeasts.journey.ApprenticePathService;
+import at.koopro.wizardsandbeasts.journey.Leads;
 import at.koopro.wizardsandbeasts.journey.PathRecord;
+import at.koopro.wizardsandbeasts.settlement.VillageCharts;
+import at.koopro.wizardsandbeasts.education.exam.OWLExaminationHandler;
 import at.koopro.wizardsandbeasts.journey.PathStep;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.network.heritage.HeritageDataSyncS2CPayload;
@@ -64,6 +67,14 @@ public final class ApprenticePathTests {
                 "path: knowing a spell beyond the starter charms pays exactly one skill point and a duelling dummy, "
                         + "however often the path looks",
                 ApprenticePathTests::ownSpellPaysOnePoint);
+        tests.add("path_own_spell_opens_the_examination_desk",
+                "path: the examination desk is in the recipe book from the second spell on and not before, and a "
+                        + "player who was past that already gets it at login",
+                ApprenticePathTests::ownSpellOpensTheDesk);
+        tests.add("path_advice_is_kept_while_it_is_of_use",
+                "path: keepers give advice after the second spell, the planner keeps what was said until it is of no "
+                        + "more use, and the chart to Hogsmeade is given once",
+                ApprenticePathTests::adviceIsKeptWhileItIsOfUse);
         tests.add("path_record_survives_a_reconnect",
                 "path: done steps and the guided flag are saved with the player and come back on reconnect, so "
                         + "nothing is paid twice",
@@ -144,6 +155,79 @@ public final class ApprenticePathTests {
             retire(helper, player);
             release.run();
         }
+    }
+
+    private static void ownSpellOpensTheDesk(GameTestHelper helper) {
+        Runnable release = WizardTestSupport.leaseModule(Module.OWLS);
+        ServerPlayer player = guided(helper, "PathDesk");
+        ServerPlayer veteran = guided(helper, "PathDeskOld");
+        try {
+            HeritageAPI.commit(player, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
+            ApprenticePathService.evaluate(player);
+            ApprenticePathService.login(player, true);
+            check(helper, !knowsDesk(player), () -> "the desk recipe came with the ceremony");
+            PlayerSpellData spells = player.getData(ModAttachments.SPELL_DATA.get());
+            spells.learnSpell(Spells.byId("wizards_and_beasts:stupefy").getId());
+            List<PathStep> met = ApprenticePathService.evaluate(player);
+            check(helper, met.contains(PathStep.OWN_SPELL), () -> "the second spell was not noticed: " + met);
+            check(helper, knowsDesk(player), () -> "the desk recipe did not come with the second spell");
+
+            HeritageAPI.commit(veteran, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
+            veteran.setData(ModAttachments.APPRENTICE_PATH.get(),
+                    PathRecord.EMPTY.with(PathStep.ARRIVE).with(PathStep.OWN_SPELL));
+            ApprenticePathService.login(veteran, true);
+            check(helper, knowsDesk(veteran), () -> "a player already past the second spell got no desk at login");
+            helper.succeed();
+        } finally {
+            retire(helper, player);
+            retire(helper, veteran);
+            release.run();
+        }
+    }
+
+    private static void adviceIsKeptWhileItIsOfUse(GameTestHelper helper) {
+        Runnable release = WizardTestSupport.leaseModule(Module.OWLS);
+        ServerPlayer player = guided(helper, "PathAdvice");
+        try {
+            HeritageAPI.commit(player, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
+            ApprenticePathService.evaluate(player);
+            check(helper, !Leads.worthAsking(player, Leads.ADVICE), () -> "advice before the first steps are done");
+            check(helper, Leads.worthAsking(player, "work"), () -> "an ordinary topic was hidden");
+            player.getData(ModAttachments.SPELL_DATA.get()).learnSpell(Spells.byId("wizards_and_beasts:stupefy").getId());
+            ApprenticePathService.evaluate(player);
+            check(helper, Leads.worthAsking(player, Leads.ADVICE), () -> "no advice after the second spell");
+            check(helper, Leads.kept(player).isEmpty(), () -> "the planner knows what nobody has said");
+
+            Leads.asked(player, Leads.ADVICE);
+            check(helper, kept(player).equals(List.of("exams")), () -> "first advice: " + kept(player));
+            check(helper, Leads.answer(player, Leads.ADVICE) != null, () -> "the keeper said nothing");
+            Leads.asked(player, Leads.NEXT_SPELL);
+            check(helper, kept(player).equals(List.of("exams", "spell")), () -> "after the bookseller: " + kept(player));
+
+            OWLExaminationHandler.conductExam(player);
+            check(helper, !kept(player).contains("exams"), () -> "told to sit an exam that was sat: " + kept(player));
+            check(helper, kept(player).contains("spell"), () -> "the spell was forgotten: " + kept(player));
+
+            VillageCharts.give(player, new net.minecraft.core.BlockPos(1600, 0, -400));
+            int charts = charts(player);
+            check(helper, ApprenticePathService.record(player).heard().contains(VillageCharts.GIVEN),
+                    () -> "the chart was not noted");
+            VillageCharts.offer(player);
+            check(helper, charts(player) == charts, () -> "a second chart");
+            helper.succeed();
+        } finally {
+            retire(helper, player);
+            release.run();
+        }
+    }
+
+    private static List<String> kept(ServerPlayer player) {
+        return Leads.kept(player).stream().map(line -> line.id()).toList();
+    }
+
+    private static boolean knowsDesk(ServerPlayer player) {
+        return player.getRecipeBook().contains(ResourceKey.create(Registries.RECIPE,
+                Identifier.fromNamespaceAndPath("wizards_and_beasts", "examination_desk")));
     }
 
     private static int charts(ServerPlayer player) {
