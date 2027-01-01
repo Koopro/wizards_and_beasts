@@ -16,6 +16,17 @@ All notable changes to this project are documented in this file.
 - **Changed:** Aurors lead away outlaws they have put down twice, and hold their own against equals.
 - **Changed:** Finite Incantatem works on yourself while sneaking, with somebody in front of the wand.
 
+### Getting along with other mods (2027-01-01)
+
+- **Added:** biomes of other mods, such as Terralith's, get the creatures, trees, plants and buildings of the vanilla biome they are most
+  like. Before, they had none of the plants and hardly a building. Vanilla biomes are unchanged.
+- **Added:** keys that another installed mod uses too move once to Alt and the same key, with a note in chat. With Iris, opening the
+  skill tree also switched the shaders off.
+- **Added:** logs, fences, boats, sweets, drinks and seeds are in the common tags other mods read. Trunks, tents and cabinets cannot be
+  carried off by mods that pick blocks up.
+- **Fixed:** with a shader pack, the inside of the walk-in tent was drawn across the whole landscape.
+- **Fixed:** with a shader pack, Avada Kedavra's beam was invisible, and beams began beside the wand.
+
 ### Places that tell a story (2027-01-01)
 
 - **Added:** the Potters' cottage in Godric's Hollow, once per world, and four places somebody left behind: a werewolf's cottage, a

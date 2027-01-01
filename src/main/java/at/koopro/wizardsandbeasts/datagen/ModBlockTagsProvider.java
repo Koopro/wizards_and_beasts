@@ -9,6 +9,7 @@ import net.minecraft.tags.TagKey;
 import at.koopro.wizardsandbeasts.registry.FurnitureBlocks;
 import at.koopro.wizardsandbeasts.registry.ArchitectureBlocks;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
@@ -58,6 +59,24 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         addModuleTags();
         addLandmarkTags();
         addShapeTags();
+        addSharedTags();
+    }
+
+    /** What other mods ask by the common {@code c:} names. */
+    private void addSharedTags() {
+        for (var f : at.koopro.wizardsandbeasts.registry.WoodFittings.WOODS) {
+            tag(Tags.Blocks.FENCES_WOODEN).add(f.fence().get());
+            tag(Tags.Blocks.FENCE_GATES_WOODEN).add(f.gate().get());
+        }
+        // Each is tied to the spot it stands on: a pocket's way out, the other half of a pair, a staircase's turning
+        // point, a room's seal. A mod that picks blocks up and carries them would leave the far side hanging.
+        tag(Tags.Blocks.RELOCATION_NOT_SUPPORTED).add(
+                ModBlocks.ENCHANTED_TRUNK.get(), ModBlocks.EXPANDED_TRUNK.get(), ModBlocks.MASTERS_TRUNK.get(),
+                ModBlocks.MOODYS_TRUNK.get(), ModBlocks.NEWTS_CASE.get(), ModBlocks.TENT_CANVAS.get(),
+                ModBlocks.TENT_PART.get(), ModBlocks.TENT_GRAND.get(), ModBlocks.VANISHING_CABINET.get(),
+                ModBlocks.FLOO_GRATE.get(), ModBlocks.STAIRCASE_PIVOT.get(), ModBlocks.PORTRAIT_HOLE.get(),
+                ModBlocks.WANDMAKERS_BENCH.get(), ModBlocks.SETTLEMENT_POST.get(), ModBlocks.CHAMBER_SEAL.get(),
+                ModBlocks.CHAMBER_GATE.get(), ModBlocks.CHAMBER_HEART.get());
     }
 
     /** Two walls only join, and stairs and slabs are only known for what they are, by these vanilla tags. */
@@ -197,6 +216,11 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         tag(BlockTags.WOODEN_STAIRS).add(stairs);
         tag(BlockTags.SLABS).add(slab);
         tag(BlockTags.STAIRS).add(stairs);
+
+        tag(Tags.Blocks.OVERWORLD_NATURAL_LOGS).add(log);
+        tag(Tags.Blocks.NATURAL_WOODS).add(woodBlock);
+        tag(Tags.Blocks.STRIPPED_LOGS).add(strippedLog);
+        tag(Tags.Blocks.STRIPPED_WOODS).add(strippedWood);
 
         tag(BlockTags.LEAVES).add(leaves);
         tag(BlockTags.SAPLINGS).add(sapling);

@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:is_taiga",
+      "required": false
+    },
+    {
+      "id": "#minecraft:is_taiga",
+      "required": false
+    }
+  ],
+  "remove": [
+    "#wizards_and_beasts:kin/named"
+  ]
+}

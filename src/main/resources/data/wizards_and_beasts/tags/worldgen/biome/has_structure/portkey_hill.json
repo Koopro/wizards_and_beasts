@@ -4,6 +4,9 @@
     "minecraft:plains",
     "minecraft:meadow",
     "minecraft:windswept_hills",
-    "minecraft:windswept_gravelly_hills"
+    "minecraft:windswept_gravelly_hills",
+    "#wizards_and_beasts:kin/plains",
+    "#wizards_and_beasts:kin/meadow",
+    "#wizards_and_beasts:kin/hills"
   ]
 }

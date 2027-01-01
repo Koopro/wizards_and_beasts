@@ -1,0 +1,27 @@
+{
+  "type": "wizards_and_beasts:kindred_biomes",
+  "likenesses": {
+    "#wizards_and_beasts:kin/plains": "minecraft:plains",
+    "#wizards_and_beasts:kin/meadow": "minecraft:meadow",
+    "#wizards_and_beasts:kin/forest": "minecraft:forest",
+    "#wizards_and_beasts:kin/birch_forest": "minecraft:birch_forest",
+    "#wizards_and_beasts:kin/flower_forest": "minecraft:flower_forest",
+    "#wizards_and_beasts:kin/dark_forest": "minecraft:dark_forest",
+    "#wizards_and_beasts:kin/taiga": "minecraft:taiga",
+    "#wizards_and_beasts:kin/snowy_plains": "minecraft:snowy_plains",
+    "#wizards_and_beasts:kin/ice": "minecraft:ice_spikes",
+    "#wizards_and_beasts:kin/hills": "minecraft:windswept_hills",
+    "#wizards_and_beasts:kin/peaks": "minecraft:stony_peaks",
+    "#wizards_and_beasts:kin/swamp": "minecraft:swamp",
+    "#wizards_and_beasts:kin/jungle": "minecraft:jungle",
+    "#wizards_and_beasts:kin/savanna": "minecraft:savanna",
+    "#wizards_and_beasts:kin/badlands": "minecraft:wooded_badlands",
+    "#wizards_and_beasts:kin/desert": "minecraft:desert",
+    "#wizards_and_beasts:kin/river": "minecraft:river",
+    "#wizards_and_beasts:kin/beach": "minecraft:beach",
+    "#wizards_and_beasts:kin/stony_shore": "minecraft:stony_shore",
+    "#wizards_and_beasts:kin/caves": "minecraft:dripstone_caves",
+    "#wizards_and_beasts:kin/ocean": "minecraft:ocean",
+    "#wizards_and_beasts:kin/deep_ocean": "minecraft:deep_ocean"
+  }
+}

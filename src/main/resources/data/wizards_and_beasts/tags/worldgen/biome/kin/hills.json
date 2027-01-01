@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:is_hill",
+      "required": false
+    },
+    {
+      "id": "#c:is_windswept",
+      "required": false
+    },
+    {
+      "id": "#minecraft:is_hill",
+      "required": false
+    }
+  ],
+  "remove": [
+    "#wizards_and_beasts:kin/named"
+  ]
+}

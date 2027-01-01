@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.datagen;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.EntityTypeTagsProvider;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.EntityType;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
@@ -11,7 +12,9 @@ import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.ModuleTags;
 import at.koopro.wizardsandbeasts.registry.ModCreatures;
 import at.koopro.wizardsandbeasts.registry.ModEntities;
+import net.neoforged.neoforge.common.Tags;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -50,5 +53,24 @@ public class ModEntityTypeTagsProvider extends EntityTypeTagsProvider {
         tag(VeelaAllure.SUSCEPTIBLE).add(
                 EntityType.VILLAGER, EntityType.WANDERING_TRADER, EntityType.PILLAGER, EntityType.VINDICATOR,
                 EntityType.EVOKER, EntityType.ILLUSIONER, EntityType.WITCH, EntityType.PIGLIN, EntityType.PIGLIN_BRUTE);
+
+        // Folk with a home, a post or a part in a case. In a jar or a spawner from another mod they would be lost to it.
+        var folk = List.of(ModEntities.SETTLEMENT_NPC.get(), ModEntities.GOBLIN_TELLER.get(), ModEntities.OBLIVIATOR.get(),
+                ModEntities.AUROR.get(), ModEntities.DARK_WIZARD.get(), ModEntities.SNATCHER.get(), ModEntities.POACHER.get(),
+                ModEntities.WAGER_WARLOCK.get(), ModEntities.DEMENTOR.get());
+        // And what a spell or a block puts there for as long as it lasts.
+        var props = List.of(ModEntities.PATRONUS.get(), ModEntities.PROTEGO_SHIELD.get(), ModEntities.SPELL_CLASH.get(),
+                ModEntities.BEAM.get(), ModEntities.FIENDFYRE.get(), ModEntities.KNIGHT_BUS.get(),
+                ModEntities.FLYING_BOOK.get(), ModEntities.TURNING_STAIRCASE.get(), ModEntities.SEAT.get());
+        for (EntityType<?> type : folk) {
+            tag(Tags.EntityTypes.CAPTURING_NOT_SUPPORTED).add(type);
+        }
+        for (EntityType<?> type : props) {
+            tag(Tags.EntityTypes.CAPTURING_NOT_SUPPORTED).add(type);
+            tag(Tags.EntityTypes.TELEPORTING_NOT_SUPPORTED).add(type);
+        }
+        for (var boats : at.koopro.wizardsandbeasts.registry.WoodBoats.ALL) {
+            tag(EntityTypeTags.BOAT).add(boats.boat().get());
+        }
     }
 }

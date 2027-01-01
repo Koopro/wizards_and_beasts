@@ -16,6 +16,15 @@
     "minecraft:snowy_taiga",
     "minecraft:windswept_hills",
     "minecraft:windswept_forest",
-    "minecraft:cherry_grove"
+    "minecraft:cherry_grove",
+    "#wizards_and_beasts:kin/plains",
+    "#wizards_and_beasts:kin/meadow",
+    "#wizards_and_beasts:kin/forest",
+    "#wizards_and_beasts:kin/flower_forest",
+    "#wizards_and_beasts:kin/birch_forest",
+    "#wizards_and_beasts:kin/dark_forest",
+    "#wizards_and_beasts:kin/taiga",
+    "#wizards_and_beasts:kin/snowy_plains",
+    "#wizards_and_beasts:kin/hills"
   ]
 }

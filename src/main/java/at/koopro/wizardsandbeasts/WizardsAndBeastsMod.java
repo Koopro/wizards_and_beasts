@@ -128,6 +128,7 @@ public class WizardsAndBeastsMod {
         at.koopro.wizardsandbeasts.world.story.CellarPoolElement.TYPES.register(modEventBus);
         SettlementStructures.STRUCTURE_TYPES.register(modEventBus);
         at.koopro.wizardsandbeasts.loot.ModLootModifiers.GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
+        at.koopro.wizardsandbeasts.world.kindred.KindredBiomes.SERIALIZERS.register(modEventBus);
 
         modEventBus.addListener(ModNetwork::register);
         modEventBus.addListener(EntityAttributeBindings::registerAll);
