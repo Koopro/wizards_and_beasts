@@ -63,13 +63,13 @@ public final class ShopDoors {
         return post == null || post.isRemoved() ? null : post;
     }
 
-    /** The shops in {@code level} with somebody in them, whose street door is within {@code range} of {@code from}. */
+    /** The shops in {@code level} open to the street, whose street door is within {@code range} of {@code from}. */
     public static synchronized List<SettlementPostBlockEntity> open(ServerLevel level, BlockPos from, double range) {
         List<SettlementPostBlockEntity> open = new ArrayList<>();
         for (Map.Entry<BlockPos, SettlementPostBlockEntity> entry : DOORS.getOrDefault(level, Map.of()).entrySet()) {
             SettlementPostBlockEntity post = entry.getValue();
             if (!post.isRemoved() && entry.getKey().equals(post.room().front()) && entry.getKey().closerThan(from, range)
-                    && post.serves()) {
+                    && post.serves() && !post.woken()) {
                 open.add(post);
             }
         }

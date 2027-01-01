@@ -195,6 +195,11 @@ public class SettlementPostBlockEntity extends BlockEntity {
         return staffed && !shut && !leaving;
     }
 
+    /** Whether the shop is open only because somebody knocked: for them, and not for the street. */
+    public boolean woken() {
+        return level != null && level.getGameTime() < servesUntil;
+    }
+
     /** Whoever keeps this post, while they are in the world. */
     public @Nullable Entity person() {
         if (!(level instanceof ServerLevel server) || site == null) {

@@ -207,6 +207,7 @@ final class ShopHoursTests {
                     helper.assertTrue(level.getBlockState(door[0]).getValue(DoorBlock.OPEN), "the door was not opened");
                 })
                 .thenExecute(() -> {
+                    check(helper, !ShopDoors.open(level, door[0], 8.0).contains(shop), () -> "the whole street is let in for one knock");
                     SettlementData.Post record = SettlementData.get(level).post(
                             new PostRef(SettlementData.siteKey(level, new ChunkPos(shop.getBlockPos())), shop.getBlockPos().asLong()));
                     check(helper, record != null && !record.offDuty(), () -> "on duty by night, and the record says " + record);
