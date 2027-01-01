@@ -27,5 +27,9 @@
    "label": "npc.wizards_and_beasts.robemaker.topic.dyes",
    "reply": "npc.wizards_and_beasts.robemaker.reply.dyes"
   }
- ]
+ ],
+  "hours": {
+    "opens": 1500,
+    "closes": 12500
+  }
 }

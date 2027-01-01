@@ -22,5 +22,9 @@
       "label": "npc.wizards_and_beasts.honeydukes.topic.whizzbees",
       "reply": "npc.wizards_and_beasts.honeydukes.reply.whizzbees"
     }
-  ]
+  ],
+  "hours": {
+    "opens": 2000,
+    "closes": 13000
+  }
 }

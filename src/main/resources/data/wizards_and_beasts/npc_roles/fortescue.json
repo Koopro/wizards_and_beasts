@@ -29,5 +29,9 @@
    "label": "npc.wizards_and_beasts.fortescue.topic.sundae",
    "reply": "npc.wizards_and_beasts.fortescue.reply.sundae"
   }
- ]
+ ],
+  "hours": {
+    "opens": 3000,
+    "closes": 14000
+  }
 }

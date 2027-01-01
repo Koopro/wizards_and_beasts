@@ -121,7 +121,7 @@ public final class Streets {
             return;
         }
         if (site.people == null) {
-            site.people = new StreetPeople(level, null, site.plan.street().crowd(false));
+            site.people = new StreetPeople(level, null, site.plan.street().crowd(false)).withShops();
         }
         ServerLevel overworld = level.getServer().overworld();
         site.people.settle(site.plan.wanted(level, site.plan.visitors(overworld.getSeed(), now), now, overworld.isRaining()));

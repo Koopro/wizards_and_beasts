@@ -38,5 +38,9 @@
    "label": "npc.wizards_and_beasts.prophet_office.topic.quill",
    "reply": "npc.wizards_and_beasts.prophet_office.reply.quill"
   }
- ]
+ ],
+  "hours": {
+    "opens": 0,
+    "closes": 16000
+  }
 }

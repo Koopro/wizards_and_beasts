@@ -37,5 +37,9 @@
    "label": "npc.wizards_and_beasts.cauldron_shop.topic.imports",
    "reply": "npc.wizards_and_beasts.cauldron_shop.reply.imports"
   }
- ]
+ ],
+  "hours": {
+    "opens": 1000,
+    "closes": 12500
+  }
 }

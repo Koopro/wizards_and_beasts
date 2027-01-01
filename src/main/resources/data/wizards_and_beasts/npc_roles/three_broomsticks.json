@@ -22,5 +22,9 @@
       "label": "npc.wizards_and_beasts.three_broomsticks.topic.news",
       "reply": "npc.wizards_and_beasts.three_broomsticks.reply.news"
     }
-  ]
+  ],
+  "hours": {
+    "opens": 3000,
+    "closes": 19000
+  }
 }

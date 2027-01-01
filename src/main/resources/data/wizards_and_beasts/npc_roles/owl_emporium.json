@@ -37,5 +37,9 @@
    "label": "npc.wizards_and_beasts.owl_emporium.topic.feeding",
    "reply": "npc.wizards_and_beasts.owl_emporium.reply.feeding"
   }
- ]
+ ],
+  "hours": {
+    "opens": 1500,
+    "closes": 13000
+  }
 }

@@ -18,7 +18,7 @@ import java.util.Locale;
 public enum Street implements StringRepresentable {
 
     /** Between the wall and the bend, and the square before Gringotts. */
-    DIAGON_ALLEY(6, 3, List.of(
+    DIAGON_ALLEY(9, 4, List.of(
             new Place(new BlockPos(27, 7, 15), 0.0f), new Place(new BlockPos(36, 7, 15), 0.0f),
             new Place(new BlockPos(40, 7, 22), 180.0f), new Place(new BlockPos(60, 7, 18), 0.0f),
             new Place(new BlockPos(80, 7, 21), 0.0f), new Place(new BlockPos(69, 7, 27), 180.0f)),
@@ -28,7 +28,7 @@ public enum Street implements StringRepresentable {
                     "quality_quidditch", "twilfitt_and_tattings", "weasleys_wizard_wheezes")),
 
     /** The high street of any Hogsmeade, which may lie turned any way. */
-    HOGSMEADE(4, 2, List.of(
+    HOGSMEADE(6, 2, List.of(
             new Place(new BlockPos(3, 2, 14), 0.0f), new Place(new BlockPos(16, 2, 21), 180.0f),
             new Place(new BlockPos(28, 2, 14), 0.0f), new Place(new BlockPos(40, 2, 21), 180.0f)),
             List.of(new BoundingBox(2, 2, 16, 50, 2, 19)),

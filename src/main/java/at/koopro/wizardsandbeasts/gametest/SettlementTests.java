@@ -324,6 +324,12 @@ public final class SettlementTests {
         WizardTestSupport.atEnd(helper, () -> takeDownPost(level, pos));
         SettlementPostBlockEntity post = (SettlementPostBlockEntity) level.getBlockEntity(pos);
         post.setRole(id(role).toString());
+        NpcRole keeper = NpcRoles.get(id(role).toString());
+        if (keeper != null && keeper.hours().isPresent()) {
+            // A scenario about a shop plays while it is open; the opening hours have ShopHoursTests.
+            WizardTestSupport.atEnd(helper, clock(level));
+            level.setDayTime(nextDayAt(level, 6000));
+        }
         return post;
     }
 

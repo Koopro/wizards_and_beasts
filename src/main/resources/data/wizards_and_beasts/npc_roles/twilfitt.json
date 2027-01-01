@@ -36,5 +36,9 @@
    "label": "npc.wizards_and_beasts.twilfitt.topic.furs",
    "reply": "npc.wizards_and_beasts.twilfitt.reply.furs"
   }
- ]
+ ],
+  "hours": {
+    "opens": 3000,
+    "closes": 12000
+  }
 }
