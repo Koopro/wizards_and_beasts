@@ -47,3 +47,25 @@ The last four share one structure set, `forgotten_places`, so that neighbours ar
 
 Fandom refuses automated page reads, so its pages were read through search results only. Chapter numbers come from
 those references and were not checked against the books.
+
+## Rating, 2027-01-01
+
+Our own judgement after three rounds in a real client (two world seeds). The goal is 8.
+
+| Category | Points | Evidence |
+|---|---|---|
+| Lore | 8 | Table above; chapters taken from references, not checked in the books |
+| Minecraft style | 8 | Mostly vanilla blocks and the mod's furniture; round 1 had pink walls and a plain green tent |
+| Recognisability | 7 | The cottage, sign and wolf read at once; the animal's trace at the camp does not |
+| Visuals and sound | 7 | Cellars and ink became readable in round 2; no sounds of their own |
+| Animation | 6 | Traces form, hold a pose and fade, and footprints walk; the figures themselves do not move |
+| Gameplay and immersion | 8 | Ink, password, Boggart, loot and trace belong together; not yet played through by a person |
+| Integration | 8 | Uses the existing portraits, Boggarts, spell books and loot |
+| Technical | 8 | 3797 unit tests and 907 GameTests green, datagen clean |
+| Performance | 7 | Traces are drawn by the client; nothing was measured |
+| Multiplayer | 6 | The server decides and sends to players near; not seen with two real clients |
+
+## Known gaps
+
+- Each of the four shared places has one floor plan, so a second find of the same kind has the same diary.
+- Anyone sees the Potters' cottage; that Muggles cannot is only said on its sign.
