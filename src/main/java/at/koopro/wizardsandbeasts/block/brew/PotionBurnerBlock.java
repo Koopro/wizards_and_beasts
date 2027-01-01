@@ -134,7 +134,7 @@ public class PotionBurnerBlock extends HorizontalDirectionalBlock implements Cau
         }
         level.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.25f, 1.4f + 0.15f * now.ordinal());
         if (player instanceof ServerPlayer sp) {
-            PlayerFeedback.actionBar(sp, Component.translatable(KEY + "dial",
+            PlayerFeedback.actionBar(sp, Component.translatable(KEY + (now == HeatLevel.HIGH ? "dial.top" : "dial"),
                     Component.translatable(KEY + "heat." + now.getSerializedName())));
         }
         return InteractionResult.SUCCESS;

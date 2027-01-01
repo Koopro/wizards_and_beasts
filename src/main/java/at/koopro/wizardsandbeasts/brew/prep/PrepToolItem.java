@@ -140,11 +140,13 @@ public class PrepToolItem extends Item {
         }
         ItemStack prepared = PrepStacks.prepared(ingredient, form, quality);
         if (!player.getAbilities().instabuild) ingredient.shrink(1);
+        // Handing it over empties the stack, and an empty stack is called Air.
+        Component name = prepared.getHoverName();
         InventoryHandover.giveOrDrop(player, prepared);
         level.playSound(null, player.blockPosition(), sound(), SoundSource.PLAYERS, 0.8f,
                 tool == PrepTool.DAGGER ? 1.4f : 1.0f);
         PlayerFeedback.actionBar(player, Component.translatable(KEY + "done",
-                Component.translatable(KEY + "form." + form.getSerializedName()), prepared.getHoverName(),
+                Component.translatable(KEY + "form." + form.getSerializedName()), name,
                 Component.translatable(KEY + "grade." + grade(quality))).withStyle(ChatFormatting.GRAY));
         return true;
     }

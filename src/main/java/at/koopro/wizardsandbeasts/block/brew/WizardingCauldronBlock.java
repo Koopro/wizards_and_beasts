@@ -4,7 +4,9 @@ import at.koopro.wizardsandbeasts.brew.Brew;
 import at.koopro.wizardsandbeasts.brew.Brews;
 import at.koopro.wizardsandbeasts.brew.CauldronVisual;
 import at.koopro.wizardsandbeasts.brew.knowledge.BrewKnowledge;
+import at.koopro.wizardsandbeasts.brew.page.BrewStepText;
 import at.koopro.wizardsandbeasts.brew.process.BrewStep;
+import at.koopro.wizardsandbeasts.brew.process.HeatLevel;
 import at.koopro.wizardsandbeasts.brew.process.CauldronMetal;
 import at.koopro.wizardsandbeasts.brew.process.Cue;
 import at.koopro.wizardsandbeasts.brew.process.PotReading;
@@ -359,10 +361,18 @@ public class WizardingCauldronBlock extends BaseEntityBlock {
                 Component doing = s.waitTicks() > 0
                         ? Component.translatable(KEY + "status.wait." + step.kind().name().toLowerCase(java.util.Locale.ROOT),
                         seconds(s.waitTicks()))
+                        : step.kind() == BrewStep.Kind.HEAT && pot.lockedRecipe() != null ? heatStep(step)
                         : Component.translatable(KEY + "status.next." + step.kind().name().toLowerCase(java.util.Locale.ROOT));
                 yield Component.translatable(KEY + "status.brewing", name, s.step() + 1, s.steps(), doing);
             }
         };
+    }
+
+    /** Which heat comes next: "set the heat" alone leaves a brewer guessing between up, down and off. An experiment still has to. */
+    private static Component heatStep(BrewStep step) {
+        HeatLevel heat = step.heat().orElse(HeatLevel.MEDIUM);
+        return heat == HeatLevel.OFF ? Component.translatable(KEY + "status.next.heat_off")
+                : Component.translatable(KEY + "status.next.heat_to", BrewStepText.heatName(heat));
     }
 
     private static String seconds(long ticks) {

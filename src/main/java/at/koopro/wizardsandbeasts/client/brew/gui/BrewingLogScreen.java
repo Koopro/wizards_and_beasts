@@ -323,6 +323,7 @@ public final class BrewingLogScreen extends Screen {
         }
         Ui.hairline(g, S, x, y + 2, w);
         y += 7;
+        y = UiText.drawWrapped(g, font, S, UiText.Role.BODY, Component.translatable(KEY + "fill"), x, y, w, 3) + 2;
         for (int i = 0; i < e.steps().size(); i++) {
             BrewStep step = e.steps().get(i);
             g.drawString(font, Integer.toString(i + 1), x, y, WizardsPalette.PAGE_RUBRIC, false);
