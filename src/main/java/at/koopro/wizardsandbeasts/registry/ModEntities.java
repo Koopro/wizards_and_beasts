@@ -154,6 +154,11 @@ public class ModEntities {
             EntityHelper.register(ENTITY_TYPES, "flying_book", at.koopro.wizardsandbeasts.block.furniture.FlyingBookEntity::new,
                     MobCategory.MISC, 0.6f, 0.35f, 4, 3);
 
+    /** A flight of stairs while it turns; holds its blocks (artefact.staircase). */
+    public static final DeferredHolder<EntityType<?>, EntityType<at.koopro.wizardsandbeasts.artefact.staircase.TurningStaircase>> TURNING_STAIRCASE =
+            EntityHelper.register(ENTITY_TYPES, "turning_staircase", at.koopro.wizardsandbeasts.artefact.staircase.TurningStaircase::new,
+                    MobCategory.MISC, 0.5f, 0.5f, 10, 20);
+
     /** What a player rides while sitting on a chair, bench or armchair (furniture). Invisible, never saved. */
     public static final DeferredHolder<EntityType<?>, EntityType<at.koopro.wizardsandbeasts.block.furniture.SeatEntity>> SEAT =
             EntityHelper.register(ENTITY_TYPES, "seat", at.koopro.wizardsandbeasts.block.furniture.SeatEntity::new,

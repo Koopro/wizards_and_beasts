@@ -63,6 +63,7 @@ public class ModBlockLootTableProvider extends BlockLootSubProvider {
                 LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
                         .setProperties(StatePropertiesPredicate.Builder.properties()
                                 .hasProperty(CropBlock.AGE, ModBlocks.MANDRAKE_CROP.get().getMaxAge()))));
+        dropSelf(ModBlocks.STAIRCASE_PIVOT.get());
         dropSelf(ModBlocks.DEVILS_SNARE.get());
         // Set dressing: an animated piece drops itself, a pile as many as it holds (as sea pickles do).
         for (var block : at.koopro.wizardsandbeasts.registry.DecoBlocks.PILES) {

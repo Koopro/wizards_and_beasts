@@ -1,0 +1,23 @@
+{
+  "category": "wizards_and_beasts:goods",
+  "title": "handbook.wizards_and_beasts.goods.moving_staircases.title",
+  "icon": "wizards_and_beasts:staircase_pivot",
+  "sort_index": 90,
+  "map": [
+    3,
+    4
+  ],
+  "after": [
+    "wizards_and_beasts:goods/living_portraits"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.goods.moving_staircases.body"
+    },
+    {
+      "type": "recipe",
+      "recipe_id": "wizards_and_beasts:staircase_pivot"
+    }
+  ]
+}

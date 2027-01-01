@@ -44,6 +44,10 @@ public class ClientSetup {
         event.registerEntityRenderer(ModEntities.GOBLIN_TELLER.get(), GoblinRenderer.provider("goblin_teller"));
         event.registerEntityRenderer(ModEntities.NIFFLER.get(), at.koopro.wizardsandbeasts.client.entity.NifflerRenderer::new);
         event.registerEntityRenderer(ModEntities.BABY_NIFFLER.get(), at.koopro.wizardsandbeasts.client.entity.NifflerRenderer::baby);
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.PAINTING,
+                at.koopro.wizardsandbeasts.client.artefact.portrait.PortraitRenderer::new);
+        event.registerEntityRenderer(ModEntities.TURNING_STAIRCASE.get(),
+                at.koopro.wizardsandbeasts.client.artefact.staircase.TurningStaircaseRenderer::new);
         event.registerEntityRenderer(ModEntities.FLYING_BOOK.get(), at.koopro.wizardsandbeasts.client.furniture.FlyingBookRenderer::new);
         event.registerEntityRenderer(ModEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.FIENDFYRE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

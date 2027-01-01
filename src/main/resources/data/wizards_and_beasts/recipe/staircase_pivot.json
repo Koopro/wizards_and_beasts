@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "FURNISHINGS"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CAC",
+    "BPB",
+    "BBB"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "A": "minecraft:compass",
+    "B": "minecraft:stone_bricks",
+    "P": "minecraft:ender_pearl"
+  },
+  "result": {
+    "id": "wizards_and_beasts:staircase_pivot",
+    "count": 1
+  }
+}

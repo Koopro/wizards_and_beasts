@@ -183,6 +183,7 @@ Why the game works the way it does. [`DESIGN_DECISIONS.md`](design/DESIGN_DECISI
 | [`design/world/LOCATIONS.md`](design/world/LOCATIONS.md) | Locations as gameplay hubs (2026-10-08) |
 | [`design/world/MINISTRY_LAW.md`](design/world/MINISTRY_LAW.md) | Ministry law as gameplay |
 | [`design/world/TRAVEL.md`](design/world/TRAVEL.md) | Travel as progression |
+| [`design/world/MAGICAL_HOUSE.md`](design/world/MAGICAL_HOUSE.md) | Living portraits, password doors, staircases that turn: lore, parts, traps |
 | [`design/world/WALK_IN_TENT.md`](design/world/WALK_IN_TENT.md) | The canvas tent: room, threshold, view through the entrance, lore |
 
 ### Design — visual direction — [`design/visual/`](design/visual)

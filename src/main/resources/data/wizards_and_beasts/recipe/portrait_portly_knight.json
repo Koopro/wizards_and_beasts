@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "FURNISHINGS"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "wizarding_portrait",
+  "ingredients": [
+    "minecraft:painting",
+    "minecraft:glowstone_dust",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "minecraft:painting",
+    "count": 1,
+    "components": {
+      "minecraft:painting/variant": "wizards_and_beasts:portrait_portly_knight"
+    }
+  }
+}

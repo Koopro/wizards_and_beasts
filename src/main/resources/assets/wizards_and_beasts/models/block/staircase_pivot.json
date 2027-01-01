@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "wizards_and_beasts:block/staircase_pivot_top",
+    "bottom": "wizards_and_beasts:block/hogwarts_stone_bricks",
+    "side": "wizards_and_beasts:block/hogwarts_stone_bricks"
+  }
+}

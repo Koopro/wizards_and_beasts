@@ -1,0 +1,24 @@
+{
+  "category": "wizards_and_beasts:goods",
+  "title": "handbook.wizards_and_beasts.goods.living_portraits.title",
+  "icon": "minecraft:painting",
+  "sort_index": 80,
+  "map": [
+    1,
+    4
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.goods.living_portraits.body"
+    },
+    {
+      "type": "text",
+      "body": "handbook.wizards_and_beasts.goods.living_portraits.password"
+    },
+    {
+      "type": "recipe",
+      "recipe_id": "wizards_and_beasts:portrait_lady_in_rose"
+    }
+  ]
+}

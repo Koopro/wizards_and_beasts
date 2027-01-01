@@ -57,6 +57,21 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
 
         addModuleTags();
         addLandmarkTags();
+        addShapeTags();
+    }
+
+    /** Two walls only join, and stairs and slabs are only known for what they are, by these vanilla tags. */
+    private void addShapeTags() {
+        for (var entry : LocationBlockHelper.allBlocks()) {
+            Block block = entry.get();
+            if (block instanceof net.minecraft.world.level.block.WallBlock) {
+                tag(BlockTags.WALLS).add(block);
+            } else if (block instanceof net.minecraft.world.level.block.StairBlock) {
+                tag(BlockTags.STAIRS).add(block);
+            } else if (block instanceof net.minecraft.world.level.block.SlabBlock) {
+                tag(BlockTags.SLABS).add(block);
+            }
+        }
     }
 
     /**
@@ -128,7 +143,9 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.WIZARDING_COPPER_CAULDRON.get(), ModBlocks.PEWTER_CAULDRON.get(),
                 ModBlocks.SILVER_CAULDRON.get(), ModBlocks.GOLD_CAULDRON.get(), ModBlocks.IMPORTED_CAULDRON.get(),
                 ModBlocks.SELF_STIRRING_CAULDRON.get(), ModBlocks.COLLAPSIBLE_CAULDRON.get(),
-                ModBlocks.POTION_BURNER.get(), ModBlocks.SPELL_TEACHER.get());
+                ModBlocks.POTION_BURNER.get(), ModBlocks.SPELL_TEACHER.get(), ModBlocks.STAIRCASE_PIVOT.get(),
+                ModBlocks.PORTRAIT_HOLE.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.STAIRCASE_PIVOT.get());
 
         tag(ModuleTags.blocks(Module.FLOO_NETWORK)).add(
                 ModBlocks.FLOO_GRATE.get(), ModBlocks.FLOO_POWDER_POT.get());

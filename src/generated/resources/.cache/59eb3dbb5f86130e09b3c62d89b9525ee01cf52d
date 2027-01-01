@@ -1,4 +1,4 @@
-// 1.21.11	2026-12-31T16:25:51.27588016	Loot Tables
+// 1.21.11	2027-01-01T05:44:00.836121838	Loot Tables
 e3f3e87267e89d2a6c97616c4021e75d60dfb07f data/wizards_and_beasts/loot_table/blocks/academy_carpet.json
 b19b488a4aa2196c8b6703f1a1c5975a97146a39 data/wizards_and_beasts/loot_table/blocks/academy_chair.json
 d3ad3c2ebd968f26e59b6f02afec72dcde31b7c4 data/wizards_and_beasts/loot_table/blocks/academy_desk.json
@@ -507,6 +507,7 @@ c3e02f350c1c27baa7c4ac98af419fbf026ee3e7 data/wizards_and_beasts/loot_table/bloc
 b5b32a458ce2db7e44f25fb0f5b96bdb30ee2d55 data/wizards_and_beasts/loot_table/blocks/spell_teacher.json
 96c88766e9587035ffa5c8adf609db9d75aedf22 data/wizards_and_beasts/loot_table/blocks/spider_cage.json
 ea08600cffb643ca22ba26c6166da10af63958d5 data/wizards_and_beasts/loot_table/blocks/spire_finial.json
+2177a27f573249327f01c9875f2bdac53408ab21 data/wizards_and_beasts/loot_table/blocks/staircase_pivot.json
 66c1e88b1a98b0cd8901cbee8efb065cef0f95b7 data/wizards_and_beasts/loot_table/blocks/storage_crate.json
 fc2259df0b8bbe925cab99c13759ff8b3f066bf7 data/wizards_and_beasts/loot_table/blocks/stripped_ash_log.json
 5397d3ff9a3f01ef981f5b153b1bda6102d6da73 data/wizards_and_beasts/loot_table/blocks/stripped_ash_wood.json

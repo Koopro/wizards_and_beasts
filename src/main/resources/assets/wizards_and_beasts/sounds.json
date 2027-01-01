@@ -1707,6 +1707,91 @@
       }
     ]
   },
+  "portrait_murmur": {
+    "subtitle": "subtitles.wizards_and_beasts.portrait_murmur",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:portrait/murmur_1",
+        "volume": 0.8
+      },
+      {
+        "name": "wizards_and_beasts:portrait/murmur_2",
+        "volume": 0.8
+      },
+      {
+        "name": "wizards_and_beasts:portrait/murmur_3",
+        "volume": 0.8
+      }
+    ]
+  },
+  "portrait_snore": {
+    "subtitle": "subtitles.wizards_and_beasts.portrait_snore",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:portrait/snore_1",
+        "volume": 0.7
+      },
+      {
+        "name": "wizards_and_beasts:portrait/snore_2",
+        "volume": 0.7
+      },
+      {
+        "name": "wizards_and_beasts:portrait/snore_3",
+        "volume": 0.7
+      }
+    ]
+  },
+  "portrait_swing": {
+    "subtitle": "subtitles.wizards_and_beasts.portrait_swing",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:portrait/swing_1",
+        "volume": 0.9
+      },
+      {
+        "name": "wizards_and_beasts:portrait/swing_2",
+        "volume": 0.9
+      },
+      {
+        "name": "wizards_and_beasts:portrait/swing_3",
+        "volume": 0.9
+      }
+    ]
+  },
+  "staircase_grind": {
+    "subtitle": "subtitles.wizards_and_beasts.staircase_grind",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:staircase/grind_1",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:staircase/grind_2",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:staircase/grind_3",
+        "volume": 1.0
+      }
+    ]
+  },
+  "staircase_settle": {
+    "subtitle": "subtitles.wizards_and_beasts.staircase_settle",
+    "sounds": [
+      {
+        "name": "wizards_and_beasts:staircase/settle_1",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:staircase/settle_2",
+        "volume": 1.0
+      },
+      {
+        "name": "wizards_and_beasts:staircase/settle_3",
+        "volume": 1.0
+      }
+    ]
+  },
   "diagon_archway_open": {
     "subtitle": "subtitles.wizards_and_beasts.diagon_archway_open",
     "sounds": [

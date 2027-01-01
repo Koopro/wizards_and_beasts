@@ -256,6 +256,7 @@ public class ModCreativeTabs {
 
                         // Wizarding blocks
                         output.accept(ModBlocks.WARDING_STONE_ITEM.get());
+                        output.accept(ModBlocks.STAIRCASE_PIVOT_ITEM.get());
                         output.accept(ModBlocks.EXAMINATION_DESK_ITEM.get());
                         output.accept(ModBlocks.BROOM_RACK_ITEM.get());
                         output.accept(ModBlocks.POCKET_CONFIGURATOR_ITEM.get());

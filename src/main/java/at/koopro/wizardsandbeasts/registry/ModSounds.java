@@ -232,6 +232,11 @@ public class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> FLOO_IGNITE = register("floo_ignite");
     public static final DeferredHolder<SoundEvent, SoundEvent> FLOO_LAND = register("floo_land");
     /** Diagon Alley's wall opening to a wand, and closing again (tools/sound_synth.py, diagon/). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> PORTRAIT_MURMUR = register("portrait_murmur");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PORTRAIT_SNORE = register("portrait_snore");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PORTRAIT_SWING = register("portrait_swing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STAIRCASE_GRIND = register("staircase_grind");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STAIRCASE_SETTLE = register("staircase_settle");
     public static final DeferredHolder<SoundEvent, SoundEvent> DIAGON_ARCHWAY_OPEN = register("diagon_archway_open");
     public static final DeferredHolder<SoundEvent, SoundEvent> DIAGON_ARCHWAY_CLOSE = register("diagon_archway_close");
 

@@ -231,6 +231,18 @@ public class ModBlocks {
                     () -> BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.BRICKS)
                             .strength(-1.0f, 3600000.0f).noLootTable().noOcclusion()
                             .pushReaction(PushReaction.BLOCK));
+    /** The wall behind a portrait while it stands open; remembers the block it was. */
+    public static final DeferredBlock<at.koopro.wizardsandbeasts.artefact.portrait.PortraitHoleBlock> PORTRAIT_HOLE =
+            BLOCKS.registerBlock("portrait_hole", at.koopro.wizardsandbeasts.artefact.portrait.PortraitHoleBlock::new,
+                    () -> BlockBehaviour.Properties.of().strength(-1.0f, 3600000.0f).noLootTable().noOcclusion()
+                            .noCollision().forceSolidOn().pushReaction(PushReaction.BLOCK));
+    /** The stone a moving staircase turns about, in the middle of a landing. */
+    public static final DeferredBlock<at.koopro.wizardsandbeasts.artefact.staircase.StaircasePivotBlock> STAIRCASE_PIVOT =
+            BLOCKS.registerBlock("staircase_pivot", at.koopro.wizardsandbeasts.artefact.staircase.StaircasePivotBlock::new,
+                    () -> BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS)
+                            .pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<BlockItem> STAIRCASE_PIVOT_ITEM =
+            ModItems.ITEMS.registerSimpleBlockItem("staircase_pivot", STAIRCASE_PIVOT);
     /** The veil in the arch of the Death Chamber: drawn by its renderer, stopping nobody. No item, nobody carries it off. */
     public static final DeferredBlock<at.koopro.wizardsandbeasts.ministry.building.veil.DeathVeilBlock> DEATH_VEIL =
             BLOCKS.registerBlock("death_veil", at.koopro.wizardsandbeasts.ministry.building.veil.DeathVeilBlock::new,

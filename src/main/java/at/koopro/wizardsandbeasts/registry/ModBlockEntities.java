@@ -77,6 +77,18 @@ public final class ModBlockEntities {
                     new BlockEntityType<>(at.koopro.wizardsandbeasts.diagon.DiagonArchwayBlockEntity::new,
                             Set.of(ModBlocks.DIAGON_ARCHWAY_MOVING.get())));
 
+    /** What a block behind an open portrait was before. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<at.koopro.wizardsandbeasts.artefact.portrait.PortraitHoleBlockEntity>> PORTRAIT_HOLE =
+            BLOCK_ENTITY_TYPES.register("portrait_hole", () ->
+                    new BlockEntityType<>(at.koopro.wizardsandbeasts.artefact.portrait.PortraitHoleBlockEntity::new,
+                            Set.of(ModBlocks.PORTRAIT_HOLE.get())));
+
+    /** When a moving staircase moves. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<at.koopro.wizardsandbeasts.artefact.staircase.StaircasePivotBlockEntity>> STAIRCASE_PIVOT =
+            BLOCK_ENTITY_TYPES.register("staircase_pivot", () ->
+                    new BlockEntityType<>(at.koopro.wizardsandbeasts.artefact.staircase.StaircasePivotBlockEntity::new,
+                            Set.of(ModBlocks.STAIRCASE_PIVOT.get())));
+
     /** The veil of the Death Chamber, on the block that draws the whole cloth. */
     public static final DeferredHolder<BlockEntityType<?>,
             BlockEntityType<at.koopro.wizardsandbeasts.ministry.building.veil.DeathVeilBlockEntity>> DEATH_VEIL =

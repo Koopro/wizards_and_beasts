@@ -6,6 +6,14 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Living portraits and moving staircases (2027-01-01, prototype)
+
+- **Added:** the eight wizarding portraits are alive. They watch who goes by, sleep at night, call on each other, pass on whom they saw,
+  and can guard a hidden door with a password. Portraits that already hang in a world wake up too, and each can be crafted.
+- **Added:** the Staircase Pivot. Stairs that start beside it swing to another landing and carry whoever is on them.
+- **Changed:** the portraits are redrawn. One that is knocked down drops as itself, not as a blank painting.
+- **Fixed:** walls of the Hogwarts, Hogsmeade, Diagon, Gringotts and Ministry stones join each other.
+
 ### Highlands (2027-01-01, prototype)
 
 - **Added:** in the world type Wizarding Landscapes, glens with long lochs between high ridges, tarns in rocky bowls, and the biomes

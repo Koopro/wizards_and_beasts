@@ -110,7 +110,11 @@ class DataReferenceIntegrityTest {
                     if (!IDENTIFIER.matcher(value).matches()) {
                         continue;
                     }
-                    if (value.startsWith("#")) {
+                    if (entry.getKey().equals("minecraft:painting/variant")) {
+                        if (!dataFileExists("painting_variant", Identifier.parse(value))) {
+                            missing.add(file.getFileName() + ": painting " + value);
+                        }
+                    } else if (value.startsWith("#")) {
                         Identifier tag = Identifier.parse(value.substring(1));
                         if (!dataFileExists("tags/item", tag)) {
                             missing.add(file.getFileName() + ": item tag " + value);

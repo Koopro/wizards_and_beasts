@@ -116,6 +116,7 @@ public final class WizardsAndBeastsGameTests {
         AnimagusRitualTests.contribute(registrar);
         AvadaRulingTests.contribute(registrar);
         HouseCupTests.contribute(registrar);
+        MagicalHouseTests.contribute(registrar);
         FiendfyreTests.contribute(registrar);
         ObliviatorTests.contribute(registrar);
         WizardDuelTests.contribute(registrar);

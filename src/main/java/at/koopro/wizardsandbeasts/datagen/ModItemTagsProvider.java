@@ -238,7 +238,8 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
                 ModBlocks.PEWTER_CAULDRON_ITEM.get(), ModBlocks.SILVER_CAULDRON_ITEM.get(),
                 ModBlocks.GOLD_CAULDRON_ITEM.get(), ModBlocks.IMPORTED_CAULDRON_ITEM.get(),
                 ModBlocks.SELF_STIRRING_CAULDRON_ITEM.get(), ModBlocks.COLLAPSIBLE_CAULDRON_ITEM.get(),
-                ModBlocks.POTION_BURNER_ITEM.get(), ModBlocks.SPELL_TEACHER_ITEM.get());
+                ModBlocks.POTION_BURNER_ITEM.get(), ModBlocks.SPELL_TEACHER_ITEM.get(),
+                ModBlocks.STAIRCASE_PIVOT_ITEM.get());
 
         // Generated rather than hand-authored: membership here is "does eating this mend a splinch", which
         // is a property of the item's own behaviour, not a judgement call a human makes per entry.

@@ -364,6 +364,21 @@ public class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** What a wizarding portrait does for all to see (artefact.portrait.Portraits). Held on the painting. */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.artefact.portrait.PortraitLife>> PORTRAIT_LIFE =
+            ATTACHMENTS.register("portrait_life", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.artefact.portrait.PortraitLife.STILL)
+                    .serialize(at.koopro.wizardsandbeasts.artefact.portrait.PortraitLife.CODEC.fieldOf("data"))
+                    .sync(at.koopro.wizardsandbeasts.artefact.portrait.PortraitLife.STREAM_CODEC)
+                    .build());
+
+    /** What a wizarding portrait knows: who went by, and its password. Never synced. */
+    public static final Supplier<AttachmentType<at.koopro.wizardsandbeasts.artefact.portrait.PortraitMind>> PORTRAIT_MIND =
+            ATTACHMENTS.register("portrait_mind", () -> AttachmentType.builder(
+                            () -> at.koopro.wizardsandbeasts.artefact.portrait.PortraitMind.EMPTY)
+                    .serialize(at.koopro.wizardsandbeasts.artefact.portrait.PortraitMind.CODEC.fieldOf("data"))
+                    .build());
+
     public static final Supplier<AttachmentType<Float>> HAPPINESS =
             ATTACHMENTS.register("happiness", () -> AttachmentType.builder(() -> HappinessAttachment.DEFAULT)
                     .serialize(Codec.floatRange(0f, 100f).fieldOf("happiness"))
