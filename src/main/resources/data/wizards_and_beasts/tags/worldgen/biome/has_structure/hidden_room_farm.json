@@ -5,6 +5,10 @@
     "minecraft:sunflower_plains",
     "minecraft:meadow",
     "minecraft:windswept_hills",
-    "minecraft:savanna"
+    "minecraft:savanna",
+    "#wizards_and_beasts:kin/plains",
+    "#wizards_and_beasts:kin/meadow",
+    "#wizards_and_beasts:kin/hills",
+    "#wizards_and_beasts:kin/savanna"
   ]
 }

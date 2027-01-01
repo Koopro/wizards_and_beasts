@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:is_river",
+      "required": false
+    },
+    {
+      "id": "#minecraft:is_river",
+      "required": false
+    }
+  ],
+  "remove": [
+    "#wizards_and_beasts:kin/named"
+  ]
+}

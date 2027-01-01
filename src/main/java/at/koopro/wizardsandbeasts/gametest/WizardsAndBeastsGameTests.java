@@ -154,6 +154,7 @@ public final class WizardsAndBeastsGameTests {
         ApprenticePathTests.contribute(registrar);
         ChamberTests.contribute(registrar);
         LandscapeTests.contribute(registrar);
+        ModCompatTests.contribute(registrar);
         SettlementTests.contribute(registrar);
         BenchPersistenceTests.contribute(registrar);
         BenchTwoWideTests.contribute(registrar);

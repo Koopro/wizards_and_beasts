@@ -5,6 +5,10 @@
     "minecraft:dark_forest",
     "minecraft:birch_forest",
     "minecraft:old_growth_birch_forest",
-    "minecraft:taiga"
+    "minecraft:taiga",
+    "#wizards_and_beasts:kin/forest",
+    "#wizards_and_beasts:kin/dark_forest",
+    "#wizards_and_beasts:kin/birch_forest",
+    "#wizards_and_beasts:kin/taiga"
   ]
 }

@@ -9,6 +9,13 @@
     "minecraft:birch_forest",
     "minecraft:taiga",
     "minecraft:old_growth_birch_forest",
-    "minecraft:snowy_plains"
+    "minecraft:snowy_plains",
+    "#wizards_and_beasts:kin/plains",
+    "#wizards_and_beasts:kin/meadow",
+    "#wizards_and_beasts:kin/forest",
+    "#wizards_and_beasts:kin/flower_forest",
+    "#wizards_and_beasts:kin/birch_forest",
+    "#wizards_and_beasts:kin/taiga",
+    "#wizards_and_beasts:kin/snowy_plains"
   ]
 }

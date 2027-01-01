@@ -5,6 +5,10 @@
     "minecraft:sunflower_plains",
     "minecraft:meadow",
     "minecraft:forest",
-    "minecraft:birch_forest"
+    "minecraft:birch_forest",
+    "#wizards_and_beasts:kin/plains",
+    "#wizards_and_beasts:kin/meadow",
+    "#wizards_and_beasts:kin/forest",
+    "#wizards_and_beasts:kin/birch_forest"
   ]
 }
