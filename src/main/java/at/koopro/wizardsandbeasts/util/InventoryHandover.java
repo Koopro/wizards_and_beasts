@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.util;
 
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.NullMarked;
@@ -23,7 +24,17 @@ public final class InventoryHandover {
         }
         player.getInventory().add(stack);
         if (!stack.isEmpty()) {
-            player.drop(stack, false);
+            layDown(player, stack);
         }
+    }
+
+    /**
+     * At the player's feet and lying still. {@code Player.drop} throws the stack the way the player looks, and at a
+     * shop that is over the counter, behind the keeper.
+     */
+    private static void layDown(Player player, ItemStack stack) {
+        ItemEntity item = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack, 0.0, 0.0, 0.0);
+        item.setDefaultPickUpDelay();
+        player.level().addFreshEntity(item);
     }
 }

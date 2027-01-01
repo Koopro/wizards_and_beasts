@@ -41,6 +41,7 @@ import at.koopro.wizardsandbeasts.registry.BroomItemRegistry;
 import at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModVillager;
+import at.koopro.wizardsandbeasts.util.InventoryHandover;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -48,11 +49,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import org.jspecify.annotations.NullMarked;
 
@@ -135,6 +138,9 @@ final class EconomyLoopTests {
                 "economy: a broommaker at a broom rack keeps the broom shop; a bought broom flies as its own model; "
                         + "tier and weekly limit hold; the shop buys nothing",
                 EconomyLoopTests::broomShop);
+        tests.add("economy_full_pack_keeps_goods_at_the_feet",
+                "economy: what a full pack cannot take is laid at the buyer's feet and lies still, wherever they look",
+                EconomyLoopTests::fullPack);
     }
 
     // -- helpers ---------------------------------------------------------------------------------------
@@ -338,6 +344,27 @@ final class EconomyLoopTests {
             check(helper, MarketTrade.buy(player, APOTHECARY, "dittany", 1) == MarketTrade.Result.NOT_THERE,
                     () -> "bought without being admitted");
             check(helper, carried(player, item("dittany")) == 4, () -> "goods moved");
+            helper.succeed();
+        } finally {
+            retire(helper, player);
+        }
+    }
+
+    private static void fullPack(GameTestHelper helper) {
+        ServerPlayer player = customer(helper, "FullPack");
+        try {
+            for (int i = 0; i < player.getInventory().getNonEquipmentItems().size(); i++) {
+                player.getInventory().setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+            }
+            player.setXRot(-20.0F);
+            InventoryHandover.giveOrDrop(player, new ItemStack(item("parchment"), 3));
+            List<ItemEntity> laid = helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                    player.getBoundingBox().inflate(0.1), e -> e.getItem().is(item("parchment")));
+            check(helper, laid.size() == 1 && laid.getFirst().getItem().getCount() == 3,
+                    () -> "the goods are not at the buyer's feet: " + laid);
+            check(helper, laid.getFirst().getDeltaMovement().lengthSqr() == 0.0,
+                    () -> "the goods fly off: " + laid.getFirst().getDeltaMovement());
+            laid.getFirst().discard();
             helper.succeed();
         } finally {
             retire(helper, player);
