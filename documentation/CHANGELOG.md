@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Less drill (2027-01-02)
+
+- **Changed:** a spell is Proficient after 25 practices instead of 50, so one diligent day is enough. Mastered stays at 200. Spells that
+  already stood in between are Proficient at once, and their skill points are paid at the next login.
+
 ### Somebody to ask (2027-01-01)
 
 - **Added:** ask the innkeeper where to go next. Each answer is a thing that is open to you now, and the homework planner keeps it until

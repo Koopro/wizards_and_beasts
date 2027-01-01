@@ -20,7 +20,7 @@ flowchart TD
     WEB0 -->|core → basic casting → lumos_unlock| FIRST[First spell: Lumos]
     FOUND[Spell sources found<br/>books in villages, libraries, ruins,<br/>hidden caches; copied at a Study Lectern] --> FIRST
     FIRST --> PRACTICE[Practice: landed hits / spells that did their work<br/>≤ 40 per spell per in-game day]
-    PRACTICE -->|50| PROF[Proficient<br/>+1 skill point<br/>gates the next spells]
+    PRACTICE -->|25| PROF[Proficient<br/>+1 skill point<br/>gates the next spells]
     PRACTICE -->|200| MAST[Mastered<br/>+2 skill points, +1 profession point]
     PRACTICE --> POWERCURVE[Power curve: damage, cooldown,<br/>duration, control, accuracy]
     PRACTICE --> PRECISION[PRECISION stat]
@@ -47,7 +47,7 @@ Text form, for a reader without Mermaid:
 
 ```
 JOIN → HERITAGE (3 SP, 3 PP, POWER) → WAND (Ollivander trial, free) → FIRST SPELLS (web: Lumos with the 3 SP; found books)
-     → PRACTICE (hits; ≤40/spell/day) → TIERS (Proficient 50: +1 SP; Mastered 200: +2 SP +1 PP) + power curve + PRECISION + wand bond
+     → PRACTICE (hits; ≤40/spell/day) → TIERS (Proficient 25: +1 SP; Mastered 200: +2 SP +1 PP) + power curve + PRECISION + wand bond
      → SKILL WEB (84 nodes, cap 60, spells via learn_spell) ← CREATURES (KNOWN page: +1 SP; KNOWLEDGE → study rate)
      → ADVANCED MAGIC (Apparition, Patronus, Legilimency, Animagus, Dark Arts) → SPECIALISATION (vocation / profession / OWL career)
 ```
@@ -85,7 +85,7 @@ The distinctions exist and matter, so nothing was added:
 |---|---|
 | Unknown | not castable; a book or node teaches it |
 | Known (Novice) | castable at 0.65× damage, 1.4× cooldown; the next spells in its chain stay locked |
-| Proficient (50) | baseline strength (1.075× / 0.97×); unlocks spells gated on proficiency; +1 SP |
+| Proficient (25) | baseline strength (1.075× / 0.97×); unlocks spells gated on proficiency; +1 SP |
 | Mastered (200) | full strength (1.5× / 0.7×); unlocks mastery gates (Crucio needs Incendio mastered); +2 SP, +1 PP |
 
 ## 4. Findings
@@ -416,7 +416,7 @@ from the last bed: no monsters spawn in the village or at the inn any more (`spa
 
 **The Chamber, the examination and a career.** The basilisk killed a player within a second of waking; it now uncoils for five
 seconds first, and no longer suffocates between its own pillars ([CHAMBER_OF_SECRETS.md](../world/CHAMBER_OF_SECRETS.md)).
-**Alohomora could not be practised at all:** a beginner opened no wooden door, and only opened doors count towards the fifty casts
+**Alohomora could not be practised at all:** a beginner opened no wooden door, and only opened doors count towards the casts
 that end being a beginner. Wood now gives way to everybody, iron still asks for mastery. The duelling dummy took the wand out of the
 hand of a caster standing close; it takes it only from a crouching player now. The O.W.L.s were sat on day 9 (Charms E, all else
 failed): the written paper asks only about tomes studied and constellations charted, and a section without questions now says so. Of
@@ -429,8 +429,8 @@ block, so a path led up the step and along the counter top (`ShopkeeperNavigatio
 no path led behind it; a keeper whose way is barred now Apparates (`SettlementPostBlockEntity.toTheirPlace`).
 
 **Still open.** The path was walked to its end in five in-game days. The fight with the basilisk was not
-played to its end. The practice step asks for 50 casts of one spell
-with at most 40 counted a day, which by itself is repetition; whether to loosen it is a balance decision.
+played to its end. The practice step asked for 50 casts of one spell
+with at most 40 counted a day, which by itself was repetition; since 2027-01-02 Proficient is reached at 25 (Mastered stays at 200).
 
 **Hogsmeade by Floo.** After the first journey by broom the village is a pinch of powder away: the Three Broomsticks' fireplace is a
 hearth of three by three called "Hogsmeade", listed once somebody has come near the village (`settlement/VillageHearth`, which also

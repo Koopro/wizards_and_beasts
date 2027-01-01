@@ -23,10 +23,11 @@ public class PlayerSpellData implements ModAttachments.NbtSerializable {
      * {@code migrateV(n-1)toVn} step in {@link PlayerSpellDataMigrator}.
      * Independent of the wire format used by sync packets.
      */
-    public static final int CURRENT_VERSION = 2;
+    public static final int CURRENT_VERSION = 3;
 
     /** NBT key for the schema version field. */
     public static final String VERSION_KEY = "DataVersion";
+    static final String OWED_POINTS_KEY = "OwedTierPoints";
     public static final String NS_MIGRATED_KEY = "NamespaceMigrated";
 
     public static final int LOADOUT_SIZE = 4;
@@ -37,6 +38,8 @@ public class PlayerSpellData implements ModAttachments.NbtSerializable {
     private final Map<String, Long> cooldowns = new HashMap<>();
     private final Map<String, Integer> castCount = new HashMap<>();
     private final Map<String, Integer> successfulHits = new HashMap<>();
+    /** Skill points for tiers a lowered threshold handed out without a crossing; paid once, at the next login. */
+    private int owedTierPoints;
     private final Map<String, Float> spellProficiencies = new HashMap<>();
     /** The in-game day each spell was last practised on, and how often that day (SpellPractice). */
     private final Map<String, Long> practiceDay = new HashMap<>();
@@ -80,13 +83,22 @@ public class PlayerSpellData implements ModAttachments.NbtSerializable {
         touched.addAll(practiceCount.keySet());
         castCount.clear();
         successfulHits.clear();
+        owedTierPoints = 0;
         spellProficiencies.clear();
         practiceDay.clear();
         practiceCount.clear();
         return touched.size();
     }
 
+    /** The skill points still owed for tiers reached by a lowered threshold; asking settles them. */
+    public int takeOwedTierPoints() {
+        int owed = owedTierPoints;
+        owedTierPoints = 0;
+        return owed;
+    }
+
     public void resetAll() {
+        owedTierPoints = 0;
         knownSpells.clear();
         Arrays.fill(loadout, null);
         activeSlot = 0;
@@ -332,6 +344,9 @@ public class PlayerSpellData implements ModAttachments.NbtSerializable {
         NbtHelper.saveStringIntMap(tag, "RejectCount", rejectCounts);
         tag.putInt("SyncCorrections", syncCorrections);
         tag.putInt("CombatSpellCasts", combatSpellCasts);
+        if (owedTierPoints > 0) {
+            tag.putInt(OWED_POINTS_KEY, owedTierPoints);
+        }
         tag.putLong("GlobalCooldownEndTick", globalCooldownEndTick);
         return tag;
     }
@@ -378,6 +393,7 @@ public class PlayerSpellData implements ModAttachments.NbtSerializable {
         rejectCounts.putAll(NbtHelper.loadStringIntMap(tag, "RejectCount"));
         syncCorrections = tag.getInt("SyncCorrections").orElse(0);
         combatSpellCasts = tag.getInt("CombatSpellCasts").orElse(0);
+        owedTierPoints = Math.max(0, tag.getInt(OWED_POINTS_KEY).orElse(0));
         globalCooldownEndTick = tag.getLong("GlobalCooldownEndTick").orElse(0L);
     }
 

@@ -102,6 +102,21 @@ public class SkillEvents {
     }
 
     /**
+     * Pays the skill points for spells that became Proficient when the threshold fell from 50 to 25 practices. Low, so
+     * it runs on the web the migration above leaves behind.
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOW)
+    public static void onLoginPayOwedTiers(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        int owed = player.getData(at.koopro.wizardsandbeasts.registry.ModAttachments.SPELL_DATA.get()).takeOwedTierPoints();
+        if (owed <= 0) return;
+        SkillSystemAPI.awardPoints(player, owed);
+        SkillDataSyncS2CPayload.syncToPlayer(player);
+        PlayerFeedback.toast(player, NoticeKind.UNLOCK,
+                Component.translatable(L + "milestone.proficient"), awardLine(owed, false));
+    }
+
+    /**
      * Award skill points when a player first locks in their heritage.
      * 3 SP for initial heritage selection.
      */

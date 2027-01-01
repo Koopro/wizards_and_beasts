@@ -37,6 +37,11 @@ public final class PlayerSpellDataMigrator {
             version = 2;
         }
 
+        if (version < 3) {
+            migrateV2toV3(tag);
+            version = 3;
+        }
+
         tag.putInt(PlayerSpellData.VERSION_KEY, PlayerSpellData.CURRENT_VERSION);
     }
 
@@ -70,5 +75,19 @@ public final class PlayerSpellDataMigrator {
             }
         }
         NbtHelper.saveStringIntMap(tag, "SuccessfulHits", successfulHits);
+    }
+
+    /**
+     * v3: Proficient is reached at 25 practices instead of 50. A spell that stood between the two is Proficient from
+     * now on without ever crossing the line, and crossing is what pays the skill point. So the points are noted here
+     * and paid when the player joins ({@code SkillEvents.onLoginPayOwedTiers}). The bounds are written out, because
+     * they describe this one change and must not follow later tuning.
+     */
+    private static void migrateV2toV3(CompoundTag tag) {
+        long owed = NbtHelper.loadStringIntMap(tag, "SuccessfulHits").values().stream()
+                .filter(hits -> hits >= 25 && hits < 50).count();
+        if (owed > 0) {
+            tag.putInt(PlayerSpellData.OWED_POINTS_KEY, (int) owed);
+        }
     }
 }

@@ -9,11 +9,11 @@ import org.jspecify.annotations.NullMarked;
  *
  * <h2>Spread practice, not spam</h2>
  * A spell learns from its own use — a landed hit, a spell that did its work — and the count of those decides its tier
- * ({@link Proficiency}: Proficient at 50, Mastered at 200). Before this rule, a self-cast spell with a one-second
+ * ({@link Proficiency}: Proficient at 25, Mastered at 200). Before this rule, a self-cast spell with a one-second
  * cooldown could be clicked to Mastered in under four minutes, and each tier paid skill points. Now a spell takes at
  * most {@link #DAILY_PRACTICE} practices per in-game day. Past that the spell still works, the wand still learns its
- * owner, but the practice has nothing left to teach until tomorrow. Mastery is weeks of use, which is what canon's
- * lessons are.
+ * owner, but the practice has nothing left to teach until tomorrow. A first tier is one diligent day; mastery takes
+ * at least five.
  *
  * <h2>One measure of skill</h2>
  * The tier and the power curve ({@link ProficiencyScaler}) used to read two different counters that drifted apart: at

@@ -2,7 +2,7 @@ package at.koopro.wizardsandbeasts.spell.core;
 
 public enum Proficiency {
     NOVICE(0, 1.0f, 1.0f),
-    PROFICIENT(50, 0.85f, 1.10f),
+    PROFICIENT(25, 0.85f, 1.10f),
     MASTERED(200, 0.70f, 1.20f);
 
     private final int castsRequired;
