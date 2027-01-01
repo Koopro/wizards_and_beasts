@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Underground lakes (2027-01-01, prototype)
+
+- **Added:** in the world type Wizarding Landscapes, great dark halls with a lake and an island under wooded hills, entered by boat
+  from a cove, on foot through a passage or by broom through a light shaft, and the biome Underground Lake. Inferi appear there.
+
 ### Living portraits and moving staircases (2027-01-01, prototype)
 
 - **Added:** the eight wizarding portraits are alive. They watch who goes by, sleep at night, call on each other, pass on whom they saw,
@@ -13,6 +18,11 @@ All notable changes to this project are documented in this file.
 - **Added:** the Staircase Pivot. Stairs that start beside it swing to another landing and carry whoever is on them.
 - **Changed:** the portraits are redrawn. One that is knocked down drops as itself, not as a blank painting.
 - **Fixed:** walls of the Hogwarts, Hogsmeade, Diagon, Gringotts and Ministry stones join each other.
+
+### Mountain cauldrons (2027-01-01, prototype)
+
+- **Added:** in the world type Wizarding Landscapes, rare rings of snowy peaks around a hidden valley with a lake, entered on foot
+  through a cleft and over a rock fall, and the biomes Cauldron Mountain and Hidden Valley.
 
 ### Ancient forest (2027-01-01, prototype)
 

@@ -3,6 +3,7 @@
   "biomes": [
     "minecraft:plains",
     "minecraft:meadow",
+    "wizards_and_beasts:hidden_valley",
     "minecraft:windswept_hills",
     "wizards_and_beasts:sea_cliffs",
     "wizards_and_beasts:highland_heath",
