@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "wizards_and_beasts:hogwarts_stone",
+    "X": "minecraft:amethyst_shard"
+  },
+  "pattern": [
+    " # ",
+    "#X#",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:wizard_statue"
+  }
+}

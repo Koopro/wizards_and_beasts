@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:ink_sac",
+    "P": "wizards_and_beasts:walnut_planks",
+    "S": "wizards_and_beasts:walnut_slab"
+  },
+  "pattern": [
+    "SSS",
+    "PIP",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:academy_desk"
+  }
+}

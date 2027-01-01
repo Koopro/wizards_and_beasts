@@ -426,6 +426,7 @@ public final class CastGestures {
             Map.entry("revelio", REVEAL),
             Map.entry("homenum_revelio", REVEAL),
             Map.entry("appare_vestigium", REVEAL),
+            Map.entry("aparecium", REVEAL),
             // Everything below shares one of the six, where its category's own is not the fitting one.
             Map.entry("diffindo", SLASH),
             Map.entry("everte_statum", SLASH),

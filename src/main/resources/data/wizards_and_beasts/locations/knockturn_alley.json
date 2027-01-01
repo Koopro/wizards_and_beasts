@@ -146,7 +146,7 @@
           "count": 1
         },
         "reward": {
-          "knuts": 667,
+          "knuts": 609,
           "xp": 50
         }
       },
@@ -293,6 +293,16 @@
         "item": "wizards_and_beasts:acromantula_venom",
         "price_knuts": 300,
         "depth": 4,
+        "desks": [
+          "wizards_and_beasts:knockturn_poisoner"
+        ]
+      },
+      {
+        "id": "veritaserum",
+        "item": "wizards_and_beasts:brew",
+        "brew": "wizards_and_beasts:veritaserum",
+        "price_knuts": 377,
+        "depth": 3,
         "desks": [
           "wizards_and_beasts:knockturn_poisoner"
         ]

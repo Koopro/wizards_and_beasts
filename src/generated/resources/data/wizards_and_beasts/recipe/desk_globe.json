@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "minecraft:map",
+    "N": "minecraft:gold_nugget",
+    "P": "wizards_and_beasts:walnut_planks"
+  },
+  "pattern": [
+    " N ",
+    "NMN",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:desk_globe"
+  }
+}

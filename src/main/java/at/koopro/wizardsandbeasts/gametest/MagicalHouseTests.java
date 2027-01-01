@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.gametest;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.artefact.portrait.PortraitLife;
 import at.koopro.wizardsandbeasts.artefact.portrait.PortraitMind;
+import at.koopro.wizardsandbeasts.artefact.portrait.PortraitVisit;
 import at.koopro.wizardsandbeasts.artefact.portrait.Portraits;
 import at.koopro.wizardsandbeasts.artefact.portrait.Sitter;
 import at.koopro.wizardsandbeasts.artefact.staircase.Flight;
@@ -121,11 +122,13 @@ public final class MagicalHouseTests {
         ServerPlayer player = visitor(helper, "Passer", 2.5, -3);
         check(helper, Portraits.canCall(witch, banker) || Portraits.life(banker).asleep(level.getGameTime(), level.getDayTime()),
                 () -> "the witch may not call on the banker");
+        long[] called = {0};
         helper.runAfterDelay(15, () -> check(helper, Portraits.mind(witch).passers().stream()
                 .anyMatch(p -> p.who().equals(player.getUUID())) || Portraits.life(witch).asleep(level.getGameTime(), level.getDayTime()),
                 () -> "the witch did not notice who stood before her"));
         helper.runAfterDelay(20, () -> {
             Portraits.call(level, witch, Sitter.STERN_WITCH, banker, 200);
+            called[0] = Portraits.life(witch).away().map(PortraitVisit::leaves).orElse(0L);
             check(helper, Portraits.life(banker).guest().isPresent() && Portraits.life(witch).away().isPresent(),
                     () -> "nobody set out");
             check(helper, !Portraits.canCall(banker, witch), () -> "the banker may leave his guest");
@@ -134,9 +137,13 @@ public final class MagicalHouseTests {
                 () -> "the witch is still in her frame"));
         long most = 20 + 2 * (36 + 160) + 200 + 2 * 36 + 20;
         helper.runAfterDelay(most, () -> {
-            check(helper, Portraits.life(witch).away().isEmpty() && Portraits.life(banker).guest().isEmpty(),
-                    () -> "the visit never ended");
-            check(helper, Portraits.life(witch).atHome(level.getGameTime()), () -> "the witch is not home");
+            // Portraits call on each other of their own accord, so by now one may have set out anew.
+            long now = level.getGameTime();
+            var away = Portraits.life(witch).away();
+            var guest = Portraits.life(banker).guest();
+            check(helper, away.isEmpty() || away.get().leaves() > called[0], () -> "the visit never ended: now " + now + ", " + away);
+            check(helper, guest.isEmpty() || guest.get().leaves() > called[0], () -> "the guest never left: now " + now + ", " + guest);
+            check(helper, away.isPresent() || Portraits.life(witch).atHome(now), () -> "the witch is not home");
             helper.succeed();
         });
     }

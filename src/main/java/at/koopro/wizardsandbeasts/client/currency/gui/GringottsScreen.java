@@ -194,6 +194,12 @@ public class GringottsScreen extends Screen {
                         Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "gringotts"))));
         business.setTooltip(Tooltip.create(Component.translatable(KEY + "business.tip")));
 
+        Component statement = Component.translatable(KEY + "statement.button");
+        int statementW = ThemedChip.widthFor(font, statement);
+        ThemedChip statementChip = addRenderableWidget(new ThemedChip(layout.content().x(), layout.titleY() - 3, statementW,
+                GringottsLayout.CHIP_H, statement, () -> minecraft.setScreen(new BankStatementScreen(this)), () -> false));
+        statementChip.setTooltip(Tooltip.create(Component.translatable(KEY + "statement.tip")));
+
         applyTab();
         refresh();
     }

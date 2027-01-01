@@ -1,6 +1,17 @@
 {
   "_comment": "Magizoologist career track: ranks earned with career experience AND milestones, a daily board of Department for the Regulation and Control of Magical Creatures contracts. Every contract targets creatures a default world spawns (AlphaRoster + spawn modifiers) and only non-lethal materials; CareerTrackDataTest joins this file against that data.",
   "max_active": 2,
+  "workplaces": [
+    {
+      "location": "wizards_and_beasts:magical_menagerie"
+    },
+    {
+      "location": "wizards_and_beasts:ministry",
+      "desks": [
+        "wizards_and_beasts:ministry_beast_officer"
+      ]
+    }
+  ],
   "board_size": 3,
   "xp_rules": [
     {

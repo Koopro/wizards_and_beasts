@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "wizards_and_beasts:walnut_planks",
+    "W": "minecraft:blue_wool"
+  },
+  "pattern": [
+    "W  ",
+    "WWW",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:wingback_armchair_azure"
+  }
+}

@@ -125,8 +125,10 @@ public class WizardsAndBeastsMod {
         ChamberOfSecretsStructures.STRUCTURE_TYPES.register(modEventBus);
         at.koopro.wizardsandbeasts.snatcher.camp.SnatcherCamps.STRUCTURE_TYPES.register(modEventBus);
         at.koopro.wizardsandbeasts.snatcher.camp.SnatcherCamps.STRUCTURE_PIECE_TYPES.register(modEventBus);
+        at.koopro.wizardsandbeasts.world.story.CellarPoolElement.TYPES.register(modEventBus);
         SettlementStructures.STRUCTURE_TYPES.register(modEventBus);
         at.koopro.wizardsandbeasts.loot.ModLootModifiers.GLOBAL_LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
+        at.koopro.wizardsandbeasts.world.kindred.KindredBiomes.SERIALIZERS.register(modEventBus);
 
         modEventBus.addListener(ModNetwork::register);
         modEventBus.addListener(EntityAttributeBindings::registerAll);
@@ -228,6 +230,10 @@ public class WizardsAndBeastsMod {
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "brew_recipe_source_reload_listener"),
                     new at.koopro.wizardsandbeasts.brew.knowledge.RecipeSources.Loader());
+            // What Appare Vestigium shows at places with a past (world/story/).
+            event.addListener(
+                    Identifier.fromNamespaceAndPath(MODID, "old_trace_reload_listener"),
+                    new at.koopro.wizardsandbeasts.world.story.OldTraces.Loader());
             // The spell textbooks and the chapters each one teaches (spell/learning/book/).
             event.addListener(
                     Identifier.fromNamespaceAndPath(MODID, "spell_book_reload_listener"),

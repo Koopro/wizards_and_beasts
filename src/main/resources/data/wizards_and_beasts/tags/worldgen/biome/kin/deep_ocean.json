@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:is_deep_ocean",
+      "required": false
+    },
+    {
+      "id": "#minecraft:is_deep_ocean",
+      "required": false
+    }
+  ],
+  "remove": [
+    "#wizards_and_beasts:kin/named"
+  ]
+}

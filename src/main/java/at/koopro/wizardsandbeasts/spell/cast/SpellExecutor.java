@@ -231,6 +231,8 @@ public final class SpellExecutor {
             new SelfUtilityRule("revelio", at.koopro.wizardsandbeasts.spell.revelio.Revelio::cast),
             // Bespoke: a count of the people about, through walls; no component expresses it.
             new SelfUtilityRule("homenum_revelio", at.koopro.wizardsandbeasts.spell.revelio.HomenumRevelio::cast),
+            // Bespoke: hidden ink, on a wall or in a book (world.story).
+            new SelfUtilityRule("aparecium", at.koopro.wizardsandbeasts.world.story.StoryMarks::aparecium),
             // Bespoke: they read the past back, from a wand or from a place (WandEcho).
             new SelfUtilityRule("prior_incantato", at.koopro.wizardsandbeasts.spell.trace.WandEcho::priorIncantato),
             new SelfUtilityRule("appare_vestigium", at.koopro.wizardsandbeasts.spell.trace.WandEcho::appareVestigium)

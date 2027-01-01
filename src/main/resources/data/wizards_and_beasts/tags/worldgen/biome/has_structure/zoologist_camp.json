@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:birch_forest",
+    "minecraft:taiga",
+    "minecraft:meadow",
+    "minecraft:savanna",
+    "minecraft:sparse_jungle",
+    "#wizards_and_beasts:kin/forest",
+    "#wizards_and_beasts:kin/flower_forest",
+    "#wizards_and_beasts:kin/birch_forest",
+    "#wizards_and_beasts:kin/taiga",
+    "#wizards_and_beasts:kin/meadow",
+    "#wizards_and_beasts:kin/savanna"
+  ]
+}

@@ -1,6 +1,15 @@
 {
   "_comment": "Obliviator career track. Obliviator Headquarters and the Accidental Magic Reversal Squad are CANON (OotP ch. 7, PoA ch. 3); the ranks are ours. Obliviate has no behaviour in the mod yet, so the work is everything around it: confuse, put right, make sure nobody saw. The daily wage is CareerWork CHARMWORK (CareerProfile).",
   "max_active": 2,
+  "workplaces": [
+    {
+      "location": "wizards_and_beasts:ministry",
+      "desks": [
+        "wizards_and_beasts:ministry_obliviator",
+        "wizards_and_beasts:ministry_excuse_clerk"
+      ]
+    }
+  ],
   "board_size": 3,
   "xp_rules": [
     {

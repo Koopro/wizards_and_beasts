@@ -18,6 +18,7 @@ import at.koopro.wizardsandbeasts.career.track.CareerProgression;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import at.koopro.wizardsandbeasts.settlement.KnownPlaces;
+import at.koopro.wizardsandbeasts.spell.proficiency.SpellPractice;
 import at.koopro.wizardsandbeasts.travel.TravelItems;
 import at.koopro.wizardsandbeasts.travel.TravelRecord;
 import at.koopro.wizardsandbeasts.util.InventoryHandover;
@@ -75,6 +76,8 @@ public final class CourierService {
     public static final long MAX_POSTAGE = 240L;
     /** Express multiplier on postage. */
     public static final double EXPRESS_BONUS = 1.5;
+    /** Parcels a day at full postage, and as many again at half; after that a counter pays {@link #MIN_POSTAGE}. */
+    public static final int ROUND = 4;
 
     private CourierService() {}
 
@@ -89,6 +92,23 @@ public final class CourierService {
     public static long postage(double distance, boolean express) {
         long base = Math.max(MIN_POSTAGE, Math.min(MAX_POSTAGE, Math.round(distance * KNUTS_PER_BLOCK)));
         return express && distance >= ERRAND_DISTANCE ? Math.round(base * EXPRESS_BONUS) : base;
+    }
+
+    /**
+     * {@link #postage} for a courier who has already handed over {@code deliveredToday} parcels. Without this a short
+     * hop between two Floo hearths, repeated all day, paid many times any career's wage.
+     */
+    public static long postage(double distance, boolean express, int deliveredToday) {
+        long full = postage(distance, express);
+        if (deliveredToday < ROUND) {
+            return full;
+        }
+        return deliveredToday < 2 * ROUND ? Math.max(MIN_POSTAGE, full / 2) : MIN_POSTAGE;
+    }
+
+    /** Parcels this player has handed over today. */
+    private static int deliveredToday(ServerPlayer player) {
+        return record(player).postRound().on(SpellPractice.day(player.level().getGameTime()));
     }
 
     /**
@@ -123,7 +143,8 @@ public final class CourierService {
     /** A player opened this place's board: from now on they can be sent there with a parcel. */
     public static void meet(ServerPlayer player, Identifier location) {
         KnownPlaces known = player.getData(ModAttachments.KNOWN_PLACES.get());
-        KnownPlaces next = known.with(metMark(location));
+        KnownPlaces next = known.with(metMark(location))
+                .at(location.toString(), net.minecraft.core.GlobalPos.of(player.level().dimension(), player.blockPosition()));
         if (next != known) {
             player.setData(ModAttachments.KNOWN_PLACES.get(), next);
         }
@@ -171,9 +192,15 @@ public final class CourierService {
             if (destinations(player, use.location()).isEmpty()) {
                 return Quote.no(Component.translatable("travel.wizards_and_beasts.courier.nowhere"));
             }
-            return Quote.yes(Component.translatable("travel.wizards_and_beasts.courier.quote",
-                    CurrencyHelper.formatFromKnuts(MIN_POSTAGE), CurrencyHelper.formatFromKnuts(
-                            Math.round(MAX_POSTAGE * EXPRESS_BONUS))));
+            int done = deliveredToday(player);
+            if (done >= 2 * ROUND) {
+                return Quote.yes(Component.translatable("travel.wizards_and_beasts.courier.quote_spent",
+                        CurrencyHelper.formatFromKnuts(MIN_POSTAGE)));
+            }
+            return Quote.yes(Component.translatable(done < ROUND ? "travel.wizards_and_beasts.courier.quote"
+                            : "travel.wizards_and_beasts.courier.quote_half",
+                    CurrencyHelper.formatFromKnuts(MIN_POSTAGE),
+                    CurrencyHelper.formatFromKnuts(postage(Double.MAX_VALUE, true, done))));
         }
 
         @Override
@@ -279,9 +306,10 @@ public final class CourierService {
             return false;
         }
         boolean express = parcel.express(now) && distance >= ERRAND_DISTANCE;
-        long pay = postage(distance, express);
+        long day = SpellPractice.day(now);
+        long pay = postage(distance, express, record.postRound().on(day));
         stack.shrink(1);
-        save(player, record.withParcelDelivered(express));
+        save(player, record.withParcelDelivered(express, day));
         boolean paid = ModuleManager.isEnabled(Module.GRINGOTTS)
                 && GringottsBilling.credit(player, MoneyFlow.COURIER_PAY, pay);
         CareerProgression.record(player, ActivityType.COURIER_DELIVERED, parcel.origin());

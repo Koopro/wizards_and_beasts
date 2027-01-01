@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "minecraft:leather",
+    "S": "wizards_and_beasts:walnut_slab"
+  },
+  "pattern": [
+    "LLL",
+    "S S",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:quaffle_crate"
+  }
+}

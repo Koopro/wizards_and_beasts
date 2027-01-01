@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:candle",
+    "G": "minecraft:gold_ingot",
+    "L": "minecraft:oak_leaves"
+  },
+  "pattern": [
+    "C",
+    "G",
+    "L"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:ministry_leaf_sconce"
+  }
+}

@@ -266,6 +266,11 @@ public final class ClientPayloadHandlers {
                 .load(pkt.rate(), pkt.drift(), pkt.purse()));
     }
 
+    public static void handleBankStatement(at.koopro.wizardsandbeasts.network.currency.BankStatementS2CPayload pkt,
+                                           IPayloadContext ctx) {
+        ctx.enqueueWork(() -> at.koopro.wizardsandbeasts.client.currency.state.ClientBankStatementState.load(pkt.lines()));
+    }
+
     private static void openGringottsScreenSafe() {
         ClientScreenHooksInvoker.invoke("openGringottsScreen");
     }
@@ -600,6 +605,10 @@ public final class ClientPayloadHandlers {
         ctx.enqueueWork(() ->
                 ClientScreenHooksInvoker.invoke("openPensieveScreen",
                         at.koopro.wizardsandbeasts.network.trinket.PensieveOpenS2CPayload.class, pkt));
+    }
+
+    public static void handleOldTrace(at.koopro.wizardsandbeasts.network.story.OldTraceS2CPayload pkt, IPayloadContext ctx) {
+        ctx.enqueueWork(() -> at.koopro.wizardsandbeasts.client.story.OldTraceVfx.play(pkt));
     }
 
     public static void handleErisedVision(at.koopro.wizardsandbeasts.artefact.erised.ErisedVisionS2CPayload pkt,

@@ -35,15 +35,31 @@ import java.util.UUID;
 @NullMarked
 public record TravelRecord(Map<String, Integer> bestTrialTicks, int trialsFinished, int parcelsDelivered,
                            int expressDeliveries, Set<Long> surveyedCells, Set<Long> sightedSites,
-                           boolean flooSeeded, Optional<UUID> activeParcel, long parcelDeadline) {
+                           boolean flooSeeded, Optional<UUID> activeParcel, long parcelDeadline,
+                           PostRound postRound) {
 
     /** Survey cells kept before new ones stop counting as new. */
     public static final int MAX_CELLS = 8192;
     /** Sighted treasure sites kept. */
     public static final int MAX_SITES = 1024;
 
+    /** Parcels handed over on the last day any were: what the day's postage falls by. */
+    public record PostRound(long day, int delivered) {
+        public static final PostRound NONE = new PostRound(-1L, 0);
+
+        static final Codec<PostRound> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.LONG.fieldOf("day").forGetter(PostRound::day),
+                Codec.INT.fieldOf("delivered").forGetter(PostRound::delivered)
+        ).apply(i, PostRound::new));
+
+        /** How many were handed over on {@code today}. */
+        public int on(long today) {
+            return day == today ? delivered : 0;
+        }
+    }
+
     public static final TravelRecord EMPTY = new TravelRecord(Map.of(), 0, 0, 0, Set.of(), Set.of(), false,
-            Optional.empty(), 0L);
+            Optional.empty(), 0L, PostRound.NONE);
 
     public static final Codec<TravelRecord> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("best_trial_ticks", Map.of())
@@ -57,7 +73,8 @@ public record TravelRecord(Map<String, Integer> bestTrialTicks, int trialsFinish
                     .forGetter(TravelRecord::sightedSites),
             Codec.BOOL.optionalFieldOf("floo_seeded", false).forGetter(TravelRecord::flooSeeded),
             UUIDUtil.CODEC.optionalFieldOf("active_parcel").forGetter(TravelRecord::activeParcel),
-            Codec.LONG.optionalFieldOf("parcel_deadline", 0L).forGetter(TravelRecord::parcelDeadline)
+            Codec.LONG.optionalFieldOf("parcel_deadline", 0L).forGetter(TravelRecord::parcelDeadline),
+            PostRound.CODEC.optionalFieldOf("post_round", PostRound.NONE).forGetter(TravelRecord::postRound)
     ).apply(i, TravelRecord::new));
 
     public TravelRecord {
@@ -76,12 +93,14 @@ public record TravelRecord(Map<String, Integer> bestTrialTicks, int trialsFinish
         Map<String, Integer> best = new HashMap<>(bestTrialTicks);
         best.merge(course, ticks, Math::min);
         return new TravelRecord(best, trialsFinished + 1, parcelsDelivered, expressDeliveries, surveyedCells,
-                sightedSites, flooSeeded, activeParcel, parcelDeadline);
+                sightedSites, flooSeeded, activeParcel, parcelDeadline, postRound);
     }
 
-    public TravelRecord withParcelDelivered(boolean express) {
+    /** One more parcel handed over on {@code day}. */
+    public TravelRecord withParcelDelivered(boolean express, long day) {
         return new TravelRecord(bestTrialTicks, trialsFinished, parcelsDelivered + 1,
-                expressDeliveries + (express ? 1 : 0), surveyedCells, sightedSites, flooSeeded, Optional.empty(), 0L);
+                expressDeliveries + (express ? 1 : 0), surveyedCells, sightedSites, flooSeeded, Optional.empty(), 0L,
+                new PostRound(day, postRound.on(day) + 1));
     }
 
     /** Whether {@code cell} would be new — false once the set is full, so a full set records nothing more. */
@@ -96,7 +115,7 @@ public record TravelRecord(Map<String, Integer> bestTrialTicks, int trialsFinish
         Set<Long> cells = new HashSet<>(surveyedCells);
         cells.add(cell);
         return new TravelRecord(bestTrialTicks, trialsFinished, parcelsDelivered, expressDeliveries, cells,
-                sightedSites, flooSeeded, activeParcel, parcelDeadline);
+                sightedSites, flooSeeded, activeParcel, parcelDeadline, postRound);
     }
 
     public boolean isNewSite(long site) {
@@ -110,12 +129,12 @@ public record TravelRecord(Map<String, Integer> bestTrialTicks, int trialsFinish
         Set<Long> sites = new HashSet<>(sightedSites);
         sites.add(site);
         return new TravelRecord(bestTrialTicks, trialsFinished, parcelsDelivered, expressDeliveries, surveyedCells,
-                sites, flooSeeded, activeParcel, parcelDeadline);
+                sites, flooSeeded, activeParcel, parcelDeadline, postRound);
     }
 
     public TravelRecord withFlooSeeded() {
         return new TravelRecord(bestTrialTicks, trialsFinished, parcelsDelivered, expressDeliveries, surveyedCells,
-                sightedSites, true, activeParcel, parcelDeadline);
+                sightedSites, true, activeParcel, parcelDeadline, postRound);
     }
 
     /** Whether a parcel is in flight at {@code now} (an expired one no longer holds the slot). */
@@ -125,11 +144,11 @@ public record TravelRecord(Map<String, Integer> bestTrialTicks, int trialsFinish
 
     public TravelRecord withParcelInFlight(UUID parcel, long deadline) {
         return new TravelRecord(bestTrialTicks, trialsFinished, parcelsDelivered, expressDeliveries, surveyedCells,
-                sightedSites, flooSeeded, Optional.of(parcel), deadline);
+                sightedSites, flooSeeded, Optional.of(parcel), deadline, postRound);
     }
 
     public TravelRecord withoutParcel() {
         return new TravelRecord(bestTrialTicks, trialsFinished, parcelsDelivered, expressDeliveries, surveyedCells,
-                sightedSites, flooSeeded, Optional.empty(), 0L);
+                sightedSites, flooSeeded, Optional.empty(), 0L, postRound);
     }
 }

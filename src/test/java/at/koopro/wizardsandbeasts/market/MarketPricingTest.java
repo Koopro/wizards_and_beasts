@@ -132,4 +132,12 @@ class MarketPricingTest {
         assertEquals(0.90, MarketPricing.favour(-2, false), 1e-9);
         assertEquals(0.90, MarketPricing.favour(9, true), 1e-9, "never past the last step");
     }
+
+    @Test
+    void aColleagueNeverPaysLessThanTheLeastAsked() {
+        assertEquals(0.9, MarketPricing.asked(1.0, 0.9), 1e-9);
+        assertEquals(0.99, MarketPricing.asked(1.1, 0.9), 1e-9, "politics still count against a colleague");
+        assertEquals(MarketPricing.LEAST_ASKED, MarketPricing.asked(0.9, 0.9), 1e-9, "the two do not add up");
+        assertEquals(1.0, MarketPricing.asked(1.0, 1.0), 1e-9);
+    }
 }

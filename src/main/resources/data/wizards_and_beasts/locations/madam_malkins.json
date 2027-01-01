@@ -59,7 +59,7 @@
     "id": "black_cloth",
     "min_rank": "customer",
     "duration_days": 4,
-    "cooldown_days": 2,
+    "cooldown_days": 4,
     "weight": 10,
     "objective": {
      "type": "delivery",
@@ -75,7 +75,7 @@
     "id": "thread",
     "min_rank": "customer",
     "duration_days": 4,
-    "cooldown_days": 2,
+    "cooldown_days": 4,
     "weight": 10,
     "objective": {
      "type": "delivery",
@@ -91,7 +91,7 @@
     "id": "furs",
     "min_rank": "regular",
     "duration_days": 5,
-    "cooldown_days": 3,
+    "cooldown_days": 4,
     "weight": 8,
     "objective": {
      "type": "delivery",

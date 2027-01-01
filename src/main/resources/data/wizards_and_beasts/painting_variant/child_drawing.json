@@ -1,0 +1,13 @@
+{
+  "asset_id": "wizards_and_beasts:child_drawing",
+  "width": 1,
+  "height": 1,
+  "title": {
+    "translate": "painting.wizards_and_beasts.child_drawing.title",
+    "color": "yellow"
+  },
+  "author": {
+    "translate": "painting.wizards_and_beasts.child_drawing.author",
+    "color": "gray"
+  }
+}

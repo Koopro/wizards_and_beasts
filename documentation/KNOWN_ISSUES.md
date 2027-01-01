@@ -866,13 +866,23 @@ Limitations:
 - Pocket interiors are procedural shells, not authored rooms. `pocket_templates` ships three.
 - **The canvas tent's view** shows players, creatures, dropped items and chests on the other side, but no name tags, paintings, boats
   or particles, no open chest lids, and players in another form (Animagus, werewolf) as themselves. The country outside goes into
-  haze about 28 blocks from the tent, and its sky has no clouds. Not tried with Sodium or with shader packs.
+  haze about 28 blocks from the tent, and its sky has no clouds. With a shader pack (seen with Iris and Complementary Reimagined) the view keeps the game's
+  plain light, so it looks flatter than the world around the tent.
 - A guest who is awake in a tent does not keep the night from passing when everybody outside sleeps, just as with players in the
   Nether.
 - A tent furnished before the bunk room and the bathroom were added keeps its single room.
 - In a flat whose doors stand open, the side rooms can come up a moment after the sitting room when one steps in.
 - The exit hint is a chat line on entry; it is not repeated, so a player who misses it has to find it
   again in this file.
+
+## 5g-2. Together with other mods
+
+See [`dev/MOD_COMPATIBILITY.md`](dev/MOD_COMPATIBILITY.md) for what was tested.
+
+- **Terralith replaces the world type Wizarding Landscapes.** It brings its own overworld whatever type was chosen; the landscapes are
+  missing without a word. Adding it to an existing world of this type gives hard borders at new chunks.
+- Terralith's four skyland biomes carry no common tag and stay without creatures of this mod.
+- Frame rates with Sodium, Iris or a shader pack were not measured on real hardware.
 
 ## 5h. Floo Network
 

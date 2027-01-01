@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "wizards_and_beasts:block/lime_daub",
+    "side": "wizards_and_beasts:block/lime_daub",
+    "top": "wizards_and_beasts:block/lime_daub"
+  }
+}

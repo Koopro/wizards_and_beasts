@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "wizards_and_beasts:walnut_slab",
+    "T": "minecraft:stick",
+    "X": "minecraft:leather"
+  },
+  "pattern": [
+    "T T",
+    "SXS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:wand_rack_leather"
+  }
+}

@@ -126,6 +126,7 @@ public class ModModelProvider extends ModelProvider {
         blocks.add(ModBlocks.DIAGON_ARCHWAY.get());
         blocks.add(ModBlocks.DIAGON_ARCHWAY_MOVING.get());
         blocks.add(ModBlocks.PORTRAIT_HOLE.get());
+        blocks.add(ModBlocks.STORY_MARK.get());
         blocks.add(ModBlocks.STAIRCASE_PIVOT.get());
         blocks.add(ModBlocks.DEATH_VEIL.get());
         blocks.add(ModBlocks.FLOO_GRATE.get());

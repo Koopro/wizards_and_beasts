@@ -3,9 +3,24 @@
   "category": "utility",
   "cooldownTicks": 20,
   "color": -10834631,
+  "castTiming": {
+    "ticks": 18,
+    "windupEnd": 0.0,
+    "releaseEnd": 0.111
+  },
   "castType": "self",
+  "sound": {
+    "id": "wizards_and_beasts:spell_cast_chime",
+    "volume": 0.6,
+    "pitch": 1.25
+  },
+  "vfx": {
+    "trail": "arcane_mote",
+    "impact": "arcane_mote",
+    "trailDensity": 1,
+    "impactCount": 8
+  },
   "canonTier": "books",
-  "implementationState": "coming_soon",
   "relation": "narrow_of",
   "relatedSpell": "wizards_and_beasts:revelio"
 }

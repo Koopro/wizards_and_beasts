@@ -39,7 +39,7 @@
         "id": "silk",
         "min_rank": "customer",
         "duration_days": 4,
-        "cooldown_days": 2,
+        "cooldown_days": 4,
         "weight": 10,
         "objective": {
           "type": "delivery",
@@ -55,7 +55,7 @@
         "id": "gold",
         "min_rank": "customer",
         "duration_days": 4,
-        "cooldown_days": 2,
+        "cooldown_days": 4,
         "weight": 10,
         "objective": {
           "type": "delivery",

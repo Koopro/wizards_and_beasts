@@ -600,6 +600,11 @@ public final class SpellVfxDirector {
                 VfxKit.slowRing(point, VfxKit.UP, c, 0.6f, 9.0f, 30, 0);
                 VfxKit.orbit(caster.position().add(0, 1.0, 0), c, 1.1, 30, 4);
             }
+            // Canon (CoS 13): a tap of the wand and the ink is there. A few pale drops run off the tip, no more.
+            case "aparecium" -> VfxKit.atTip(cid, STRIKE_LANDED, (who, tip) -> {
+                VfxKit.gust(tip, look, c, 5, 0.25, 0.06);
+                VfxKit.thinRing(tip, look, c, 0.1f, 0.7f, 8, 0);
+            });
             // Canon (DH 9): no light. A faint pale wave over the ground, smaller than Revelio's.
             case "homenum_revelio" -> {
                 Vec3 ground = VfxKit.groundBelow(caster.position().add(0, 0.2, 0), 2);

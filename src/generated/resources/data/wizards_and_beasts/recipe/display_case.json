@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass",
+    "P": "wizards_and_beasts:walnut_planks",
+    "W": "minecraft:red_wool"
+  },
+  "pattern": [
+    "GGG",
+    "GWG",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:display_case"
+  }
+}

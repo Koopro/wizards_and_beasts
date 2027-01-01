@@ -57,6 +57,12 @@ public final class LocationScreen extends Screen {
         }
     }
 
+    /** The actions behind a contract's buttons: the place's own board, or the player's career. */
+    private record Deals(Action accept, Action turnIn, Action abandon, String pays) {}
+
+    private static final Deals BOARD = new Deals(Action.ACCEPT, Action.TURN_IN, Action.ABANDON, "pays");
+    private static final Deals POST = new Deals(Action.POST_ACCEPT, Action.POST_TURN_IN, Action.POST_ABANDON, "post_pays");
+
     private LocationView view;
     private final List<Button> buttons = new ArrayList<>();
     private float scroll;
@@ -125,6 +131,7 @@ public final class LocationScreen extends Screen {
         int start = y;
         y = talk(g, s, x, y, innerW, mouseX, mouseY);
         y = standing(g, s, x, y, innerW);
+        y = post(g, s, x, y + 4, innerW, mouseX, mouseY);
         y = services(g, s, x, y + 4, innerW, mouseX, mouseY);
         y = market(g, s, x, y + 4, innerW, mouseX, mouseY);
         y = contracts(g, s, x, y + 4, innerW, mouseX, mouseY);
@@ -159,9 +166,7 @@ public final class LocationScreen extends Screen {
         g.fill(x, y, x + w, y + BUTTON_H, hover ? s.edge() : s.well());
         g.renderOutline(x, y, w, BUTTON_H, enabled ? s.accent() : s.disabled());
         draw(g, label, x + 4, y + 2, w - 8, enabled ? s.ink() : s.disabled());
-        if (enabled && y >= clipTop && y + BUTTON_H <= clipBottom) {
-            buttons.add(new Button(x, y, w, BUTTON_H, action, argument));
-        }
+        press(enabled, x, y, w, action, argument);
         return y + BUTTON_H;
     }
 
@@ -337,20 +342,45 @@ public final class LocationScreen extends Screen {
             y = paragraph(g, x, y, w, Component.translatable(KEY + "none_in_hand"), s.ink3());
         }
         for (CareerView.ContractLine line : view.active()) {
-            y = contract(g, s, x, y, w, line, true, mx, my);
+            y = contract(g, s, x, y, w, line, true, BOARD, view.active().size() < view.maxActive(), mx, my);
         }
         y = Ui.sectionHeader(g, font, s, x, y + 6, w, Component.translatable(KEY + "board"), null);
         if (view.offers().isEmpty()) {
             y = paragraph(g, x, y, w, Component.translatable(KEY + "none_offered"), s.ink3());
         }
         for (CareerView.ContractLine line : view.offers()) {
-            y = contract(g, s, x, y, w, line, false, mx, my);
+            y = contract(g, s, x, y, w, line, false, BOARD, view.active().size() < view.maxActive(), mx, my);
+        }
+        return y;
+    }
+
+    /** What the player does for a living, when this is where it is done: their own contracts and a colleague's price. */
+    private int post(GuiGraphics g, UiSurface s, int x, int y, int w, int mx, int my) {
+        LocationView.Post post = view.post();
+        if (!post.present()) {
+            return y;
+        }
+        y = Ui.sectionHeader(g, font, s, x, y, w, Component.translatable(KEY + "post"), null);
+        draw(g, post.title(), x, y, w, s.ink());
+        y = paragraph(g, x, y + ROW_H, w, Component.translatable(KEY + "post_price"), s.good()) + 2;
+        if (!post.ask().getString().isEmpty()) {
+            return paragraph(g, x, y, w, Component.translatable(KEY + "post_ask", post.ask()), s.ink2()) + 2;
+        }
+        boolean room = post.active().size() < post.maxActive();
+        for (CareerView.ContractLine line : post.active()) {
+            y = contract(g, s, x, y, w, line, true, POST, room, mx, my);
+        }
+        if (post.active().isEmpty() && post.offers().isEmpty()) {
+            y = paragraph(g, x, y, w, Component.translatable(KEY + "none_offered"), s.ink3());
+        }
+        for (CareerView.ContractLine line : post.offers()) {
+            y = contract(g, s, x, y, w, line, false, POST, room, mx, my);
         }
         return y;
     }
 
     private int contract(GuiGraphics g, UiSurface s, int x, int y, int w, CareerView.ContractLine line, boolean held,
-                         int mx, int my) {
+                         Deals deals, boolean room, int mx, int my) {
         draw(g, line.title(), x, y, w, s.ink());
         y += ROW_H;
         y = paragraph(g, x + 4, y, w - 4, line.brief(), s.ink3());
@@ -359,21 +389,21 @@ public final class LocationScreen extends Screen {
         g.drawString(font, count, x + w - font.width(count), y, line.ready() ? s.good() : s.ink2(), false);
         y += ROW_H;
         Component pays = line.knuts() > 0
-                ? Component.translatable(KEY + "pays", CurrencyHelper.formatFromKnuts(line.knuts()), line.xp())
-                : Component.translatable(KEY + "pays_rep", line.xp());
+                ? Component.translatable(KEY + deals.pays(), CurrencyHelper.formatFromKnuts(line.knuts()), line.xp())
+                : Component.translatable(KEY + deals.pays() + "_rep", line.xp());
         Component days = Component.translatable(KEY + (held ? "days_left" : "days"), line.daysLeft());
         draw(g, Component.literal(pays.getString() + " · " + days.getString()), x + 4, y, w - 4, s.ink3());
         y += ROW_H + 1;
         int bx = x + 4;
         if (held) {
             if (line.delivery()) {
-                bx = button(g, s, bx, y, Component.translatable(KEY + "turn_in"), Action.TURN_IN, line.id(),
+                bx = button(g, s, bx, y, Component.translatable(KEY + "turn_in"), deals.turnIn(), line.id(),
                         line.ready() && view.present(), mx, my) + 4;
             }
-            button(g, s, bx, y, Component.translatable(KEY + "abandon"), Action.ABANDON, line.id(), true, mx, my);
+            button(g, s, bx, y, Component.translatable(KEY + "abandon"), deals.abandon(), line.id(), true, mx, my);
         } else {
-            button(g, s, bx, y, Component.translatable(KEY + "accept"), Action.ACCEPT, line.id(),
-                    view.present() && view.active().size() < view.maxActive(), mx, my);
+            button(g, s, bx, y, Component.translatable(KEY + "accept"), deals.accept(), line.id(),
+                    view.present() && room, mx, my);
         }
         return y + BUTTON_H + 4;
     }
@@ -386,10 +416,17 @@ public final class LocationScreen extends Screen {
         g.fill(x, y, x + w, y + BUTTON_H, hover ? s.edge() : s.well());
         g.renderOutline(x, y, w, BUTTON_H, enabled ? s.accent() : s.disabled());
         g.drawString(font, label, x + 4, y + 2, enabled ? s.ink() : s.disabled(), false);
-        if (enabled && y >= clipTop && y + BUTTON_H <= clipBottom) {
-            buttons.add(new Button(x, y, w, BUTTON_H, action, argument));
-        }
+        press(enabled, x, y, w, action, argument);
         return x + w;
+    }
+
+    /** Takes clicks for the part of a button that shows: one half scrolled away looks alive, so it is. */
+    private void press(boolean enabled, int x, int y, int w, Action action, String argument) {
+        int top = Math.max(y, clipTop);
+        int bottom = Math.min(y + BUTTON_H, clipBottom);
+        if (enabled && bottom > top) {
+            buttons.add(new Button(x, top, w, bottom - top, action, argument));
+        }
     }
 
     private void draw(GuiGraphics g, Component text, int x, int y, int w, int colour) {

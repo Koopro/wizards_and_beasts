@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "wizards_and_beasts:block/granite_rubble",
+    "side": "wizards_and_beasts:block/granite_rubble",
+    "top": "wizards_and_beasts:block/granite_rubble"
+  }
+}

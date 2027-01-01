@@ -4,6 +4,9 @@
     "minecraft:plains",
     "minecraft:snowy_plains",
     "minecraft:taiga",
-    "minecraft:snowy_taiga"
+    "minecraft:snowy_taiga",
+    "#wizards_and_beasts:kin/plains",
+    "#wizards_and_beasts:kin/snowy_plains",
+    "#wizards_and_beasts:kin/taiga"
   ]
 }

@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.network.location;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.career.track.CareerProgression;
 import at.koopro.wizardsandbeasts.location.LocationDefinition;
 import at.koopro.wizardsandbeasts.location.LocationPresence;
 import at.koopro.wizardsandbeasts.location.LocationProgression;
@@ -32,7 +33,9 @@ import org.jspecify.annotations.NullMarked;
 public record LocationActionC2SPayload(Action action, Identifier location, String argument)
         implements CustomPacketPayload {
 
-    public enum Action { OPEN, REFRESH, ACCEPT, ABANDON, TURN_IN, USE_SERVICE, SELL, BUY, BUY_DRAGOTS, TOPIC }
+    public enum Action { OPEN, REFRESH, ACCEPT, ABANDON, TURN_IN, USE_SERVICE, SELL, BUY, BUY_DRAGOTS, TOPIC,
+        /** The player's own career contracts, on the board of the place it is worked from. */
+        POST_ACCEPT, POST_ABANDON, POST_TURN_IN }
 
     public static final Type<LocationActionC2SPayload> TYPE = new Type<>(
             Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "location_action"));
@@ -116,6 +119,14 @@ public record LocationActionC2SPayload(Action action, Identifier location, Strin
                 }
             }
             case TOPIC -> at.koopro.wizardsandbeasts.settlement.npc.NpcTalk.ask(player, location, payload.argument());
+            case POST_ACCEPT, POST_ABANDON, POST_TURN_IN -> {
+                switch (payload.action()) {
+                    case POST_ACCEPT -> CareerProgression.acceptAtWork(player, payload.argument());
+                    case POST_TURN_IN -> CareerProgression.turnInAtWork(player, payload.argument());
+                    default -> CareerProgression.abandon(player, payload.argument());
+                }
+                LocationProgression.sync(player, location, false);
+            }
             case SELL, BUY, BUY_DRAGOTS -> {
                 // "good|count": a malformed count is a refused deal, never a default.
                 String arg = payload.argument();

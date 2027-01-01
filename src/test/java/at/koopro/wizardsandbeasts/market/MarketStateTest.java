@@ -122,4 +122,19 @@ class MarketStateTest {
                 "a page that jumped straight to Known was paid and must not pay again");
         assertEquals(Map.of(), EntryHistory.NONE.reachedDay());
     }
+
+    @Test
+    void theStatementReadsTheJournalNewestFirstAndSigned() {
+        var journal = at.koopro.wizardsandbeasts.currency.billing.MoneyJournal.EMPTY
+                .with(new at.koopro.wizardsandbeasts.currency.billing.MoneyJournal.Entry("career_wage", 290, 100))
+                .with(new at.koopro.wizardsandbeasts.currency.billing.MoneyJournal.Entry("dragot_tender", 50, 200))
+                .with(new at.koopro.wizardsandbeasts.currency.billing.MoneyJournal.Entry("a_retired_flow", 7, 300))
+                .with(new at.koopro.wizardsandbeasts.currency.billing.MoneyJournal.Entry("market_purchase", 58, 24_100));
+        var lines = at.koopro.wizardsandbeasts.network.currency.BankStatementS2CPayload.read(journal, 50_000);
+        assertEquals(2, lines.size());
+        assertEquals(-58, lines.getFirst().knuts());
+        assertEquals(1, lines.getFirst().daysAgo());
+        assertEquals(290, lines.getLast().knuts());
+        assertEquals(2, lines.getLast().daysAgo());
+    }
 }

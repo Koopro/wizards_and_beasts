@@ -2,6 +2,7 @@
   "type": "neoforge:add_features",
   "biomes": [
     "minecraft:meadow",
+    "wizards_and_beasts:hidden_valley",
     "minecraft:plains",
     "minecraft:flower_forest"
   ],

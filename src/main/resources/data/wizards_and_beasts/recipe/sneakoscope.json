@@ -8,12 +8,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "tools",
   "pattern": [
-    " G ",
+    " N ",
     "GRG",
     " G "
   ],
   "key": {
     "G": "minecraft:glass",
+    "N": "minecraft:gold_nugget",
     "R": "minecraft:redstone"
   },
   "result": {

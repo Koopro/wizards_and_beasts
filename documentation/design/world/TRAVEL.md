@@ -1,6 +1,6 @@
 # Travel as progression
 
-> **Status:** Reference · last changed 2026-12-30. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2027-01-01. Describes the system as designed; where it disagrees with the code, the code wins.
 
 2026-10-14. Brooms, Apparition and the Floo already worked as transport; this pass makes them something a player
 gets better at, and gives flying work to do. Plan and review: `tasks/todo.md` (archived after the pass).
@@ -38,6 +38,7 @@ gets better at, and gives flying work to do. Plan and review: `tasks/todo.md` (a
   has already dealt with (a `keeper:<location>` mark among their known places). Whoever stands
   within that distance of the counter is not picked. Another dimension (Diagon Alley, the Ministry) counts as 320 blocks. A day to deliver, eight minutes for express;
   postage by distance (10–240 Knuts, ×1.5 express from 96 blocks up; below that it is an errand). Any way of getting there is legal.
+  The first four parcels of a day pay in full, the next four half, any more the least postage (`CourierService.ROUND`).
 - **Time trials** (`time_trial` service at the broom shop): eight hoops in the sky around the counter, flown in order
   and back through the first. Par is the loop at 0.62 blocks/tick — a Cleansweep misses it at cruise, a Comet makes
   it — so the broom is the progression. Hoops are points, not blocks: nothing is built, nothing is left behind.

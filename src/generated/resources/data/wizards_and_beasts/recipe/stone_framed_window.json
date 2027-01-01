@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": "wizards_and_beasts:granite_rubble",
+    "G": "minecraft:glass"
+  },
+  "pattern": [
+    "FGF",
+    "FGF"
+  ],
+  "result": {
+    "count": 6,
+    "id": "wizards_and_beasts:stone_framed_window"
+  }
+}

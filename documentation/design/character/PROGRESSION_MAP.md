@@ -431,3 +431,10 @@ no path led behind it; a keeper whose way is barred now Apparates (`SettlementPo
 **Still open.** The path was walked to its end in five in-game days. The fight with the basilisk was not
 played to its end. The practice step asks for 50 casts of one spell
 with at most 40 counted a day, which by itself is repetition; whether to loosen it is a balance decision.
+
+**Hogsmeade by Floo.** After the first journey by broom the village is a pinch of powder away: the Three Broomsticks' fireplace is a
+hearth of three by three called "Hogsmeade", listed once somebody has come near the village (`settlement/VillageHearth`, which also
+rebuilds the narrow fireplace of older villages unless a foreign block stands there). Tom and Madam Rosmerta explain it. That inns
+are connected is well supported; that this one is rests on a fan wiki's note about a game, so treat it as our interpretation. Trying
+it found a grate that did not turn with its building, a green fire that burnt whoever still chose, and a window that started afresh
+every three seconds. `tools/gen_hogsmeade_nbt.py` does not know the hearth: running it again would overwrite the template.

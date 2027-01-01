@@ -97,6 +97,7 @@ public final class WizardsAndBeastsGameTests {
         ArtefactTests.contribute(registrar);
         CabinetTests.contribute(registrar);
         TentTests.contribute(registrar);
+        StoryPlaceTests.contribute(registrar);
         TrunkRoomTests.contribute(registrar);
         ErisedTests.contribute(registrar);
         GryffindorTests.contribute(registrar);
@@ -153,6 +154,7 @@ public final class WizardsAndBeastsGameTests {
         ApprenticePathTests.contribute(registrar);
         ChamberTests.contribute(registrar);
         LandscapeTests.contribute(registrar);
+        ModCompatTests.contribute(registrar);
         SettlementTests.contribute(registrar);
         BenchPersistenceTests.contribute(registrar);
         BenchTwoWideTests.contribute(registrar);

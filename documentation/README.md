@@ -121,6 +121,7 @@ How the code is built: architecture, schemas, pipelines and contracts between sy
 | [`dev/MIGRATION_DELTAS.md`](dev/MIGRATION_DELTAS.md) | Spell Migration Deltas (Step 4 — the 15 non-beam fully-data spells) |
 | [`dev/MOB_EFFECT_ICONS.md`](dev/MOB_EFFECT_ICONS.md) | Mob effect icons |
 | [`dev/PLAYER_POSE_LAYER_SCHEMA.md`](dev/PLAYER_POSE_LAYER_SCHEMA.md) | Player pose layer schema |
+| [`dev/MOD_COMPATIBILITY.md`](dev/MOD_COMPATIBILITY.md) | Other mods: what was tested, what the mod does to get along, what does not work |
 | [`dev/PROJECT_MAP.md`](dev/PROJECT_MAP.md) | Whole-project folder and architecture map |
 | [`dev/RENDERING_ARCHITECTURE.md`](dev/RENDERING_ARCHITECTURE.md) | Rendering architecture |
 | [`dev/SPELL_EFFECT_COMPONENTS.md`](dev/SPELL_EFFECT_COMPONENTS.md) | Spell Effect Components (Step 2 — vocabulary) |
@@ -176,9 +177,10 @@ Why the game works the way it does. [`DESIGN_DECISIONS.md`](design/DESIGN_DECISI
 
 | File | Contents |
 |---|---|
+| [`design/world/BUILDING_PALETTES.md`](design/world/BUILDING_PALETTES.md) | Half-timber, Scottish stone and London terrace: blocks, sources, building rules and example houses |
 | [`design/world/CHAMBER_OF_SECRETS.md`](design/world/CHAMBER_OF_SECRETS.md) | Chamber of Secrets — audit and vertical-slice design (2026-10-29) |
 | [`design/world/ECONOMY.md`](design/world/ECONOMY.md) | The wizarding economy |
-| [`design/world/LANDSCAPES.md`](design/world/LANDSCAPES.md) | The mod's own terrain: sea cliffs, rock islands, highlands, gorges and ancient forest in a world type of their own (prototype) |
+| [`design/world/LANDSCAPES.md`](design/world/LANDSCAPES.md) | The mod's own terrain: sea cliffs, rock islands, highlands, gorges, ancient forest, mountain cauldrons and underground lakes in a world type of their own (prototype) |
 | [`design/world/LIVING_WORLD.md`](design/world/LIVING_WORLD.md) | The Living Wizarding World, Phase 1: audit and blueprint (2026-11-01) |
 | [`design/world/LOCATIONS.md`](design/world/LOCATIONS.md) | Locations as gameplay hubs (2026-10-08) |
 | [`design/world/MINISTRY_LAW.md`](design/world/MINISTRY_LAW.md) | Ministry law as gameplay |
@@ -249,6 +251,7 @@ Wizarding World research with sources, and where the mod departs from it.
 | [`lore/LORE_RESEARCH.md`](lore/LORE_RESEARCH.md) | Lore research |
 | [`lore/LORE_VISUAL_REFERENCE.md`](lore/LORE_VISUAL_REFERENCE.md) | Lore visual reference |
 | [`lore/SPELL_CANON_AUDIT.md`](lore/SPELL_CANON_AUDIT.md) | Spell canon audit — Phase 0, read-only |
+| [`lore/STORYTELLING_PLACES.md`](lore/STORYTELLING_PLACES.md) | Storytelling places — what is canon, how they work, sources |
 
 ### Audits — [`audits/`](audits)
 

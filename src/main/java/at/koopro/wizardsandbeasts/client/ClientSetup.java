@@ -55,6 +55,8 @@ public class ClientSetup {
                 at.koopro.wizardsandbeasts.client.settlement.ObliviatorRenderer::new);
         event.registerBlockEntityRenderer(at.koopro.wizardsandbeasts.registry.ModBlockEntities.SETTLEMENT_POST.get(),
                 at.koopro.wizardsandbeasts.client.settlement.ShopSignRenderer::new);
+        event.registerBlockEntityRenderer(at.koopro.wizardsandbeasts.registry.ModBlockEntities.STORY_MARK.get(),
+                at.koopro.wizardsandbeasts.client.story.StoryMarkRenderer::new);
         event.registerBlockEntityRenderer(at.koopro.wizardsandbeasts.registry.FurnitureBlocks.MOVING_PROP.get(),
                 context -> new at.koopro.wizardsandbeasts.client.furniture.MovingPropRenderer());
         event.registerBlockEntityRenderer(at.koopro.wizardsandbeasts.registry.FurnitureBlocks.DISPLAY_CASE.get(),

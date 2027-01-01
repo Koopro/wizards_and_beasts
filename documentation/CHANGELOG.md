@@ -39,6 +39,41 @@ All notable changes to this project are documented in this file.
 - **Changed:** innkeepers pull a door that was left open shut after dark, so that nothing walks in on sleeping guests.
 - **Fixed:** long titles of notices wrap instead of being cut off.
 
+### Work has a place (2027-01-01)
+
+- **Added:** every career belongs to a shop or a Ministry desk. Contracts are taken and handed in there, and its people buy a tenth cheaper.
+  The Profession page and the planner show the way and the opening hours. What is counted by itself still pays at once.
+- **Added:** a Statement of Account at Gringotts, with the last payments in and out.
+- **Changed:** a courier's postage falls after the fourth parcel of a day, and plain delivery orders come back after four days.
+- **Changed:** nine more potions can be sold, and a Journalist earns a wage without a second player.
+- **Fixed:** a full vault no longer swallows the goods of a career contract.
+- **Fixed:** four delivery orders could be filled at a profit straight from a shop, and a Hand of Glory made from bones brought riches.
+- **Fixed:** a button at the edge of a shop's board did nothing when half of it was scrolled away.
+- **Fixed:** an Unspeakable was fined for going to work behind the black door.
+
+### Getting along with other mods (2027-01-01)
+
+- **Added:** biomes of other mods, such as Terralith's, get the creatures, trees, plants and buildings of the vanilla biome they are most
+  like. Before, they had none of the plants and hardly a building. Vanilla biomes are unchanged.
+- **Added:** keys that another installed mod uses too move once to Alt and the same key, with a note in chat. With Iris, opening the
+  skill tree also switched the shaders off.
+- **Added:** logs, fences, boats, sweets, drinks and seeds are in the common tags other mods read. Trunks, tents and cabinets cannot be
+  carried off by mods that pick blocks up.
+- **Fixed:** with a shader pack, the inside of the walk-in tent was drawn across the whole landscape.
+- **Fixed:** with a shader pack, Avada Kedavra's beam was invisible, and beams began beside the wand.
+
+### Places that tell a story (2027-01-01)
+
+- **Added:** the Potters' cottage in Godric's Hollow, once per world, and four places somebody left behind: a werewolf's cottage, a
+  house shut up in the middle of supper, a farm with a room too few, and a magizoologist's camp. No quest leads there or explains them.
+- **Added:** Aparecium can be learnt from the grade 2 book. It shows invisible ink on walls and hidden pages in books.
+- **Added:** Appare Vestigium also shows, in gold dust, who was at such a place long ago and where they went.
+
+### Underground lakes (2027-01-01, prototype)
+
+- **Added:** in the world type Wizarding Landscapes, great dark halls with a lake and an island under wooded hills, entered by boat
+  from a cove, on foot through a passage or by broom through a light shaft, and the biome Underground Lake. Inferi appear there.
+
 ### Living portraits and moving staircases (2027-01-01, prototype)
 
 - **Added:** the eight wizarding portraits are alive. They watch who goes by, sleep at night, call on each other, pass on whom they saw,
@@ -46,6 +81,11 @@ All notable changes to this project are documented in this file.
 - **Added:** the Staircase Pivot. Stairs that start beside it swing to another landing and carry whoever is on them.
 - **Changed:** the portraits are redrawn. One that is knocked down drops as itself, not as a blank painting.
 - **Fixed:** walls of the Hogwarts, Hogsmeade, Diagon, Gringotts and Ministry stones join each other.
+
+### Mountain cauldrons (2027-01-01, prototype)
+
+- **Added:** in the world type Wizarding Landscapes, rare rings of snowy peaks around a hidden valley with a lake, entered on foot
+  through a cleft and over a rock fall, and the biomes Cauldron Mountain and Hidden Valley.
 
 ### Ancient forest (2027-01-01, prototype)
 

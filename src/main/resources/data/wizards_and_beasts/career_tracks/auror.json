@@ -1,6 +1,15 @@
 {
   "_comment": "Auror career track: casework on the Auror Office's board (ministry.trace.MinistryCasework). Experience comes from the work - evidence, interviews, identifications, apprehensions, cases closed - and never from convictions: a case closed by an acquittal pays the same. Reaching 'auror' puts the post on the Ministry record (ministry_rank), which is what lets a player work cases without the profession. Promotion past trainee asks that the profession still respects you.",
   "max_active": 2,
+  "workplaces": [
+    {
+      "location": "wizards_and_beasts:ministry",
+      "desks": [
+        "wizards_and_beasts:ministry_auror_captain",
+        "wizards_and_beasts:ministry_auror"
+      ]
+    }
+  ],
   "board_size": 3,
   "xp_rules": [
     { "when": { "activity": "evidence_gathered" }, "xp": 15, "daily_cap": 90 },

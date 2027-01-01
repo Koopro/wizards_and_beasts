@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_smooth_sandstone": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:smooth_sandstone"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "wizards_and_beasts:stucco_cornice"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_smooth_sandstone"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "wizards_and_beasts:stucco_cornice"
+    ]
+  }
+}

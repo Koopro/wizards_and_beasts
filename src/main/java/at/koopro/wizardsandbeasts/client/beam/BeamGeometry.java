@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.client.beam;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -54,12 +55,13 @@ public final class BeamGeometry {
         if (style.splitPasses()) {
             collector.submitCustomGeometry(poseStack, BeamRenderTypes.BEAM_ADDITIVE, (pose, consumer) ->
                     drawPath(style, path, progress, seed, pose.pose(), consumer, ticks, partialTick, GLOW));
-            collector.submitCustomGeometry(poseStack, BeamRenderTypes.BEAM_TRANSLUCENT, (pose, consumer) ->
+            collector.submitCustomGeometry(poseStack, BeamRenderTypes.translucent(), (pose, consumer) ->
                     drawPath(style, path, progress, seed, pose.pose(), consumer, ticks, partialTick, CORE));
         } else {
+            BeamStyle drawn = BeamRenderTypes.graded(style);
             collector.submitCustomGeometry(poseStack, BeamRenderTypes.forStyle(style), (pose, consumer) -> {
-                drawPath(style, path, progress, seed, pose.pose(), consumer, ticks, partialTick, GLOW);
-                drawPath(style, path, progress, seed, pose.pose(), consumer, ticks, partialTick, CORE);
+                drawPath(drawn, path, progress, seed, pose.pose(), consumer, ticks, partialTick, GLOW);
+                drawPath(drawn, path, progress, seed, pose.pose(), consumer, ticks, partialTick, CORE);
             });
         }
     }
@@ -368,7 +370,7 @@ public final class BeamGeometry {
         return h;
     }
 
-    private static int mix(int a, int b, float t) {
+    static int mix(int a, int b, float t) {
         int r = Math.round(((a >> 16) & 0xFF) + (((b >> 16) & 0xFF) - ((a >> 16) & 0xFF)) * t);
         int g = Math.round(((a >> 8) & 0xFF) + (((b >> 8) & 0xFF) - ((a >> 8) & 0xFF)) * t);
         int bl = Math.round((a & 0xFF) + ((b & 0xFF) - (a & 0xFF)) * t);
@@ -405,9 +407,14 @@ public final class BeamGeometry {
     private static void quad(Matrix4f m, VertexConsumer c, float r, float g, float b, float a,
                              float x0, float y0, float z0, float x1, float y1, float z1,
                              float x2, float y2, float z2, float x3, float y3, float z3) {
-        c.addVertex(m, x0, y0, z0).setColor(r, g, b, a);
-        c.addVertex(m, x1, y1, z1).setColor(r, g, b, a);
-        c.addVertex(m, x2, y2, z2).setColor(r, g, b, a);
-        c.addVertex(m, x3, y3, z3).setColor(r, g, b, a);
+        vertex(c, m, x0, y0, z0, r, g, b, a);
+        vertex(c, m, x1, y1, z1, r, g, b, a);
+        vertex(c, m, x2, y2, z2, r, g, b, a);
+        vertex(c, m, x3, y3, z3, r, g, b, a);
+    }
+
+    /** Carries everything the beacon's format wants as well; a format without these parts skips them. */
+    private static void vertex(VertexConsumer c, Matrix4f m, float x, float y, float z, float r, float g, float b, float a) {
+        c.addVertex(m, x, y, z).setColor(r, g, b, a).setUv(0.5f, 0.5f).setLight(LightTexture.FULL_BRIGHT).setNormal(0f, 1f, 0f);
     }
 }

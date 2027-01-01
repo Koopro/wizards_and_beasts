@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.client.tent;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.integration.iris.ShaderPacks;
 import at.koopro.wizardsandbeasts.registry.ModDimensions;
 import at.koopro.wizardsandbeasts.tent.TentPassage;
 import at.koopro.wizardsandbeasts.tent.TentView;
@@ -100,6 +101,24 @@ public final class TentWindow {
 
     @SubscribeEvent
     public static void onAfterOpaque(RenderLevelStageEvent.AfterOpaqueBlocks event) {
+        if (!ShaderPacks.inUse()) {
+            draw(event);
+        }
+    }
+
+    /**
+     * A shader pack takes over everything drawn while the world is, whatever target it was meant for: the room ended up
+     * standing in the open country instead of in the picture. Once the pack is done, drawing is the game's own again and
+     * the world's depth is still there to hide the entrance behind things.
+     */
+    @SubscribeEvent
+    public static void onAfterLevel(RenderLevelStageEvent.AfterLevel event) {
+        if (ShaderPacks.inUse()) {
+            draw(event);
+        }
+    }
+
+    private static void draw(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             return;

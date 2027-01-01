@@ -2,7 +2,8 @@
   "type": "neoforge:add_spawns",
   "biomes": [
     "minecraft:plains",
-    "minecraft:meadow"
+    "minecraft:meadow",
+    "wizards_and_beasts:hidden_valley"
   ],
   "spawners": {
     "type": "wizards_and_beasts:porlock",

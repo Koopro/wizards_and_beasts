@@ -128,7 +128,10 @@ public final class RevelioScan {
             }
             // The cheap test first: nearly every block in the volume is stone or air, and a state lookup
             // costs far less than a ray.
-            if (reveals(level.getBlockState(pos)) && canSee(level, caster, eye, pos)) {
+            // Of a place's hidden marks it betrays only the ink; what the ink says is for Aparecium.
+            if (reveals(level.getBlockState(pos)) && canSee(level, caster, eye, pos)
+                    && !(level.getBlockEntity(pos) instanceof at.koopro.wizardsandbeasts.world.story.StoryMarkBlockEntity mark
+                            && mark.kind() != at.koopro.wizardsandbeasts.world.story.StoryMarkBlockEntity.Kind.WRITING)) {
                 found.add(pos.immutable());
             }
         }

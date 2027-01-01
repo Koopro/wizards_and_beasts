@@ -83,6 +83,12 @@ public final class ModBlockEntities {
                     new BlockEntityType<>(at.koopro.wizardsandbeasts.artefact.portrait.PortraitHoleBlockEntity::new,
                             Set.of(ModBlocks.PORTRAIT_HOLE.get())));
 
+    /** What is hidden or remembered at a place with a past. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<at.koopro.wizardsandbeasts.world.story.StoryMarkBlockEntity>> STORY_MARK =
+            BLOCK_ENTITY_TYPES.register("story_mark", () ->
+                    new BlockEntityType<>(at.koopro.wizardsandbeasts.world.story.StoryMarkBlockEntity::new,
+                            Set.of(ModBlocks.STORY_MARK.get())));
+
     /** When a moving staircase moves. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<at.koopro.wizardsandbeasts.artefact.staircase.StaircasePivotBlockEntity>> STAIRCASE_PIVOT =
             BLOCK_ENTITY_TYPES.register("staircase_pivot", () ->

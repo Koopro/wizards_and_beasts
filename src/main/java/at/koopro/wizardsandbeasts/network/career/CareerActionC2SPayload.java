@@ -66,9 +66,9 @@ public record CareerActionC2SPayload(Action action, String contractId) implement
             }
             switch (payload.action()) {
                 case VIEW -> CareerProgression.sync(player);
-                case ACCEPT -> CareerProgression.accept(player, payload.contractId());
+                case ACCEPT -> CareerProgression.acceptAtWork(player, payload.contractId());
                 case ABANDON -> CareerProgression.abandon(player, payload.contractId());
-                case TURN_IN -> CareerProgression.turnIn(player, payload.contractId());
+                case TURN_IN -> CareerProgression.turnInAtWork(player, payload.contractId());
             }
         });
     }

@@ -23,9 +23,20 @@ import at.koopro.wizardsandbeasts.career.track.PlayerCareerProgress;
 import at.koopro.wizardsandbeasts.career.track.PlayerCareerProgress.ActiveContract;
 import at.koopro.wizardsandbeasts.career.track.PlayerCareerProgress.TrackRecord;
 import at.koopro.wizardsandbeasts.education.exam.data.PlayerOWLData;
+import at.koopro.wizardsandbeasts.entity.goblin.GoblinTellerEntity;
+import at.koopro.wizardsandbeasts.location.LocationDefinition;
+import at.koopro.wizardsandbeasts.location.LocationProgression;
+import at.koopro.wizardsandbeasts.location.LocationService;
+import at.koopro.wizardsandbeasts.location.LocationView;
+import at.koopro.wizardsandbeasts.location.Locations;
+import at.koopro.wizardsandbeasts.module.Module;
+import at.koopro.wizardsandbeasts.module.ModuleManager;
+import at.koopro.wizardsandbeasts.module.ModuleState;
 import at.koopro.wizardsandbeasts.registry.ModAttachments;
+import at.koopro.wizardsandbeasts.registry.ModEntities;
 import at.koopro.wizardsandbeasts.registry.WandItemRegistry;
 import at.koopro.wizardsandbeasts.spell.proficiency.SpellPractice;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -66,6 +77,18 @@ final class CareerTests {
         tests.add("career_promotion_needs_xp_and_milestones",
                 "career: experience alone does not promote; with the milestone met the rank and wage rise",
                 CareerTests::promotion);
+        tests.add("career_journalist_earns_alone",
+                "career: a reporter's parcel or flight is a day's work, once a day, and only a reporter's",
+                CareerTests::journalistEarnsAlone);
+        tests.add("career_contracts_are_dealt_at_the_workplace",
+                "career: a Curse-Breaker takes work at Gringotts only, pays a colleague's fee there, and is told the way back",
+                CareerTests::workplace);
+        tests.add("career_workplace_has_the_right_desk",
+                "career: at the Ministry the Beast Division deals with a Magizoologist, and an Unspeakable sends them on",
+                CareerTests::rightDesk);
+        tests.add("career_without_open_workplace_is_dealt_anywhere",
+                "career: with the workplace's module off, contracts are taken from the planner as before",
+                CareerTests::workplaceClosed);
         tests.add("career_board_refuses_unoffered_and_overfull",
                 "career: a contract not on today's board, or past the hand limit, is refused",
                 CareerTests::boardRules);
@@ -247,6 +270,134 @@ final class CareerTests {
                     () -> "the day's wage at rank 1 was " + (vault.getTotalInKnuts() - before) + ", not " + expected);
             helper.succeed();
         } finally {
+            retire(helper, player);
+        }
+    }
+
+    private static void journalistEarnsAlone(GameTestHelper helper) {
+        ServerPlayer player = wizard(helper, "CubReporter");
+        try {
+            player.setData(ModAttachments.PROFESSION_DATA.get(),
+                    at.koopro.wizardsandbeasts.heritage.data.PlayerProfessionData.chosen(Profession.JOURNALIST, 1));
+            PlayerVaultData vault = player.getData(ModAttachments.VAULT_DATA.get());
+            long before = vault.getTotalInKnuts();
+            CareerProgression.record(player, ActivityType.COURIER_DELIVERED, null);
+            CareerProgression.record(player, ActivityType.AERIAL_SURVEY, null);
+            long wage = CareerProfile.of(Profession.JOURNALIST).dailyWage();
+            check(helper, vault.getTotalInKnuts() - before == wage,
+                    () -> "a reporter's day paid " + (vault.getTotalInKnuts() - before) + ", not " + wage);
+            helper.succeed();
+        } finally {
+            retire(helper, player);
+        }
+    }
+
+    private static final Identifier GRINGOTTS = creature("gringotts");
+
+    private static ServerPlayer curseBreaker(GameTestHelper helper, String name) {
+        ServerPlayer player = wizard(helper, name);
+        player.setData(ModAttachments.PROFESSION_DATA.get(),
+                at.koopro.wizardsandbeasts.heritage.data.PlayerProfessionData.chosen(Profession.CURSE_BREAKER, 1));
+        return player;
+    }
+
+    private static long appraisalFee(ServerPlayer player) {
+        LocationDefinition bank = Locations.open(GRINGOTTS);
+        return LocationService.Use.of(player, GRINGOTTS, bank, bank.service(creature("appraisal")), 0).fee();
+    }
+
+    private static void workplace(GameTestHelper helper) {
+        ServerPlayer player = curseBreaker(helper, "BanksOwn");
+        ServerPlayer customer = wizard(helper, "BanksGuest");
+        try {
+            CareerView away = CareerProgression.view(player);
+            check(helper, !away.offers().isEmpty(), () -> "a fresh Curse-Breaker was offered nothing");
+            check(helper, !away.atWork() && !away.workplace().getString().isEmpty() && !away.way().getString().isEmpty(),
+                    () -> "the planner does not send a Curse-Breaker to work");
+            String contract = away.offers().getFirst().id();
+            check(helper, CareerProgression.acceptAtWork(player, contract) == CareerProgression.Result.NOT_AT_WORK,
+                    () -> "a contract was taken away from work");
+            check(helper, CareerProgression.view(player).active().isEmpty(), () -> "the refused contract is in hand");
+
+            GoblinTellerEntity goblin = helper.spawn(ModEntities.GOBLIN_TELLER.get(), new BlockPos(1, 1, 1));
+            goblin.setNoGravity(true);
+            goblin.setNoAi(true);
+            LocationProgression.openAtHost(player, goblin);
+            LocationProgression.openAtHost(customer, goblin);
+            LocationView board = LocationProgression.view(player, GRINGOTTS);
+            check(helper, board != null && board.post().present() && !board.post().offers().isEmpty(),
+                    () -> "Gringotts shows its Curse-Breaker no post");
+            LocationView other = LocationProgression.view(customer, GRINGOTTS);
+            check(helper, other != null && !other.post().present(), () -> "a customer was shown a post");
+            check(helper, CareerProgression.view(player).atWork(), () -> "not at work beside the teller");
+            check(helper, CareerProgression.acceptAtWork(player, contract) == CareerProgression.Result.DONE,
+                    () -> "the contract was refused at work");
+
+            check(helper, appraisalFee(customer) == 58 && appraisalFee(player) == 52,
+                    () -> "fees " + appraisalFee(customer) + " and " + appraisalFee(player) + ", not 58 and 52");
+
+            player.setPos(player.getX() + 100, player.getY(), player.getZ());
+            CareerView later = CareerProgression.view(player);
+            check(helper, !later.atWork() && later.way().getString().matches(".*\\d+.*"),
+                    () -> "a known workplace is not pointed to: " + later.way().getString());
+            check(helper, CareerProgression.turnInAtWork(player, contract) == CareerProgression.Result.NOT_AT_WORK,
+                    () -> "goods were handed in a hundred blocks from work");
+            helper.succeed();
+        } finally {
+            retire(helper, player);
+            retire(helper, customer);
+        }
+    }
+
+    private static void rightDesk(GameTestHelper helper) {
+        ServerPlayer player = wizard(helper, "BeastDivision");
+        try {
+            becomeMagizoologist(player);
+            Identifier ministry = creature("ministry");
+            var official = helper.spawn(ModEntities.SETTLEMENT_NPC.get(), new BlockPos(1, 1, 1));
+            official.setRoleId("wizards_and_beasts:ministry_unspeakable");
+            official.setNoAi(true);
+            LocationProgression.openAtHost(player, official);
+            LocationView wrong = LocationProgression.view(player, ministry);
+            check(helper, wrong != null && wrong.post().present() && !wrong.post().ask().getString().isEmpty()
+                    && wrong.post().offers().isEmpty(), () -> "an Unspeakable deals with a Magizoologist's contracts");
+            check(helper, !CareerProgression.view(player).atWork(), () -> "the wrong desk counts as work");
+
+            official.setRoleId("wizards_and_beasts:ministry_beast_officer");
+            LocationProgression.openAtHost(player, official);
+            LocationView right = LocationProgression.view(player, ministry);
+            check(helper, right != null && right.post().ask().getString().isEmpty() && !right.post().offers().isEmpty(),
+                    () -> "the Beast Division has nothing for its Magizoologist");
+
+            // Nobody is fined for coming to work.
+            check(helper, at.koopro.wizardsandbeasts.ministry.licence.MinistryLicenceEvents.worksHere(player),
+                    () -> "the Ministry does not know its own");
+            player.setData(ModAttachments.PROFESSION_DATA.get(),
+                    at.koopro.wizardsandbeasts.heritage.data.PlayerProfessionData.chosen(Profession.HERBOLOGIST, 1));
+            check(helper, !at.koopro.wizardsandbeasts.ministry.licence.MinistryLicenceEvents.worksHere(player),
+                    () -> "a Herbologist passes for a Ministry employee");
+            helper.succeed();
+        } finally {
+            retire(helper, player);
+        }
+    }
+
+    private static void workplaceClosed(GameTestHelper helper) {
+        ServerPlayer player = wizard(helper, "WandHome");
+        ModuleState before = ModuleManager.state(Module.WANDS);
+        try {
+            player.setData(ModAttachments.PROFESSION_DATA.get(),
+                    at.koopro.wizardsandbeasts.heritage.data.PlayerProfessionData.chosen(Profession.WANDMAKER, 1));
+            check(helper, !CareerProgression.view(player).atWork(), () -> "a Wandmaker needs no shop");
+            ModuleManager.overrideCached(Module.WANDS, ModuleState.DISABLED);
+            CareerView view = CareerProgression.view(player);
+            check(helper, view.atWork() && view.workplace().getString().isEmpty(),
+                    () -> "a closed shop still holds its Wandmaker's contracts back");
+            check(helper, !view.offers().isEmpty() && CareerProgression.acceptAtWork(player, view.offers().getFirst().id())
+                    == CareerProgression.Result.DONE, () -> "no contract could be taken with the shop closed");
+            helper.succeed();
+        } finally {
+            ModuleManager.overrideCached(Module.WANDS, before);
             retire(helper, player);
         }
     }

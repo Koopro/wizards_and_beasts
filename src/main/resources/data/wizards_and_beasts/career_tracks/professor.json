@@ -1,6 +1,11 @@
 {
   "_comment": "Professor career track. Professors, Heads of House and the Deputy Headmaster are CANON; an assistant and the order of the steps are ours. Writing spells out for others is the work, practice and field knowledge feed it. The daily wage is CareerWork TEACHING (CareerProfile).",
   "max_active": 2,
+  "workplaces": [
+    {
+      "location": "wizards_and_beasts:flourish_and_blotts"
+    }
+  ],
   "board_size": 3,
   "xp_rules": [
     {

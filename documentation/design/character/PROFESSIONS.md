@@ -1,6 +1,6 @@
 # Professions — career tracks, contracts and mastery
 
-> **Status:** Reference · last changed 2026-12-22. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2027-01-01. Describes the system as designed; where it disagrees with the code, the code wins.
 
 Status: implemented 2026-10-08. The Magizoologist is the reference track and is fully playable end to end.
 Since 2026-12-22 every career a player can take has a track (13 files). A career without one would keep its flat daily
@@ -98,6 +98,38 @@ Rewards:
 - Coin goes to the vault through `GringottsBilling` under `MoneyFlow.CAREER_CONTRACT`.
 - Career experience is added to the track.
 - If the Gringotts module is off, only the experience is paid.
+
+### The workplace (2027-01-01)
+
+Every career belongs to a shop or an office: `workplaces` in the track file, the chief one first, each with the `desks`
+(NPC roles) that deal with it. Contracts are taken and handed in there, on that place's own board, under **Your post**.
+
+| Career | Place of work | Basis |
+|---|---|---|
+| Auror, Hit Wizard, Obliviator, Unspeakable | Ministry of Magic, each at their own desk | CANON (the departments of OotP ch. 7) |
+| Journalist | The Daily Prophet | CANON |
+| Curse-Breaker | Gringotts | CANON (Bill Weasley) |
+| Wandmaker | Ollivanders | CANON shop, ORIGINAL DESIGN as an employer |
+| Potioneer, Herbologist | Slug & Jiggers Apothecary | INTERPRETATION: they supply it |
+| Healer | Slug & Jiggers Apothecary | INTERPRETATION: canon is St Mungo's, which the mod does not have |
+| Professor | Flourish and Blotts | INTERPRETATION: canon is Hogwarts, which the mod does not have |
+| Quidditch Player | Quality Quidditch Supplies, or a village broommaker | INTERPRETATION: clubs have no seat here |
+| Magizoologist | Magical Menagerie, or the Ministry's Beast Division | The Division is CANON, the shop INTERPRETATION |
+
+- **What needs the walk:** accepting, and handing goods in. Activity contracts still count and pay wherever the work is
+  done, the daily wage too, and a contract can be given up from anywhere.
+- **Colleague's price:** a tenth off goods and service fees at any workplace of the career. Together with the
+  political favour it never goes below nine tenths of the price (`MarketPricing.asked`), which is the margin
+  the arbitrage tests hold.
+- **The way there:** the Profession page and the planner name the place, the desk and its hours. Before the first visit they say where
+  such a place stands, afterwards how many blocks and in which direction (`KnownPlaces.spots`).
+- **No dead ends:** a career none of whose workplaces is open (module off, or settlement people only with the settlements
+  off) is worked from the Profession page as before. A datapack gets the same with an empty `workplaces`. A world made
+  *without structures* still has its villagers, but some places (the Prophet, the bookshop, Gringotts) exist only as buildings: such a
+  server should empty those lists.
+- **Going to work is no trespass:** an Unspeakable is not fined behind the black door (`MinistryLicenceEvents.worksHere`).
+- **Authority:** `CareerProgression.acceptAtWork` and `turnInAtWork` check the presence on the server for both
+  packets; `accept` and `turnIn` are the rules alone. Code: `career/track/Workplaces`.
 
 ### Promotion
 

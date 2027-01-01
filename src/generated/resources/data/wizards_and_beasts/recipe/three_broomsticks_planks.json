@@ -8,14 +8,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "minecraft:dark_oak_planks"
+    "#": "minecraft:dark_oak_planks",
+    "X": "minecraft:charcoal"
   },
   "pattern": [
-    "##",
-    "##"
+    "###",
+    "#X#",
+    "###"
   ],
   "result": {
-    "count": 4,
+    "count": 8,
     "id": "wizards_and_beasts:three_broomsticks_planks"
   }
 }
