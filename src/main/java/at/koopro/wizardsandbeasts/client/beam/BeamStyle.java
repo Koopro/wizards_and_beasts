@@ -104,6 +104,12 @@ public record BeamStyle(
                 additive, sparkDensity, coreAdditive, pulse, pulseTicks, flareSize, endSparks);
     }
 
+    /** This style with another colour for the rod. */
+    public BeamStyle withCoreColor(int color) {
+        return new BeamStyle(width, height, color, glowColor, coreOpacity, glowOpacity, bloomLayers, spin, additive,
+                sparkDensity, coreAdditive, pulse, pulseTicks, flareSize, endSparks);
+    }
+
     /** Bright, wide, well-bloomed additive beam. White core, coloured glow. */
     public static BeamStyle laser(int glowColor) {
         return new BeamStyle(2.0f, 2.0f, 0xFFFFFF, glowColor, 1.0f, 0.55f, 2, 0.0f, true);

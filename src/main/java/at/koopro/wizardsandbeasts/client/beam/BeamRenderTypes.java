@@ -1,6 +1,7 @@
 package at.koopro.wizardsandbeasts.client.beam;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.integration.iris.ShaderPacks;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
@@ -10,8 +11,8 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 /**
- * The two render types a beam can draw with. Both reuse <em>stock</em> shaders, so there is no
- * shader file to ship — and both are {@code POSITION_COLOR} with no lightmap sampler, which is
+ * The render types a beam can draw with: additive, and translucent in two forms. All reuse <em>stock</em> shaders, so there is no
+ * shader file to ship — and the first two are {@code POSITION_COLOR} with no lightmap sampler, which is
  * exactly what a fullbright beam wants (a lightmap fed a constant fullbright value is a no-op,
  * so the extra vertex data would be wasted).
  *
@@ -71,14 +72,40 @@ public final class BeamRenderTypes {
                     .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
                     .createRenderSetup());
 
+    /**
+     * {@link #BEAM_TRANSLUCENT} while a shader pack draws the world. Iris hands {@code DEBUG_FILLED_BOX} to the pack's
+     * program for block outlines and lines, and nothing of a beam came out of it: the Killing Curse was invisible
+     * (Complementary Reimagined r5.9.3, capture 2027-01-01). Every pack has a program for the beacon's beam, and a
+     * glowing translucent rod is what it is made for. Blending, depth and culling are the same as above.
+     */
+    private static final RenderType BEAM_TRANSLUCENT_SHADERS = RenderType.create(
+            "wab_beam_translucent_shaders",
+            RenderSetup.builder(RenderPipelines.BEACON_BEAM_TRANSLUCENT)
+                    .withTexture("Sampler0", Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "textures/misc/white.png"))
+                    .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+                    .createRenderSetup());
+
     /** The render type a style renders with: additive by default, translucent for dark magic. */
     public static RenderType forStyle(BeamStyle style) {
-        return style.additive() ? BEAM_ADDITIVE : BEAM_TRANSLUCENT;
+        return style.additive() ? BEAM_ADDITIVE : translucent();
     }
 
     /**
-     * Makes {@link #BEAM_ADDITIVE_PIPELINE} known to the game so it gets compiled. Only the derived
-     * pipeline needs this; {@code DEBUG_FILLED_BOX} behind {@link #BEAM_TRANSLUCENT} is stock and
+     * The style as it has to be drawn now. Packs make the beacon's beam shine, and a white rod then blooms over the
+     * coloured glow around it: a green curse came out white. So under a pack the rod takes on most of the glow's colour.
+     */
+    static BeamStyle graded(BeamStyle style) {
+        return style.additive() || !ShaderPacks.inUse() ? style
+                : style.withCoreColor(BeamGeometry.mix(style.coreColor(), style.glowColor(), 0.7f));
+    }
+
+    /** The translucent type for the next frame; whether a shader pack runs can change while playing. */
+    static RenderType translucent() {
+        return ShaderPacks.inUse() ? BEAM_TRANSLUCENT_SHADERS : BEAM_TRANSLUCENT;
+    }
+
+    /**
+     * Makes {@link #BEAM_ADDITIVE_PIPELINE} known to the game so it gets compiled. Only the derived pipeline needs this; {@code DEBUG_FILLED_BOX} behind {@link #BEAM_TRANSLUCENT} is stock and
      * already registered (and already {@code writeDepth = false} via {@code DEBUG_FILLED_SNIPPET}).
      */
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {

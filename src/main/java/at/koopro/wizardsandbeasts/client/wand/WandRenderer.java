@@ -1,5 +1,6 @@
 package at.koopro.wizardsandbeasts.client.wand;
 
+import at.koopro.wizardsandbeasts.integration.iris.ShaderPacks;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.client.beam.WandTipTracker;
 import at.koopro.wizardsandbeasts.entity.wizard.DuellingWizardEntity;
@@ -426,7 +427,8 @@ public class WandRenderer extends GeoItemRenderer<WandItem> {
     private static void captureBeamAnchor(int holderId, HumanoidArm arm, boolean firstPerson,
                                           Matrix4fc preRenderPose, Vec3 localPos, float partialTick) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !(mc.level.getEntity(holderId) instanceof LivingEntity holder)
+        if (ShaderPacks.drawingShadows() || mc.level == null
+                || !(mc.level.getEntity(holderId) instanceof LivingEntity holder)
                 || WandTipTracker.castingArm(holder) != arm) {
             return;
         }
