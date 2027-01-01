@@ -25,6 +25,8 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
     private static final BlockState[] BEDS = {STONE, STONE, TUFF, ANDESITE, STONE, TUFF, STONE, ANDESITE};
     private static final BlockState WATER = Blocks.WATER.defaultBlockState();
     private static final BlockState[] CRAGS = {STONE, ANDESITE, STONE, TUFF, STONE, ANDESITE};
+    private static final BlockState MOSS = Blocks.MOSS_BLOCK.defaultBlockState();
+    private static final BlockState[] GORGE = {STONE, TUFF, STONE, ANDESITE, STONE, Blocks.DEEPSLATE.defaultBlockState()};
     private static final BlockState CALCITE = Blocks.CALCITE.defaultBlockState();
     private static final BlockState[] LIMESTONE = {STONE, CALCITE, ANDESITE, CALCITE, STONE, ANDESITE, CALCITE, STONE};
     private static final double BED = 3.2;
@@ -56,6 +58,10 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
                     if (ground != null) {
                         return ground;
                     }
+                }
+                GorgeColumn gorge = landscape.gorge(x, z);
+                if (gorge.share() > 0.3 && gorge.bare(y, context.stoneDepthAbove)) {
+                    return wall(gorge, y, context.stoneDepthAbove);
                 }
                 IsleColumn isle = landscape.isle(x, z);
                 if (isle != IsleColumn.NONE && y > CliffColumn.SEA - 24 && isle.bare(y)) {
@@ -132,6 +138,30 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
             return speck > 0 ? GRAVEL : STONE;
         }
         return depth <= 1 && LandNoise.at(x / 21 + 5, z / 21) + 0.3 * speck > 0.38 ? COARSE_DIRT : null;
+    }
+
+    /** The walls of a gorge: thick dark and grey beds, green with moss low down and wherever a ledge catches the wet. */
+    private static BlockState wall(GorgeColumn gorge, int y, int depth) {
+        double x = gorge.noiseX();
+        double z = gorge.noiseZ();
+        double speck = LandNoise.at(x / 3.1, y / 3.1, z / 3.1);
+        double damp = LandNoise.at(x / 13, y / 10.0, z / 13) + 0.35 * speck - LandNoise.smooth(CliffColumn.SEA, CliffColumn.SEA + 60, y) * 0.25;
+        if (y <= CliffColumn.SEA + 2) {
+            return depth <= 2 && y > gorge.bed() - 3 && Math.abs(gorge.river()) < 16 ? speck > -0.3 ? GRAVEL : STONE
+                    : damp > 0.05 ? MOSSY : speck > 0.25 ? COBBLE : STONE;
+        }
+        if (gorge.path() > 0 && depth <= 1 && Math.abs(y - gorge.path()) < 2) {
+            return speck > 0.2 ? GRAVEL : speck > -0.15 ? COARSE_DIRT : GRASS;
+        }
+        if (damp > 0.2) {
+            return depth <= 1 ? MOSS : speck > 0.1 ? MOSS : MOSSY;
+        }
+        if (depth <= 1 && damp > 0.04) {
+            return GRASS;
+        }
+        double tilt = x * 0.05 + 2 * LandNoise.at(x / 50, z / 50);
+        int bed = (int) Math.floor((y + tilt + 0.6 * speck) / 5);
+        return GORGE[(int) (LandNoise.random(bed, 17, 0) * 0.999 * GORGE.length)];
     }
 
     /** The islands: pale beds between grey ones, dark and overgrown where the sea wets them. */

@@ -34,6 +34,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -170,7 +171,7 @@ public final class LandscapeWorldProbe {
         Landscape landscape = Landscape.of(level.getChunkSource().randomState().router().finalDensity());
         List<int[]> sites = new ArrayList<>();
         String at = System.getenv("WB_LANDSCAPE_AT");
-        if (at != null && !at.isEmpty() && !at.equals("isles") && !at.equals("glens")) {
+        if (at != null && !at.isEmpty() && !at.equals("isles") && !at.equals("glens") && !at.equals("gorges")) {
             for (String place : at.split(";")) {
                 String[] xz = place.split(",");
                 sites.add(new int[]{Integer.parseInt(xz[0]), Integer.parseInt(xz[1])});
@@ -192,6 +193,13 @@ public final class LandscapeWorldProbe {
             List<int[]> glens = findGlens(landscape);
             LOGGER.info("Landscape probe: {} stretches of highland loch within {} blocks: {}", glens.size(), SCAN,
                     glens.stream().map(p -> p[0] + "," + p[1]).toList());
+            List<BlockPos> bridges = landscape.bridgesNear(0, 0, SCAN);
+            bridges.sort(Comparator.comparingDouble(pos -> pos.distSqr(BlockPos.ZERO)));
+            LOGGER.info("Landscape probe: {} natural bridges within {} blocks: {}", bridges.size(), SCAN,
+                    bridges.stream().limit(12).map(pos -> pos.getX() + "," + pos.getY() + "," + pos.getZ()).toList());
+            if ("gorges".equals(at)) {
+                bridges.forEach(pos -> sites.add(new int[]{pos.getX(), pos.getZ()}));
+            }
             if ("glens".equals(at)) {
                 sites.addAll(glens);
             }
@@ -221,6 +229,7 @@ public final class LandscapeWorldProbe {
     private static List<int[]> findGlens(Landscape landscape) {
         List<int[]> found = new ArrayList<>();
         int land = 0;
+        int cut = 0;
         int all = 0;
         for (int ring = 0; ring <= SCAN; ring += 32) {
             for (int side = -ring; side <= ring; side += 32) {
@@ -228,6 +237,7 @@ public final class LandscapeWorldProbe {
                     GlenColumn glen = landscape.glen(p[0], p[1]);
                     all++;
                     land += glen.share() > 0.5 ? 1 : 0;
+                    cut += landscape.gorge(p[0], p[1]).share() > 0.5 ? 1 : 0;
                     if (glen.share() == 1 && glen.glen() < -22 && landscape.glen(p[0] + 220, p[1]).share() == 1
                             && landscape.glen(p[0] - 220, p[1]).share() == 1 && landscape.glen(p[0], p[1] + 220).share() == 1 && found.stream().noneMatch(q -> Math.hypot(q[0] - p[0], q[1] - p[1]) < 700)) {
                         found.add(p);
@@ -235,7 +245,7 @@ public final class LandscapeWorldProbe {
                 }
             }
         }
-        LOGGER.info("Landscape probe: highlands cover {} %", 100 * land / Math.max(1, all));
+        LOGGER.info("Landscape probe: highlands cover {} %, gorges {} %", 100 * land / Math.max(1, all), 100 * cut / Math.max(1, all));
         return found;
     }
 
@@ -462,6 +472,13 @@ public final class LandscapeWorldProbe {
                 + cam(x + seaX * 55 + px * 130, 165, z + seaZ * 55 + pz * 130, x, 100, z)
                 + cam(x + seaX * 170, 100, z + seaZ * 170, x, 95, z);
         Files.writeString(OUT.resolve(name + "_cams.txt"), cams);
+        double[] river = landscape == null ? new double[0] : landscape.riverLine((int) x, (int) z);
+        if (river.length > 14) {
+            LOGGER.info("Landscape probe: river from the bridge on {}", Arrays.stream(river).mapToInt(d -> (int) d).boxed().toList());
+            view(cut, river[12], 70, river[13], river[2], 92, river[3], name + "_sea.png");
+            view(cut, x + seaX * 60 + seaZ * 120, 175, z + seaZ * 60 - seaX * 120, x - seaX * 20, 95, z - seaZ * 20, name + "_air.png");
+            return;
+        }
         view(cut, x + seaX * 105 - seaZ * 70, 84, z + seaZ * 105 + seaX * 70, x, 92, z, name + "_sea.png");
         view(cut, x + seaX * 60 + seaZ * 120, 175, z + seaZ * 60 - seaX * 120, x - seaX * 20, 95, z - seaZ * 20, name + "_air.png");
     }
@@ -494,10 +511,10 @@ public final class LandscapeWorldProbe {
             if (!held[i] && solid(cut.colours[i]) && i % 260 > 72) {
                 count++;
                 example = i;
-                if (count % 200 == 199) {
+                if (count % 60 == 59) {
                     int bx = cut.minX + i / 260 / size;
                     int bz = cut.minZ + i / 260 % size;
-                    LOGGER.info("Landscape probe: loose {} {} {} in {}", bx, i % 260 - 10, bz, landscape == null ? "" : landscape.column(bx, bz).toString().replaceAll("wall=.*", ""));
+                    LOGGER.info("Landscape probe: loose {} {} {} in {}", bx, i % 260 - 10, bz, landscape == null ? "" : landscape.column(bx, bz).toString().replaceAll("wall=.*", "") + landscape.gorge(bx, bz));
                 }
                 heights.merge((i % 260 - 10) / 10 * 10, 1, Integer::sum);
             }

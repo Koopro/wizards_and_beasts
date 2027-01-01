@@ -71,6 +71,10 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
     private final Highlands highlands;
     private final GlenNode[] glenNodes = new GlenNode[CACHE];
     private final GlenColumn[] glenColumns = new GlenColumn[WINDOW * WINDOW];
+    private final long[] noGorge = unknown();
+    private final GlenNode[] gorgeNodes = new GlenNode[CACHE];
+    private final GorgeColumn[] gorgeColumns = new GorgeColumn[WINDOW * WINDOW];
+    private final Gorges.Crossing[] crossings = new Gorges.Crossing[64];
     private final Highlands.Corrie[] corries = new Highlands.Corrie[64];
 
     public Landscape(DensityFunction continents, DensityFunction ridges, DensityFunction depth,
@@ -272,10 +276,10 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
             noGlen[slot] = key;
             return GlenColumn.NONE;
         }
-        a = whole(a);
-        b = whole(b);
-        c = whole(c);
-        d = whole(d);
+        a = whole(a, glenNodes);
+        b = whole(b, glenNodes);
+        c = whole(c, glenNodes);
+        d = whole(d, glenNodes);
         GlenColumn column = highlands.column(x, z, x + offsetX, z + offsetZ, share,
                 mix(tx, tz, a.river, b.river, c.river, d.river),
                 mix(tx, tz, a.vanilla, b.vanilla, c.vanilla, d.vanilla), corrie(x, z));
@@ -290,25 +294,210 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
         int slot = (x >> 2 & 63) | (z >> 2 & 63) << 6;
         GlenNode cached = glenNodes[slot];
         if (cached == null || cached.x != x || cached.z != z) {
-            double share = Highlands.region(x + offsetX, z + offsetZ);
-            if (share > 0) {
-                SinglePointContext here = new SinglePointContext(x, 0, z);
-                double warmth = temperature.compute(here);
-                share *= LandNoise.smooth(0.34, 0.5, continents.compute(here) - SHORE)
-                        * LandNoise.smooth(-0.55, -0.35, warmth) * (1 - LandNoise.smooth(0.2, 0.42, warmth));
-            }
+            double share = inland(Highlands.region(x + offsetX, z + offsetZ), x, z);
             cached = share > 0 ? measureGlen(x, z, share) : new GlenNode(x, z, 0, 0, 0, false);
             glenNodes[slot] = cached;
         }
         return cached;
     }
 
-    private GlenNode whole(GlenNode node) {
+    /** What is left of a region's share after coast and climate. */
+    private double inland(double share, int x, int z) {
+        if (share <= 0) {
+            return 0;
+        }
+        SinglePointContext here = new SinglePointContext(x, 0, z);
+        double warmth = temperature.compute(here);
+        return share * LandNoise.smooth(0.34, 0.5, continents.compute(here) - SHORE)
+                * LandNoise.smooth(-0.55, -0.35, warmth) * (1 - LandNoise.smooth(0.2, 0.42, warmth));
+    }
+
+    /** The gorge in this column. Its region never touches the highlands'. */
+    public GorgeColumn gorge(int x, int z) {
+        int slot = slot(x, z);
+        long key = key(x, z);
+        if (noGorge[slot] == key) {
+            return GorgeColumn.NONE;
+        }
+        GorgeColumn cached = gorgeColumns[slot];
+        if (cached != null && cached.x() == x && cached.z() == z) {
+            return cached;
+        }
+        int left = x & ~3;
+        int back = z & ~3;
+        double tx = (x - left) / 4.0;
+        double tz = (z - back) / 4.0;
+        GlenNode a = gorgeNode(left, back);
+        GlenNode b = gorgeNode(left + 4, back);
+        GlenNode c = gorgeNode(left, back + 4);
+        GlenNode d = gorgeNode(left + 4, back + 4);
+        double share = mix(tx, tz, a.share, b.share, c.share, d.share);
+        if (share <= 0) {
+            noGorge[slot] = key;
+            return GorgeColumn.NONE;
+        }
+        a = whole(a, gorgeNodes);
+        b = whole(b, gorgeNodes);
+        c = whole(c, gorgeNodes);
+        d = whole(d, gorgeNodes);
+        double river = mix(tx, tz, a.river, b.river, c.river, d.river);
+        GorgeColumn column = Gorges.column(x, z, x + offsetX, z + offsetZ, share, river,
+                mix(tx, tz, a.vanilla, b.vanilla, c.vanilla, d.vanilla),
+                Math.abs(river) < GorgeColumn.WIDEST + 8 ? crossing(x, z) : null);
+        gorgeColumns[slot] = column;
+        return column;
+    }
+
+    private GlenNode gorgeNode(int x, int z) {
+        int slot = (x >> 2 & 63) | (z >> 2 & 63) << 6;
+        GlenNode cached = gorgeNodes[slot];
+        if (cached == null || cached.x != x || cached.z != z) {
+            double share = inland(Gorges.region(x + offsetX, z + offsetZ), x, z);
+            cached = share > 0 ? measureGlen(x, z, share) : new GlenNode(x, z, 0, 0, 0, false);
+            if (share > 0) {
+                cached = new GlenNode(x, z, share * Gorges.near(x + offsetX, z + offsetZ, cached.river), cached.river, cached.vanilla, true);
+            }
+            gorgeNodes[slot] = cached;
+        }
+        return cached;
+    }
+
+    /** The nearest natural bridge whose stretch of river this place may lie on. */
+    private Gorges.@Nullable Crossing crossing(int x, int z) {
+        Gorges.Crossing nearest = null;
+        double best = 60;
+        int cellX = Math.floorDiv(x, Gorges.CELL);
+        int cellZ = Math.floorDiv(z, Gorges.CELL);
+        for (int i = cellX - 1; i <= cellX + 1; i++) {
+            for (int j = cellZ - 1; j <= cellZ + 1; j++) {
+                Gorges.Crossing crossing = crossingIn(i, j);
+                double away = crossing.distance(x, z);
+                if (away < best) {
+                    best = away;
+                    nearest = crossing;
+                }
+            }
+        }
+        return nearest;
+    }
+
+    private Gorges.Crossing crossingIn(int i, int j) {
+        int slot = (i & 7) | (j & 7) << 3;
+        Gorges.Crossing cached = crossings[slot];
+        if (cached != null && cached.cellX() == i && cached.cellZ() == j) {
+            return cached;
+        }
+        Gorges.Crossing found = Gorges.Crossing.none(i, j);
+        int seedX = i + (int) offsetX;
+        int seedZ = j + (int) offsetZ;
+        for (int attempt = 0; attempt < 24 && found.line().length < 28; attempt++) {
+            double[] at = {(i + Gorges.chance(seedX, seedZ, 2 * attempt)) * Gorges.CELL,
+                    (j + Gorges.chance(seedX, seedZ, 2 * attempt + 1)) * Gorges.CELL};
+            if (gorgeNode((int) at[0] & ~3, (int) at[1] & ~3).share <= 0 || !toRiver(at)) {
+                continue;
+            }
+            // Bridges of two cells keep their distance.
+            double inX = at[0] / Gorges.CELL - i;
+            double inZ = at[1] / Gorges.CELL - j;
+            if (inX < 0.15 || inX > 0.85 || inZ < 0.15 || inZ > 0.85) {
+                continue;
+            }
+            double[] down = follow(at, 1);
+            double[] up = follow(at, -1);
+            double[] line = down.length > up.length ? down : up;
+            // The longer the gorge goes on, the gentler the path down; a short one only does if there is no better.
+            if (line.length > found.line().length) {
+                found = new Gorges.Crossing(i, j, line, Gorges.chance(seedX, seedZ, 91) < 0.5 ? 1 : -1);
+            }
+        }
+        crossings[slot] = found;
+        return found;
+    }
+
+    /** Points along the river, the first one step behind the start, as far as the gorge is whole. */
+    private double[] follow(double[] start, int way) {
+        double[] line = new double[2 * 18];
+        double[] at = start.clone();
+        double[] slope = riverSlope(at[0], at[1]);
+        double length = Math.hypot(slope[0], slope[1]);
+        double headX = -slope[1] / length * way;
+        double headZ = slope[0] / length * way;
+        line[0] = at[0] - headX * Gorges.STEP;
+        line[1] = at[1] - headZ * Gorges.STEP;
+        line[2] = at[0];
+        line[3] = at[1];
+        int points = 2;
+        while (points < 18) {
+            double[] next = {at[0] + headX * Gorges.STEP, at[1] + headZ * Gorges.STEP};
+            if (!toRiver(next) || Math.hypot(next[0] - at[0], next[1] - at[1]) > 2.2 * Gorges.STEP) {
+                break;
+            }
+            if (points > 4 && Math.hypot(next[0] - line[2 * points - 8], next[1] - line[2 * points - 7]) < 2.4 * Gorges.STEP) {
+                // The river turns back on itself.
+                break;
+            }
+            double step = Math.hypot(next[0] - at[0], next[1] - at[1]);
+            headX = (next[0] - at[0]) / step;
+            headZ = (next[1] - at[1]) / step;
+            at = next;
+            line[2 * points] = at[0];
+            line[2 * points + 1] = at[1];
+            points++;
+        }
+        // Too short for a path down to the water.
+        return points < 11 ? new double[0] : Arrays.copyOf(line, 2 * points);
+    }
+
+    /** Moves a place to the middle of the river next to it; false where the gorge is not whole. */
+    private boolean toRiver(double[] at) {
+        for (int i = 0; i < 6; i++) {
+            double[] slope = riverSlope(at[0], at[1]);
+            double steep = slope[0] * slope[0] + slope[1] * slope[1];
+            if (steep < FLATTEST_RIDGE * FLATTEST_RIDGE) {
+                return false;
+            }
+            double off = ridge((int) at[0], (int) at[1]);
+            at[0] -= LandNoise.clamp(off * slope[0] / steep, -60, 60);
+            at[1] -= LandNoise.clamp(off * slope[1] / steep, -60, 60);
+        }
+        GlenNode node = gorgeNode((int) at[0] & ~3, (int) at[1] & ~3);
+        return node.share > 0.9 && Math.abs(node.river) < 8;
+    }
+
+    private double[] riverSlope(double x, double z) {
+        int blockX = (int) x;
+        int blockZ = (int) z;
+        return new double[]{(ridge(blockX + 8, blockZ) - ridge(blockX - 8, blockZ)) / 16, (ridge(blockX, blockZ + 8) - ridge(blockX, blockZ - 8)) / 16};
+    }
+
+    /** The river's line from the bridge next to a place, for the tools; empty where there is none. */
+    public double[] riverLine(int x, int z) {
+        Gorges.Crossing crossing = crossing(x, z);
+        return crossing == null ? new double[0] : crossing.line();
+    }
+
+    /** The natural bridges around a place, for tests and tools. */
+    public List<BlockPos> bridgesNear(int x, int z, int range) {
+        List<BlockPos> found = new ArrayList<>();
+        for (int i = Math.floorDiv(x - range, Gorges.CELL); i <= Math.floorDiv(x + range, Gorges.CELL); i++) {
+            for (int j = Math.floorDiv(z - range, Gorges.CELL); j <= Math.floorDiv(z + range, Gorges.CELL); j++) {
+                Gorges.Crossing crossing = crossingIn(i, j);
+                if (!crossing.isEmpty()) {
+                    int atX = (int) Math.floor(crossing.line()[2]);
+                    int atZ = (int) Math.floor(crossing.line()[3]);
+                    found.add(new BlockPos(atX, (int) gorge(atX, atZ).top(), atZ));
+                }
+            }
+        }
+        return found;
+    }
+
+    private GlenNode whole(GlenNode node, GlenNode[] nodes) {
         if (node.whole) {
             return node;
         }
         GlenNode measured = measureGlen(node.x, node.z, 0);
-        glenNodes[(node.x >> 2 & 63) | (node.z >> 2 & 63) << 6] = measured;
+        nodes[(node.x >> 2 & 63) | (node.z >> 2 & 63) << 6] = measured;
         return measured;
     }
 
@@ -344,8 +533,8 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
             if (node.share < 1 || Math.abs(node.river) < 85 || Math.abs(node.river) > 240) {
                 continue;
             }
-            double downX = Math.abs(whole(glenNode(x - 20, z)).river) - Math.abs(whole(glenNode(x + 20, z)).river);
-            double downZ = Math.abs(whole(glenNode(x, z - 20)).river) - Math.abs(whole(glenNode(x, z + 20)).river);
+            double downX = Math.abs(whole(glenNode(x - 20, z), glenNodes).river) - Math.abs(whole(glenNode(x + 20, z), glenNodes).river);
+            double downZ = Math.abs(whole(glenNode(x, z - 20), glenNodes).river) - Math.abs(whole(glenNode(x, z + 20), glenNodes).river);
             double length = Math.hypot(downX, downZ);
             if (length > 8 && roomForTarn(x, z)) {
                 double ground = highlands.column(x, z, x + offsetX, z + offsetZ, 1, node.river, node.vanilla, null).top();

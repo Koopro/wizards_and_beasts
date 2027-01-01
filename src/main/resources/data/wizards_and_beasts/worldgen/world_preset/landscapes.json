@@ -13,7 +13,9 @@
           "sea_cliffs": "wizards_and_beasts:sea_cliffs",
           "rocky_isles": "wizards_and_beasts:rocky_isles",
           "highland_heath": "wizards_and_beasts:highland_heath",
-          "highland_pinewood": "wizards_and_beasts:highland_pinewood"
+          "highland_pinewood": "wizards_and_beasts:highland_pinewood",
+          "gorge": "wizards_and_beasts:gorge",
+          "gorge_woods": "wizards_and_beasts:gorge_woods"
         },
         "settings": "wizards_and_beasts:landscapes"
       }
