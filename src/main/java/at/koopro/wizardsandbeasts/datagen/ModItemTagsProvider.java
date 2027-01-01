@@ -8,6 +8,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagCopyingItemTagProvider;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
@@ -71,12 +72,39 @@ public class ModItemTagsProvider extends BlockTagCopyingItemTagProvider {
         copy(BlockTags.STANDING_SIGNS, ItemTags.SIGNS);
         copy(BlockTags.CEILING_HANGING_SIGNS, ItemTags.HANGING_SIGNS);
         copy(BlockTags.WOODEN_SHELVES, ItemTags.WOODEN_SHELVES);
+        copy(Tags.Blocks.OVERWORLD_NATURAL_LOGS, Tags.Items.OVERWORLD_NATURAL_LOGS);
+        copy(Tags.Blocks.NATURAL_WOODS, Tags.Items.NATURAL_WOODS);
+        copy(Tags.Blocks.STRIPPED_LOGS, Tags.Items.STRIPPED_LOGS);
+        copy(Tags.Blocks.STRIPPED_WOODS, Tags.Items.STRIPPED_WOODS);
+        copy(Tags.Blocks.FENCES_WOODEN, Tags.Items.FENCES_WOODEN);
+        copy(Tags.Blocks.FENCE_GATES_WOODEN, Tags.Items.FENCE_GATES_WOODEN);
         for (var boats : at.koopro.wizardsandbeasts.registry.WoodBoats.ALL) {
             tag(ItemTags.BOATS).add(boats.boatItem().get());
             tag(ItemTags.CHEST_BOATS).add(boats.chestBoatItem().get());
         }
 
+        addSharedTags();
         addModuleTags();
+    }
+
+    /**
+     * What other mods ask by the common {@code c:} names. Ingredients that carry magic (a phoenix's feather, a unicorn's
+     * hair) are left out on purpose: as a plain {@code c:feathers} they would end up in an arrow.
+     */
+    private void addSharedTags() {
+        tag(Tags.Items.DRINKS).add(ConsumableItemRegistry.BUTTERBEER.get(), ConsumableItemRegistry.FIREWHISKY.get());
+        tag(Tags.Items.DRINKS_JUICE).add(ConsumableItemRegistry.PUMPKIN_JUICE.get());
+        tag(Tags.Items.FOODS).add(ConsumableItemRegistry.CHOCOLATE_RASPBERRY_ICE_CREAM.get(),
+                ConsumableItemRegistry.STRAWBERRY_PEANUT_BUTTER_ICE_CREAM.get(),
+                ConsumableItemRegistry.ICE_CREAM_SUNDAE.get());
+        tag(Tags.Items.FOODS_CANDY).add(ConsumableItemRegistry.CHOCOLATE_FROG.get(),
+                ConsumableItemRegistry.BERTIE_BOTTS_EVERY_FLAVOUR_BEANS.get(),
+                ConsumableItemRegistry.DROOBLES_BEST_BLOWING_GUM.get(), ConsumableItemRegistry.FIZZING_WHIZZBEE.get(),
+                ConsumableItemRegistry.PEPPERMINT_TOAD.get(), ConsumableItemRegistry.BLOOD_LOLLIPOP.get());
+        tag(Tags.Items.FOODS_PIE).add(ConsumableItemRegistry.PUMPKIN_PASTY.get(), ConsumableItemRegistry.TREACLE_TART.get());
+        tag(Tags.Items.FOODS_FRUIT).add(ConsumableItemRegistry.DIRIGIBLE_PLUM.get());
+        tag(Tags.Items.SEEDS).add(ModBlocks.MANDRAKE_SEEDS.get());
+        tag(Tags.Items.HIDDEN_FROM_RECIPE_VIEWERS).add(WandItemRegistry.DEBUG_WAND.get());
     }
 
     /**
