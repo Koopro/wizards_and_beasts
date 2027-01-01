@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "wizards_and_beasts:block/lime_daub_slab"
+    },
+    "type=double": {
+      "model": "wizards_and_beasts:block/lime_daub"
+    },
+    "type=top": {
+      "model": "wizards_and_beasts:block/lime_daub_slab_top"
+    }
+  }
+}

@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.registry;
 
 import at.koopro.wizardsandbeasts.block.furniture.ArchBlock;
 import at.koopro.wizardsandbeasts.block.furniture.ColumnBlock;
+import at.koopro.wizardsandbeasts.block.furniture.CorbelBlock;
 import at.koopro.wizardsandbeasts.block.location.DiagonAlleyBlocks;
 import at.koopro.wizardsandbeasts.block.location.GringottsBlocks;
 import at.koopro.wizardsandbeasts.block.location.HogsmeadeBlocks;
@@ -13,8 +14,10 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -162,6 +165,78 @@ public final class ArchitectureBlocks {
         floor("walnut_parquet", "Walnut Parquet", LocationBlockHelper.wood(MapColor.COLOR_BROWN), true);
         roof("slate_roof_tiles", "Slate Roof Tiles", stone(MapColor.COLOR_BLUE));
         roof("verdigris_roof_tiles", "Verdigris Roof Tiles", stone(MapColor.WARPED_NYLIUM));
+    }
+
+    // -- Building palettes: what a street house is made of (documentation/design/world/BUILDING_PALETTES.md) --------------
+
+    private static BlockBehaviour.Properties plaster(MapColor color) {
+        return stone(color).strength(1.0f, 3.0f).sound(SoundType.CALCITE);
+    }
+
+    private static BlockBehaviour.Properties thatching() {
+        return LocationBlockHelper.wood(MapColor.COLOR_YELLOW).strength(0.6f).sound(SoundType.GRASS).ignitedByLava();
+    }
+
+    private static BlockBehaviour.Properties joinery(MapColor color) {
+        return LocationBlockHelper.wood(color).ignitedByLava();
+    }
+
+    private static Supplier<Block> woodCube(String id, String name, MapColor color) {
+        var entry = LocationBlockHelper.block(id, joinery(color));
+        add(new Piece(Shape.CUBE, entry.block(), entry.block(), name, true));
+        return entry.block();
+    }
+
+    private static void woodRoof(String id, String name, BlockBehaviour.Properties props) {
+        var set = LocationBlockHelper.withSlabStair(id, props);
+        add(new Piece(Shape.CUBE, set.base(), set.base(), name, true));
+        add(new Piece(Shape.SLAB, set.slab(), set.base(), name + " Slab", true));
+        add(new Piece(Shape.STAIRS, set.stairs(), set.base(), name + " Stairs", true));
+    }
+
+    static {
+        // Timber frame: oak over lime daub, a thatched or clay-tiled roof
+        variants("lime_daub", "Lime Daub", plaster(MapColor.SAND));
+        woodCube("framed_daub", "Timber-Framed Daub", MapColor.SAND);
+        woodCube("studded_daub", "Close-Studded Daub", MapColor.SAND);
+        woodCube("braced_daub_left", "Braced Daub (Falling Left to Right)", MapColor.SAND);
+        woodCube("braced_daub_right", "Braced Daub (Rising Left to Right)", MapColor.SAND);
+        woodCube("cross_braced_daub", "Cross-Braced Daub", MapColor.SAND);
+        woodCube("oak_wainscot", "Oak Wainscot", MapColor.COLOR_BROWN);
+        roof("clay_roof_tiles", "Clay Roof Tiles", stone(MapColor.TERRACOTTA_RED));
+        woodRoof("thatch", "Thatch", thatching());
+        floor("thatch_ridge", "Thatch Ridge", thatching(), true);
+
+        // Scottish stone: harling over rubble, dressed corners from the Hogsmeade family
+        variants("harling", "Harling", plaster(MapColor.COLOR_LIGHT_GRAY));
+        variants("granite_rubble", "Granite Rubble", stone(MapColor.STONE));
+
+        // London terrace: stock brick over a painted shopfront
+        variants("stock_brick", "London Stock Brick", stone(MapColor.TERRACOTTA_YELLOW));
+        woodCube("green_shopfront_panel", "Green Shopfront Panel", MapColor.COLOR_GREEN);
+        woodRoof("green_shopfront_cornice", "Green Shopfront Cornice", joinery(MapColor.COLOR_GREEN));
+        roof("stucco_cornice", "Stucco Cornice", plaster(MapColor.SAND));
+        woodCube("crimson_damask_wallpaper", "Crimson Damask Wallpaper", MapColor.COLOR_RED);
+        woodCube("bottle_damask_wallpaper", "Bottle Green Damask Wallpaper", MapColor.COLOR_GREEN);
+        floor("encaustic_floor", "Encaustic Tile Floor", stone(MapColor.TERRACOTTA_ORANGE), false);
+    }
+
+    /** Framed windows, panes like leaded glass: their models are hand-authored, so they register as furniture. */
+    public static final List<Supplier<IronBarsBlock>> WINDOWS = List.of(
+            window("casement_window", "Lattice Casement Window"),
+            window("stone_framed_window", "Stone-Framed Window"),
+            window("sash_window", "Sash Window"),
+            window("green_shop_window", "Green Shop Window"));
+    /** What carries a jetty, a sill or a shop cornice. */
+    public static final Supplier<CorbelBlock> OAK_CORBEL = FurnitureBlocks.block("oak_corbel", "Oak Corbel",
+            CorbelBlock::new, () -> joinery(MapColor.COLOR_BROWN).noOcclusion());
+    public static final Supplier<CorbelBlock> GRANITE_CORBEL = FurnitureBlocks.block("granite_corbel", "Granite Corbel",
+            CorbelBlock::new, () -> stoneFurniture(MapColor.STONE));
+    public static final Supplier<CorbelBlock> GREEN_SHOPFRONT_CORBEL = FurnitureBlocks.block("green_shopfront_corbel",
+            "Green Shopfront Corbel", CorbelBlock::new, () -> joinery(MapColor.COLOR_GREEN).noOcclusion());
+
+    private static Supplier<IronBarsBlock> window(String id, String name) {
+        return FurnitureBlocks.block(id, name, IronBarsBlock::new, FurnitureBlocks::glass);
     }
 
     // -- The Ministry underground: a ceiling that writes itself, and windows with weather of their own ---------------

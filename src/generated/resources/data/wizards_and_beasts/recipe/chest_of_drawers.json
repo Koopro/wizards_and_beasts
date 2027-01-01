@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:barrel",
+    "N": "minecraft:gold_nugget",
+    "P": "wizards_and_beasts:walnut_planks"
+  },
+  "pattern": [
+    "PPP",
+    "NBN",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:chest_of_drawers"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "wizards_and_beasts:block/furniture/green_shopfront_corbel"
+    },
+    "facing=east": {
+      "model": "wizards_and_beasts:block/furniture/green_shopfront_corbel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "wizards_and_beasts:block/furniture/green_shopfront_corbel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "wizards_and_beasts:block/furniture/green_shopfront_corbel",
+      "y": 270
+    }
+  }
+}

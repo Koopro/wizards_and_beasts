@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "wizards_and_beasts:block/thatch_ridge_slab"
+    },
+    "type=double": {
+      "model": "wizards_and_beasts:block/thatch_ridge"
+    },
+    "type=top": {
+      "model": "wizards_and_beasts:block/thatch_ridge_slab_top"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:campfire",
+    "M": "minecraft:copper_ingot",
+    "N": "minecraft:gold_nugget",
+    "S": "minecraft:slime_ball"
+  },
+  "pattern": [
+    "M M",
+    "MSM",
+    "NCN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:bubbling_pot_brass"
+  }
+}

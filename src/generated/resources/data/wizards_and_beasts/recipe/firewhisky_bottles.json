@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:glass_bottle",
+    "F": "wizards_and_beasts:firewhisky"
+  },
+  "pattern": [
+    "F",
+    "B",
+    "B"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:firewhisky_bottles"
+  }
+}

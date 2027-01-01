@@ -1,0 +1,21 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "minecraft:dark_oak_planks"
+  },
+  "pattern": [
+    "##",
+    "# "
+  ],
+  "result": {
+    "count": 4,
+    "id": "wizards_and_beasts:oak_corbel"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_knockturn_slate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "wizards_and_beasts:knockturn_slate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "wizards_and_beasts:knockturn_slate_slab"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_knockturn_slate"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "wizards_and_beasts:knockturn_slate_slab"
+    ]
+  }
+}

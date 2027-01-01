@@ -264,6 +264,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 FurnitureBlocks.TELEPHONE_BOX.get());
         FurnitureBlocks.FOUNTAIN.forEach(b -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(b.get()));
         ArchitectureBlocks.FAMILY_PIECES.forEach(b -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(b.get()));
+        tag(BlockTags.MINEABLE_WITH_AXE).add(ArchitectureBlocks.OAK_CORBEL.get(), ArchitectureBlocks.GREEN_SHOPFRONT_CORBEL.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ArchitectureBlocks.GRANITE_CORBEL.get());
         ArchitectureBlocks.BALUSTRADES.forEach(b -> tag(BlockTags.FENCES).add(b.get()));
         for (var f : at.koopro.wizardsandbeasts.registry.WoodFittings.WOODS) {
             tag(BlockTags.MINEABLE_WITH_AXE).add(f.door().get(), f.trapdoor().get(), f.fence().get(), f.gate().get(),

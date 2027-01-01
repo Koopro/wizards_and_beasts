@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "minecraft:honeycomb",
+    "R": "wizards_and_beasts:parchment"
+  },
+  "pattern": [
+    "H",
+    "R",
+    "R"
+  ],
+  "result": {
+    "count": 1,
+    "id": "wizards_and_beasts:scroll_pile_sealed"
+  }
+}

@@ -33,6 +33,7 @@ import at.koopro.wizardsandbeasts.block.location.LocationBlockHelper.VariantSet;
 import at.koopro.wizardsandbeasts.block.location.MinistryBlocks;
 import at.koopro.wizardsandbeasts.module.Module;
 import at.koopro.wizardsandbeasts.module.condition.ModuleEnabledCondition;
+import at.koopro.wizardsandbeasts.registry.ArchitectureBlocks;
 import at.koopro.wizardsandbeasts.registry.ModBlocks;
 import at.koopro.wizardsandbeasts.registry.WoodBoats;
 import at.koopro.wizardsandbeasts.registry.WoodFittings;
@@ -40,6 +41,7 @@ import at.koopro.wizardsandbeasts.registry.WoodSet;
 import at.koopro.wizardsandbeasts.currency.vault.CurrencyHelper;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import at.koopro.wizardsandbeasts.registry.ConsumableItemRegistry;
@@ -83,6 +85,7 @@ public class ModRecipeProvider extends RecipeProvider {
         generateConsumableRecipes();
         structureSink = output.withConditions(new ModuleEnabledCondition(Module.STRUCTURES));
         generateLocationBlockRecipes();
+        generateArchitectureRecipes();
     }
 
     private void generateWoodRecipes(WoodSet woodSet) {
@@ -304,7 +307,7 @@ public class ModRecipeProvider extends RecipeProvider {
         craftStairSet(MinistryBlocks.MINISTRY_DARK_TILE);
         alt2x2(MinistryBlocks.MINISTRY_FLOOR_TILE.base().get(), 4, Items.QUARTZ_BLOCK, Items.DIORITE);
         craftSlabSet(MinistryBlocks.MINISTRY_FLOOR_TILE);
-        boxFrom(MinistryBlocks.MINISTRY_WALL_PANEL.block().get(), Items.POLISHED_DEEPSLATE);
+        tinted(MinistryBlocks.MINISTRY_WALL_PANEL.block().get(), 8, Items.GOLD_NUGGET, Items.POLISHED_DEEPSLATE);
 
         // ── Hogwarts Castle ──
         tinted(HogwartsBlocks.HOGWARTS_STONE.base().get(), 8, Items.COBBLESTONE, Items.STONE);
@@ -319,7 +322,13 @@ public class ModRecipeProvider extends RecipeProvider {
         stonecut(HogwartsBlocks.HOGWARTS_STONE_PILLAR.block().get(), 1, HogwartsBlocks.HOGWARTS_STONE.base().get());
         alt2x2(HogwartsBlocks.HOGWARTS_DARK_STONE.base().get(), 4, Items.DEEPSLATE, HogwartsBlocks.HOGWARTS_STONE.base().get());
         craftVariants(HogwartsBlocks.HOGWARTS_DARK_STONE);
-        boxFrom(HogwartsBlocks.HOGWARTS_FLAGSTONE.base().get(), HogwartsBlocks.HOGWARTS_STONE.base().get());
+        // Thin slabs laid in a square: the same square of full stone is already the stone bricks.
+        ShapedRecipeBuilder.shaped(items(), RecipeCategory.BUILDING_BLOCKS, HogwartsBlocks.HOGWARTS_FLAGSTONE.base().get(), 2)
+                .pattern("##")
+                .pattern("##")
+                .define('#', HogwartsBlocks.HOGWARTS_STONE.slab().get())
+                .unlockedBy("has_hogwarts_stone_slab", has(HogwartsBlocks.HOGWARTS_STONE.slab().get()))
+                .save(structureSink);
         craftSlabSet(HogwartsBlocks.HOGWARTS_FLAGSTONE);
         alt2x2(HogwartsBlocks.HOGWARTS_FLOOR_TILE.base().get(), 4, Items.QUARTZ_BLOCK, HogwartsBlocks.HOGWARTS_STONE.base().get());
         craftSlabSet(HogwartsBlocks.HOGWARTS_FLOOR_TILE);
@@ -358,7 +367,7 @@ public class ModRecipeProvider extends RecipeProvider {
         craftVariants(HogsmeadeBlocks.HOGSMEADE_WORN_STONE);
         combine(HogsmeadeBlocks.THREE_BROOMSTICKS_TIMBER.base().get(), 1, Items.DARK_OAK_LOG, Items.IRON_NUGGET);
         craftStairSet(HogsmeadeBlocks.THREE_BROOMSTICKS_TIMBER);
-        boxFrom(HogsmeadeBlocks.THREE_BROOMSTICKS_PLANKS.base().get(), Items.DARK_OAK_PLANKS);
+        tinted(HogsmeadeBlocks.THREE_BROOMSTICKS_PLANKS.base().get(), 8, Items.CHARCOAL, Items.DARK_OAK_PLANKS);
         craftStairSet(HogsmeadeBlocks.THREE_BROOMSTICKS_PLANKS);
         tinted(HogsmeadeBlocks.HONEYDUKES_PASTEL_PINK.base().get(), 8, Items.PINK_DYE, Items.QUARTZ_BLOCK);
         craftStairSet(HogsmeadeBlocks.HONEYDUKES_PASTEL_PINK);
@@ -389,6 +398,236 @@ public class ModRecipeProvider extends RecipeProvider {
         craftVariants(GringottsBlocks.GRINGOTTS_GOBLIN_STONEWORK);
         alt2x2(GringottsBlocks.GRINGOTTS_COUNTING_FLOOR.base().get(), 4, GringottsBlocks.GRINGOTTS_WHITE_MARBLE.base().get(), Items.GOLD_INGOT);
         craftSlabSet(GringottsBlocks.GRINGOTTS_COUNTING_FLOOR);
+    }
+
+    // ─── Architecture: the ruins, Knockturn, the fills, the floors and the roofs ────────────────
+    // Cubes and pillars are named here; every slab, stairs and wall follows from its own base.
+
+    private void generateArchitectureRecipes() {
+        // ── Ancient ruins ──
+        alt2x2(arch("ancient_runestone"), 4, Items.TUFF, Items.STONE);
+        cutFrom("ancient_runestone_bricks", arch("ancient_runestone"));
+        smelt(arch("ancient_cracked_runestone_bricks"), arch("ancient_runestone_bricks"));
+        mossy(arch("ancient_mossy_runestone_bricks"), arch("ancient_runestone_bricks"), Items.VINE);
+        carvedFrom("ancient_carved_runestone", arch("ancient_runestone_bricks_slab"), arch("ancient_runestone_bricks"));
+        alt2x2(arch("ancient_runic_floor"), 4, arch("ancient_runestone_bricks"), Items.LAPIS_LAZULI);
+
+        // ── Knockturn Alley ──
+        tinted(arch("knockturn_slate"), 8, Items.COAL, Items.DEEPSLATE);
+        cutFrom("knockturn_polished_slate", arch("knockturn_slate"));
+        cutFrom("knockturn_slate_bricks", arch("knockturn_polished_slate"));
+        cutFrom("knockturn_slate_tiles", arch("knockturn_slate_bricks"));
+        carvedFrom("knockturn_carved_slate", arch("knockturn_slate_bricks_slab"), arch("knockturn_slate_bricks"));
+
+        // ── The old families' carved blocks ──
+        carvedFrom("hogwarts_chiseled_stone_bricks", arch("hogwarts_stone_bricks_slab"), arch("hogwarts_stone_bricks"));
+        carvedFrom("hogsmeade_chiseled_stone_bricks", arch("hogsmeade_stone_bricks_slab"), arch("hogsmeade_stone_bricks"));
+        carvedFrom("ministry_chiseled_black_marble", arch("ministry_black_marble_slab"), arch("ministry_black_marble"));
+        carvedFrom("gringotts_chiseled_white_marble", arch("gringotts_white_marble_slab"), arch("gringotts_white_marble"));
+
+        // ── Floors and roofs ──
+        alt2x2(arch("ministry_checkered_marble"), 4, arch("ministry_black_marble"), Items.QUARTZ_BLOCK);
+        alt2x2(arch("gilt_mosaic_floor"), 4, arch("gringotts_pale_marble"), Items.GOLD_NUGGET);
+        tinted(arch("walnut_parquet"), 8, Items.HONEYCOMB, ModBlocks.WALNUT.planks().get());
+        alt2x2(arch("slate_roof_tiles"), 4, Items.COBBLED_DEEPSLATE, Items.ANDESITE);
+        alt2x2(arch("verdigris_roof_tiles"), 4, Items.COBBLED_DEEPSLATE, Items.COPPER_INGOT);
+
+        // ── The Ministry underground ──
+        tinted(arch("ministry_bottle_glaze"), 8, Items.GREEN_DYE, Items.BRICKS);
+        tinted(arch("ministry_jade_glaze"), 8, Items.CYAN_DYE, Items.BRICKS);
+        tinted(arch("ministry_oxblood_glaze"), 8, Items.RED_DYE, Items.BRICKS);
+        cutFrom("ministry_court_paving", arch("ministry_dark_tile"));
+        tinted(arch("ministry_peacock_ceiling"), 8, Items.GLOWSTONE_DUST, Items.CYAN_TERRACOTTA);
+        tinted(arch("ministry_court_window"), 8, Items.COPPER_INGOT, Items.GLASS);
+        tinted(arch("ministry_office_window"), 8, Items.GLOWSTONE_DUST, Items.GLASS);
+        tinted(arch("ministry_sunny_window"), 8, Items.SUNFLOWER, Items.GLASS);
+        tinted(arch("ministry_rainy_window"), 8, Items.PRISMARINE_SHARD, Items.GLASS);
+
+        generateBuildingPaletteRecipes();
+        generateFurnitureRecipes();
+
+        for (ArchitectureBlocks.Piece piece : ArchitectureBlocks.PIECES) {
+            shapeFromBase(piece);
+        }
+
+        familyPieces("hogwarts_gothic_arch", "hogwarts_stone", "hogwarts_stone");
+        familyPillar("ministry_marble", "ministry_black_marble");
+        familyPillar("gringotts_marble", "gringotts_white_marble");
+        familyPillar("diagon_brick", "diagon_brick");
+        familyPillar("hogsmeade_stone", "hogsmeade_stone");
+        familyPillar("ancient_runestone", "ancient_runestone");
+        familyPillar("knockturn_slate", "knockturn_slate");
+        for (String id : List.of("hogsmeade_stone", "diagon_brick", "ancient_runestone", "knockturn_slate",
+                "gringotts_pale_marble")) {
+            pillarFrom(arch(id + "_pillar"), arch(id));
+            stonecut(arch(id + "_pillar"), 1, arch(id));
+        }
+    }
+
+    /** The three street-house palettes: cheap materials in eights, so a whole house is a day's gathering. */
+    private void generateBuildingPaletteRecipes() {
+        // ── Timber frame ──
+        tinted(arch("lime_daub"), 8, Items.BONE_MEAL, Items.PACKED_MUD);
+        tinted(arch("framed_daub"), 8, Items.DARK_OAK_LOG, arch("lime_daub"));
+        for (String id : List.of("studded_daub", "braced_daub_left", "braced_daub_right", "cross_braced_daub")) {
+            stonecut(arch(id), 1, arch("framed_daub"));
+        }
+        tinted(arch("oak_wainscot"), 8, Items.STICK, Items.DARK_OAK_PLANKS);
+        alt2x2(arch("clay_roof_tiles"), 4, Items.BRICKS, Items.CLAY);
+        alt2x2(arch("thatch"), 4, Items.HAY_BLOCK, Items.STRING);
+        tinted(arch("thatch_ridge"), 8, Items.STICK, arch("thatch"));
+        windowFrom("casement_window", Items.DARK_OAK_PLANKS);
+        corbelFrom("oak_corbel", Items.DARK_OAK_PLANKS);
+
+        // ── Scottish stone ──
+        tinted(arch("harling"), 8, Items.BONE_MEAL, Items.GRAVEL);
+        alt2x2(arch("granite_rubble"), 4, Items.COBBLESTONE, Items.ANDESITE);
+        windowFrom("stone_framed_window", arch("granite_rubble"));
+        corbelFrom("granite_corbel", arch("granite_rubble"));
+
+        // ── London terrace ──
+        alt2x2(arch("stock_brick"), 4, Items.BRICKS, Items.SAND);
+        tinted(arch("green_shopfront_panel"), 8, Items.STICK, arch("diagon_painted_wood_green"));
+        boxFrom(arch("green_shopfront_cornice"), arch("green_shopfront_panel"));
+        alt2x2(arch("stucco_cornice"), 4, Items.SMOOTH_SANDSTONE, Items.BONE_MEAL);
+        papered("crimson_damask_wallpaper", Items.RED_DYE);
+        papered("bottle_damask_wallpaper", Items.GREEN_DYE);
+        alt2x2(arch("encaustic_floor"), 4, Items.TERRACOTTA, Items.BLACK_TERRACOTTA);
+        windowFrom("sash_window", Items.BIRCH_PLANKS);
+        windowFrom("green_shop_window", arch("green_shopfront_panel"));
+        corbelFrom("green_shopfront_corbel", arch("green_shopfront_panel"));
+    }
+
+    private void generateFurnitureRecipes() {
+        for (FurnitureRecipes.Shaped recipe : FurnitureRecipes.ALL) {
+            ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(items(), RecipeCategory.DECORATIONS,
+                    item("wb:" + recipe.id()), recipe.count());
+            recipe.rows().forEach(builder::pattern);
+            for (String key : recipe.keys()) {
+                Item ingredient = item(key.substring(2));
+                builder.define(key.charAt(0), ingredient).unlockedBy("has_" + path(ingredient), has(ingredient));
+            }
+            builder.save(structureSink);
+        }
+    }
+
+    /** An item by id, {@code wb:} for ours; a misspelt id stops datagen. */
+    private static Item item(String id) {
+        Identifier key = id.startsWith("wb:")
+                ? Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, id.substring(3))
+                : Identifier.withDefaultNamespace(id);
+        return BuiltInRegistries.ITEM.getOptional(key)
+                .orElseThrow(() -> new IllegalArgumentException("No item " + key));
+    }
+
+    /** Six framed panes: four of the frame's material beside two glass. */
+    private void windowFrom(String id, ItemLike frame) {
+        ShapedRecipeBuilder.shaped(items(), RecipeCategory.DECORATIONS, arch(id), 6)
+                .pattern("FGF")
+                .pattern("FGF")
+                .define('F', frame)
+                .define('G', Items.GLASS)
+                .unlockedBy("has_glass", has(Items.GLASS))
+                .save(structureSink);
+    }
+
+    /** Paper hung on boards, in one colour. */
+    private void papered(String id, ItemLike dye) {
+        ShapedRecipeBuilder.shaped(items(), RecipeCategory.BUILDING_BLOCKS, arch(id), 6)
+                .pattern("PPP")
+                .pattern("#D#")
+                .pattern("###")
+                .define('P', Items.PAPER)
+                .define('#', Items.OAK_PLANKS)
+                .define('D', dye)
+                .unlockedBy("has_paper", has(Items.PAPER))
+                .save(structureSink);
+    }
+
+    /** A bracket's own outline, upside down stairs: wide at the top, narrow at the wall. */
+    private void corbelFrom(String id, ItemLike from) {
+        ShapedRecipeBuilder.shaped(items(), RecipeCategory.DECORATIONS, arch(id), 4)
+                .pattern("##")
+                .pattern("# ")
+                .define('#', from)
+                .unlockedBy("has_" + path(from), has(from))
+                .save(structureSink);
+    }
+
+    /** A registered block of ours by id; a misspelt id stops datagen instead of writing a recipe for air. */
+    private static Block arch(String id) {
+        return BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, id))
+                .orElseThrow(() -> new IllegalArgumentException("No block " + id));
+    }
+
+    private void shapeFromBase(ArchitectureBlocks.Piece piece) {
+        Block block = piece.block().get();
+        Block base = piece.base().get();
+        switch (piece.shape()) {
+            case SLAB -> slabFrom(block, base);
+            case STAIRS -> stairBuilder(block, Ingredient.of(base)).unlockedBy("has_" + path(base), has(base))
+                    .save(structureSink);
+            case WALL -> wallShaped(block, base);
+            case CUBE, PILLAR -> {
+                return;
+            }
+        }
+        if (!piece.wood()) {
+            stonecut(block, piece.shape() == ArchitectureBlocks.Shape.SLAB ? 2 : 1, base);
+        }
+    }
+
+    /** The next cut of a stone: 2x2 at the table, one for one at the stonecutter. */
+    private void cutFrom(String id, Block from) {
+        boxFrom(arch(id), from);
+        stonecut(arch(id), 1, from);
+    }
+
+    /** Vanilla's chiseled shape, two slabs stacked, or one block at the stonecutter. */
+    private void carvedFrom(String id, Block slab, Block base) {
+        ShapedRecipeBuilder.shaped(items(), RecipeCategory.BUILDING_BLOCKS, arch(id))
+                .pattern("#")
+                .pattern("#")
+                .define('#', slab)
+                .unlockedBy("has_" + path(slab), has(slab))
+                .save(structureSink);
+        stonecut(arch(id), 1, base);
+    }
+
+    private void familyPillar(String family, String base) {
+        familyPieces(family + "_gothic_arch", family, base);
+    }
+
+    /** A family's arch, column and balustrade, from its stone and its pillar. */
+    private void familyPieces(String archId, String family, String baseId) {
+        Block base = arch(baseId);
+        Block pillar = arch(baseId + "_pillar");
+        Block archBlock = arch(archId);
+        Block column = arch(family + "_column");
+        Block balustrade = arch(family + "_balustrade");
+        ShapedRecipeBuilder.shaped(items(), RecipeCategory.BUILDING_BLOCKS, archBlock, 5)
+                .pattern("###")
+                .pattern("# #")
+                .define('#', base)
+                .unlockedBy("has_" + path(base), has(base))
+                .save(structureSink);
+        ShapedRecipeBuilder.shaped(items(), RecipeCategory.BUILDING_BLOCKS, column, 3)
+                .pattern("#")
+                .pattern("#")
+                .pattern("#")
+                .define('#', pillar)
+                .unlockedBy("has_" + path(pillar), has(pillar))
+                .save(structureSink);
+        ShapedRecipeBuilder.shaped(items(), RecipeCategory.BUILDING_BLOCKS, balustrade, 6)
+                .pattern("#P#")
+                .pattern("#P#")
+                .define('#', base)
+                .define('P', pillar)
+                .unlockedBy("has_" + path(base), has(base))
+                .save(structureSink);
+        stonecut(archBlock, 1, base);
+        stonecut(column, 1, base);
+        stonecut(balustrade, 1, base);
     }
 
     // --- crafting/stonecutter helpers for the variant records ---

@@ -7,11 +7,11 @@
   ],
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_hogwarts_stone": {
+    "has_hogwarts_stone_slab": {
       "conditions": {
         "items": [
           {
-            "items": "wizards_and_beasts:hogwarts_stone"
+            "items": "wizards_and_beasts:hogwarts_stone_slab"
           }
         ]
       },
@@ -27,7 +27,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_hogwarts_stone"
+      "has_hogwarts_stone_slab"
     ]
   ],
   "rewards": {

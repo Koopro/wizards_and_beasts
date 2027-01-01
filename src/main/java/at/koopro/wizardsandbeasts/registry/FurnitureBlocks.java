@@ -110,7 +110,7 @@ public final class FurnitureBlocks {
                 .ignitedByLava().noOcclusion();
     }
 
-    private static BlockBehaviour.Properties glass() {
+    static BlockBehaviour.Properties glass() {
         return BlockBehaviour.Properties.of().strength(0.3f).sound(SoundType.GLASS).noOcclusion()
                 .isValidSpawn(Blocks::never).isRedstoneConductor((state, level, pos) -> false)
                 .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false);
