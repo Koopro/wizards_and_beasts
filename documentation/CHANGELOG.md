@@ -18,6 +18,19 @@ All notable changes to this project are documented in this file.
 - **Fixed:** a cauldron that waits for another heat says which, and a burner turned up all the way says how to turn it down.
 - **Fixed:** the stairs to the beds in the Leaky Cauldron had a chair in front of them and no top step, and an armchair closed the gallery; in new pubs the way is free.
 - **Changed:** the field study step says how long, from how near and where to look for a first creature.
+- **Fixed:** shopkeepers no longer climb onto their counter and stick there when they open in the morning; Mr Borgin, whose counter has no gap, Apparates behind it.
+- **Fixed:** sneak sinks a broom, as the handbook says, and sets you down near the ground. It used to throw you off at any height.
+- **Fixed:** a beginner's Alohomora opens wooden doors, gates and trapdoors, so the spell can be practised at all. Iron still asks for mastery.
+- **Fixed:** a wand used on a duelling dummy at arm's length casts at it; the dummy takes the wand only when you crouch.
+- **Changed:** the examination sheet says why a written section has no questions, and the planner says what the written paper asks about.
+- **Changed:** a Quidditch player's next rank says where time trials are flown.
+- **Changed:** Diagon Alley says so when it does not let you build or break.
+- **Fixed:** the basilisk of the Chamber no longer suffocates between the pillars of its own hall.
+- **Changed:** the basilisk of the Chamber takes five seconds to uncoil before it bites or looks at anybody.
+- **Changed:** no monsters spawn on the roofs of Hogsmeade or at the Leaky Cauldron any more; they can still walk in.
+- **Changed:** a creeper no longer breaks the walls of the Leaky Cauldron or Hogsmeade, and innkeepers vanish monsters that get in.
+- **Changed:** the chart to Hogsmeade says how far it is and which way.
+- **Fixed:** what does not fit into a full pack is laid at your feet. Bought goods used to fly over the counter.
 - **Fixed:** the mortar, the knife and the dagger name what they prepared; they said "Crushed Air".
 - **Changed:** innkeepers pull a door that was left open shut after dark, so that nothing walks in on sleeping guests.
 - **Fixed:** long titles of notices wrap instead of being cut off.

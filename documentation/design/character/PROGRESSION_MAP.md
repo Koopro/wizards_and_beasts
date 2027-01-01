@@ -406,6 +406,28 @@ another heat did not say which. The field study did not say how long, from how n
 left open and met the player at the respawn bed, so innkeepers now shut it after dark. The way to the inn's beds was blocked by
 furniture (`DiagonAlleyTemplateTest.aGuestCanWalkUpToTheBeds`); inns that already stand keep their old furniture.
 
-**Still open.** The path was walked to its end in five in-game days. The examination, a career, Hogsmeade and the Chamber were not
-played in this pass. A creature that is already inside the inn is not driven out. The practice step asks for 50 casts of one spell
+**Second walk: desk, broom and Hogsmeade.** A full pack threw bought goods over the counter; they now lie at the customer's feet
+(`InventoryHandover`). Sneaking on a broom threw the rider off at any height although the hint promised a descent; it now sinks and
+sets down near the ground (`BroomEntity.holdTheRiderAloft`). The chart to Hogsmeade, which can lie over 4000 blocks off, says how far
+and which way. A creeper blew open the front of the Leaky Cauldron, the only way into Diagon Alley, and monsters stood inside: blasts
+no player set off now spare the places in the structure tag `spared_by_blasts`, and an innkeeper vanishes monsters under their roof.
+Inns already damaged are not repaired. Skeletons spawned on the dark roofs of Hogsmeade and shot into the street, 4500 blocks
+from the last bed: no monsters spawn in the village or at the inn any more (`spawn_overrides`), in existing worlds too.
+
+**The Chamber, the examination and a career.** The basilisk killed a player within a second of waking; it now uncoils for five
+seconds first, and no longer suffocates between its own pillars ([CHAMBER_OF_SECRETS.md](../world/CHAMBER_OF_SECRETS.md)).
+**Alohomora could not be practised at all:** a beginner opened no wooden door, and only opened doors count towards the fifty casts
+that end being a beginner. Wood now gives way to everybody, iron still asks for mastery. The duelling dummy took the wand out of the
+hand of a caster standing close; it takes it only from a crouching player now. The O.W.L.s were sat on day 9 (Charms E, all else
+failed): the written paper asks only about tomes studied and constellations charted, and a section without questions now says so. Of
+thirteen careers, Quidditch Player and Journalist take anybody who has sat the O.W.L.s. The next rank of the first asks for time trials,
+which only a broommaker villager at a Broom Rack lays out; the planner now says so (`career…activity.<name>.where`, for any activity
+whose name does not say where it is done).
+
+**Hogsmeade by day.** Mr Flume of Honeydukes opened his shop and then stood on his counter all day: scales fill only part of a
+block, so a path led up the step and along the counter top (`ShopkeeperNavigation`). Mr Borgin's counter runs from wall to wall and
+no path led behind it; a keeper whose way is barred now Apparates (`SettlementPostBlockEntity.toTheirPlace`).
+
+**Still open.** The path was walked to its end in five in-game days. The fight with the basilisk was not
+played to its end. The practice step asks for 50 casts of one spell
 with at most 40 counted a day, which by itself is repetition; whether to loosen it is a balance decision.
