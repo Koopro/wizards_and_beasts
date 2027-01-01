@@ -148,6 +148,7 @@ final class ShopHoursTests {
         BlockState door = level.getBlockState(room.front());
         keeper.snapTo(Vec3.atBottomCenterOf(ShopRoom.outside(room.front(), door)));
         keeper.setOnGround(true);
+        keeper.getNavigation().setRequiredPathLength(SettlementNpcEntity.PATH_LENGTH); // as on any errand
         if (!reaches(keeper, post.getBlockPos().above())) {
             faults.add("cannot get from the street " + ShopRoom.outside(room.front(), door).toShortString() + " to the counter "
                     + post.getBlockPos().above().toShortString() + ", only " + end(keeper, post.getBlockPos().above()));

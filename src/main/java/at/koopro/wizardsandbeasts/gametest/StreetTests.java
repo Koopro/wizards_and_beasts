@@ -295,6 +295,8 @@ final class StreetTests {
         WizardTestSupport.atEnd(helper, NifflerHunt::stop);
         NifflerHunt hunt = NifflerHunt.begin(level, corner.offset(2, 0, 4),
                 List.of(BoundingBox.fromCorners(corner.offset(2, 0, 2), corner.offset(25, 0, 6))));
+        check(helper, level.getEntitiesOfClass(at.koopro.wizardsandbeasts.entity.niffler.BabyNifflerEntity.class,
+                hunt.niffler().getBoundingBox().inflate(6.0)).isEmpty(), () -> "it brought a litter, which the street would keep");
         ItemEntity[] gold = new ItemEntity[1];
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(hunt.niffler().isHoarding() && hunt.niffler().distanceToSqr(purse) < 9.0,
@@ -311,7 +313,9 @@ final class StreetTests {
                     check(helper, hunt.niffler().isRemoved(), () -> "it got away from over its loot");
                     check(helper, level.getEntitiesOfClass(ItemEntity.class, new AABB(hunt.niffler().blockPosition()).inflate(4.0)).stream()
                             .anyMatch(item -> item.getItem().is(Items.GOLD_INGOT)) || player.getInventory().contains(new ItemStack(Items.GOLD_INGOT)),
-                            () -> "the gold it took is gone with it");
+                            () -> "the gold it took is gone with it; taken by " + gold[0].getRemovalReason() + " at " + gold[0].position()
+                                    + ", Niffler at " + hunt.niffler().position() + ", player at " + player.position()
+                                    + ", near: " + level.getEntities((Entity) null, new AABB(gold[0].blockPosition()).inflate(12.0)));
                 })
                 .thenWaitUntil(() -> helper.assertTrue(player.getInventory().countItem(
                         at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry.GALLEON.get()) == 5, "the goblin has not paid"))

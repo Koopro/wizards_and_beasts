@@ -222,6 +222,7 @@ public final class NifflerHunt {
             super(ModEntities.NIFFLER.get(), level);
             this.hunt = hunt;
             setInvulnerable(true);
+            markGrownFromBaby(); // comes alone: a wild one's litter would be saved with the street
             goalSelector.addGoal(1, new FloatGoal(this));
             goalSelector.addGoal(2, new Gloat());
             goalSelector.addGoal(3, new NifflerSeekShinyItemGoal(this));
@@ -425,7 +426,8 @@ public final class NifflerHunt {
                             say(to, "paid");
                             triggerAnim(ACTION_CONTROLLER, "bow");
                             ItemStack reward = new ItemStack(CurrencyItemRegistry.GALLEON.get(), REWARD);
-                            if (!to.getInventory().add(reward)) {
+                            to.getInventory().add(reward);
+                            if (!reward.isEmpty()) { // what did not fit, all of it or some
                                 to.drop(reward, false);
                             }
                         }

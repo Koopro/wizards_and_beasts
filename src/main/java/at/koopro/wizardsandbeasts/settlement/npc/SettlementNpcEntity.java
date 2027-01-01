@@ -125,14 +125,14 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
     private long attendUntil;
     private long nodUntil;
     /** From the street round the shelves and the counter's end is further than the 16 blocks a mob looks by itself. */
-    private static final float PATH_LENGTH = 40.0f;
+    public static final float PATH_LENGTH = 40.0f;
+    private static final float STROLL_LENGTH = 16.0f;
 
     public SettlementNpcEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
         if (getNavigation() instanceof GroundPathNavigation ground) {
             ground.setCanOpenDoors(true);
-            ground.setRequiredPathLength(PATH_LENGTH);
         }
     }
 
@@ -254,6 +254,7 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         gaze = null;
         gazeAt = null;
         getNavigation().stop();
+        getNavigation().setRequiredPathLength(PATH_LENGTH);
     }
 
     /** Whether they are on their way somewhere. */
@@ -266,6 +267,7 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         way.clear();
         arrival = null;
         getNavigation().stop();
+        getNavigation().setRequiredPathLength(STROLL_LENGTH);
     }
 
     private void arrive(boolean there) {
