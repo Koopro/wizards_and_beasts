@@ -14,6 +14,11 @@ All notable changes to this project are documented in this file.
 - **Changed:** the portraits are redrawn. One that is knocked down drops as itself, not as a blank painting.
 - **Fixed:** walls of the Hogwarts, Hogsmeade, Diagon, Gringotts and Ministry stones join each other.
 
+### Gorges (2027-01-01, prototype)
+
+- **Added:** in the world type Wizarding Landscapes, deep gorges with overhanging walls, natural bridges and a ledge down to the
+  river, and the biomes Gorge and Gorge Woods.
+
 ### A world that goes on without you (2027-01-01)
 
 - **Added:** shops keep hours. The keeper comes in the morning, sees the last customer out in the evening, puts the lamps out, locks up

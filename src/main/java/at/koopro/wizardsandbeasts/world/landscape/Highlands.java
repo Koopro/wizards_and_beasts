@@ -30,7 +30,11 @@ final class Highlands {
 
     /** Whose land it is before climate and coast have their say: wide regions with ragged borders. */
     static double region(double noiseX, double noiseZ) {
-        return smooth(-0.12, 0.04, at(noiseX / 1150 + 31, noiseZ / 1150) + 0.22 * at(noiseX / 260, noiseZ / 260 + 7));
+        return smooth(-0.12, 0.04, lie(noiseX, noiseZ));
+    }
+
+    static double lie(double noiseX, double noiseZ) {
+        return at(noiseX / 1150 + 31, noiseZ / 1150) + 0.22 * at(noiseX / 260, noiseZ / 260 + 7);
     }
 
     /** Half the width of the water: a river here, a loch there. */
