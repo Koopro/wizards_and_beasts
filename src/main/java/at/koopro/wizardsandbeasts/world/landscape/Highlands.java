@@ -42,7 +42,7 @@ final class Highlands {
         return 7 + 34 * smooth(-0.08, 0.3, at(noiseX / 310, noiseZ / 310 + 19)) + 4 * at(noiseX / 33, noiseZ / 33);
     }
 
-    private static double fold(double x, double z) {
+    static double fold(double x, double z) {
         double off = at(x, z);
         // Rounded at the crest, or the ridges would end in needles.
         return clamp(1.15 - 2.4 * Math.sqrt(off * off + 0.006), 0, 1);

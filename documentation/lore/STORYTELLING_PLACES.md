@@ -1,7 +1,7 @@
 # Storytelling places
 
-> **Status:** Reference · last changed 2027-01-01. PARTIALLY IMPLEMENTED on `test/storytelling-loop`; the looks wait
-> for the owner's verdict.
+> **Status:** Reference · last changed 2027-01-01. IMPLEMENTED; the owner approved the looks. Open points
+> are under Known gaps.
 
 Places that tell what happened in them without a quest window. Nothing points at them, nothing counts them, and every
 one can be understood by looking. Two spells read further: **Aparecium** shows what was written in invisible ink, and

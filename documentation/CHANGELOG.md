@@ -6,12 +6,17 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
-### Places that tell a story (2027-01-01, prototype)
+### Places that tell a story (2027-01-01)
 
 - **Added:** the Potters' cottage in Godric's Hollow, once per world, and four places somebody left behind: a werewolf's cottage, a
   house shut up in the middle of supper, a farm with a room too few, and a magizoologist's camp. No quest leads there or explains them.
 - **Added:** Aparecium can be learnt from the grade 2 book. It shows invisible ink on walls and hidden pages in books.
 - **Added:** Appare Vestigium also shows, in gold dust, who was at such a place long ago and where they went.
+
+### Underground lakes (2027-01-01, prototype)
+
+- **Added:** in the world type Wizarding Landscapes, great dark halls with a lake and an island under wooded hills, entered by boat
+  from a cove, on foot through a passage or by broom through a light shaft, and the biome Underground Lake. Inferi appear there.
 
 ### Living portraits and moving staircases (2027-01-01, prototype)
 
@@ -20,6 +25,11 @@ All notable changes to this project are documented in this file.
 - **Added:** the Staircase Pivot. Stairs that start beside it swing to another landing and carry whoever is on them.
 - **Changed:** the portraits are redrawn. One that is knocked down drops as itself, not as a blank painting.
 - **Fixed:** walls of the Hogwarts, Hogsmeade, Diagon, Gringotts and Ministry stones join each other.
+
+### Mountain cauldrons (2027-01-01, prototype)
+
+- **Added:** in the world type Wizarding Landscapes, rare rings of snowy peaks around a hidden valley with a lake, entered on foot
+  through a cleft and over a rock fall, and the biomes Cauldron Mountain and Hidden Valley.
 
 ### Ancient forest (2027-01-01, prototype)
 

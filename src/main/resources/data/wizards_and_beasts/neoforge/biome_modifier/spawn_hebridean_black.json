@@ -2,6 +2,7 @@
   "type": "neoforge:add_spawns",
   "biomes": [
     "minecraft:windswept_hills",
+    "wizards_and_beasts:cauldron_mountain",
     "wizards_and_beasts:sea_cliffs",
     "wizards_and_beasts:highland_heath",
     "wizards_and_beasts:highland_pinewood",

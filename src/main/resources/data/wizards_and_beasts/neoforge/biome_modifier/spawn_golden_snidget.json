@@ -1,5 +1,5 @@
 {
   "type": "neoforge:add_spawns",
-  "biomes": [ "minecraft:flower_forest", "minecraft:meadow" ],
+  "biomes": [ "minecraft:flower_forest", "minecraft:meadow", "wizards_and_beasts:hidden_valley" ],
   "spawners": { "type": "wizards_and_beasts:golden_snidget", "weight": 1, "minCount": 1, "maxCount": 1 }
 }

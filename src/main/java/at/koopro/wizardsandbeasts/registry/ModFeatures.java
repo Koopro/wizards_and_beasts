@@ -8,6 +8,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.world.landscape.GiantTreeFeature;
+import at.koopro.wizardsandbeasts.world.landscape.ShaftFallFeature;
 import at.koopro.wizardsandbeasts.world.tree.ElderTreeFeature;
 import at.koopro.wizardsandbeasts.world.tree.HollyTreeFeature;
 import at.koopro.wizardsandbeasts.world.tree.RowanTreeFeature;
@@ -32,6 +33,10 @@ public class ModFeatures {
 
     public static final DeferredHolder<Feature<?>, GiantTreeFeature> ANCIENT_GIANTS =
             FEATURES.register("ancient_giants", GiantTreeFeature::new);
+
+    /** The waterfall in the light shaft of an underground lake. */
+    public static final DeferredHolder<Feature<?>, ShaftFallFeature> SHAFT_FALL =
+            FEATURES.register("shaft_fall", ShaftFallFeature::new);
 
     private ModFeatures() {
     }
