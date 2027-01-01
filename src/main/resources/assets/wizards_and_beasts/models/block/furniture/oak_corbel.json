@@ -1,0 +1,6 @@
+{
+  "parent": "wizards_and_beasts:block/furniture/corbel",
+  "textures": {
+    "all": "wizards_and_beasts:block/oak_corbel"
+  }
+}

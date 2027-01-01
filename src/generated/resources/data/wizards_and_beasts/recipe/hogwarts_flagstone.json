@@ -8,14 +8,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "key": {
-    "#": "wizards_and_beasts:hogwarts_stone"
+    "#": "wizards_and_beasts:hogwarts_stone_slab"
   },
   "pattern": [
     "##",
     "##"
   ],
   "result": {
-    "count": 4,
+    "count": 2,
     "id": "wizards_and_beasts:hogwarts_flagstone"
   }
 }

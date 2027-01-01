@@ -176,6 +176,7 @@ Why the game works the way it does. [`DESIGN_DECISIONS.md`](design/DESIGN_DECISI
 
 | File | Contents |
 |---|---|
+| [`design/world/BUILDING_PALETTES.md`](design/world/BUILDING_PALETTES.md) | Half-timber, Scottish stone and London terrace: blocks, sources, building rules and example houses |
 | [`design/world/CHAMBER_OF_SECRETS.md`](design/world/CHAMBER_OF_SECRETS.md) | Chamber of Secrets — audit and vertical-slice design (2026-10-29) |
 | [`design/world/ECONOMY.md`](design/world/ECONOMY.md) | The wizarding economy |
 | [`design/world/LANDSCAPES.md`](design/world/LANDSCAPES.md) | The mod's own terrain: sea cliffs, rock islands, highlands, gorges and ancient forest in a world type of their own (prototype) |

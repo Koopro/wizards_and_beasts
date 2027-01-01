@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "wizards_and_beasts:ministry_black_marble",
+    "P": "wizards_and_beasts:ministry_black_marble_pillar"
+  },
+  "pattern": [
+    "#P#",
+    "#P#"
+  ],
+  "result": {
+    "count": 6,
+    "id": "wizards_and_beasts:ministry_marble_balustrade"
+  }
+}

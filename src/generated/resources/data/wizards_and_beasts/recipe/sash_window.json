@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "wizards_and_beasts:module_enabled",
+      "module": "STRUCTURES"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": "minecraft:birch_planks",
+    "G": "minecraft:glass"
+  },
+  "pattern": [
+    "FGF",
+    "FGF"
+  ],
+  "result": {
+    "count": 6,
+    "id": "wizards_and_beasts:sash_window"
+  }
+}
