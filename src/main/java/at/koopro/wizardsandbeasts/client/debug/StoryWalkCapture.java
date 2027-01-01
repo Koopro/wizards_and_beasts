@@ -97,7 +97,7 @@ public final class StoryWalkCapture {
             act(160, StoryWalkCapture::arrive);
             switch (one) {
                 case "full_moon_cottage" -> {
-                    shot("cottage_front", 14, 9, 27, 8, 7, 8);
+                    shot("cottage_front", 13, 8.5, 20, 8, 7, 8);
                     shot("cottage_back", -4, 12, -5, 8, 7, 7);
                     shot("cottage_room", 11.4, 8.4, 9.4, 6, 6.6, 5);
                     shot("cottage_hearth", 11, 8, 5.6, 4.5, 6.5, 8.5);
@@ -116,20 +116,20 @@ public final class StoryWalkCapture {
                     script.add(new Step("cottage_trace_morning", 90, q -> {}));
                 }
                 case "shut_up_house" -> {
-                    shot("house_front", 15, 5, 27, 9, 4, 8);
+                    shot("house_front", 14, 4, 19, 9, 4, 8);
                     shot("house_back", -4, 8, -6, 9, 4, 7);
                     shot("house_kitchen", 12.4, 3.3, 9.3, 6, 1.5, 6);
                     shot("house_table", 9.2, 2.9, 9.2, 5.8, 1.6, 6.6);
                     shot("house_landing", 12.5, 7.3, 5.4, 9.5, 5.5, 8.5);
                     shot("house_child", 8.5, 7.3, 9.3, 5, 5.9, 5.6);
-                    shot("house_drawing", 7.3, 6.8, 6.2, 7.3, 6.3, 10);
+                    shot("house_drawing", 7.3, 6.6, 7.4, 8.0, 6.3, 10);
                     act(40, StoryWalkCapture::trace);
                     act(1, q -> look(q, 12.4, 3.1, 5.6, 6.0, 1.3, 7.8));
                     script.add(new Step("house_trace_table", 20, q -> {}));
                     act(1, q -> look(q, 12.6, 7.4, 9.4, 10.3, 5.7, 6.2));
                     script.add(new Step("house_trace_landing", 90, q -> {}));
-                    act(1, q -> look(q, 5.5, 3.5, 17.5, 9, 0.8, 11.5));
-                    script.add(new Step("house_trace_leaving", 110, q -> {}));
+                    act(1, q -> look(q, 6.5, 3.5, 18.5, 9, 0.8, 11.5));
+                    script.add(new Step("house_trace_leaving", 165, q -> {}));
                 }
                 case "hidden_room_farm" -> {
                     shot("farm_front", 12, 6, 24, 10, 2.5, 8);
@@ -148,25 +148,26 @@ public final class StoryWalkCapture {
                     script.add(new Step("farm_trace_hidden", 30, q -> {}));
                 }
                 case "zoologist_camp" -> {
-                    shot("camp_front", 9, 10, 25, 9, 3, 9);
-                    shot("camp_side", -5, 9, 4, 9, 3, 10);
+                    shot("camp_front", 9, 6.5, 17.5, 9, 3, 9);
+                    shot("camp_side", 2.5, 7, 7.5, 9, 3, 10);
                     shot("camp_tent", 8.6, 4.8, 12, 9.4, 4, 5);
                     shot("camp_cages", 9.5, 5.3, 8, 3.5, 3, 12);
                     shot("camp_bench", 10.2, 4.8, 8.6, 13, 3.4, 5.5);
-                    shot("camp_burrow", 9.5, 5, 13.2, 13, 1.4, 15.3);
+                    shot("camp_burrow", 9.6, 4.4, 13.0, 12.8, 1.6, 15.3);
+                    shot("camp_burrow_in", 11.2, 2.7, 14.4, 13.2, 1.2, 15.6);
                     act(40, StoryWalkCapture::trace);
                     act(1, q -> look(q, 10.5, 5.2, 7.5, 5.6, 3.4, 11.5));
                     script.add(new Step("camp_trace_first", 10, q -> {}));
                     script.add(new Step("camp_trace_last", 200, q -> {}));
                 }
                 default -> {
-                    shot("potter_gate", 12.5, 2.7, 31, 11, 4, 12);
+                    shot("potter_gate", 11.5, 3.2, 29, 11, 4, 12);
                     shot("potter_corner", 24, 9, 23, 13, 5, 10);
                     shot("potter_west", -6, 8, 18, 9, 4, 9);
                     shot("potter_back", 18, 9, -7, 10, 5, 8);
                     shot("potter_garden", 7.5, 2.6, 20.5, 12, 4.2, 12);
                     shot("potter_hall", 13.5, 2.9, 11.2, 6, 1.5, 7.5);
-                    shot("potter_nursery", 11.7, 6.9, 7.3, 14.3, 5.4, 10.6);
+                    shot("potter_nursery", 11.6, 7.2, 7.2, 13.2, 5.0, 10.2);
                     act(20, q -> {
                         look(q, 12.9, 2.6, 27, 13.5, 1.6, 23.5);
                         q.setGameMode(GameType.CREATIVE);
@@ -177,7 +178,7 @@ public final class StoryWalkCapture {
                     script.add(new Step("potter_memorial", 20, q -> {}));
                     act(1, q -> q.setGameMode(GameType.SPECTATOR));
                     act(40, StoryWalkCapture::trace);
-                    act(1, q -> look(q, 7.5, 2.6, 20.5, 10.5, 2.0, 14.2));
+                    act(1, q -> look(q, 10.5, 3.4, 20.5, 10.5, 2.4, 14.2));
                     script.add(new Step("potter_trace_carried", 30, q -> {}));
                     act(1, q -> look(q, 14.5, 3.2, 28.5, 9.6, 1.5, 23.5));
                     script.add(new Step("potter_trace_gate", 190, q -> {}));

@@ -42,7 +42,7 @@ public final class OldTraceVfx {
     private static final float SCATTER = 30.0f;
     private static final int STEPS_LAST = 130;
     private static final double STRIDE = 0.62;
-    private static final int SPECKS = 620;
+    private static final int SPECKS = 1000;
 
     /** One box of a body in texels: its middle from its pivot, half sizes, and how it is turned about the pivot. */
     private record Box(float px, float py, float pz, float cx, float cy, float cz, float hx, float hy, float hz, float xRot, float zRot) {}
@@ -72,7 +72,7 @@ public final class OldTraceVfx {
         float share = Math.max(0.35f, VfxBudget.qualityScale());
         for (OldTrace.Figure figure : pkt.trace().figures()) {
             FIGURES.add(new Shown(origin.add(turned(figure.at(), turn)),
-                    specks(figure, figure.yaw() + turn, Math.round(SPECKS * share), level.random),
+                    specks(figure, figure.yaw() + turn, Math.round(SPECKS * share * Math.clamp(figure.size() * figure.size(), 0.5f, 2.5f)), level.random),
                     now + figure.from(), now + Math.max(figure.to(), figure.from() + (int) GATHER)));
         }
         for (OldTrace.Walk walk : pkt.trace().walks()) {
@@ -190,7 +190,7 @@ public final class OldTraceVfx {
         return boxes;
     }
 
-    /** Specks over every box, as many as its surface asks for, half of them on the edges so the outline reads. */
+    /** Specks over every box, as many as its surface asks for, two in three of them on the edges so the outline reads. */
     private static List<Speck> specks(OldTrace.Figure figure, float yaw, int wanted, RandomSource random) {
         List<Box> boxes = body(figure.pose());
         float total = 0;
@@ -204,7 +204,7 @@ public final class OldTraceVfx {
             for (int i = 0; i < n; i++) {
                 float[] p = {random.nextFloat() * 2 - 1, random.nextFloat() * 2 - 1, random.nextFloat() * 2 - 1};
                 p[random.nextInt(3)] = random.nextBoolean() ? 1 : -1;
-                if (i % 2 == 0) {
+                if (i % 3 != 0) {
                     p[random.nextInt(3)] = random.nextBoolean() ? 1 : -1;
                 }
                 Vector3f at = new Vector3f(b.cx() + p[0] * b.hx(), b.cy() + p[1] * b.hy(), b.cz() + p[2] * b.hz())

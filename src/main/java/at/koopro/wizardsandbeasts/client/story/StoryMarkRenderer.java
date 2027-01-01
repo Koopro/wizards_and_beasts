@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -41,12 +42,14 @@ public final class StoryMarkRenderer implements BlockEntityRenderer<StoryMarkBlo
     private static final int MOST_LINES = 12;
     private static final float FADE = 24.0f;
     private static final float RISE = 34.0f;
-    private static final int INK = 0x2A2036;
+    /** Called-up ink shines a little, or nobody would find it on rough stone: pale letters with a dark rim. */
+    private static final int INK = 0xF6EBC6;
+    private static final int INK_RIM = 0x2A2036;
     private static final int SCRATCH = 0xE4DCCB;
     private static final int GILT = 0xFFF0C14B;
     /** Where the visitors' names go: x and y from the board's middle in blocks, and how crooked. */
     private static final float[][] SCRAWLS = {
-            {-0.66f, 0.55f, 7}, {0.62f, 0.56f, -6}, {-0.62f, -0.52f, -5}, {0.6f, -0.5f, 8}, {0.0f, -0.58f, 2},
+            {-0.55f, 0.54f, 5}, {0.5f, 0.55f, -4}, {-0.52f, -0.48f, -4}, {0.5f, -0.46f, 5}, {0.0f, -0.55f, 2},
             {-0.72f, 0.18f, 74}, {0.74f, 0.12f, -78}, {-0.2f, 0.6f, -3}, {-0.72f, -0.26f, 82}, {0.74f, -0.26f, -70}};
 
     public static final class State extends BlockEntityRenderState {
@@ -134,19 +137,20 @@ public final class StoryMarkRenderer implements BlockEntityRenderer<StoryMarkBlo
             boolean ink = state.kind == StoryMarkBlockEntity.Kind.WRITING;
             pose.translate(0.0f, 0.0f, -0.494f);
             int alpha = Math.max(5, Math.round(state.shown * 255));
-            write(state.lines, state.widths, pose, collector, 0.0125f, alpha << 24 | (ink ? INK : SCRATCH), state.lightCoords);
+            write(state.lines, state.widths, pose, collector, 0.0145f, alpha << 24 | (ink ? INK : SCRATCH),
+                    ink ? LightTexture.FULL_BRIGHT : state.lightCoords, ink ? alpha << 24 | INK_RIM : 0);
         }
         pose.popPose();
     }
 
     private static void write(List<FormattedCharSequence> lines, List<Integer> widths, PoseStack pose,
-                              SubmitNodeCollector collector, float size, int colour, int light) {
+                              SubmitNodeCollector collector, float size, int colour, int light, int rim) {
         pose.pushPose();
         pose.scale(size, -size, size);
         float top = -lines.size() * 10 / 2.0f;
         for (int i = 0; i < lines.size(); i++) {
             collector.submitText(pose, -widths.get(i) / 2.0f, top + i * 10, lines.get(i), false, Font.DisplayMode.POLYGON_OFFSET,
-                    light, colour, 0, 0);
+                    light, colour, 0, rim);
         }
         pose.popPose();
     }
@@ -163,14 +167,14 @@ public final class StoryMarkRenderer implements BlockEntityRenderer<StoryMarkBlo
         });
         pose.pushPose();
         pose.translate(0.0f, 0.03f, 0.064f);
-        write(state.lines, state.widths, pose, collector, 0.0088f, GILT, light);
+        write(state.lines, state.widths, pose, collector, 0.0078f, GILT, light, 0);
         for (int i = 0; i < state.names.size() && i < SCRAWLS.length; i++) {
             pose.pushPose();
             pose.translate(SCRAWLS[i][0], SCRAWLS[i][1], 0.001f);
             pose.mulPose(Axis.ZP.rotationDegrees(SCRAWLS[i][2]));
-            pose.scale(0.0062f, -0.0062f, 0.0062f);
+            pose.scale(0.0085f, -0.0085f, 0.0085f);
             collector.submitText(pose, -state.nameWidths.get(i) / 2.0f, -4, state.names.get(i), false,
-                    Font.DisplayMode.POLYGON_OFFSET, light, 0xFF3B2A1C, 0, 0);
+                    Font.DisplayMode.POLYGON_OFFSET, light, 0xFF160D06, 0, 0);
             pose.popPose();
         }
         pose.popPose();

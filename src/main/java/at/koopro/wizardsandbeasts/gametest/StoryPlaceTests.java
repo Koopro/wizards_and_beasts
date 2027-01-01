@@ -27,11 +27,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -82,8 +84,23 @@ public final class StoryPlaceTests {
     private static BlockPos build(GameTestHelper helper, String place) {
         WizardTestSupport.forceChunks(helper, new BlockPos(-4, 0, -4), new BlockPos(30, 20, 34));
         BlockPos at = helper.absolutePos(CORNER);
-        template(helper, place).placeInWorld(helper.getLevel(), at, at, ShowcasePlacement.settings(), helper.getLevel().getRandom(), 2);
+        StructureTemplate template = template(helper, place);
+        template.placeInWorld(helper.getLevel(), at, at, ShowcasePlacement.settings(), helper.getLevel().getRandom(), 2);
+        takeDownAtEnd(helper, template.getBoundingBox(ShowcasePlacement.settings(), at));
         return at;
+    }
+
+    /** A house is wider than a plot: left standing, its marks would be found by the test on the next one. */
+    private static void takeDownAtEnd(GameTestHelper helper, BoundingBox box) {
+        ServerLevel level = helper.getLevel();
+        WizardTestSupport.atEnd(helper, () -> {
+            level.getEntities((Entity) null, AABB.of(box), entity -> !(entity instanceof ServerPlayer)).forEach(Entity::discard);
+            int quietly = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS
+                    | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
+            for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), quietly);
+            }
+        });
     }
 
     private static List<StoryMarkBlockEntity> marks(ServerLevel level, AABB box) {
@@ -121,6 +138,7 @@ public final class StoryPlaceTests {
             var settings = ShowcasePlacement.settings().setRotation(rotation);
             template.placeInWorld(level, at, at, settings, level.getRandom(), 2);
             var box = template.getBoundingBox(settings, at);
+            takeDownAtEnd(helper, box);
             int traces = 0;
             int books = 0;
             int loot = 0;
@@ -149,7 +167,8 @@ public final class StoryPlaceTests {
             }
             int booksFound = books;
             int lootFound = loot;
-            check(helper, traces == 1, () -> place + ": wants one old trace");
+            int tracesFound = traces;
+            check(helper, traces == 1, () -> place + ": wants one old trace, has " + tracesFound);
             check(helper, place.equals("potter_cottage") ? booksFound == 0 && lootFound == 0 : booksFound >= 1 && lootFound == 1,
                     () -> place + ": " + booksFound + " books and " + lootFound + " chests, turned " + rotation);
         }
