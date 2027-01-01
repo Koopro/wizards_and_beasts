@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.world.landscape.CliffColumn;
+import at.koopro.wizardsandbeasts.world.landscape.GlenColumn;
 import at.koopro.wizardsandbeasts.world.landscape.IsleColumn;
 import at.koopro.wizardsandbeasts.world.landscape.Landscape;
 import at.koopro.wizardsandbeasts.world.landscape.LandscapeBiomeSource;
@@ -44,6 +45,9 @@ public final class LandscapeTests {
         tests.add("landscape_world_from_before_the_isles_opens",
                 "landscape: a saved world of this type that knows only the sea cliffs still loads",
                 LandscapeTests::olderWorldOpens);
+        tests.add("landscape_highlands_hold_their_water",
+                "landscape: in three seeds there are tarns in the highlands, and their banks keep the water in but for one gap",
+                LandscapeTests::highlandsHoldTheirWater);
         tests.add("landscape_settings_follow_vanilla",
                 "landscape: the noise settings are vanilla's overworld with three functions wrapped and nothing else changed",
                 LandscapeTests::followsVanilla);
@@ -95,6 +99,41 @@ public final class LandscapeTests {
                 + "\"preset\":\"minecraft:overworld\"},\"sea_cliffs\":\"wizards_and_beasts:sea_cliffs\"}").getAsJsonObject();
         var read = BiomeSource.CODEC.parse(ops, saved);
         check(helper, read.isSuccess(), () -> "the older biome source does not load: " + read.error());
+        helper.succeed();
+    }
+
+    private static void highlandsHoldTheirWater(GameTestHelper helper) {
+        for (long seed : SEEDS) {
+            Landscape landscape = landscape(helper, SETTINGS, seed);
+            var tarns = landscape.tarnsNear(0, 0, 5000);
+            check(helper, tarns.size() > 2, () -> "seed " + seed + ": only " + tarns.size() + " tarns within 5000 blocks");
+            for (BlockPos middle : tarns) {
+                int water = 0;
+                BlockPos gap = null;
+                int spread = 0;
+                for (int x = middle.getX() - 40; x <= middle.getX() + 40; x++) {
+                    for (int z = middle.getZ() - 40; z <= middle.getZ() + 40; z++) {
+                        if (landscape.glen(x, z).tarn() == 0) {
+                            continue;
+                        }
+                        water++;
+                        for (int[] beside : new int[][]{{x + 1, z}, {x - 1, z}, {x, z + 1}, {x, z - 1}}) {
+                            GlenColumn bank = landscape.glen(beside[0], beside[1]);
+                            if (bank.tarn() == 0 && bank.top() < middle.getY()) {
+                                BlockPos place = new BlockPos(beside[0], 0, beside[1]);
+                                gap = gap == null ? place : gap;
+                                spread = Math.max(spread, gap.distManhattan(place));
+                            }
+                        }
+                    }
+                }
+                int wide = water;
+                int apart = spread;
+                check(helper, wide > 60, () -> "seed " + seed + ": the tarn at " + middle.toShortString() + " has " + wide + " blocks of water");
+                // The one gap runs out over some blocks and may cross a bay of the tarn on its way.
+                check(helper, apart < 20, () -> "seed " + seed + ": the tarn at " + middle.toShortString() + " runs out in places " + apart + " apart");
+            }
+        }
         helper.succeed();
     }
 

@@ -24,8 +24,10 @@ public final class LandscapeBiomeSource extends BiomeSource {
     public static final MapCodec<LandscapeBiomeSource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             BiomeSource.CODEC.fieldOf("base").forGetter(source -> source.base),
             Biome.CODEC.fieldOf("sea_cliffs").forGetter(source -> source.seaCliffs),
-            // Worlds made before the islands do not name their biome.
-            Biome.CODEC.optionalFieldOf("rocky_isles").forGetter(source -> source.rockyIsles)
+            // Worlds made before one of these landscapes came do not name its biome.
+            Biome.CODEC.optionalFieldOf("rocky_isles").forGetter(source -> source.rockyIsles),
+            Biome.CODEC.optionalFieldOf("highland_heath").forGetter(source -> source.heath),
+            Biome.CODEC.optionalFieldOf("highland_pinewood").forGetter(source -> source.pinewood)
     ).apply(instance, LandscapeBiomeSource::new));
 
     /** Height under which the ground around the islands counts as theirs. */
@@ -34,13 +36,18 @@ public final class LandscapeBiomeSource extends BiomeSource {
     private final BiomeSource base;
     private final Holder<Biome> seaCliffs;
     private final Optional<Holder<Biome>> rockyIsles;
+    private final Optional<Holder<Biome>> heath;
+    private final Optional<Holder<Biome>> pinewood;
     /** Looked up on first use, once the tags are there. */
     private volatile @Nullable Map<ResourceKey<Biome>, Holder<Biome>> shallows;
 
-    public LandscapeBiomeSource(BiomeSource base, Holder<Biome> seaCliffs, Optional<Holder<Biome>> rockyIsles) {
+    public LandscapeBiomeSource(BiomeSource base, Holder<Biome> seaCliffs, Optional<Holder<Biome>> rockyIsles,
+                                Optional<Holder<Biome>> heath, Optional<Holder<Biome>> pinewood) {
         this.base = base;
         this.seaCliffs = seaCliffs;
         this.rockyIsles = rockyIsles;
+        this.heath = heath;
+        this.pinewood = pinewood;
     }
 
     @Override
@@ -50,7 +57,8 @@ public final class LandscapeBiomeSource extends BiomeSource {
 
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
-        return Stream.of(base.possibleBiomes().stream(), Stream.of(seaCliffs), rockyIsles.stream()).flatMap(Function.identity());
+        return Stream.of(base.possibleBiomes().stream(), Stream.of(seaCliffs), rockyIsles.stream(), heath.stream(), pinewood.stream())
+                .flatMap(Function.identity());
     }
 
     @Override
@@ -72,11 +80,24 @@ public final class LandscapeBiomeSource extends BiomeSource {
             }
             return biome.is(BiomeTags.IS_DEEP_OCEAN) && landscape.shoal(x, z) ? shallow(biome) : biome;
         }
+        GlenColumn glen = landscape.glen(x, z);
+        if (glen.share() > 0.3 + 0.08 * LandNoise.at(glen.noiseX() / 35, glen.noiseZ() / 35) && !deep(biome)) {
+            return highland(glen);
+        }
         CliffColumn column = landscape.column(x, z);
         double ragged = 0.08 * LandNoise.at(column.noiseX() / 35, column.noiseZ() / 35);
         // All of the raised land is ours, flanks included: no village or shop of the plains belongs on a slope like that.
         // Water, beaches and the biomes of the deep keep to vanilla.
         return column.share() < 0.25 + ragged || wet(biome, column) || deep(biome) ? biome : seaCliffs;
+    }
+
+    /** Pines stand in groves near the water and on the low flanks, heath covers the rest. */
+    private Holder<Biome> highland(GlenColumn glen) {
+        double x = glen.noiseX();
+        double z = glen.noiseZ();
+        boolean grove = glen.glen() > 0 && glen.top() < CliffColumn.SEA + 46 + 18 * LandNoise.at(x / 40, z / 40)
+                && LandNoise.at(x / 75 + 7, z / 75) + 0.3 * LandNoise.at(x / 24, z / 24) > 0.04;
+        return grove ? pinewood.orElse(seaCliffs) : heath.orElse(seaCliffs);
     }
 
     /** Azkaban and the ocean monuments want the deep; next to the islands there is no room for them. */

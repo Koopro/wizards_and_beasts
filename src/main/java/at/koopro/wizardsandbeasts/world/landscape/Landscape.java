@@ -38,6 +38,8 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
     private static final int REACH = 28;
     /** A gentler slope than this counts as this one, or the distance to the shore would leap on level ground. */
     private static final double FLATTEST = 0.0014;
+    /** Near a watershed the slope runs out and the river would seem endlessly far; the ridges would end in needles. */
+    private static final double FLATTEST_RIDGE = 0.0036;
     private static final int CACHE = 4096;
     /** Side of the square of columns remembered at a time; several chunks are made at once. */
     private static final int WINDOW = 128;
@@ -65,6 +67,11 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
     /** Columns known to hold no cliff and no island. The rock is asked for block by block, so finding out again is dear. */
     private final long[] noCliff = unknown();
     private final long[] noIsle = unknown();
+    private final long[] noGlen = unknown();
+    private final Highlands highlands;
+    private final GlenNode[] glenNodes = new GlenNode[CACHE];
+    private final GlenColumn[] glenColumns = new GlenColumn[WINDOW * WINDOW];
+    private final Highlands.Corrie[] corries = new Highlands.Corrie[64];
 
     public Landscape(DensityFunction continents, DensityFunction ridges, DensityFunction depth,
                      DensityFunction temperature, DensityFunction.NoiseHolder region) {
@@ -76,6 +83,7 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
         // Two samples no player will ever stand near, blown up into an offset for the unseeded small noise.
         this.offsetX = Math.floor(region.getValue(1.5e7, 0, 3.3e6) * 1.0e6);
         this.offsetZ = Math.floor(region.getValue(-2.1e6, 0, 1.7e7) * 1.0e6);
+        this.highlands = new Highlands(offsetX, offsetZ);
     }
 
     /** The landscape behind a density function this mod wrapped, or null in a world that has none. */
@@ -238,6 +246,141 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
             }
         }
         return true;
+    }
+
+    /** The highlands in this column. They lie far inland, where no cliff reaches. */
+    public GlenColumn glen(int x, int z) {
+        int slot = slot(x, z);
+        long key = key(x, z);
+        if (noGlen[slot] == key) {
+            return GlenColumn.NONE;
+        }
+        GlenColumn cached = glenColumns[slot];
+        if (cached != null && cached.x() == x && cached.z() == z) {
+            return cached;
+        }
+        int left = x & ~3;
+        int back = z & ~3;
+        double tx = (x - left) / 4.0;
+        double tz = (z - back) / 4.0;
+        GlenNode a = glenNode(left, back);
+        GlenNode b = glenNode(left + 4, back);
+        GlenNode c = glenNode(left, back + 4);
+        GlenNode d = glenNode(left + 4, back + 4);
+        double share = mix(tx, tz, a.share, b.share, c.share, d.share);
+        if (share <= 0) {
+            noGlen[slot] = key;
+            return GlenColumn.NONE;
+        }
+        a = whole(a);
+        b = whole(b);
+        c = whole(c);
+        d = whole(d);
+        GlenColumn column = highlands.column(x, z, x + offsetX, z + offsetZ, share,
+                mix(tx, tz, a.river, b.river, c.river, d.river),
+                mix(tx, tz, a.vanilla, b.vanilla, c.vanilla, d.vanilla), corrie(x, z));
+        glenColumns[slot] = column;
+        return column;
+    }
+
+    /** A point of the highlands' grid; {@code river} is the signed distance to the middle of vanilla's river. */
+    private record GlenNode(int x, int z, double share, double river, double vanilla, boolean whole) {}
+
+    private GlenNode glenNode(int x, int z) {
+        int slot = (x >> 2 & 63) | (z >> 2 & 63) << 6;
+        GlenNode cached = glenNodes[slot];
+        if (cached == null || cached.x != x || cached.z != z) {
+            double share = Highlands.region(x + offsetX, z + offsetZ);
+            if (share > 0) {
+                SinglePointContext here = new SinglePointContext(x, 0, z);
+                double warmth = temperature.compute(here);
+                share *= LandNoise.smooth(0.34, 0.5, continents.compute(here) - SHORE)
+                        * LandNoise.smooth(-0.55, -0.35, warmth) * (1 - LandNoise.smooth(0.2, 0.42, warmth));
+            }
+            cached = share > 0 ? measureGlen(x, z, share) : new GlenNode(x, z, 0, 0, 0, false);
+            glenNodes[slot] = cached;
+        }
+        return cached;
+    }
+
+    private GlenNode whole(GlenNode node) {
+        if (node.whole) {
+            return node;
+        }
+        GlenNode measured = measureGlen(node.x, node.z, 0);
+        glenNodes[(node.x >> 2 & 63) | (node.z >> 2 & 63) << 6] = measured;
+        return measured;
+    }
+
+    private GlenNode measureGlen(int x, int z, double share) {
+        SinglePointContext here = new SinglePointContext(x, 0, z);
+        double slope = Math.max(FLATTEST_RIDGE, Math.hypot(ridge(x + REACH, z) - ridge(x - REACH, z),
+                ridge(x, z + REACH) - ridge(x, z - REACH)) / (2 * REACH));
+        return new GlenNode(x, z, share, ridges.compute(here) / slope, 128 * depth.compute(here), true);
+    }
+
+    private double ridge(int x, int z) {
+        return ridges.compute(new SinglePointContext(x, 0, z));
+    }
+
+    private Highlands.@Nullable Corrie corrie(int x, int z) {
+        Highlands.Corrie corrie = corrieIn(Math.floorDiv(x, Highlands.CORRIE_CELL), Math.floorDiv(z, Highlands.CORRIE_CELL));
+        return corrie.reaches(x, z) ? corrie : null;
+    }
+
+    /** The corrie of a cell, if one of a few places in its middle lies well up a flank. */
+    private Highlands.Corrie corrieIn(int i, int j) {
+        int slot = (i & 7) | (j & 7) << 3;
+        Highlands.Corrie cached = corries[slot];
+        if (cached != null && cached.cellX() == i && cached.cellZ() == j) {
+            return cached;
+        }
+        Highlands.Corrie found = Highlands.Corrie.none(i, j);
+        for (int attempt = 0; attempt < 8 && found.radius() == 0; attempt++) {
+            double[] at = highlands.candidate(i, j, attempt);
+            int x = (int) at[0] & ~3;
+            int z = (int) at[1] & ~3;
+            GlenNode node = glenNode(x, z);
+            if (node.share < 1 || Math.abs(node.river) < 85 || Math.abs(node.river) > 240) {
+                continue;
+            }
+            double downX = Math.abs(whole(glenNode(x - 20, z)).river) - Math.abs(whole(glenNode(x + 20, z)).river);
+            double downZ = Math.abs(whole(glenNode(x, z - 20)).river) - Math.abs(whole(glenNode(x, z + 20)).river);
+            double length = Math.hypot(downX, downZ);
+            if (length > 8 && roomForTarn(x, z)) {
+                double ground = highlands.column(x, z, x + offsetX, z + offsetZ, 1, node.river, node.vanilla, null).top();
+                found = highlands.corrie(i, j, x, z, ground, downX / length, downZ / length);
+            }
+        }
+        corries[slot] = found;
+        return found;
+    }
+
+    /** Whether a tarn's banks would lie wholly in the highlands and clear of the glen's own water. */
+    private boolean roomForTarn(int x, int z) {
+        for (int i = 0; i < 8; i++) {
+            int bankX = x + (int) Math.round(36 * Math.cos(i * Math.PI / 4)) & ~3;
+            int bankZ = z + (int) Math.round(36 * Math.sin(i * Math.PI / 4)) & ~3;
+            GlenNode bank = glenNode(bankX, bankZ);
+            if (bank.share < 1 || highlands.column(bankX, bankZ, bankX + offsetX, bankZ + offsetZ, 1, bank.river, bank.vanilla, null).glen() < 34) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Middle of the tarns around a place, for tests and tools. */
+    public List<BlockPos> tarnsNear(int x, int z, int range) {
+        List<BlockPos> found = new ArrayList<>();
+        for (int i = Math.floorDiv(x - range, Highlands.CORRIE_CELL); i <= Math.floorDiv(x + range, Highlands.CORRIE_CELL); i++) {
+            for (int j = Math.floorDiv(z - range, Highlands.CORRIE_CELL); j <= Math.floorDiv(z + range, Highlands.CORRIE_CELL); j++) {
+                Highlands.Corrie corrie = corrieIn(i, j);
+                if (corrie.radius() > 0) {
+                    found.add(BlockPos.containing(corrie.x(), corrie.level(), corrie.z()));
+                }
+            }
+        }
+        return found;
     }
 
     private static double mix(double tx, double tz, double a, double b, double c, double d) {

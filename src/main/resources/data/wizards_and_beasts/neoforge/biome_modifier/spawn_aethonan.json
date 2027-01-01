@@ -4,7 +4,9 @@
     "minecraft:plains",
     "minecraft:meadow",
     "minecraft:windswept_hills",
-    "wizards_and_beasts:sea_cliffs"
+    "wizards_and_beasts:sea_cliffs",
+    "wizards_and_beasts:highland_heath",
+    "wizards_and_beasts:highland_pinewood"
   ],
   "spawners": {
     "type": "wizards_and_beasts:aethonan",

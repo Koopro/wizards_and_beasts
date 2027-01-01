@@ -178,7 +178,7 @@ Why the game works the way it does. [`DESIGN_DECISIONS.md`](design/DESIGN_DECISI
 |---|---|
 | [`design/world/CHAMBER_OF_SECRETS.md`](design/world/CHAMBER_OF_SECRETS.md) | Chamber of Secrets — audit and vertical-slice design (2026-10-29) |
 | [`design/world/ECONOMY.md`](design/world/ECONOMY.md) | The wizarding economy |
-| [`design/world/LANDSCAPES.md`](design/world/LANDSCAPES.md) | The mod's own terrain: sea cliffs and rock islands in a world type of their own (prototype) |
+| [`design/world/LANDSCAPES.md`](design/world/LANDSCAPES.md) | The mod's own terrain: sea cliffs, rock islands and highlands in a world type of their own (prototype) |
 | [`design/world/LIVING_WORLD.md`](design/world/LIVING_WORLD.md) | The Living Wizarding World, Phase 1: audit and blueprint (2026-11-01) |
 | [`design/world/LOCATIONS.md`](design/world/LOCATIONS.md) | Locations as gameplay hubs (2026-10-08) |
 | [`design/world/MINISTRY_LAW.md`](design/world/MINISTRY_LAW.md) | Ministry law as gameplay |

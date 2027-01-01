@@ -11,7 +11,9 @@
             "preset": "minecraft:overworld"
           },
           "sea_cliffs": "wizards_and_beasts:sea_cliffs",
-          "rocky_isles": "wizards_and_beasts:rocky_isles"
+          "rocky_isles": "wizards_and_beasts:rocky_isles",
+          "highland_heath": "wizards_and_beasts:highland_heath",
+          "highland_pinewood": "wizards_and_beasts:highland_pinewood"
         },
         "settings": "wizards_and_beasts:landscapes"
       }

@@ -88,6 +88,7 @@ public final class LandscapeFunctions {
         public double apply(FunctionContext context, double value) {
             CliffColumn column = resolved().column(context.blockX(), context.blockZ());
             double shaped = column == CliffColumn.NONE ? value : column.shape(context.blockY(), value);
+            shaped = resolved().glen(context.blockX(), context.blockZ()).shape(context.blockY(), shaped);
             return resolved().isle(context.blockX(), context.blockZ()).shape(context.blockY(), shaped);
         }
 
@@ -152,7 +153,11 @@ public final class LandscapeFunctions {
         @Override
         public double apply(FunctionContext context, double value) {
             CliffColumn column = resolved().column(context.blockX(), context.blockZ());
-            return column == CliffColumn.NONE || column.inland() > 0 ? value : Math.min(value, column.floor());
+            if (column != CliffColumn.NONE) {
+                return column.inland() > 0 ? value : Math.min(value, column.floor());
+            }
+            GlenColumn glen = resolved().glen(context.blockX(), context.blockZ());
+            return glen == GlenColumn.NONE ? value : Math.min(value, glen.top());
         }
 
         @Override

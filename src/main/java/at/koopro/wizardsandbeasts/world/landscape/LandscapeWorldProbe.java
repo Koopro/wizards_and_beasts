@@ -170,7 +170,7 @@ public final class LandscapeWorldProbe {
         Landscape landscape = Landscape.of(level.getChunkSource().randomState().router().finalDensity());
         List<int[]> sites = new ArrayList<>();
         String at = System.getenv("WB_LANDSCAPE_AT");
-        if (at != null && !at.isEmpty() && !at.equals("isles")) {
+        if (at != null && !at.isEmpty() && !at.equals("isles") && !at.equals("glens")) {
             for (String place : at.split(";")) {
                 String[] xz = place.split(",");
                 sites.add(new int[]{Integer.parseInt(xz[0]), Integer.parseInt(xz[1])});
@@ -186,6 +186,14 @@ public final class LandscapeWorldProbe {
                     isles.stream().limit(12).map(pos -> pos.getX() + "," + pos.getZ()).toList());
             if ("isles".equals(at)) {
                 isles.forEach(pos -> sites.add(new int[]{pos.getX(), pos.getZ()}));
+            }
+        }
+        if (landscape != null) {
+            List<int[]> glens = findGlens(landscape);
+            LOGGER.info("Landscape probe: {} stretches of highland loch within {} blocks: {}", glens.size(), SCAN,
+                    glens.stream().map(p -> p[0] + "," + p[1]).toList());
+            if ("glens".equals(at)) {
+                sites.addAll(glens);
             }
         }
         long total = 0;
@@ -208,6 +216,27 @@ public final class LandscapeWorldProbe {
             draw(level, landscape, site[0], site[1]);
         }
         LOGGER.info("Landscape probe: done, {} chunks, {} ms a chunk", chunks, String.format(Locale.ROOT, "%.1f", total / 1e6 / Math.max(1, chunks)));
+    }
+
+    private static List<int[]> findGlens(Landscape landscape) {
+        List<int[]> found = new ArrayList<>();
+        int land = 0;
+        int all = 0;
+        for (int ring = 0; ring <= SCAN; ring += 32) {
+            for (int side = -ring; side <= ring; side += 32) {
+                for (int[] p : new int[][]{{side, -ring}, {side, ring}, {-ring, side}, {ring, side}}) {
+                    GlenColumn glen = landscape.glen(p[0], p[1]);
+                    all++;
+                    land += glen.share() > 0.5 ? 1 : 0;
+                    if (glen.share() == 1 && glen.glen() < -22 && landscape.glen(p[0] + 220, p[1]).share() == 1
+                            && landscape.glen(p[0] - 220, p[1]).share() == 1 && landscape.glen(p[0], p[1] + 220).share() == 1 && found.stream().noneMatch(q -> Math.hypot(q[0] - p[0], q[1] - p[1]) < 700)) {
+                        found.add(p);
+                    }
+                }
+            }
+        }
+        LOGGER.info("Landscape probe: highlands cover {} %", 100 * land / Math.max(1, all));
+        return found;
     }
 
     private static List<int[]> findCoasts(Landscape landscape) {
@@ -374,6 +403,7 @@ public final class LandscapeWorldProbe {
             }
         }
         if (landscape != null) {
+            LOGGER.info("Landscape probe: tarns at {}", landscape.tarnsNear(x, z, 240).stream().map(BlockPos::toShortString).toList());
             for (BlockPos cave : landscape.cavesNear(x, z, 140)) {
                 LOGGER.info("Landscape probe: cave at {}: {} from the open sea by boat, {} on foot inside", cave.toShortString(),
                         reach(cut, landscape, cave), dry(cut, cave));

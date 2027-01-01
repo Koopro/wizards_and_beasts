@@ -23,6 +23,8 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
     private static final BlockState GRASS = Blocks.GRASS_BLOCK.defaultBlockState();
     private static final BlockState COARSE_DIRT = Blocks.COARSE_DIRT.defaultBlockState();
     private static final BlockState[] BEDS = {STONE, STONE, TUFF, ANDESITE, STONE, TUFF, STONE, ANDESITE};
+    private static final BlockState WATER = Blocks.WATER.defaultBlockState();
+    private static final BlockState[] CRAGS = {STONE, ANDESITE, STONE, TUFF, STONE, ANDESITE};
     private static final BlockState CALCITE = Blocks.CALCITE.defaultBlockState();
     private static final BlockState[] LIMESTONE = {STONE, CALCITE, ANDESITE, CALCITE, STONE, ANDESITE, CALCITE, STONE};
     private static final double BED = 3.2;
@@ -46,6 +48,13 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
                     BlockState rock = rock(landscape, column, y, context.stoneDepthAbove);
                     if (rock != null) {
                         return rock;
+                    }
+                }
+                GlenColumn glen = landscape.glen(x, z);
+                if (glen.share() > 0.3 && y > glen.top() - 12) {
+                    BlockState ground = highland(landscape, glen, y, context.stoneDepthAbove);
+                    if (ground != null) {
+                        return ground;
                     }
                 }
                 IsleColumn isle = landscape.isle(x, z);
@@ -84,6 +93,45 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
         double kind = LandNoise.random(Math.floorDiv(bed, 1 + (LandNoise.hash(bed >> 2, 3, 0) & 1)), 5, 0)
                 + 0.45 * LandNoise.at(x / 34, bed * 0.7, z / 34);
         return BEDS[(int) LandNoise.clamp(kind * BEDS.length, 0, BEDS.length - 1)];
+    }
+
+    /** The highlands: tarns, gravel at the water, bare crags where it is steep with scree under them, snow in the lee. */
+    private static @Nullable BlockState highland(Landscape landscape, GlenColumn glen, int y, int depth) {
+        if (glen.tarn() > 0) {
+            // The tarn is cut out of the rock here, because only the sea fills a hollow on its own.
+            return depth <= glen.tarn() ? WATER : depth <= glen.tarn() + 2 ? GRAVEL : null;
+        }
+        double x = glen.noiseX();
+        double z = glen.noiseZ();
+        double speck = LandNoise.at(x / 3.1, y / 3.1, z / 3.1);
+        double patch = 0.75 * LandNoise.at(x / 21, z / 12) + 0.6 * LandNoise.at(x / 7, z / 9);
+        if (y <= CliffColumn.SEA || y == CliffColumn.SEA + 1 && glen.glen() < 3 + 4 * patch) {
+            return depth > 3 ? null : speck + patch > 0.35 ? MOSSY : speck > -0.45 ? GRAVEL : STONE;
+        }
+        double fall = 0;
+        for (int i = 0; i < 4; i++) {
+            GlenColumn beside = landscape.glen(glen.x() + (i == 0 ? 2 : i == 1 ? -2 : 0), glen.z() + (i == 2 ? 2 : i == 3 ? -2 : 0));
+            if (beside != GlenColumn.NONE) {
+                fall = Math.max(fall, Math.abs(beside.top() - glen.top()) / 2);
+            }
+        }
+        double high = y + 14 * LandNoise.at(x / 30, z / 30);
+        double crag = fall + 0.9 * patch + 0.35 * speck + LandNoise.smooth(150, 200, high) * 0.45;
+        if (crag > 1.95) {
+            double tilt = x * 0.04 + z * 0.05 + 2 * LandNoise.at(x / 40, z / 40);
+            int bed = (int) Math.floor((y + tilt + speck) / 5.5);
+            return CRAGS[(int) (LandNoise.random(bed, 13, 0) * 0.999 * CRAGS.length)];
+        }
+        if (depth > 2) {
+            return null;
+        }
+        if (crag > 1.7) {
+            return speck > 0.25 ? COBBLE : GRAVEL;
+        }
+        if (high > 184 && speck + patch > 0.1) {
+            return speck > 0 ? GRAVEL : STONE;
+        }
+        return depth <= 1 && LandNoise.at(x / 21 + 5, z / 21) + 0.3 * speck > 0.38 ? COARSE_DIRT : null;
     }
 
     /** The islands: pale beds between grey ones, dark and overgrown where the sea wets them. */

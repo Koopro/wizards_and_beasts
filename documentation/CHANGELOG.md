@@ -1,10 +1,15 @@
 # Changelog
 
-> **Status:** Live, updated as work lands · last changed 2026-12-31.
+> **Status:** Live, updated as work lands · last changed 2027-01-01.
 
 All notable changes to this project are documented in this file.
 
 ## [Unreleased]
+
+### Highlands (2027-01-01, prototype)
+
+- **Added:** in the world type Wizarding Landscapes, glens with long lochs between high ridges, tarns in rocky bowls, and the biomes
+  Highland Heath and Highland Pinewood.
 
 ### Rock islands (2026-12-31, prototype)
 
