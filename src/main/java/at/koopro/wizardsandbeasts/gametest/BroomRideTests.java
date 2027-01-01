@@ -9,6 +9,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.EntityHitResult;
@@ -60,6 +61,9 @@ public final class BroomRideTests {
         tests.add("broom_rider_aims_past_the_broom",
                 "broom: a rider's crosshair does not rest on their own broom, so a wand can be used from the saddle",
                 BroomRideTests::riderAimsPastTheBroom);
+        tests.add("broom_sneak_sinks_and_only_lands_near_the_ground",
+                "broom: a rider holding sneak stays on the broom in the air and is set down near the ground",
+                BroomRideTests::sneakLandsNearTheGround);
         // Both alone: one stalls the server thread on purpose, the other must not be judged on a server some other
         // batch is slowing down.
         tests.addAlone("broom_speed_guard_spares_an_honest_rider_on_a_lagging_server",
@@ -102,6 +106,37 @@ public final class BroomRideTests {
                 WizardTestSupport.retire(helper, player);
             }
             helper.succeed();
+        });
+    }
+
+    /** Sneak sinks a broom; vanilla also leaves the vehicle on it, which dropped riders from any height. */
+    private static void sneakLandsNearTheGround(GameTestHelper helper) {
+        clearTheSite(helper, 7);
+        helper.setBlock(new BlockPos(BROOM_AT.getX(), 1, BROOM_AT.getZ()), Blocks.STONE);
+        BroomEntity broom = helper.spawn(ModEntities.BROOM.get(), BROOM_AT);
+        Vec3 aloft = helper.absoluteVec(new Vec3(BROOM_AT.getX() + 0.5, 5.0, BROOM_AT.getZ() + 0.5));
+        broom.snapTo(aloft.x, aloft.y, aloft.z, 0.0f, 0.0f);
+        ServerPlayer player = WizardTestSupport.placeMockPlayer(helper, "BroomSinker");
+        player.startRiding(broom);
+        player.setLastClientInput(new Input(false, false, false, false, false, true, false));
+        player.setShiftKeyDown(true);
+        helper.runAfterDelay(5, () -> {
+            boolean stayed = player.getVehicle() == broom;
+            if (!stayed) {
+                WizardTestSupport.retire(helper, player);
+            }
+            WizardTestSupport.check(helper, stayed, () -> "sneak threw the rider off three blocks up");
+            broom.absSnapTo(aloft.x, aloft.y - 2.5, aloft.z, 0.0f, 0.0f);
+        });
+        helper.runAfterDelay(10, () -> {
+            try {
+                WizardTestSupport.check(helper, !player.isPassenger(),
+                        () -> "sneak does not set the rider down half a block above the ground");
+                helper.succeed();
+            } finally {
+                WizardTestSupport.retire(helper, player);
+                broom.discard();
+            }
         });
     }
 

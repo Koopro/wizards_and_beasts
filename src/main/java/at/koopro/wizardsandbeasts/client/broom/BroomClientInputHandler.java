@@ -4,6 +4,7 @@ import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.entity.broom.BroomEntity;
 import at.koopro.wizardsandbeasts.network.broom.BroomInputC2SPayload;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -16,12 +17,25 @@ public class BroomClientInputHandler {
     private static int inputSequence;
     private static int ticksSinceLastSend = KEEPALIVE_INTERVAL_TICKS;
     private static InputSnapshot lastSent = null;
+    /** The broom the rider was told the keys for, or -1 on foot. */
+    private static int riding = -1;
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
-        if (!(mc.player.getVehicle() instanceof BroomEntity broom)) return;
+        if (!(mc.player.getVehicle() instanceof BroomEntity broom)) {
+            riding = -1;
+            return;
+        }
+        if (riding != broom.getId()) {
+            riding = broom.getId();
+            // In place of vanilla's "press sneak to dismount", which is only true near the ground.
+            Component keys = Component.translatable("broom.wizards_and_beasts.mounted",
+                    mc.options.keyJump.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage());
+            mc.gui.setOverlayMessage(keys, false);
+            mc.getNarrator().saySystemNow(keys);
+        }
 
         boolean forward  = mc.options.keyUp.isDown();
         boolean backward = mc.options.keyDown.isDown();

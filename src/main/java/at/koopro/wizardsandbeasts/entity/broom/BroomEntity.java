@@ -13,6 +13,7 @@ import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.registry.ModDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -165,6 +166,7 @@ public class BroomEntity extends Entity implements GeoEntity {
             clearStaleInputIfNeeded();
             refreshPolishedFlag();
             if (!level().isClientSide()) {
+                holdTheRiderAloft(rider);
                 ensureBoostInitialized();
                 BroomMovement.tickBoost(this);
                 // Charged only against powered flight, and here because only the server can wear the stack: the
@@ -220,6 +222,26 @@ public class BroomEntity extends Entity implements GeoEntity {
         }
         BroomMovement.updateTilt(this);
         BroomImpacts.tickCollisionCooldowns(this);
+    }
+
+    /** How far below the broom there must be something to stand on or fall into before sneak lets the rider off. */
+    private static final double STEP_OFF_HEIGHT = 1.25;
+
+    /**
+     * Sneak is both the key that sinks the broom and vanilla's key for leaving a vehicle, and vanilla asks first: the
+     * key that should bring a rider down dropped them from whatever height they were at. The player's own ride tick
+     * comes after this one, so aloft the wish to leave is taken back here; near the ground it is given again, and a
+     * rider who keeps the key held sinks and steps off.
+     */
+    private void holdTheRiderAloft(LivingEntity rider) {
+        if (rider instanceof ServerPlayer player && player.getLastClientInput().shift()) {
+            player.setShiftKeyDown(canStepOff());
+        }
+    }
+
+    private boolean canStepOff() {
+        AABB below = getBoundingBox().expandTowards(0.0, -STEP_OFF_HEIGHT, 0.0);
+        return !level().noCollision(this, below) || level().containsAnyLiquid(below);
     }
 
     /** Horizontal drag per tick on a broom nobody is riding, so one let go of at speed coasts to a stop. */
