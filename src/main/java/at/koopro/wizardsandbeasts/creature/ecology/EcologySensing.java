@@ -99,7 +99,8 @@ public final class EcologySensing {
             firstLook(mob, profile, state, now);
         }
         if (state.home == null) {
-            state.home = profile.has(EcologyCapability.TREE_DWELLING) ? treeNear(mob) : mob.position();
+            state.home = profile.has(EcologyCapability.TREE_DWELLING) ? treeNear(mob)
+                    : profile.has(EcologyCapability.RANGING) ? DailyRound.home(mob, level, profile) : mob.position();
         }
 
         boolean night = level.isDarkOutside();

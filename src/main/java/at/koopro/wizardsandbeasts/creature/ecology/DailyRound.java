@@ -16,8 +16,7 @@ import org.jspecify.annotations.Nullable;
  * found at, so a herd is never long gone and seldom where it was yesterday.
  *
  * <p>Nothing of this is saved and nobody leads. A ground is a pure function of the world, the stretch of country the
- * creature comes from and the hour, and the same step from each one's own home: a herd sets off together and keeps its
- * shape. A creature that was not loaded walks on from where it was when somebody comes by again.
+ * creature comes from and the hour. A herd has one home ({@link #home}), so it has one ground and sets off together. A creature that was not loaded walks on from where it was when somebody comes by again.
  *
  * <p>Only ground that is loaded, dry, about as high and in the same biome will do; otherwise the other three quarters are
  * tried, and failing all of them it stays. One such search for each part of the day, at most sixteen reads.
@@ -32,8 +31,10 @@ final class DailyRound {
     static final double ARRIVED = 6.0;
     /** How far its circle of grounds lies from its home, and how far apart the grounds of one day are, at the most. */
     private static final int CIRCLE = 24;
-    private static final int LEAST_STEP = 12;
+    private static final int LEAST_STEP = 16;
     private static final int MOST_STEP = 24;
+    /** How far off square the way from the night's ground to the day's may lie. */
+    private static final double LEAN = Math.PI / 6.0;
     private static final int DAYS_ON_A_GROUND = 2;
     /** Creatures whose homes lie in the same square of this size, as a power of two, go the same ways. */
     private static final int COUNTRY_BITS = 8;
@@ -42,6 +43,20 @@ final class DailyRound {
     private static final int ASK_AGAIN = 1200;
 
     private DailyRound() {}
+
+    /** The home of a creature that has none yet: its herd's, where one of its kind near by has one, else where it is. */
+    static Vec3 home(PathfinderMob mob, ServerLevel level, EcologyProfile profile) {
+        if (profile.has(EcologyCapability.HERD)) {
+            for (PathfinderMob kin : level.getEntitiesOfClass(PathfinderMob.class, mob.getBoundingBox().inflate(profile.herdRadius()),
+                    other -> other != mob && other.getType() == mob.getType())) {
+                Vec3 home = EcologySensing.state(kin).home;
+                if (home != null && home.closerThan(mob.position(), CIRCLE * 2.0)) {
+                    return home;
+                }
+            }
+        }
+        return mob.position();
+    }
 
     static long part(long dayTime) {
         return Math.floorDiv(dayTime, (long) PART);
@@ -58,10 +73,10 @@ final class DailyRound {
         long stay = Math.floorDiv(day, (long) DAYS_ON_A_GROUND);
         double circle = angle(country, 0) + stay * Math.PI / 2.0;
         int hour = (int) Math.floorMod(part, 6L);
-        // The last light and the night belong to one ground, where it sleeps; the day to two.
-        int use = hour == 0 || hour == 1 ? 1 : hour == 2 ? 2 : 0;
-        double step = use == 0 ? 0.0 : LEAST_STEP + Math.floorMod(mix(country + stay, use + 8), MOST_STEP - LEAST_STEP + 1);
-        double way = angle(country + stay, use) + turn * Math.PI / 2.0;
+        // The last light and the night belong to one ground, where it sleeps; the day to two, one to either side of it.
+        int side = hour == 0 || hour == 1 ? 1 : hour == 2 ? -1 : 0;
+        double step = side * (LEAST_STEP + Math.floorMod(mix(country + stay, side + 8), MOST_STEP - LEAST_STEP + 1));
+        double way = circle + Math.PI / 2.0 + (angle(country + stay, side + 1) / Math.PI - 1.0) * LEAN + turn * Math.PI / 2.0;
         double about = circle + turn * Math.PI / 2.0;
         return new Vec3(Math.round(Math.cos(about) * CIRCLE + Math.cos(way) * step), 0.0,
                 Math.round(Math.sin(about) * CIRCLE + Math.sin(way) * step));
