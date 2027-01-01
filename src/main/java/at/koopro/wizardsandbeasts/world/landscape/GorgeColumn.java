@@ -28,11 +28,6 @@ public record GorgeColumn(int x, int z, double noiseX, double noiseZ, double sha
     private static final int SEA = CliffColumn.SEA;
     /** Further from the river than this no wall reaches. */
     static final double WIDEST = 36;
-    /** How far vanilla's own bumps may stick out of the target where the gorge has little share. */
-    private static final double TOLERANCE = 30;
-    /** Below this under the ground vanilla's caves are left alone. */
-    private static final double SKIN = 24;
-    private static final double SOFT = 16;
     private static final double LEDGE = 4.5;
     private static final double HEADROOM = 5;
 
@@ -44,15 +39,7 @@ public record GorgeColumn(int x, int z, double noiseX, double noiseZ, double sha
         if (open(y)) {
             return Math.min(density, -0.2);
         }
-        double rock = top - y;
-        double tolerance = TOLERANCE * (1 - LandNoise.smooth(0, 0.6, share));
-        if (rock < -tolerance) {
-            return Math.min(density, LandNoise.clamp((rock + tolerance) / SOFT, -0.4, -0.01));
-        }
-        if (rock > tolerance && y > Math.min(vanilla, top) - SKIN) {
-            return Math.max(density, LandNoise.clamp((rock - tolerance) / SOFT, 0.01, 0.4));
-        }
-        return density;
+        return LandNoise.ground(y, density, share, vanilla, top);
     }
 
     /** Whether the gorge is open air or water here. */

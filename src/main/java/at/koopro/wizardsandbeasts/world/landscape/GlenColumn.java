@@ -17,25 +17,9 @@ public record GlenColumn(int x, int z, double noiseX, double noiseZ, double shar
 
     public static final GlenColumn NONE = new GlenColumn(0, 0, 0, 0, 0, 0, 0, 0, 0);
 
-    /** How far vanilla's own bumps may stick out of the target where the highlands have little share. */
-    private static final double TOLERANCE = 30;
-    /** Below this under the ground vanilla's caves are left alone. */
-    private static final double SKIN = 24;
-    private static final double SOFT = 16;
 
     /** What is left of vanilla's density at height {@code y}: above 0 is rock. */
     public double shape(int y, double density) {
-        if (share <= 0) {
-            return density;
-        }
-        double rock = top - y;
-        double tolerance = TOLERANCE * (1 - LandNoise.smooth(0, 0.6, share));
-        if (rock < -tolerance) {
-            return Math.min(density, LandNoise.clamp((rock + tolerance) / SOFT, -0.4, -0.01));
-        }
-        if (rock > tolerance && y > Math.min(vanilla, top) - SKIN) {
-            return Math.max(density, LandNoise.clamp((rock - tolerance) / SOFT, 0.01, 0.4));
-        }
-        return density;
+        return LandNoise.ground(y, density, share, vanilla, top);
     }
 }

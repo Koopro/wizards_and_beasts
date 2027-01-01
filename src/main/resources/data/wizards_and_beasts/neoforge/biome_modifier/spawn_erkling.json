@@ -3,7 +3,8 @@
   "biomes": [
     "minecraft:old_growth_spruce_taiga",
     "minecraft:old_growth_pine_taiga",
-    "minecraft:dark_forest"
+    "minecraft:dark_forest",
+    "wizards_and_beasts:ancient_forest"
   ],
   "spawners": {
     "type": "wizards_and_beasts:erkling",

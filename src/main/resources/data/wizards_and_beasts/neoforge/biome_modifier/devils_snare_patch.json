@@ -2,6 +2,7 @@
   "type": "neoforge:add_features",
   "biomes": [
     "minecraft:dark_forest",
+    "wizards_and_beasts:ancient_forest",
     "minecraft:swamp",
     "minecraft:mangrove_swamp"
   ],

@@ -3,6 +3,7 @@
   "biomes": [
     "minecraft:forest",
     "minecraft:dark_forest",
+    "wizards_and_beasts:ancient_forest",
     "minecraft:flower_forest"
   ],
   "features": [

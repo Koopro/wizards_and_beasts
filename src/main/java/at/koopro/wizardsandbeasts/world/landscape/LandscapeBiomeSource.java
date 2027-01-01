@@ -29,7 +29,9 @@ public final class LandscapeBiomeSource extends BiomeSource {
             Biome.CODEC.optionalFieldOf("highland_heath").forGetter(source -> source.heath),
             Biome.CODEC.optionalFieldOf("highland_pinewood").forGetter(source -> source.pinewood),
             Biome.CODEC.optionalFieldOf("gorge").forGetter(source -> source.gorge),
-            Biome.CODEC.optionalFieldOf("gorge_woods").forGetter(source -> source.gorgeWoods)
+            Biome.CODEC.optionalFieldOf("gorge_woods").forGetter(source -> source.gorgeWoods),
+            Biome.CODEC.optionalFieldOf("ancient_forest").forGetter(source -> source.ancientForest),
+            Biome.CODEC.optionalFieldOf("forest_glade").forGetter(source -> source.glade)
     ).apply(instance, LandscapeBiomeSource::new));
 
     /** Height under which the ground around the islands counts as theirs. */
@@ -42,12 +44,15 @@ public final class LandscapeBiomeSource extends BiomeSource {
     private final Optional<Holder<Biome>> pinewood;
     private final Optional<Holder<Biome>> gorge;
     private final Optional<Holder<Biome>> gorgeWoods;
+    private final Optional<Holder<Biome>> ancientForest;
+    private final Optional<Holder<Biome>> glade;
     /** Looked up on first use, once the tags are there. */
     private volatile @Nullable Map<ResourceKey<Biome>, Holder<Biome>> shallows;
 
     public LandscapeBiomeSource(BiomeSource base, Holder<Biome> seaCliffs, Optional<Holder<Biome>> rockyIsles,
                                 Optional<Holder<Biome>> heath, Optional<Holder<Biome>> pinewood,
-                                Optional<Holder<Biome>> gorge, Optional<Holder<Biome>> gorgeWoods) {
+                                Optional<Holder<Biome>> gorge, Optional<Holder<Biome>> gorgeWoods,
+                                Optional<Holder<Biome>> ancientForest, Optional<Holder<Biome>> glade) {
         this.base = base;
         this.seaCliffs = seaCliffs;
         this.rockyIsles = rockyIsles;
@@ -55,6 +60,8 @@ public final class LandscapeBiomeSource extends BiomeSource {
         this.pinewood = pinewood;
         this.gorge = gorge;
         this.gorgeWoods = gorgeWoods;
+        this.ancientForest = ancientForest;
+        this.glade = glade;
     }
 
     @Override
@@ -65,7 +72,7 @@ public final class LandscapeBiomeSource extends BiomeSource {
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
         return Stream.of(base.possibleBiomes().stream(), Stream.of(seaCliffs), rockyIsles.stream(), heath.stream(), pinewood.stream(),
-                        gorge.stream(), gorgeWoods.stream())
+                        gorge.stream(), gorgeWoods.stream(), ancientForest.stream(), glade.stream())
                 .flatMap(Function.identity());
     }
 
@@ -97,6 +104,11 @@ public final class LandscapeBiomeSource extends BiomeSource {
             // No trees on the rim, the bridges and the ledges.
             return Math.abs(cut.river()) < 30 + 8 * LandNoise.at(cut.noiseX() / 30, cut.noiseZ() / 30)
                     ? gorge.orElse(seaCliffs) : gorgeWoods.orElse(seaCliffs);
+        }
+        ForestColumn forest = landscape.forest(x, z);
+        if (forest.share() > 0.3 + 0.08 * LandNoise.at(forest.noiseX() / 35, forest.noiseZ() / 35) && !deep(biome)
+                && !biome.is(BiomeTags.IS_RIVER)) {
+            return forest.glade() < 0 ? glade.orElse(seaCliffs) : ancientForest.orElse(seaCliffs);
         }
         CliffColumn column = landscape.column(x, z);
         double ragged = 0.08 * LandNoise.at(column.noiseX() / 35, column.noiseZ() / 35);

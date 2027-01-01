@@ -171,7 +171,7 @@ public final class LandscapeWorldProbe {
         Landscape landscape = Landscape.of(level.getChunkSource().randomState().router().finalDensity());
         List<int[]> sites = new ArrayList<>();
         String at = System.getenv("WB_LANDSCAPE_AT");
-        if (at != null && !at.isEmpty() && !at.equals("isles") && !at.equals("glens") && !at.equals("gorges")) {
+        if (at != null && !at.isEmpty() && !at.equals("isles") && !at.equals("glens") && !at.equals("gorges") && !at.equals("glades")) {
             for (String place : at.split(";")) {
                 String[] xz = place.split(",");
                 sites.add(new int[]{Integer.parseInt(xz[0]), Integer.parseInt(xz[1])});
@@ -197,6 +197,13 @@ public final class LandscapeWorldProbe {
             bridges.sort(Comparator.comparingDouble(pos -> pos.distSqr(BlockPos.ZERO)));
             LOGGER.info("Landscape probe: {} natural bridges within {} blocks: {}", bridges.size(), SCAN,
                     bridges.stream().limit(12).map(pos -> pos.getX() + "," + pos.getY() + "," + pos.getZ()).toList());
+            List<BlockPos> glades = landscape.gladesNear(0, 0, SCAN);
+            glades.sort(Comparator.comparingDouble(pos -> pos.distSqr(BlockPos.ZERO)));
+            LOGGER.info("Landscape probe: {} glades of the ancient forest within {} blocks: {}", glades.size(), SCAN,
+                    glades.stream().limit(12).map(pos -> pos.getX() + "," + pos.getY() + "," + pos.getZ()).toList());
+            if ("glades".equals(at)) {
+                glades.forEach(pos -> sites.add(new int[]{pos.getX(), pos.getZ()}));
+            }
             if ("gorges".equals(at)) {
                 bridges.forEach(pos -> sites.add(new int[]{pos.getX(), pos.getZ()}));
             }
@@ -230,6 +237,7 @@ public final class LandscapeWorldProbe {
         List<int[]> found = new ArrayList<>();
         int land = 0;
         int cut = 0;
+        int wood = 0;
         int all = 0;
         for (int ring = 0; ring <= SCAN; ring += 32) {
             for (int side = -ring; side <= ring; side += 32) {
@@ -237,6 +245,7 @@ public final class LandscapeWorldProbe {
                     GlenColumn glen = landscape.glen(p[0], p[1]);
                     all++;
                     land += glen.share() > 0.5 ? 1 : 0;
+                    wood += landscape.forest(p[0], p[1]).share() > 0.5 ? 1 : 0;
                     cut += landscape.gorge(p[0], p[1]).share() > 0.5 ? 1 : 0;
                     if (glen.share() == 1 && glen.glen() < -22 && landscape.glen(p[0] + 220, p[1]).share() == 1
                             && landscape.glen(p[0] - 220, p[1]).share() == 1 && landscape.glen(p[0], p[1] + 220).share() == 1 && found.stream().noneMatch(q -> Math.hypot(q[0] - p[0], q[1] - p[1]) < 700)) {
@@ -245,7 +254,7 @@ public final class LandscapeWorldProbe {
                 }
             }
         }
-        LOGGER.info("Landscape probe: highlands cover {} %, gorges {} %", 100 * land / Math.max(1, all), 100 * cut / Math.max(1, all));
+        LOGGER.info("Landscape probe: highlands cover {} %, gorges {} %, ancient forest {} %", 100 * land / Math.max(1, all), 100 * cut / Math.max(1, all), 100 * wood / Math.max(1, all));
         return found;
     }
 

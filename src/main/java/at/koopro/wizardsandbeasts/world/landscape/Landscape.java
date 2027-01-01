@@ -75,6 +75,10 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
     private final GlenNode[] gorgeNodes = new GlenNode[CACHE];
     private final GorgeColumn[] gorgeColumns = new GorgeColumn[WINDOW * WINDOW];
     private final Gorges.Crossing[] crossings = new Gorges.Crossing[64];
+    private final long[] noForest = unknown();
+    private final GlenNode[] forestNodes = new GlenNode[CACHE];
+    private final ForestColumn[] forestColumns = new ForestColumn[WINDOW * WINDOW];
+    private final AncientForest.Glade[] glades = new AncientForest.Glade[64];
     private final Highlands.Corrie[] corries = new Highlands.Corrie[64];
 
     public Landscape(DensityFunction continents, DensityFunction ridges, DensityFunction depth,
@@ -294,7 +298,7 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
         int slot = (x >> 2 & 63) | (z >> 2 & 63) << 6;
         GlenNode cached = glenNodes[slot];
         if (cached == null || cached.x != x || cached.z != z) {
-            double share = inland(Highlands.region(x + offsetX, z + offsetZ), x, z);
+            double share = inland(Highlands.region(x + offsetX, z + offsetZ), x, z, 0.34, 0.5);
             cached = share > 0 ? measureGlen(x, z, share) : new GlenNode(x, z, 0, 0, 0, false);
             glenNodes[slot] = cached;
         }
@@ -302,13 +306,13 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
     }
 
     /** What is left of a region's share after coast and climate. */
-    private double inland(double share, int x, int z) {
+    private double inland(double share, int x, int z, double from, double to) {
         if (share <= 0) {
             return 0;
         }
         SinglePointContext here = new SinglePointContext(x, 0, z);
         double warmth = temperature.compute(here);
-        return share * LandNoise.smooth(0.34, 0.5, continents.compute(here) - SHORE)
+        return share * LandNoise.smooth(from, to, continents.compute(here) - SHORE)
                 * LandNoise.smooth(-0.55, -0.35, warmth) * (1 - LandNoise.smooth(0.2, 0.42, warmth));
     }
 
@@ -352,7 +356,7 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
         int slot = (x >> 2 & 63) | (z >> 2 & 63) << 6;
         GlenNode cached = gorgeNodes[slot];
         if (cached == null || cached.x != x || cached.z != z) {
-            double share = inland(Gorges.region(x + offsetX, z + offsetZ), x, z);
+            double share = inland(Gorges.region(x + offsetX, z + offsetZ), x, z, 0.34, 0.5);
             cached = share > 0 ? measureGlen(x, z, share) : new GlenNode(x, z, 0, 0, 0, false);
             if (share > 0) {
                 cached = new GlenNode(x, z, share * Gorges.near(x + offsetX, z + offsetZ, cached.river), cached.river, cached.vanilla, true);
@@ -360,6 +364,109 @@ public final class Landscape implements DensityFunction, CliffColumn.Features {
             gorgeNodes[slot] = cached;
         }
         return cached;
+    }
+
+    /** The ancient forest in this column. It keeps to where neither highlands nor gorges lie, and off vanilla's rivers. */
+    public ForestColumn forest(int x, int z) {
+        int slot = slot(x, z);
+        long key = key(x, z);
+        if (noForest[slot] == key) {
+            return ForestColumn.NONE;
+        }
+        ForestColumn cached = forestColumns[slot];
+        if (cached != null && cached.x() == x && cached.z() == z) {
+            return cached;
+        }
+        int left = x & ~3;
+        int back = z & ~3;
+        double tx = (x - left) / 4.0;
+        double tz = (z - back) / 4.0;
+        GlenNode a = forestNode(left, back);
+        GlenNode b = forestNode(left + 4, back);
+        GlenNode c = forestNode(left, back + 4);
+        GlenNode d = forestNode(left + 4, back + 4);
+        double share = mix(tx, tz, a.share, b.share, c.share, d.share);
+        if (share <= 0) {
+            noForest[slot] = key;
+            return ForestColumn.NONE;
+        }
+        ForestColumn column = AncientForest.column(x, z, x + offsetX, z + offsetZ, share,
+                mix(tx, tz, whole(a, forestNodes).vanilla, whole(b, forestNodes).vanilla, whole(c, forestNodes).vanilla,
+                        whole(d, forestNodes).vanilla), glade(x, z));
+        if (column.water() > 0 && !(banked(x + 1, z) && banked(x - 1, z) && banked(x, z + 1) && banked(x, z - 1))) {
+            column = column.dry();
+        }
+        forestColumns[slot] = column;
+        return column;
+    }
+
+    private boolean banked(int x, int z) {
+        int left = x & ~3;
+        int back = z & ~3;
+        double share = mix((x - left) / 4.0, (z - back) / 4.0, forestNode(left, back).share, forestNode(left + 4, back).share,
+                forestNode(left, back + 4).share, forestNode(left + 4, back + 4).share);
+        return AncientForest.banked(share, AncientForest.brook(x + offsetX, z + offsetZ));
+    }
+
+    private GlenNode forestNode(int x, int z) {
+        int slot = (x >> 2 & 63) | (z >> 2 & 63) << 6;
+        GlenNode cached = forestNodes[slot];
+        if (cached == null || cached.x != x || cached.z != z) {
+            double share = inland(AncientForest.region(x + offsetX, z + offsetZ), x, z, 0.12, 0.24);
+            if (share > 0) {
+                share *= LandNoise.smooth(0.05, 0.14, Math.abs(ridge(x, z))) * (1 - LandNoise.smooth(0, 0.2, gorgeNode(x, z).share))
+                        * (1 - LandNoise.smooth(0, 0.2, glenNode(x, z).share));
+            }
+            double vanilla = share > 0 ? 128 * depth.compute(new SinglePointContext(x, 0, z)) : 0;
+            // No old wood high up on a mountain.
+            share *= 1 - LandNoise.smooth(100, 165, vanilla);
+            cached = new GlenNode(x, z, share, 0, vanilla, share > 0);
+            forestNodes[slot] = cached;
+        }
+        return cached;
+    }
+
+    /** The glade near a place, or null. */
+    AncientForest.@Nullable Glade glade(int x, int z) {
+        int i = Math.floorDiv(x, AncientForest.GLADE_CELL);
+        int j = Math.floorDiv(z, AncientForest.GLADE_CELL);
+        int slot = (i & 7) | (j & 7) << 3;
+        AncientForest.Glade cached = glades[slot];
+        if (cached == null || cached.cellX() != i || cached.cellZ() != j) {
+            cached = new AncientForest.Glade(i, j, 0, 0, 0);
+            int seed = seedOf(i, j);
+            for (int attempt = 0; attempt < 5 && cached.radius() == 0; attempt++) {
+                int midX = (int) ((i + 0.4 + 0.2 * LandNoise.random(seed, attempt, 73)) * AncientForest.GLADE_CELL);
+                int midZ = (int) ((j + 0.4 + 0.2 * LandNoise.random(seed, attempt, 74)) * AncientForest.GLADE_CELL);
+                if (LandNoise.random(seed, 9, 75) < 0.75 && forestNode(midX & ~3, midZ & ~3).share > 0.95
+                        && AncientForest.brook(midX + offsetX, midZ + offsetZ) > 30) {
+                    cached = new AncientForest.Glade(i, j, midX, midZ, 15 + 11 * LandNoise.random(seed, 8, 75));
+                }
+            }
+            glades[slot] = cached;
+        }
+        return cached.reaches(x, z) ? cached : null;
+    }
+
+    /** A number of its own for every cell of some grid in this world. */
+    int seedOf(int i, int j) {
+        return LandNoise.hash(i + (int) offsetX, 77, j + (int) offsetZ);
+    }
+
+    /** Middle of the glades around a place, for tests and tools. */
+    public List<BlockPos> gladesNear(int x, int z, int range) {
+        List<BlockPos> found = new ArrayList<>();
+        for (int atX = x - range + AncientForest.GLADE_CELL / 2; atX < x + range; atX += AncientForest.GLADE_CELL) {
+            for (int atZ = z - range + AncientForest.GLADE_CELL / 2; atZ < z + range; atZ += AncientForest.GLADE_CELL) {
+                int midX = (Math.floorDiv(atX, AncientForest.GLADE_CELL) * 2 + 1) * AncientForest.GLADE_CELL / 2;
+                int midZ = (Math.floorDiv(atZ, AncientForest.GLADE_CELL) * 2 + 1) * AncientForest.GLADE_CELL / 2;
+                AncientForest.Glade glade = glade(midX, midZ);
+                if (glade != null) {
+                    found.add(BlockPos.containing(glade.x(), forest((int) glade.x(), (int) glade.z()).top(), glade.z()));
+                }
+            }
+        }
+        return found;
     }
 
     /** The nearest natural bridge whose stretch of river this place may lie on. */

@@ -2,6 +2,7 @@ package at.koopro.wizardsandbeasts.gametest;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.world.landscape.CliffColumn;
+import at.koopro.wizardsandbeasts.world.landscape.ForestColumn;
 import at.koopro.wizardsandbeasts.world.landscape.GlenColumn;
 import at.koopro.wizardsandbeasts.world.landscape.GorgeColumn;
 import at.koopro.wizardsandbeasts.world.landscape.IsleColumn;
@@ -18,6 +19,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.FeatureSorter;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
@@ -57,6 +59,12 @@ public final class LandscapeTests {
         tests.add("landscape_gorges_can_be_walked",
                 "landscape: in three seeds there are natural bridges over the gorges, and a way on foot from the water to the rim",
                 LandscapeTests::gorgesCanBeWalked);
+        tests.add("landscape_ancient_forest_holds_its_brook",
+                "landscape: in three seeds there are glades in an ancient forest, and the brook's banks keep its water in",
+                LandscapeTests::forestHoldsItsBrook);
+        tests.add("landscape_biomes_agree_on_the_order_of_features",
+                "landscape: the biomes of the world type name their features in one common order, or no chunk would ever finish",
+                LandscapeTests::featuresHaveAnOrder);
         tests.add("landscape_settings_follow_vanilla",
                 "landscape: the noise settings are vanilla's overworld with three functions wrapped and nothing else changed",
                 LandscapeTests::followsVanilla);
@@ -181,6 +189,46 @@ public final class LandscapeTests {
 
     private static boolean free(GorgeColumn column, int y) {
         return y > column.top() || column.open(y);
+    }
+
+    private static void forestHoldsItsBrook(GameTestHelper helper) {
+        for (long seed : SEEDS) {
+            Landscape landscape = landscape(helper, SETTINGS, seed);
+            var glades = landscape.gladesNear(0, 0, 4000);
+            check(helper, glades.size() > 10, () -> "seed " + seed + ": only " + glades.size() + " glades within 4000 blocks");
+            int water = 0;
+            for (BlockPos glade : glades.subList(0, 10)) {
+                for (int x = glade.getX() - 90; x <= glade.getX() + 90; x++) {
+                    for (int z = glade.getZ() - 90; z <= glade.getZ() + 90; z++) {
+                        ForestColumn column = landscape.forest(x, z);
+                        if (column.water() == 0) {
+                            continue;
+                        }
+                        water++;
+                        for (Direction way : Direction.Plane.HORIZONTAL) {
+                            ForestColumn beside = landscape.forest(x + way.getStepX(), z + way.getStepZ());
+                            check(helper, beside.top() >= column.top(), () -> "seed " + seed + ": the brook runs out at "
+                                    + column.x() + " " + column.z() + ", beside it the ground is at " + beside.top());
+                        }
+                    }
+                }
+            }
+            int blocks = water;
+            check(helper, blocks > 500, () -> "seed " + seed + ": only " + blocks + " blocks of brook");
+        }
+        helper.succeed();
+    }
+
+    private static void featuresHaveAnOrder(GameTestHelper helper) {
+        var preset = helper.getLevel().registryAccess().lookupOrThrow(Registries.WORLD_PRESET)
+                .getOrThrow(ResourceKey.create(Registries.WORLD_PRESET, id("landscapes"))).value();
+        var biomes = List.copyOf(preset.overworld().orElseThrow().generator().getBiomeSource().possibleBiomes());
+        try {
+            FeatureSorter.buildFeaturesPerStep(biomes, biome -> biome.value().getGenerationSettings().features(), true);
+        } catch (IllegalStateException cycle) {
+            check(helper, false, cycle::getMessage);
+        }
+        helper.succeed();
     }
 
     private static void highlandsHoldTheirWater(GameTestHelper helper) {

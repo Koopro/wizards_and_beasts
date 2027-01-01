@@ -97,6 +97,8 @@ public class ModLanguageProvider extends LanguageProvider {
         add("biome.wizards_and_beasts.highland_pinewood", "Highland Pinewood");
         add("biome.wizards_and_beasts.gorge", "Gorge");
         add("biome.wizards_and_beasts.gorge_woods", "Gorge Woods");
+        add("biome.wizards_and_beasts.ancient_forest", "Ancient Forest");
+        add("biome.wizards_and_beasts.forest_glade", "Forest Glade");
         add("itemGroup." + WizardsAndBeastsMod.MODID + ".decorative_blocks", "Wizards & Beasts: Decorative Blocks");
 
     }

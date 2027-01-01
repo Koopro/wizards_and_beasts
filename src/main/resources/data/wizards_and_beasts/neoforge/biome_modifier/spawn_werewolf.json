@@ -3,6 +3,7 @@
   "biomes": [
     "minecraft:forest",
     "minecraft:dark_forest",
+    "wizards_and_beasts:ancient_forest",
     "minecraft:taiga",
     "minecraft:old_growth_pine_taiga"
   ],

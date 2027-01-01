@@ -37,6 +37,28 @@ final class LandNoise {
         return (hash(x, y, z) >>> 1) / (double) Integer.MAX_VALUE;
     }
 
+    /** How far vanilla's own bumps may stick out of the ground where a landscape has little share. */
+    private static final double TOLERANCE = 30;
+    /** Below this under the ground vanilla's caves are left alone. */
+    private static final double SKIN = 24;
+    private static final double SOFT = 16;
+
+    /** Vanilla's density at height {@code y}, bent to ground that ends at {@code top}: above 0 is rock. */
+    static double ground(int y, double density, double share, double vanilla, double top) {
+        if (share <= 0) {
+            return density;
+        }
+        double rock = top - y;
+        double tolerance = TOLERANCE * (1 - smooth(0, 0.6, share));
+        if (rock < -tolerance) {
+            return Math.min(density, clamp((rock + tolerance) / SOFT, -0.4, -0.01));
+        }
+        if (rock > tolerance && y > Math.min(vanilla, top) - SKIN) {
+            return Math.max(density, clamp((rock - tolerance) / SOFT, 0.01, 0.4));
+        }
+        return density;
+    }
+
     static double at(double x, double z) {
         return 1.25 * at(x, 0.37, z);
     }

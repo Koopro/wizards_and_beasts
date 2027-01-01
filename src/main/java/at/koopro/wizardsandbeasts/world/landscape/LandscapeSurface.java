@@ -25,6 +25,7 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
     private static final BlockState[] BEDS = {STONE, STONE, TUFF, ANDESITE, STONE, TUFF, STONE, ANDESITE};
     private static final BlockState WATER = Blocks.WATER.defaultBlockState();
     private static final BlockState[] CRAGS = {STONE, ANDESITE, STONE, TUFF, STONE, ANDESITE};
+    private static final BlockState PODZOL = Blocks.PODZOL.defaultBlockState();
     private static final BlockState MOSS = Blocks.MOSS_BLOCK.defaultBlockState();
     private static final BlockState[] GORGE = {STONE, TUFF, STONE, ANDESITE, STONE, Blocks.DEEPSLATE.defaultBlockState()};
     private static final BlockState CALCITE = Blocks.CALCITE.defaultBlockState();
@@ -62,6 +63,13 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
                 GorgeColumn gorge = landscape.gorge(x, z);
                 if (gorge.share() > 0.3 && gorge.bare(y, context.stoneDepthAbove)) {
                     return wall(gorge, y, context.stoneDepthAbove);
+                }
+                ForestColumn forest = landscape.forest(x, z);
+                if (forest.share() > 0.3 && context.stoneDepthAbove <= 6 && y > forest.top() - 12) {
+                    BlockState ground = woodland(landscape, forest, y, context.stoneDepthAbove);
+                    if (ground != null) {
+                        return ground;
+                    }
                 }
                 IsleColumn isle = landscape.isle(x, z);
                 if (isle != IsleColumn.NONE && y > CliffColumn.SEA - 24 && isle.bare(y)) {
@@ -162,6 +170,34 @@ public record LandscapeSurface() implements SurfaceRules.RuleSource {
         double tilt = x * 0.05 + 2 * LandNoise.at(x / 50, z / 50);
         int bed = (int) Math.floor((y + tilt + 0.6 * speck) / 5);
         return GORGE[(int) (LandNoise.random(bed, 17, 0) * 0.999 * GORGE.length)];
+    }
+
+    /** The ancient forest: needles, moss and bare earth, mossy rock where it is steep, grass only in the glades. */
+    private static @Nullable BlockState woodland(Landscape landscape, ForestColumn forest, int y, int depth) {
+        if (forest.water() > 0) {
+            return depth <= forest.water() ? WATER : depth <= forest.water() + 2 ? GRAVEL : null;
+        }
+        double x = forest.noiseX();
+        double z = forest.noiseZ();
+        double speck = LandNoise.at(x / 3.1, y / 3.1, z / 3.1);
+        double fall = 0;
+        for (int i = 0; i < 4; i++) {
+            ForestColumn beside = landscape.forest(forest.x() + (i == 0 ? 2 : i == 1 ? -2 : 0), forest.z() + (i == 2 ? 2 : i == 3 ? -2 : 0));
+            if (beside != ForestColumn.NONE) {
+                fall = Math.max(fall, Math.abs(beside.top() - forest.top()) / 2);
+            }
+        }
+        if (fall + 0.5 * speck > 1.35) {
+            return speck > 0.05 ? MOSSY : STONE;
+        }
+        if (forest.brook() < 4.5 && forest.share() > 0.9 && depth <= 2) {
+            return speck > 0.1 ? MOSSY : GRAVEL;
+        }
+        if (depth > 1 || forest.glade() < 1) {
+            return null;
+        }
+        double patch = LandNoise.at(x / 13, z / 13) + 0.25 * speck;
+        return patch > 0.16 ? MOSS : patch < -0.34 ? COARSE_DIRT : patch > 0.06 ? GRASS : PODZOL;
     }
 
     /** The islands: pale beds between grey ones, dark and overgrown where the sea wets them. */

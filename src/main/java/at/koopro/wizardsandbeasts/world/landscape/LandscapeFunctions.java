@@ -89,6 +89,7 @@ public final class LandscapeFunctions {
             CliffColumn column = resolved().column(context.blockX(), context.blockZ());
             double shaped = column == CliffColumn.NONE ? value : column.shape(context.blockY(), value);
             shaped = resolved().glen(context.blockX(), context.blockZ()).shape(context.blockY(), shaped);
+            shaped = resolved().forest(context.blockX(), context.blockZ()).shape(context.blockY(), shaped);
             shaped = resolved().gorge(context.blockX(), context.blockZ()).shape(context.blockY(), shaped);
             return resolved().isle(context.blockX(), context.blockZ()).shape(context.blockY(), shaped);
         }
@@ -162,8 +163,11 @@ public final class LandscapeFunctions {
                 return Math.min(value, glen.top());
             }
             GorgeColumn gorge = resolved().gorge(context.blockX(), context.blockZ());
-            return gorge == GorgeColumn.NONE ? value
-                    : Math.min(value, Math.abs(gorge.river()) < GorgeColumn.WIDEST ? CliffColumn.SEA - 6 : gorge.top());
+            if (gorge == GorgeColumn.NONE) {
+                ForestColumn forest = resolved().forest(context.blockX(), context.blockZ());
+                return forest == ForestColumn.NONE ? value : Math.min(value, forest.top());
+            }
+            return Math.min(value, Math.abs(gorge.river()) < GorgeColumn.WIDEST ? CliffColumn.SEA - 6 : gorge.top());
         }
 
         @Override

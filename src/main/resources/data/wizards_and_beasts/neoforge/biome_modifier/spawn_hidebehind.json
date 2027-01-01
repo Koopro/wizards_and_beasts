@@ -1,5 +1,5 @@
 {
   "type": "neoforge:add_spawns",
-  "biomes": [ "minecraft:dark_forest", "minecraft:forest" ],
+  "biomes": [ "minecraft:dark_forest", "wizards_and_beasts:ancient_forest", "minecraft:forest" ],
   "spawners": { "type": "wizards_and_beasts:hidebehind", "weight": 3, "minCount": 1, "maxCount": 1 }
 }

@@ -15,7 +15,9 @@
           "highland_heath": "wizards_and_beasts:highland_heath",
           "highland_pinewood": "wizards_and_beasts:highland_pinewood",
           "gorge": "wizards_and_beasts:gorge",
-          "gorge_woods": "wizards_and_beasts:gorge_woods"
+          "gorge_woods": "wizards_and_beasts:gorge_woods",
+          "ancient_forest": "wizards_and_beasts:ancient_forest",
+          "forest_glade": "wizards_and_beasts:forest_glade"
         },
         "settings": "wizards_and_beasts:landscapes"
       }

@@ -7,6 +7,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.world.landscape.GiantTreeFeature;
 import at.koopro.wizardsandbeasts.world.tree.ElderTreeFeature;
 import at.koopro.wizardsandbeasts.world.tree.HollyTreeFeature;
 import at.koopro.wizardsandbeasts.world.tree.RowanTreeFeature;
@@ -28,6 +29,9 @@ public class ModFeatures {
 
     public static final DeferredHolder<Feature<?>, RowanTreeFeature> ROWAN_TREE =
             FEATURES.register("rowan_tree", () -> new RowanTreeFeature(NoneFeatureConfiguration.CODEC));
+
+    public static final DeferredHolder<Feature<?>, GiantTreeFeature> ANCIENT_GIANTS =
+            FEATURES.register("ancient_giants", GiantTreeFeature::new);
 
     private ModFeatures() {
     }

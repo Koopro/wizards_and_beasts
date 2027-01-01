@@ -14,6 +14,11 @@ All notable changes to this project are documented in this file.
 - **Changed:** the portraits are redrawn. One that is knocked down drops as itself, not as a blank painting.
 - **Fixed:** walls of the Hogwarts, Hogsmeade, Diagon, Gringotts and Ministry stones join each other.
 
+### Ancient forest (2027-01-01, prototype)
+
+- **Added:** in the world type Wizarding Landscapes, an ancient forest with trees up to 41 blocks high, roots to walk under, a brook
+  and flowering glades, and the biomes Ancient Forest and Forest Glade. Older worlds stay as they are.
+
 ### Gorges (2027-01-01, prototype)
 
 - **Added:** in the world type Wizarding Landscapes, deep gorges with overhanging walls, natural bridges and a ledge down to the
