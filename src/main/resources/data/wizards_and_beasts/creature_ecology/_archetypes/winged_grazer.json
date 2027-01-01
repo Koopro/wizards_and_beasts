@@ -2,7 +2,8 @@
   "capabilities": [
     "flying",
     "herd",
-    "grazer"
+    "grazer",
+    "ranging"
   ],
   "needs": {
     "hunger": 24000,

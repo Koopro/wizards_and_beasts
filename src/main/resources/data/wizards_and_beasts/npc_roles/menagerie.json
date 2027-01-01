@@ -38,5 +38,9 @@
    "label": "npc.wizards_and_beasts.menagerie.topic.sick",
    "reply": "npc.wizards_and_beasts.menagerie.reply.sick"
   }
- ]
+ ],
+  "hours": {
+    "opens": 1500,
+    "closes": 12500
+  }
 }

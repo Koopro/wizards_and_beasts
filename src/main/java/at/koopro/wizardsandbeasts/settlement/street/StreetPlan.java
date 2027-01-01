@@ -52,10 +52,11 @@ public record StreetPlan(Street street, BlockPos origin, Rotation rotation, long
     public List<StreetPeople.@Nullable Wanted> wanted(ServerLevel level, List<StreetShifts.Visitor> visitors, long index,
                                                       boolean rain) {
         List<StreetPeople.@Nullable Wanted> wanted = new ArrayList<>();
+        int strollers = 0;
         for (int i = 0; i < StreetShifts.outside(visitors.size(), rain); i++) {
             StreetShifts.Visitor one = visitors.get(i);
             if (one.place() == StreetShifts.STROLLS) {
-                BoundingBox walk = street.walks().get(i % street.walks().size());
+                BoundingBox walk = street.walks().get(strollers++ % street.walks().size());
                 Random random = Shifts.random(seed, index, 20 + i);
                 BlockPos feet = new BlockPos(walk.minX() + random.nextInt(walk.getXSpan()), walk.minY(),
                         walk.minZ() + random.nextInt(walk.getZSpan()));

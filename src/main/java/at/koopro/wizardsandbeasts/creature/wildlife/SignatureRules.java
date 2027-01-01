@@ -32,7 +32,12 @@ public final class SignatureRules {
      * @param rainTime         ticks until the rain state next flips
      */
     public static boolean rainComing(boolean weatherCycles, boolean raining, int clearWeatherTime, int rainTime) {
-        return weatherCycles && !raining && clearWeatherTime <= 0 && rainTime > 0 && rainTime <= AUGUREY_FORECAST_TICKS;
+        return rainWithin(AUGUREY_FORECAST_TICKS, weatherCycles, raining, clearWeatherTime, rainTime);
+    }
+
+    /** The same for whoever knows of it only {@code ticks} ahead. */
+    public static boolean rainWithin(int ticks, boolean weatherCycles, boolean raining, int clearWeatherTime, int rainTime) {
+        return weatherCycles && !raining && clearWeatherTime <= 0 && rainTime > 0 && rainTime <= ticks;
     }
 
     // ── the Streeler ───────────────────────────────────────────────────────

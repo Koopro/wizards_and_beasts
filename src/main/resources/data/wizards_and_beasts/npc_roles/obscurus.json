@@ -36,5 +36,9 @@
    "label": "npc.wizards_and_beasts.obscurus.topic.write",
    "reply": "npc.wizards_and_beasts.obscurus.reply.write"
   }
- ]
+ ],
+  "hours": {
+    "opens": 2000,
+    "closes": 12500
+  }
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "wizards_and_beasts:block/furniture/globe_lamp_hanging",
+  "textures": {
+    "g": "wizards_and_beasts:block/furniture/globe_lamp_out"
+  }
+}

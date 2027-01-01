@@ -1,7 +1,8 @@
 {
   "capabilities": [
     "herd",
-    "magical-sense"
+    "magical-sense",
+    "ranging"
   ],
   "herd_radius": 16,
   "sense_radius": 24,

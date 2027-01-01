@@ -188,7 +188,10 @@ public final class EcologyBrain {
                 && p.kin().distanceToCentre() > profile.herdRadius() * me.lower(me.sociability())) {
             return new Decision(EcologyIntent.REGROUP, HERD, 0.5f);
         }
-        if ((profile.has(TREE_DWELLING) || profile.has(TERRITORIAL)) && !p.bonded()
+        if (profile.has(RANGING) && !p.bonded() && world.ground().seen() && world.ground().distance() > DailyRound.STRAY) {
+            return new Decision(EcologyIntent.WANDER, RANGING, 0.45f);
+        }
+        if ((profile.has(TREE_DWELLING) || profile.has(TERRITORIAL)) && !profile.has(RANGING) && !p.bonded()
                 && p.distanceFromHome() > profile.territoryRadius()) {
             return new Decision(EcologyIntent.RETURN_HOME, profile.has(TREE_DWELLING) ? TREE_DWELLING : TERRITORIAL, 0.4f);
         }
@@ -256,6 +259,7 @@ public final class EcologyBrain {
                     && (person.at() == null || person.trusted() || person.distance() > 5);
             case REGROUP -> p.kin().count() > 0 && p.kin().distanceToCentre() > profile.herdRadius() * 0.6;
             case RETURN_HOME -> p.distanceFromHome() > profile.territoryRadius() * 0.5;
+            case WANDER -> !p.bonded() && world.ground().seen() && world.ground().distance() > DailyRound.ARRIVED;
             case SEEK_ITEM -> p.item().within(profile.senseRadius());
             case SCAVENGE -> world.carrion().seen();
             case INVESTIGATE -> (p.stimulus() != null && p.stimulus().response() == CreatureReaction.Response.INVESTIGATE)
@@ -308,6 +312,9 @@ public final class EcologyBrain {
         }
         if (profile.has(WEATHER_SHY) && (world.raining() || world.thundering())) {
             return new Decision(EcologyIntent.SHELTER_FROM_WEATHER, WEATHER_SHY, 0.7f);
+        }
+        if (profile.has(WEATHER_SHY) && world.rainSoon()) {
+            return new Decision(EcologyIntent.SHELTER_FROM_WEATHER, WEATHER_SHY, 0.55f); // it smells the rain
         }
         if (world.thundering() && (profile.has(PREY) || profile.has(COWARDLY)) && me.boldness() < TIMID) {
             return new Decision(EcologyIntent.SHELTER_FROM_WEATHER, null, 0.7f);

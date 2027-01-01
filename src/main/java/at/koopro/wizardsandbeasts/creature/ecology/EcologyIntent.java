@@ -58,6 +58,8 @@ public enum EcologyIntent {
     REGROUP(EcologyCapability.HERD, ROUTINE, 40, 600, 0, 100),
     /** Too far from home: go back. */
     RETURN_HOME(EcologyCapability.TREE_DWELLING, ROUTINE, 60, 1200, 0, 300),
+    /** Time to be elsewhere: on to the ground its day takes it to next. */
+    WANDER(EcologyCapability.RANGING, ROUTINE, 60, 2400, 0, 600),
     /** Something shiny or edible on the ground. */
     SEEK_ITEM(EcologyCapability.TREASURE_SEEKER, ROUTINE, 20, 600, 0, 200),
     /** Something died here lately: go and see what is left. */

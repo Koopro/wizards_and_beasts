@@ -6,7 +6,6 @@ import at.koopro.wizardsandbeasts.particle.SpellTintParticleOptions;
 import at.koopro.wizardsandbeasts.registry.ModParticles;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.NullMarked;
 
@@ -16,7 +15,7 @@ import org.jspecify.annotations.NullMarked;
  * entity: the flicker is the texture's.
  */
 @NullMarked
-public class MagicalLanternBlock extends LanternBlock {
+public class MagicalLanternBlock extends DousableLanternBlock {
 
     /** The colour of the motes off the lantern's flame (pale blue for the first lantern). */
     private final int moteArgb;
@@ -37,7 +36,7 @@ public class MagicalLanternBlock extends LanternBlock {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(6) == 0) {
+        if (state.getValue(LIT) && random.nextInt(6) == 0) {
             double top = state.getValue(HANGING) ? 0.70 : 0.62;
             level.addParticle(new SpellTintParticleOptions(ModParticles.ARCANE_MOTE.get(), moteArgb),
                     pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2, pos.getY() + top, pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2, 0, 0.04, 0);

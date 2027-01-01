@@ -5,7 +5,8 @@
     "human-avoidant",
     "magical-corruption-sensitive",
     "magical-sense",
-    "grazer"
+    "grazer",
+    "ranging"
   ],
   "herd_radius": 12,
   "sense_radius": 24,

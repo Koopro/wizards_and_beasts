@@ -28,5 +28,9 @@
    "label": "npc.wizards_and_beasts.jokeshop.topic.snap",
    "reply": "npc.wizards_and_beasts.jokeshop.reply.snap"
   }
- ]
+ ],
+  "hours": {
+    "opens": 2000,
+    "closes": 13500
+  }
 }

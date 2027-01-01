@@ -10,6 +10,7 @@ import at.koopro.wizardsandbeasts.block.furniture.FlyingBookMarkBlock;
 import at.koopro.wizardsandbeasts.block.furniture.FurnitureBlock;
 import at.koopro.wizardsandbeasts.block.furniture.MinistryFixtureBlock;
 import at.koopro.wizardsandbeasts.block.furniture.FurnitureBlock.Spec;
+import at.koopro.wizardsandbeasts.block.furniture.DousableLanternBlock;
 import at.koopro.wizardsandbeasts.block.furniture.MagicalLanternBlock;
 import at.koopro.wizardsandbeasts.block.furniture.MovingPropBlock;
 import at.koopro.wizardsandbeasts.block.furniture.MovingPropBlockEntity;
@@ -40,7 +41,6 @@ import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LadderBlock;
-import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -121,6 +121,11 @@ public final class FurnitureBlocks {
                 .sound(SoundType.LANTERN).lightLevel(state -> light).noOcclusion().pushReaction(PushReaction.DESTROY);
     }
 
+    /** The same for a lantern that can be put out. */
+    private static BlockBehaviour.Properties lantern(int light) {
+        return metal(0).lightLevel(DousableLanternBlock.light(light));
+    }
+
     // -- Academic: Hogwarts sandstone, castle oak, iron, crimson and gilt ------------------------------------------
 
     public static final DeferredBlock<ArchBlock> HOGWARTS_GOTHIC_ARCH = block("hogwarts_gothic_arch",
@@ -184,8 +189,8 @@ public final class FurnitureBlocks {
     public static final DeferredBlock<WandRackBlock> WAND_RACK_OXBLOOD = wandRack("oxblood", "Oxblood");
     public static final DeferredBlock<WandRackBlock> WAND_RACK_INK = wandRack("ink", "Ink-Blue");
     public static final DeferredBlock<WandRackBlock> WAND_RACK_LEATHER = wandRack("leather", "Leather");
-    public static final DeferredBlock<LanternBlock> GLOBE_LAMP = block("globe_lamp", "Globe Lamp",
-            LanternBlock::new, () -> metal(15));
+    public static final DeferredBlock<DousableLanternBlock> GLOBE_LAMP = block("globe_lamp", "Globe Lamp",
+            DousableLanternBlock::new, () -> lantern(15));
     public static final DeferredBlock<LadderBlock> LIBRARY_LADDER = block("library_ladder", "Library Ladder",
             LadderBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LADDER));
     public static final DeferredBlock<FurnitureBlock> READING_ARMCHAIR = block("reading_armchair", "Reading Armchair",
@@ -194,7 +199,7 @@ public final class FurnitureBlocks {
     public static final DeferredBlock<CarpetBlock> LIBRARY_CARPET = block("library_carpet", "Library Carpet",
             CarpetBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GREEN_CARPET));
     public static final DeferredBlock<MagicalLanternBlock> MAGICAL_LANTERN = block("magical_lantern",
-            "Magical Lantern", MagicalLanternBlock::new, () -> metal(15));
+            "Magical Lantern", MagicalLanternBlock::new, () -> lantern(15));
     public static final DeferredBlock<MovingPropBlock> DESK_GLOBE = block("desk_globe", "Desk Globe",
             p -> new MovingPropBlock(p, Spec.of("desk_globe"), MovingPropBlock.Kind.GLOBE),
             () -> wood(MapColor.COLOR_BROWN).strength(1.0f).pushReaction(PushReaction.DESTROY));
@@ -340,9 +345,9 @@ public final class FurnitureBlocks {
     }
 
     public static final DeferredBlock<MagicalLanternBlock> WARM_LANTERN = block("warm_lantern", "Warm Lantern",
-            p -> new MagicalLanternBlock(p, 0xFFFFC870), () -> metal(15));
+            p -> new MagicalLanternBlock(p, 0xFFFFC870), () -> lantern(15));
     public static final DeferredBlock<MagicalLanternBlock> GREEN_FLAME_LANTERN = block("green_flame_lantern",
-            "Green-Flame Lantern", p -> new MagicalLanternBlock(p, 0xFF9FE07A), () -> metal(13));
+            "Green-Flame Lantern", p -> new MagicalLanternBlock(p, 0xFF9FE07A), () -> lantern(13));
     public static final DeferredBlock<GlowingDecoBlock> CANDELABRA = glowing("candelabra", "Candelabra",
             Spec.of("candelabra"), GlowingDecoBlock.Emission.SMOKE, 0, 8, 16, 8, () -> metal(14));
     public static final DeferredBlock<GlowingDecoBlock> RUBY_CRYSTAL_CLUSTER = glowing("ruby_crystal_cluster",

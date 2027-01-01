@@ -1,5 +1,10 @@
 package at.koopro.wizardsandbeasts.settlement.npc;
 
+import net.minecraft.world.entity.Entity;
+import at.koopro.wizardsandbeasts.settlement.street.Outing;
+import java.util.function.Consumer;
+import java.util.Deque;
+import java.util.ArrayDeque;
 import at.koopro.wizardsandbeasts.azkaban.prison.WardenWatch;
 import at.koopro.wizardsandbeasts.artefact.erised.ErisedService;
 import at.koopro.wizardsandbeasts.azkaban.inmate.InmatePeople;
@@ -79,7 +84,7 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
 
     /** How far from their post someone wanders. */
     public static final int HOME_RADIUS = 10;
-    /** The same in Diagon Alley: a step to each side. Its counters are open at one end, and beyond it is the shop. */
+    /** The same in Diagon Alley and in every shop that keeps hours: a step to each side. Its counters are open at one end, and beyond it is the shop. */
     public static final int COUNTER_RADIUS = 2;
     /** How long they stand and listen after being spoken to. */
     private static final int LISTEN_TICKS = 200;
@@ -107,6 +112,21 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
     private boolean visitor;
     private @Nullable BoundingBox walk;
     private float facing;
+    /** What a strolling visitor came for; null for everybody else. */
+    private @Nullable Outing outing;
+    /** Where they are going on purpose, the next place first, and what comes of it. */
+    private final Deque<BlockPos> way = new ArrayDeque<>();
+    private double pace;
+    private int wayTicks;
+    private @Nullable Consumer<Boolean> arrival;
+    /** What holds their eye while they stand, a place or somebody. */
+    private @Nullable Vec3 gaze;
+    private @Nullable Entity gazeAt;
+    private long attendUntil;
+    private long nodUntil;
+    /** From the street round the shelves and the counter's end is further than the 16 blocks a mob looks by itself. */
+    public static final float PATH_LENGTH = 40.0f;
+    private static final float STROLL_LENGTH = 16.0f;
 
     public SettlementNpcEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -160,9 +180,9 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
             npc.facing = yaw;
             if (walk != null) {
                 npc.clearHome();
-            }
-            if (npc.getNavigation() instanceof GroundPathNavigation ground) {
-                ground.setCanOpenDoors(false);
+                npc.outing = new Outing(npc);
+            } else {
+                npc.doors(false);
             }
         }
         return npc;
@@ -170,6 +190,127 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
 
     public boolean isVisitor() {
         return visitor;
+    }
+
+    /** Sends them home by way of a shop, or gone with a crack where none is open. They are discarded when nobody sees it. */
+    public void leave() {
+        if (!(level() instanceof ServerLevel server) || leaving()) {
+            return;
+        }
+        if (outing == null) {
+            outing = new Outing(this);
+        }
+        doors(true);
+        clearHome();
+        outing.leave(server);
+    }
+
+    public boolean leaving() {
+        return outing != null && outing.leaving();
+    }
+
+    /** Lets them come into the street out of {@code shop}, from {@code corner} of it, and to {@code place} if they stand. */
+    public void arriveFrom(at.koopro.wizardsandbeasts.settlement.post.SettlementPostBlockEntity shop, BlockPos corner, BlockPos place) {
+        snapTo(corner.getX() + 0.5, corner.getY(), corner.getZ() + 0.5);
+        if (outing == null) {
+            outing = new Outing(this);
+        }
+        doors(true);
+        outing.arrive((ServerLevel) level(), shop, walk == null ? place : null);
+    }
+
+    /** They have reached the place they keep. */
+    public void keepPlace() {
+        outing = null;
+        doors(false);
+    }
+
+    private void doors(boolean open) {
+        if (getNavigation() instanceof GroundPathNavigation ground) {
+            ground.setCanOpenDoors(open);
+        }
+    }
+
+    /** What they came into the street for, or null for somebody who does not stroll. */
+    public @Nullable Outing outing() {
+        return outing;
+    }
+
+    // ---- going somewhere on purpose
+
+    /** The longest anybody is under way to one place. */
+    private static final int WAY_TICKS = 300;
+
+    /**
+     * Goes from one place to the next and then calls {@code then}, with whether they got there. A newer errand replaces an
+     * older one, whose {@code then} is never called. Being spoken to only holds them up.
+     */
+    public void follow(List<BlockPos> places, double speed, Consumer<Boolean> then) {
+        way.clear();
+        way.addAll(places);
+        pace = speed;
+        wayTicks = 0;
+        arrival = then;
+        gaze = null;
+        gazeAt = null;
+        getNavigation().stop();
+        getNavigation().setRequiredPathLength(PATH_LENGTH);
+    }
+
+    /** Whether they are on their way somewhere. */
+    public boolean underWay() {
+        return arrival != null;
+    }
+
+    /** Stops where they are, and forgets where they were going. */
+    public void halt() {
+        way.clear();
+        arrival = null;
+        getNavigation().stop();
+        getNavigation().setRequiredPathLength(STROLL_LENGTH);
+    }
+
+    private void arrive(boolean there) {
+        Consumer<Boolean> then = arrival;
+        halt();
+        if (then != null) {
+            then.accept(there);
+        }
+    }
+
+    /** Looks at a place until told otherwise; null for wherever they like. */
+    public void gaze(@Nullable Vec3 at) {
+        gaze = at;
+        gazeAt = null;
+    }
+
+    public void gazeAt(Entity somebody) {
+        gazeAt = somebody;
+        gaze = null;
+    }
+
+    /** Turns to a customer for so many ticks and stands still. */
+    public void attend(Entity customer, int ticks) {
+        gazeAt(customer);
+        attendUntil = level().getGameTime() + ticks;
+        heed(ticks);
+    }
+
+    /** A nod, in talk. */
+    public void nod() {
+        nodUntil = level().getGameTime() + 8;
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (attendUntil != 0 && level.getGameTime() >= attendUntil) {
+            attendUntil = 0;
+            gazeAt = null;
+        }
+        if (outing != null && (tickCount + getId()) % Outing.LOOK_TICKS == 0 && level.getGameTime() >= listeningUntil) {
+            outing.look(level);
+        }
     }
 
     /** The way they look when nobody holds their eye. */
@@ -280,6 +421,8 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         goalSelector.addGoal(2, new OpenDoorGoal(this, true));
         WardenWatch watch = new WardenWatch(this);
         goalSelector.addGoal(2, watch.rounds());
+        goalSelector.addGoal(2, new WayGoal());
+        goalSelector.addGoal(2, new GazeGoal());
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 0.6));
         goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.5) {
             @Override
@@ -418,6 +561,67 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
         return false;
     }
 
+    /** From one place of {@link #way} to the next. */
+    private final class WayGoal extends Goal {
+
+        private WayGoal() {
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return arrival != null;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            BlockPos next = way.peekFirst();
+            if (next == null) {
+                arrive(true);
+                return;
+            }
+            double x = next.getX() + 0.5 - getX();
+            double z = next.getZ() + 0.5 - getZ();
+            if (x * x + z * z < 0.36 && Math.abs(next.getY() - getY()) < 1.1) {
+                way.removeFirst();
+                wayTicks = 0;
+                getNavigation().stop();
+            } else if (++wayTicks > WAY_TICKS) {
+                arrive(false);
+            } else if (getNavigation().isDone() && wayTicks % 10 == 1) {
+                // To the block itself, not next to it: a door is passed in the middle.
+                getNavigation().moveTo(getNavigation().createPath(next, 0), pace);
+            }
+        }
+    }
+
+    /** Looks at whatever holds their eye, and nods to somebody they talk with. */
+    private final class GazeGoal extends Goal {
+
+        private GazeGoal() {
+            setFlags(EnumSet.of(Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return !underWay() && (gaze != null || gazeAt != null && !gazeAt.isRemoved());
+        }
+
+        @Override
+        public void tick() {
+            Vec3 at = gazeAt != null ? gazeAt.getEyePosition() : gaze;
+            if (at != null) {
+                boolean down = nodUntil > level().getGameTime();
+                getLookControl().setLookAt(at.x, at.y - (down ? 0.7 : 0.0), at.z, 20.0f, 20.0f);
+            }
+        }
+    }
+
     /** Up and down a stretch of ground, with a stop now and then. */
     private final class WalkGoal extends Goal {
 
@@ -429,7 +633,7 @@ public class SettlementNpcEntity extends PathfinderMob implements Npc, RoleHost 
 
         @Override
         public boolean canUse() {
-            return walk != null && --pause <= 0;
+            return walk != null && (outing == null || !outing.busy()) && --pause <= 0;
         }
 
         @Override

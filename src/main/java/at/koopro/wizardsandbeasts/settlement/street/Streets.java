@@ -102,6 +102,9 @@ public final class Streets {
                         server.overworld().getSeed()));
             }
             look(pocket, diagon, now, open);
+            NifflerHunt.look(pocket, now, open);
+        } else {
+            NifflerHunt.leftAlone();
         }
         if (!server.overworld().players().isEmpty()) {
             VILLAGES.values().forEach(site -> look(server.overworld(), site, now, open));
@@ -121,7 +124,7 @@ public final class Streets {
             return;
         }
         if (site.people == null) {
-            site.people = new StreetPeople(level, null, site.plan.street().crowd(false));
+            site.people = new StreetPeople(level, null, site.plan.street().crowd(false)).withShops();
         }
         ServerLevel overworld = level.getServer().overworld();
         site.people.settle(site.plan.wanted(level, site.plan.visitors(overworld.getSeed(), now), now, overworld.isRaining()));
@@ -148,6 +151,7 @@ public final class Streets {
         diagon = null;
         VILLAGES.values().stream().map(site -> site.people).filter(java.util.Objects::nonNull).forEach(StreetPeople::close);
         VILLAGES.clear();
+        NifflerHunt.stop();
         BuskerTunes.clear();
     }
 }

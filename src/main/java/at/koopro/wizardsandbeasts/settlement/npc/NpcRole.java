@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.settlement.npc;
 import at.koopro.wizardsandbeasts.artefact.erised.Gazer;
 import at.koopro.wizardsandbeasts.artefact.erised.VisionCondition;
 import at.koopro.wizardsandbeasts.entity.wizard.WizardNpcType;
+import at.koopro.wizardsandbeasts.settlement.hours.ShopHours;
 import at.koopro.wizardsandbeasts.settlement.street.Street;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -42,13 +43,14 @@ import java.util.Optional;
  * @param bystander keeps nothing: spoken to, they say one of their greetings and that is all
  * @param scale     how tall they are against a grown wizard: children, and people who shrank
  * @param holds     what they have in their hands
+ * @param hours     when they keep their shop open; none for somebody who is always there
  * @param streets   the streets they turn up in by themselves, and when ({@code settlement/street})
  */
 @NullMarked
 public record NpcRole(Identifier location, Optional<Identifier> entity, List<String> names, List<Line> greetings,
                       List<Topic> topics, Optional<Shop> shop, List<WizardNpcType.Piece> outfit,
                       boolean shady, List<String> faces, boolean bystander, float scale, Holds holds,
-                      Map<Street, Street.Hours> streets) {
+                      Map<Street, Street.Hours> streets, Optional<ShopHours> hours) {
 
     /** As many pieces as an NPC can be drawn in. */
     public static final int MAX_OUTFIT = 5;
@@ -140,6 +142,7 @@ public record NpcRole(Identifier location, Optional<Identifier> entity, List<Str
             Codec.BOOL.optionalFieldOf("bystander", false).forGetter(NpcRole::bystander),
             Codec.floatRange(0.5f, 1.2f).optionalFieldOf("scale", 1.0f).forGetter(NpcRole::scale),
             Holds.CODEC.optionalFieldOf("holds", Holds.NOTHING).forGetter(NpcRole::holds),
-            Codec.unboundedMap(Street.CODEC, Street.Hours.CODEC).optionalFieldOf("streets", Map.of()).forGetter(NpcRole::streets)
+            Codec.unboundedMap(Street.CODEC, Street.Hours.CODEC).optionalFieldOf("streets", Map.of()).forGetter(NpcRole::streets),
+            ShopHours.CODEC.optionalFieldOf("hours").forGetter(NpcRole::hours)
     ).apply(i, NpcRole::new));
 }

@@ -70,6 +70,8 @@ public final class EcologyGoal extends Goal {
     /** Speeds, relative to the creature's own movement speed. */
     static final double FLEE_SPEED = 1.45;
     static final double WALK_SPEED = 1.0;
+    /** Nobody hurries from one meadow to the next. */
+    static final double WANDER_SPEED = 0.85;
     static final double CHARGE_SPEED = 1.3;
     static final double STALK_SPEED = 0.6;
     /** Ticks between a warning's sound and particles. */
@@ -280,6 +282,7 @@ public final class EcologyGoal extends Goal {
             case KEEP_DISTANCE -> fleeFrom(now, world.nearestKin().at(), WALK_SPEED);
             case GROOM -> mob.getNavigation().stop();
             case REGROUP -> go(now, state, p.kin().centre(), WALK_SPEED, 3.0);
+            case WANDER -> wander(level, now, state);
             case RETURN_HOME -> go(now, state, state.home, WALK_SPEED, 2.0);
             case SEEK_ITEM -> seekItem(level, now, state, p);
             case SCAVENGE -> scavenge(level, now, state, world.carrion().at());
@@ -436,6 +439,7 @@ public final class EcologyGoal extends Goal {
                 state.carrionEaten = state.carrionAt;
                 state.carrionAt = null;
             }
+            case WANDER -> { state.ground = null; state.leg = null; } // not this way, not in this part of the day
             default -> { }
         }
         finish(state, now);
@@ -458,6 +462,20 @@ public final class EcologyGoal extends Goal {
         navTarget = null;
         noPath = 0;
         actingSince = 0;
+    }
+
+    /** On to its next ground, a stretch at a time: a path is only ever asked for to somewhere close. */
+    private void wander(ServerLevel level, long now, EcologyState state) {
+        Vec3 ground = state.ground;
+        if (ground == null) {
+            return;
+        }
+        if (state.leg == null) {
+            state.leg = DailyRound.leg(level, mob.position(), ground);
+        }
+        if (go(now, state, state.leg, WANDER_SPEED, 2.5 + mob.getBbWidth())) { // a big body's path ends well short
+            state.leg = null;
+        }
     }
 
     private void rest() {

@@ -9,6 +9,7 @@ import at.koopro.wizardsandbeasts.creature.ecology.EcologyProfile;
 import at.koopro.wizardsandbeasts.creature.ecology.EcologyProfileRegistry;
 import at.koopro.wizardsandbeasts.creature.ecology.EcologySensing;
 import at.koopro.wizardsandbeasts.creature.ecology.EcologyState;
+import at.koopro.wizardsandbeasts.creature.ecology.EcologyState;
 import at.koopro.wizardsandbeasts.creature.profile.CreatureActivity;
 import at.koopro.wizardsandbeasts.creature.profile.HasActivity;
 import at.koopro.wizardsandbeasts.creature.schedule.AiMetrics;
@@ -80,6 +81,9 @@ public final class CreatureLifeTests {
     static void contribute(WizardTestSupport.Registrar tests) {
         tests.addAlone("ecology_life_drinks_at_water", "ecology: a thirsty creature finds the pond, walks to it and drinks",
                 CreatureLifeTests::drinksAtWater, LIFE_TICKS);
+        tests.addAlone("ecology_life_a_herd_moves_on",
+                "ecology: a herd leaves for its next ground together as the day goes on, gets there, and is not scattered by it",
+                CreatureLifeTests::aHerdMovesOn, 2400);
         tests.addAlone("ecology_life_grazes", "ecology: a hungry grazer finds grass and eats until sated, and shows it",
                 CreatureLifeTests::grazes, LIFE_TICKS);
         tests.addAlone("ecology_life_finishes_a_meal_its_memory_outlasted",
@@ -400,6 +404,61 @@ public final class CreatureLifeTests {
                 .thenIdle(2)
                 .thenExecute(() -> arena.expect(mob[0], EcologyIntent.NONE))
                 .thenExecute(() -> undoAll(profile, time, creatures))
+                .thenSucceed();
+    }
+
+    private static void aHerdMovesOn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        long before = level.getDayTime();
+        Runnable time = undo(helper, () -> level.setDayTime(before));
+        Runnable profile = as(helper, "reem", profile(EnumSet.of(EcologyCapability.RANGING, EcologyCapability.HERD)));
+        BlockPos middle = helper.absolutePos(new BlockPos(0, WizardDuelTests.Y, 0));
+        BlockPos from = middle.offset(-56, 0, -56);
+        BlockPos to = middle.offset(56, 0, 56);
+        WizardTestSupport.forceChunksAt(level, from.offset(-16, 0, -16), to.offset(16, 0, 16));
+        BlockPos.betweenClosed(from, to).forEach(pos -> level.setBlock(pos, Blocks.STONE.defaultBlockState(), 2));
+        CreatureArena arena = CreatureArena.at(helper, WizardDuelTests.Y + 1);
+        Runnable floor = undo(helper, () -> {
+            arena.clear();
+            BlockPos.betweenClosed(from, to).forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2));
+        });
+        List<PathfinderMob> herd = new java.util.ArrayList<>();
+        helper.startSequence()
+                .thenExecuteAfter(5, () -> {
+                    level.setDayTime((before / 24000L + 1) * 24000L + 100L);
+                    for (int i = 0; i < 3; i++) {
+                        PathfinderMob one = arena.creature("reem", i * 3, i % 2 * 3);
+                        one.setNoAi(false);
+                        one.setNoGravity(false);
+                        herd.add(one);
+                    }
+                })
+                // Some of a herd's grounds lie close by where it was found; this is about a far one.
+                .thenWaitUntil(() -> {
+                    EcologyState first = EcologySensing.state(herd.getFirst());
+                    helper.assertTrue(first.ground() != null, "it knows of no ground");
+                    if (first.ground().distanceTo(first.home()) < 20.0) {
+                        level.setDayTime(level.getDayTime() + 24000L);
+                        herd.forEach(arena::think);
+                        helper.fail("no far ground yet");
+                    }
+                })
+                .thenWaitUntil(() -> {
+                    for (PathfinderMob one : herd) {
+                        Vec3 ground = EcologySensing.state(one).ground();
+                        helper.assertTrue(ground != null, "it knows of no ground from " + one.position());
+                        double left = ground.subtract(one.position()).horizontalDistance();
+                        helper.assertTrue(left < 12.0, "still " + left + " from its ground, doing " + EcologySensing.state(one).intent());
+                    }
+                })
+                .thenExecute(() -> {
+                    for (PathfinderMob one : herd) {
+                        double gone = one.position().distanceTo(EcologySensing.state(one).home());
+                        check(helper, gone > 8.0, () -> "it went only " + gone + " blocks");
+                        check(helper, one.distanceTo(herd.getFirst()) < 20.0, () -> "the herd is scattered");
+                    }
+                })
+                .thenExecute(() -> undoAll(time, profile, floor))
                 .thenSucceed();
     }
 

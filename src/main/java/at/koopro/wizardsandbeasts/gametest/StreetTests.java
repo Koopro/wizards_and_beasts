@@ -1,5 +1,9 @@
 package at.koopro.wizardsandbeasts.gametest;
 
+import at.koopro.wizardsandbeasts.settlement.street.NifflerHunt;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Items;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.location.LocationDefinition;
 import at.koopro.wizardsandbeasts.location.LocationProgression;
@@ -72,6 +76,10 @@ final class StreetTests {
     private StreetTests() {}
 
     static void contribute(WizardTestSupport.Registrar tests) {
+        tests.addAlone("street_a_niffler_is_loose",
+                "street: a Niffler from Gringotts robs a passer-by, is caught over gold thrown down for it, gives the gold back, "
+                        + "and the goblin pays for it",
+                StreetTests::nifflerLoose, 2400);
         tests.addAlone("street_fills_and_empties",
                 "streets: a shift comes, the next one replaces it, rain keeps half of them in, and nobody is there twice",
                 StreetTests::fillsAndEmpties, LONG);
@@ -276,6 +284,46 @@ final class StreetTests {
                     () -> "nobody watched, and the street stayed as it was: " + present(helper, floor));
             helper.succeed();
         });
+    }
+
+    private static void nifflerLoose(GameTestHelper helper) {
+        scene(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = floor(helper, 28, 9);
+        SettlementNpcEntity purse = somebody(helper, "street_shopping_witch", corner.offset(20, 0, 4));
+        ServerPlayer player = passer(helper, corner.offset(14, 0, 4), "Catcher");
+        WizardTestSupport.atEnd(helper, NifflerHunt::stop);
+        NifflerHunt hunt = NifflerHunt.begin(level, corner.offset(2, 0, 4),
+                List.of(BoundingBox.fromCorners(corner.offset(2, 0, 2), corner.offset(25, 0, 6))));
+        check(helper, level.getEntitiesOfClass(at.koopro.wizardsandbeasts.entity.niffler.BabyNifflerEntity.class,
+                hunt.niffler().getBoundingBox().inflate(6.0)).isEmpty(), () -> "it brought a litter, which the street would keep");
+        ItemEntity[] gold = new ItemEntity[1];
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(hunt.niffler().isHoarding() && hunt.niffler().distanceToSqr(purse) < 9.0,
+                        "nobody was robbed; the Niffler is at " + hunt.niffler().position()))
+                .thenExecute(() -> {
+                    Vec3 at = Vec3.atBottomCenterOf(corner.offset(8, 0, 4)); // out of the player's own reach
+                    gold[0] = new ItemEntity(level, at.x, at.y, at.z, new ItemStack(Items.GOLD_INGOT));
+                    gold[0].setDeltaMovement(Vec3.ZERO);
+                    level.addFreshEntity(gold[0]);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(gold[0].isRemoved() && hunt.niffler().isHoarding(), "the gold did not draw it"))
+                .thenExecute(() -> {
+                    hunt.niffler().interact(player, InteractionHand.MAIN_HAND);
+                    check(helper, hunt.niffler().isRemoved(), () -> "it got away from over its loot");
+                    check(helper, level.getEntitiesOfClass(ItemEntity.class, new AABB(hunt.niffler().blockPosition()).inflate(4.0)).stream()
+                            .anyMatch(item -> item.getItem().is(Items.GOLD_INGOT)) || player.getInventory().contains(new ItemStack(Items.GOLD_INGOT)),
+                            () -> "the gold it took is gone with it; taken by " + gold[0].getRemovalReason() + " at " + gold[0].position()
+                                    + ", Niffler at " + hunt.niffler().position() + ", player at " + player.position()
+                                    + ", near: " + level.getEntities((Entity) null, new AABB(gold[0].blockPosition()).inflate(12.0)));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(player.getInventory().countItem(
+                        at.koopro.wizardsandbeasts.registry.CurrencyItemRegistry.GALLEON.get()) == 5, "the goblin has not paid"))
+                .thenExecute(() -> {
+                    NifflerHunt.stop();
+                    check(helper, hunt.goblin().isRemoved(), () -> "the goblin stayed behind");
+                })
+                .thenSucceed();
     }
 
     private static void turnedHogsmeade(GameTestHelper helper) {

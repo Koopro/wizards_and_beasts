@@ -61,12 +61,28 @@ class SettlementDataTest {
 
         SettlementData back = roundTrip(roundTrip(data));
 
-        assertEquals(new SettlementData.Post("keeper", PostRules.Status.AWAY, Optional.empty(), 30_000L, 48_000L, 2),
+        assertEquals(new SettlementData.Post("keeper", PostRules.Status.AWAY, Optional.empty(), 30_000L, 48_000L, 2, false),
                 back.post(keeper));
-        assertEquals(new SettlementData.Post("scholar", PostRules.Status.AWAY, Optional.empty(), 31_000L, 72_000L, 5),
+        assertEquals(new SettlementData.Post("scholar", PostRules.Status.AWAY, Optional.empty(), 31_000L, 72_000L, 5, false),
                 back.post(scholar));
         assertFalse(back.post(keeper).due(29_000L, 47_999L));
         assertTrue(back.post(keeper).due(29_000L, 48_000L));
+    }
+
+    /** A shop shut when the world was saved is a shop whose keeper is at home, and not one whose keeper is lost. */
+    @Test
+    void aKeeperAtHomeIsStillAtHomeAfterARestart() {
+        SettlementData data = new SettlementData();
+        data.site("overworld@1,2", 99L);
+        PostRef shop = new PostRef("overworld@1,2", 3L);
+        data.setPost(shop, SettlementData.Post.vacant("honeydukes", 4).present(UUID.randomUUID()).home());
+
+        SettlementData.Post back = roundTrip(data).post(shop);
+
+        assertTrue(back.offDuty());
+        assertTrue(back.npc().isEmpty());
+        assertTrue(back.due(0L, 0L));
+        assertFalse(back.present(UUID.randomUUID()).offDuty());
     }
 
     /** A save written before {@code dawn} existed: the away record keeps to the game time it was written with. */

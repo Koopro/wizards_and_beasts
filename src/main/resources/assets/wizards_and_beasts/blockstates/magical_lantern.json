@@ -1,16 +1,16 @@
 {
   "variants": {
-    "hanging=false,waterlogged=false": {
+    "hanging=false,lit=true": {
       "model": "wizards_and_beasts:block/furniture/magical_lantern"
     },
-    "hanging=false,waterlogged=true": {
-      "model": "wizards_and_beasts:block/furniture/magical_lantern"
+    "hanging=false,lit=false": {
+      "model": "wizards_and_beasts:block/furniture/magical_lantern_out"
     },
-    "hanging=true,waterlogged=false": {
+    "hanging=true,lit=true": {
       "model": "wizards_and_beasts:block/furniture/magical_lantern_hanging"
     },
-    "hanging=true,waterlogged=true": {
-      "model": "wizards_and_beasts:block/furniture/magical_lantern_hanging"
+    "hanging=true,lit=false": {
+      "model": "wizards_and_beasts:block/furniture/magical_lantern_hanging_out"
     }
   }
 }

@@ -32,5 +32,9 @@
    "label": "npc.wizards_and_beasts.quidditch_supplies.topic.robes",
    "reply": "npc.wizards_and_beasts.quidditch_supplies.reply.robes"
   }
- ]
+ ],
+  "hours": {
+    "opens": 2000,
+    "closes": 13000
+  }
 }

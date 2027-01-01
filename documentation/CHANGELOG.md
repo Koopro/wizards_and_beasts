@@ -14,6 +14,19 @@ All notable changes to this project are documented in this file.
 - **Changed:** the portraits are redrawn. One that is knocked down drops as itself, not as a blank painting.
 - **Fixed:** walls of the Hogwarts, Hogsmeade, Diagon, Gringotts and Ministry stones join each other.
 
+### A world that goes on without you (2027-01-01)
+
+- **Added:** shops keep hours. The keeper comes in the morning, sees the last customer out in the evening, puts the lamps out, locks up
+  and goes home. A board on the door says Open or Closed. Knock on a shut door and somebody comes down, not in the best of moods. The
+  hours are this mod's own; no book gives any.
+- **Added:** people in Diagon Alley and Hogsmeade go into open shops, look at the shelves, pay and come out, stop to talk, and wait out
+  the rain indoors. A shift changes through the shop doors instead of waiting until nobody looks.
+- **Added:** herds move from ground to ground through the day and on to new ones every other day. Weather-shy creatures take cover
+  shortly before it rains.
+- **Added:** about one day in four a Niffler gets out of Gringotts and runs down Diagon Alley with a goblin after it. Gold on the ground
+  holds it; the goblin pays whoever catches it.
+- **Changed:** Diagon Alley and Hogsmeade are busier by day. Warm, magical and green-flame lanterns and globe lamps can be out.
+
 ### Highlands (2027-01-01, prototype)
 
 - **Added:** in the world type Wizarding Landscapes, glens with long lochs between high ridges, tarns in rocky bowls, and the biomes

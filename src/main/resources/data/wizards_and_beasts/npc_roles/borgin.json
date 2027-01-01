@@ -2,5 +2,9 @@
   "location": "wizards_and_beasts:knockturn_dealer",
   "names": [
     "npc.wizards_and_beasts.borgin.name.0"
-  ]
+  ],
+  "hours": {
+    "opens": 5000,
+    "closes": 20000
+  }
 }

@@ -35,5 +35,9 @@
    "label": "npc.wizards_and_beasts.weasleys.topic.puffs",
    "reply": "npc.wizards_and_beasts.weasleys.reply.puffs"
   }
- ]
+ ],
+  "hours": {
+    "opens": 2000,
+    "closes": 14000
+  }
 }

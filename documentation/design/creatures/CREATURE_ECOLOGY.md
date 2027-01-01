@@ -98,10 +98,11 @@ fear-sensitive creature dreads.
 | `crepuscular` | driven | sleeps through midday (4000-9500) and the dead of night (16000-21000) |
 | `solitary` | driven | moves off when its own kind comes within `personal_space` |
 | `grazer`, `browser`, `insectivore` | driven | hungry, eats grass/ferns/flowers (standing on a grass block, or in short grass), leaves (standing beside), bark (beside a trunk); `forage_blocks` replaces the default |
-| `weather-shy` | driven | under open sky in rain or thunder, finds cover and stays under it until it passes |
+| `weather-shy` | driven | under open sky in rain or thunder, finds cover (and up to 500 ticks before it) and stays under it until it passes |
 | `cold-adapted` | driven | in a hot biome by day (base temperature above 1), seeks shade |
 | `warmth-loving` | driven | in a cold biome (below 0.3) or in rain, seeks cover |
 | `grooming` | driven | calm, fed and watered, grooms for a few seconds; not again for two minutes |
+| `ranging` | driven | goes to the ground its part of the day has (two by day, one for the night), and to a new set every other day (`DailyRound`); Overworld only, never when bonded, leashed or held still. A herd shares one home and so goes together. Not canon: taken from how real grazing herds live |
 | `aquatic`, `flying`, `burrowing`, `climbing` | descriptive | how the body moves; carried by the entity class. `EcologyProfileDataTest` holds `aquatic`/`flying` to the creature's locomotion |
 
 ## 4. The brain
@@ -117,7 +118,7 @@ fear-sensitive creature dreads.
 6. the day: its sleeping hours by rhythm (a nocturnal creature seeks cover, then rests; diurnal and crepuscular
    sleep), or worn out;
 7. needs by utility: the most pressing of thirst, hunger and loneliness it can answer now (water, food, kin seen);
-8. kin (kept off if solitary, rejoined if herd), home, things on the ground, remains, then people it is curious about
+8. kin (kept off if solitary, rejoined if herd), the next ground if it ranges, home, things on the ground, remains, then people it is curious about
    or fond of;
 9. calm and sated, it grooms.
 
