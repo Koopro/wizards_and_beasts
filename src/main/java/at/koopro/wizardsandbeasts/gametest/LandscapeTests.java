@@ -3,6 +3,7 @@ package at.koopro.wizardsandbeasts.gametest;
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
 import at.koopro.wizardsandbeasts.world.landscape.CliffColumn;
 import at.koopro.wizardsandbeasts.world.landscape.GlenColumn;
+import at.koopro.wizardsandbeasts.world.landscape.GorgeColumn;
 import at.koopro.wizardsandbeasts.world.landscape.IsleColumn;
 import at.koopro.wizardsandbeasts.world.landscape.Landscape;
 import at.koopro.wizardsandbeasts.world.landscape.LandscapeBiomeSource;
@@ -10,6 +11,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -20,6 +22,10 @@ import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import static at.koopro.wizardsandbeasts.gametest.WizardTestSupport.check;
@@ -48,6 +54,9 @@ public final class LandscapeTests {
         tests.add("landscape_highlands_hold_their_water",
                 "landscape: in three seeds there are tarns in the highlands, and their banks keep the water in but for one gap",
                 LandscapeTests::highlandsHoldTheirWater);
+        tests.add("landscape_gorges_can_be_walked",
+                "landscape: in three seeds there are natural bridges over the gorges, and a way on foot from the water to the rim",
+                LandscapeTests::gorgesCanBeWalked);
         tests.add("landscape_settings_follow_vanilla",
                 "landscape: the noise settings are vanilla's overworld with three functions wrapped and nothing else changed",
                 LandscapeTests::followsVanilla);
@@ -100,6 +109,78 @@ public final class LandscapeTests {
         var read = BiomeSource.CODEC.parse(ops, saved);
         check(helper, read.isSuccess(), () -> "the older biome source does not load: " + read.error());
         helper.succeed();
+    }
+
+    private static void gorgesCanBeWalked(GameTestHelper helper) {
+        int bridges = 0;
+        List<String> stuck = new ArrayList<>();
+        for (long seed : SEEDS) {
+            Landscape landscape = landscape(helper, SETTINGS, seed);
+            List<BlockPos> found = landscape.bridgesNear(0, 0, 5000);
+            check(helper, found.size() > 5, () -> "seed " + seed + ": only " + found.size() + " natural bridges within 5000 blocks");
+            for (BlockPos bridge : found) {
+                bridges++;
+                check(helper, BlockPos.betweenClosedStream(bridge.offset(-10, 0, -10), bridge.offset(10, 0, 10)).anyMatch(at -> {
+                            GorgeColumn middle = landscape.gorge(at.getX(), at.getZ());
+                            return Math.abs(middle.river()) < 4 && !middle.open((int) middle.top() - 1) && middle.open(CliffColumn.SEA + 6);
+                        }),
+                        () -> "seed " + seed + ": no bridge over the water at " + bridge.toShortString());
+                int height = climb(landscape, bridge);
+                if (height < bridge.getY()) {
+                    stuck.add(seed + ": " + bridge.toShortString() + " up to " + height + " on " + landscape.riverLine(bridge.getX(), bridge.getZ()).length / 2);
+                }
+            }
+        }
+        int all = bridges;
+        check(helper, stuck.size() * 10 <= all, () -> "no way down from " + stuck.size() + " of " + all + " bridges: " + stuck);
+        helper.succeed();
+    }
+
+    /** How high one comes on foot from the water below a bridge, a block at a time; its own height once out on the rim. */
+    private static int climb(Landscape landscape, BlockPos bridge) {
+        ArrayDeque<BlockPos> open = new ArrayDeque<>();
+        Set<BlockPos> seen = new HashSet<>();
+        int highest = 0;
+        for (int x = -200; x <= 200; x++) {
+            for (int z = -200; z <= 200; z++) {
+                BlockPos at = new BlockPos(bridge.getX() + x, CliffColumn.SEA + 1, bridge.getZ() + z);
+                GorgeColumn column = landscape.gorge(at.getX(), at.getZ());
+                if (column.share() > 0.5 && column.open(at.getY()) && column.open(at.getY() + 1)) {
+                    open.add(at);
+                    seen.add(at);
+                }
+            }
+        }
+        while (!open.isEmpty()) {
+            BlockPos at = open.poll();
+            highest = Math.max(highest, at.getY());
+            for (Direction way : Direction.Plane.HORIZONTAL) {
+                for (int up = 1; up >= -3; up--) {
+                    BlockPos next = at.relative(way).above(up);
+                    GorgeColumn column = landscape.gorge(next.getX(), next.getZ());
+                    if (column.share() < 0.5 || next.getY() <= CliffColumn.SEA || !free(column, next.getY()) || !free(column, next.getY() + 1)) {
+                        continue;
+                    }
+                    if (up == 1 && !free(landscape.gorge(at.getX(), at.getZ()), at.getY() + 2)) {
+                        continue;
+                    }
+                    if (!free(column, next.getY() - 1)) {
+                        if (next.getY() > column.top() && Math.abs(column.river()) > 20) {
+                            return bridge.getY();
+                        }
+                        if (next.distManhattan(bridge) < 450 && seen.add(next)) {
+                            open.add(next);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        return Math.min(highest, bridge.getY() - 1);
+    }
+
+    private static boolean free(GorgeColumn column, int y) {
+        return y > column.top() || column.open(y);
     }
 
     private static void highlandsHoldTheirWater(GameTestHelper helper) {

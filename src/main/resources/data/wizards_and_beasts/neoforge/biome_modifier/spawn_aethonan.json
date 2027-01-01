@@ -6,7 +6,9 @@
     "minecraft:windswept_hills",
     "wizards_and_beasts:sea_cliffs",
     "wizards_and_beasts:highland_heath",
-    "wizards_and_beasts:highland_pinewood"
+    "wizards_and_beasts:highland_pinewood",
+    "wizards_and_beasts:gorge",
+    "wizards_and_beasts:gorge_woods"
   ],
   "spawners": {
     "type": "wizards_and_beasts:aethonan",

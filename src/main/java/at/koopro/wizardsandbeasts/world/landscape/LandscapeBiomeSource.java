@@ -27,7 +27,9 @@ public final class LandscapeBiomeSource extends BiomeSource {
             // Worlds made before one of these landscapes came do not name its biome.
             Biome.CODEC.optionalFieldOf("rocky_isles").forGetter(source -> source.rockyIsles),
             Biome.CODEC.optionalFieldOf("highland_heath").forGetter(source -> source.heath),
-            Biome.CODEC.optionalFieldOf("highland_pinewood").forGetter(source -> source.pinewood)
+            Biome.CODEC.optionalFieldOf("highland_pinewood").forGetter(source -> source.pinewood),
+            Biome.CODEC.optionalFieldOf("gorge").forGetter(source -> source.gorge),
+            Biome.CODEC.optionalFieldOf("gorge_woods").forGetter(source -> source.gorgeWoods)
     ).apply(instance, LandscapeBiomeSource::new));
 
     /** Height under which the ground around the islands counts as theirs. */
@@ -38,16 +40,21 @@ public final class LandscapeBiomeSource extends BiomeSource {
     private final Optional<Holder<Biome>> rockyIsles;
     private final Optional<Holder<Biome>> heath;
     private final Optional<Holder<Biome>> pinewood;
+    private final Optional<Holder<Biome>> gorge;
+    private final Optional<Holder<Biome>> gorgeWoods;
     /** Looked up on first use, once the tags are there. */
     private volatile @Nullable Map<ResourceKey<Biome>, Holder<Biome>> shallows;
 
     public LandscapeBiomeSource(BiomeSource base, Holder<Biome> seaCliffs, Optional<Holder<Biome>> rockyIsles,
-                                Optional<Holder<Biome>> heath, Optional<Holder<Biome>> pinewood) {
+                                Optional<Holder<Biome>> heath, Optional<Holder<Biome>> pinewood,
+                                Optional<Holder<Biome>> gorge, Optional<Holder<Biome>> gorgeWoods) {
         this.base = base;
         this.seaCliffs = seaCliffs;
         this.rockyIsles = rockyIsles;
         this.heath = heath;
         this.pinewood = pinewood;
+        this.gorge = gorge;
+        this.gorgeWoods = gorgeWoods;
     }
 
     @Override
@@ -57,7 +64,8 @@ public final class LandscapeBiomeSource extends BiomeSource {
 
     @Override
     protected Stream<Holder<Biome>> collectPossibleBiomes() {
-        return Stream.of(base.possibleBiomes().stream(), Stream.of(seaCliffs), rockyIsles.stream(), heath.stream(), pinewood.stream())
+        return Stream.of(base.possibleBiomes().stream(), Stream.of(seaCliffs), rockyIsles.stream(), heath.stream(), pinewood.stream(),
+                        gorge.stream(), gorgeWoods.stream())
                 .flatMap(Function.identity());
     }
 
@@ -83,6 +91,12 @@ public final class LandscapeBiomeSource extends BiomeSource {
         GlenColumn glen = landscape.glen(x, z);
         if (glen.share() > 0.3 + 0.08 * LandNoise.at(glen.noiseX() / 35, glen.noiseZ() / 35) && !deep(biome)) {
             return highland(glen);
+        }
+        GorgeColumn cut = landscape.gorge(x, z);
+        if (cut.share() > 0.3 + 0.08 * LandNoise.at(cut.noiseX() / 35, cut.noiseZ() / 35) && !deep(biome)) {
+            // No trees on the rim, the bridges and the ledges.
+            return Math.abs(cut.river()) < 30 + 8 * LandNoise.at(cut.noiseX() / 30, cut.noiseZ() / 30)
+                    ? gorge.orElse(seaCliffs) : gorgeWoods.orElse(seaCliffs);
         }
         CliffColumn column = landscape.column(x, z);
         double ragged = 0.08 * LandNoise.at(column.noiseX() / 35, column.noiseZ() / 35);

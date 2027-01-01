@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Gorges (2027-01-01, prototype)
+
+- **Added:** in the world type Wizarding Landscapes, deep gorges with overhanging walls, natural bridges and a ledge down to the
+  river, and the biomes Gorge and Gorge Woods.
+
 ### Highlands (2027-01-01, prototype)
 
 - **Added:** in the world type Wizarding Landscapes, glens with long lochs between high ridges, tarns in rocky bowls, and the biomes
