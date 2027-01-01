@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
-### Somebody to ask (2027-01-01, on a test branch)
+### Somebody to ask (2027-01-01)
 
 - **Added:** ask the innkeeper where to go next. Each answer is a thing that is open to you now, and the homework planner keeps it until
   it is of no more use. The bookseller names the next spell within your reach and the book it is in.
