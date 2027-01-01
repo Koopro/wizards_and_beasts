@@ -97,6 +97,8 @@ public class BasiliskEntity extends GenericGroundBeastEntity {
             SynchedEntityData.defineId(BasiliskEntity.class, EntityDataSerializers.BYTE);
     private int stillTicks;
     private int pendingBite;
+    /** Ticks left of {@link #uncoilFor}. Not saved: one reloaded half awake is awake. */
+    private int uncoiling;
 
     // ── growth ───────────────────────────────────────────────────────────────
     private static final Identifier GROWTH_ID = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "basilisk_growth");
@@ -254,6 +256,9 @@ public class BasiliskEntity extends GenericGroundBeastEntity {
         if (!hasHome()) {
             setHome(blockPosition());   // spawn eggs, the breeding ritual and pre-redesign saves arrive without one
         }
+        if (uncoiling > 0) {
+            uncoiling--;
+        }
         if (pendingBite > 0 && --pendingBite == 0) {
             triggerDeclared("bite");
         }
@@ -271,6 +276,46 @@ public class BasiliskEntity extends GenericGroundBeastEntity {
             setMood(moodFor(mood(), hasTarget, hasTarget ? distanceTo(target) : 0,
                     hasTarget && hasLineOfSight(target), stillTicks));
         }
+    }
+
+    // ── waking ───────────────────────────────────────────────────────────────
+
+    /**
+     * It has lain asleep: for {@code ticks} it uncoils, and neither moves, bites nor looks at anybody. Who woke it can
+     * read what it is, look away, or run. The first blow ends its patience.
+     */
+    public void uncoilFor(int ticks) {
+        uncoiling = ticks;
+        stillTicks = COIL_AFTER;
+        setMood(Mood.COILED);
+    }
+
+    public boolean isUncoiling() {
+        return uncoiling > 0;
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || isUncoiling();
+    }
+
+    @Override
+    public boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt) {
+            uncoiling = 0;
+        }
+        return hurt;
+    }
+
+    /**
+     * The box is square and, full grown, wider than the way between the pillars of its own hall; the body drawn in it is
+     * not. Counted as buried there, it suffocated at the hall's middle in little over two minutes, and the sword was won
+     * by waiting.
+     */
+    @Override
+    public boolean isInWall() {
+        return false;
     }
 
     // ── the bite ─────────────────────────────────────────────────────────────

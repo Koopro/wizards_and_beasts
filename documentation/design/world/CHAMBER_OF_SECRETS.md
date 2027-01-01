@@ -190,10 +190,16 @@ Problems found:
   such as an Aguamenti cast between them.
 - **The windup is 15-20 ticks, not 20.** The first measurement already counts 5.
 
+**Played in Survival on 2027-01-01** (on a test branch), from the chart to the hall, with the hints of the game alone:
+- **First contact was lethal before it could be read.** Three steps into the hall the basilisk bit twice and the player was dead
+  within a second of the warning. It now uncoils for five seconds (`BasiliskEntity.uncoilFor`): it neither moves, bites nor looks,
+  and a blow ends that early. A player who turns and runs when the warning comes gets out through the gate.
+- **It suffocated in its own hall.** At the cap its box is 7.6 blocks wide and the way between the pillars 6, so it took damage for
+  being in a wall from the moment it woke and would have died in little over two minutes. A basilisk no longer suffocates.
+- **Open: it hardly moves.** The same box keeps it between the pillars where it woke. Its bite and gaze still cover the gate's end
+  of the hall. A narrower box or a wider hall is a decision about the fight.
+
 Needs real survival testing; nothing was changed:
-- **First contact may be lethal before it can be read.** The basilisk wakes about 11 blocks from the gate, facing it. A
-  player walking in looking down the hall meets its eyes at once, and the warning toast arrives in the same second as a
-  0.75-1 s death. A 3-5 second grace after waking is the likely fix.
 - **Whether melee is viable:** a 45° cone means looking near the head at all.
 - **Whether a Blindfold, Protego or a dawn chicken trivialise the fight:** each removes the gaze or the basilisk outright.
 - 136 HP and 14 a bite against a player who has just finished the Apprentice's Path.

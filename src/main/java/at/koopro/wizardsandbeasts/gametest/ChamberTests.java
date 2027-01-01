@@ -1,5 +1,8 @@
 package at.koopro.wizardsandbeasts.gametest;
 
+import net.minecraft.world.phys.Vec3;
+import at.koopro.wizardsandbeasts.effect.ModEffects;
+import at.koopro.wizardsandbeasts.entity.creature.BasiliskEntity;
 import at.koopro.wizardsandbeasts.artefact.gryffindor.GryffindorService;
 import at.koopro.wizardsandbeasts.artefact.gryffindor.GryffindorSword;
 import at.koopro.wizardsandbeasts.chamber.ChamberEncounter;
@@ -65,6 +68,10 @@ public final class ChamberTests {
                 "chamber: entering the hall wakes one persistent basilisk bound to the heart; its death clears the "
                         + "Chamber, credits the player and raises an imbued sword only they can take, once",
                 ChamberTests::wakesAndGivesTheSword);
+        tests.addAlone("chamber_basilisk_uncoils_before_it_strikes",
+                "chamber: whoever walks in and looks straight at the waking basilisk is left alone while it uncoils, and "
+                        + "not after; a blow ends it early",
+                ChamberTests::uncoils);
         tests.addAlone("chamber_no_second_sword_while_one_is_out",
                 "chamber: a Chamber cleared while the sword is out in the world gives no sword but still credits",
                 ChamberTests::noSecondSword);
@@ -530,6 +537,52 @@ public final class ChamberTests {
             chamber.run();
             artefacts.run();
         }
+    }
+
+    private static void uncoils(GameTestHelper helper) {
+        WizardTestSupport.atEnd(helper, WizardTestSupport.leaseModule(Module.CHAMBER_OF_SECRETS));
+        ServerLevel level = helper.getLevel();
+        BlockPos rel = new BlockPos(2, 3, 0);
+        ChamberHeartBlockEntity heart = heart(helper, rel);
+        // The hall's own pillars round its bed: its box is wider than the way between them.
+        List<BlockPos> pillars = new java.util.ArrayList<>();
+        for (BlockPos foot : List.of(rel.offset(-3, -1, 9), rel.offset(4, -1, 9), rel.offset(-3, -1, 14), rel.offset(4, -1, 14))) {
+            for (int up = 0; up < 8; up++) {
+                pillars.add(helper.absolutePos(foot.above(up)));
+            }
+        }
+        pillars.forEach(pos -> level.setBlockAndUpdate(pos, Blocks.POLISHED_DEEPSLATE.defaultBlockState()));
+        ServerPlayer novice = WizardTestSupport.placeMockPlayer(helper, "Novice", GameType.SURVIVAL);
+        WizardTestSupport.atEnd(helper, () -> {
+            basilisks(level, heart).forEach(Entity::discard);
+            level.removeBlock(heart.getBlockPos(), false);
+            pillars.forEach(pos -> level.removeBlock(pos, false));
+            retire(helper, novice);
+        });
+        // At the gate's end of the hall, looking straight up it: where a player stands who walks in knowing nothing.
+        BlockPos gate = helper.absolutePos(rel.south(20).below());
+        novice.snapTo(gate.getX() + 0.5, gate.getY(), gate.getZ() + 0.5, 180.0f, 0.0f);
+        novice.setYHeadRot(180.0f);
+        heart.look(level, heart.getBlockState());
+        check(helper, basilisk(level, heart) instanceof BasiliskEntity, () -> "setup: the basilisk did not wake");
+        BasiliskEntity snake = (BasiliskEntity) basilisk(level, heart);
+        Vec3 bed = snake.position();
+        helper.startSequence()
+                .thenExecuteFor(ChamberHeartBlockEntity.UNCOILS - 10, () -> {
+                    check(helper, snake.getHealth() == snake.getMaxHealth(), () -> "its own hall hurts it: " + snake.getLastDamageSource());
+                    check(helper, snake.isUncoiling(), () -> "it was awake too soon");
+                    check(helper, novice.isAlive() && novice.getHealth() == novice.getMaxHealth()
+                            && !novice.hasEffect(ModEffects.BASILISK_GAZE_LOCK), () -> "it struck while it uncoiled");
+                    check(helper, snake.position().subtract(bed).horizontalDistance() < 0.5, () -> "it moved while it uncoiled");
+                })
+                .thenWaitUntil(() -> check(helper, !snake.isUncoiling() && (!novice.isAlive() || snake.getTarget() == novice
+                        || novice.hasEffect(ModEffects.BASILISK_GAZE_LOCK)), () -> "it never woke"))
+                .thenExecute(() -> {
+                    snake.uncoilFor(ChamberHeartBlockEntity.UNCOILS);
+                    snake.hurtServer(level, level.damageSources().generic(), 5.0f);
+                    check(helper, !snake.isUncoiling(), () -> "a blow did not end its uncoiling");
+                })
+                .thenSucceed();
     }
 
     private static void noSecondSword(GameTestHelper helper) {

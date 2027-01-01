@@ -67,6 +67,8 @@ public class ChamberHeartBlockEntity extends BlockEntity {
     /** Where the basilisk wakes: the middle of the hall, on its floor. */
     static final int SPAWN_FORWARD = 12;
     static final int SPAWN_UP = -1;
+    /** How long the basilisk takes to wake: whoever came in reads the warning with their life still in hand. */
+    public static final int UNCOILS = 100;
 
     private static final String KEY = "chamber.wizards_and_beasts.";
 
@@ -173,6 +175,7 @@ public class ChamberHeartBlockEntity extends BlockEntity {
         if (snake instanceof at.koopro.wizardsandbeasts.entity.creature.BasiliskEntity ancient) {
             // Slytherin's monster is a thousand years old: it wakes at its full size.
             ancient.setAgeTicks(at.koopro.wizardsandbeasts.creature.basilisk.BasiliskGrowth.CAP_TICKS);
+            ancient.uncoilFor(UNCOILS);
         }
         snake.setData(ModAttachments.CHAMBER_HEART.get(), getBlockPos().asLong());
         basilisk = snake.getUUID();
