@@ -42,7 +42,7 @@ class CourierAndSurveyTest {
         TravelRecord newer = TravelRecord.EMPTY.withParcelInFlight(UUID.randomUUID(), parcel.deadline());
         assertEquals(Outcome.NOT_IN_FLIGHT, CourierService.judge(parcel, COURIER, newer, 100L, far),
                 "a stashed parcel cashed alongside a newer one");
-        assertEquals(Outcome.NOT_IN_FLIGHT, CourierService.judge(parcel, COURIER, inFlight.withParcelDelivered(false),
+        assertEquals(Outcome.NOT_IN_FLIGHT, CourierService.judge(parcel, COURIER, inFlight.withParcelDelivered(false, 0L),
                 100L, far), "a copy of a parcel already delivered");
         assertEquals(Outcome.LAPSED, CourierService.judge(parcel, COURIER, inFlight, parcel.deadline(), far));
         assertEquals(Outcome.TOO_CLOSE, CourierService.judge(parcel, COURIER, inFlight, 100L,
@@ -55,7 +55,7 @@ class CourierAndSurveyTest {
         TravelRecord record = TravelRecord.EMPTY.withParcelInFlight(id, 500L);
         assertTrue(record.hasParcelInFlight(499L));
         assertFalse(record.hasParcelInFlight(500L), "a lost parcel stops holding the slot when it lapses");
-        TravelRecord delivered = record.withParcelDelivered(true);
+        TravelRecord delivered = record.withParcelDelivered(true, 0L);
         assertFalse(delivered.hasParcelInFlight(0L));
         assertEquals(1, delivered.parcelsDelivered());
         assertEquals(1, delivered.expressDeliveries());
@@ -115,5 +115,18 @@ class CourierAndSurveyTest {
         assertTrue(record.isNewCell(6L));
         assertEquals(Set.of(5L), record.withCell(5L).surveyedCells());
         assertTrue(AerialSurvey.SURVEY_ALTITUDE > AerialSurvey.SIGHTING_ALTITUDE);
+    }
+
+    /** The day's post runs out: full postage, then half, then the least, and everything again the next day. */
+    @Test
+    void postageFallsWithTheDaysRound() {
+        long full = CourierService.postage(320, true);
+        assertEquals(full, CourierService.postage(320, true, CourierService.ROUND - 1));
+        assertEquals(full / 2, CourierService.postage(320, true, CourierService.ROUND));
+        assertEquals(CourierService.MIN_POSTAGE, CourierService.postage(320, true, 2 * CourierService.ROUND));
+        TravelRecord record = TravelRecord.EMPTY.withParcelDelivered(true, 5L).withParcelDelivered(false, 5L);
+        assertEquals(2, record.postRound().on(5L));
+        assertEquals(0, record.postRound().on(6L));
+        assertEquals(1, record.withParcelDelivered(false, 6L).postRound().on(6L));
     }
 }

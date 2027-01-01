@@ -1,6 +1,6 @@
 # The wizarding economy
 
-> **Status:** Reference · last changed 2026-10-21. Describes the system as designed; where it disagrees with the code, the code wins.
+> **Status:** Reference · last changed 2027-01-01. Describes the system as designed; where it disagrees with the code, the code wins.
 
 Status 2026-10-13. This is the design the currency follows and what is built of it. Coinage, vaults and the admin
 settings are in `ADMIN_WORLD_ECONOMY.md`; places and their boards in `LOCATIONS.md`; the open-problem history in
@@ -138,6 +138,28 @@ crafted from cheap stock, and a shop that bought brooms would be a mint bounded 
 empty a shallow market for everyone.
 
 ---
+
+### Changes of 2027-01-01
+
+Every price, wage and contract was worked through once more, place by place. What was off:
+
+| Before | Now |
+|---|---|
+| Plain vanilla delivery orders, taken at every shop, paid more a day than a beginner's career | Their cooldown is 4 days (was 2 or 3); a test caps all of them together at 1200 Knuts a day |
+| A courier could carry any number of parcels a day | Full postage for the first four a day, half for the next four, then the least postage |
+| A Journalist had no wage without a second player | A parcel delivered, an aerial survey or a treasure sighted is a day's work |
+| 10 of 21 brews could be sold nowhere | The apothecary buys eight more, Knockturn Alley Veritaserum |
+| A Hand of Glory made from a candle and bones sold for many times what it cost | The fence pays 232 Knuts, the Ministry's surrender reward is 145 |
+| A full vault swallowed the goods of a career hand-in | The hand-in is refused before anything is taken |
+| Four delivery orders (Unicorn hair, bezoars, gillyweed, Acromantula venom) paid more than a favoured customer was asked for the goods | Rewards or asking prices corrected; the test now reckons with the best price anyone gets |
+| The Money Journal was for operators only | The teller shows a **Statement of Account**: the last 32 entries, in and out |
+
+Careers now buy at a tenth off where they work, see [PROFESSIONS.md](../character/PROFESSIONS.md).
+
+**What canon gives:** 17 Sickles to the Galleon, 29 Knuts to the Sickle; a wand 7 Galleons; unicorn hair 10 Galleons and
+Acromantula venom 100 Galleons a pint (HBP ch. 22); Dobby one Galleon a week (GoF ch. 21). Wages by profession, colleague's prices, demand and opening
+hours are ORIGINAL DESIGN. Read for it: [Lexicon, value of the Galleon](https://www.hp-lexicon.org/2016/07/06/what-is-the-value-of-the-galleon),
+[Wizarding currency](https://harrypotter.fandom.com/wiki/Wizarding_currency), [Gringotts](https://harrypotter.fandom.com/wiki/Gringotts_Wizarding_Bank).
 
 ## 4a. Dragots at the till
 

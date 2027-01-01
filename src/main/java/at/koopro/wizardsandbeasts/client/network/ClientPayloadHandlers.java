@@ -266,6 +266,11 @@ public final class ClientPayloadHandlers {
                 .load(pkt.rate(), pkt.drift(), pkt.purse()));
     }
 
+    public static void handleBankStatement(at.koopro.wizardsandbeasts.network.currency.BankStatementS2CPayload pkt,
+                                           IPayloadContext ctx) {
+        ctx.enqueueWork(() -> at.koopro.wizardsandbeasts.client.currency.state.ClientBankStatementState.load(pkt.lines()));
+    }
+
     private static void openGringottsScreenSafe() {
         ClientScreenHooksInvoker.invoke("openGringottsScreen");
     }

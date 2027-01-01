@@ -115,6 +115,14 @@ public final class MarketPricing {
         return 1.0 + FAVOUR_PER_STEP * (outsideTheLaw ? -step : step);
     }
 
+    /** The least of a good's price any customer is asked, however well liked: below it a good could be traded on. */
+    public static final double LEAST_ASKED = 0.9;
+
+    /** {@code favour} and a colleague's {@code share} together, never below {@link #LEAST_ASKED}. */
+    public static double asked(double favour, double share) {
+        return Math.max(LEAST_ASKED, favour * share);
+    }
+
     /**
      * The most selling this good can pay per day, server-wide, at any volume: {@code base · depth · ln2 / halfLife}.
      * The supremum of {@code r · base · depth / (depth + r · halfLife / ln2)} over {@code r}.

@@ -39,7 +39,7 @@ import com.mojang.logging.LogUtils;
 public record LocationView(Identifier id, Component name, String skin, boolean present, Component tier, Component nextTier,
                            int rep, int nextRep, int tierIndex, int tierCount, int maxActive, List<GoalLine> goals,
                            List<ServiceLine> services, List<ContractLine> active, List<ContractLine> offers,
-                           List<MarketLine> market, boolean illicit, long purse, Talk talk) {
+                           List<MarketLine> market, boolean illicit, long purse, Talk talk, Post post) {
 
     private static final StreamCodec<ByteBuf, Component> TEXT = ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC;
 
@@ -96,6 +96,34 @@ public record LocationView(Identifier id, Component name, String skin, boolean p
         }
     }
 
+    /**
+     * The player's own career, at the place it is worked from.
+     *
+     * @param title "Magizoologist, Field Assistant"; empty for a customer
+     * @param ask   whom to see about it, when the person at this counter does not deal with the career; else empty
+     */
+    public record Post(Component title, Component ask, int maxActive, List<ContractLine> active,
+                       List<ContractLine> offers) {
+        public static final Post NONE = new Post(Component.empty(), Component.empty(), 0, List.of(), List.of());
+
+        public boolean present() {
+            return !title.getString().isEmpty();
+        }
+
+        static Post decode(ByteBuf buf) {
+            return new Post(TEXT.decode(buf), TEXT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
+                    list(buf, ContractLine.STREAM_CODEC), list(buf, ContractLine.STREAM_CODEC));
+        }
+
+        void encode(ByteBuf buf) {
+            TEXT.encode(buf, title);
+            TEXT.encode(buf, ask);
+            ByteBufCodecs.VAR_INT.encode(buf, maxActive);
+            writeList(buf, active, ContractLine.STREAM_CODEC);
+            writeList(buf, offers, ContractLine.STREAM_CODEC);
+        }
+    }
+
     public static final StreamCodec<ByteBuf, LocationView> STREAM_CODEC = new StreamCodec<>() {
         @Override
         public LocationView decode(ByteBuf buf) {
@@ -113,7 +141,8 @@ public record LocationView(Identifier id, Component name, String skin, boolean p
             return new LocationView(id, name, skin, present, tier, nextTier, rep, nextRep, tierIndex, tierCount, maxActive,
                     list(buf, GoalLine.STREAM_CODEC), list(buf, ServiceLine.STREAM_CODEC),
                     list(buf, ContractLine.STREAM_CODEC), list(buf, ContractLine.STREAM_CODEC),
-                    list(buf, MarketLine.STREAM_CODEC), buf.readBoolean(), buf.readLong(), Talk.decode(buf));
+                    list(buf, MarketLine.STREAM_CODEC), buf.readBoolean(), buf.readLong(), Talk.decode(buf),
+                    Post.decode(buf));
         }
 
         @Override
@@ -137,6 +166,7 @@ public record LocationView(Identifier id, Component name, String skin, boolean p
             buf.writeBoolean(view.illicit());
             buf.writeLong(view.purse());
             view.talk().encode(buf);
+            view.post().encode(buf);
         }
     };
 

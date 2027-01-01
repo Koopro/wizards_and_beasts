@@ -1,6 +1,11 @@
 {
   "_comment": "Potioneer career track. The Most Extraordinary Society of Potioneers is CANON (HBP ch. 9, founded by Hector Dagworth-Granger), membership as the top rank is ours. Every finished batch counts, new brews are what the ranks ask for. The daily wage is CareerWork BREWING (CareerProfile).",
   "max_active": 2,
+  "workplaces": [
+    {
+      "location": "wizards_and_beasts:apothecary"
+    }
+  ],
   "board_size": 3,
   "xp_rules": [
     {

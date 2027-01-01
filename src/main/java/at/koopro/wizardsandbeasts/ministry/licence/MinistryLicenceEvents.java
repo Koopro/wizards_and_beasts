@@ -1,6 +1,8 @@
 package at.koopro.wizardsandbeasts.ministry.licence;
 
 import at.koopro.wizardsandbeasts.WizardsAndBeastsMod;
+import at.koopro.wizardsandbeasts.career.track.Workplace;
+import at.koopro.wizardsandbeasts.career.track.Workplaces;
 import at.koopro.wizardsandbeasts.diagon.DiagonAlley;
 import at.koopro.wizardsandbeasts.feedback.PlayerFeedback;
 import at.koopro.wizardsandbeasts.ministry.building.MinistryBuilding;
@@ -10,6 +12,7 @@ import at.koopro.wizardsandbeasts.util.PlayerScopedState;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.trading.Merchant;
@@ -81,8 +84,9 @@ public final class MinistryLicenceEvents {
             return;
         }
         if (MinistryLicences.has(player, LicenseType.MINISTRY_ACCESS)
-                || MinistryLicences.has(player, LicenseType.AUROR_TRAINEE)) {
-            // An Auror trainee has the run of the building; so does anyone with plain access.
+                || MinistryLicences.has(player, LicenseType.AUROR_TRAINEE) || worksHere(player)) {
+            // An Auror trainee has the run of the building; so does anyone with plain access, and nobody is fined for
+            // coming to work.
             return;
         }
 
@@ -96,6 +100,17 @@ public final class MinistryLicenceEvents {
             return;
         }
         TraceService.report(player, MagicalOffence.MINISTRY_TRESPASS);
+    }
+
+    private static final Identifier MINISTRY =
+            Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "ministry");
+    private static final String UNSPEAKABLE = WizardsAndBeastsMod.MODID + ":ministry_unspeakable";
+
+    /** Whether these premises are this player's place of work. Behind the black door that is the Unspeakables alone. */
+    public static boolean worksHere(ServerPlayer player) {
+        Workplace post = Workplaces.at(player, MINISTRY);
+        return post != null && (!player.level().dimension().equals(MinistryBuilding.LEVEL)
+                || post.desks().contains(UNSPEAKABLE));
     }
 
     @SubscribeEvent

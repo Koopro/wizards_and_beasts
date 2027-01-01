@@ -18,6 +18,11 @@ public final class ModNetworkVault {
                 DragotQuoteS2CPayload.STREAM_CODEC,
                 ClientPayloadHandlers::handleDragotQuote);
 
+        registrar.playToClient(
+                BankStatementS2CPayload.TYPE,
+                BankStatementS2CPayload.STREAM_CODEC,
+                ClientPayloadHandlers::handleBankStatement);
+
         registrar.playToServer(
                 VaultActionC2SPayload.TYPE,
                 VaultActionC2SPayload.STREAM_CODEC,

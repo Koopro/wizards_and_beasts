@@ -71,7 +71,7 @@
         "reward": { "knuts": 348, "xp": 40 } },
       { "id": "surrender_hand_of_glory", "min_rank": "associate", "duration_days": 10, "cooldown_days": 4, "weight": 6,
         "objective": { "type": "delivery", "item": "wizards_and_beasts:hand_of_glory", "count": 1 },
-        "reward": { "knuts": 493, "xp": 70 } }
+        "reward": { "knuts": 145, "xp": 70 } }
     ]
   },
   "services": [

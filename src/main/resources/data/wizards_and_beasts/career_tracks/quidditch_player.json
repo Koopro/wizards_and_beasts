@@ -1,6 +1,14 @@
 {
   "_comment": "Quidditch player career track: flying is the work. Time trials (travel.trial), aerial survey (travel.aerial) and courier runs (travel.courier) earn experience; rank rewards are broom fittings and, at the top, a racing broom. The daily wage is CareerWork FLYING (CareerProfile).",
   "max_active": 2,
+  "workplaces": [
+    {
+      "location": "wizards_and_beasts:quality_quidditch"
+    },
+    {
+      "location": "wizards_and_beasts:broom_shop"
+    }
+  ],
   "board_size": 3,
   "xp_rules": [
     {

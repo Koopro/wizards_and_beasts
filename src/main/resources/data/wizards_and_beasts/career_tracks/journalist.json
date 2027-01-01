@@ -1,6 +1,11 @@
 {
   "_comment": "Journalist career track. Reporter and Special Correspondent are CANON posts at the Daily Prophet (GoF ch. 18, 24), so is the editor (Barnabas Cuffe, HBP ch. 4). A reporter goes and looks: new country, ruins, creatures, letters. Letters earn experience but no contract asks for one, since they need a second player. The daily wage is CareerWork CORRESPONDENCE (CareerProfile).",
   "max_active": 2,
+  "workplaces": [
+    {
+      "location": "wizards_and_beasts:daily_prophet_office"
+    }
+  ],
   "board_size": 3,
   "xp_rules": [
     {

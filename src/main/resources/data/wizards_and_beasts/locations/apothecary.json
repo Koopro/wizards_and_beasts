@@ -374,6 +374,64 @@
         "min_tier": "trusted_supplier"
       },
       {
+        "id": "swelling",
+        "item": "wizards_and_beasts:brew",
+        "brew": "wizards_and_beasts:swelling_solution",
+        "price_knuts": 29,
+        "depth": 12
+      },
+      {
+        "id": "deflating",
+        "item": "wizards_and_beasts:brew",
+        "brew": "wizards_and_beasts:deflating_draught",
+        "price_knuts": 29,
+        "depth": 12
+      },
+      {
+        "id": "shrinking",
+        "item": "wizards_and_beasts:brew",
+        "brew": "wizards_and_beasts:shrinking_solution",
+        "price_knuts": 43,
+        "depth": 10
+      },
+      {
+        "id": "wit_sharpening",
+        "item": "wizards_and_beasts:brew",
+        "brew": "wizards_and_beasts:wit_sharpening_potion",
+        "price_knuts": 58,
+        "depth": 8
+      },
+      {
+        "id": "calming",
+        "item": "wizards_and_beasts:brew",
+        "brew": "wizards_and_beasts:calming_draught",
+        "price_knuts": 58,
+        "depth": 8
+      },
+      {
+        "id": "strengthening",
+        "item": "wizards_and_beasts:brew",
+        "brew": "wizards_and_beasts:strengthening_solution",
+        "price_knuts": 87,
+        "depth": 6
+      },
+      {
+        "id": "draught_of_peace",
+        "item": "wizards_and_beasts:brew",
+        "brew": "wizards_and_beasts:draught_of_peace",
+        "price_knuts": 130,
+        "depth": 6,
+        "min_tier": "regular"
+      },
+      {
+        "id": "dreamless_sleep",
+        "item": "wizards_and_beasts:brew",
+        "brew": "wizards_and_beasts:dreamless_sleep",
+        "price_knuts": 116,
+        "depth": 6,
+        "min_tier": "regular"
+      },
+      {
         "id": "salamander_blood",
         "item": "wizards_and_beasts:salamander_blood",
         "price_knuts": 18,
@@ -503,7 +561,7 @@
       {
         "id": "unicorn_hair",
         "item": "wizards_and_beasts:unicorn_hair",
-        "price_knuts": 348,
+        "price_knuts": 377,
         "depth": 3,
         "weekly_limit": 2,
         "min_tier": "regular"

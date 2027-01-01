@@ -48,10 +48,17 @@ public interface LocationService {
      * @param offer      this service's terms there
      * @param tiersAbove tiers the player holds above the offer's minimum
      */
-    record Use(Identifier location, LocationDefinition def, ServiceOffer offer, int tiersAbove) {
+    record Use(Identifier location, LocationDefinition def, ServiceOffer offer, int tiersAbove, double share) {
+
+        /** As {@code player} gets it: the place's own people pay a colleague's fee. */
+        public static Use of(ServerPlayer player, Identifier location, LocationDefinition def, ServiceOffer offer,
+                             int tiersAbove) {
+            return new Use(location, def, offer, tiersAbove,
+                    at.koopro.wizardsandbeasts.career.track.Workplaces.colleague(player, location));
+        }
 
         public long fee() {
-            return offer.feeFor(tiersAbove);
+            return Math.round(offer.feeFor(tiersAbove) * share);
         }
 
         public float rate() {

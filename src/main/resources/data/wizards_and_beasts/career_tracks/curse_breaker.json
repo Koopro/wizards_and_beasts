@@ -1,6 +1,11 @@
 {
   "_comment": "Curse-Breaker career track: the same work Gringotts pays for (treasure_returned, curse_broken) advances the career. Treasure contracts hand over a Gringotts chart when taken.",
   "max_active": 2,
+  "workplaces": [
+    {
+      "location": "wizards_and_beasts:gringotts"
+    }
+  ],
   "board_size": 3,
   "xp_rules": [
     {

@@ -32,14 +32,15 @@ import java.util.List;
 @NullMarked
 public record CareerView(int state, Component profession, Component rank, Component nextRank, int xp, int nextXp,
                          int rankIndex, int rankCount, long wageKnuts, boolean coinPaid, int maxActive,
-                         List<GoalLine> goals, List<ContractLine> active, List<ContractLine> offers) {
+                         List<GoalLine> goals, List<ContractLine> active, List<ContractLine> offers,
+                         Component workplace, Component way, boolean atWork) {
 
     public static final int NO_CAREER = 0;
     public static final int FLAT_CAREER = 1;
     public static final int TRACK = 2;
 
     public static final CareerView NONE = new CareerView(NO_CAREER, Component.empty(), Component.empty(),
-            Component.empty(), 0, -1, 0, 0, 0, false, 0, List.of(), List.of(), List.of());
+            Component.empty(), 0, -1, 0, 0, 0, false, 0, List.of(), List.of(), List.of(), Component.empty(), Component.empty(), true);
 
     private static final StreamCodec<ByteBuf, Component> TEXT = ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC;
 
@@ -113,7 +114,7 @@ public record CareerView(int state, Component profession, Component rank, Compon
             int maxActive = ByteBufCodecs.VAR_INT.decode(buf);
             return new CareerView(state, profession, rank, nextRank, xp, nextXp, rankIndex, rankCount, wage, coinPaid,
                     maxActive, list(buf, GoalLine.STREAM_CODEC), list(buf, ContractLine.STREAM_CODEC),
-                    list(buf, ContractLine.STREAM_CODEC));
+                    list(buf, ContractLine.STREAM_CODEC), TEXT.decode(buf), TEXT.decode(buf), buf.readBoolean());
         }
 
         @Override
@@ -132,6 +133,9 @@ public record CareerView(int state, Component profession, Component rank, Compon
             writeList(buf, view.goals(), GoalLine.STREAM_CODEC);
             writeList(buf, view.active(), ContractLine.STREAM_CODEC);
             writeList(buf, view.offers(), ContractLine.STREAM_CODEC);
+            TEXT.encode(buf, view.workplace());
+            TEXT.encode(buf, view.way());
+            buf.writeBoolean(view.atWork());
         }
     };
 

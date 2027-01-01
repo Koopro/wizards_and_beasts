@@ -25,20 +25,28 @@ import java.util.List;
  */
 @NullMarked
 public record CareerTrack(List<Rank> ranks, List<XpRule> xpRules, List<ContractDefinition> contracts,
-                          int maxActive, int boardSize) {
+                          int maxActive, int boardSize, List<Workplace> workplaces) {
 
     public static final Codec<CareerTrack> CODEC = RecordCodecBuilder.create(i -> i.group(
             Rank.CODEC.listOf(1, 32).fieldOf("ranks").forGetter(CareerTrack::ranks),
             XpRule.CODEC.listOf().optionalFieldOf("xp_rules", List.of()).forGetter(CareerTrack::xpRules),
             ContractDefinition.CODEC.listOf().optionalFieldOf("contracts", List.of()).forGetter(CareerTrack::contracts),
             Codec.intRange(1, 8).optionalFieldOf("max_active", 2).forGetter(CareerTrack::maxActive),
-            Codec.intRange(1, 12).optionalFieldOf("board_size", 3).forGetter(CareerTrack::boardSize)
+            Codec.intRange(1, 12).optionalFieldOf("board_size", 3).forGetter(CareerTrack::boardSize),
+            Workplace.CODEC.listOf().optionalFieldOf("workplaces", List.of()).forGetter(CareerTrack::workplaces)
     ).apply(i, CareerTrack::new));
 
     public CareerTrack {
         ranks = List.copyOf(ranks);
         xpRules = List.copyOf(xpRules);
         contracts = List.copyOf(contracts);
+        workplaces = List.copyOf(workplaces);
+    }
+
+    /** A track worked from anywhere. */
+    public CareerTrack(List<Rank> ranks, List<XpRule> xpRules, List<ContractDefinition> contracts, int maxActive,
+                       int boardSize) {
+        this(ranks, xpRules, contracts, maxActive, boardSize, List.of());
     }
 
     /**
