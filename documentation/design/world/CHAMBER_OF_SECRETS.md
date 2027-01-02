@@ -209,7 +209,14 @@ Problems found:
 - **It never came.** The first Flipendo shoved it four blocks, and it stayed on that spot until it died.
 - **Put back after two empty minutes:** works, and it wakes with full health.
 - **The sword** rises on the dais for the last blow.
-- **Open, for the owner:** a narrower body to move with, no being shoved, and something against the gate trick.
+
+**The fight rebuilt on 2027-01-02**, approved by the owner (original design, not canon):
+- Its box is 2.9 blocks wide at the cap instead of 7.6, so it passes between its pillars and into the side aisles. The drawn body and
+  the reach of its head are as before. What is drawn outside the box cannot be hit.
+- A grown basilisk cannot be shoved, by Flipendo or anything else.
+- Hurt from outside the hall, it leaves for the corner beside the gate and heals 4% a second while the hall is empty. It comes out as
+  soon as somebody steps in.
+- The Chamber's bites for 16 instead of 28. An adult's 14 and the venom are unchanged.
 
 Needs real survival testing; nothing was changed:
 - **Whether melee is viable:** a 45° cone means looking near the head at all.

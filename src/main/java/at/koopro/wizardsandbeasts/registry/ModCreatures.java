@@ -42,7 +42,7 @@ public final class ModCreatures {
             new Spec("aethonan", Locomotion.FLYING, 1.7f, 1.9f),
             new Spec("antipodean_opaleye", Locomotion.FLYING, 2.7f, 2.9f),
             new Spec("ashwinder", Locomotion.GROUND, 0.65f, 0.75f),
-            new Spec("basilisk", Locomotion.GROUND, 2.7f, 2.2f),
+            new Spec("basilisk", Locomotion.GROUND, 1.05f, 2.2f),
             new Spec("toad", Locomotion.GROUND, 0.45f, 0.45f),
             new Spec("billywig", Locomotion.FLYING, 0.45f, 0.45f),
             new Spec("blast_ended_skrewt", Locomotion.GROUND, 1.7f, 1.9f),

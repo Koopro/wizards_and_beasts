@@ -76,6 +76,14 @@ public final class ChamberTests {
                 "chamber: the full-grown basilisk driving somebody off its ground bites who its head can reach, and nobody "
                         + "across the hall",
                 ChamberTests::biteReach);
+        tests.addAlone("chamber_basilisk_comes_between_its_pillars",
+                "chamber: the full-grown basilisk passes between the pillars of its hall to reach somebody, and no Flipendo "
+                        + "moves it",
+                ChamberTests::comesBetweenPillars);
+        tests.addAlone("chamber_basilisk_hurt_from_outside_withdraws",
+                "chamber: hurt by somebody outside the hall, the basilisk leaves for the corner beside the gate and heals; "
+                        + "it stops when somebody steps in",
+                ChamberTests::withdraws);
         tests.addAlone("chamber_no_second_sword_while_one_is_out",
                 "chamber: a Chamber cleared while the sword is out in the world gives no sword but still credits",
                 ChamberTests::noSecondSword);
@@ -619,6 +627,83 @@ public final class ChamberTests {
                 .thenExecute(() -> novice.snapTo(snake.getX() + 0.5, snake.getY(), snake.getZ() + 6.0, 0.0f, 0.0f))
                 .thenWaitUntil(() -> check(helper, !novice.isAlive() || novice.getHealth() < novice.getMaxHealth(),
                         () -> "it does not bite who stands beside it"))
+                .thenSucceed();
+    }
+
+    private static void comesBetweenPillars(GameTestHelper helper) {
+        WizardTestSupport.atEnd(helper, WizardTestSupport.leaseModule(Module.CHAMBER_OF_SECRETS));
+        ServerLevel level = helper.getLevel();
+        BlockPos rel = new BlockPos(2, 3, 0);
+        ChamberHeartBlockEntity heart = heart(helper, rel);
+        List<BlockPos> pillars = new java.util.ArrayList<>();
+        for (int south : new int[]{9, 14, 19}) {
+            for (int up = 0; up < 8; up++) {
+                pillars.add(helper.absolutePos(rel.offset(-3, up - 1, south)));
+                pillars.add(helper.absolutePos(rel.offset(4, up - 1, south)));
+            }
+        }
+        pillars.forEach(pos -> level.setBlockAndUpdate(pos, Blocks.POLISHED_DEEPSLATE.defaultBlockState()));
+        ServerPlayer novice = WizardTestSupport.placeMockPlayer(helper, "Novice", GameType.SURVIVAL);
+        WizardTestSupport.atEnd(helper, () -> {
+            basilisks(level, heart).forEach(Entity::discard);
+            level.removeBlock(heart.getBlockPos(), false);
+            pillars.forEach(pos -> level.removeBlock(pos, false));
+            retire(helper, novice);
+        });
+        BlockPos gate = helper.absolutePos(rel.south(22).below());
+        novice.snapTo(gate.getX() + 0.5, gate.getY(), gate.getZ() + 0.5, 0.0f, 0.0f);
+        novice.setYHeadRot(0.0f);
+        novice.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 2000, 4));
+        heart.look(level, heart.getBlockState());
+        BasiliskEntity snake = (BasiliskEntity) basilisk(level, heart);
+        Vec3 bed = snake.position();
+        at.koopro.wizardsandbeasts.spell.lib.SpellHelper.applyKnockback(snake, new Vec3(1, 0, 0), 4.0f);
+        check(helper, snake.getDeltaMovement().horizontalDistance() < 0.01, () -> "Flipendo moved it: " + snake.getDeltaMovement());
+        check(helper, snake.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) < 16.5,
+                () -> "one bite still kills");
+        snake.hurtServer(level, level.damageSources().generic(), 1.0f);
+        helper.succeedWhen(() -> check(helper, snake.getZ() - bed.z > 4.0 && snake.isWithinMeleeAttackRange(novice),
+                () -> "it is still at " + snake.position().subtract(bed) + " from its bed"));
+    }
+
+    private static void withdraws(GameTestHelper helper) {
+        WizardTestSupport.atEnd(helper, WizardTestSupport.leaseModule(Module.CHAMBER_OF_SECRETS));
+        ServerLevel level = helper.getLevel();
+        BlockPos rel = new BlockPos(2, 3, 0);
+        ChamberHeartBlockEntity heart = heart(helper, rel);
+        ServerPlayer sniper = visitor(helper, "GateSniper", rel);
+        WizardTestSupport.atEnd(helper, () -> {
+            basilisks(level, heart).forEach(Entity::discard);
+            level.removeBlock(heart.getBlockPos(), false);
+            retire(helper, sniper);
+        });
+        Vec3 inside = sniper.position();
+        heart.look(level, heart.getBlockState());
+        BasiliskEntity snake = (BasiliskEntity) basilisk(level, heart);
+        Vec3 bed = snake.position();
+        snake.hurtServer(level, level.damageSources().playerAttack(sniper), 100.0f);
+        heart.look(level, heart.getBlockState());
+        check(helper, !snake.isWithdrawing(), () -> "it withdrew from somebody it can reach");
+        BlockPos out = helper.absolutePos(rel.south(26).below());
+        sniper.teleportTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5);
+        sniper.setYHeadRot(0.0f);
+        sniper.setYRot(0.0f);
+        snake.invulnerableTime = 0;
+        snake.hurtServer(level, level.damageSources().playerAttack(sniper), 10.0f);
+        float hurt = snake.getHealth();
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    heart.look(level, heart.getBlockState());
+                    Vec3 moved = snake.position().subtract(bed);
+                    check(helper, snake.isWithdrawing() && snake.getHealth() > hurt && moved.horizontalDistance() > 8.0,
+                            () -> "withdrawing " + snake.isWithdrawing() + ", health " + hurt + " to " + snake.getHealth()
+                                    + ", moved " + moved);
+                })
+                .thenExecute(() -> {
+                    sniper.teleportTo(inside.x, inside.y, inside.z);
+                    heart.look(level, heart.getBlockState());
+                    check(helper, !snake.isWithdrawing(), () -> "it hides from somebody in its hall");
+                })
                 .thenSucceed();
     }
 

@@ -12,6 +12,8 @@ All notable changes to this project are documented in this file.
   already stood in between are Proficient at once, and their skill points are paid at the next login.
 - **Fixed:** a creature driving somebody off its ground, or hunting, bit across twice the width of its body, and through walls: the
   Chamber's basilisk across nearly sixteen blocks, dragons likewise. It now bites only what its body reaches and sees.
+- **Changed:** the Chamber's basilisk moves through its whole hall, cannot be shoved, and no longer kills with one bite. Shot at from
+  outside the gate, it withdraws out of sight and heals.
 
 ### Somebody to ask (2027-01-01)
 

@@ -3,7 +3,7 @@
   "bodyPlan": "SERPENTINE",
   "locomotion": "GROUND",
   "temperament": "HOSTILE",
-  "width": 2.7,
+  "width": 1.05,
   "height": 2.2,
   "maxHealth": 136.0,
   "movementSpeed": 0.2,

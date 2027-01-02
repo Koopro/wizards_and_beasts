@@ -70,6 +70,12 @@ public class ChamberHeartBlockEntity extends BlockEntity {
     /** How long the basilisk takes to wake: whoever came in reads the warning with their life still in hand. */
     public static final int UNCOILS = 100;
 
+    /** Out of sight of the gate: the corner of the hall beside the way in. */
+    static final int LAIR_FORWARD = 21;
+    static final int LAIR_LATERAL = -4;
+    /** The share of its health it gets back each second while it lies out of sight. */
+    static final float LAIR_HEALING = 0.04f;
+
     private static final String KEY = "chamber.wizards_and_beasts.";
 
     private ChamberEncounter.Phase phase = ChamberEncounter.Phase.SLEEPING;
@@ -77,6 +83,8 @@ public class ChamberHeartBlockEntity extends BlockEntity {
     private int emptyTicks;
     private final Set<UUID> participants = new LinkedHashSet<>();
     private @Nullable ServerBossEvent bar;
+    /** Somebody outside the hall hurt it since anybody last stood inside. */
+    private boolean hurtFromOutside;
 
     public ChamberHeartBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CHAMBER_HEART.get(), pos, state);
@@ -113,6 +121,14 @@ public class ChamberHeartBlockEntity extends BlockEntity {
         LivingEntity snake = livingBasilisk(level);
         if (phase == ChamberEncounter.Phase.AWAKE) {
             emptyTicks = inHall.isEmpty() ? emptyTicks + LOOK : 0;
+            hurtFromOutside &= inHall.isEmpty();
+            if (snake instanceof at.koopro.wizardsandbeasts.entity.creature.BasiliskEntity ancient) {
+                // It cannot follow anybody out through the gate, so it does not lie there to be shot at either.
+                ancient.withdrawTo(hurtFromOutside ? lair(getBlockPos(), facing(state)) : null);
+                if (hurtFromOutside) {
+                    ancient.heal(ancient.getMaxHealth() * LAIR_HEALING);
+                }
+            }
         }
         switch (ChamberEncounter.decide(phase, moduleOn, !inHall.isEmpty(), snake != null, emptyTicks)) {
             case WAKE -> snake = wake(level, state, inHall);
@@ -182,6 +198,7 @@ public class ChamberHeartBlockEntity extends BlockEntity {
         level.addFreshEntity(snake);
         phase = ChamberEncounter.Phase.AWAKE;
         emptyTicks = 0;
+        hurtFromOutside = false;
         participants.clear();
         setChanged();
         level.playSound(null, BlockPos.containing(spawn), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.0f, 0.5f);
@@ -204,7 +221,11 @@ public class ChamberHeartBlockEntity extends BlockEntity {
 
     /** A player harmed this Chamber's basilisk: they are in the fight, and are credited however it ends. */
     public void noteParticipant(ServerPlayer player) {
-        if (phase == ChamberEncounter.Phase.AWAKE && participants.add(player.getUUID())) {
+        if (phase != ChamberEncounter.Phase.AWAKE) {
+            return;
+        }
+        hurtFromOutside |= !hall(getBlockPos(), facing(getBlockState())).intersects(player.getBoundingBox());
+        if (participants.add(player.getUUID())) {
             setChanged();
         }
     }
@@ -312,6 +333,12 @@ public class ChamberHeartBlockEntity extends BlockEntity {
 
     public static Vec3 spawnPoint(BlockPos heart, Direction facing) {
         return Vec3.atBottomCenterOf(heart.relative(facing, SPAWN_FORWARD).above(SPAWN_UP));
+    }
+
+    /** Where it lies when it is hurt from outside. */
+    static Vec3 lair(BlockPos heart, Direction facing) {
+        return Vec3.atBottomCenterOf(heart.relative(facing, LAIR_FORWARD)
+                .relative(facing.getClockWise(), LAIR_LATERAL).above(SPAWN_UP));
     }
 
     // ── saving ────────────────────────────────────────────────────────────

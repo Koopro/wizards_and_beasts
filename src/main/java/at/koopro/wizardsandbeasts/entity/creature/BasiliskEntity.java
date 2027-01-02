@@ -82,10 +82,15 @@ public class BasiliskEntity extends GenericGroundBeastEntity {
     public static final double HEAD_FORWARD = 2.1;
     public static final double HEAD_HEIGHT = 1.5;
     /** How far past its box the head reaches when it strikes, at scale 1. */
-    public static final double HEAD_REACH = 1.5;
+    public static final double HEAD_REACH = 2.3;
     /** Nearer than this it strikes rather than threatens. */
     private static final double THREAT_MIN = 5.0;
     private static final int BITE_DELAY = 9;
+    /**
+     * How much of its growth past an adult goes into the bite. An adult's is 14; the Chamber's, twice its size, bites
+     * for 16, which somebody in good health survives once. What the venom does afterwards is the same at any size.
+     */
+    private static final float BITE_GROWTH = 1f / 7f;
 
     private static final String MOOD_CONTROLLER = "basilisk_mood";
     private static final RawAnimation IDLE = loop("idle");
@@ -99,6 +104,7 @@ public class BasiliskEntity extends GenericGroundBeastEntity {
     private int pendingBite;
     /** Ticks left of {@link #uncoilFor}. Not saved: one reloaded half awake is awake. */
     private int uncoiling;
+    private @Nullable Vec3 withdrawal;
 
     // ── growth ───────────────────────────────────────────────────────────────
     private static final Identifier GROWTH_ID = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "basilisk_growth");
@@ -129,6 +135,7 @@ public class BasiliskEntity extends GenericGroundBeastEntity {
     @Override
     protected void addMovementGoals() {
         super.addMovementGoals();
+        goalSelector.addGoal(1, new WithdrawGoal());
         goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(this, 1.0));
     }
 
@@ -170,7 +177,7 @@ public class BasiliskEntity extends GenericGroundBeastEntity {
         float healthShare = getMaxHealth() > 0 ? getHealth() / getMaxHealth() : 1f;
         growthModifier(Attributes.SCALE, growth);
         growthModifier(Attributes.MAX_HEALTH, growth);
-        growthModifier(Attributes.ATTACK_DAMAGE, growth);
+        growthModifier(Attributes.ATTACK_DAMAGE, growth <= 1f ? growth : 1f + (growth - 1f) * BITE_GROWTH);
         refreshDimensions();
         if (isAlive()) {
             setHealth(Math.max(1f, healthShare * getMaxHealth()));
@@ -278,6 +285,66 @@ public class BasiliskEntity extends GenericGroundBeastEntity {
         }
     }
 
+    // ── withdrawing ──────────────────────────────────────────────────────────
+
+    /**
+     * Where it goes to be out of sight, or {@code null} to come out again. Its Chamber says so when somebody hurts it
+     * from outside the hall, where it cannot follow. Not saved: the Chamber says it again.
+     */
+    public void withdrawTo(@Nullable Vec3 place) {
+        withdrawal = place;
+    }
+
+    public boolean isWithdrawing() {
+        return withdrawal != null;
+    }
+
+    /** Goes to {@link #withdrawal} and lies there; above every goal that would take it back to whoever hurts it. */
+    private final class WithdrawGoal extends net.minecraft.world.entity.ai.goal.Goal {
+
+        private WithdrawGoal() {
+            setFlags(java.util.EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return withdrawal != null;
+        }
+
+        @Override
+        public void tick() {
+            if (withdrawal != null && getNavigation().isDone() && position().distanceToSqr(withdrawal) > 1.0) {
+                getNavigation().moveTo(withdrawal.x, withdrawal.y, withdrawal.z, 1.6);
+            }
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+    }
+
+    // ── its weight ───────────────────────────────────────────────────────────
+
+    /** A grown one is far too heavy to be shoved about: Flipendo used to throw the Chamber's four blocks. */
+    private boolean immovable() {
+        return growth() >= 1f;
+    }
+
+    @Override
+    public void knockback(double strength, double x, double z) {
+        if (!immovable()) {
+            super.knockback(strength, x, z);
+        }
+    }
+
+    @Override
+    public void push(double x, double y, double z) {
+        if (!immovable()) {
+            super.push(x, y, z);
+        }
+    }
+
     // ── waking ───────────────────────────────────────────────────────────────
 
     /**
@@ -309,9 +376,8 @@ public class BasiliskEntity extends GenericGroundBeastEntity {
     }
 
     /**
-     * The box is square and, full grown, wider than the way between the pillars of its own hall; the body drawn in it is
-     * not. Counted as buried there, it suffocated at the hall's middle in little over two minutes, and the sword was won
-     * by waiting.
+     * Its head and tail pass through what its box goes round. When the box was wider than the way between the pillars of
+     * its own hall it suffocated there in little over two minutes, and the sword was won by waiting.
      */
     @Override
     public boolean isInWall() {
