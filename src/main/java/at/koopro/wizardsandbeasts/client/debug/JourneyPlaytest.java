@@ -213,6 +213,9 @@ public final class JourneyPlaytest {
             case "info" -> {
                 return client(JourneyPlaytest::info);
             }
+            case "beasts" -> {
+                return client(() -> beasts(Double.parseDouble(w[1])));
+            }
             case "find" -> {
                 return client(() -> find(w[1], Integer.parseInt(w[2])));
             }
@@ -298,6 +301,24 @@ public final class JourneyPlaytest {
         }
         return "no world, screen " + client(() -> mc().screen == null ? "none" : mc().screen.getClass().getSimpleName()
                 + " " + mc().screen.getTitle().getString());
+    }
+
+    /** Everything alive within {@code reach}, as the client knows it: for measuring a fight, not for winning it. */
+    private static String beasts(double reach) {
+        StringBuilder out = new StringBuilder(String.format("own health %.1f", mc().player.getHealth()));
+        for (net.minecraft.world.entity.LivingEntity beast : mc().level.getEntitiesOfClass(
+                net.minecraft.world.entity.LivingEntity.class, mc().player.getBoundingBox().inflate(reach),
+                beast -> beast != mc().player)) {
+            out.append(String.format("%n%s at %.1f %.1f %.1f, health %.1f of %.1f, width %.1f, facing %.0f, %.1f away",
+                    beast.getName().getString(), beast.getX(), beast.getY(), beast.getZ(), beast.getHealth(),
+                    beast.getMaxHealth(), beast.getBbWidth(), beast.getYHeadRot(), beast.distanceTo(mc().player)));
+            net.minecraft.world.entity.Entity there = mc().getSingleplayerServer() == null ? null
+                    : mc().getSingleplayerServer().getLevel(mc().level.dimension()).getEntity(beast.getUUID());
+            if (there != null) {
+                out.append(String.format(", server has it at %.1f %.1f %.1f", there.getX(), there.getY(), there.getZ()));
+            }
+        }
+        return out.toString();
     }
 
     private static void shot(String name) {
