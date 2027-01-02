@@ -82,6 +82,33 @@ public final class ProgressionTests {
                 "progression: declaring the Wandlore vocation takes misfire off a cast (it boosted an "
                         + "attribute no player carries)",
                 ProgressionTests::wandloreSteadies);
+        tests.add("progression_an_old_save_is_paid_its_tier_once",
+                "progression: a save from when Proficient took 50 practices, with a spell at 30, is paid one skill point "
+                        + "at the next login and none at the one after",
+                ProgressionTests::oldSaveIsPaidOnce);
+    }
+
+    private static void oldSaveIsPaidOnce(GameTestHelper helper) {
+        ServerPlayer wizard = player(helper, "OldSaveWizard");
+        try {
+            HeritageAPI.commit(wizard, Heritage.WIZARDKIND, HeritageVariant.HALF_BLOOD);
+            net.minecraft.nbt.CompoundTag old = new net.minecraft.nbt.CompoundTag();
+            old.putInt(PlayerSpellData.VERSION_KEY, 2);
+            at.koopro.wizardsandbeasts.util.NbtHelper.saveStringIntMap(old, "SuccessfulHits",
+                    java.util.Map.of("wizards_and_beasts:lumos", 30));
+            wizard.getData(ModAttachments.SPELL_DATA.get()).load(old);
+            var login = new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(wizard);
+            int before = SkillSystemAPI.getSkillData(wizard).getSkillPoints();
+            at.koopro.wizardsandbeasts.event.skill.SkillEvents.onLoginPayOwedTiers(login);
+            int paid = SkillSystemAPI.getSkillData(wizard).getSkillPoints() - before;
+            at.koopro.wizardsandbeasts.event.skill.SkillEvents.onLoginPayOwedTiers(login);
+            int again = SkillSystemAPI.getSkillData(wizard).getSkillPoints() - before - paid;
+            WizardTestSupport.check(helper, paid == 1 && again == 0,
+                    () -> "paid " + paid + " at the first login and " + again + " at the second");
+            helper.succeed();
+        } finally {
+            WizardTestSupport.retire(helper, wizard);
+        }
     }
 
     private static void wandloreSteadies(GameTestHelper helper) {
