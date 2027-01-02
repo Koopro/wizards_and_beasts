@@ -10,6 +10,8 @@ All notable changes to this project are documented in this file.
 
 - **Changed:** a spell is Proficient after 25 practices instead of 50, so one diligent day is enough. Mastered stays at 200. Spells that
   already stood in between are Proficient at once, and their skill points are paid at the next login.
+- **Fixed:** a creature driving somebody off its ground, or hunting, bit across twice the width of its body, and through walls: the
+  Chamber's basilisk across nearly sixteen blocks, dragons likewise. It now bites only what its body reaches and sees.
 
 ### Somebody to ask (2027-01-01)
 
