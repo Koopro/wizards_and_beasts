@@ -199,6 +199,18 @@ Problems found:
 - **Open: it hardly moves.** The same box keeps it between the pillars where it woke. Its bite and gaze still cover the gate's end
   of the hall. A narrower box or a wider hall is a decision about the fight.
 
+**The fight played to its end on 2027-01-02** (test branch, the same day-6 save, no commands):
+- Numbers: 272 health at the cap, 28 a bite, so one bite kills a player without armour. Eye contact kills in under a second.
+- **It bit across nearly sixteen blocks.** Not its melee, which reaches nine, but the territory behaviour (`EcologyGoal`), which
+  measured twice the body's width from its middle and looked through walls. Fixed for every creature; test
+  `chamber_basilisk_bites_what_its_head_reaches`.
+- **It can be killed from the gate by a beginner, unhurt:** about 112 casts of Flipendo in six minutes from the passage, one step
+  into the hall every 50 seconds so that it is not put back. Glances shorter than a second are safe.
+- **It never came.** The first Flipendo shoved it four blocks, and it stayed on that spot until it died.
+- **Put back after two empty minutes:** works, and it wakes with full health.
+- **The sword** rises on the dais for the last blow.
+- **Open, for the owner:** a narrower body to move with, no being shoved, and something against the gate trick.
+
 Needs real survival testing; nothing was changed:
 - **Whether melee is viable:** a 45° cone means looking near the head at all.
 - **Whether a Blindfold, Protego or a dawn chicken trivialise the fight:** each removes the gaze or the basilisk outright.
