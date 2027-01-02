@@ -124,7 +124,8 @@ public class ChamberHeartBlockEntity extends BlockEntity {
             hurtFromOutside &= inHall.isEmpty();
             if (snake instanceof at.koopro.wizardsandbeasts.entity.creature.BasiliskEntity ancient) {
                 // It cannot follow anybody out through the gate, so it does not lie there to be shot at either.
-                ancient.withdrawTo(hurtFromOutside ? lair(getBlockPos(), facing(state)) : null);
+                // Head to the end wall and its length down the side aisle: turned any other way it lies through the gate.
+                ancient.withdrawTo(hurtFromOutside ? lair(getBlockPos(), facing(state)) : null, facing(state).toYRot());
                 if (hurtFromOutside) {
                     ancient.heal(ancient.getMaxHealth() * LAIR_HEALING);
                 }

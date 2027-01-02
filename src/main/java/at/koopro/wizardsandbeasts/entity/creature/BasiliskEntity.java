@@ -105,6 +105,7 @@ public class BasiliskEntity extends GenericGroundBeastEntity {
     /** Ticks left of {@link #uncoilFor}. Not saved: one reloaded half awake is awake. */
     private int uncoiling;
     private @Nullable Vec3 withdrawal;
+    private float withdrawalYaw;
 
     // ── growth ───────────────────────────────────────────────────────────────
     private static final Identifier GROWTH_ID = Identifier.fromNamespaceAndPath(WizardsAndBeastsMod.MODID, "basilisk_growth");
@@ -290,9 +291,12 @@ public class BasiliskEntity extends GenericGroundBeastEntity {
     /**
      * Where it goes to be out of sight, or {@code null} to come out again. Its Chamber says so when somebody hurts it
      * from outside the hall, where it cannot follow. Not saved: the Chamber says it again.
+     *
+     * @param yaw which way it lies there: the body trails some twenty blocks behind the head, through walls if it must
      */
-    public void withdrawTo(@Nullable Vec3 place) {
+    public void withdrawTo(@Nullable Vec3 place, float yaw) {
         withdrawal = place;
+        withdrawalYaw = yaw;
     }
 
     public boolean isWithdrawing() {
@@ -303,7 +307,12 @@ public class BasiliskEntity extends GenericGroundBeastEntity {
     private final class WithdrawGoal extends net.minecraft.world.entity.ai.goal.Goal {
 
         private WithdrawGoal() {
-            setFlags(java.util.EnumSet.of(Flag.MOVE));
+            setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
         }
 
         @Override
@@ -313,8 +322,16 @@ public class BasiliskEntity extends GenericGroundBeastEntity {
 
         @Override
         public void tick() {
-            if (withdrawal != null && getNavigation().isDone() && position().distanceToSqr(withdrawal) > 1.0) {
+            if (withdrawal == null || !getNavigation().isDone()) {
+                return;
+            }
+            if (position().distanceToSqr(withdrawal) > 1.0) {
                 getNavigation().moveTo(withdrawal.x, withdrawal.y, withdrawal.z, 1.6);
+            } else {
+                float turned = Mth.approachDegrees(yBodyRot, withdrawalYaw, 6.0f);
+                setYRot(turned);
+                setYBodyRot(turned);
+                setYHeadRot(turned);
             }
         }
 
