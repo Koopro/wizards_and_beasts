@@ -72,6 +72,10 @@ public final class ChamberTests {
                 "chamber: whoever walks in and looks straight at the waking basilisk is left alone while it uncoils, and "
                         + "not after; a blow ends it early",
                 ChamberTests::uncoils);
+        tests.addAlone("chamber_basilisk_bites_what_its_head_reaches",
+                "chamber: the full-grown basilisk driving somebody off its ground bites who its head can reach, and nobody "
+                        + "across the hall",
+                ChamberTests::biteReach);
         tests.addAlone("chamber_no_second_sword_while_one_is_out",
                 "chamber: a Chamber cleared while the sword is out in the world gives no sword but still credits",
                 ChamberTests::noSecondSword);
@@ -582,6 +586,39 @@ public final class ChamberTests {
                     snake.hurtServer(level, level.damageSources().generic(), 5.0f);
                     check(helper, !snake.isUncoiling(), () -> "a blow did not end its uncoiling");
                 })
+                .thenSucceed();
+    }
+
+    private static void biteReach(GameTestHelper helper) {
+        WizardTestSupport.atEnd(helper, WizardTestSupport.leaseModule(Module.CHAMBER_OF_SECRETS));
+        ServerLevel level = helper.getLevel();
+        ChamberHeartBlockEntity heart = heart(helper, new BlockPos(2, 3, 0));
+        ServerPlayer novice = WizardTestSupport.placeMockPlayer(helper, "Novice", GameType.SURVIVAL);
+        WizardTestSupport.atEnd(helper, () -> {
+            basilisks(level, heart).forEach(Entity::discard);
+            level.removeBlock(heart.getBlockPos(), false);
+            retire(helper, novice);
+        });
+        BlockPos gate = helper.absolutePos(new BlockPos(2, 2, 20));
+        novice.snapTo(gate.getX() + 0.5, gate.getY(), gate.getZ() + 0.5, 0.0f, 0.0f);
+        heart.look(level, heart.getBlockState());
+        BasiliskEntity snake = (BasiliskEntity) basilisk(level, heart);
+        // Only its ground to defend: no quarry of its own, and rooted to the spot, as the pillars of its hall hold it.
+        snake.hurtServer(level, level.damageSources().generic(), 1.0f);
+        snake.targetSelector.removeAllGoals(goal -> true);
+        snake.setTarget(null);
+        snake.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
+        novice.setNoGravity(true);
+        // With their back to it: this is about the bite, not the eyes.
+        novice.snapTo(snake.getX() + 0.5, snake.getY(), snake.getZ() + 11.0, 0.0f, 0.0f);
+        novice.setYHeadRot(0.0f);
+        check(helper, !snake.isWithinMeleeAttackRange(novice), () -> "setup: it already reaches them");
+        helper.startSequence()
+                .thenExecuteFor(160, () -> check(helper, novice.isAlive() && novice.getHealth() == novice.getMaxHealth(),
+                        () -> "it bit across " + snake.distanceTo(novice) + " blocks, body at " + snake.getBoundingBox()))
+                .thenExecute(() -> novice.snapTo(snake.getX() + 0.5, snake.getY(), snake.getZ() + 6.0, 0.0f, 0.0f))
+                .thenWaitUntil(() -> check(helper, !novice.isAlive() || novice.getHealth() < novice.getMaxHealth(),
+                        () -> "it does not bite who stands beside it"))
                 .thenSucceed();
     }
 

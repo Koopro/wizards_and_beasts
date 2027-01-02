@@ -68,6 +68,8 @@ import java.util.Set;
 public final class EcologyGoal extends Goal {
 
     /** Speeds, relative to the creature's own movement speed. */
+    /** Vanilla's melee reach beyond the attacker's own box ({@code Mob.DEFAULT_ATTACK_REACH}). */
+    private static final double MELEE_REACH = 0.83;
     static final double FLEE_SPEED = 1.45;
     static final double WALK_SPEED = 1.0;
     /** Nobody hurries from one meadow to the next. */
@@ -708,8 +710,7 @@ public final class EcologyGoal extends Goal {
             return;
         }
         mob.getLookControl().setLookAt(target, 30.0f, 30.0f);
-        double reach = mob.getBbWidth() * 2.0 + target.getBbWidth();
-        if (mob.distanceTo(target) > reach) {
+        if (!reaches(target, 0.0)) {
             chase(target, now);
             return;
         }
@@ -774,10 +775,8 @@ public final class EcologyGoal extends Goal {
             return;
         }
         mob.getLookControl().setLookAt(prey, 30.0f, 30.0f);
-        double reach = mob.getBbWidth() * 2.0 + prey.getBbWidth();
-        double d = mob.distanceTo(prey);
-        if (d > reach) {
-            if (!chaseProgress(now, prey.position(), d, CHASE_TIMEOUT)) {
+        if (!reaches(prey, 0.0)) {
+            if (!chaseProgress(now, prey.position(), mob.distanceTo(prey), CHASE_TIMEOUT)) {
                 fail(state, now); // it got away
                 return;
             }
@@ -869,12 +868,22 @@ public final class EcologyGoal extends Goal {
         blowLandsAt = 0;
         state.nextActionTick = now + ATTACK_INTERVAL + combat.recoveryTicks();
         mob.swing(InteractionHand.MAIN_HAND);
-        double reach = mob.getBbWidth() * 2.0 + target.getBbWidth() + CombatRhythm.lunge(combat.style());
-        if (mob.distanceTo(target) <= reach) {
+        if (reaches(target, CombatRhythm.lunge(combat.style()))) {
             mob.doHurtTarget(level, target);
         } else if (mob instanceof GenericBeastEntity beast) {
             beast.swingAtNothing();
         }
+    }
+
+    /**
+     * Whether a blow would land: its body, or its own melee reach, touches the target and nothing solid stands between.
+     * Measured from the edge of the body, as every other melee is. Twice the body's width from its middle, as it used
+     * to be, let a dragon or the Chamber's basilisk bite across ten blocks of air, and through a wall.
+     */
+    private boolean reaches(LivingEntity target, double lunge) {
+        return (mob.isWithinMeleeAttackRange(target)
+                || mob.getBoundingBox().inflate(MELEE_REACH + lunge).intersects(target.getBoundingBox()))
+                && mob.getSensing().hasLineOfSight(target);
     }
 
     private boolean canBite() {
